@@ -109,6 +109,7 @@ func npc(role: String, pos: Vector3, rot_y: float, body: Color, hair := Color("5
 	p.body_color = body
 	p.hair_color = hair
 	p.hair_style = extra.get("hair_style", p.hair_style)
+	p.expression = extra.get("expression", p.expression)
 	p.sash = extra.get("sash", false)
 	p.helmet = extra.get("helmet", false)
 	p.vest = extra.get("vest", false)
@@ -242,7 +243,10 @@ func _build_interior() -> void:
 	var hairs := [Color("c9c2b8"), Color("5a3f2c"), Color("2f2a26"), Color("8a6a4c")]
 	var styles := ["sides", "short", "bob", "short"]
 	for i in 4:
-		npc("conseil_%d" % i, Vector3(seats[i][0], 0, seats[i][1]), seats[i][2], bodies[i], hairs[i], {"hair_style": styles[i]})
+		var extra := {"hair_style": styles[i]}
+		if i == 0:  # Gérard Pinçon, le doyen : il s'endort pendant les séances (fiche 02)
+			extra["expression"] = "endormi"
+		npc("conseil_%d" % i, Vector3(seats[i][0], 0, seats[i][1]), seats[i][2], bodies[i], hairs[i], extra)
 	box(Vector3(0.4, 0.9, 0.4), Vector3(-3.05, 0.45, -8.6), Color("e9e1d2"), true)  # Marianne
 	box(Vector3(0.3, 0.3, 0.2), Vector3(-3.05, 1.05, -8.6), Palette.WHITE)
 	box(Vector3(0.2, 0.24, 0.2), Vector3(-3.05, 1.32, -8.6), Palette.WHITE)

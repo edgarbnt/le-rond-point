@@ -12,6 +12,9 @@ extends Node3D
 ##   --spawn=x,z                position de départ du joueur local
 ##   --yaw=0.6                  angle de la caméra (radians)
 ##   --vitrine                  les 4 rôles côte à côte devant la caméra (captures des personnages)
+##   --vitrine=expressions      les 5 expressions côte à côte
+##   --expression=fier          expression du joueur local au départ
+##   --expect-expression=fier   avec --net-report : vérifie que l'autre joueur a cette expression
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -26,6 +29,7 @@ var _args := {}
 var _sim_time := 0.0
 var _shooting := false
 var _reported := false
+var _expression_set := false
 
 
 func _ready() -> void:
@@ -224,10 +228,16 @@ func _build_showcase() -> void:
 	showcase.name = "Vitrine"
 	showcase.position = Vector3(0.3, 0, 1.45)
 	add_child(showcase)
-	for i in PersonModel.ROLES.size():
+	var faces := str(_args["vitrine"]) == "expressions"
+	var count := FaceArt.EXPRESSIONS.size() if faces else PersonModel.ROLES.size()
+	for i in count:
 		var m := PersonModel.new()
-		m.apply_role(PersonModel.ROLES[i])
-		m.position = Vector3((i - 1.5) * 0.95, 0, 0)
+		m.apply_role(PersonModel.ROLES[i % PersonModel.ROLES.size()])
+		if faces:
+			m.expression = FaceArt.EXPRESSIONS[i]
+		elif _args.has("expression"):
+			m.expression = str(_args["expression"])
+		m.position = Vector3((i - (count - 1) / 2.0) * 0.95, 0, 0)
 		showcase.add_child(m)
 	rig.target = showcase
 	rig.snap()
@@ -236,6 +246,9 @@ func _build_showcase() -> void:
 func _physics_process(delta: float) -> void:
 	_sim_time += delta
 	var me := _local_player()
+	if me != null and _args.has("expression") and not _expression_set:
+		_expression_set = true
+		me.set_expression(str(_args["expression"]))
 	if me != null and _args.has("autowalk"):
 		me.forced_input = Vector2(0, 1) if _sim_time < float(_args["autowalk"]) else Vector2.ZERO
 	if _args.has("net-report") and not _reported and _sim_time >= float(_args["net-report"]):
@@ -251,7 +264,7 @@ func _net_report() -> void:
 	for p: Player in players.get_children():
 		var dist := p.global_position.distance_to(Slots.spawn_position(p.slot))
 		moved[p.peer_id] = dist
-		parts.append("J%d(id %d, local=%s) a bougé de %.1f m" % [p.slot + 1, p.peer_id, p.is_local(), dist])
+		parts.append("J%d(id %d, local=%s) a bougé de %.1f m, expression %s" % [p.slot + 1, p.peer_id, p.is_local(), dist, p.model.expression])
 	Log.info("test", "RAPPORT moi=%d joueurs=%d : %s" % [multiplayer.get_unique_id(), parts.size(), ", ".join(parts)])
 	if _args.has("expect-players"):
 		var ok := parts.size() == int(_args["expect-players"])
@@ -259,7 +272,13 @@ func _net_report() -> void:
 		for id: int in moved:
 			if moved[id] > 1.5:
 				someone_moved = true
-		Log.info("test", "COOP OK" if ok and someone_moved else "COOP ÉCHEC")
+		var faces_ok := true
+		if _args.has("expect-expression"):  # l'expression de l'autre joueur est arrivée par le réseau
+			faces_ok = false
+			for p: Player in players.get_children():
+				if not p.is_local() and p.model.expression == str(_args["expect-expression"]):
+					faces_ok = true
+		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok else "COOP ÉCHEC")
 	if not _args.has("quit-at"):
 		get_tree().quit()
 

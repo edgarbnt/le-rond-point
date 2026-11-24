@@ -10,6 +10,7 @@ const KEYS := {
 	"interact": [KEY_E, KEY_SPACE, KEY_ENTER],
 	"bug_report": [KEY_F8],
 	"debug_overlay": [KEY_F3],
+	"debug_expression": [KEY_F4],
 	"camera_left": [],
 	"camera_right": [],
 }

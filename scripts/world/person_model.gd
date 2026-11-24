@@ -34,11 +34,21 @@ const ATTRIBUTE_NODES := {"maire": "Echarpe", "adjoint": "Badge", "secretaire": 
 @export var vest := false  ## gilet orange à bandes
 @export var helmet := false  ## casque de chantier
 
+## Expression du visage, réglée par set_expression() (aussi avant l'entrée dans l'arbre).
+@export var expression := FaceArt.DEFAULT
+
+static var _face_materials: Dictionary = {}
+
 var legs: Array[Node3D] = []
 var arms: Array[Node3D] = []
 var head: Node3D
 var _root: Node3D
 var _body: Node3D
+var _face: MeshInstance3D
+var _z: Label3D
+var _time := 0.0
+var _walk := 0.0  ## part de marche (0 à 1), pour doser les animations d'expression
+var _walk_bob := 0.0
 
 
 ## Tenue par défaut d'un rôle (propositions de la planche ; seuls les attributs sont fixes).
@@ -82,6 +92,9 @@ func apply_role(role_name: String) -> void:
 
 
 func _ready() -> void:
+	if not FaceArt.is_known(expression):
+		set_expression(expression)  # nom inconnu : avertissement et repli
+	_time = randf() * 10.0  # pour que les PNJ ne bougent pas tous en même temps
 	# l'attribut fixe du rôle est toujours présent, même si la tenue a été personnalisée
 	match role:
 		"maire": sash = true
@@ -120,15 +133,51 @@ func _ready() -> void:
 
 
 func _build_face() -> void:
-	var z := HEAD_SIZE.z / 2.0
-	for x: float in [-0.12, 0.12]:
-		if glasses:
-			_part(Vector3(0.17, 0.13, 0.01), Vector3(x, 0.04, z + 0.005), Palette.INK, head)
-			_part(Vector3(0.13, 0.09, 0.01), Vector3(x, 0.04, z + 0.012), Palette.WHITE, head)
-		_part(Vector3(0.05, 0.07, 0.01), Vector3(x, 0.04, z + 0.018), Palette.INK, head)
-	if moustache:
-		_part(Vector3(0.26, 0.06, 0.02), Vector3(0, -0.1, z + 0.01), hair_color, head)
-	_part(Vector3(0.12, 0.025, 0.01), Vector3(0, -0.16, z + 0.005), Palette.INK, head)
+	_face = MeshInstance3D.new()
+	_face.name = "Visage"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(HEAD_SIZE.x, HEAD_SIZE.y)
+	_face.mesh = quad
+	_face.position.z = HEAD_SIZE.z / 2.0 + 0.003
+	_face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	head.add_child(_face)
+	_z = Label3D.new()
+	_z.name = "Zzz"
+	_z.text = "Z"
+	_z.font_size = 72
+	_z.pixel_size = 0.004
+	_z.outline_size = 10
+	_z.modulate = Palette.BLUE
+	_z.outline_modulate = Palette.WHITE
+	_z.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_z.visible = false
+	head.add_child(_z)
+	_apply_face()
+
+
+## Change l'expression du visage (voir FaceArt.EXPRESSIONS). Nom inconnu : repli sur « content ».
+func set_expression(expression_name: String) -> void:
+	if not FaceArt.is_known(expression_name):
+		Log.warn("personnages", "Expression inconnue : « %s », repli sur « %s »" % [expression_name, FaceArt.DEFAULT])
+		expression_name = FaceArt.DEFAULT
+	expression = expression_name
+	if _face != null:
+		_apply_face()
+		head.rotation = Vector3.ZERO
+		for i in arms.size():  # la marche reprend la main sur les bras à la prochaine image
+			arms[i].rotation = Vector3(0, 0, (i * 2 - 1) * 0.12)
+
+
+func _apply_face() -> void:
+	var key := "%s|%s|%s|%s|%s" % [skin_color.to_html(false), expression, glasses, moustache, hair_color.to_html(false)]
+	if not _face_materials.has(key):
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = FaceArt.texture(skin_color, expression, glasses, moustache, hair_color)
+		m.roughness = 1.0
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_face_materials[key] = m
+	_face.material_override = _face_materials[key]
+	_z.visible = expression == "endormi"
 
 
 func _build_hair() -> void:
@@ -216,5 +265,42 @@ func animate_walk(phase: float, amount: float) -> void:
 	legs[1].rotation.x = -swing
 	arms[0].rotation.x = -swing
 	arms[1].rotation.x = swing
-	_body.position.y = absf(sin(phase)) * 0.05 * amount
-	head.rotation.z = sin(phase * 0.5) * 0.04 * amount
+	_walk = amount
+	_walk_bob = absf(sin(phase)) * 0.05 * amount
+	_body.position.y = _walk_bob
+
+
+## Petites animations liées à l'expression (planche : tête penchée et « Z » quand on dort,
+## tremblement quand on panique, bras levé quand on est fier).
+func _process(delta: float) -> void:
+	if head == null:
+		return
+	_time += delta
+	var t := _time
+	var still := 1.0 - _walk  # à l'arrêt, l'expression s'exprime pleinement
+	var bob := 0.0
+	match expression:
+		"endormi":
+			head.rotation = Vector3(0.18, 0, 0.18) * still
+			bob = sin(t * 1.2) * 0.015 * still
+			var k := fmod(t * 0.5, 1.0)
+			_z.position = Vector3(0.35, 0.5 + k * 0.3, 0)
+			_z.modulate.a = 1.0 - k
+			_z.outline_modulate.a = 1.0 - k
+		"panique":
+			head.rotation = Vector3(0, 0, sin(t * 20.0) * 0.06)
+			bob = absf(sin(t * 14.0)) * 0.04 * still
+			for i in arms.size():
+				arms[i].rotation.x = lerpf(sin(t * 16.0 + i * 3.0) * 1.2, arms[i].rotation.x, _walk)
+		"fier":  # le poing levé de côté (vu de face, la planche le cachait derrière la tête)
+			head.rotation = Vector3(-0.08, 0, 0)
+			bob = absf(sin(t * 3.0)) * 0.05 * still
+			arms[1].rotation = Vector3(0, 0, 2.5 + sin(t * 6.0) * 0.12)
+		"enerve":
+			head.rotation = Vector3(0.05, 0, sin(t * 9.0) * 0.03)
+			for i in arms.size():
+				arms[i].rotation.x = lerpf(-0.3 + sin(t * 8.0 + i) * 0.25, arms[i].rotation.x, _walk)
+		_:
+			head.rotation = Vector3(0, 0, sin(t * 0.9) * 0.05 * still)
+			bob = sin(t * 2.0) * 0.012 * still
+	_body.position.y = _walk_bob + bob

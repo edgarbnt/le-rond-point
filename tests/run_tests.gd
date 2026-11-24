@@ -5,7 +5,22 @@ extends SceneTree
 ## Lancement : tools/godot.sh test
 
 
+## Compte les erreurs de script : une méthode typée qui plante renvoie quand même ""
+## (valeur par défaut de String), il faut donc les repérer à part.
+## Les push_error volontaires (test du journal) ne comptent pas.
+class ScriptErrors extends Logger:
+	var count := 0
+
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String,
+			_editor_notify: bool, error_type: int, _backtrace: Array[ScriptBacktrace]) -> void:
+		if error_type == Logger.ERROR_TYPE_SCRIPT:
+			count += 1
+
+
 func _initialize() -> void:
+	var script_errors := ScriptErrors.new()
+	OS.add_logger(script_errors)
+	await process_frame  # avant la première image, add_child sur root ne déclenche pas _ready
 	var count := 0
 	var failures := 0
 	var files := DirAccess.get_files_at("res://tests")
@@ -26,7 +41,11 @@ func _initialize() -> void:
 			if not name.begins_with("test_"):
 				continue
 			count += 1
-			var err: String = await inst.call(name)
+			var errors_before := script_errors.count
+			var result: Variant = await inst.call(name)
+			var err: String = result if result is String else ""
+			if script_errors.count > errors_before:  # le test a planté : c'est un échec, pas un succès
+				err = "erreur de script pendant le test (voir plus haut)"
 			if err == "":
 				print("  ok     %s › %s" % [f.get_basename(), name])
 			else:
