@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 24/11/2026 |
 | **Palier en cours** | P3 · Nouveau look |
-| **Prochaine action** | Prendre le premier ticket ouvert du jalon « P3 · Nouveau look » sur GitHub |
+| **Prochaine action** | Ticket #3 · Visages peints selon l'expression (jalon « P3 · Nouveau look ») |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 19 tests automatiques + test de coop : tout passe |
+| **État des tests** | 28 tests automatiques + test de coop : tout passe |
 
 ## Vue d'ensemble
 
@@ -88,7 +88,7 @@
 
 ## P3 · Nouveau look 🔄
 
-- [ ] Personnages à grosse tête (proportions de la planche), attributs de rôle (écharpe, badge, chemise verte, gilet)
+- [x] Personnages à grosse tête (proportions de la planche), attributs de rôle (écharpe, badge, chemise verte, gilet)
 - [ ] Visages peints : textures par expression (content, énervé, endormi, paniqué, fier), changement en jeu
 - [ ] Lumière selon l'heure (matin, midi, fin d'après-midi) et palette selon la saison
 - [ ] Interface papeterie : éphéméride, post-it, fiche cartonnée (budget, popularité), étiquette d'action

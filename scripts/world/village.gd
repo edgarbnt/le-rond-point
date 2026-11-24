@@ -104,8 +104,11 @@ func label(text: String, pos: Vector3, size := 48, color := Color("2a2118"), par
 
 func npc(role: String, pos: Vector3, rot_y: float, body: Color, hair := Color("5a3f2c"), extra := {}) -> PersonModel:
 	var p := PersonModel.new()
+	if extra.has("role"):
+		p.apply_role(extra["role"])
 	p.body_color = body
 	p.hair_color = hair
+	p.hair_style = extra.get("hair_style", p.hair_style)
 	p.sash = extra.get("sash", false)
 	p.helmet = extra.get("helmet", false)
 	p.vest = extra.get("vest", false)
@@ -114,7 +117,7 @@ func npc(role: String, pos: Vector3, rot_y: float, body: Color, hair := Color("5
 	p.position = pos
 	p.rotation.y = rot_y
 	add_child(p)
-	_solid(Vector3(0.4, 1.0, 0.4), pos + Vector3(0, 0.5, 0))
+	_solid(Vector3(0.45, PersonModel.HEIGHT, 0.45), pos + Vector3(0, PersonModel.HEIGHT / 2.0, 0))
 	if role != "":
 		npcs[role] = p
 	return p
@@ -225,7 +228,7 @@ func _build_interior() -> void:
 	box(Vector3(0.36, 0.06, 0.26), Vector3(-0.6, 1.02, -6.85), Palette.FOLDERS[0])
 	box(Vector3(0.3, 0.12, 0.24), Vector3(-0.62, 1.1, -6.85), Palette.FOLDERS[1], false, null, 0.2)
 	box(Vector3(0.4, 0.3, 0.3), Vector3(0.62, 1.15, -6.95), Palette.METAL)
-	npc("secretaire", Vector3(0, 0, -7.5), 0.0, Color("7a9cc6"), Color("2f2a26"))
+	npc("secretaire", Vector3(0, 0, -8.0), 0.0, Color("7a9cc6"), Color("2f2a26"), {"hair_style": "bun"})
 	# ordinateur (plateforme de la préfecture)
 	box(Vector3(0.55, 0.75, 0.85), Vector3(-0.97, 0.375, -5.2), Palette.WOOD, true)
 	box(Vector3(0.06, 0.34, 0.5), Vector3(-1.1, 0.95, -5.2), Color("2a2f3a"))
@@ -237,8 +240,9 @@ func _build_interior() -> void:
 	var seats := [[-3.05, -7.8, PI / 2], [-3.05, -6.7, PI / 2], [-1.72, -7.8, -PI / 2], [-1.72, -6.7, -PI / 2]]
 	var bodies := [Color("9b6fa8"), Color("6aa36f"), Color("d9a441"), Color("5b8a72")]
 	var hairs := [Color("c9c2b8"), Color("5a3f2c"), Color("2f2a26"), Color("8a6a4c")]
+	var styles := ["sides", "short", "bob", "short"]
 	for i in 4:
-		npc("conseil_%d" % i, Vector3(seats[i][0], 0, seats[i][1]), seats[i][2], bodies[i], hairs[i])
+		npc("conseil_%d" % i, Vector3(seats[i][0], 0, seats[i][1]), seats[i][2], bodies[i], hairs[i], {"hair_style": styles[i]})
 	box(Vector3(0.4, 0.9, 0.4), Vector3(-3.05, 0.45, -8.6), Color("e9e1d2"), true)  # Marianne
 	box(Vector3(0.3, 0.3, 0.2), Vector3(-3.05, 1.05, -8.6), Palette.WHITE)
 	box(Vector3(0.2, 0.24, 0.2), Vector3(-3.05, 1.32, -8.6), Palette.WHITE)
@@ -247,7 +251,7 @@ func _build_interior() -> void:
 	box(Vector3(1.3, 0.75, 0.6), Vector3(2.4, 0.375, -7.45), Palette.WOOD_DARK, true)
 	box(Vector3(0.34, 0.05, 0.24), Vector3(2.2, 0.78, -7.4), Palette.FOLDERS[0])
 	box(Vector3(0.12, 0.1, 0.12), Vector3(2.65, 0.8, -7.4), Palette.ROOF)  # le tampon
-	npc("maire", Vector3(2.4, 0, -8.15), 0.0, Color("2f3a5c"), Color("c9c2b8"), {"sash": true, "pants": Color("2f3a5c")})
+	npc("maire", Vector3(2.4, 0, -8.15), 0.0, Color("2f3a5c"), Color("c9c2b8"), {"sash": true, "pants": Color("2f3a5c"), "hair_style": "sides"})
 	cylinder(0.02, 0.02, 1.5, 6, Vector3(3.15, 0.75, -8.6), Color("d6c9a8"))
 	var flag := [Palette.BLUE, Palette.WHITE, Palette.RED]
 	for i in 3:
@@ -272,7 +276,7 @@ func _build_place() -> void:
 	obelisk.rotation.y = PI / 4.0
 	_bench(Vector3(3.4, 0, -1.2), 0.0)
 	_bench(Vector3(-1.7, 0, 0.6), PI)
-	npc("", Vector3(2.6, 0, -0.2), -2.4, Palette.ROOF, Color("c9c2b8"))
+	npc("", Vector3(2.6, 0, -0.2), -2.4, Palette.ROOF, Color("c9c2b8"), {"hair_style": "bun"})
 	npc("", Vector3(3.3, 0, 0.1), -1.9, Color("6aa36f"))
 	box(Vector3(0.4, 0.7, 0.32), Vector3(-5.6, 0.35, 1.5), Palette.YELLOW, true)  # boîte aux lettres
 	for lx: Array in [[-13.0, 1.8], [-8.0, 4.2], [-3.0, 1.8], [2.0, 4.2], [12.0, 1.8], [5.7, -4.0], [8.3, 9.0]]:

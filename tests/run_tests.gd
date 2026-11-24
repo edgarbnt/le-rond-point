@@ -13,6 +13,11 @@ func _initialize() -> void:
 		if not (f.begins_with("test_") and f.ends_with(".gd")):
 			continue
 		var script: GDScript = load("res://tests/" + f)
+		if script == null or not script.can_instantiate():
+			count += 1
+			failures += 1
+			printerr("  ÉCHEC  %s : le fichier de test ne se charge pas (erreur d'analyse ?)" % f.get_basename())
+			continue
 		var inst: Object = script.new()
 		if "tree" in inst:
 			inst.set("tree", self)

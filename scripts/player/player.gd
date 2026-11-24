@@ -25,21 +25,20 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 func _ready() -> void:
 	add_to_group("player")
 	model = PersonModel.new()
-	model.body_color = Palette.PLAYER_COLORS[slot % Palette.PLAYER_COLORS.size()]
-	model.hair_color = Color("3b2a20")
+	model.apply_role(PersonModel.role_for_slot(slot))  # en attendant le lobby (P7)
 	add_child(model)
 	var shape := CapsuleShape3D.new()
-	shape.radius = 0.25
-	shape.height = 1.0
+	shape.radius = 0.27
+	shape.height = PersonModel.HEIGHT
 	var col := CollisionShape3D.new()
 	col.shape = shape
-	col.position.y = 0.5
+	col.position.y = PersonModel.HEIGHT / 2.0
 	add_child(col)
 	net_pos = position
 	if is_local():
 		_add_marker()
 		camera_rig = get_tree().get_first_node_in_group("camera_rig") as CameraRig
-		if camera_rig != null:
+		if camera_rig != null and camera_rig.target == null:  # (la vitrine des captures garde la caméra)
 			camera_rig.target = self
 			camera_rig.snap()
 	else:
@@ -82,7 +81,7 @@ func _add_marker() -> void:
 	cone.radial_segments = 4
 	marker.mesh = cone
 	marker.material_override = Painted.material(Palette.MARKER, false)
-	marker.position.y = 1.2
+	marker.position.y = PersonModel.HEIGHT + 0.2
 	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(marker)
 
@@ -96,7 +95,7 @@ func _add_name_tag() -> void:
 	tag.modulate = Color.WHITE
 	tag.outline_modulate = Palette.PLAYER_COLORS[slot % Palette.PLAYER_COLORS.size()]
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.position.y = 1.3
+	tag.position.y = PersonModel.HEIGHT + 0.25
 	add_child(tag)
 
 

@@ -30,3 +30,16 @@ const FOLDERS := [Color("f1dca7"), Color("f4b8b0"), Color("a9c7ea"), Color("b9de
 const PLAYER := Color("2d55a5")
 const PLAYER_COLORS := [Color("2d55a5"), Color("c8553d"), Color("3f8a4f"), Color("e0a526")]  ## J1 à J4
 const MARKER := Color("f2c230")
+
+# Tenues des rôles (planche de DA, section « Les personnages »)
+const MAYOR_SUIT := Color("2f3a5c")
+const MAYOR_HAIR := Color("bdb6ad")
+const DEPUTY_CARDIGAN := Color("d9a441")
+const DEPUTY_PANTS := Color("4a5b78")
+const SECRETARY_BLOUSE := Color("3f8f86")
+const AGENT_WORKWEAR := Color("5b6b4a")
+const AGENT_PANTS := Color("3d4a35")
+const FOLDER_GREEN := Color("9cc58f")  ## la chemise verte de la secrétaire générale
+const VEST_STRIPE := Color("e8e8e0")
+const INK := Color("2a2118")
+const SKINS := [Color("f0c9a6"), Color("d9a07a"), Color("f2d2b6"), Color("c88b62")]

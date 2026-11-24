@@ -11,6 +11,7 @@ extends Node3D
 ##   --autowalk=2.5             le joueur local marche tout droit pendant N secondes
 ##   --spawn=x,z                position de départ du joueur local
 ##   --yaw=0.6                  angle de la caméra (radians)
+##   --vitrine                  les 4 rôles côte à côte devant la caméra (captures des personnages)
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -54,6 +55,8 @@ func _ready() -> void:
 	rig.position = Vector3.ZERO
 	rig.camera.position = Vector3(0, 6, 9)
 	rig.camera.look_at(Vector3(0, 0.5, -3))
+	if _args.has("vitrine"):
+		_build_showcase()
 	if _args.has("host"):
 		_start_host()
 	elif _args.has("join"):
@@ -214,6 +217,21 @@ func _build_environment() -> void:
 
 
 # ---------------------------------------------------------------- automatisation (tests, captures)
+
+## Les 4 rôles alignés sur la place, face à la caméra, pour comparer à la planche de DA.
+func _build_showcase() -> void:
+	var showcase := Node3D.new()
+	showcase.name = "Vitrine"
+	showcase.position = Vector3(0.3, 0, 1.45)
+	add_child(showcase)
+	for i in PersonModel.ROLES.size():
+		var m := PersonModel.new()
+		m.apply_role(PersonModel.ROLES[i])
+		m.position = Vector3((i - 1.5) * 0.95, 0, 0)
+		showcase.add_child(m)
+	rig.target = showcase
+	rig.snap()
+
 
 func _physics_process(delta: float) -> void:
 	_sim_time += delta
