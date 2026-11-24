@@ -12,6 +12,7 @@ func _ready() -> void:
 	layer = 100
 	_label = Label.new()
 	_label.position = Vector2(12, 60)
+	_label.add_theme_font_override("font", Fonts.mono())
 	_label.add_theme_font_size_override("font_size", 13)
 	_label.add_theme_color_override("font_color", Color.WHITE)
 	_label.add_theme_color_override("font_outline_color", Color.BLACK)

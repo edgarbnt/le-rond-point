@@ -3,6 +3,27 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 24/11/2026 · Polices libres (ticket #5)
+
+**Fait**
+- Polices de la planche téléchargées depuis le dépôt officiel Google Fonts (`assets/fonts/`, suivies par Git LFS) :
+  Barlow Condensed, Archivo, Caveat, Special Elite, IBM Plex Mono. Licences vérifiées et copiées,
+  tableau dans `assets/fonts/LICENCES.md`.
+- `Fonts` (`scripts/core/fonts.gd`) : une fonction par usage (titre, enseigne, texte, manuscrit, machine à écrire,
+  étiquette), graisse réglée dans les polices variables, repli sur la police du moteur avec avertissement.
+- Archivo devient la police de toute l'interface (police de secours et thème par défaut du moteur : le thème de la
+  fenêtre ne descend pas sous les `CanvasLayer`).
+- Menu : titre en Barlow Condensed, sous-titre en IBM Plex Mono. Panneaux du village et étiquettes des joueurs en
+  Barlow Condensed ; affichage F3 en IBM Plex Mono.
+- CI : récupération des fichiers Git LFS (`lfs: true`), sinon les polices n'arriveraient pas.
+
+**Décisions notables**
+- Special Elite est sous licence Apache 2.0 (et non OFL comme prévu dans le ticket) : usage commercial permis,
+  licence à joindre au jeu. Gardée.
+
+**En suspens**
+- Joindre les licences au jeu exporté (écran Crédits ou fichier), à faire en P18.
+
 ## 24/11/2026 · Lumière selon l'heure, couleurs selon la saison (ticket #4)
 
 **Fait**

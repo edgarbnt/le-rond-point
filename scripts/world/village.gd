@@ -90,9 +90,11 @@ func _solid(size: Vector3, pos: Vector3, rot_y := 0.0) -> void:
 	add_child(body)
 
 
-func label(text: String, pos: Vector3, size := 48, color := Color("2a2118"), parent: Node3D = null) -> Label3D:
+## Texte posé dans le décor. Par défaut en Barlow Condensed (enseignes, panneaux).
+func label(text: String, pos: Vector3, size := 48, color := Color("2a2118"), parent: Node3D = null, font: Font = null) -> Label3D:
 	var l := Label3D.new()
 	l.text = text
+	l.font = font if font != null else Fonts.heading()
 	l.font_size = size
 	l.pixel_size = 0.004
 	l.modulate = color
@@ -371,7 +373,7 @@ func _build_crossroads() -> void:
 	label("COMMUNE DE BOURG-LES-DOSSIERS", Vector3(0, 1.49, 0.03), 13, Color.WHITE, sign)
 	label("PROJET DE GIRATOIRE", Vector3(0, 1.36, 0.03), 22, Palette.BLUE, sign)
 	label("Maître d'ouvrage : la Commune\nCarrefour RD 12 / VC 3\nMontant estimé : 1 240 000 € TTC\nFinancement : en attente",
-		Vector3(0, 1.13, 0.03), 13, Color("2a2118"), sign)
+		Vector3(0, 1.13, 0.03), 13, Color("2a2118"), sign, Fonts.text())
 	_solid(Vector3(1.2, 1.5, 0.3), Vector3(9.6, 0.75, 5.6), -0.5)
 	for s: Array in [[5.6, 1.6, PI], [8.4, 4.4, 0.0]]:
 		var g := Node3D.new()
@@ -383,7 +385,7 @@ func _build_crossroads() -> void:
 		plate.name = "PlaqueStop"
 		# d'abord tourner l'octogone sur son axe, ensuite le redresser face à la route
 		plate.basis = Basis(Vector3.RIGHT, PI / 2.0) * Basis(Vector3.UP, PI / 8.0)
-		label("STOP", Vector3(0, 1.2, 0.07), 26, Color.WHITE, g).name = "TexteStop"
+		label("STOP", Vector3(0, 1.2, 0.07), 26, Color.WHITE, g, Fonts.title()).name = "TexteStop"
 		_solid(Vector3(0.12, 1.2, 0.12), Vector3(s[0], 0.6, s[1]))
 
 
