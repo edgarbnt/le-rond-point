@@ -20,6 +20,10 @@
 | Humour | **Satire bienveillante**, tout public (viser PEGI 7 ou 12). On se moque des procédures et de l'absurde, jamais des gens ni d'un camp. | Aucun vrai élu, aucun vrai parti. Montrable en stream sans souci. |
 | Guidage | **Pense-bête + découverte** : une liste courte des objectifs de l'étape ; aux joueurs de trouver quelles pièces et qui voir. | La secrétaire de mairie donne des indices si l'équipe est perdue. Le prototype (liste précise + marqueur) devra évoluer. |
 | Erreurs | **Retour à l'envoyeur** : le dossier revient plus tard avec une lettre absurde ; perte de temps et d'un peu de popularité. | Jamais bloquant. Chaque erreur possible doit avoir sa lettre de retour drôle. |
+| Tampon officiel | **Prêtable** : rangé dans le tiroir de la secrétaire générale (elle seule l'ouvre) ; une fois sorti, objet libre. | On peut le prêter, le perdre, tamponner un collègue. |
+| Mini-jeux | **Courts et physiques** (2 à 5 s, dans le monde 3D, ratables). | Pas d'écran à part ; les coéquipiers dictent les infos. |
+| Portage | **Un outil en main + une pile qui vacille** dans les bras (~6 documents max avant chute au moindre virage). | Physique des piles prioritaire. |
+| Choix des rôles | **Libre au lobby**, gardé toute la partie (sauf écharpe prêtée, délégation de signature). | Écran de lobby avec les 4 rôles. |
 | Fin de partie | **Bilan + trophées drôles** : note façon rapport de la chambre régionale des comptes, trophées individuels (« A tamponné 4 collègues »). | Il faut compter les bêtises des joueurs pendant la partie (statistiques). |
 
 ## Proposition : les rôles (à valider)
