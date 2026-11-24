@@ -253,6 +253,134 @@
    "sources": [
     "https://questions.assemblee-nationale.fr/dyn/13/questions/QANR5L13QE117679.pdf"
    ]
+  },
+  {
+   "id": "promotion-6-mois",
+   "acte": "elections",
+   "texte_jeu": "Dans les six mois qui précèdent le mois d'une élection, une commune n'a pas le droit de faire de campagne de promotion de ses réalisations. Ça peut faire annuler l'élection.",
+   "reference": "Code électoral, art. L52-1",
+   "statut": "source_officielle",
+   "sources": [
+    "https://www.vie-publique.fr/eclairage/269985-municipales-2026-quelle-communication-en-periode-pre-electorale"
+   ]
+  },
+  {
+   "id": "nombre-conseillers",
+   "acte": "projet",
+   "texte_jeu": "Le nombre de conseillers municipaux dépend de la population de la commune.",
+   "reference": "CGCT, art. L2121-2",
+   "statut": "a_verifier",
+   "sources": []
+  },
+  {
+   "id": "declaration-projet-travaux",
+   "acte": "marche",
+   "texte_jeu": "Avant de lancer la consultation des entreprises, la commune doit déclarer son projet de travaux aux exploitants des réseaux (eau, gaz, électricité…) via un guichet unique en ligne. L'entreprise fait ensuite sa propre déclaration avant de commencer.",
+   "reference": "Code de l'environnement, art. R554-21 et suivants",
+   "statut": "source_officielle",
+   "sources": [
+    "https://www.justice.fr/fiche/declaration-travaux-proximite-reseaux-dt-dict",
+    "https://entreprendre.service-public.gouv.fr/vosdroits/R17295?profil=tout"
+   ]
+  },
+  {
+   "id": "archeologie-delai",
+   "acte": "autorisations",
+   "texte_jeu": "C'est l'État qui décide s'il faut fouiller avant les travaux : le préfet de région a un mois pour prescrire, ou non, un diagnostic archéologique.",
+   "reference": "Code du patrimoine, livre V ; ministère de la Culture",
+   "statut": "source_officielle",
+   "sources": [
+    "https://www.culture.gouv.fr/Thematiques/archeologie/L-archeologie-en-France/les-operations-archeologiques/l-archeologie-preventive"
+   ]
+  },
+  {
+   "id": "arrete-temporaire-circulation",
+   "acte": "autorisations",
+   "texte_jeu": "En agglomération, c'est au maire qu'on demande l'arrêté temporaire de circulation pour une déviation ou un alternat, même sur une route départementale.",
+   "reference": "CGCT, art. L2213-1 ; guides des DDT",
+   "statut": "source_officielle",
+   "sources": [
+    "https://www.allier.gouv.fr/contenu/telechargement/4628/45523/file/1400_a_tableau_competences_deviation.pdf"
+   ]
+  },
+  {
+   "id": "reception-travaux",
+   "acte": "travaux",
+   "texte_jeu": "À la fin du chantier, la commune peut prononcer la réception des travaux, la refuser, ou la prononcer avec des réserves listant les défauts.",
+   "reference": "CCAG Travaux 2021, art. 41",
+   "statut": "source_officielle",
+   "sources": [
+    "https://www.marche-public.fr/CCAG-travaux2021/41-reception.htm"
+   ]
+  },
+  {
+   "id": "parfait-achevement",
+   "acte": "travaux",
+   "texte_jeu": "Après la réception, l'entreprise doit réparer pendant un an les défauts listés dans les réserves et ceux signalés dans l'année : c'est la garantie de parfait achèvement.",
+   "reference": "Code civil, art. 1792-6",
+   "statut": "source_officielle",
+   "sources": [
+    "https://www.marche-public.fr/Marches-publics/Definitions/Entrees/Garantie-parfait-achevement.htm",
+    "https://www.economie.gouv.fr/daj/lettre-de-la-daj-point-de-depart-de-la-garantie-de-parfait-achevement"
+   ]
+  },
+  {
+   "id": "officiers-etat-civil",
+   "acte": "roles",
+   "texte_jeu": "Le maire et ses adjoints sont officiers d'état civil : un adjoint peut célébrer un mariage.",
+   "reference": "CGCT, art. L2122-32",
+   "statut": "source_officielle",
+   "sources": [
+    "https://www.collectivites-locales.gouv.fr/animer-les-territoires/services-la-population/le-maire-officier-detat-civil"
+   ]
+  },
+  {
+   "id": "budget-equilibre",
+   "acte": "budget",
+   "texte_jeu": "Le budget de la commune doit être voté en équilibre.",
+   "reference": "CGCT, art. L1612-4",
+   "statut": "a_verifier",
+   "sources": []
+  },
+  {
+   "id": "budget-hors-delai",
+   "acte": "budget",
+   "texte_jeu": "Si le budget n'est pas voté à temps, le préfet saisit la chambre régionale des comptes, qui règle le budget à la place du conseil.",
+   "reference": "CGCT, art. L1612-2",
+   "statut": "a_verifier",
+   "sources": []
+  },
+  {
+   "id": "refere-contractuel",
+   "acte": "marche",
+   "texte_jeu": "Après la signature, un candidat évincé peut encore attaquer le contrat dans certains cas (référé contractuel).",
+   "reference": "Code de justice administrative, art. L551-13 et suivants",
+   "statut": "a_verifier",
+   "sources": []
+  },
+  {
+   "id": "delegation-marches",
+   "acte": "marche",
+   "texte_jeu": "Le conseil municipal peut déléguer au maire certaines décisions concernant les marchés publics.",
+   "reference": "CGCT, art. L2122-22",
+   "statut": "a_verifier",
+   "sources": []
+  },
+  {
+   "id": "signalisation-temporaire",
+   "acte": "autorisations",
+   "texte_jeu": "La signalisation d'un chantier sur la route suit une instruction nationale sur la signalisation temporaire.",
+   "reference": "Instruction interministérielle sur la signalisation routière",
+   "statut": "a_verifier",
+   "sources": []
+  },
+  {
+   "id": "ordre-de-service",
+   "acte": "travaux",
+   "texte_jeu": "Le démarrage des travaux est donné à l'entreprise par un ordre de service.",
+   "reference": "CCAG Travaux 2021",
+   "statut": "a_verifier",
+   "sources": []
   }
  ]
 }

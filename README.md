@@ -7,6 +7,7 @@ Le but numéro un : **rigoler entre potes**. Les procédures sont vraies, le cha
 
 - Décisions de cadrage (font autorité) : [`docs/cadrage.md`](docs/cadrage.md)
 - Rôles et mécaniques : [`docs/roles-et-mecaniques.md`](docs/roles-et-mecaniques.md)
+- Fiches d'étape (le déroulé complet d'une partie) : [`docs/fiches/`](docs/fiches/00-vue-d-ensemble.md)
 - Conception, piliers, mécaniques, easter eggs : [`docs/conception.md`](docs/conception.md)
 - Procédures réelles et sources : [`docs/procedures.md`](docs/procedures.md) et [`data/regles.json`](data/regles.json)
 - Prototypes web d'origine (direction artistique, prototype jouable) : [`prototypes/web/`](prototypes/web/)

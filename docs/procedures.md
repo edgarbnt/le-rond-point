@@ -90,6 +90,25 @@ En jeu, l'élection arrive bien plus vite que dans la réalité : c'est assumé 
 | Secrétaire général de mairie | La loi du 30 décembre 2023 crée la fonction de secrétaire général de mairie ; dans les communes de moins de 3 500 habitants, le maire nomme un agent pour l'exercer. | Loi n° 2023-1380 ; CGCT, art. L2122-19-1 | `source_officielle` |
 | Mariage | L'officier d'état civil lit aux époux les articles **212, 213, 214 (1er alinéa), 215 (1er alinéa) et 371-1** du Code civil, en présence de **2 à 4 témoins**. On ne peut pas y déroger. | Code civil, art. 75 | `source_officielle` (texte en vigueur `a_verifier`) |
 
+## Ajouts de la recherche du 24/11/2026 (fiches d'étape)
+
+Nouvelles règles, détaillées dans `data/regles.json` et utilisées par les fiches :
+`promotion-6-mois` (interdiction de promotion 6 mois avant le mois de l'élection, Code électoral L52-1),
+`declaration-projet-travaux` (déclaration aux réseaux avant la consultation des entreprises),
+`archeologie-delai` (1 mois pour prescrire un diagnostic), `arrete-temporaire-circulation`,
+`reception-travaux` (CCAG Travaux 2021, art. 41), `parfait-achevement` (1 an, Code civil art. 1792-6),
+`officiers-etat-civil` (maire et adjoints, CGCT L2122-32). Plusieurs règles restent `a_verifier`
+(budget en équilibre, budget hors délai, référé contractuel, délégation des marchés au maire, signalisation temporaire,
+ordre de service, nombre de conseillers).
+
+Sources supplémentaires : [justice.fr, DT-DICT](https://www.justice.fr/fiche/declaration-travaux-proximite-reseaux-dt-dict),
+[ministère de la Culture, archéologie préventive](https://www.culture.gouv.fr/Thematiques/archeologie/L-archeologie-en-France/les-operations-archeologiques/l-archeologie-preventive),
+[vie-publique.fr, communication préélectorale](https://www.vie-publique.fr/eclairage/269985-municipales-2026-quelle-communication-en-periode-pre-electorale),
+[CCAG Travaux 2021, art. 41](https://www.marche-public.fr/CCAG-travaux2021/41-reception.htm),
+[garantie de parfait achèvement](https://www.marche-public.fr/Marches-publics/Definitions/Entrees/Garantie-parfait-achevement.htm),
+[DDT de l'Allier, compétences déviation](https://www.allier.gouv.fr/contenu/telechargement/4628/45523/file/1400_a_tableau_competences_deviation.pdf),
+[collectivites-locales.gouv.fr, le maire officier d'état civil](https://www.collectivites-locales.gouv.fr/animer-les-territoires/services-la-population/le-maire-officier-detat-civil).
+
 ## Prochaines recherches
 
 - Relire sur Légifrance chaque article marqué `source_officielle` et passer son statut à `verifie`.

@@ -41,15 +41,19 @@
 
 Une dizaine de journées d'environ 5 minutes, découpées en actes. Les règles réelles de chaque acte sont dans [`procedures.md`](procedures.md).
 
-| Acte | Journées | Ce qu'on fait | Exemples d'actions |
-|---|---|---|---|
-| 1. Le projet | 1 – 2 | Lancer le projet, trouver l'argent | Délibération du conseil ; devis ; dossier de subvention de l'État (DETR, déjà prototypé) ; **convention avec le Département**, propriétaire de la RD 12 |
-| 2. Le budget | 3 – 4 | Faire voter le budget, obtenir les subventions | Vote du budget en conseil ; ellipse « deux mois plus tard » ; réponse du préfet |
-| ★ Mi-partie | 5 | **Élections municipales** | La popularité décide. Défaite possible. (Dans la réalité, ce genre de projet traverse souvent une élection.) |
-| 3. Le marché public | 6 – 7 | Choisir l'entreprise | Consultation des entreprises, analyse des offres, l'entreprise perdante qui conteste |
-| 4. Les autorisations | 7 – 8 | Pouvoir fermer le carrefour | Arrêté de circulation, panneaux de déviation, avis de l'architecte des Bâtiments de France si un monument est proche |
-| 5. Les travaux | 8 – 9 | Construire | Engins, riverains en colère, imprévus de chantier, choix de la sculpture centrale |
-| 6. L'inauguration | 10 | Couper le ruban | Discours, ciseaux géants, quelqu'un tombe dans la fontaine. Note de fin. |
+| Étape | Journées | Ce qu'on fait |
+|---|---|---|
+| 1. Le projet | 1 – 2 | Estimation, conseil municipal, convention avec le Département, subvention DETR |
+| ★ Les élections | 3 | Campagne, bureau de vote, dépouillement. Défaite possible. |
+| 2. Le budget | 4 | Voter le budget avant le 30 avril (année électorale) |
+| 3. Le marché public | 5 – 6 | Déclaration aux réseaux, publication, choix de l'entreprise, signature avant le recours |
+| 4. Les autorisations | 7 | Arrêté de circulation, déviation, Bâtiments de France, archéologie |
+| 5. Les travaux | 8 – 9 | Chantier, sculpture, réception |
+| 6. L'inauguration | 10 | Ruban, discours, bilan et trophées |
+
+**Changement par rapport à la première proposition :** les élections passent **avant** le budget, pour suivre le vrai
+calendrier (élections en mars ; l'année du renouvellement, le budget est voté avant le 30 avril). Le détail complet
+de chaque étape est dans [`fiches/`](fiches/00-vue-d-ensemble.md).
 
 En parallèle, tout au long de la partie : les demandes courantes de la mairie (état civil, courrier, doléances), qui jouent sur la popularité, et les imprévus tirés au hasard.
 

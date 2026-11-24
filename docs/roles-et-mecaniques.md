@@ -91,11 +91,13 @@ et la délégation de signature.
 
 ## 5. Les actes : qui fait quoi
 
+Détail complet dans [`fiches/`](fiches/00-vue-d-ensemble.md).
+
 | Acte | Objectif | Moments clés | Rôles mis en avant |
 |---|---|---|---|
 | **1. Le projet** | Délibération, devis, subvention DETR, convention avec le Département | Convoquer le conseil 3 jours francs avant ; réunir le quorum ; constituer le dossier ; aller négocier au Département | Maire (conseil), secrétaire (dossier en ligne), adjoint (convaincre les conseillers) |
-| **2. Le budget** | Voter le budget avant le 15 avril ; payer au moins 20 % | Arbitrages drôles (« on supprime la fête du village ? ») ; réponse du préfet | Maire, secrétaire |
 | **★ Élections** | Garder la mairie | Campagne express : serrer des mains, réparer les lampadaires, ne pas tamponner les électeurs | Adjoint (habitants), tout le monde |
+| **2. Le budget** | Voter le budget avant le 30 avril (année électorale) ; payer au moins 20 % | Arbitrages drôles (« on supprime la fête du village ? ») ; réponse du préfet | Maire, secrétaire |
 | **3. Le marché public** | Choisir l'entreprise | Publier l'annonce au BOAMP ; ouvrir les offres ; l'entreprise perdante qui veut attaquer **avant la signature** : course au bureau du maire | Secrétaire (publication), maire (signature) |
 | **4. Les autorisations** | Pouvoir fermer le carrefour | Arrêté de circulation ; panneaux de déviation ; l'architecte des Bâtiments de France | Agent (panneaux), maire (arrêtés) |
 | **5. Les travaux** | Construire | Conduire les engins ; gérer les riverains ; choisir la sculpture centrale | Agent (engins), adjoint (riverains) |

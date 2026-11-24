@@ -34,3 +34,21 @@ func test_regles_affichables_sourcees() -> String:
 		if r["statut"] != "a_verifier" and (r["sources"] as Array).is_empty():
 			return "règle %s affichable sans source" % r["id"]
 	return ""
+
+
+func test_regles_citees_dans_les_fiches_existent() -> String:
+	var ids := {}
+	for r: Dictionary in _load()["regles"]:
+		ids[r["id"]] = true
+	var re := RegEx.new()
+	re.compile("`\\[([a-z0-9-]+)\\]`")
+	var missing := []
+	for f in DirAccess.get_files_at("res://docs/fiches"):
+		if not f.ends_with(".md"):
+			continue
+		var text := FileAccess.get_file_as_string("res://docs/fiches/" + f)
+		for m in re.search_all(text):
+			var id := m.get_string(1)
+			if not ids.has(id) and not missing.has(id):
+				missing.append("%s (%s)" % [id, f])
+	return "" if missing.is_empty() else "règles citées mais absentes de data/regles.json : %s" % ", ".join(missing)
