@@ -1,0 +1,11 @@
+{
+  "_description": "Valeurs de départ de la partie. Sources : docs/fiches/00-vue-d-ensemble.md (« Les chiffres de départ », « Le calendrier de la partie », horaires du guichet) et fiche 03 (1 cube = 10 000 €).",
+  "date": "2026-03-14",
+  "heure": 8.5,
+  "budget": 260000,
+  "popularite": 58,
+  "_popularite": "Provisoire : la fiche 01 la calcule selon la campagne (entre 50 et 65 %). 58 % comme sur la planche, en attendant P6.",
+  "seuil_reelection": 50,
+  "valeur_cube": 10000,
+  "guichet": {"ouverture": 8.5, "pause_debut": 12.0, "pause_fin": 13.5, "fermeture": 17.0}
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Outil unique pour piloter Godot en ligne de commande (local, CI, Claude Code).
 #   tools/godot.sh test                         lance les tests automatiques
-#   tools/godot.sh shot sortie.png [--args]     capture d'écran (écran virtuel xvfb)
+#   tools/godot.sh shot sortie.png [--args]     capture d'écran (écran virtuel xvfb ; SHOT_SIZE=1920x1080 pour changer la taille)
 #   tools/godot.sh run                          lance le jeu (avec écran)
 #   tools/godot.sh coop-test                    lance un hôte + un client en local et vérifie la coop
 #   tools/godot.sh captures [dossier]           série de captures de référence (lieux, menu, rôles, expressions, ambiances)
@@ -33,16 +33,17 @@ case "$cmd" in
   shot)
     ensure; import
     out="$(realpath -m "${1:-$ROOT/.tools/shot.png}")"; shift || true
-    xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" --rendering-driver opengl3 --resolution 1280x720 \
+    size="${SHOT_SIZE:-1280x720}"  # ex. SHOT_SIZE=1920x1080 tools/godot.sh shot …
+    xvfb-run -a -s "-screen 0 ${size}x24" "$BIN" --rendering-driver opengl3 --resolution "$size" \
       --path "$ROOT" -- --screenshot="$out" "$@" 2>&1 | grep -v -E "ALSA|audio|^\s*at: " || true
     [ -f "$out" ] && echo "Capture : $out" ;;
   coop-test)
     ensure; import
     logs="$(mktemp -d)"
-    "$BIN" --headless --path "$ROOT" -- --host --net-report=6 --expect-players=2 --expression=fier --expect-expression=panique --quit-at=12 >"$logs/hote.txt" 2>&1 &
+    "$BIN" --headless --path "$ROOT" -- --host --net-report=6 --expect-players=2 --expression=fier --expect-expression=panique --budget=123000 --quit-at=12 >"$logs/hote.txt" 2>&1 &
     host_pid=$!
     sleep 2
-    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=6 --expect-players=2 --expression=panique --expect-expression=fier >"$logs/client.txt" 2>&1 || true
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=6 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 >"$logs/client.txt" 2>&1 || true
     wait "$host_pid" || true
     echo "--- hôte";   grep -E "RAPPORT|COOP|ERROR" "$logs/hote.txt" || true
     echo "--- client"; grep -E "RAPPORT|COOP|ERROR" "$logs/client.txt" || true

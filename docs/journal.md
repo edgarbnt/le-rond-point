@@ -3,6 +3,23 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 24/11/2026 · Éphéméride et fiche cartonnée (ticket #6)
+
+**Fait**
+- `GameState` (nœud « EtatPartie ») : date, heure, budget, popularité, synchronisés par l'hôte. Valeurs de départ dans
+  `data/depart.json` (fiche 00 : 14 mars 2026, 8h30, 260 000 €, seuil de réélection 50 % ; fiche 03 : 1 cube = 10 000 €),
+  jour de la semaine calculé, état du guichet (ouvert, pause déjeuner, fermé) selon les horaires de la fiche 00.
+- Éphéméride en haut à gauche et fiche cartonnée à droite, dessinées par le code aux proportions de la planche
+  (papier ligné, cubes pleins = budget disponible, cubes vides = dépensé, barre de popularité rouge sous le seuil).
+- L'encart réseau disparaît : le mode réseau et l'adresse de l'hôte passent dans l'affichage F3, et l'adresse s'affiche
+  quelques secondes au lancement d'une partie hébergée.
+- La lumière suit l'heure de la partie (celle de l'hôte chez les clients). F5 avance l'heure sur l'hôte.
+- Fenêtre en mode d'étirement `canvas_items` : l'interface garde ses proportions en 1920 × 1080.
+- Test de coop : le client vérifie qu'il reçoit le budget de l'hôte. `SHOT_SIZE=1920x1080` pour les captures.
+
+**Décisions notables**
+- Popularité de départ provisoire à 58 % (valeur de la planche) : la fiche 01 la calculera selon la campagne (P6).
+
 ## 24/11/2026 · Polices libres (ticket #5)
 
 **Fait**

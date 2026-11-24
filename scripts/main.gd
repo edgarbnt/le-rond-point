@@ -14,7 +14,11 @@ extends Node3D
 ##   --vitrine                  les 4 rôles côte à côte devant la caméra (captures des personnages)
 ##   --vitrine=expressions      les 5 expressions côte à côte
 ##   --saison=automne           ambiance de départ (identifiant ou saison, voir data/ambiances.json)
-##   --heure=16:45              heure de départ (lumière)
+##   --heure=16:45              heure de départ (éphéméride et lumière)
+##   --budget=180000            budget de départ (captures, tests réseau)
+##   --popularite=46            popularité de départ (captures)
+##   --expect-budget=180000     avec --net-report : vérifie que le budget reçu de l'hôte est celui-là
+##   --sans-interface           cache l'éphéméride et la fiche (captures du décor)
 ##   --expression=fier          expression du joueur local au départ
 ##   --expect-expression=fier   avec --net-report : vérifie que l'autre joueur a cette expression
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
@@ -27,6 +31,8 @@ var village: Village
 var players: Node3D
 var spawner: MultiplayerSpawner
 var menu: MainMenu
+var game_state: GameState
+var interface: Interface
 var _slots := {}  ## (hôte) identifiant réseau -> place
 var _args := {}
 var _sim_time := 0.0
@@ -41,6 +47,12 @@ func _ready() -> void:
 	add_to_group("bug_state")
 	Log.info("jeu", "Démarrage, arguments : %s" % [_args])
 	_build_environment()
+	game_state = GameState.new()  # « EtatPartie » : même chemin sur tous les ordinateurs, l'hôte fait autorité
+	add_child(game_state)
+	interface = Interface.new()
+	interface.visible = false  # affichée une fois la partie lancée
+	add_child(interface)
+	interface.bind(game_state)
 	add_child(DebugOverlay.new())
 	village = Village.new()
 	add_child(village)
@@ -90,7 +102,7 @@ func _close_menu() -> void:
 	if menu != null:
 		menu.queue_free()
 		menu = null
-	add_child(NetHud.new())
+	interface.visible = not _args.has("vitrine") and not _args.has("sans-interface")
 
 
 func _start_solo() -> void:
@@ -108,6 +120,8 @@ func _start_host() -> void:
 		return
 	_close_menu()
 	_spawn_for(1)
+	var ips := Net.lan_addresses()
+	DebugOverlay.notify("Adresse à donner aux amis : %s (F3 pour la revoir)" % (ips[0] if ips.size() > 0 else "pas de réseau local détecté"))
 
 
 func _start_join(address: String) -> void:
@@ -215,13 +229,20 @@ func _setup_ambiance() -> void:
 		if h < 0.0:
 			Log.warn("ambiance", "Heure illisible : « %s » (attendu : 16:45)" % _args["heure"])
 		else:
-			ambiance.set_hour(h, false)
+			game_state.hour = h
+	if _args.has("budget"):  # réglages de test et de capture
+		game_state.budget = int(_args["budget"])
+	if _args.has("popularite"):
+		game_state.popularity = float(_args["popularite"])
+	ambiance.set_hour(game_state.hour, false)
+	# la lumière suit l'heure de la partie (reçue de l'hôte chez les clients), en douceur
+	game_state.changed.connect(func() -> void: ambiance.set_hour(game_state.hour))
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("debug_hour"):  # F5 : une heure plus tard (débogage), on reboucle le soir
-		var next := ambiance.target_hour + 1.0
-		ambiance.set_hour(next if next <= Ambiance.MAX_HOUR else Ambiance.MIN_HOUR + 1.5, next <= Ambiance.MAX_HOUR)
+	if event.is_action_pressed("debug_hour") and game_state.is_authority():  # F5 : une heure plus tard (hôte, débogage)
+		var next := game_state.hour + 1.0
+		game_state.hour = next if next <= Ambiance.MAX_HOUR else Ambiance.MIN_HOUR + 1.5
 	elif event.is_action_pressed("debug_season"):  # F6 : saison suivante (débogage)
 		ambiance.next_season()
 
@@ -284,7 +305,11 @@ func _net_report() -> void:
 			for p: Player in players.get_children():
 				if not p.is_local() and p.model.expression == str(_args["expect-expression"]):
 					faces_ok = true
-		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok else "COOP ÉCHEC")
+		var state_ok := true
+		if _args.has("expect-budget"):  # l'état de la partie est arrivé de l'hôte
+			state_ok = game_state.budget == int(_args["expect-budget"])
+		Log.info("test", "État : budget %d, popularité %.0f %%, %s" % [game_state.budget, game_state.popularity, Ambiance.format_hour(game_state.hour)])
+		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok else "COOP ÉCHEC")
 	if not _args.has("quit-at"):
 		get_tree().quit()
 

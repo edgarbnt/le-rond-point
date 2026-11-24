@@ -10,6 +10,7 @@ var _toast_time := 0.0
 
 func _ready() -> void:
 	layer = 100
+	add_to_group("debug_overlay")
 	_label = Label.new()
 	_label.position = Vector2(12, 60)
 	_label.add_theme_font_override("font", Fonts.mono())
@@ -34,6 +35,19 @@ func _ready() -> void:
 		_toast_time = 6.0)
 
 
+## Affiche un message quelques secondes en bas de l'écran (ex. l'adresse à donner aux amis).
+static func notify(text: String, seconds := 8.0) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	for o in tree.get_nodes_in_group("debug_overlay"):
+		(o as DebugOverlay).show_toast(text, seconds)
+
+
+func show_toast(text: String, seconds := 6.0) -> void:
+	_toast.text = text
+	_toast.visible = true
+	_toast_time = seconds
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_overlay"):
 		_label.visible = not _label.visible
@@ -52,7 +66,7 @@ func _process(delta: float) -> void:
 	var amb := get_tree().get_first_node_in_group("ambiance") as Ambiance
 	var lines := [
 		"%d i/s · %s" % [Engine.get_frames_per_second(), RenderingServer.get_video_adapter_name()],
-		"Réseau : %s" % (("hôte" if multiplayer.is_server() else "client %d" % multiplayer.get_unique_id()) if Net.is_online() else "solo"),
+		"Réseau : %s" % _network_line(),
 		"Joueurs : %d" % get_tree().get_nodes_in_group("player").size(),
 		"Position : %s" % (str(me.global_position.snapped(Vector3(0.1, 0.1, 0.1))) if me != null else "—"),
 		"Erreurs : %d · avertissements : %d" % [Log.error_count, Log.warning_count],
@@ -62,3 +76,13 @@ func _process(delta: float) -> void:
 		"F8 : rapport de bug",
 	]
 	_label.text = "\n".join(lines)
+
+
+## Mode réseau (anciennement l'encart en haut à gauche) : l'hôte y lit l'adresse à donner aux amis.
+func _network_line() -> String:
+	if not Net.is_online():
+		return "solo"
+	if multiplayer.is_server():
+		var ips := Net.lan_addresses()
+		return "hôte · adresse à donner aux amis : %s" % (ips[0] if ips.size() > 0 else "pas de réseau local détecté")
+	return "client %d" % multiplayer.get_unique_id()
