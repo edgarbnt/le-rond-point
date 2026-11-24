@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 24/11/2026 |
 | **Palier en cours** | P3 · Nouveau look |
-| **Prochaine action** | Ticket #7 · Interface : post-it du pense-bête et étiquette d'action (jalon « P3 · Nouveau look ») |
+| **Prochaine action** | Ticket #8 · Bulles de dialogue tapées à la machine (jalon « P3 · Nouveau look ») |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 57 tests automatiques + test de coop (expressions et état de la partie) : tout passe |
+| **État des tests** | 62 tests automatiques + test de coop (expressions et état de la partie) : tout passe |
 
 ## Vue d'ensemble
 
@@ -91,7 +91,7 @@
 - [x] Personnages à grosse tête (proportions de la planche), attributs de rôle (écharpe, badge, chemise verte, gilet)
 - [x] Visages peints : textures par expression (content, énervé, endormi, paniqué, fier), changement en jeu
 - [x] Lumière selon l'heure (matin, midi, fin d'après-midi) et palette selon la saison
-- [ ] Interface papeterie : éphéméride, post-it, fiche cartonnée (budget, popularité), étiquette d'action
+- [x] Interface papeterie : éphéméride, post-it, fiche cartonnée (budget, popularité), étiquette d'action
 - [ ] Bulles de dialogue tapées à la machine
 - [ ] Logo panneau routier dans le menu
 - [ ] Captures de référence mises à jour

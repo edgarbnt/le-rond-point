@@ -72,7 +72,7 @@ func _process(delta: float) -> void:
 		"Erreurs : %d · avertissements : %d" % [Log.error_count, Log.warning_count],
 		"Journal : %s" % ProjectSettings.globalize_path(Log.path),
 		"Ambiance : %s" % (amb.describe() if amb != null else "—"),
-		"F4 : expression suivante · F5 : +1 h · F6 : saison suivante",
+		"F4 : expression suivante · F5 : +1 h · F6 : saison suivante · F7 : cocher un objectif",
 		"F8 : rapport de bug",
 	]
 	_label.text = "\n".join(lines)

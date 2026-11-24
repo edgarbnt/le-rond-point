@@ -18,6 +18,8 @@ extends Node3D
 ##   --budget=180000            budget de départ (captures, tests réseau)
 ##   --popularite=46            popularité de départ (captures)
 ##   --expect-budget=180000     avec --net-report : vérifie que le budget reçu de l'hôte est celui-là
+##   --cocher=1                 coche les N premiers objectifs du pense-bête (captures)
+##   --action="Texte"           affiche l'étiquette d'action (captures)
 ##   --sans-interface           cache l'éphéméride et la fiche (captures du décor)
 ##   --expression=fier          expression du joueur local au départ
 ##   --expect-expression=fier   avec --net-report : vérifie que l'autre joueur a cette expression
@@ -53,6 +55,7 @@ func _ready() -> void:
 	interface.visible = false  # affichée une fois la partie lancée
 	add_child(interface)
 	interface.bind(game_state)
+	interface.post_it.load_test_data()  # en attendant le moteur de quêtes (P5)
 	add_child(DebugOverlay.new())
 	village = Village.new()
 	add_child(village)
@@ -103,6 +106,10 @@ func _close_menu() -> void:
 		menu.queue_free()
 		menu = null
 	interface.visible = not _args.has("vitrine") and not _args.has("sans-interface")
+	for i in int(_args.get("cocher", 0)):  # captures : objectifs déjà cochés
+		interface.post_it.check_next()
+	if _args.has("action"):  # captures : étiquette d'action affichée
+		Interface.show_action(str(_args["action"]))
 
 
 func _start_solo() -> void:

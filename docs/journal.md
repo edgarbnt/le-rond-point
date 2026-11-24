@@ -3,6 +3,17 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 24/11/2026 · Post-it du pense-bête et étiquette d'action (ticket #7)
+
+**Fait**
+- `PostIt` en haut à droite : « Aujourd'hui » et 3 objectifs au plus, en Caveat, retour à la ligne si besoin.
+  Cocher un objectif dessine la coche puis barre le texte (0,6 s), l'objectif reste 2,5 s puis laisse sa place au
+  suivant. Données de test dans `data/pense_bete.json` (textes de la fiche 01) en attendant le moteur de quêtes (P5).
+- `ActionLabel` : étiquette Dymo en bas au centre, `Interface.show_action(texte)` / `Interface.hide_action()`.
+  La touche affichée suit le dernier appareil utilisé (touche du clavier selon sa disposition, ou bouton A).
+- Animations : le post-it se colle à l'apparition de l'interface, l'étiquette glisse depuis le bas.
+- F7 coche l'objectif suivant (débogage) ; arguments de capture `--cocher=N` et `--action="…"`.
+
 ## 24/11/2026 · Éphéméride et fiche cartonnée (ticket #6)
 
 **Fait**
