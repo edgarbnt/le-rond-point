@@ -6,6 +6,7 @@ Objectif de la partie : faire construire **un rond-point** à Bourg-les-Dossiers
 Le but numéro un : **rigoler entre potes**. Les procédures sont vraies, le chaos vient des joueurs.
 
 - Décisions de cadrage (font autorité) : [`docs/cadrage.md`](docs/cadrage.md)
+- Direction artistique : [`docs/direction-artistique.md`](docs/direction-artistique.md)
 - Rôles et mécaniques : [`docs/roles-et-mecaniques.md`](docs/roles-et-mecaniques.md)
 - Fiches d'étape (le déroulé complet d'une partie) : [`docs/fiches/`](docs/fiches/00-vue-d-ensemble.md)
 - Conception, piliers, mécaniques, easter eggs : [`docs/conception.md`](docs/conception.md)
