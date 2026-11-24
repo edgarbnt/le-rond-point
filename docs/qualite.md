@@ -46,6 +46,13 @@ une image (`await tree.process_frame`) après avoir ajouté un nœud.
 4. Aucune nouvelle erreur dans le journal d'une partie de test (`tools/godot.sh journaux`).
 5. `docs/plan.md` est à jour (case cochée) et une ligne est ajoutée au journal de bord de la session.
 
+## Organisation sur GitHub
+
+- **Jalons** : un par palier du plan (P2 à P20). **Tickets** : une tâche par session, rattachée à son jalon.
+- **Étiquettes** : `bug`, `idée`, `technique`, `contenu`, `DA`, `documentation`, `bloquant`, `à décider`, `ne pas fusionner`.
+- **PR** : une par ticket ; fusion automatique quand les tests sont verts, sauf brouillon, `à décider` ou `ne pas fusionner`.
+- Détails du circuit et droits de décision : `CLAUDE.md`.
+
 ## Gestion des bugs connus
 
 Les bugs sont des tickets GitHub avec l'étiquette `bug`. Un bug bloquant passe avant la suite du plan.

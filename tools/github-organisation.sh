@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Crée ou met à jour les étiquettes et les jalons du dépôt (exécuté par l'action « Organisation »).
+# Modifier ce fichier puis le pousser sur main suffit à mettre GitHub à jour.
+set -euo pipefail
+REPO="${GITHUB_REPOSITORY:?}"
+
+label() { gh label create "$1" -R "$REPO" --color "$2" --description "$3" --force; }
+label "bug"              "d73a4a" "Quelque chose ne marche pas"
+label "idée"             "a2eeef" "Idée de mécanique, de bêtise, de contenu"
+label "technique"        "5319e7" "Moteur, réseau, outils, architecture"
+label "contenu"          "0e8a16" "Quêtes, procédures, dialogues, données de jeu"
+label "DA"               "fbca04" "Direction artistique, interface, sons"
+label "à décider"        "e99695" "Attend une décision de l'auteur : pas de fusion automatique"
+label "bloquant"         "b60205" "À traiter avant tout le reste"
+label "ne pas fusionner" "000000" "Empêche la fusion automatique"
+label "documentation"    "0075ca" "Docs, plan, journal"
+
+milestone() {  # titre, description
+  if gh api "repos/$REPO/milestones?state=all&per_page=100" --jq '.[].title' | grep -qxF "$1"; then
+    echo "Jalon existant : $1"
+  else
+    gh api "repos/$REPO/milestones" -f title="$1" -f description="$2" --jq '"Jalon créé : #\(.number) \(.title)"'
+  fi
+}
+milestone "P2 · Outillage qualité" "Journaux, bugs, tests, débogage, organisation"
+milestone "P3 · Nouveau look" "La direction artistique dans Godot"
+milestone "P4 · Objets physiques et chaos" "Porter, lancer, empiler, bousculer, tamponner, en coop"
+milestone "P5 · Documents et quêtes" "Documents à cases, quêtes en données, C'est vrai ?"
+milestone "P6 · Journée 1 jouable" "Cinématique dans la voiture + élections en tutoriel"
+milestone "P7 · Lobby, rôles, solo" "Choix des rôles, stagiaire, sauvegarde"
+milestone "P8 · Acte Le projet" "Journées 2 et 3"
+milestone "P9 · Acte Le budget" "Journée 4"
+milestone "P10 · Acte Le marché public" "Journées 5 et 6"
+milestone "P11 · Acte Les autorisations" "Journée 7"
+milestone "P12 · Acte Les travaux" "Journées 8 et 9"
+milestone "P13 · Inauguration et fin" "Journée 10, épilogue, bilan, trophées"
+milestone "P14 · Systèmes transverses" "Demandes courantes, imprévus, lettres de retour"
+milestone "P15 · Audio" "Musique, charabia, bruitages"
+milestone "P16 · Steam" "Lobbies, invitations, succès"
+milestone "P17 · Vérification juridique" "Toutes les règles relues sur Légifrance"
+milestone "P18 · Finitions" "Options, accessibilité, performances, anglais"
+milestone "P19 · Démo et tests joueurs" "Démo Steam, retours de vrais joueurs"
+milestone "P20 · Sortie" ""
+gh api "repos/$REPO/milestones?state=all&per_page=100" --jq '.[] | "#\(.number) \(.title)"'

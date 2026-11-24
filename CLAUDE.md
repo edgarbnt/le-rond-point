@@ -2,14 +2,36 @@
 
 ## Protocole de session (obligatoire)
 
-1. **En début de session** : lire `docs/plan.md` (section « Où on en est ») et la dernière entrée de `docs/journal.md`.
-   Vérifier les tickets GitHub ouverts avec l'étiquette `bug`.
-2. **Pendant** : suivre le palier en cours ; respecter la « définition de terminé » de `docs/qualite.md`.
-3. **En fin de session** (ou avant de rendre la main pour longtemps) : cocher les cases de `docs/plan.md`, mettre à jour
-   « Où on en est », ajouter une entrée en haut de `docs/journal.md`, commiter et pousser.
+1. **En début de session** : lire `docs/plan.md` (« Où on en est ») et la dernière entrée de `docs/journal.md`,
+   puis lister les tickets GitHub ouverts : d'abord ceux étiquetés `bloquant`, puis `bug`, puis ceux du **jalon en cours**.
+2. **Choisir un ticket** (le premier non bloqué du jalon en cours) et suivre le circuit ci-dessous.
+3. **En fin de session** : mettre à jour `docs/plan.md` (cases, « Où on en est ») et ajouter une entrée en haut de
+   `docs/journal.md`, dans la PR du ticket.
 
-Jeu coop (1 à 4) en 3ᵉ personne, Godot 4.5, satire exacte de l'administration française.
-Lire `docs/cadrage.md` (décisions qui font autorité) puis `docs/conception.md` avant tout travail de gameplay.
+## Circuit de travail : ticket → branche → PR → fusion automatique
+
+- **Un ticket = une tâche faisable en une session**, avec ses critères d'acceptation. Les tickets d'un palier sont créés
+  au début du palier, à partir de `docs/plan.md` et des fiches (`docs/fiches/`), rattachés au jalon du palier.
+- **Une branche par ticket** : `t<numéro>-<court-nom>` (ex. `t12-visages-peints`), partie de `main` à jour.
+- **Une PR par ticket**, avec le modèle (« Ferme #12 », vérifications cochées). Ne jamais pousser directement sur `main`.
+- **Fusion automatique** : l'action « Fusion automatique » fusionne la PR (squash) dès que les tests sont verts.
+  Elle ne fusionne pas une PR en brouillon ni une PR étiquetée `à décider` ou `ne pas fusionner`.
+- Si les tests échouent : corriger sur la même branche. Ne jamais désactiver ou contourner un test.
+- Étiquettes et jalons sont décrits dans `tools/github-organisation.sh` (synchronisés par l'action « Organisation »).
+
+## Droits de décision
+
+| L'agent décide seul | L'agent demande à l'auteur (étiquette `à décider`) |
+|---|---|
+| Architecture, structure du code, outils, tests | Toute nouvelle mécanique de jeu ou changement de règle du cadrage |
+| Corrections de bugs | Direction artistique : nouveau style, couleurs hors palette, nouveaux personnages |
+| Réglages fins dans l'esprit des docs (vitesses, tailles, timings) | Ton de l'humour, textes importants (cinématiques, dialogues clés) |
+| Découpage des paliers en tickets | Ajout ou suppression d'un palier, changement d'ordre |
+| Détails d'implémentation des fiches d'étape | Tout ce qui contredit `docs/cadrage.md` ou une fiche |
+| Sourcer une règle (avec sa source) | Présenter comme vraie une règle non sourcée (interdit) |
+
+En cas de doute sur une question de design : écrire la question dans le ticket, ajouter `à décider`,
+et passer au ticket suivant plutôt que d'inventer.
 
 ## Règles du projet
 

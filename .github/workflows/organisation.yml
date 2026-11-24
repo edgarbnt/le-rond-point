@@ -1,0 +1,21 @@
+name: Organisation
+# Synchronise les étiquettes et les jalons décrits dans tools/github-organisation.sh
+
+on:
+  push:
+    branches: [main]
+    paths: ["tools/github-organisation.sh", ".github/workflows/organisation.yml"]
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  etiquettes-et-jalons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Étiquettes et jalons
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/github-organisation.sh

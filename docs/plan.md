@@ -1,6 +1,8 @@
 # Plan de production
 
-> **Document de référence entre les sessions.** À lire en début de session, à mettre à jour en fin de session
+> **Document de référence entre les sessions.** Les paliers ici, les tâches détaillées dans les **tickets GitHub**
+> (un jalon par palier). Ce fichier ne descend pas plus bas que les cases ci-dessous.
+> À lire en début de session, à mettre à jour en fin de session
 > (cases cochées, statut des paliers, section « Où on en est »). L'historique détaillé est dans [`journal.md`](journal.md).
 >
 > Légende : ✅ terminé · 🔄 en cours · ⏳ à faire · ⏸ en pause. Chaque palier a un critère « **Terminé quand** »
@@ -11,8 +13,8 @@
 | | |
 |---|---|
 | **Dernière mise à jour** | 24/11/2026 |
-| **Palier en cours** | P2 · Outillage qualité (presque terminé) |
-| **Prochaine action** | Terminer P2, puis attaquer P3 · Nouveau look dans Godot |
+| **Palier en cours** | P3 · Nouveau look |
+| **Prochaine action** | Prendre le premier ticket ouvert du jalon « P3 · Nouveau look » sur GitHub |
 | **Version du jeu** | 0.2.0 |
 | **État des tests** | 19 tests automatiques + test de coop : tout passe |
 
@@ -22,8 +24,8 @@
 |---|---|---|
 | P0 | Préproduction (concept, cadrage, procédures, fiches, DA) | ✅ |
 | P1 | Socle technique (Godot, village, déplacement, coop locale) | ✅ |
-| P2 | Outillage qualité (journaux, bugs, tests, débogage, plan) | 🔄 |
-| P3 | Nouveau look (DA dans Godot) | ⏳ |
+| P2 | Outillage qualité (journaux, bugs, tests, débogage, plan, organisation GitHub) | ✅ |
+| P3 | Nouveau look (DA dans Godot) | 🔄 |
 | P4 | Objets physiques et chaos, synchronisés en coop | ⏳ |
 | P5 | Documents, quêtes en données, « C'est vrai ? » | ⏳ |
 | P6 | Tranche verticale : cinématique + journée 1 (élections) jouable | ⏳ |
@@ -70,7 +72,7 @@
 
 **Terminé quand** : deux joueurs se voient bouger en réseau local, tests verts en CI. ✔
 
-## P2 · Outillage qualité 🔄
+## P2 · Outillage qualité ✅
 
 - [x] Journal de partie (`Log`) : fichier par partie, niveaux, catégories, capture des erreurs du moteur
 - [x] Rapport de bug F8 : capture, journal, état de la partie
@@ -78,12 +80,13 @@
 - [x] Modèles de tickets GitHub (bug, idée)
 - [x] Captures de référence (`tools/godot.sh captures`), lecture du dernier journal (`tools/godot.sh journaux`)
 - [x] Plan (ce fichier), journal de bord, document qualité, protocole de session dans `CLAUDE.md`
-- [ ] Vérifier la CI sur GitHub après ces ajouts
-- [ ] Arguments de débogage pour aller directement à une journée (`--jour=5`), une fois les journées en place (P6)
+- [x] Vérifier la CI sur GitHub après ces ajouts
+- [x] Organisation GitHub : jalons (un par palier), étiquettes, modèle de PR, fusion automatique si les tests sont verts
+- [x] Droits de décision et circuit ticket → branche → PR dans `CLAUDE.md`
 
 **Terminé quand** : un bug peut être signalé avec F8 et joint à un ticket ; chaque session sait où on en est en lisant ce fichier.
 
-## P3 · Nouveau look ⏳
+## P3 · Nouveau look 🔄
 
 - [ ] Personnages à grosse tête (proportions de la planche), attributs de rôle (écharpe, badge, chemise verte, gilet)
 - [ ] Visages peints : textures par expression (content, énervé, endormi, paniqué, fier), changement en jeu
@@ -124,6 +127,7 @@
 ## P6 · Tranche verticale : journée 1 ⏳
 
 - [ ] Système de journées (horloge, ouverture, pause déjeuner, ellipses, éphéméride)
+- [ ] Argument de débogage pour aller directement à une journée (`--jour=5`)
 - [ ] Cinématique dans la voiture
 - [ ] Campagne (tutoriel intégré), bureau de vote, dépouillement, installation du conseil
 - [ ] Popularité de départ calculée

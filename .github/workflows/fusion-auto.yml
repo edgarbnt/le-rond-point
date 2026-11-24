@@ -1,0 +1,34 @@
+name: Fusion automatique
+# Fusionne une PR quand les tests sont verts, sauf si elle est en brouillon
+# ou porte l'étiquette « à décider » ou « ne pas fusionner ».
+
+on:
+  workflow_run:
+    workflows: ["Tests"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  fusion:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fusionner si la PR est prête
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          pr=$(gh pr list -R "$REPO" --head "$BRANCH" --state open --json number,isDraft,headRefOid,labels --jq '.[0]')
+          if [ -z "$pr" ] || [ "$pr" = "null" ]; then echo "Aucune PR ouverte pour $BRANCH"; exit 0; fi
+          num=$(echo "$pr" | jq -r .number)
+          if [ "$(echo "$pr" | jq -r .headRefOid)" != "$SHA" ]; then echo "PR #$num : de nouveaux commits attendent leurs tests"; exit 0; fi
+          if [ "$(echo "$pr" | jq -r .isDraft)" = "true" ]; then echo "PR #$num en brouillon"; exit 0; fi
+          if echo "$pr" | jq -e '.labels[].name | select(. == "à décider" or . == "ne pas fusionner")' >/dev/null; then
+            echo "PR #$num bloquée par une étiquette"; exit 0; fi
+          gh pr merge -R "$REPO" "$num" --squash --delete-branch
+          echo "PR #$num fusionnée"
