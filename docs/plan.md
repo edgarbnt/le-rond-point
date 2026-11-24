@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 24/11/2026 |
 | **Palier en cours** | P3 · Nouveau look |
-| **Prochaine action** | Ticket #4 · Lumière selon l'heure et palette selon la saison (jalon « P3 · Nouveau look ») |
+| **Prochaine action** | Ticket #5 · Polices libres intégrées au jeu (jalon « P3 · Nouveau look ») |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 35 tests automatiques + test de coop (avec les expressions) : tout passe |
+| **État des tests** | 43 tests automatiques + test de coop (avec les expressions) : tout passe |
 
 ## Vue d'ensemble
 
@@ -90,7 +90,7 @@
 
 - [x] Personnages à grosse tête (proportions de la planche), attributs de rôle (écharpe, badge, chemise verte, gilet)
 - [x] Visages peints : textures par expression (content, énervé, endormi, paniqué, fier), changement en jeu
-- [ ] Lumière selon l'heure (matin, midi, fin d'après-midi) et palette selon la saison
+- [x] Lumière selon l'heure (matin, midi, fin d'après-midi) et palette selon la saison
 - [ ] Interface papeterie : éphéméride, post-it, fiche cartonnée (budget, popularité), étiquette d'action
 - [ ] Bulles de dialogue tapées à la machine
 - [ ] Logo panneau routier dans le menu

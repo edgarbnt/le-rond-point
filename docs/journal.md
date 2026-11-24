@@ -3,6 +3,27 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 24/11/2026 · Lumière selon l'heure, couleurs selon la saison (ticket #4)
+
+**Fait**
+- `data/ambiances.json` : les 7 ambiances de la planche (élections, projet, budget, marché, travaux, réception,
+  inauguration) et 3 moments (matin 8h30, midi 12h30, fin d'après-midi 16h45), avec leurs couleurs.
+- Nœud `Ambiance` (remplace l'environnement fixe de `main.gd`) : soleil (hauteur et direction selon l'heure, couleur
+  teintée par le moment, plus doux par temps couvert), ciel dégradé, lumière ambiante, brouillard.
+  L'heure glisse vers sa cible (au plus 1,5 h de jeu par seconde) : jamais de saut de lumière.
+- Le village se recolore : sol, feuillage (avec ses nuances), fleurs ou fruits de saison sur les arbres, arbres nus en
+  novembre (branches).
+- Arguments `--saison=automne` (ou `--saison=travaux`) et `--heure=16:45`. F5 : +1 h, F6 : saison suivante (débogage).
+- Captures 07 à 09 dans `tools/godot.sh captures` (matin aux élections, fin d'après-midi aux travaux, midi en novembre).
+
+**Décisions notables**
+- Le fond beige uni laisse la place au ciel de la saison (planche, section 5).
+- Reflets du ciel désactivés : ils délavaient la matière peinte à midi.
+- La pluie (ambiance « budget ») fait l'objet du ticket #15 (jalon P9), comme le permettait le ticket #4.
+
+**En suspens**
+- L'ambiance est réglée sur chaque ordinateur ; l'horloge de partie (P6) la pilotera depuis l'hôte.
+
 ## 24/11/2026 · Visages peints (ticket #3)
 
 **Fait**
