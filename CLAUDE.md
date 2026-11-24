@@ -1,7 +1,7 @@
 # Le Rond-Point : consignes pour Claude Code
 
 Jeu coop (1 à 4) en 3ᵉ personne, Godot 4.5, satire exacte de l'administration française.
-Lire `docs/conception.md` avant tout travail de gameplay.
+Lire `docs/cadrage.md` (décisions qui font autorité) puis `docs/conception.md` avant tout travail de gameplay.
 
 ## Règles du projet
 

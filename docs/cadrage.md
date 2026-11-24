@@ -1,0 +1,53 @@
+# Cadrage des règles
+
+> Décisions fondamentales prises avec l'auteur. Chaque décision a sa date ; on n'y revient que volontairement.
+> Ce document fait autorité sur `conception.md` en cas de contradiction.
+
+## Décisions (24/11/2026)
+
+| Sujet | Décision | Ce que ça implique |
+|---|---|---|
+| Contenu | **Une seule grande quête : le rond-point.** D'autres grandes quêtes peut-être plus tard. | Tout le contenu sert ce projet : étapes, imprévus, easter eggs. |
+| Durée | **Partie d'environ 1 heure.** | Rejouable ; chaque partie tire des imprévus différents. |
+| Rôles | **Rôles légers** : 1 ou 2 pouvoirs exclusifs par rôle, tout le reste ouvert à tous. | Il faut se parler et se passer les dossiers, sans que personne ne soit bloqué. |
+| Défaite | **Rare et drôle** : on peut perdre les élections de mi-partie si la popularité est trop basse. Sinon, une note de fin. | Cinématique de défaite ridicule ; note de fin à concevoir. |
+| Temps | **Journées accélérées** : une journée de mairie (8h30 – 17h) dure environ 5 minutes ; une dizaine de journées par partie. | Horaires d'ouverture, pause déjeuner ; les délais légaux sont sautés par des ellipses (« Deux mois plus tard… »). |
+| Solo | **Coop d'abord (2 à 4), solo possible.** | En solo : moins de demandes simultanées, un PNJ stagiaire qui aide un peu. Démo Steam jouable seul. |
+| Jauges | **Budget communal + popularité.** | La popularité décide des élections ; le budget crée les dilemmes (devis, subventions, dépenses folles). |
+| Chaos physique | **Fort** : on peut bousculer un copain, il tombe en poupée de chiffon et lâche ses dossiers. Sols glissants, feuilles qui s'envolent. | Physique des personnages et des objets prioritaire dans le développement. |
+| Saboteur | **Plus tard, en option** (mode « Opposition municipale »). | La première version est une coop pure. |
+| Vocal | **Vocal externe d'abord** (Discord, Steam) + émotes et ping dans le jeu. | Chat vocal de proximité seulement s'il reste du temps. |
+
+## Proposition : les rôles (à valider)
+
+| Rôle | Pouvoirs exclusifs | Idée drôle |
+|---|---|---|
+| **Maire** | Signer ; présider le conseil municipal ; prendre les arrêtés. | Porte l'écharpe. S'il la prête, les PNJ appellent l'autre « Monsieur le Maire ». |
+| **Secrétaire de mairie** | Utiliser l'ordinateur et les plateformes en ligne ; tenir le registre ; le tampon officiel. | La secrétaire a toujours raison. Elle seule sait où est la clé de l'armoire. |
+| **Agent technique** | Conduire les engins ; ouvrir le local technique ; réparer (photocopieuse, éclairage). | Le gilet orange, et le droit de dire « c'est pas prévu dans la fiche de poste ». |
+| **Adjoint(e)** | Recevoir les habitants (popularité) ; remplacer le maire s'il lui délègue sa signature. | La délégation de signature existe vraiment (arrêté de délégation, à sourcer). |
+
+À 2 ou 3 joueurs, on cumule des rôles. En solo, on a tous les pouvoirs, avec le stagiaire PNJ.
+
+## Proposition : la partie d'une heure (à valider)
+
+Une dizaine de journées d'environ 5 minutes, découpées en actes. Les étapes réelles sont **à sourcer** avant d'entrer dans le jeu.
+
+| Acte | Journées | Ce qu'on fait | Exemples d'actions |
+|---|---|---|---|
+| 1. Le projet | 1 – 2 | Lancer le projet, trouver l'argent | Délibération du conseil ; devis ; dossier de subvention de l'État (DETR, déjà prototypé) |
+| 2. Le budget | 3 – 4 | Faire voter le budget, obtenir les subventions | Vote du budget en conseil ; ellipse « deux mois plus tard » ; réponse du préfet |
+| ★ Mi-partie | 5 | **Élections municipales** | La popularité décide. Défaite possible. (Dans la réalité, ce genre de projet traverse souvent une élection.) |
+| 3. Le marché public | 6 – 7 | Choisir l'entreprise | Consultation des entreprises, analyse des offres, l'entreprise perdante qui conteste |
+| 4. Les autorisations | 7 – 8 | Pouvoir fermer le carrefour | Arrêté de circulation, panneaux de déviation, avis de l'architecte des Bâtiments de France si un monument est proche |
+| 5. Les travaux | 8 – 9 | Construire | Engins, riverains en colère, imprévus de chantier, choix de la sculpture centrale |
+| 6. L'inauguration | 10 | Couper le ruban | Discours, ciseaux géants, quelqu'un tombe dans la fontaine. Note de fin. |
+
+En parallèle, tout au long de la partie : les demandes courantes de la mairie (état civil, courrier, doléances), qui jouent sur la popularité, et les imprévus tirés au hasard.
+
+## Questions encore ouvertes
+
+- Ton et limites de l'humour.
+- Comment le jeu guide les joueurs (liste de tâches précise ou découverte).
+- Ce qui se passe quand on se trompe de procédure.
+- Forme de la note de fin.
