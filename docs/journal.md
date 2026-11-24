@@ -3,6 +3,29 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 24/11/2026 · Personnages à grosse tête (ticket #2)
+
+**Fait**
+- `PersonModel` refait d'après la planche : tête 0,62 × 0,58 × 0,58 (≈ 1/3 de la hauteur), corps cubique, jambes courtes,
+  pivot de tête exposé (pour les expressions du ticket #3). Cotes de la planche réduites de `SCALE = 0,8` pour rester
+  à l'échelle du village (≈ 1,1 m avec les cheveux).
+- Coiffures : côtés, carré, chignon, casquette, courts. Lunettes et moustache en petits cubes (remplacés par la texture
+  peinte au ticket #3).
+- Paramètre `role` (`apply_role`) : tenue par défaut + attribut fixe toujours présent (écharpe, badge, chemise verte
+  dans la main, gilet orange à bandes + casquette). Joueurs : J1 maire, J2 adjoint(e), J3 secrétaire, J4 agent.
+- Capsule de collision, repère et étiquette du joueur calés sur `PersonModel.HEIGHT`.
+- Capture `--vitrine` (les 4 rôles côte à côte), ajoutée à `tools/godot.sh captures` (`05-roles.png`).
+- Le lanceur de tests compte en échec un fichier de test qui ne se charge pas (avant : il bloquait sans fin).
+
+**Décisions notables**
+- Couleurs des tenues de rôle ajoutées à `palette.gd` (reprises de la planche de DA, pas de nouvelle couleur).
+- Les joueurs ne portent plus leur couleur J1–J4 sur le corps : la tenue du rôle l'emporte, la couleur reste sur l'étiquette.
+
+- La capture `02-mairie` entre vraiment dans la mairie (départ dans l'axe de la porte : avant, J1 butait sur le mur).
+
+**En suspens**
+- Ticket suivant : #3 (visages peints), qui s'appuie sur le pivot `head` et les options lunettes / moustache.
+
 ## 24/11/2026 · Préproduction complète, socle, outillage
 
 **Fait**

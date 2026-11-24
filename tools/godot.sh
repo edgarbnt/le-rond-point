@@ -51,9 +51,10 @@ case "$cmd" in
     ensure; import
     dir="$(realpath -m "${1:-$ROOT/.tools/captures}")"; mkdir -p "$dir"
     "$0" shot "$dir/01-place.png" --shot-at=1.5 >/dev/null
-    "$0" shot "$dir/02-mairie.png" --autowalk=3.4 >/dev/null
+    "$0" shot "$dir/02-mairie.png" --spawn=0,1 --autowalk=3 >/dev/null
     "$0" shot "$dir/03-carrefour.png" --spawn=5,6 --yaw=0.8 --shot-at=1.5 >/dev/null
     "$0" shot "$dir/04-menu.png" --menu --shot-at=1 >/dev/null
+    "$0" shot "$dir/05-roles.png" --vitrine --spawn=-6,6 --shot-at=1 >/dev/null
     ls "$dir" ;;
   journaux)
     d="$HOME/.local/share/godot/app_userdata/Le Rond-Point/logs"
