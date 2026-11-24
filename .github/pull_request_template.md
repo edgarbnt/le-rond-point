@@ -1,6 +1,6 @@
 ## Ce que fait cette PR
 
-Ferme #
+Closes #
 
 ## Comment c'est vérifié
 
