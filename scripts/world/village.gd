@@ -348,9 +348,10 @@ func _build_crossroads() -> void:
 		add_child(g)
 		cylinder(0.03, 0.03, 1.1, 4, Vector3(0, 0.55, 0), Color("c9c2b8"), g)
 		var plate := cylinder(0.22, 0.22, 0.03, 8, Vector3(0, 1.2, 0.04), Color("c8372d"), g)
-		plate.rotation.x = PI / 2.0
-		plate.rotation.y = PI / 8.0
-		label("STOP", Vector3(0, 1.2, 0.06), 30, Color.WHITE, g)
+		plate.name = "PlaqueStop"
+		# d'abord tourner l'octogone sur son axe, ensuite le redresser face à la route
+		plate.basis = Basis(Vector3.RIGHT, PI / 2.0) * Basis(Vector3.UP, PI / 8.0)
+		label("STOP", Vector3(0, 1.2, 0.07), 26, Color.WHITE, g).name = "TexteStop"
 		_solid(Vector3(0.12, 1.2, 0.12), Vector3(s[0], 0.6, s[1]))
 
 
