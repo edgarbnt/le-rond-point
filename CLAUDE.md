@@ -1,5 +1,13 @@
 # Le Rond-Point : consignes pour Claude Code
 
+## Protocole de session (obligatoire)
+
+1. **En début de session** : lire `docs/plan.md` (section « Où on en est ») et la dernière entrée de `docs/journal.md`.
+   Vérifier les tickets GitHub ouverts avec l'étiquette `bug`.
+2. **Pendant** : suivre le palier en cours ; respecter la « définition de terminé » de `docs/qualite.md`.
+3. **En fin de session** (ou avant de rendre la main pour longtemps) : cocher les cases de `docs/plan.md`, mettre à jour
+   « Où on en est », ajouter une entrée en haut de `docs/journal.md`, commiter et pousser.
+
 Jeu coop (1 à 4) en 3ᵉ personne, Godot 4.5, satire exacte de l'administration française.
 Lire `docs/cadrage.md` (décisions qui font autorité) puis `docs/conception.md` avant tout travail de gameplay.
 
@@ -31,11 +39,17 @@ Lire `docs/cadrage.md` (décisions qui font autorité) puis `docs/conception.md`
 - Un nœud synchronisé crée son `MultiplayerSynchronizer` dans `_init()` et fixe son autorité dans `_enter_tree()`.
 - Tout effet visuel « local » (vue en coupe, caméra) ne réagit qu'au joueur local (`Player.is_local()`).
 
+## Journaux et bugs
+
+- Jamais de `print()` dans le jeu : `Log.info("catégorie", "message")` (voir `docs/qualite.md`).
+- Le dernier journal de partie : `tools/godot.sh journaux`. F8 en jeu crée un rapport de bug, F3 affiche le débogage.
+
 ## Vérifier son travail
 
 ```bash
 tools/godot.sh test                                   # doit afficher « 0 échec(s) »
 tools/godot.sh coop-test                              # doit afficher « Coop : OK »
+tools/godot.sh captures                               # captures de référence dans .tools/captures/
 tools/godot.sh shot /chemin/capture.png --autowalk=3  # puis regarder l'image
 ```
 

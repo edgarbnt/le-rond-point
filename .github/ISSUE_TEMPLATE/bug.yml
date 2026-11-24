@@ -1,0 +1,41 @@
+name: Bug
+description: Quelque chose ne marche pas comme prévu
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci ! Le plus utile : appuyer sur **F8** en jeu au moment du problème, puis joindre le dossier créé
+        (capture.png, journal.txt, etat.json). Le chemin s'affiche en bas de l'écran.
+  - type: textarea
+    id: quoi
+    attributes:
+      label: Ce qui s'est passé
+      placeholder: "Ex. : en lançant un dossier à J2, il traverse le mur de la mairie."
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Ce qui aurait dû se passer
+  - type: textarea
+    id: refaire
+    attributes:
+      label: Comment le refaire
+      placeholder: "1. Héberger une partie à 2\n2. ...\n3. ..."
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode de jeu
+      options: ["Solo", "Hôte", "Client", "Je ne sais pas"]
+  - type: dropdown
+    id: frequence
+    attributes:
+      label: Fréquence
+      options: ["À chaque fois", "Souvent", "Une seule fois"]
+  - type: textarea
+    id: rapport
+    attributes:
+      label: Rapport F8 (fichiers joints) ou extrait du journal
+      description: Glisser ici capture.png, journal.txt et etat.json.

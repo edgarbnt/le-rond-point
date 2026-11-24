@@ -1,0 +1,21 @@
+name: Idée ou bêtise à ajouter
+description: Une mécanique, un easter egg, une règle réelle, une lettre de retour…
+title: "[Idée] "
+labels: ["idée"]
+body:
+  - type: textarea
+    id: idee
+    attributes:
+      label: L'idée
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options: ["Mécanique", "Bêtise / easter egg", "Règle réelle (à sourcer)", "Lettre de retour", "Direction artistique", "Autre"]
+  - type: input
+    id: source
+    attributes:
+      label: Source (si c'est une règle réelle)
+      placeholder: "Lien Légifrance, service-public.fr, préfecture…"

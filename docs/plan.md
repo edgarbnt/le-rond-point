@@ -1,0 +1,205 @@
+# Plan de production
+
+> **Document de référence entre les sessions.** À lire en début de session, à mettre à jour en fin de session
+> (cases cochées, statut des paliers, section « Où on en est »). L'historique détaillé est dans [`journal.md`](journal.md).
+>
+> Légende : ✅ terminé · 🔄 en cours · ⏳ à faire · ⏸ en pause. Chaque palier a un critère « **Terminé quand** »
+> vérifiable : on ne coche pas un palier tant que ce critère n'est pas rempli.
+
+## Où on en est
+
+| | |
+|---|---|
+| **Dernière mise à jour** | 24/11/2026 |
+| **Palier en cours** | P2 · Outillage qualité (presque terminé) |
+| **Prochaine action** | Terminer P2, puis attaquer P3 · Nouveau look dans Godot |
+| **Version du jeu** | 0.2.0 |
+| **État des tests** | 19 tests automatiques + test de coop : tout passe |
+
+## Vue d'ensemble
+
+| Palier | Contenu | Statut |
+|---|---|---|
+| P0 | Préproduction (concept, cadrage, procédures, fiches, DA) | ✅ |
+| P1 | Socle technique (Godot, village, déplacement, coop locale) | ✅ |
+| P2 | Outillage qualité (journaux, bugs, tests, débogage, plan) | 🔄 |
+| P3 | Nouveau look (DA dans Godot) | ⏳ |
+| P4 | Objets physiques et chaos, synchronisés en coop | ⏳ |
+| P5 | Documents, quêtes en données, « C'est vrai ? » | ⏳ |
+| P6 | Tranche verticale : cinématique + journée 1 (élections) jouable | ⏳ |
+| P7 | Lobby, rôles, solo (stagiaire), sauvegarde | ⏳ |
+| P8 | Acte « Le projet » (journées 2 – 3) | ⏳ |
+| P9 | Acte « Le budget » (journée 4) | ⏳ |
+| P10 | Acte « Le marché public » (journées 5 – 6) | ⏳ |
+| P11 | Acte « Les autorisations » (journée 7) | ⏳ |
+| P12 | Acte « Les travaux » (journées 8 – 9) | ⏳ |
+| P13 | Inauguration, épilogue, bilan et trophées | ⏳ |
+| P14 | Systèmes transverses : demandes courantes, imprévus, lettres de retour | ⏳ |
+| P15 | Audio : musique, charabia, bruitages | ⏳ |
+| P16 | Steam : lobbies, invitations, succès | ⏳ |
+| P17 | Vérification juridique complète (toutes les règles sur Légifrance) | ⏳ |
+| P18 | Finitions : options, accessibilité, performances, traduction anglaise | ⏳ |
+| P19 | Démo Steam et tests avec de vrais joueurs | ⏳ |
+| P20 | Sortie | ⏳ |
+
+> L'ordre P8 → P13 peut s'entrelacer avec P14 et P15 : les systèmes transverses servent tous les actes.
+
+---
+
+## P0 · Préproduction ✅
+
+- [x] Recherche d'idées, choix du concept
+- [x] Prototypes web : 6 pistes graphiques, fusion D×B, prototype jouable
+- [x] Cadrage des règles (`cadrage.md`)
+- [x] Rôles et mécaniques (`roles-et-mecaniques.md`)
+- [x] Procédures sourcées (`procedures.md`, `data/regles.json`)
+- [x] Histoire, prologue, épilogue
+- [x] 12 fiches d'étape (`fiches/`)
+- [x] Direction artistique (`direction-artistique.md` + planche)
+
+**Terminé quand** : chaque étape de la partie a sa fiche, la DA est validée. ✔
+
+## P1 · Socle technique ✅
+
+- [x] Projet Godot 4.5, rendu Compatibility, contrôles ZQSD/WASD/manette
+- [x] Village porté du prototype, vue en coupe de la mairie
+- [x] Joueur 3e personne, caméra
+- [x] Coop en réseau local jusqu'à 4 (menu, apparition, synchronisation)
+- [x] Tests automatiques, test de coop, captures sans écran, CI GitHub Actions
+- [x] Git LFS
+
+**Terminé quand** : deux joueurs se voient bouger en réseau local, tests verts en CI. ✔
+
+## P2 · Outillage qualité 🔄
+
+- [x] Journal de partie (`Log`) : fichier par partie, niveaux, catégories, capture des erreurs du moteur
+- [x] Rapport de bug F8 : capture, journal, état de la partie
+- [x] Affichage de débogage F3
+- [x] Modèles de tickets GitHub (bug, idée)
+- [x] Captures de référence (`tools/godot.sh captures`), lecture du dernier journal (`tools/godot.sh journaux`)
+- [x] Plan (ce fichier), journal de bord, document qualité, protocole de session dans `CLAUDE.md`
+- [ ] Vérifier la CI sur GitHub après ces ajouts
+- [ ] Arguments de débogage pour aller directement à une journée (`--jour=5`), une fois les journées en place (P6)
+
+**Terminé quand** : un bug peut être signalé avec F8 et joint à un ticket ; chaque session sait où on en est en lisant ce fichier.
+
+## P3 · Nouveau look ⏳
+
+- [ ] Personnages à grosse tête (proportions de la planche), attributs de rôle (écharpe, badge, chemise verte, gilet)
+- [ ] Visages peints : textures par expression (content, énervé, endormi, paniqué, fier), changement en jeu
+- [ ] Lumière selon l'heure (matin, midi, fin d'après-midi) et palette selon la saison
+- [ ] Interface papeterie : éphéméride, post-it, fiche cartonnée (budget, popularité), étiquette d'action
+- [ ] Bulles de dialogue tapées à la machine
+- [ ] Logo panneau routier dans le menu
+- [ ] Captures de référence mises à jour
+
+**Terminé quand** : les captures de référence ressemblent à la planche de DA.
+
+## P4 · Objets physiques et chaos ⏳
+
+- [ ] Objets portables : prendre, porter (outil en main + pile dans les bras), poser, lancer
+- [ ] Pile qui vacille, chute au-delà d'environ 6 documents dans un virage
+- [ ] Bousculade : chute en poupée de chiffon, on lâche tout
+- [ ] Le tampon : viser, tamponner n'importe quoi (documents, collègues)
+- [ ] Synchronisation réseau (l'hôte fait autorité sur les objets)
+- [ ] Statistiques pour les trophées (chutes, lancers, coups de tampon)
+- [ ] Test automatique : un objet lancé par le client arrive au même endroit chez l'hôte
+
+**Terminé quand** : à 2 en réseau, on se lance un dossier, on se bouscule, on se tamponne, et c'est drôle.
+
+## P5 · Documents et quêtes en données ⏳
+
+- [ ] Modèle de document : type, chemise de couleur, cases (champs, signature, tampon, date, agrafe)
+- [ ] Vue rapprochée d'un document (formulaire avec ses cases)
+- [ ] Mini-jeux courts : signer, tamponner, remplir un champ
+- [ ] Format de quête en données (étapes, conditions, pièces, PNJ) + moteur de quêtes
+- [ ] Courrier, envois, retours différés (lettres de retour)
+- [ ] « C'est vrai ? » branché sur `data/regles.json` (seules les règles affichables)
+- [ ] Pense-bête alimenté par la quête en cours, indices de la secrétaire générale
+- [ ] Portage de la quête DETR du prototype comme premier essai
+- [ ] Tests : une quête se termine par un chemin scripté ; un document incomplet revient
+
+**Terminé quand** : la quête DETR se joue de bout en bout à partir de fichiers de données.
+
+## P6 · Tranche verticale : journée 1 ⏳
+
+- [ ] Système de journées (horloge, ouverture, pause déjeuner, ellipses, éphéméride)
+- [ ] Cinématique dans la voiture
+- [ ] Campagne (tutoriel intégré), bureau de vote, dépouillement, installation du conseil
+- [ ] Popularité de départ calculée
+- [ ] Captures et partie scriptée automatique de la journée 1
+
+**Terminé quand** : on joue la journée 1 à 2 ou 4, du lancement à « Six mois plus tard… ».
+
+## P7 · Lobby, rôles, solo, sauvegarde ⏳
+
+- [ ] Lobby : choix des rôles, personnalisation (prénom, apparence)
+- [ ] Répartition automatique des rôles à 2 et 3 joueurs
+- [ ] Solo : tous les pouvoirs + stagiaire PNJ
+- [ ] Pouvoirs exclusifs appliqués (signature, ordinateur, engins, accueil)
+- [ ] Sauvegarde entre les journées (reprendre une partie)
+
+**Terminé quand** : une partie démarre à 1, 2, 3 ou 4 joueurs avec les bons rôles.
+
+## P8 à P13 · Les actes ⏳
+
+Pour chaque acte, la fiche correspondante (`docs/fiches/`) sert de cahier des charges. Liste type :
+
+- [ ] Lieux et PNJ (avec leurs lubies)
+- [ ] Documents et quête de l'acte (en données)
+- [ ] Mini-jeux propres à l'acte
+- [ ] Ce qui peut rater et lettres de retour
+- [ ] Imprévus propres, bêtises et easter eggs
+- [ ] Équilibrage (budget, popularité, durée ~5 min par journée)
+- [ ] Partie scriptée automatique de l'acte + captures
+
+| Palier | Acte | Fiche |
+|---|---|---|
+| P8 | Le projet | `fiches/02-le-projet.md` |
+| P9 | Le budget (table aux cubes) | `fiches/03-le-budget.md` |
+| P10 | Le marché public (course au recours) | `fiches/04-le-marche-public.md` |
+| P11 | Les autorisations (déviation) | `fiches/05-les-autorisations.md` |
+| P12 | Les travaux (réception) | `fiches/06-les-travaux.md` |
+| P13 | Inauguration, épilogue, bilan, trophées | `fiches/07-…`, `fiches/11-…` |
+
+**Terminé quand** (chaque acte) : il se joue de bout en bout à 1 et à 4 joueurs, sans blocage, en 5 à 10 minutes par journée.
+
+## P14 · Systèmes transverses ⏳
+
+- [ ] Demandes courantes (`fiches/08`) : file d'attente, patience, catalogue
+- [ ] Imprévus (`fiches/09`) : tirage, règles, catalogue
+- [ ] Lettres de retour (`fiches/10`) : modèle, personnalisation avec des détails de la partie
+
+## P15 · Audio ⏳
+
+- [ ] Voix en charabia par personnage
+- [ ] Musique (fanfare, bal musette), tempo d'urgence
+- [ ] Bruitages : tampon, papier, photocopieuse, chute, klaxon
+
+## P16 · Steam ⏳
+
+- [ ] Compte Steamworks et page du jeu (par l'auteur)
+- [ ] GodotSteam : lobbies, invitations d'amis, transport réseau
+- [ ] Succès (repris des trophées)
+
+## P17 · Vérification juridique ⏳
+
+- [ ] Relire sur Légifrance chaque règle `source_officielle` → `verifie`
+- [ ] Sourcer ou retirer chaque règle `a_verifier`
+- [ ] Sourcer les points « à sourcer » des fiches (bureau de vote, préséances, buvette, etc.)
+
+**Terminé quand** : `data/regles.json` ne contient plus de règle affichée sans statut `verifie`.
+
+## P18 à P20 · Finitions, démo, sortie ⏳
+
+- [ ] Options (graphismes, son, touches), accessibilité (tailles de texte, daltonisme pour les chemises)
+- [ ] Performances (cible : 60 i/s sur une machine modeste et le Steam Deck)
+- [ ] Traduction anglaise
+- [ ] Démo Steam (journée 1, éventuellement 2), tests avec de vrais joueurs, corrections
+- [ ] Sortie
+
+---
+
+## Décisions et documents de référence
+
+`cadrage.md` (décisions) · `roles-et-mecaniques.md` · `fiches/` · `procedures.md` · `direction-artistique.md` · `qualite.md`

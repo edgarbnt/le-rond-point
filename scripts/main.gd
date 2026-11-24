@@ -9,6 +9,7 @@ extends Node3D
 ##   --screenshot=/chemin.png   capture une image puis quitte
 ##   --shot-at=1.0              moment de la capture (secondes de jeu)
 ##   --autowalk=2.5             le joueur local marche tout droit pendant N secondes
+##   --spawn=x,z                position de départ du joueur local
 ##   --yaw=0.6                  angle de la caméra (radians)
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
@@ -28,7 +29,10 @@ var _reported := false
 
 func _ready() -> void:
 	_args = _parse_args()
+	add_to_group("bug_state")
+	Log.info("jeu", "Démarrage, arguments : %s" % [_args])
 	_build_environment()
+	add_child(DebugOverlay.new())
 	village = Village.new()
 	add_child(village)
 	rig = CameraRig.new()
@@ -78,6 +82,7 @@ func _close_menu() -> void:
 
 
 func _start_solo() -> void:
+	Log.info("reseau", "Partie solo")
 	Net.leave()
 	_close_menu()
 	_spawn_for(1)
@@ -85,6 +90,7 @@ func _start_solo() -> void:
 
 func _start_host() -> void:
 	var err := Net.host()
+	Log.info("reseau", "Hébergement sur le port %d : %s" % [Net.PORT, error_string(err)])
 	if err != OK:
 		_fail("Impossible d'héberger (le port %d est peut-être déjà utilisé)." % Net.PORT)
 		return
@@ -97,6 +103,7 @@ func _start_join(address: String) -> void:
 		_fail("Indique l'adresse de l'hôte.")
 		return
 	var err := Net.join(address)
+	Log.info("reseau", "Connexion à %s : %s" % [address, error_string(err)])
 	if err != OK:
 		_fail("Adresse invalide.")
 		return
@@ -114,10 +121,11 @@ func _fail(message: String) -> void:
 		menu.set_status(message)
 		menu.set_busy(false)
 	else:
-		push_error(message)
+		Log.error("menu", message)
 
 
 func _back_to_menu(message: String) -> void:
+	Log.warn("reseau", "Retour au menu : " + message)
 	Net.last_message = message
 	Net.leave()
 	get_tree().reload_current_scene()
@@ -126,11 +134,13 @@ func _back_to_menu(message: String) -> void:
 # ---------------------------------------------------------------- joueurs (côté hôte)
 
 func _on_peer_connected(id: int) -> void:
+	Log.info("reseau", "Pair connecté : %d" % id)
 	if multiplayer.is_server():
 		_spawn_for(id)
 
 
 func _on_peer_disconnected(id: int) -> void:
+	Log.info("reseau", "Pair déconnecté : %d" % id)
 	if not multiplayer.is_server():
 		return
 	_slots.erase(id)
@@ -142,8 +152,10 @@ func _on_peer_disconnected(id: int) -> void:
 func _spawn_for(id: int) -> void:
 	var slot := Slots.first_free(_slots.values(), Net.MAX_PLAYERS)
 	if slot < 0:
+		Log.warn("joueurs", "Partie pleine, le joueur %d n'a pas de place" % id)
 		return
 	_slots[id] = slot
+	Log.info("joueurs", "Apparition du joueur %d (place J%d)" % [id, slot + 1])
 	spawner.spawn({"id": id, "slot": slot})
 
 
@@ -155,7 +167,18 @@ func _spawn_player(data: Variant) -> Node:
 	p.peer_id = d["id"]
 	p.slot = d["slot"]
 	p.position = Slots.spawn_position(p.slot)
+	if _args.has("spawn") and p.peer_id == multiplayer.get_unique_id():
+		var xz := str(_args["spawn"]).split(",")
+		p.position = Vector3(float(xz[0]), 0, float(xz[1]))
 	return p
+
+
+## Pour les rapports de bug (F8) : l'état de la partie.
+func bug_state() -> Dictionary:
+	var ps := []
+	for p: Player in players.get_children():
+		ps.append({"id": p.peer_id, "place": p.slot + 1, "local": p.is_local(), "position": str(p.global_position)})
+	return {"temps_simule": _sim_time, "joueurs": ps, "camera_yaw": rig.yaw if rig != null else 0.0}
 
 
 func _local_player() -> Player:
@@ -211,14 +234,14 @@ func _net_report() -> void:
 		var dist := p.global_position.distance_to(Slots.spawn_position(p.slot))
 		moved[p.peer_id] = dist
 		parts.append("J%d(id %d, local=%s) a bougé de %.1f m" % [p.slot + 1, p.peer_id, p.is_local(), dist])
-	print("RAPPORT moi=%d joueurs=%d : %s" % [multiplayer.get_unique_id(), parts.size(), ", ".join(parts)])
+	Log.info("test", "RAPPORT moi=%d joueurs=%d : %s" % [multiplayer.get_unique_id(), parts.size(), ", ".join(parts)])
 	if _args.has("expect-players"):
 		var ok := parts.size() == int(_args["expect-players"])
 		var someone_moved := false
 		for id: int in moved:
 			if moved[id] > 1.5:
 				someone_moved = true
-		print("COOP OK" if ok and someone_moved else "COOP ÉCHEC")
+		Log.info("test", "COOP OK" if ok and someone_moved else "COOP ÉCHEC")
 	if not _args.has("quit-at"):
 		get_tree().quit()
 
@@ -237,7 +260,7 @@ func _process(_delta: float) -> void:
 func _take_screenshot(path: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(path)
-	print("Capture enregistrée : ", path)
+	Log.info("outils", "Capture enregistrée : " + path)
 	get_tree().quit()
 
 

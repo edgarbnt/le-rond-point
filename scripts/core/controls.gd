@@ -8,6 +8,8 @@ const KEYS := {
 	"move_left": [KEY_A, KEY_LEFT],
 	"move_right": [KEY_D, KEY_RIGHT],
 	"interact": [KEY_E, KEY_SPACE, KEY_ENTER],
+	"bug_report": [KEY_F8],
+	"debug_overlay": [KEY_F3],
 	"camera_left": [],
 	"camera_right": [],
 }

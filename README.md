@@ -5,6 +5,8 @@ Objectif de la partie : faire construire **un rond-point** à Bourg-les-Dossiers
 
 Le but numéro un : **rigoler entre potes**. Les procédures sont vraies, le chaos vient des joueurs.
 
+- **Plan de production et état d'avancement : [`docs/plan.md`](docs/plan.md)** · journal de bord : [`docs/journal.md`](docs/journal.md)
+- Qualité (journaux, bugs, tests) : [`docs/qualite.md`](docs/qualite.md)
 - Décisions de cadrage (font autorité) : [`docs/cadrage.md`](docs/cadrage.md)
 - Direction artistique : [`docs/direction-artistique.md`](docs/direction-artistique.md)
 - Rôles et mécaniques : [`docs/roles-et-mecaniques.md`](docs/roles-et-mecaniques.md)
@@ -40,6 +42,8 @@ Sous Windows ou Mac : installer Godot 4.5, puis ouvrir `project.godot`.
 | Marcher | ZQSD (AZERTY) / WASD (QWERTY) / flèches | Stick gauche |
 | Tourner la caméra | Glisser avec la souris | Stick droit |
 | Agir | E, Espace, Entrée | A |
+| Rapport de bug | F8 | |
+| Débogage | F3 | |
 
 ## Structure
 

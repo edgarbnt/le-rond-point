@@ -4,6 +4,8 @@
 #   tools/godot.sh shot sortie.png [--args]     capture d'écran (écran virtuel xvfb)
 #   tools/godot.sh run                          lance le jeu (avec écran)
 #   tools/godot.sh coop-test                    lance un hôte + un client en local et vérifie la coop
+#   tools/godot.sh captures [dossier]           série de captures de référence (dehors, mairie, menu)
+#   tools/godot.sh journaux                     affiche le dernier journal de partie
 #   tools/godot.sh import                       importe les ressources
 set -euo pipefail
 GODOT_VERSION="4.5-stable"
@@ -45,6 +47,17 @@ case "$cmd" in
     echo "--- hôte";   grep -E "RAPPORT|COOP|ERROR" "$logs/hote.txt" || true
     echo "--- client"; grep -E "RAPPORT|COOP|ERROR" "$logs/client.txt" || true
     grep -q "COOP OK" "$logs/hote.txt" && grep -q "COOP OK" "$logs/client.txt" && echo "Coop : OK" || { echo "Coop : ÉCHEC"; exit 1; } ;;
+  captures)
+    ensure; import
+    dir="$(realpath -m "${1:-$ROOT/.tools/captures}")"; mkdir -p "$dir"
+    "$0" shot "$dir/01-place.png" --shot-at=1.5 >/dev/null
+    "$0" shot "$dir/02-mairie.png" --autowalk=3.4 >/dev/null
+    "$0" shot "$dir/03-carrefour.png" --spawn=5,6 --yaw=0.8 --shot-at=1.5 >/dev/null
+    "$0" shot "$dir/04-menu.png" --menu --shot-at=1 >/dev/null
+    ls "$dir" ;;
+  journaux)
+    d="$HOME/.local/share/godot/app_userdata/Le Rond-Point/logs"
+    f="$(ls -t "$d"/*.log 2>/dev/null | head -1)"; [ -n "$f" ] && { echo "$f"; cat "$f"; } || echo "Aucun journal." ;;
   run) ensure; "$BIN" --path "$ROOT" ;;
   *) sed -n '2,6p' "$0" ;;
 esac

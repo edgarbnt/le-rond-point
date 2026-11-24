@@ -1,0 +1,60 @@
+class_name DebugOverlay
+extends CanvasLayer
+## Affichage de débogage (touche F3) : images par seconde, réseau, joueur local, erreurs.
+## Une notification apparaît aussi quand un rapport de bug est créé (F8).
+
+var _label: Label
+var _toast: Label
+var _toast_time := 0.0
+
+
+func _ready() -> void:
+	layer = 100
+	_label = Label.new()
+	_label.position = Vector2(12, 60)
+	_label.add_theme_font_size_override("font_size", 13)
+	_label.add_theme_color_override("font_color", Color.WHITE)
+	_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_label.add_theme_constant_override("outline_size", 4)
+	_label.visible = false
+	add_child(_label)
+	_toast = Label.new()
+	_toast.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_toast.position.y -= 90
+	_toast.add_theme_font_size_override("font_size", 16)
+	_toast.add_theme_color_override("font_color", Color.WHITE)
+	_toast.add_theme_color_override("font_outline_color", Color.BLACK)
+	_toast.add_theme_constant_override("outline_size", 5)
+	_toast.visible = false
+	add_child(_toast)
+	BugReport.created.connect(func(folder: String) -> void:
+		_toast.text = "Rapport de bug enregistré : " + folder
+		_toast.visible = true
+		_toast_time = 6.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("debug_overlay"):
+		_label.visible = not _label.visible
+
+
+func _process(delta: float) -> void:
+	if _toast_time > 0.0:
+		_toast_time -= delta
+		_toast.visible = _toast_time > 0.0
+	if not _label.visible:
+		return
+	var me: Node3D = null
+	for p in get_tree().get_nodes_in_group("player"):
+		if p is Player and (p as Player).is_local():
+			me = p
+	var lines := [
+		"%d i/s · %s" % [Engine.get_frames_per_second(), RenderingServer.get_video_adapter_name()],
+		"Réseau : %s" % (("hôte" if multiplayer.is_server() else "client %d" % multiplayer.get_unique_id()) if Net.is_online() else "solo"),
+		"Joueurs : %d" % get_tree().get_nodes_in_group("player").size(),
+		"Position : %s" % (str(me.global_position.snapped(Vector3(0.1, 0.1, 0.1))) if me != null else "—"),
+		"Erreurs : %d · avertissements : %d" % [Log.error_count, Log.warning_count],
+		"Journal : %s" % ProjectSettings.globalize_path(Log.path),
+		"F8 : rapport de bug",
+	]
+	_label.text = "\n".join(lines)
