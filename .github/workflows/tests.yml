@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true  # polices et images suivies par Git LFS
       - name: Tests automatiques Godot
         run: bash tools/godot.sh test
       - name: Test de la coop (hôte + client en local)

@@ -103,6 +103,7 @@ func _add_marker() -> void:
 func _add_name_tag() -> void:
 	var tag := Label3D.new()
 	tag.text = "J%d" % (slot + 1)
+	tag.font = Fonts.title()
 	tag.font_size = 44
 	tag.pixel_size = 0.004
 	tag.outline_size = 12

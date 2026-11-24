@@ -37,6 +37,7 @@ var _expression_set := false
 
 func _ready() -> void:
 	_args = _parse_args()
+	Fonts.apply_to_interface()  # polices de la planche pour toute l'interface
 	add_to_group("bug_state")
 	Log.info("jeu", "Démarrage, arguments : %s" % [_args])
 	_build_environment()
