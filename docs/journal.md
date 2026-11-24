@@ -3,6 +3,25 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 24/11/2026 · Visages peints (ticket #3)
+
+**Fait**
+- `FaceArt` : portage de la fonction `face` de la planche, dessinée pixel par pixel dans une `Image` (bords adoucis,
+  même matière peinte que le reste). 5 expressions : content, énervé, endormi, paniqué, fier ; options lunettes et
+  moustache ; peau en paramètre ; textures en cache par combinaison.
+- Le visage est un plan collé sur la face avant de la tête (`Visage`). `PersonModel.set_expression(nom)` ; nom inconnu :
+  repli sur « content » et avertissement dans le journal.
+- Animations : endormi (tête penchée + « Z » qui monte), paniqué (tremblement, bras qui s'agitent), énervé, fier
+  (poing levé de côté : celui de la planche passait derrière la tête), content (léger balancement).
+- Réseau : `net_expression` synchronisée. Le test de coop vérifie que l'expression de chaque joueur arrive chez l'autre.
+- F4 : expression suivante pour le joueur local (débogage). Gérard Pinçon (conseil) dort, comme dans la fiche 02.
+- Capture `06-expressions.png` (`--vitrine=expressions`).
+- Lanceur de tests : un test qui plante compte maintenant en échec (avant, une méthode typée qui plantait renvoyait ""
+  et passait pour réussie). Une image est attendue avant les tests, pour que `_ready` soit appelé.
+
+**En suspens**
+- La moustache grise du maire se voit peu sur une peau claire (fidèle à la planche).
+
 ## 24/11/2026 · Personnages à grosse tête (ticket #2)
 
 **Fait**

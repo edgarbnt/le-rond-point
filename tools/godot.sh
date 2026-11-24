@@ -39,10 +39,10 @@ case "$cmd" in
   coop-test)
     ensure; import
     logs="$(mktemp -d)"
-    "$BIN" --headless --path "$ROOT" -- --host --net-report=6 --expect-players=2 --quit-at=12 >"$logs/hote.txt" 2>&1 &
+    "$BIN" --headless --path "$ROOT" -- --host --net-report=6 --expect-players=2 --expression=fier --expect-expression=panique --quit-at=12 >"$logs/hote.txt" 2>&1 &
     host_pid=$!
     sleep 2
-    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=6 --expect-players=2 >"$logs/client.txt" 2>&1 || true
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=6 --expect-players=2 --expression=panique --expect-expression=fier >"$logs/client.txt" 2>&1 || true
     wait "$host_pid" || true
     echo "--- hôte";   grep -E "RAPPORT|COOP|ERROR" "$logs/hote.txt" || true
     echo "--- client"; grep -E "RAPPORT|COOP|ERROR" "$logs/client.txt" || true
@@ -55,6 +55,7 @@ case "$cmd" in
     "$0" shot "$dir/03-carrefour.png" --spawn=5,6 --yaw=0.8 --shot-at=1.5 >/dev/null
     "$0" shot "$dir/04-menu.png" --menu --shot-at=1 >/dev/null
     "$0" shot "$dir/05-roles.png" --vitrine --spawn=-6,6 --shot-at=1 >/dev/null
+    "$0" shot "$dir/06-expressions.png" --vitrine=expressions --spawn=-6,6 --shot-at=1 >/dev/null
     ls "$dir" ;;
   journaux)
     d="$HOME/.local/share/godot/app_userdata/Le Rond-Point/logs"

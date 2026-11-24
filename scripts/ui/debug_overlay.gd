@@ -55,6 +55,7 @@ func _process(delta: float) -> void:
 		"Position : %s" % (str(me.global_position.snapped(Vector3(0.1, 0.1, 0.1))) if me != null else "—"),
 		"Erreurs : %d · avertissements : %d" % [Log.error_count, Log.warning_count],
 		"Journal : %s" % ProjectSettings.globalize_path(Log.path),
+		"F4 : expression suivante",
 		"F8 : rapport de bug",
 	]
 	_label.text = "\n".join(lines)

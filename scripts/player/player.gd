@@ -17,6 +17,7 @@ var forced_input := Vector2.ZERO  ## pour les captures et tests automatiques
 var net_pos := Vector3.ZERO
 var net_facing := 0.0
 var net_speed := 0.0
+var net_expression := FaceArt.DEFAULT
 
 var _phase := 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -59,9 +60,22 @@ func is_local() -> bool:
 	return is_multiplayer_authority()
 
 
+## Change l'expression du personnage (joueur local) ; les autres la reçoivent par le réseau.
+func set_expression(expression_name: String) -> void:
+	model.set_expression(expression_name)
+	net_expression = model.expression
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_local() and event.is_action_pressed("debug_expression"):  # F4 : expression suivante (débogage)
+		var list := FaceArt.EXPRESSIONS
+		set_expression(list[(list.find(model.expression) + 1) % list.size()])
+		Log.info("personnages", "Expression du joueur : %s" % model.expression)
+
+
 func _add_sync() -> void:
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":net_pos", ":net_facing", ":net_speed"]:
+	for prop in [":net_pos", ":net_facing", ":net_speed", ":net_expression"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
@@ -129,6 +143,8 @@ func _physics_process(delta: float) -> void:
 func _follow_network(delta: float) -> void:
 	global_position = global_position.lerp(net_pos, 1.0 - exp(-15.0 * delta))
 	model.rotation.y = lerp_angle(model.rotation.y, net_facing, 1.0 - exp(-TURN * delta))
+	if model.expression != net_expression:
+		model.set_expression(net_expression)
 	_animate(net_speed, delta)
 
 
