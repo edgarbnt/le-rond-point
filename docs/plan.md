@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 24/11/2026 |
 | **Palier en cours** | P3 · Nouveau look |
-| **Prochaine action** | Ticket #6 · Interface : éphéméride et fiche cartonnée (jalon « P3 · Nouveau look ») |
+| **Prochaine action** | Ticket #7 · Interface : post-it du pense-bête et étiquette d'action (jalon « P3 · Nouveau look ») |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 50 tests automatiques + test de coop (avec les expressions) : tout passe |
+| **État des tests** | 57 tests automatiques + test de coop (expressions et état de la partie) : tout passe |
 
 ## Vue d'ensemble
 

@@ -1,0 +1,124 @@
+class_name GameState
+extends Node
+## État de la partie affiché par l'interface : date, heure, budget, popularité (nœud « EtatPartie »).
+## L'hôte fait autorité : il modifie l'état, les clients le reçoivent par le réseau.
+## Valeurs de départ : data/depart.json.
+
+signal changed
+
+const DATA_PATH := "res://data/depart.json"
+const MONTHS := ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+	"novembre", "décembre"]
+const WEEKDAYS := ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
+enum Counter { OPEN, LUNCH, CLOSED }
+
+## Propriétés synchronisées (écrites par l'hôte). Les setters préviennent l'interface.
+var date := "2026-03-14":  ## AAAA-MM-JJ
+	set(v):
+		if v != date:
+			date = v
+			changed.emit()
+var hour := 8.5:
+	set(v):
+		if not is_equal_approx(v, hour):
+			hour = v
+			changed.emit()
+var budget := 260000:  ## en euros
+	set(v):
+		if v != budget:
+			budget = v
+			changed.emit()
+var popularity := 58.0:  ## en %
+	set(v):
+		if not is_equal_approx(v, popularity):
+			popularity = clampf(v, 0.0, 100.0)
+			changed.emit()
+
+var start_budget := 260000
+var reelection_threshold := 50.0
+var cube_value := 10000
+var counter_hours := {"ouverture": 8.5, "pause_debut": 12.0, "pause_fin": 13.5, "fermeture": 17.0}
+
+
+func _init() -> void:
+	name = "EtatPartie"
+	_load_start()
+	var cfg := SceneReplicationConfig.new()
+	for prop in [":date", ":hour", ":budget", ":popularity"]:
+		var path := NodePath("." + prop)
+		cfg.add_property(path)
+		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
+		cfg.property_set_spawn(path, false)
+	var sync := MultiplayerSynchronizer.new()
+	sync.name = "Sync"
+	sync.replication_config = cfg
+	sync.replication_interval = 0.2  # l'état change rarement
+	add_child(sync)
+
+
+func _enter_tree() -> void:
+	set_multiplayer_authority(1)  # l'hôte
+
+
+func _ready() -> void:
+	add_to_group("bug_state")
+
+
+func _load_start() -> void:
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+	if not d is Dictionary:
+		Log.error("partie", "Fichier illisible : " + DATA_PATH)
+		return
+	date = d["date"]
+	hour = float(d["heure"])
+	budget = int(d["budget"])
+	start_budget = budget
+	popularity = float(d["popularite"])
+	reelection_threshold = float(d["seuil_reelection"])
+	cube_value = int(d["valeur_cube"])
+	counter_hours = d["guichet"]
+
+
+## L'état du guichet selon l'heure (horaires de la fiche 00).
+func counter_state() -> Counter:
+	if hour < float(counter_hours["ouverture"]) or hour >= float(counter_hours["fermeture"]):
+		return Counter.CLOSED
+	if hour >= float(counter_hours["pause_debut"]) and hour < float(counter_hours["pause_fin"]):
+		return Counter.LUNCH
+	return Counter.OPEN
+
+
+func date_parts() -> Dictionary:
+	var p := date.split("-")
+	return {"year": int(p[0]), "month": int(p[1]), "day": int(p[2])}
+
+
+## Jour de la semaine en toutes lettres (« samedi »).
+func weekday_name() -> String:
+	var parts := date_parts()
+	var unix := Time.get_unix_time_from_datetime_dict({"year": parts["year"], "month": parts["month"], "day": parts["day"],
+		"hour": 12, "minute": 0, "second": 0})
+	return WEEKDAYS[Time.get_datetime_dict_from_unix_time(unix)["weekday"]]
+
+
+func month_name() -> String:
+	return MONTHS[int(date_parts()["month"]) - 1]
+
+
+## « 260 000 € » (espaces insécables entre les milliers).
+static func format_euros(amount: int) -> String:
+	var digits := str(absi(amount))
+	var out := ""
+	while digits.length() > 3:
+		out = " " + digits.right(3) + out
+		digits = digits.left(digits.length() - 3)
+	return ("-" if amount < 0 else "") + digits + out + " €"
+
+
+func is_authority() -> bool:
+	return not multiplayer.has_multiplayer_peer() or is_multiplayer_authority()
+
+
+## Pour les rapports de bug (F8).
+func bug_state() -> Dictionary:
+	return {"date": date, "heure": Ambiance.format_hour(hour), "budget": budget, "popularite": popularity}

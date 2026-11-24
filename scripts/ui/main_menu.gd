@@ -48,7 +48,7 @@ func _ready() -> void:
 	_status = _label(Net.last_message, 14, Color("c8553d"))
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_status)
-	col.add_child(_label("Réseau local : tout le monde sur le même Wi-Fi. L'hôte donne son adresse, affichée en haut à gauche une fois la partie lancée.", 12, Color("6d5f4d")))
+	col.add_child(_label("Réseau local : tout le monde sur le même Wi-Fi. L'hôte donne son adresse : elle s'affiche au lancement de la partie, puis avec F3.", 12, Color("6d5f4d")))
 	_buttons[0].grab_focus()
 
 
