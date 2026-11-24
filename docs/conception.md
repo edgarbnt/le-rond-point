@@ -115,7 +115,7 @@ ombre douce, sans contour. Comparatif visuel : `prototypes/web/rond-point-styles
 ## Feuille de route
 
 1. ✅ **Socle** : projet Godot, village porté du prototype, déplacement 3ᵉ personne, caméra, vue en coupe de la mairie, tests.
-2. **Coop à 2 en réseau local** : synchroniser les déplacements. C'est le point le plus risqué, on le valide tôt.
+2. ✅ **Coop en réseau local** (jusqu'à 4) : menu héberger / rejoindre, déplacements synchronisés, test automatique hôte + client.
 3. **Objets physiques synchronisés** : porter, lancer, empiler les dossiers ; le tampon.
 4. **Système de quêtes en données** et portage de la quête DETR, avec « C'est vrai ? ».
 5. **Chutes et chaos** : poupées de chiffon, feuilles volantes, sol glissant.

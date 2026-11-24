@@ -22,10 +22,18 @@ Lire `docs/conception.md` avant tout travail de gameplay.
 - Une classe par fichier avec `class_name`. Dans les tests, précharger avec un alias différent du `class_name`.
 - Touches déclarées dans `scripts/core/controls.gd` en **touches physiques** (ZQSD = WASD).
 
+## Réseau
+
+- Chaque joueur fait autorité sur son personnage ; l'hôte fait autorité sur tout le reste (objets, quêtes, PNJ).
+- Les joueurs apparaissent via le `MultiplayerSpawner` de `scripts/main.gd` (fonction appelée sur tous les ordinateurs).
+- Un nœud synchronisé crée son `MultiplayerSynchronizer` dans `_init()` et fixe son autorité dans `_enter_tree()`.
+- Tout effet visuel « local » (vue en coupe, caméra) ne réagit qu'au joueur local (`Player.is_local()`).
+
 ## Vérifier son travail
 
 ```bash
 tools/godot.sh test                                   # doit afficher « 0 échec(s) »
+tools/godot.sh coop-test                              # doit afficher « Coop : OK »
 tools/godot.sh shot /chemin/capture.png --autowalk=3  # puis regarder l'image
 ```
 

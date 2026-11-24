@@ -28,4 +28,5 @@ const TRUNK := Color("8c6a4a")
 const LEAVES := [Color("6fb36a"), Color("8fc56f"), Color("58a07a")]
 const FOLDERS := [Color("f1dca7"), Color("f4b8b0"), Color("a9c7ea"), Color("b9dea6"), Color("f3e28a")]
 const PLAYER := Color("2d55a5")
+const PLAYER_COLORS := [Color("2d55a5"), Color("c8553d"), Color("3f8a4f"), Color("e0a526")]  ## J1 à J4
 const MARKER := Color("f2c230")

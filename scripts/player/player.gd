@@ -1,14 +1,23 @@
 class_name Player
 extends CharacterBody3D
-## Joueur contrôlé en 3e personne. Le déplacement est relatif à la caméra.
+## Joueur en 3e personne. Chaque joueur pilote son personnage sur son ordinateur
+## (« autorité »), et sa position est envoyée aux autres qui la lissent.
 
 const SPEED := 3.2
 const ACCEL := 12.0
 const TURN := 12.0
 
+var peer_id := 1  ## identifiant réseau du joueur qui contrôle ce personnage
+var slot := 0  ## place 0 à 3 : couleur et position de départ
 var camera_rig: CameraRig
 var model: PersonModel
 var forced_input := Vector2.ZERO  ## pour les captures et tests automatiques
+
+# état partagé sur le réseau (écrit par le propriétaire, lu par les autres)
+var net_pos := Vector3.ZERO
+var net_facing := 0.0
+var net_speed := 0.0
+
 var _phase := 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -16,7 +25,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 func _ready() -> void:
 	add_to_group("player")
 	model = PersonModel.new()
-	model.body_color = Palette.PLAYER
+	model.body_color = Palette.PLAYER_COLORS[slot % Palette.PLAYER_COLORS.size()]
 	model.hair_color = Color("3b2a20")
 	add_child(model)
 	var shape := CapsuleShape3D.new()
@@ -26,6 +35,45 @@ func _ready() -> void:
 	col.shape = shape
 	col.position.y = 0.5
 	add_child(col)
+	net_pos = position
+	if is_local():
+		_add_marker()
+		camera_rig = get_tree().get_first_node_in_group("camera_rig") as CameraRig
+		if camera_rig != null:
+			camera_rig.target = self
+			camera_rig.snap()
+	else:
+		_add_name_tag()
+
+
+## Le synchroniseur doit exister AVANT l'entrée dans l'arbre, et l'autorité réseau
+## être fixée dans _enter_tree (avant que le synchroniseur ne s'enregistre).
+func _init() -> void:
+	_add_sync()
+
+
+func _enter_tree() -> void:
+	set_multiplayer_authority(peer_id)
+
+
+func is_local() -> bool:
+	return is_multiplayer_authority()
+
+
+func _add_sync() -> void:
+	var cfg := SceneReplicationConfig.new()
+	for prop in [":net_pos", ":net_facing", ":net_speed"]:
+		var path := NodePath("." + prop)
+		cfg.add_property(path)
+		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
+		cfg.property_set_spawn(path, false)  # la position de départ vient déjà des données d'apparition
+	var sync := MultiplayerSynchronizer.new()
+	sync.name = "Sync"
+	sync.replication_config = cfg
+	add_child(sync)
+
+
+func _add_marker() -> void:
 	var marker := MeshInstance3D.new()
 	var cone := CylinderMesh.new()
 	cone.top_radius = 0.08
@@ -39,7 +87,23 @@ func _ready() -> void:
 	add_child(marker)
 
 
+func _add_name_tag() -> void:
+	var tag := Label3D.new()
+	tag.text = "J%d" % (slot + 1)
+	tag.font_size = 44
+	tag.pixel_size = 0.004
+	tag.outline_size = 12
+	tag.modulate = Color.WHITE
+	tag.outline_modulate = Palette.PLAYER_COLORS[slot % Palette.PLAYER_COLORS.size()]
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.position.y = 1.3
+	add_child(tag)
+
+
 func _physics_process(delta: float) -> void:
+	if not is_local():
+		_follow_network(delta)
+		return
 	var input := Input.get_vector("move_left", "move_right", "move_back", "move_forward")
 	if forced_input != Vector2.ZERO:
 		input = forced_input
@@ -56,5 +120,19 @@ func _physics_process(delta: float) -> void:
 	var speed := Vector2(velocity.x, velocity.z).length()
 	if speed > 0.2:
 		model.rotation.y = lerp_angle(model.rotation.y, atan2(velocity.x, velocity.z), 1.0 - exp(-TURN * delta))
+	_animate(speed, delta)
+	net_pos = global_position
+	net_facing = model.rotation.y
+	net_speed = speed
+
+
+## Personnage d'un autre joueur : on glisse vers la dernière position reçue.
+func _follow_network(delta: float) -> void:
+	global_position = global_position.lerp(net_pos, 1.0 - exp(-15.0 * delta))
+	model.rotation.y = lerp_angle(model.rotation.y, net_facing, 1.0 - exp(-TURN * delta))
+	_animate(net_speed, delta)
+
+
+func _animate(speed: float, delta: float) -> void:
 	_phase += speed * delta * 3.4
 	model.animate_walk(_phase, clampf(speed / 2.0, 0.0, 1.0))

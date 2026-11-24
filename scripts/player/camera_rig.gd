@@ -48,7 +48,7 @@ func _process(delta: float) -> void:
 	var k := 1.0 - exp(-3.0 * delta)
 	_height = lerpf(_height, IN_HEIGHT if indoor else OUT_HEIGHT, k)
 	_dist = lerpf(_dist, IN_DIST if indoor else OUT_DIST, k)
-	if target == null:
+	if not is_instance_valid(target) or not target.is_inside_tree():
 		return
 	var p := target.get_global_transform_interpolated().origin
 	camera.global_position = p + Vector3(sin(yaw) * _dist, _height, cos(yaw) * _dist)

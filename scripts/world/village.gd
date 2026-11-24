@@ -196,8 +196,9 @@ func _build_mairie() -> void:
 	area.add_child(col)
 	area.position = Vector3(0, 1, -6.5)
 	add_child(area)
-	area.body_entered.connect(func(b: Node3D) -> void: if b is Player: set_inside(true))
-	area.body_exited.connect(func(b: Node3D) -> void: if b is Player: set_inside(false))
+	# seul le joueur de CET ordinateur déclenche la vue en coupe
+	area.body_entered.connect(func(b: Node3D) -> void: if b is Player and (b as Player).is_local(): set_inside(true))
+	area.body_exited.connect(func(b: Node3D) -> void: if b is Player and (b as Player).is_local(): set_inside(false))
 
 
 func set_inside(inside: bool) -> void:

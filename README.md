@@ -15,10 +15,18 @@ Moteur : **Godot 4.5** (rendu « Compatibility »). Le script `tools/godot.sh` t
 ```bash
 tools/godot.sh run      # jouer (il faut un écran)
 tools/godot.sh test     # tests automatiques
+tools/godot.sh coop-test   # lance un hôte + un client et vérifie la coop
 tools/godot.sh shot capture.png --autowalk=3   # capture d'écran sans écran (xvfb)
 ```
 
 Sous Windows ou Mac : installer Godot 4.5, puis ouvrir `project.godot`.
+
+## Jouer à plusieurs (réseau local)
+
+1. Un joueur clique **Héberger une partie**. Son adresse s'affiche en haut à gauche (ex. `192.168.1.20`).
+2. Les autres (jusqu'à 3) tapent cette adresse et cliquent **Rejoindre**.
+3. Tout le monde doit être sur le même réseau (Wi-Fi). Si ça ne connecte pas, autoriser Godot dans le pare-feu
+   (port **UDP 7350**). Le jeu via Steam, sans adresse à taper, viendra plus tard.
 
 ## Contrôles
 
@@ -35,6 +43,8 @@ scenes/          scène principale (construite par le code)
 scripts/core/    contrôles, palette, matière peinte
 scripts/world/   village, personnages
 scripts/player/  joueur, caméra, calculs de déplacement
+scripts/net/     réseau (héberger / rejoindre), places des joueurs
+scripts/ui/      menu, encart réseau
 tests/           tests automatiques (tools/godot.sh test)
 tools/           outils en ligne de commande
 docs/            conception

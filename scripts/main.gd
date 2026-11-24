@@ -1,18 +1,29 @@
 extends Node3D
-## Point d'entrée : lumière, village, joueur, caméra.
+## Point d'entrée : lumière, village, caméra, menu, et apparition des joueurs.
+##
 ## Arguments utiles, à passer après « -- » (voir tools/godot.sh) :
+##   --solo                     démarre directement en solo (sans menu)
+##   --menu                     force l'affichage du menu (captures du menu)
+##   --host                     héberge une partie en réseau local (sans menu)
+##   --join=127.0.0.1           rejoint une partie (sans menu)
 ##   --screenshot=/chemin.png   capture une image puis quitte
-##   --autowalk=2.5             marche tout droit pendant N secondes de jeu
-##   --spawn=x,z                position de départ du joueur
-##   --yaw=0.6                  angle de la caméra (radians)
 ##   --shot-at=1.0              moment de la capture (secondes de jeu)
+##   --autowalk=2.5             le joueur local marche tout droit pendant N secondes
+##   --yaw=0.6                  angle de la caméra (radians)
+##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
+##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
+##   --quit-at=12               quitte à N secondes
 
-var player: Player
 var rig: CameraRig
 var village: Village
+var players: Node3D
+var spawner: MultiplayerSpawner
+var menu: MainMenu
+var _slots := {}  ## (hôte) identifiant réseau -> place
 var _args := {}
 var _sim_time := 0.0
 var _shooting := false
+var _reported := false
 
 
 func _ready() -> void:
@@ -20,21 +31,141 @@ func _ready() -> void:
 	_build_environment()
 	village = Village.new()
 	add_child(village)
-	player = Player.new()
-	player.position = Vector3(0, 0, 2)
-	if _args.has("spawn"):
-		var p := str(_args["spawn"]).split(",")
-		player.position = Vector3(float(p[0]), 0, float(p[1]))
-	add_child(player)
 	rig = CameraRig.new()
-	rig.target = player
-	if _args.has("yaw"):
-		rig.yaw = float(_args["yaw"])
+	rig.yaw = float(_args.get("yaw", 0.0))
 	add_child(rig)
-	player.camera_rig = rig
-	if _args.has("autowalk"):
-		player.forced_input = Vector2(0, 1)
+	players = Node3D.new()
+	players.name = "Players"
+	add_child(players)
+	spawner = MultiplayerSpawner.new()
+	spawner.name = "PlayerSpawner"
+	add_child(spawner)
+	spawner.spawn_path = spawner.get_path_to(players)
+	spawner.spawn_function = _spawn_player
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_connected)
+	multiplayer.connection_failed.connect(func() -> void: _back_to_menu("Impossible de rejoindre cette adresse."))
+	multiplayer.server_disconnected.connect(func() -> void: _back_to_menu("L'hôte a quitté la partie."))
+	rig.position = Vector3.ZERO
+	rig.camera.position = Vector3(0, 6, 9)
+	rig.camera.look_at(Vector3(0, 0.5, -3))
+	if _args.has("host"):
+		_start_host()
+	elif _args.has("join"):
+		_start_join(str(_args["join"]))
+	elif not _args.has("menu") and (_args.has("solo") or _args.has("screenshot") or _args.has("autowalk")):
+		_start_solo()
+	else:
+		_show_menu()
 
+
+# ---------------------------------------------------------------- démarrage
+
+func _show_menu() -> void:
+	menu = MainMenu.new()
+	add_child(menu)
+	menu.solo_requested.connect(_start_solo)
+	menu.host_requested.connect(_start_host)
+	menu.join_requested.connect(_start_join)
+
+
+func _close_menu() -> void:
+	if menu != null:
+		menu.queue_free()
+		menu = null
+	add_child(NetHud.new())
+
+
+func _start_solo() -> void:
+	Net.leave()
+	_close_menu()
+	_spawn_for(1)
+
+
+func _start_host() -> void:
+	var err := Net.host()
+	if err != OK:
+		_fail("Impossible d'héberger (le port %d est peut-être déjà utilisé)." % Net.PORT)
+		return
+	_close_menu()
+	_spawn_for(1)
+
+
+func _start_join(address: String) -> void:
+	if address == "":
+		_fail("Indique l'adresse de l'hôte.")
+		return
+	var err := Net.join(address)
+	if err != OK:
+		_fail("Adresse invalide.")
+		return
+	if menu != null:
+		menu.set_busy(true)
+		menu.set_status("Connexion à %s…" % address)
+
+
+func _on_connected() -> void:
+	_close_menu()  # le personnage arrive tout seul : c'est l'hôte qui le crée
+
+
+func _fail(message: String) -> void:
+	if menu != null:
+		menu.set_status(message)
+		menu.set_busy(false)
+	else:
+		push_error(message)
+
+
+func _back_to_menu(message: String) -> void:
+	Net.last_message = message
+	Net.leave()
+	get_tree().reload_current_scene()
+
+
+# ---------------------------------------------------------------- joueurs (côté hôte)
+
+func _on_peer_connected(id: int) -> void:
+	if multiplayer.is_server():
+		_spawn_for(id)
+
+
+func _on_peer_disconnected(id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	_slots.erase(id)
+	var p := players.get_node_or_null(str(id))
+	if p != null:
+		p.queue_free()
+
+
+func _spawn_for(id: int) -> void:
+	var slot := Slots.first_free(_slots.values(), Net.MAX_PLAYERS)
+	if slot < 0:
+		return
+	_slots[id] = slot
+	spawner.spawn({"id": id, "slot": slot})
+
+
+## Appelée sur TOUS les ordinateurs avec les mêmes données : le personnage existe partout.
+func _spawn_player(data: Variant) -> Node:
+	var d: Dictionary = data
+	var p := Player.new()
+	p.name = str(d["id"])
+	p.peer_id = d["id"]
+	p.slot = d["slot"]
+	p.position = Slots.spawn_position(p.slot)
+	return p
+
+
+func _local_player() -> Player:
+	for p in players.get_children():
+		if p is Player and (p as Player).is_local():
+			return p
+	return null
+
+
+# ---------------------------------------------------------------- monde
 
 func _build_environment() -> void:
 	var env := Environment.new()
@@ -59,11 +190,37 @@ func _build_environment() -> void:
 	add_child(sun)
 
 
+# ---------------------------------------------------------------- automatisation (tests, captures)
+
 func _physics_process(delta: float) -> void:
 	_sim_time += delta
-	if _args.has("autowalk") and _sim_time > float(_args["autowalk"]):
-		player.forced_input = Vector2.ZERO
-		_args.erase("autowalk")
+	var me := _local_player()
+	if me != null and _args.has("autowalk"):
+		me.forced_input = Vector2(0, 1) if _sim_time < float(_args["autowalk"]) else Vector2.ZERO
+	if _args.has("net-report") and not _reported and _sim_time >= float(_args["net-report"]):
+		_reported = true
+		_net_report()
+	if _args.has("quit-at") and _sim_time >= float(_args["quit-at"]):
+		get_tree().quit()
+
+
+func _net_report() -> void:
+	var parts := []
+	var moved := {}
+	for p: Player in players.get_children():
+		var dist := p.global_position.distance_to(Slots.spawn_position(p.slot))
+		moved[p.peer_id] = dist
+		parts.append("J%d(id %d, local=%s) a bougé de %.1f m" % [p.slot + 1, p.peer_id, p.is_local(), dist])
+	print("RAPPORT moi=%d joueurs=%d : %s" % [multiplayer.get_unique_id(), parts.size(), ", ".join(parts)])
+	if _args.has("expect-players"):
+		var ok := parts.size() == int(_args["expect-players"])
+		var someone_moved := false
+		for id: int in moved:
+			if moved[id] > 1.5:
+				someone_moved = true
+		print("COOP OK" if ok and someone_moved else "COOP ÉCHEC")
+	if not _args.has("quit-at"):
+		get_tree().quit()
 
 
 func _process(_delta: float) -> void:
@@ -79,8 +236,7 @@ func _process(_delta: float) -> void:
 
 func _take_screenshot(path: String) -> void:
 	await RenderingServer.frame_post_draw
-	var img := get_viewport().get_texture().get_image()
-	img.save_png(path)
+	get_viewport().get_texture().get_image().save_png(path)
 	print("Capture enregistrée : ", path)
 	get_tree().quit()
 

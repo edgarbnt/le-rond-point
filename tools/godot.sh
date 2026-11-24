@@ -3,6 +3,7 @@
 #   tools/godot.sh test                         lance les tests automatiques
 #   tools/godot.sh shot sortie.png [--args]     capture d'écran (écran virtuel xvfb)
 #   tools/godot.sh run                          lance le jeu (avec écran)
+#   tools/godot.sh coop-test                    lance un hôte + un client en local et vérifie la coop
 #   tools/godot.sh import                       importe les ressources
 set -euo pipefail
 GODOT_VERSION="4.5-stable"
@@ -33,6 +34,17 @@ case "$cmd" in
     xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" --rendering-driver opengl3 --resolution 1280x720 \
       --path "$ROOT" -- --screenshot="$out" "$@" 2>&1 | grep -v -E "ALSA|audio|^\s*at: " || true
     [ -f "$out" ] && echo "Capture : $out" ;;
+  coop-test)
+    ensure; import
+    logs="$(mktemp -d)"
+    "$BIN" --headless --path "$ROOT" -- --host --net-report=6 --expect-players=2 --quit-at=12 >"$logs/hote.txt" 2>&1 &
+    host_pid=$!
+    sleep 2
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=6 --expect-players=2 >"$logs/client.txt" 2>&1 || true
+    wait "$host_pid" || true
+    echo "--- hôte";   grep -E "RAPPORT|COOP|ERROR" "$logs/hote.txt" || true
+    echo "--- client"; grep -E "RAPPORT|COOP|ERROR" "$logs/client.txt" || true
+    grep -q "COOP OK" "$logs/hote.txt" && grep -q "COOP OK" "$logs/client.txt" && echo "Coop : OK" || { echo "Coop : ÉCHEC"; exit 1; } ;;
   run) ensure; "$BIN" --path "$ROOT" ;;
   *) sed -n '2,6p' "$0" ;;
 esac

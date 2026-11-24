@@ -11,3 +11,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Tests automatiques Godot
         run: bash tools/godot.sh test
+      - name: Test de la coop (hôte + client en local)
+        run: bash tools/godot.sh coop-test
