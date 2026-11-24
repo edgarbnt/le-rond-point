@@ -11,6 +11,8 @@ Lire `docs/cadrage.md` (décisions qui font autorité) puis `docs/conception.md`
    est stockée avec sa source (texte de loi, site officiel). Si une règle n'est pas vérifiée,
    la marquer `a_verifier` et ne pas l'afficher dans le bouton « C'est vrai ? ».
    Ne jamais inventer un numéro d'article. Aucune vraie personne politique ni vrai parti dans le jeu.
+   Les règles sont dans `data/regles.json` (statuts `verifie`, `source_officielle`, `a_verifier`), détaillées dans `docs/procedures.md`.
+   Un test vérifie que toute règle affichable a au moins une source.
 3. **Tout est pilotable par le code.** Les scènes se construisent en GDScript ; les fichiers `.tscn` restent minimaux.
    Les contenus (quêtes, dialogues, procédures) vont dans des fichiers de données, pas en dur dans le code.
 4. **Style visuel (piste H)** : volumes cubiques, couleurs et matière peinte de la piste B, ombre douce, sans contour.

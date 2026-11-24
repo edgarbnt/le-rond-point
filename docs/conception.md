@@ -72,7 +72,8 @@ Tout ce qu'on peut faire « juste pour voir ». À compléter sans limite.
 - Le chien du village qui mange les dossiers laissés par terre.
 - Jeter un dossier à la poubelle : il revient le lendemain, en recommandé.
 - Sonner la cloche de l'église à 3h du matin : pétition des riverains le lendemain.
-- La secrétaire de mairie a toujours raison. Toujours.
+- La secrétaire générale de mairie a toujours raison. Toujours. (Et elle rappelle qu'on ne dit plus « secrétaire de mairie » depuis 2023.)
+- Déplacer le panneau d'entrée du village : c'est le maire qui fixe les limites de l'agglomération, et donc qui a la police du carrefour. Encore faut-il prendre l'arrêté.
 - Un pot de départ en retraite qui bloque la mairie tout un après-midi.
 
 ## Les procédures réelles (contenu)

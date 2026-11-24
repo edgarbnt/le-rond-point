@@ -27,7 +27,7 @@
 | Rôle | Pouvoirs exclusifs | Idée drôle |
 |---|---|---|
 | **Maire** | Signer ; présider le conseil municipal ; prendre les arrêtés. | Porte l'écharpe. S'il la prête, les PNJ appellent l'autre « Monsieur le Maire ». |
-| **Secrétaire de mairie** | Utiliser l'ordinateur et les plateformes en ligne ; tenir le registre ; le tampon officiel. | La secrétaire a toujours raison. Elle seule sait où est la clé de l'armoire. |
+| **Secrétaire général(e) de mairie** | Utiliser l'ordinateur et les plateformes en ligne ; tenir le registre ; le tampon officiel. | La secrétaire a toujours raison. Elle seule sait où est la clé de l'armoire. |
 | **Agent technique** | Conduire les engins ; ouvrir le local technique ; réparer (photocopieuse, éclairage). | Le gilet orange, et le droit de dire « c'est pas prévu dans la fiche de poste ». |
 | **Adjoint(e)** | Recevoir les habitants (popularité) ; remplacer le maire s'il lui délègue sa signature. | La délégation de signature existe vraiment (arrêté de délégation, à sourcer). |
 
@@ -35,11 +35,11 @@
 
 ## Proposition : la partie d'une heure (à valider)
 
-Une dizaine de journées d'environ 5 minutes, découpées en actes. Les étapes réelles sont **à sourcer** avant d'entrer dans le jeu.
+Une dizaine de journées d'environ 5 minutes, découpées en actes. Les règles réelles de chaque acte sont dans [`procedures.md`](procedures.md).
 
 | Acte | Journées | Ce qu'on fait | Exemples d'actions |
 |---|---|---|---|
-| 1. Le projet | 1 – 2 | Lancer le projet, trouver l'argent | Délibération du conseil ; devis ; dossier de subvention de l'État (DETR, déjà prototypé) |
+| 1. Le projet | 1 – 2 | Lancer le projet, trouver l'argent | Délibération du conseil ; devis ; dossier de subvention de l'État (DETR, déjà prototypé) ; **convention avec le Département**, propriétaire de la RD 12 |
 | 2. Le budget | 3 – 4 | Faire voter le budget, obtenir les subventions | Vote du budget en conseil ; ellipse « deux mois plus tard » ; réponse du préfet |
 | ★ Mi-partie | 5 | **Élections municipales** | La popularité décide. Défaite possible. (Dans la réalité, ce genre de projet traverse souvent une élection.) |
 | 3. Le marché public | 6 – 7 | Choisir l'entreprise | Consultation des entreprises, analyse des offres, l'entreprise perdante qui conteste |
@@ -49,6 +49,6 @@ Une dizaine de journées d'environ 5 minutes, découpées en actes. Les étapes 
 
 En parallèle, tout au long de la partie : les demandes courantes de la mairie (état civil, courrier, doléances), qui jouent sur la popularité, et les imprévus tirés au hasard.
 
-## Questions encore ouvertes
+## Validé (24/11/2026)
 
-- Valider les rôles et la structure en actes ci-dessus.
+Les rôles et la structure en actes ci-dessus sont validés.
