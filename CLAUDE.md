@@ -13,7 +13,8 @@
 - **Un ticket = une tâche faisable en une session**, avec ses critères d'acceptation. Les tickets d'un palier sont créés
   au début du palier, à partir de `docs/plan.md` et des fiches (`docs/fiches/`), rattachés au jalon du palier.
 - **Une branche par ticket** : `t<numéro>-<court-nom>` (ex. `t12-visages-peints`), partie de `main` à jour.
-- **Une PR par ticket**, avec le modèle (« Ferme #12 », vérifications cochées). Ne jamais pousser directement sur `main`.
+- **Une PR par ticket**, avec le modèle et la ligne **`Closes #12`** (mot-clé anglais obligatoire : GitHub ne reconnaît
+  pas « Ferme #12 » et le ticket ne se fermerait pas). Vérifications cochées. Ne jamais pousser directement sur `main`.
 - **Fusion automatique** : l'action « Fusion automatique » fusionne la PR (squash) dès que les tests sont verts.
   Elle ne fusionne pas une PR en brouillon ni une PR étiquetée `à décider` ou `ne pas fusionner`.
 - Si les tests échouent : corriger sur la même branche. Ne jamais désactiver ou contourner un test.
