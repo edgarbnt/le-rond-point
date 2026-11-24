@@ -1,11 +1,33 @@
 class_name Interface
 extends CanvasLayer
 ## Interface « papeterie administrative » posée sur le jeu (planche de DA, section 3) :
-## éphéméride (date, heure, guichet) et fiche cartonnée (budget, popularité).
-## Le post-it du pense-bête et l'étiquette d'action viendront s'y ajouter (ticket #7).
+## éphéméride (date, heure, guichet), fiche cartonnée (budget, popularité), post-it du pense-bête,
+## étiquette Dymo de l'action possible.
+##
+##   Interface.show_action("Remettre le plan de situation")   puis   Interface.hide_action()
 
 var ephemeride: Ephemeride
 var gauge_card: GaugeCard
+var post_it: PostIt
+var action_label: ActionLabel
+
+
+## Affiche l'étiquette d'action (sur l'interface de cet ordinateur).
+static func show_action(text: String) -> void:
+	var ui := _current()
+	if ui != null:
+		ui.action_label.show_action(text)
+
+
+static func hide_action() -> void:
+	var ui := _current()
+	if ui != null:
+		ui.action_label.hide_action()
+
+
+static func _current() -> Interface:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.get_first_node_in_group("interface") as Interface if tree != null else null
 
 
 func _init() -> void:
@@ -13,11 +35,39 @@ func _init() -> void:
 	layer = 10
 	ephemeride = Ephemeride.new()
 	add_child(ephemeride)
+	post_it = PostIt.new()
+	add_child(post_it)
 	gauge_card = GaugeCard.new()
 	add_child(gauge_card)
+	action_label = ActionLabel.new()
+	add_child(action_label)
+	visibility_changed.connect(_on_visibility_changed)
+
+
+func _ready() -> void:
+	add_to_group("interface")
 
 
 ## Branche l'affichage sur l'état de la partie (mis à jour à chaque changement).
 func bind(state: GameState) -> void:
 	ephemeride.bind(state)
 	gauge_card.bind(state)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("debug_objective"):  # F7 : cocher l'objectif suivant (débogage)
+		post_it.check_next()
+
+
+## Le post-it se colle quand l'interface apparaît (il arrive un peu grand et penché, puis se plaque).
+func _on_visibility_changed() -> void:
+	if not visible or not is_inside_tree():
+		return
+	post_it.scale = Vector2(1.18, 1.18)
+	post_it.modulate.a = 0.0
+	var rest := post_it.rotation
+	post_it.rotation = rest + deg_to_rad(6.0)
+	var t := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(post_it, "scale", Vector2.ONE, 0.35)
+	t.tween_property(post_it, "rotation", rest, 0.35)
+	t.tween_property(post_it, "modulate:a", 1.0, 0.15)

@@ -13,6 +13,7 @@ const KEYS := {
 	"debug_expression": [KEY_F4],
 	"debug_hour": [KEY_F5],
 	"debug_season": [KEY_F6],
+	"debug_objective": [KEY_F7],
 	"camera_left": [],
 	"camera_right": [],
 }
