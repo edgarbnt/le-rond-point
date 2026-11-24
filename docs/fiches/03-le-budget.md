@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Objectif** | Voter le budget primitif de la commune, avec le giratoire dedans, **avant le 30 avril** (année des élections) `[budget-15-avril]`. |
-| **Journée** | 4 : mardi 27 avril 2032. Il reste 3 jours. |
+| **Objectif** | Voter le budget primitif de la commune, avec le giratoire dedans, **avant le 15 avril** `[budget-15-avril]`. |
+| **Journée** | 4 : mardi 13 avril 2027. Il reste deux jours. |
 | **Pense-bête** | « Recevoir la réponse du préfet » · « Équilibrer le budget » · « Faire voter le budget » |
 | **Fin de l'étape** | Budget voté, transmis à la préfecture. |
 
@@ -22,11 +22,11 @@
 ## Déroulé
 
 **1. Ouvrir le courrier**
-- L'**arrêté attributif** de la DETR arrive `[arrete-attributif]`. Le montant dépend de la qualité du dossier de l'étape 1
+- L'**arrêté attributif** de la DETR arrive `[arrete-attributif]`. Le montant dépend de la qualité du dossier de la fiche 02
   (entre 25 et 40 % de la dépense subventionnable, fictif et réglable). Au-delà de 100 000 € de subvention, une commission
   d'élus a donné son avis, mais c'est le préfet qui a décidé `[detr-commission]`.
 - La réponse du Département (subvention départementale) arrive aussi, ou pas : si la convention a été mal signée à
-  l'étape 1, le Département « attend la régularisation ».
+  la fiche 02, le Département « attend la régularisation ».
 
 **2. Équilibrer le budget (mini-jeu physique principal)**
 - La **table du budget** est une grande table en deux moitiés : **Dépenses** et **Recettes**, chacune divisée en cases.
@@ -38,13 +38,15 @@
 - Règle : les deux côtés doivent être **à égalité** (le budget doit être en équilibre `[budget-equilibre]`, à vérifier),
   et la part communale doit respecter le minimum de 20 % `[participation-20]`.
 - Une balance géante au-dessus de la table penche du côté le plus lourd : on voit tout de suite si c'est équilibré.
+- **L'inventaire du local technique** (agent, exclusif) : la vieille balayeuse de 1994, 300 cônes, un char du carnaval.
+  Ce qui est revendu devient des cubes de recettes. Revendre le char du carnaval fâche Monique.
 
 **3. Le vote du budget**
-- Séance du conseil (convoquée lors de l'étape précédente par une ellipse ; règles de la fiche 01 : quorum, majorité).
+- Séance du conseil (convoquée lors de l'étape précédente par une ellipse ; règles de la fiche 02 : quorum, majorité).
 - Les conseillers votent selon ce qu'on leur a laissé dans le budget (Kévin vote pour s'il a sa piste de skate…).
 - La délibération est signée, inscrite au registre, publiée et transmise.
 
-**4. Avant minuit le 30 avril**
+**4. Avant le 15 avril**
 - Si le budget n'est pas voté à temps, le jeu montre la conséquence réelle : le préfet saisit la chambre régionale des comptes,
   qui règle le budget à la place du conseil `[budget-hors-delai]` (à vérifier avant affichage). En jeu : cinématique,
   la chambre régionale des comptes arrive en car, retire la piste de skate et la fontaine, popularité −8, et on continue.

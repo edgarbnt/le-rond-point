@@ -19,7 +19,7 @@ renvoyer), et un **délai** (fictif, pour l'ambiance). Un tampon « RETOUR » ro
 > vouloir me la transmettre. Les autres pièces vous seront retournées dans un second envoi, pour ne pas surcharger le facteur.
 
 ### 2. Convocation irrégulière (préfecture)
-> **Objet : Contrôle de légalité – Délibération du 19 septembre**
+> **Objet : Contrôle de légalité – Délibération du 18 septembre**
 > Il apparaît que la convocation de M. Gérard Pinçon lui a été adressée moins de trois jours francs avant la séance.
 > M. Pinçon nous a d'ailleurs écrit lui-même pour le signaler, en trois exemplaires. Je vous invite à réunir à nouveau
 > votre conseil municipal dans des conditions régulières.
@@ -42,7 +42,7 @@ renvoyer), et un **délai** (fictif, pour l'ambiance). Un tampon « RETOUR » ro
 > son règlement de voirie, au cas où vous l'auriez égaré (400 pages).
 
 ### 6. Signature de l'adjoint sans délégation (préfecture)
-> **Objet : Arrêté n° 2031-42**
+> **Objet : Arrêté n° 2026-42**
 > L'arrêté joint a été signé par votre adjoint. Nous n'avons trouvé aucun arrêté de délégation publié l'y autorisant.
 > Il ne s'agit pas de mettre en doute la qualité de la signature, très élégante, mais sa compétence.
 
@@ -53,12 +53,12 @@ renvoyer), et un **délai** (fictif, pour l'ambiance). Un tampon « RETOUR » ro
 > ou dans un journal d'annonces légales. La procédure est à reprendre.
 
 ### 8. Offre hors délai (tribunal administratif)
-> **Objet : Requête n° 32-0042**
+> **Objet : Requête n° 27-0042**
 > Le tribunal a été saisi par une société dont l'offre a été écartée au profit d'une offre parvenue à 12h01, soit une
 > minute après la date limite. Le tribunal a apprécié la ponctualité du coursier. Il n'en annule pas moins la procédure.
 
 ### 9. Budget en déséquilibre (préfecture)
-> **Objet : Budget primitif 2032**
+> **Objet : Budget primitif 2027**
 > Votre budget présente un excédent de recettes de 3 cubes. Après vérification, il s'agit de cubes en bois.
 > Je vous invite à présenter un budget en équilibre. *(Règle à sourcer avant la sortie.)*
 
@@ -78,11 +78,12 @@ renvoyer), et un **délai** (fictif, pour l'ambiance). Un tampon « RETOUR » ro
 > Madame, Monsieur, j'ai bien reçu l'extrait d'acte de naissance que vous m'avez délivré. Je vous signale respectueusement
 > que je ne m'appelle pas Gérard Pinçon et que je ne suis pas né en 1938.
 
-### 13. Tract de promotion (tribunal administratif, après les élections)
+### 13. Tracts imprimés à la mairie (tribunal administratif, après les élections de mars 2026)
 > **Objet : Protestation électorale**
-> Un électeur a saisi le tribunal au sujet d'une brochure intitulée « Notre beau rond-point », imprimée aux frais de la
-> commune et distribuée deux mois avant le scrutin. Le tribunal rappelle que la promotion des réalisations de la commune
-> est interdite dans les six mois qui précèdent le mois de l'élection.
+> M. Jean-Pierre Opposant a saisi le tribunal au sujet de tracts de campagne imprimés sur la photocopieuse de la mairie,
+> pendant les heures de service, par une agente de la commune. Compte tenu de l'écart de voix, le tribunal ne remet pas
+> en cause le résultat. Il note toutefois que la photocopieuse « a fait l'objet d'un usage enthousiaste ».
+> *(Règles exactes des recours électoraux à sourcer avant la sortie.)*
 
 ### 14. Retour d'objet perdu (habitant)
 > **Objet : Votre tampon**

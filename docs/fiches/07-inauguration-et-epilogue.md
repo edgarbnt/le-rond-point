@@ -1,13 +1,13 @@
-# Fiche 07 : L'inauguration
+# Fiche 07 : Inauguration et épilogue
 
 ## En bref
 
 | | |
 |---|---|
 | **Objectif** | Inaugurer le giratoire : inviter les officiels, préparer la plaque, faire les discours, couper le ruban sans tomber dans la fontaine. |
-| **Journée** | 10 : samedi 2 avril 2033 |
+| **Journée** | 10 : samedi 1er avril 2028 (oui, un 1er avril) |
 | **Pense-bête** | « Envoyer les invitations » · « Préparer la plaque » · « Installer le ruban » · « Faire les discours » |
-| **Fin de partie** | Ruban coupé → générique, puis bilan et trophées (fiche 11). |
+| **Fin de partie** | Ruban coupé → épilogue « Mars 2032 » → bilan et trophées (fiche 11). |
 
 ## Lieux et personnages
 
@@ -45,6 +45,19 @@
   (le lampadaire s'éteint pendant le discours, le panneau tombe, l'eau stagne et éclabousse le sous-préfet).
 - Le premier véhicule à faire le tour du giratoire est choisi par les joueurs : le tracteur de Sylvie, la voiture du sous-préfet,
   ou le chien.
+
+## L'épilogue : « Quatre ans plus tard… »
+
+Cinématique courte : **mars 2032**, les élections municipales suivantes (le mandat dure 6 ans `[mandat-6-ans]`).
+C'est ici que la **défaite rare et drôle** du cadrage a lieu : la **popularité finale** décide.
+
+| Popularité finale | Épilogue |
+|---|---|
+| ≥ 65 % | **Réélus triomphalement.** La voiture du prologue passe le giratoire sans s'arrêter. L'agent : « Deux secondes. J'ai chronométré. » |
+| 50 – 64 % | **Réélus.** Même plan, mais il y a un nouveau bouchon… à l'autre carrefour du village. Regards. « Non. » |
+| < 50 % | **Battus.** Jean-Pierre Opposant redevient maire. Son premier arrêté : des feux tricolores au milieu du giratoire « pour la concertation ». Les quatre, dans la voiture, au feu rouge. |
+
+L'épilogue ne remet jamais en cause la partie : le giratoire est construit. Il donne la chute, puis le bilan.
 
 ## Mini-jeux de l'étape
 

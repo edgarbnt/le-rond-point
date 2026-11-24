@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Objectif** | Choisir l'entreprise qui construira le giratoire, dans les règles, et signer le marché **avant** que le perdant ne saisisse le juge. |
-| **Journées** | 5 : lundi 28 juin 2032 (préparer et publier) · 6 : lundi 19 juillet 2032 (ouvrir, analyser, signer) |
+| **Journées** | 5 : lundi 28 juin 2027 (préparer et publier) · 6 : lundi 19 juillet 2027 (ouvrir, analyser, signer) |
 | **Pense-bête, journée 5** | « Déclarer le projet aux réseaux » · « Préparer le dossier de consultation » · « Publier l'annonce » |
 | **Pense-bête, journée 6** | « Ouvrir les offres » · « Choisir l'entreprise » · « Prévenir les perdants » · « Signer le marché » |
 | **Fin de l'étape** | Marché signé et notifié à l'entreprise retenue. |
@@ -38,6 +38,8 @@
 - En jeu : la secrétaire générale fait la déclaration à l'ordinateur (carte du carrefour, tracer la zone au stylet).
   Dans l'après-midi, les **exploitants arrivent en personne** avec leurs plans : on découvre qu'une conduite de gaz passe
   exactement au centre du futur giratoire. M. Calculo doit adapter le projet (« à affiner »).
+- **Accompagner les exploitants sur le terrain** (agent, exclusif) : leur ouvrir les regards, tenir le plan, et faire les
+  marquages au sol à la bombe de peinture. Codes couleur exacts à sourcer.
 
 **2. Préparer le dossier de consultation des entreprises**
 - Trois documents à assembler, agrafer et classer dans le bon ordre :

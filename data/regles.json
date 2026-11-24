@@ -381,6 +381,25 @@
    "reference": "CCAG Travaux 2021",
    "statut": "a_verifier",
    "sources": []
+  },
+  {
+   "id": "ineligibilite-agents",
+   "acte": "elections",
+   "texte_jeu": "Les agents salariés d'une commune ne peuvent pas être élus au conseil municipal de la commune qui les emploie. Titulaires ou contractuels, à temps plein ou non.",
+   "reference": "Code électoral, art. L231",
+   "statut": "source_officielle",
+   "sources": [
+    "https://www.banquedesterritoires.fr/elections-municipales-quelles-sont-les-ineligibilites-au-titre-des-fonctions-exercees",
+    "https://questions.assemblee-nationale.fr/dyn/15/questions/QANR5L15QE32488.pdf"
+   ]
+  },
+  {
+   "id": "election-maire-par-conseil",
+   "acte": "elections",
+   "texte_jeu": "Ce ne sont pas les électeurs qui élisent le maire : c'est le nouveau conseil municipal, lors de sa première réunion, qui élit le maire puis les adjoints.",
+   "reference": "CGCT, art. L2122-4 et suivants",
+   "statut": "a_verifier",
+   "sources": []
   }
  ]
 }

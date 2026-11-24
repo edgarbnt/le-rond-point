@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Objectif** | Avoir le droit de fermer le carrefour et de creuser : arrêté de circulation, déviation, accord des Bâtiments de France pour ce qui est près de l'église, réponse du service de l'archéologie, déclaration de l'entreprise aux réseaux. |
-| **Journée** | 7 : lundi 6 septembre 2032 |
+| **Journée** | 7 : lundi 6 septembre 2027 |
 | **Pense-bête** | « Prendre l'arrêté de circulation » · « Installer la déviation » · « Obtenir l'avis des Bâtiments de France » · « Prévenir les riverains » |
 | **Fin de l'étape** | Tout est en place pour le premier coup de pelle. |
 
@@ -50,7 +50,7 @@
   Recours possible devant le préfet de région s'il refuse tout (ellipse, rarement utile).
 
 **4. L'archéologie préventive**
-- Le dossier du projet a été transmis au service régional de l'archéologie (automatiquement, à l'étape 1). Le préfet de région
+- Le dossier du projet a été transmis au service régional de l'archéologie (automatiquement, pendant le projet, fiche 02). Le préfet de région
   avait **un mois** pour prescrire, ou non, un **diagnostic** `[archeologie-delai]`.
 - Le courrier arrive. **Tirage au sort** (1 partie sur 3) : « prescription d'un diagnostic archéologique ». Sinon :
   « absence de prescription ». Si diagnostic : les archéologues arrivent à la journée 8 (fiche 06).

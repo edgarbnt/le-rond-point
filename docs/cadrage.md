@@ -10,7 +10,7 @@
 | Contenu | **Une seule grande quête : le rond-point.** D'autres grandes quêtes peut-être plus tard. | Tout le contenu sert ce projet : étapes, imprévus, easter eggs. |
 | Durée | **Partie d'environ 1 heure.** | Rejouable ; chaque partie tire des imprévus différents. |
 | Rôles | **Rôles légers** : 1 ou 2 pouvoirs exclusifs par rôle, tout le reste ouvert à tous. | Il faut se parler et se passer les dossiers, sans que personne ne soit bloqué. |
-| Défaite | **Rare et drôle** : on peut perdre les élections de mi-partie si la popularité est trop basse. Sinon, une note de fin. | Cinématique de défaite ridicule ; note de fin à concevoir. |
+| Défaite | **Rare et drôle** : ~~élections de mi-partie~~ → déplacée en **épilogue** (24/11) : en mars 2032, la popularité finale décide si l'équipe est réélue. | Le giratoire est toujours construit ; la défaite est une chute comique avant le bilan. |
 | Temps | **Journées accélérées** : une journée de mairie (8h30 – 17h) dure environ 5 minutes ; une dizaine de journées par partie. | Horaires d'ouverture, pause déjeuner ; les délais légaux sont sautés par des ellipses (« Deux mois plus tard… »). |
 | Solo | **Coop d'abord (2 à 4), solo possible.** | En solo : moins de demandes simultanées, un PNJ stagiaire qui aide un peu. Démo Steam jouable seul. |
 | Jauges | **Budget communal + popularité.** | La popularité décide des élections ; le budget crée les dilemmes (devis, subventions, dépenses folles). |
@@ -43,19 +43,29 @@ Une dizaine de journées d'environ 5 minutes, découpées en actes. Les règles 
 
 | Étape | Journées | Ce qu'on fait |
 |---|---|---|
-| 1. Le projet | 1 – 2 | Estimation, conseil municipal, convention avec le Département, subvention DETR |
-| ★ Les élections | 3 | Campagne, bureau de vote, dépouillement. Défaite possible. |
-| 2. Le budget | 4 | Voter le budget avant le 30 avril (année électorale) |
+| Cinématique | — | Février 2026 : les quatre amis bloqués au carrefour décident de se présenter |
+| ★ Prologue et élections | 1 | Campagne et scrutin du 15 mars 2026, qui sert de tutoriel ; on gagne toujours |
+| 1. Le projet | 2 – 3 | Estimation, conseil municipal, convention avec le Département, subvention DETR |
+| 2. Le budget | 4 | Voter le budget avant le 15 avril 2027 |
 | 3. Le marché public | 5 – 6 | Déclaration aux réseaux, publication, choix de l'entreprise, signature avant le recours |
 | 4. Les autorisations | 7 | Arrêté de circulation, déviation, Bâtiments de France, archéologie |
 | 5. Les travaux | 8 – 9 | Chantier, sculpture, réception |
-| 6. L'inauguration | 10 | Ruban, discours, bilan et trophées |
+| 6. L'inauguration | 10 | 1er avril 2028 : ruban, discours |
+| Épilogue | — | Mars 2032 : réélus ou battus, puis bilan et trophées |
 
-**Changement par rapport à la première proposition :** les élections passent **avant** le budget, pour suivre le vrai
-calendrier (élections en mars ; l'année du renouvellement, le budget est voté avant le 30 avril). Le détail complet
-de chaque étape est dans [`fiches/`](fiches/00-vue-d-ensemble.md).
+Le détail complet de chaque étape est dans [`fiches/`](fiches/00-vue-d-ensemble.md).
 
 En parallèle, tout au long de la partie : les demandes courantes de la mairie (état civil, courrier, doléances), qui jouent sur la popularité, et les imprévus tirés au hasard.
+
+## L'histoire (décidée le 24/11/2026)
+
+- **La motivation** : quatre habitants de Bourg-les-Dossiers perdent vingt minutes tous les matins au même carrefour.
+- **Cinématique d'ouverture** dans la voiture (covoiturage) : « Il faudrait un rond-point. » → « Présentons-nous. »
+- **Deux candidats** (futurs maire et adjoint) et **deux employés de la mairie** (secrétaire générale, agent technique),
+  qui ne peuvent pas se présenter : les agents salariés d'une commune sont inéligibles à son conseil municipal (Code électoral, art. L231).
+- **Les élections deviennent la première journée jouable** (tutoriel, victoire assurée), la popularité de campagne
+  fixe la popularité de départ. La réélection (ou non) devient l'**épilogue**.
+- **L'agent technique a un temps fort exclusif à chaque journée** (voir `roles-et-mecaniques.md`).
 
 ## Validé (24/11/2026)
 

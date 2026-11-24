@@ -1,13 +1,13 @@
-# Fiche 01 : Le projet
+# Fiche 02 : Le projet
 
 ## En bref
 
 | | |
 |---|---|
 | **Objectif** | Lancer officiellement le projet et demander l'argent : faire estimer le coût, faire voter le conseil municipal, préparer la convention avec le Département, déposer la demande de subvention de l'État (DETR). |
-| **Journées** | 1 (lundi 15 septembre 2031) et 2 (vendredi 19 septembre 2031) |
-| **Pense-bête, journée 1** | « Faire estimer le projet » · « Convoquer le conseil municipal » · « Prendre rendez-vous au Département » |
-| **Pense-bête, journée 2** | « Faire voter le conseil » · « Déposer la demande de subvention » |
+| **Journées** | 2 (lundi 14 septembre 2026) et 3 (vendredi 18 septembre 2026) |
+| **Pense-bête, journée 2** | « Faire estimer le projet » · « Convoquer le conseil municipal » · « Prendre rendez-vous au Département » |
+| **Pense-bête, journée 3** | « Faire voter le conseil » · « Déposer la demande de subvention » |
 | **Fin de l'étape** | L'accusé de réception de la demande DETR arrive dans le courrier. |
 
 ## Lieux et personnages
@@ -31,17 +31,20 @@ Le maire et les adjoints joués par les joueurs comptent parmi les 11 membres. L
 | **Sylvie Lavande**, agricultrice | Pense à ses tracteurs | Prouver que les tracteurs passeront (mini-plan avec un tracteur jouet) | Absente le matin : elle est aux champs |
 | **Kévin Dumoulin**, 24 ans | Veut une piste de skate | Promettre « d'en parler au prochain conseil » | Si la promesse n'est jamais tenue, popularité −2 aux élections |
 | **Monique Clocher**, présidente du comité des fêtes | Veut une fontaine au centre du giratoire | La laisser choisir la sculpture (fiche 06) | Boude si on rit de sa fontaine |
-| **Jean-Pierre Opposant**, opposition municipale | Vote contre par principe | Impossible. Mais il est toujours présent (il aide le quorum !) | Pose des questions écrites interminables |
+| **Jean-Pierre Opposant**, ancien maire battu en mars, opposition municipale | Vote contre par principe (« un rond-point, c'est une mode ») | Impossible. Mais il est toujours présent (il aide le quorum !) | Pose des questions écrites interminables |
 | **Nadia Fibre**, informaticienne | Veut que tout soit dématérialisé | Déposer la demande en ligne, pas sur papier | Corrige l'orthographe des délibérations |
 | **Bernard Maillet**, artisan | Inquiet pour son commerce pendant les travaux | Lui promettre une déviation bien signalée (fiche 05) | Retient la promesse |
 | Trois autres conseillers « sans lubie » | Suivent la majorité | | Peuvent donner une **procuration** et ne pas venir |
 
 ## Déroulé
 
-### Journée 1 : préparer
+### Journée 2 : préparer
 
 **1. Faire estimer le projet**
-- Parler à M. Calculo (camionnette sur la place). Il demande le **plan de situation** du carrefour.
+- Parler à M. Calculo (camionnette sur la place). Il demande le **plan de situation** du carrefour et un **comptage du trafic**.
+- **Le comptage du trafic** (agent, exclusif) : poser le tuyau compteur en travers de la route. Il se décroche au premier
+  tracteur ; on finit au clicker, assis sur une chaise pliante au bord du carrefour. Le résultat : « 1 tracteur toutes les
+  4 minutes ». L'agent le savait déjà.
 - La secrétaire générale imprime le **plan de situation** depuis le cadastre (ordinateur, exclusif).
 - On apporte le plan à M. Calculo → il remet l'**estimation détaillée** (1 030 000 € HT) au bout d'une heure de jeu
   (environ 30 secondes) : il « affine ».
@@ -59,6 +62,8 @@ Le maire et les adjoints joués par les joueurs comptent parmi les 11 membres. L
 - **Délai** : la convocation doit partir **au moins 3 jours francs** avant la séance `[convocation-3-jours-francs]`.
   Si les convocations partent le lundi, la séance peut avoir lieu le vendredi. Si l'équipe traîne et qu'une
   convocation part le mardi, la séance du vendredi n'est plus régulière (voir « Ce qui peut rater »).
+- **Installer la salle du conseil** (agent, exclusif : les clés du local technique) : 11 chaises, la table, le drapeau,
+  le buste de Marianne. Une chaise manquante, et un conseiller reste debout toute la séance.
 
 **3. Prendre rendez-vous au Département**
 - Téléphoner à la Maison du Département (téléphone de la mairie, musique d'attente : un remix de l'hymne du Département).
@@ -68,7 +73,7 @@ Le maire et les adjoints joués par les joueurs comptent parmi les 11 membres. L
 
 ### Ellipse : « 3 jours francs plus tard… »
 
-### Journée 2 : voter et déposer
+### Journée 3 : voter et déposer
 
 **4. Réunir le quorum**
 - La séance est à 9h. Le conseil ne peut délibérer que si **au moins 6 des 11 membres** sont présents.
@@ -145,8 +150,6 @@ Aucune erreur ne bloque : chaque retour coûte du temps (l'équipe doit corriger
 
 ## Bêtises et easter eggs
 
-- **Le tract interdit** : imprimer « Votez pour nous, regardez notre beau rond-point ! » pendant la période pré-électorale
-  `[promotion-6-mois]`. Possible. Risque d'annulation de l'élection (fiche 02).
 - **Voter deux fois** : lever deux mains. Le maire peut le voir (ou fermer les yeux).
 - **Endormir l'opposant** : impossible. Jean-Pierre ne dort jamais.
 - **Le tracteur de Sylvie** : on peut le conduire (l'agent seulement, c'est un engin) pour la ramener à la séance.
@@ -174,4 +177,4 @@ Aucune erreur ne bloque : chaque retour coûte du temps (l'équipe doit corriger
 
 `[convocation-3-jours-francs]` `[quorum]` `[majorite-absolue]` `[conseil-decide]` `[deliberation-executoire]`
 `[controle-legalite]` `[detr-pieces]` `[non-commencement]` `[arrete-attributif]` `[participation-20]`
-`[convention-departement]` `[secretaire-general]` `[promotion-6-mois]`
+`[convention-departement]` `[secretaire-general]`

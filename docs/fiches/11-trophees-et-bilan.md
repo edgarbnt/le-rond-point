@@ -13,7 +13,7 @@ Un document officiel, avec en-tête, tampon et signature, qui note la gestion du
 | **Coût** | Dépense finale par rapport à l'estimation (1 030 000 € HT) | « Dépassement de 4 %, principalement dû à une vache en acier corten. » |
 | **Régularité** | Nombre de lettres de retour | « La chambre relève 7 irrégularités, toutes régularisées, dont une avec élégance. » |
 | **Popularité finale** | Jauge de fin | « La population exprime une satisfaction mesurée, sauf M. Pinçon. » |
-| **Promesses** | Promesses tenues / faites (fiche 02) | « La piste de skate reste à l'étude. » |
+| **Promesses** | Promesses tenues / faites (fiche 01) | « La piste de skate reste à l'étude. » |
 
 **Mention finale** (selon le total) :
 - « Gestion exemplaire » (très rare)
@@ -59,7 +59,8 @@ tours du giratoire, chiens rattrapés.
 
 ## L'écran de fin
 
-1. Générique sur l'inauguration (avec les photos prises par le journaliste pendant la partie, s'il est venu).
+1. Générique sur l'inauguration (avec les photos prises par le journaliste pendant la partie, s'il est venu),
+   puis l'épilogue « Mars 2032 » (fiche 07).
 2. Le rapport de la chambre régionale des comptes, tamponné à l'écran.
 3. Les trophées de chaque joueur, avec son personnage qui fait une émote.
 4. Boutons : « Rejouer » · « Retour au lobby » · « Capture d'écran ».

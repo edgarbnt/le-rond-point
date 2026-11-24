@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Objectif** | Faire construire le giratoire sans catastrophe : lancer le chantier, gérer les imprévus et les riverains, poser la sculpture, puis **réceptionner** les travaux. |
-| **Journées** | 8 : lundi 4 octobre 2032 (démarrage) · 9 : lundi 15 novembre 2032 (fin du chantier, réception) |
+| **Journées** | 8 : lundi 4 octobre 2027 (démarrage) · 9 : lundi 15 novembre 2027 (fin du chantier, réception) |
 | **Pense-bête, journée 8** | « Donner l'ordre de démarrer » · « Tenir la réunion de chantier » · « Choisir la sculpture » |
 | **Pense-bête, journée 9** | « Poser la sculpture » · « Vérifier les travaux » · « Réceptionner » |
 | **Fin de l'étape** | Procès-verbal de réception signé. |

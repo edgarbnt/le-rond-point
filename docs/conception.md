@@ -4,8 +4,8 @@
 
 ## Le pitch
 
-Vous êtes 1 à 4 dans l'équipe municipale de **Bourg-les-Dossiers**. Votre objectif : obtenir la construction
-d'**un rond-point**. Entre les subventions, le conseil municipal, l'architecte des Bâtiments de France,
+Quatre habitants de **Bourg-les-Dossiers** perdent vingt minutes tous les matins au même carrefour. Deux se présentent
+aux élections, les deux autres travaillent déjà à la mairie. Leur objectif : obtenir la construction d'**un rond-point**. Entre les subventions, le conseil municipal, l'architecte des Bâtiments de France,
 la secrétaire qui ferme entre midi et deux et le maire qui doit inaugurer un parking, il vous faudra des heures.
 
 Les procédures sont **vraies**. Le chaos vient des joueurs.
