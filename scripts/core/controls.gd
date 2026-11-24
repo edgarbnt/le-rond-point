@@ -11,6 +11,8 @@ const KEYS := {
 	"bug_report": [KEY_F8],
 	"debug_overlay": [KEY_F3],
 	"debug_expression": [KEY_F4],
+	"debug_hour": [KEY_F5],
+	"debug_season": [KEY_F6],
 	"camera_left": [],
 	"camera_right": [],
 }

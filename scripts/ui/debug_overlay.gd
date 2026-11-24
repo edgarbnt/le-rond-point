@@ -48,6 +48,7 @@ func _process(delta: float) -> void:
 	for p in get_tree().get_nodes_in_group("player"):
 		if p is Player and (p as Player).is_local():
 			me = p
+	var amb := get_tree().get_first_node_in_group("ambiance") as Ambiance
 	var lines := [
 		"%d i/s · %s" % [Engine.get_frames_per_second(), RenderingServer.get_video_adapter_name()],
 		"Réseau : %s" % (("hôte" if multiplayer.is_server() else "client %d" % multiplayer.get_unique_id()) if Net.is_online() else "solo"),
@@ -55,7 +56,8 @@ func _process(delta: float) -> void:
 		"Position : %s" % (str(me.global_position.snapped(Vector3(0.1, 0.1, 0.1))) if me != null else "—"),
 		"Erreurs : %d · avertissements : %d" % [Log.error_count, Log.warning_count],
 		"Journal : %s" % ProjectSettings.globalize_path(Log.path),
-		"F4 : expression suivante",
+		"Ambiance : %s" % (amb.describe() if amb != null else "—"),
+		"F4 : expression suivante · F5 : +1 h · F6 : saison suivante",
 		"F8 : rapport de bug",
 	]
 	_label.text = "\n".join(lines)

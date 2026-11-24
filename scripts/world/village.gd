@@ -127,7 +127,7 @@ func npc(role: String, pos: Vector3, rot_y: float, body: Color, hair := Color("5
 # ---------------------------------------------------------------- sol et routes
 
 func _build_ground() -> void:
-	cylinder(17.0, 17.3, 0.6, 40, Vector3(0, -0.3, 0), Palette.GROUND)
+	cylinder(17.0, 17.3, 0.6, 40, Vector3(0, -0.3, 0), Palette.GROUND).add_to_group(Ambiance.GROUP_GROUND)
 	cylinder(17.6, 17.6, 0.25, 40, Vector3(0.1, -0.62, -0.1), Palette.GROUND_EDGE)
 	_solid(Vector3(40, 1, 40), Vector3(0, -0.5, 0))
 	for i in 32:  # bord du monde invisible
@@ -311,10 +311,34 @@ func _build_nature() -> void:
 			[13.5, 6.5], [-13, -6], [-2, 11.5], [4, 13], [11, 12], [-10.5, 12], [14.5, 0]]:
 		var pos := Vector3(t[0], 0, t[1])
 		var s := 0.8 + _rng.randf() * 0.5
-		var c: Color = Palette.LEAVES[_rng.randi() % Palette.LEAVES.size()]
+		var i := _rng.randi() % Palette.LEAVES.size()
+		var c: Color = Palette.LEAVES[i]
+		var shade: float = [0.0, 0.1, -0.08][i]  # nuance gardée quand la saison recolore le feuillage
 		box(Vector3(0.18, 0.6, 0.18), pos + Vector3(0, 0.3, 0), Palette.TRUNK)
-		box(Vector3(1, 0.9, 1) * s, pos + Vector3(0, 0.55 + 0.45 * s, 0), c, false, null, _rng.randf() * 1.5)
-		box(Vector3(0.55, 0.5, 0.55) * s, pos + Vector3(0, 0.55 + 1.15 * s, 0), c, false, null, _rng.randf() * 1.5 + 0.7)
+		var low_rot := _rng.randf() * 1.5
+		var low := box(Vector3(1, 0.9, 1) * s, pos + Vector3(0, 0.55 + 0.45 * s, 0), c, false, null, low_rot)
+		var top := box(Vector3(0.55, 0.5, 0.55) * s, pos + Vector3(0, 0.55 + 1.15 * s, 0), c, false, null, _rng.randf() * 1.5 + 0.7)
+		for leaf: MeshInstance3D in [low, top]:
+			leaf.set_meta("nuance", shade)
+			leaf.add_to_group(Ambiance.GROUP_LEAVES)
+		# fleurs ou fruits de saison : quelques petits cubes posés sur le feuillage (cachés par défaut)
+		for k in 3:
+			var a := low_rot + k * TAU / 3.0 + 0.4
+			var dot := box(Vector3(0.12, 0.12, 0.12), pos + Vector3(sin(a) * 0.5 * s, 0.55 + (0.62 + 0.25 * k) * s, cos(a) * 0.5 * s),
+				Palette.WHITE, false, null, a)
+			dot.visible = false
+			dot.add_to_group(Ambiance.GROUP_ACCENT)
+		# branches nues (novembre), cachées par défaut
+		var branches := Node3D.new()
+		branches.position = pos + Vector3(0, 0.6, 0)
+		branches.rotation.y = low_rot
+		branches.visible = false
+		branches.add_to_group(Ambiance.GROUP_BRANCHES)
+		add_child(branches)
+		box(Vector3(0.1, 0.8 * s, 0.1), Vector3(0, 0.4 * s, 0), Palette.TRUNK, false, branches)
+		for b: Array in [[-0.5, 0.0], [0.55, 0.3], [0.45, -0.4]]:
+			var arm := box(Vector3(0.07, 0.55 * s, 0.07), Vector3(sin(b[0]) * 0.18 * s, 0.35 * s, b[1] * 0.2 * s), Palette.TRUNK, false, branches)
+			arm.rotation = Vector3(b[1] * 0.8, 0, -b[0])
 		_solid(Vector3(0.35, 1.5, 0.35), pos + Vector3(0, 0.75, 0))
 
 

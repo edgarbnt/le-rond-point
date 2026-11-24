@@ -4,7 +4,7 @@
 #   tools/godot.sh shot sortie.png [--args]     capture d'écran (écran virtuel xvfb)
 #   tools/godot.sh run                          lance le jeu (avec écran)
 #   tools/godot.sh coop-test                    lance un hôte + un client en local et vérifie la coop
-#   tools/godot.sh captures [dossier]           série de captures de référence (dehors, mairie, menu)
+#   tools/godot.sh captures [dossier]           série de captures de référence (lieux, menu, rôles, expressions, ambiances)
 #   tools/godot.sh journaux                     affiche le dernier journal de partie
 #   tools/godot.sh import                       importe les ressources
 set -euo pipefail
@@ -56,6 +56,9 @@ case "$cmd" in
     "$0" shot "$dir/04-menu.png" --menu --shot-at=1 >/dev/null
     "$0" shot "$dir/05-roles.png" --vitrine --spawn=-6,6 --shot-at=1 >/dev/null
     "$0" shot "$dir/06-expressions.png" --vitrine=expressions --spawn=-6,6 --shot-at=1 >/dev/null
+    "$0" shot "$dir/07-matin-elections.png" --saison=elections --heure=8:30 --yaw=0.5 --shot-at=1.5 >/dev/null
+    "$0" shot "$dir/08-fin-apres-midi-travaux.png" --saison=travaux --heure=16:45 --yaw=0.5 --shot-at=1.5 >/dev/null
+    "$0" shot "$dir/09-midi-reception.png" --saison=reception --heure=12:30 --yaw=0.5 --shot-at=1.5 >/dev/null
     ls "$dir" ;;
   journaux)
     d="$HOME/.local/share/godot/app_userdata/Le Rond-Point/logs"

@@ -13,6 +13,8 @@ extends Node3D
 ##   --yaw=0.6                  angle de la caméra (radians)
 ##   --vitrine                  les 4 rôles côte à côte devant la caméra (captures des personnages)
 ##   --vitrine=expressions      les 5 expressions côte à côte
+##   --saison=automne           ambiance de départ (identifiant ou saison, voir data/ambiances.json)
+##   --heure=16:45              heure de départ (lumière)
 ##   --expression=fier          expression du joueur local au départ
 ##   --expect-expression=fier   avec --net-report : vérifie que l'autre joueur a cette expression
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
@@ -20,6 +22,7 @@ extends Node3D
 ##   --quit-at=12               quitte à N secondes
 
 var rig: CameraRig
+var ambiance: Ambiance
 var village: Village
 var players: Node3D
 var spawner: MultiplayerSpawner
@@ -40,6 +43,7 @@ func _ready() -> void:
 	add_child(DebugOverlay.new())
 	village = Village.new()
 	add_child(village)
+	_setup_ambiance()
 	rig = CameraRig.new()
 	rig.yaw = float(_args.get("yaw", 0.0))
 	add_child(rig)
@@ -198,26 +202,27 @@ func _local_player() -> Player:
 # ---------------------------------------------------------------- monde
 
 func _build_environment() -> void:
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Palette.BG
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("fff6e8")
-	env.ambient_light_energy = 0.32
-	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	env.fog_enabled = true
-	env.fog_light_color = Palette.BG
-	env.fog_density = 0.006
-	var we := WorldEnvironment.new()
-	we.environment = env
-	add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-52, 40, 0)
-	sun.light_color = Color("fff0da")
-	sun.light_energy = 0.78
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 35.0
-	add_child(sun)
+	ambiance = Ambiance.new()
+	add_child(ambiance)
+
+
+## Saison et heure de départ (arguments de capture), une fois le village construit.
+func _setup_ambiance() -> void:
+	ambiance.set_season(str(_args.get("saison", ambiance.season.get("id", ""))))
+	if _args.has("heure"):
+		var h := Ambiance.parse_hour(str(_args["heure"]))
+		if h < 0.0:
+			Log.warn("ambiance", "Heure illisible : « %s » (attendu : 16:45)" % _args["heure"])
+		else:
+			ambiance.set_hour(h, false)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("debug_hour"):  # F5 : une heure plus tard (débogage), on reboucle le soir
+		var next := ambiance.target_hour + 1.0
+		ambiance.set_hour(next if next <= Ambiance.MAX_HOUR else Ambiance.MIN_HOUR + 1.5, next <= Ambiance.MAX_HOUR)
+	elif event.is_action_pressed("debug_season"):  # F6 : saison suivante (débogage)
+		ambiance.next_season()
 
 
 # ---------------------------------------------------------------- automatisation (tests, captures)
