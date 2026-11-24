@@ -1,0 +1,415 @@
+<title>Le Rond-Point, prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: jeu plein écran, HUD en fiches papier posées aux coins (horloge, dossier, consigne, "C'est vrai ?") */
+:root{
+  --ink:#2a2118; --paper:#fbf6ec; --panel:rgba(251,246,236,.95); --line:#dccfb7;
+  --accent:#c8553d; --blue:#2d55a5; --ok:#3f8a4f; --muted:#6d5f4d;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{background:#e9dfcf;color:var(--ink);font-family:var(--display);overflow:hidden;-webkit-user-select:none;user-select:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 2px 0 rgba(60,40,20,.12)}
+#clock{top:calc(env(safe-area-inset-top,0px) + 12px);left:max(12px,env(safe-area-inset-left,0px));padding:8px 12px;font-family:var(--mono);font-size:13px;line-height:1.35}
+#clock b{font-size:18px;font-variant-numeric:tabular-nums}
+#clock .st{font-size:11px;color:var(--ok)} #clock .st.closed{color:var(--accent)}
+#mission{top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px,env(safe-area-inset-right,0px));width:282px;padding:12px 14px}
+#mission h2{margin:0 0 2px;font-size:15px;font-weight:800}
+#mission .sub{margin:0 0 8px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+#mission ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+#mission li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.3}
+#mission li .box{flex:none;width:15px;height:15px;border:1.5px solid var(--ink);border-radius:2px;display:grid;place-items:center;font-size:11px;font-weight:800;margin-top:1px}
+#mission li.done{color:var(--muted)} #mission li.done .box{background:var(--ok);border-color:var(--ok);color:#fff}
+#mission li.half .box{border-color:var(--accent);color:var(--accent)}
+#next{margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:13px}
+#next span{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block}
+#prompt{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);padding:8px 14px;font-size:14px;font-weight:600;display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px)}
+#prompt kbd{font-family:var(--mono);font-size:12px;border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:4px;padding:0 6px;background:#fff}
+#prompt.off{opacity:.75} #prompt.off kbd{opacity:.4}
+#bar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);width:0}
+#say{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 74px);padding:10px 14px;max-width:min(470px,calc(100% - 32px));font-size:14px;line-height:1.4}
+#say b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--blue);margin-bottom:2px}
+#fact{left:max(12px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 54px);width:min(340px,calc(100% - 24px));padding:12px 14px;border-left:4px solid var(--blue);font-size:13px;line-height:1.45;cursor:pointer}
+#fact b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin-bottom:4px}
+#help{left:max(12px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);padding:5px 9px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;background:rgba(42,33,24,.45);padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;max-width:520px;width:100%;padding:22px 24px;box-shadow:0 10px 40px rgba(40,25,10,.3);max-height:calc(100% - 32px);overflow:auto}
+.card .eb{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
+.card h1{font-size:28px;line-height:1.1;margin:.25em 0 .4em;font-weight:800;text-wrap:balance}
+.card p{margin:0 0 .7em;font-size:15px;line-height:1.5}
+.card .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin:12px 0 18px}
+.card .keys kbd{font-family:var(--mono);font-size:12px;font-weight:600}
+.card button{font:inherit;font-weight:800;font-size:15px;background:var(--accent);color:#fff;border:0;border-radius:4px;padding:11px 18px;cursor:pointer}
+.card button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tricolore{height:5px;margin:-22px -24px 16px;border-radius:6px 6px 0 0;background:linear-gradient(90deg,#2d55a5 0 33.34%,#f2f2f2 33.34% 66.66%,#c8553d 66.66%)}
+#stick{position:fixed;left:calc(max(12px,env(safe-area-inset-left,0px)) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:118px;height:118px;border-radius:50%;background:rgba(251,246,236,.5);border:2px solid rgba(42,33,24,.35);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+#act{position:fixed;right:calc(max(12px,env(safe-area-inset-right,0px)) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 34px);width:84px;height:84px;border-radius:50%;background:var(--accent);color:#fff;border:0;font:800 15px var(--display);touch-action:none}
+.touch #help{display:none}
+.touch #fact{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 70px)}
+.touch #prompt{bottom:calc(env(safe-area-inset-bottom,0px) + 140px)}
+.touch #say{bottom:calc(env(safe-area-inset-bottom,0px) + 190px)}
+@media (max-width:640px){
+  #mission{width:200px;padding:9px 10px} #mission li{font-size:12px} #mission h2{font-size:13px} #next{font-size:12px}
+}
+</style>
+
+<canvas id="game" tabindex="0" aria-label="Prototype jouable : le village et la mairie"></canvas>
+<div class="panel" id="clock"><div>Jour <span id="day">1</span> · <b id="time">08:30</b></div><div class="st" id="status">Secrétariat ouvert</div></div>
+<aside class="panel" id="mission" aria-live="polite">
+  <h2>Dossier de subvention DETR</h2>
+  <p class="sub">Projet : giratoire de la RD 12</p>
+  <ul id="list"></ul>
+  <p id="next"><span>Prochaine étape</span><em id="nextTxt"></em></p>
+</aside>
+<div class="panel" id="say" hidden></div>
+<div class="panel" id="fact" hidden title="Cliquer pour fermer"></div>
+<div class="panel" id="prompt" hidden><kbd id="pkey">E</kbd><span id="ptxt"></span><div id="bar"></div></div>
+<div class="panel" id="help">ZQSD / WASD / flèches : marcher · glisser : tourner la caméra · E : agir</div>
+<div id="stick" hidden><div id="knob"></div></div>
+<button id="act" hidden>Agir</button>
+
+<div class="overlay" id="intro">
+  <div class="card">
+    <div class="tricolore"></div>
+    <p class="eb">Le Rond-Point · prototype n° 1</p>
+    <h1>Le dossier de subvention</h1>
+    <p>Bourg-les-Dossiers veut un giratoire. Avant le premier coup de pelle, la commune doit demander une subvention à l'État : la DETR.</p>
+    <p>Ta mission : réunir les quatre pièces du dossier dans le village et dans la mairie, puis le déposer sur la plateforme de la préfecture. Attention, le secrétariat ferme entre midi et 13h30.</p>
+    <p>Dans le jeu final, vous serez jusqu'à quatre en coop. Ici tu joues seul pour tester la prise en main.</p>
+    <div class="keys"><kbd>ZQSD · WASD · ←↑→↓</kbd><span>Marcher</span><kbd>Glisser</kbd><span>Tourner la caméra</span><kbd>E · Espace</kbd><span>Agir (maintenir pour voter)</span></div>
+    <button id="start">Prendre son poste</button>
+  </div>
+</div>
+<div class="overlay" id="win" hidden>
+  <div class="card">
+    <div class="tricolore"></div>
+    <p class="eb">Accusé de dépôt</p>
+    <h1>Dossier déposé</h1>
+    <p id="winTxt"></p>
+    <p>Dans le jeu complet, ce n'est que le début. La subvention DETR est attribuée par le préfet après l'avis d'une commission d'élus. Viendront ensuite le vote du budget, l'appel d'offres, les travaux… et enfin le giratoire.</p>
+    <button id="again">Recommencer</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+if(!window.THREE){document.querySelector('#intro .card').insertAdjacentHTML('beforeend','<p style="margin-top:12px;color:#c8553d">Le moteur 3D n’a pas pu se charger.</p>');return;}
+const T=THREE;
+const $=id=>document.getElementById(id);
+const lin=c=>new T.Color(c).convertSRGBToLinear();
+function rnd(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647;}
+function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+
+/* ---------- matières peintes (piste B) ---------- */
+function blotchCanvas(){const c=cv(256,256),x=c.getContext('2d'),r=rnd(11);const img=x.createImageData(256,256);
+  for(let i=0;i<img.data.length;i+=4){const n=240+(r()-.5)*10;img.data[i]=img.data[i+1]=img.data[i+2]=n;img.data[i+3]=255;}x.putImageData(img,0,0);
+  for(let i=0;i<40;i++){const px=r()*256,py=r()*256,rad=10+r()*40;const g=x.createRadialGradient(px,py,0,px,py,rad);const d=r()<.5;g.addColorStop(0,d?'rgba(0,0,0,.07)':'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px-rad,py-rad,rad*2,rad*2);}
+  for(let i=0;i<60;i++){x.strokeStyle=r()<.5?'rgba(0,0,0,.045)':'rgba(255,255,255,.12)';x.lineWidth=4+r()*8;x.lineCap='round';x.beginPath();const px=r()*256,py=r()*256,a=r()*6.3;x.moveTo(px,py);x.lineTo(px+Math.cos(a)*30,py+Math.sin(a)*30);x.stroke();}
+  return c;}
+function newsCanvas(){const c=cv(512,512),x=c.getContext('2d'),r=rnd(23);x.fillStyle='#efede6';x.fillRect(0,0,512,512);
+  const heads=['ARRÊTÉ MUNICIPAL','DÉLIBÉRATION','ENQUÊTE PUBLIQUE','CONSEIL MUNICIPAL','AVIS AU PUBLIC','RECOURS GRACIEUX'];
+  for(let k=0;k<14;k++){x.save();x.translate(r()*512,r()*512);x.rotate((r()-.5)*.7);const w=150+r()*160,h=110+r()*150;const t=228+Math.floor(r()*20);x.fillStyle=`rgb(${t},${t-3},${t-10})`;x.fillRect(-w/2,-h/2,w,h);
+    x.fillStyle='rgba(30,30,30,.82)';x.font='bold 17px Georgia, serif';x.fillText(heads[k%heads.length],-w/2+8,-h/2+22);
+    x.fillStyle='rgba(40,40,40,.45)';for(let ci=0;ci<2;ci++)for(let y=-h/2+34;y<h/2-6;y+=7){const cw=(w-24)/2;x.fillRect(-w/2+8+ci*(cw+8),y,cw*(.55+r()*.45),3);}x.restore();}
+  return c;}
+function texFrom(c,rep){const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep||1,rep||1);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t;}
+const BL=blotchCanvas(),NW=newsCanvas();
+const TX={paint:texFrom(BL,1),ground:texFrom(BL,14),news:texFrom(NW,1)};
+const MC={};
+function mat(color,kind){kind=kind||'paint';const k=color+kind;if(MC[k])return MC[k];
+  return MC[k]=new T.MeshStandardMaterial({color:lin(color),map:kind==='none'?null:TX[kind],roughness:1,metalness:0});}
+
+function labelCanvas(text,bg,fg,w,h,size){const c=cv(w||512,h||128),x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);
+  x.fillStyle=fg;x.font=`bold ${size||52}px Arial, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(text,c.width/2,c.height/2+2);return c;}
+function mairieCanvas(){const c=cv(512,112),x=c.getContext('2d');x.fillStyle='#f5ead4';x.fillRect(0,0,512,112);x.fillStyle='#3b2a20';x.font='bold 70px Georgia, serif';x.textBaseline='middle';
+  const txt='MAIRIE',sp=16;let w=0;for(const ch of txt)w+=x.measureText(ch).width+sp;w-=sp;let px=(512-w)/2;for(const ch of txt){x.fillText(ch,px,60);px+=x.measureText(ch).width+sp;}return c;}
+function signCanvas(){const c=cv(512,288),x=c.getContext('2d');x.fillStyle='#fbfbf7';x.fillRect(0,0,512,288);
+  x.fillStyle='#2d55a5';x.fillRect(0,0,512,52);x.fillStyle='#fff';x.font='bold 21px Arial, sans-serif';x.textAlign='center';x.fillText('COMMUNE DE BOURG-LES-DOSSIERS',256,34);
+  x.fillStyle='#2d55a5';x.font='bold 30px Arial, sans-serif';x.fillText('PROJET DE GIRATOIRE',256,96);
+  x.fillStyle='#222';x.font='20px Arial, sans-serif';x.textAlign='left';
+  ['Maître d’ouvrage : la Commune','Carrefour RD 12 / VC 3','Montant estimé : 1 240 000 € TTC','Financement : en attente'].forEach((l,i)=>x.fillText(l,30,136+i*29));
+  x.fillStyle='#c8553d';x.fillRect(30,256,452,6);return c;}
+function stopCanvas(){const c=cv(128,128),x=c.getContext('2d');x.beginPath();for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;x.lineTo(64+60*Math.cos(a),64+60*Math.sin(a));}x.closePath();
+  x.fillStyle='#fff';x.fill();x.beginPath();for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;x.lineTo(64+53*Math.cos(a),64+53*Math.sin(a));}x.closePath();x.fillStyle='#c8372d';x.fill();
+  x.fillStyle='#fff';x.font='bold 34px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('STOP',64,66);return c;}
+
+/* ---------- scène ---------- */
+const canvas=$('game');
+const renderer=new T.WebGLRenderer({canvas,antialias:true});
+renderer.outputEncoding=T.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const BG='#e9dfcf';renderer.setClearColor(BG);
+const scene=new T.Scene();scene.fog=new T.Fog(lin(BG),26,48);
+const camera=new T.PerspectiveCamera(50,1,.1,120);
+scene.add(new T.HemisphereLight(lin('#fff6e8'),lin('#b8a98e'),.8));
+const sun=new T.DirectionalLight(lin('#fff0da'),.9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:60});sun.shadow.bias=-.0006;if('normalBias' in sun.shadow)sun.shadow.normalBias=.02;
+scene.add(sun);scene.add(sun.target);
+
+const Bx=(w,h,d)=>new T.BoxGeometry(w,h,d);
+const Cy=(rt,rb,h,s)=>new T.CylinderGeometry(rt,rb,h,s||4);
+function prism(w,h,d){const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,h);s.closePath();const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});g.translate(0,0,-d/2);return g;}
+function put(geo,color,x,y,z,o){o=o||{};const m=new T.Mesh(geo,o.material||mat(color,o.kind));m.position.set(x,y,z);
+  m.rotation.set(o.rx||0,o.ry||0,o.rz||0);m.castShadow=o.cast!==false;m.receiveShadow=true;(o.parent||scene).add(m);return m;}
+function plane(canvasEl,w,h,x,y,z,o){o=o||{};const t=texFrom(canvasEl,1);t.wrapS=t.wrapT=T.ClampToEdgeWrapping;
+  const m=new T.MeshStandardMaterial({map:t,roughness:1,transparent:!!o.alpha,alphaTest:o.alpha?.5:0,side:o.double?T.DoubleSide:T.FrontSide});
+  return put(new T.PlaneGeometry(w,h),null,x,y,z,Object.assign({material:m,cast:false},o));}
+const solids=[];
+function solid(cx,cz,w,d){solids.push({x0:cx-w/2,x1:cx+w/2,z0:cz-d/2,z1:cz+d/2});}
+
+// sol et routes
+put(Cy(17,17.3,.6,40),'#9cc27e',0,-.3,0,{kind:'ground',cast:false});
+put(Cy(17.6,17.6,.25,40),'#f0e6d2',.1,-.62,-.1,{cast:false});
+const ROAD='#a79e90';
+put(Bx(34,.05,1.8),ROAD,0,.025,3,{cast:false});
+put(Bx(1.8,.05,34),ROAD,7,.026,0,{cast:false});
+for(let x=-15;x<16;x+=1.6){if(Math.abs(x-7)<1.4)continue;put(Bx(.7,.055,.08),'#f6f1e6',x,.03,3,{cast:false});}
+for(let z=-15;z<16;z+=1.6){if(Math.abs(z-3)<1.4)continue;put(Bx(.08,.055,.7),'#f6f1e6',7,.03,z,{cast:false});}
+[-.36,-.12,.12,.36].forEach(dx=>put(Bx(.14,.056,1.3),'#f6f1e6',dx,.03,3,{cast:false}));
+put(Bx(10,.04,5.4),'#d8ccb5',0,.02,-1.6,{cast:false});  // place de la mairie
+
+// mairie (vue en coupe quand on entre)
+const MX0=-3.5,MX1=3.5,MZ0=-9,MZ1=-4,WH=2.4;
+const walls=new T.Group();scene.add(walls);
+const facade=new T.Group();scene.add(facade);
+const roof=new T.Group();scene.add(roof);
+put(Bx(7,.06,5),'#c9a57a',0,.03,-6.5,{cast:false});
+function wall(x0,z0,x1,z1,color){const t=.16;const w=Math.abs(x1-x0)||t,d=Math.abs(z1-z0)||t;const cx=(x0+x1)/2,cz=(z0+z1)/2;
+  put(Bx(w,WH,d),color||'#efe2c8',cx,WH/2,cz,{parent:walls});solid(cx,cz,w,d);}
+wall(MX0,MZ1,-.75,MZ1);wall(.75,MZ1,MX1,MZ1);wall(MX0,MZ0,MX1,MZ0);wall(MX0,MZ0,MX0,MZ1);wall(MX1,MZ0,MX1,MZ1);
+wall(-1.3,MZ0,-1.3,-6.3,'#f5ead4');wall(1.3,MZ0,1.3,-6.3,'#f5ead4');
+[-2.7,-1.8,1.8,2.7].forEach(x=>{put(Bx(.5,.8,.04),'#4a5b78',x,1.25,-3.9,{parent:facade,cast:false});put(Bx(.6,.06,.1),'#f5ead4',x,.82,-3.88,{parent:facade,cast:false});});
+plane(mairieCanvas(),1.3,.28,0,2.05,-3.9,{parent:facade});
+put(Bx(1.6,.1,.5),'#d8ccb5',0,.05,-3.65,{cast:false});
+put(prism(7.7,1.5,5.5),'#c8553d',0,WH,-6.5,{parent:roof});
+put(prism(2.3,.75,.35),'#b84a35',0,WH,-3.9,{parent:roof});
+put(Cy(.18,.18,.06,16),'#fbf8f0',0,WH+.32,-3.71,{parent:roof,rx:Math.PI/2});
+put(Cy(.025,.025,1.1,6),'#e9e4da',0,WH+1.9,-5.6,{parent:roof});
+['#2d55a5','#f7f5ef','#d8453a'].forEach((c,i)=>put(Bx(.16,.3,.02),c,.1+i*.16,WH+2.25,-5.6,{parent:roof}));
+// jardinières
+[-1.6,1.6].forEach(x=>{put(Bx(.8,.35,.35),'#8a6a4c',x,.18,-3.55);for(let i=0;i<4;i++)put(Bx(.12,.12,.12),i%2?'#d8453a':'#f3e28a',x-.27+i*.18,.42,-3.55,{cast:false});solid(x,-3.55,.8,.35);});
+
+/* personnages */
+function person(o){const g=new T.Group();const legs=[],arms=[];
+  [-1,1].forEach(s=>{const L=new T.Group();L.position.set(s*.08,.26,0);put(Bx(.11,.26,.11),o.pants||'#3c4660',0,-.13,0,{parent:L});g.add(L);legs.push(L);});
+  put(Bx(.36,.4,.23),o.body,0,.46,0,{parent:g});
+  put(Bx(.27,.27,.25),o.skin||'#f2c8a4',0,.8,0,{parent:g});
+  put(Bx(.28,.08,.26),o.hair||'#5a3f2c',0,.96,-.01,{parent:g});
+  [-.06,.06].forEach(x=>put(Bx(.035,.05,.01),'#2a2118',x,.82,.126,{parent:g,cast:false}));
+  [-1,1].forEach(s=>{const A=new T.Group();A.position.set(s*.23,.63,0);put(Bx(.09,.32,.09),o.body,0,-.15,0,{parent:A});put(Bx(.08,.07,.08),o.skin||'#f2c8a4',0,-.33,0,{parent:A});g.add(A);arms.push(A);});
+  if(o.sash){const S=new T.Group();S.position.set(0,.46,.12);S.rotation.z=.6;g.add(S);['#2d55a5','#f7f5ef','#d8453a'].forEach((c,i)=>put(Bx(.045,.5,.02),c,(i-1)*.045,0,0,{parent:S,cast:false}));}
+  if(o.helmet)put(Bx(.31,.1,.29),'#f2c230',0,1.0,0,{parent:g});
+  if(o.vest)put(Bx(.37,.2,.24),'#f08a24',0,.5,0,{parent:g,cast:false});
+  g.userData={legs,arms};return g;}
+function npc(o,x,z,ry){const p=person(o);p.position.set(x,0,z);p.rotation.y=ry||0;scene.add(p);solid(x,z,.4,.4);return p;}
+
+// intérieur
+put(Bx(2.1,.95,.42),'#9c6b45',0,.475,-6.85);put(Bx(2.2,.05,.5),'#e3cda5',0,.97,-6.85);solid(0,-6.85,2.2,.5);
+put(Bx(.36,.06,.26),'#f1dca7',-.6,1.02,-6.85,{kind:'news'});put(Bx(.3,.12,.24),'#f4b8b0',-.62,1.1,-6.85,{kind:'news',ry:.2});
+put(Bx(.4,.3,.3),'#3a3f4a',.62,1.15,-6.95);  // imprimante
+const secretaire=npc({body:'#7a9cc6',hair:'#2f2a26'},0,-7.5,0);
+put(Bx(.55,.75,.85),'#9c6b45',-.97,.375,-5.2);put(Bx(.06,.34,.5),'#2a2f3a',-1.1,.95,-5.2);put(Bx(.03,.28,.44),'#8fc4e8',-1.07,.95,-5.2,{cast:false});solid(-.97,-5.2,.55,.85);
+put(Bx(.95,.72,2.0),'#9c6b45',-2.4,.36,-7.25);solid(-2.4,-7.25,.95,2.0);
+put(Bx(.3,.06,.22),'#f1dca7',-2.4,.75,-7.6,{kind:'news'});put(Bx(.3,.06,.22),'#a9c7ea',-2.4,.75,-6.9,{kind:'news',ry:.3});
+const conseil=[];[[-3.05,-7.8,Math.PI/2],[-3.05,-6.7,Math.PI/2],[-1.72,-7.8,-Math.PI/2],[-1.72,-6.7,-Math.PI/2]].forEach(([x,z,r],i)=>
+  conseil.push(npc({body:['#9b6fa8','#6aa36f','#d9a441','#5b8a72'][i],hair:['#c9c2b8','#5a3f2c','#2f2a26','#8a6a4c'][i]},x,z,r)));
+put(Bx(.4,.9,.4),'#e9e1d2',-3.05,.45,-8.6);put(Bx(.3,.3,.2),'#f7f5ef',-3.05,1.05,-8.6);put(Bx(.2,.24,.2),'#f7f5ef',-3.05,1.32,-8.6);put(Bx(.26,.06,.22),'#c8553d',-3.05,1.47,-8.6);solid(-3.05,-8.6,.4,.4);
+put(Bx(1.3,.75,.6),'#7a5236',2.4,.375,-7.45);solid(2.4,-7.45,1.3,.6);put(Bx(.34,.05,.24),'#f1dca7',2.2,.78,-7.4,{kind:'news'});put(Bx(.12,.1,.12),'#c8553d',2.65,.8,-7.4);
+const maire=npc({body:'#2f3a5c',hair:'#c9c2b8',sash:true,pants:'#2f3a5c'},2.4,-8.15,0);
+put(Cy(.02,.02,1.5,6),'#d6c9a8',3.15,.75,-8.6);['#2d55a5','#f7f5ef','#d8453a'].forEach((c,i)=>put(Bx(.14,.32,.02),c,3.24+i*.14,1.3,-8.6,{cast:false}));
+
+// libellés de pièces, visibles à l'intérieur
+const labels=[];
+function label(text,x,y,z,bg){const c=labelCanvas(text,bg||'#2d55a5','#ffffff',512,112,46);const t=texFrom(c,1);const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false}));
+  s.scale.set(1.25,.27,1);s.position.set(x,y,z);s.renderOrder=5;scene.add(s);return s;}
+labels.push(label('SECRÉTARIAT',0,1.9,-7.4),label('SALLE DU CONSEIL',-2.4,1.9,-8.2),label('BUREAU DU MAIRE',2.4,1.9,-8.4),label('ORDINATEUR',-1.0,1.5,-5.2,'#3f6b4f'));
+
+// place, monument, bancs, gens
+put(Bx(1.1,.25,1.1),'#cfc6b6',-3.6,.125,-2.2);put(Bx(.7,.5,.7),'#d9d1c2',-3.6,.5,-2.2);put(Cy(.14,.24,1.5,4),'#e3dccf',-3.6,1.5,-2.2,{ry:Math.PI/4});solid(-3.6,-2.2,1.1,1.1);
+function bench(x,z,ry){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);put(Bx(.8,.06,.24),'#9c6b45',0,.26,0,{parent:g});put(Bx(.8,.2,.05),'#9c6b45',0,.42,-.1,{parent:g});[-.33,.33].forEach(a=>put(Bx(.06,.26,.22),'#3a3f4a',a,.13,0,{parent:g}));solid(x,z,ry?.3:.8,ry?.8:.3);}
+bench(3.4,-1.2,0);bench(-1.7,.6,Math.PI);
+npc({body:'#c8553d',hair:'#c9c2b8'},2.6,-.2,-2.4);npc({body:'#6aa36f',hair:'#5a3f2c'},3.3,.1,-1.9);
+put(Bx(.4,.7,.32),'#f2c230',-5.6,.35,1.5);put(Bx(.3,.04,.02),'#2a2118',-5.6,.55,1.67,{cast:false});solid(-5.6,1.5,.4,.32);
+
+// arbres, lampadaires, maisons
+const r=rnd(5);
+function tree(x,z){const s=.8+r()*.5;put(Bx(.18,.6,.18),'#8c6a4a',x,.3,z);const c=['#6fb36a','#8fc56f','#58a07a'][Math.floor(r()*3)];
+  put(Bx(1*s,.9*s,1*s),c,x,.55+.45*s,z,{ry:r()*1.5});put(Bx(.55*s,.5*s,.55*s),c,x,.55+.9*s+.25*s,z,{ry:r()*1.5+.7});solid(x,z,.35,.35);}
+[[-6.5,-3],[-8,-1],[-7.2,5.5],[-11,0],[-4.5,7.5],[4.8,-6.5],[5.2,-9.5],[12.5,-5],[13.5,6.5],[-13,-6],[-2,11.5],[4,13],[11,12],[-10.5,12],[14.5,0]].forEach(([x,z])=>tree(x,z));
+function lamp(x,z){put(Cy(.04,.05,1.6,4),'#3a3f4a',x,.8,z);put(Bx(.26,.1,.26),'#3a3f4a',x,1.65,z);put(Bx(.16,.04,.16),'#ffe6a3',x,1.59,z,{cast:false});solid(x,z,.15,.15);}
+[-13,-8,-3,2,12].forEach((x,i)=>lamp(x,i%2?4.2:1.8));lamp(5.7,-4);lamp(8.3,9);
+function house(x,z,w,d,wc,rc){put(Bx(w,1.6,d),wc,x,.8,z);put(prism(w+.3,.9,d+.3),rc,x,1.6,z);put(Bx(.4,.7,.04),'#7a5236',x,.35,z+d/2+.01,{cast:false});
+  [-1,1].forEach(s=>put(Bx(.36,.36,.04),'#4a5b78',x+s*w*.3,1.0,z+d/2+.01,{cast:false}));solid(x,z,w,d);}
+house(-10,-7,2.6,2,'#f3e2c4','#b84a35');house(-12.5,7.5,2.4,2,'#e8d6e6','#c8553d');house(-1.5,8,2.8,2,'#dfe8d0','#b84a35');house(12.5,9.8,2.4,2,'#f5ead4','#9a5a40');house(-6.5,-11,2.4,2,'#d8e2ec','#c8553d');house(1.5,-12,2.6,2,'#f3e2c4','#b84a35');
+
+// carrefour du futur giratoire
+for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const x=7+Math.cos(a)*1.7,z=3+Math.sin(a)*1.7;put(Bx(.3,.04,.3),'#2a2118',x,.07,z);put(new T.ConeGeometry(.15,.42,4),'#f08a24',x,.3,z);put(Cy(.09,.11,.07,4),'#ffffff',x,.3,z,{cast:false});}
+const sg=new T.Group();sg.position.set(9.6,0,5.6);sg.rotation.y=-.5;scene.add(sg);
+[-.5,.5].forEach(x=>put(Cy(.035,.035,1.5,4),'#a07e58',x,.75,0,{parent:sg}));put(Bx(1.2,.7,.05),'#ffffff',0,1.2,0,{parent:sg});plane(signCanvas(),1.16,.66,0,1.2,.03,{parent:sg});solid(9.6,5.6,1.2,.3);
+[[5.6,1.6,Math.PI],[8.4,4.4,0]].forEach(([x,z,ry])=>{put(Cy(.03,.03,1.1,4),'#c9c2b8',x,.55,z);plane(stopCanvas(),.45,.45,x,1.2,z+(ry?-.04:.04),{alpha:true,ry});solid(x,z,.12,.12);});
+
+// cabane de chantier
+put(Bx(2.6,1.3,1.3),'#ece6da',10.8,.65,-1.6);put(Bx(2.62,.18,1.32),'#2d55a5',10.8,1.1,-1.6);put(Bx(.5,.4,.04),'#4a5b78',11.6,.75,-.94,{cast:false});
+plane(labelCanvas('TP DUBÉTON & FILS','#2d55a5','#ffffff',512,96,40),1.5,.28,10.3,.75,-.93);solid(10.8,-1.6,2.6,1.3);
+put(new T.ConeGeometry(.7,.6,6),'#d9c08a',13.1,.3,-1.4);solid(13.1,-1.4,1,1);
+put(Bx(.9,.15,.9),'#b98856',12.8,.08,.2);put(Bx(.9,.15,.9),'#b98856',12.8,.24,.2,{ry:.2});solid(12.8,.2,.9,.9);
+const entrepreneur=npc({body:'#5b6b7a',vest:true,helmet:true,hair:'#5a3f2c'},10.8,-.55,0);
+
+/* ---------- joueur ---------- */
+const player=person({body:'#2d55a5',hair:'#3b2a20'});scene.add(player);
+const marker=put(new T.ConeGeometry(.08,.16,4),'#f2c230',0,1.18,0,{parent:player,rx:Math.PI,cast:false});
+const P={x:0,z:2,vx:0,vz:0,face:Math.PI,phase:0};
+const goal=put(new T.OctahedronGeometry(.16),'#f2c230',0,0,0,{cast:false});goal.material=new T.MeshStandardMaterial({color:lin('#f2c230'),emissive:lin('#a07a10'),roughness:.6});
+
+/* ---------- état du jeu ---------- */
+const S={devis:false,plan:false,delib:false,signed:false,expired:false,day:1,min:510,running:false,won:false,voteAnim:0};
+const ITEMS=[['devis','Devis estimatif détaillé'],['plan','Plan de situation'],['delib','Délibération du conseil municipal'],['attest','Attestation de non-commencement des travaux']];
+const FACTS={
+  devis:"La DETR (dotation d’équipement des territoires ruraux) aide les communes rurales à financer leurs investissements. Chaque préfecture publie sa liste de pièces à fournir ; un devis estimatif détaillé y figure presque toujours.",
+  plan:"Le plan de situation montre où se trouve le projet. C’est une pièce classique des dossiers de subvention.",
+  delib:"C’est le conseil municipal, pas le maire seul, qui adopte le projet et son plan de financement. Dans les communes de moins de 3 500 habitants, les conseillers sont convoqués au moins 3 jours francs avant la séance.",
+  attest:"L’État ne peut pas subventionner une opération dont les travaux ont commencé avant que le dossier soit complet. D’où cette attestation signée par le maire.",
+  lunch:"Dans beaucoup de petites communes, le secrétariat de mairie n’est ouvert que quelques demi-journées par semaine. Chaque mairie fixe ses horaires."
+};
+const lunch=()=>S.min>=720&&S.min<810;
+function has(k){return k==='attest'?S.signed:k==='delib'?S.signed:S[k];}
+function renderList(){$('list').innerHTML=ITEMS.map(([k,t])=>{const half=k==='delib'&&S.delib&&!S.signed;const d=has(k);
+  return `<li class="${d?'done':half?'half':''}"><span class="box">${d?'✓':half?'!':''}</span><span>${t}${half?' (à faire signer)':''}</span></li>`;}).join('');
+  $('nextTxt').textContent=nextStep().txt;}
+function nextStep(){
+  if(!S.devis)return{txt:'Demander un devis à l’entreprise de travaux publics, près du carrefour.',at:entrepreneur};
+  if(!S.plan)return{txt:'Récupérer le plan de situation au secrétariat de la mairie.',at:secretaire};
+  if(!S.delib)return{txt:'Faire voter la délibération en salle du conseil.',at:conseil[0]};
+  if(!S.signed)return{txt:'Faire signer le maire, dans son bureau.',at:maire};
+  return{txt:'Déposer le dossier sur la plateforme de la préfecture (ordinateur de la mairie).',at:null,pos:[-.97,1.5,-5.2]};}
+let sayTimer=0,factTimer=0;
+function say(who,txt){$('say').innerHTML=`<b>${who}</b>${txt}`;$('say').hidden=false;sayTimer=4.5;}
+function fact(k){$('fact').innerHTML=`<b>C’est vrai ?</b>${FACTS[k]}`;$('fact').hidden=false;factTimer=12;}
+$('fact').addEventListener('click',()=>{$('fact').hidden=true;});
+
+const ACTS=[
+ {pos:[10.8,.15],label:()=>'Demander un devis à l’entrepreneur',act(){
+   if(!S.devis){S.devis=true;say('Entrepreneur','Un devis pour un giratoire ? Pas de souci. 1 240 000 € TTC, valable trois mois.');fact('devis');}
+   else say('Entrepreneur','Je vous l’ai déjà donné, le devis. Et le bitume a pris 4 % depuis.');}},
+ {pos:[0,-6.25],label:()=>lunch()?'Secrétariat fermé (12h00 – 13h30)':'Demander le plan de situation',off:lunch,act(){
+   if(lunch()){say('Affichette','Fermé. Réouverture à 13h30.');if(!S.lunchSeen){S.lunchSeen=true;fact('lunch');}return;}
+   if(!S.plan){S.plan=true;say('Secrétaire de mairie','Je vous imprime le plan de situation depuis le cadastre. L’imprimante chauffe, ne bougez pas.');fact('plan');}
+   else say('Secrétaire de mairie','Autre chose ? J’ai aussi la paie, l’état civil et les cartes d’électeur à faire.');}},
+ {pos:[-2.4,-5.85],hold:()=>S.devis&&!S.delib,label:()=>S.delib?'Parler aux conseillers':S.devis?'Maintenir pour faire voter la délibération':'Faire voter la délibération',act(){
+   if(S.delib){say('Conseillère municipale','C’est voté. On peut rentrer chez nous ?');return;}
+   if(!S.devis){say('Conseiller municipal','On ne vote pas un plan de financement sans devis, voyons.');return;}
+   S.delib=true;S.voteAnim=2.2;say('Conseil municipal','Adopté : 3 voix pour, 1 abstention. Il reste à faire signer le maire.');fact('delib');}},
+ {pos:[2.4,-6.6],label:()=>'Faire signer le maire',act(){
+   if(!S.delib){say('Le maire','Ma signature ? Sur quoi ? Il me faut d’abord la délibération du conseil.');return;}
+   if(!S.signed){S.signed=true;say('Le maire','Je signe la délibération… et l’attestation de non-commencement. Personne n’a touché à ce carrefour, j’en suis témoin.');fact('attest');}
+   else say('Le maire','Allez déposer tout ça. Moi, j’ai un parking à inaugurer.');}},
+ {pos:[-.45,-5.2],label:()=>'Déposer le dossier sur la plateforme de la préfecture',act(){
+   const miss=ITEMS.filter(([k])=>!has(k)).map(([,t])=>t.toLowerCase());
+   if(miss.length){say('Plateforme de la préfecture','Dépôt refusé. Pièces manquantes : '+miss.join(', ')+'.');return;}
+   if(!S.expired){S.expired=true;say('Plateforme de la préfecture','Votre session a expiré. Veuillez vous reconnecter.');return;}
+   win();}}
+];
+
+function fmt(m){const h=Math.floor(m/60),mm=Math.floor(m%60);return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0');}
+function win(){S.won=true;S.running=false;$('winTxt').textContent=`Jour ${S.day}, à ${fmt(S.min).replace(':','h')}. Le dossier de subvention du giratoire est complet et déposé.`;$('win').hidden=false;$('again').focus();}
+
+/* ---------- entrées ---------- */
+const keys={};let actDown=false,actEdge=false;
+const ACT_KEYS=['KeyE','Space','Enter'];
+addEventListener('keydown',e=>{if(!S.running)return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+  keys[e.code]=true;if(ACT_KEYS.includes(e.code)&&!e.repeat){actDown=true;actEdge=true;}});
+addEventListener('keyup',e=>{keys[e.code]=false;if(ACT_KEYS.includes(e.code))actDown=false;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;actDown=false;});
+let yaw=0,drag=null;
+canvas.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX};try{canvas.setPointerCapture(e.pointerId);}catch(_){}canvas.focus();});
+canvas.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){yaw-=(e.clientX-drag.x)*.006;drag.x=e.clientX;}});
+const endDrag=e=>{if(drag&&drag.id===e.pointerId)drag=null;};canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
+const touch=matchMedia('(pointer: coarse)').matches;let stick={x:0,y:0,id:null};
+if(touch){document.body.classList.add('touch');$('stick').hidden=false;$('act').hidden=false;
+  const st=$('stick'),kn=$('knob');
+  const upd=e=>{const r=st.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const l=Math.hypot(dx,dy),m=r.width/2-10;if(l>m){dx*=m/l;dy*=m/l;}
+    stick.x=dx/m;stick.y=dy/m;kn.style.transform=`translate(${dx}px,${dy}px)`;};
+  st.addEventListener('pointerdown',e=>{stick.id=e.pointerId;st.setPointerCapture(e.pointerId);upd(e);});
+  st.addEventListener('pointermove',e=>{if(stick.id===e.pointerId)upd(e);});
+  const rel=e=>{if(stick.id!==e.pointerId)return;stick={x:0,y:0,id:null};kn.style.transform='';};st.addEventListener('pointerup',rel);st.addEventListener('pointercancel',rel);
+  const a=$('act');a.addEventListener('pointerdown',e=>{e.preventDefault();actDown=true;actEdge=true;});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>a.addEventListener(t,()=>{actDown=false;}));}
+
+/* ---------- boucle ---------- */
+function collide(p){const rad=.28;
+  for(const b of solids){const cx=Math.max(b.x0,Math.min(p.x,b.x1)),cz=Math.max(b.z0,Math.min(p.z,b.z1));const dx=p.x-cx,dz=p.z-cz,d2=dx*dx+dz*dz;
+    if(d2<rad*rad){if(d2>1e-9){const d=Math.sqrt(d2);p.x=cx+dx/d*rad;p.z=cz+dz/d*rad;}
+      else{const o=[p.x-b.x0,b.x1-p.x,p.z-b.z0,b.z1-p.z],m=Math.min(...o);if(m===o[0])p.x=b.x0-rad;else if(m===o[1])p.x=b.x1+rad;else if(m===o[2])p.z=b.z0-rad;else p.z=b.z1+rad;}}}
+  const L=Math.hypot(p.x,p.z);if(L>16){p.x*=16/L;p.z*=16/L;}}
+const angLerp=(a,b,k)=>{let d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return a+d*k;};
+let cutaway=1,holdT=0,last=performance.now(),camH=3.3,camD=6,prevAct=null;
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+
+function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+  // déplacement
+  let ix=0,iz=0;
+  if(S.running){if(keys.KeyW||keys.ArrowUp)iz+=1;if(keys.KeyS||keys.ArrowDown)iz-=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;
+    if(stick.id!==null){ix+=stick.x;iz-=stick.y;}}
+  const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il;}
+  const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
+  const tvx=(fx*iz+rx*ix)*3.2,tvz=(fz*iz+rz*ix)*3.2;const k=1-Math.pow(.0005,dt);
+  P.vx+=(tvx-P.vx)*k;P.vz+=(tvz-P.vz)*k;P.x+=P.vx*dt;P.z+=P.vz*dt;collide(P);
+  const sp=Math.hypot(P.vx,P.vz);if(sp>.2)P.face=angLerp(P.face,Math.atan2(P.vx,P.vz),1-Math.pow(.0001,dt));
+  P.phase+=sp*dt*3.4;const sw=Math.sin(P.phase)*Math.min(1,sp/2)*.7;
+  player.position.set(P.x,Math.abs(Math.sin(P.phase))*.04*Math.min(1,sp/2),P.z);player.rotation.y=P.face;
+  player.userData.legs[0].rotation.x=sw;player.userData.legs[1].rotation.x=-sw;player.userData.arms[0].rotation.x=-sw;player.userData.arms[1].rotation.x=sw;
+  marker.rotation.y+=dt*2;
+
+  // horloge
+  if(S.running){S.min+=dt*2;if(S.min>=1020){S.min=510;S.day++;$('day').textContent=S.day;say('Mairie','17h00 : la mairie ferme. On reprend demain à 8h30.');}
+    $('time').textContent=fmt(S.min);const l=lunch();$('status').textContent=l?'Secrétariat fermé (pause déjeuner)':'Secrétariat ouvert';$('status').classList.toggle('closed',l);}
+  if(sayTimer>0){sayTimer-=dt;if(sayTimer<=0)$('say').hidden=true;}
+  if(factTimer>0){factTimer-=dt;if(factTimer<=0)$('fact').hidden=true;}
+
+  // vue en coupe de la mairie
+  const inside=P.x>MX0&&P.x<MX1&&P.z>MZ0&&P.z<MZ1+.1;
+  cutaway+=((inside?.3:1)-cutaway)*(1-Math.pow(.002,dt));walls.scale.y=cutaway;
+  roof.visible=cutaway>.85;facade.visible=cutaway>.85;labels.forEach(s=>s.visible=inside);
+
+  // interactions
+  let near=null,nd=1.25;for(const a of ACTS){const d=Math.hypot(P.x-a.pos[0],P.z-a.pos[1]);if(d<nd){nd=d;near=a;}}
+  if(near!==prevAct){holdT=0;prevAct=near;}
+  if(near&&S.running){$('prompt').hidden=false;$('ptxt').textContent=near.label();$('pkey').textContent=touch?'Agir':'E';$('prompt').classList.toggle('off',!!(near.off&&near.off()));
+    const isHold=near.hold&&near.hold();
+    if(isHold){if(actDown){holdT+=dt;if(holdT>=2.2){holdT=0;actDown=false;near.act();}}else holdT=0;$('bar').style.width=(holdT/2.2*100)+'%';}
+    else{$('bar').style.width='0';if(actEdge)near.act();}
+    renderList();}
+  else{$('prompt').hidden=true;holdT=0;}
+  actEdge=false;
+
+  // vote : mains levées
+  if(S.voteAnim>0){S.voteAnim-=dt;}
+  conseil.forEach((c,i)=>{const up=S.voteAnim>0&&i!==3;c.userData.arms[1].rotation.x+=((up?-2.9:0)-c.userData.arms[1].rotation.x)*.15;});
+
+  // objectif
+  const ns=nextStep();const gp=ns.at?ns.at.position:new T.Vector3(...ns.pos);goal.visible=!S.won;
+  goal.position.set(gp.x,(ns.at?1.45:ns.pos[1])+Math.sin(t/300)*.08,gp.z);goal.rotation.y+=dt*2;
+
+  // caméra
+  camH+=((inside?5.2:3.3)-camH)*(1-Math.pow(.05,dt));camD+=((inside?5.4:6)-camD)*(1-Math.pow(.05,dt));
+  const cx=P.x+Math.sin(yaw)*camD,cz=P.z+Math.cos(yaw)*camD;camera.position.set(cx,camH,cz);camera.lookAt(P.x,.8,P.z);
+  sun.position.set(P.x+6,12,P.z+7);sun.target.position.set(P.x,0,P.z);
+  renderer.render(scene,camera);requestAnimationFrame(frame);}
+renderList();requestAnimationFrame(frame);
+
+function start(){$('intro').hidden=true;S.running=true;canvas.focus();}
+$('start').addEventListener('click',start);
+$('again').addEventListener('click',()=>{Object.assign(S,{devis:false,plan:false,delib:false,signed:false,expired:false,day:1,min:510,running:true,won:false,lunchSeen:false});
+  Object.assign(P,{x:0,z:2,vx:0,vz:0,face:Math.PI});yaw=0;$('day').textContent=1;$('win').hidden=true;$('say').hidden=true;$('fact').hidden=true;renderList();canvas.focus();});
+$('start').focus();
+})();
+</script>

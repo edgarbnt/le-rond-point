@@ -1,0 +1,28 @@
+; Fichier de configuration du projet Godot.
+config_version=5
+
+[application]
+
+config/name="Le Rond-Point"
+config/description="Jeu coop (1 à 4) satirique et exact sur l'administration française."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+
+[autoload]
+
+Controls="*res://scripts/core/controls.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
+[physics]
+
+common/physics_interpolation=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=2

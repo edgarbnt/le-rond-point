@@ -1,0 +1,366 @@
+class_name Village
+extends Node3D
+## Construit Bourg-les-Dossiers par le code (repris du prototype web
+## prototypes/web/rond-point-proto.html). Tout est cubique, peint, et
+## les obstacles ont leur collision.
+
+const WALL_H := 2.4
+const MAIRIE_MIN := Vector3(-3.5, 0, -9.0)
+const MAIRIE_MAX := Vector3(3.5, 0, -4.0)
+const WORLD_RADIUS := 16.3
+
+var cutaway: Node3D  ## murs de la mairie, abaissés quand on entre
+var roof: Node3D
+var facade: Node3D
+var room_labels: Array[Label3D] = []
+var npcs := {}  ## rôle -> PersonModel (secretaire, maire, entrepreneur, conseil_0..3)
+var _rng := RandomNumberGenerator.new()
+var _tween: Tween
+
+
+func _ready() -> void:
+	_rng.seed = 5
+	cutaway = _group("Murs de la mairie")
+	roof = _group("Toit de la mairie")
+	facade = _group("Façade de la mairie")
+	_build_ground()
+	_build_roads()
+	_build_mairie()
+	_build_interior()
+	_build_place()
+	_build_nature()
+	_build_houses()
+	_build_crossroads()
+	_build_cabane()
+
+
+# ---------------------------------------------------------------- outils
+
+func _group(label: String) -> Node3D:
+	var n := Node3D.new()
+	n.name = label
+	add_child(n)
+	return n
+
+
+func box(size: Vector3, pos: Vector3, color: Color, solid := false, parent: Node3D = null, rot_y := 0.0) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var mi := _mesh(mesh, pos, color, parent, rot_y)
+	if solid:
+		_solid(size, pos, rot_y)
+	return mi
+
+
+func prism(size: Vector3, pos: Vector3, color: Color, parent: Node3D = null) -> MeshInstance3D:
+	var mesh := PrismMesh.new()
+	mesh.size = size
+	return _mesh(mesh, pos + Vector3(0, size.y / 2.0, 0), color, parent)
+
+
+func cylinder(top: float, bottom: float, height: float, segments: int, pos: Vector3, color: Color, parent: Node3D = null) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = top
+	mesh.bottom_radius = bottom
+	mesh.height = height
+	mesh.radial_segments = segments
+	mesh.rings = 1
+	return _mesh(mesh, pos, color, parent)
+
+
+func _mesh(mesh: Mesh, pos: Vector3, color: Color, parent: Node3D, rot_y := 0.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = Painted.material(color)
+	mi.position = pos
+	mi.rotation.y = rot_y
+	(parent if parent != null else self).add_child(mi)
+	return mi
+
+
+func _solid(size: Vector3, pos: Vector3, rot_y := 0.0) -> void:
+	var body := StaticBody3D.new()
+	body.position = pos
+	body.rotation.y = rot_y
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	body.add_child(col)
+	add_child(body)
+
+
+func label(text: String, pos: Vector3, size := 48, color := Color("2a2118"), parent: Node3D = null) -> Label3D:
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = size
+	l.pixel_size = 0.004
+	l.modulate = color
+	l.outline_size = 0
+	l.position = pos
+	(parent if parent != null else self).add_child(l)
+	return l
+
+
+func npc(role: String, pos: Vector3, rot_y: float, body: Color, hair := Color("5a3f2c"), extra := {}) -> PersonModel:
+	var p := PersonModel.new()
+	p.body_color = body
+	p.hair_color = hair
+	p.sash = extra.get("sash", false)
+	p.helmet = extra.get("helmet", false)
+	p.vest = extra.get("vest", false)
+	if extra.has("pants"):
+		p.pants_color = extra["pants"]
+	p.position = pos
+	p.rotation.y = rot_y
+	add_child(p)
+	_solid(Vector3(0.4, 1.0, 0.4), pos + Vector3(0, 0.5, 0))
+	if role != "":
+		npcs[role] = p
+	return p
+
+
+# ---------------------------------------------------------------- sol et routes
+
+func _build_ground() -> void:
+	cylinder(17.0, 17.3, 0.6, 40, Vector3(0, -0.3, 0), Palette.GROUND)
+	cylinder(17.6, 17.6, 0.25, 40, Vector3(0.1, -0.62, -0.1), Palette.GROUND_EDGE)
+	_solid(Vector3(40, 1, 40), Vector3(0, -0.5, 0))
+	for i in 32:  # bord du monde invisible
+		var a := TAU * i / 32.0
+		_solid(Vector3(3.4, 3, 0.4), Vector3(sin(a), 0, cos(a)) * WORLD_RADIUS + Vector3(0, 1.5, 0), a)
+
+
+func _build_roads() -> void:
+	box(Vector3(34, 0.05, 1.8), Vector3(0, 0.025, 3), Palette.ROAD)
+	box(Vector3(1.8, 0.05, 34), Vector3(7, 0.026, 0), Palette.ROAD)
+	var t := -15.0
+	while t < 16.0:  # pointillés : on les interrompt au carrefour
+		if absf(t - 7.0) > 1.4:
+			box(Vector3(0.7, 0.055, 0.08), Vector3(t, 0.03, 3), Palette.ROAD_LINE)
+		if absf(t - 3.0) > 1.4:
+			box(Vector3(0.08, 0.055, 0.7), Vector3(7, 0.03, t), Palette.ROAD_LINE)
+		t += 1.6
+	for dx: float in [-0.36, -0.12, 0.12, 0.36]:  # passage piéton devant la place
+		box(Vector3(0.14, 0.056, 1.3), Vector3(dx, 0.03, 3), Palette.ROAD_LINE)
+	box(Vector3(10, 0.04, 5.4), Vector3(0, 0.02, -1.6), Palette.STONE)  # place de la mairie
+
+
+# ---------------------------------------------------------------- mairie
+
+func _wall(x0: float, z0: float, x1: float, z1: float, color := Palette.WALL) -> void:
+	var t := 0.16
+	var size := Vector3(maxf(absf(x1 - x0), t), WALL_H, maxf(absf(z1 - z0), t))
+	var pos := Vector3((x0 + x1) / 2.0, WALL_H / 2.0, (z0 + z1) / 2.0)
+	box(size, pos, color, false, cutaway)
+	_solid(size, pos)
+
+
+func _build_mairie() -> void:
+	var x0 := MAIRIE_MIN.x
+	var x1 := MAIRIE_MAX.x
+	var z0 := MAIRIE_MIN.z
+	var z1 := MAIRIE_MAX.z
+	box(Vector3(7, 0.06, 5), Vector3(0, 0.03, -6.5), Palette.FLOOR_WOOD)
+	_wall(x0, z1, -0.75, z1)
+	_wall(0.75, z1, x1, z1)
+	_wall(x0, z0, x1, z0)
+	_wall(x0, z0, x0, z1)
+	_wall(x1, z0, x1, z1)
+	_wall(-1.3, z0, -1.3, -6.3, Palette.WALL_INNER)
+	_wall(1.3, z0, 1.3, -6.3, Palette.WALL_INNER)
+	for wx: float in [-2.7, -1.8, 1.8, 2.7]:
+		box(Vector3(0.5, 0.8, 0.04), Vector3(wx, 1.25, -3.9), Palette.WINDOW, false, facade)
+		box(Vector3(0.6, 0.06, 0.1), Vector3(wx, 0.82, -3.88), Palette.WALL_INNER, false, facade)
+	box(Vector3(1.3, 0.28, 0.03), Vector3(0, 2.05, -3.91), Palette.WALL_INNER, false, facade)
+	label("M A I R I E", Vector3(0, 2.05, -3.89), 46, Color("3b2a20"), facade)
+	box(Vector3(1.6, 0.1, 0.5), Vector3(0, 0.05, -3.65), Palette.STONE)
+	prism(Vector3(7.7, 1.5, 5.5), Vector3(0, WALL_H, -6.5), Palette.ROOF, roof)
+	prism(Vector3(2.3, 0.75, 0.35), Vector3(0, WALL_H, -3.9), Palette.ROOF_DARK, roof)
+	var clock := cylinder(0.18, 0.18, 0.06, 16, Vector3(0, WALL_H + 0.32, -3.71), Palette.PAPER, roof)
+	clock.rotation.x = PI / 2.0
+	cylinder(0.025, 0.025, 1.1, 6, Vector3(0, WALL_H + 1.9, -5.6), Color("e9e4da"), roof)
+	var flag := [Palette.BLUE, Palette.WHITE, Palette.RED]
+	for i in 3:
+		box(Vector3(0.16, 0.3, 0.02), Vector3(0.1 + i * 0.16, WALL_H + 2.25, -5.6), flag[i], false, roof)
+	for px: float in [-1.6, 1.6]:  # jardinières fleuries
+		box(Vector3(0.8, 0.35, 0.35), Vector3(px, 0.18, -3.55), Palette.TRUNK, true)
+		for i in 4:
+			box(Vector3(0.12, 0.12, 0.12), Vector3(px - 0.27 + i * 0.18, 0.42, -3.55), Palette.RED if i % 2 else Palette.YELLOW)
+	# zone intérieure : vue en coupe quand le joueur entre
+	var area := Area3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(6.8, 2.0, 4.9)
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	area.add_child(col)
+	area.position = Vector3(0, 1, -6.5)
+	add_child(area)
+	area.body_entered.connect(func(b: Node3D) -> void: if b is Player: set_inside(true))
+	area.body_exited.connect(func(b: Node3D) -> void: if b is Player: set_inside(false))
+
+
+func set_inside(inside: bool) -> void:
+	if _tween != null:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(cutaway, "scale:y", 0.3 if inside else 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+	if inside:
+		roof.visible = false
+		facade.visible = false
+	else:
+		_tween.tween_callback(func() -> void:
+			roof.visible = true
+			facade.visible = true)
+	for l in room_labels:
+		l.visible = inside
+	get_tree().call_group("camera_rig", "set_indoor", inside)
+
+
+func _build_interior() -> void:
+	# secrétariat
+	box(Vector3(2.1, 0.95, 0.42), Vector3(0, 0.475, -6.85), Palette.WOOD, true)
+	box(Vector3(2.2, 0.05, 0.5), Vector3(0, 0.97, -6.85), Color("e3cda5"))
+	box(Vector3(0.36, 0.06, 0.26), Vector3(-0.6, 1.02, -6.85), Palette.FOLDERS[0])
+	box(Vector3(0.3, 0.12, 0.24), Vector3(-0.62, 1.1, -6.85), Palette.FOLDERS[1], false, null, 0.2)
+	box(Vector3(0.4, 0.3, 0.3), Vector3(0.62, 1.15, -6.95), Palette.METAL)
+	npc("secretaire", Vector3(0, 0, -7.5), 0.0, Color("7a9cc6"), Color("2f2a26"))
+	# ordinateur (plateforme de la préfecture)
+	box(Vector3(0.55, 0.75, 0.85), Vector3(-0.97, 0.375, -5.2), Palette.WOOD, true)
+	box(Vector3(0.06, 0.34, 0.5), Vector3(-1.1, 0.95, -5.2), Color("2a2f3a"))
+	box(Vector3(0.03, 0.28, 0.44), Vector3(-1.07, 0.95, -5.2), Color("8fc4e8"))
+	# salle du conseil
+	box(Vector3(0.95, 0.72, 2.0), Vector3(-2.4, 0.36, -7.25), Palette.WOOD, true)
+	box(Vector3(0.3, 0.06, 0.22), Vector3(-2.4, 0.75, -7.6), Palette.FOLDERS[0])
+	box(Vector3(0.3, 0.06, 0.22), Vector3(-2.4, 0.75, -6.9), Palette.FOLDERS[2], false, null, 0.3)
+	var seats := [[-3.05, -7.8, PI / 2], [-3.05, -6.7, PI / 2], [-1.72, -7.8, -PI / 2], [-1.72, -6.7, -PI / 2]]
+	var bodies := [Color("9b6fa8"), Color("6aa36f"), Color("d9a441"), Color("5b8a72")]
+	var hairs := [Color("c9c2b8"), Color("5a3f2c"), Color("2f2a26"), Color("8a6a4c")]
+	for i in 4:
+		npc("conseil_%d" % i, Vector3(seats[i][0], 0, seats[i][1]), seats[i][2], bodies[i], hairs[i])
+	box(Vector3(0.4, 0.9, 0.4), Vector3(-3.05, 0.45, -8.6), Color("e9e1d2"), true)  # Marianne
+	box(Vector3(0.3, 0.3, 0.2), Vector3(-3.05, 1.05, -8.6), Palette.WHITE)
+	box(Vector3(0.2, 0.24, 0.2), Vector3(-3.05, 1.32, -8.6), Palette.WHITE)
+	box(Vector3(0.26, 0.06, 0.22), Vector3(-3.05, 1.47, -8.6), Palette.ROOF)
+	# bureau du maire
+	box(Vector3(1.3, 0.75, 0.6), Vector3(2.4, 0.375, -7.45), Palette.WOOD_DARK, true)
+	box(Vector3(0.34, 0.05, 0.24), Vector3(2.2, 0.78, -7.4), Palette.FOLDERS[0])
+	box(Vector3(0.12, 0.1, 0.12), Vector3(2.65, 0.8, -7.4), Palette.ROOF)  # le tampon
+	npc("maire", Vector3(2.4, 0, -8.15), 0.0, Color("2f3a5c"), Color("c9c2b8"), {"sash": true, "pants": Color("2f3a5c")})
+	cylinder(0.02, 0.02, 1.5, 6, Vector3(3.15, 0.75, -8.6), Color("d6c9a8"))
+	var flag := [Palette.BLUE, Palette.WHITE, Palette.RED]
+	for i in 3:
+		box(Vector3(0.14, 0.32, 0.02), Vector3(3.24 + i * 0.14, 1.3, -8.6), flag[i])
+	for info: Array in [["SECRÉTARIAT", Vector3(0, 1.9, -7.4)], ["SALLE DU CONSEIL", Vector3(-2.4, 1.9, -8.2)],
+			["BUREAU DU MAIRE", Vector3(2.4, 1.9, -8.4)], ["ORDINATEUR", Vector3(-1.0, 1.5, -5.2)]]:
+		var l := label(info[0], info[1], 40, Color.WHITE)
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		l.no_depth_test = true
+		l.outline_size = 14
+		l.outline_modulate = Color("2d55a5")
+		l.visible = false
+		room_labels.append(l)
+
+
+# ---------------------------------------------------------------- place et décor
+
+func _build_place() -> void:
+	box(Vector3(1.1, 0.25, 1.1), Vector3(-3.6, 0.125, -2.2), Color("cfc6b6"), true)  # monument aux morts
+	box(Vector3(0.7, 0.5, 0.7), Vector3(-3.6, 0.5, -2.2), Color("d9d1c2"))
+	var obelisk := cylinder(0.14, 0.24, 1.5, 4, Vector3(-3.6, 1.5, -2.2), Color("e3dccf"))
+	obelisk.rotation.y = PI / 4.0
+	_bench(Vector3(3.4, 0, -1.2), 0.0)
+	_bench(Vector3(-1.7, 0, 0.6), PI)
+	npc("", Vector3(2.6, 0, -0.2), -2.4, Palette.ROOF, Color("c9c2b8"))
+	npc("", Vector3(3.3, 0, 0.1), -1.9, Color("6aa36f"))
+	box(Vector3(0.4, 0.7, 0.32), Vector3(-5.6, 0.35, 1.5), Palette.YELLOW, true)  # boîte aux lettres
+	for lx: Array in [[-13.0, 1.8], [-8.0, 4.2], [-3.0, 1.8], [2.0, 4.2], [12.0, 1.8], [5.7, -4.0], [8.3, 9.0]]:
+		_lamp(Vector3(lx[0], 0, lx[1]))
+
+
+func _bench(pos: Vector3, rot_y: float) -> void:
+	var g := Node3D.new()
+	g.position = pos
+	g.rotation.y = rot_y
+	add_child(g)
+	box(Vector3(0.8, 0.06, 0.24), Vector3(0, 0.26, 0), Palette.WOOD, false, g)
+	box(Vector3(0.8, 0.2, 0.05), Vector3(0, 0.42, -0.1), Palette.WOOD, false, g)
+	for a: float in [-0.33, 0.33]:
+		box(Vector3(0.06, 0.26, 0.22), Vector3(a, 0.13, 0), Palette.METAL, false, g)
+	_solid(Vector3(0.8, 0.5, 0.3), pos + Vector3(0, 0.25, 0), rot_y)
+
+
+func _lamp(pos: Vector3) -> void:
+	cylinder(0.04, 0.05, 1.6, 4, pos + Vector3(0, 0.8, 0), Palette.METAL)
+	box(Vector3(0.26, 0.1, 0.26), pos + Vector3(0, 1.65, 0), Palette.METAL)
+	box(Vector3(0.16, 0.04, 0.16), pos + Vector3(0, 1.59, 0), Color("ffe6a3"))
+	_solid(Vector3(0.15, 1.6, 0.15), pos + Vector3(0, 0.8, 0))
+
+
+func _build_nature() -> void:
+	for t: Array in [[-6.5, -3], [-8, -1], [-7.2, 5.5], [-11, 0], [-4.5, 7.5], [4.8, -6.5], [5.2, -9.5], [12.5, -5],
+			[13.5, 6.5], [-13, -6], [-2, 11.5], [4, 13], [11, 12], [-10.5, 12], [14.5, 0]]:
+		var pos := Vector3(t[0], 0, t[1])
+		var s := 0.8 + _rng.randf() * 0.5
+		var c: Color = Palette.LEAVES[_rng.randi() % Palette.LEAVES.size()]
+		box(Vector3(0.18, 0.6, 0.18), pos + Vector3(0, 0.3, 0), Palette.TRUNK)
+		box(Vector3(1, 0.9, 1) * s, pos + Vector3(0, 0.55 + 0.45 * s, 0), c, false, null, _rng.randf() * 1.5)
+		box(Vector3(0.55, 0.5, 0.55) * s, pos + Vector3(0, 0.55 + 1.15 * s, 0), c, false, null, _rng.randf() * 1.5 + 0.7)
+		_solid(Vector3(0.35, 1.5, 0.35), pos + Vector3(0, 0.75, 0))
+
+
+func _build_houses() -> void:
+	for h: Array in [[-10, -7, 2.6, Color("f3e2c4")], [-12.5, 7.5, 2.4, Color("e8d6e6")], [-1.5, 8, 2.8, Color("dfe8d0")],
+			[12.5, 9.8, 2.4, Color("f5ead4")], [-6.5, -11, 2.4, Color("d8e2ec")], [1.5, -12, 2.6, Color("f3e2c4")]]:
+		var pos := Vector3(h[0], 0, h[1])
+		var w: float = h[2]
+		box(Vector3(w, 1.6, 2), pos + Vector3(0, 0.8, 0), h[3], true)
+		prism(Vector3(w + 0.3, 0.9, 2.3), pos + Vector3(0, 1.6, 0), Palette.ROOF_DARK)
+		box(Vector3(0.4, 0.7, 0.04), pos + Vector3(0, 0.35, 1.01), Palette.WOOD_DARK)
+		for s: float in [-1.0, 1.0]:
+			box(Vector3(0.36, 0.36, 0.04), pos + Vector3(s * w * 0.3, 1.0, 1.01), Palette.WINDOW)
+
+
+func _build_crossroads() -> void:
+	for i in 8:  # cônes autour du futur giratoire
+		var a := TAU * i / 8.0
+		var p := Vector3(7 + cos(a) * 1.7, 0, 3 + sin(a) * 1.7)
+		box(Vector3(0.3, 0.04, 0.3), p + Vector3(0, 0.07, 0), Color("2a2118"))
+		cylinder(0.0, 0.15, 0.42, 4, p + Vector3(0, 0.3, 0), Palette.ORANGE)
+	var sign := Node3D.new()
+	sign.position = Vector3(9.6, 0, 5.6)
+	sign.rotation.y = -0.5
+	add_child(sign)
+	for x: float in [-0.5, 0.5]:
+		cylinder(0.035, 0.035, 1.5, 4, Vector3(x, 0.75, 0), Color("a07e58"), sign)
+	box(Vector3(1.2, 0.7, 0.05), Vector3(0, 1.2, 0), Palette.PAPER, false, sign)
+	box(Vector3(1.2, 0.12, 0.052), Vector3(0, 1.49, 0), Palette.BLUE, false, sign)
+	label("COMMUNE DE BOURG-LES-DOSSIERS", Vector3(0, 1.49, 0.03), 13, Color.WHITE, sign)
+	label("PROJET DE GIRATOIRE", Vector3(0, 1.36, 0.03), 22, Palette.BLUE, sign)
+	label("Maître d'ouvrage : la Commune\nCarrefour RD 12 / VC 3\nMontant estimé : 1 240 000 € TTC\nFinancement : en attente",
+		Vector3(0, 1.13, 0.03), 13, Color("2a2118"), sign)
+	_solid(Vector3(1.2, 1.5, 0.3), Vector3(9.6, 0.75, 5.6), -0.5)
+	for s: Array in [[5.6, 1.6, PI], [8.4, 4.4, 0.0]]:
+		var g := Node3D.new()
+		g.position = Vector3(s[0], 0, s[1])
+		g.rotation.y = s[2]
+		add_child(g)
+		cylinder(0.03, 0.03, 1.1, 4, Vector3(0, 0.55, 0), Color("c9c2b8"), g)
+		var plate := cylinder(0.22, 0.22, 0.03, 8, Vector3(0, 1.2, 0.04), Color("c8372d"), g)
+		plate.rotation.x = PI / 2.0
+		plate.rotation.y = PI / 8.0
+		label("STOP", Vector3(0, 1.2, 0.06), 30, Color.WHITE, g)
+		_solid(Vector3(0.12, 1.2, 0.12), Vector3(s[0], 0.6, s[1]))
+
+
+func _build_cabane() -> void:
+	box(Vector3(2.6, 1.3, 1.3), Vector3(10.8, 0.65, -1.6), Color("ece6da"), true)
+	box(Vector3(2.62, 0.18, 1.32), Vector3(10.8, 1.1, -1.6), Palette.BLUE)
+	box(Vector3(0.5, 0.4, 0.04), Vector3(11.6, 0.75, -0.94), Palette.WINDOW)
+	box(Vector3(1.5, 0.28, 0.02), Vector3(10.3, 0.75, -0.94), Palette.BLUE)
+	label("TP DUBÉTON & FILS", Vector3(10.3, 0.75, -0.92), 30, Color.WHITE)
+	cylinder(0.0, 0.7, 0.6, 6, Vector3(13.1, 0.3, -1.4), Color("d9c08a"))  # tas de sable
+	_solid(Vector3(1, 0.6, 1), Vector3(13.1, 0.3, -1.4))
+	box(Vector3(0.9, 0.15, 0.9), Vector3(12.8, 0.08, 0.2), Color("b98856"), true)
+	box(Vector3(0.9, 0.15, 0.9), Vector3(12.8, 0.24, 0.2), Color("b98856"), false, null, 0.2)
+	npc("entrepreneur", Vector3(10.8, 0, -0.55), 0.0, Color("5b6b7a"), Color("5a3f2c"), {"helmet": true, "vest": true})

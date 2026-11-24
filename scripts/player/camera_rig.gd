@@ -1,0 +1,61 @@
+class_name CameraRig
+extends Node3D
+## Caméra 3e personne : suit le joueur, tourne en glissant la souris
+## (ou au stick droit), monte quand on entre dans un bâtiment en vue en coupe.
+
+const OUT_HEIGHT := 3.3
+const OUT_DIST := 6.0
+const IN_HEIGHT := 5.2
+const IN_DIST := 5.4
+
+var target: Node3D
+var yaw := 0.0
+var indoor := false
+var camera: Camera3D
+var _height := OUT_HEIGHT
+var _dist := OUT_DIST
+var _dragging := false
+
+
+func _ready() -> void:
+	add_to_group("camera_rig")
+	camera = Camera3D.new()
+	camera.fov = 50.0
+	add_child(camera)
+	camera.make_current()
+
+
+func set_indoor(value: bool) -> void:
+	indoor = value
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button != null and button.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		_dragging = button.pressed
+		return
+	var motion := event as InputEventMouseMotion
+	if motion != null and _dragging:
+		yaw -= motion.relative.x * 0.006
+		return
+	var drag := event as InputEventScreenDrag
+	if drag != null:
+		yaw -= drag.relative.x * 0.006
+
+
+func _process(delta: float) -> void:
+	yaw -= Input.get_axis("camera_left", "camera_right") * 2.2 * delta
+	var k := 1.0 - exp(-3.0 * delta)
+	_height = lerpf(_height, IN_HEIGHT if indoor else OUT_HEIGHT, k)
+	_dist = lerpf(_dist, IN_DIST if indoor else OUT_DIST, k)
+	if target == null:
+		return
+	var p := target.get_global_transform_interpolated().origin
+	camera.global_position = p + Vector3(sin(yaw) * _dist, _height, cos(yaw) * _dist)
+	camera.look_at(p + Vector3(0, 0.8, 0), Vector3.UP)
+
+
+## Place la caméra immédiatement (sans lissage), utile au démarrage.
+func snap() -> void:
+	_height = IN_HEIGHT if indoor else OUT_HEIGHT
+	_dist = IN_DIST if indoor else OUT_DIST

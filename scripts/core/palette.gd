@@ -1,0 +1,31 @@
+class_name Palette
+extends RefCounted
+## Couleurs de la direction artistique retenue (piste H : cubes de la piste D,
+## couleurs et matières peintes de la piste B). Voir docs/conception.md.
+
+const BG := Color("e9dfcf")
+const GROUND := Color("9cc27e")
+const GROUND_EDGE := Color("f0e6d2")
+const ROAD := Color("a79e90")
+const ROAD_LINE := Color("f6f1e6")
+const STONE := Color("d8ccb5")
+const WALL := Color("efe2c8")
+const WALL_INNER := Color("f5ead4")
+const ROOF := Color("c8553d")
+const ROOF_DARK := Color("b84a35")
+const FLOOR_WOOD := Color("c9a57a")
+const WOOD := Color("9c6b45")
+const WOOD_DARK := Color("7a5236")
+const WINDOW := Color("4a5b78")
+const METAL := Color("3a3f4a")
+const PAPER := Color("fbf8f0")
+const BLUE := Color("2d55a5")
+const WHITE := Color("f7f5ef")
+const RED := Color("d8453a")
+const ORANGE := Color("f08a24")
+const YELLOW := Color("f2c230")
+const TRUNK := Color("8c6a4a")
+const LEAVES := [Color("6fb36a"), Color("8fc56f"), Color("58a07a")]
+const FOLDERS := [Color("f1dca7"), Color("f4b8b0"), Color("a9c7ea"), Color("b9dea6"), Color("f3e28a")]
+const PLAYER := Color("2d55a5")
+const MARKER := Color("f2c230")

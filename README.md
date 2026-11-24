@@ -1,1 +1,42 @@
-# le-rond-point
+# Le Rond-Point
+
+Jeu coopératif (1 à 4 joueurs) en 3ᵉ personne, satirique **et exact** sur l'administration française.
+Objectif de la partie : faire construire **un rond-point** à Bourg-les-Dossiers. Il faudra des heures.
+
+Le but numéro un : **rigoler entre potes**. Les procédures sont vraies, le chaos vient des joueurs.
+
+- Conception, piliers, mécaniques, easter eggs : [`docs/conception.md`](docs/conception.md)
+- Prototypes web d'origine (direction artistique, prototype jouable) : [`prototypes/web/`](prototypes/web/)
+
+## Lancer le projet
+
+Moteur : **Godot 4.5** (rendu « Compatibility »). Le script `tools/godot.sh` télécharge Godot tout seul sous Linux.
+
+```bash
+tools/godot.sh run      # jouer (il faut un écran)
+tools/godot.sh test     # tests automatiques
+tools/godot.sh shot capture.png --autowalk=3   # capture d'écran sans écran (xvfb)
+```
+
+Sous Windows ou Mac : installer Godot 4.5, puis ouvrir `project.godot`.
+
+## Contrôles
+
+| Action | Clavier | Manette |
+|---|---|---|
+| Marcher | ZQSD (AZERTY) / WASD (QWERTY) / flèches | Stick gauche |
+| Tourner la caméra | Glisser avec la souris | Stick droit |
+| Agir | E, Espace, Entrée | A |
+
+## Structure
+
+```
+scenes/          scène principale (construite par le code)
+scripts/core/    contrôles, palette, matière peinte
+scripts/world/   village, personnages
+scripts/player/  joueur, caméra, calculs de déplacement
+tests/           tests automatiques (tools/godot.sh test)
+tools/           outils en ligne de commande
+docs/            conception
+prototypes/web/  prototypes HTML d'origine
+```
