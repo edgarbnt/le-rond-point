@@ -59,3 +59,22 @@ func test_personnages_cles_presents() -> String:
 			missing.append(role)
 	v.queue_free()
 	return "" if missing.is_empty() else "manquants : %s" % [missing]
+
+
+func test_panneaux_stop_face_a_la_route() -> String:
+	# Ticket #1 : la plaque était inclinée et coupait le texte « STOP ».
+	var v: Node3D = await _build()
+	var plates := v.find_children("PlaqueStop", "", true, false)
+	var msg := ""
+	if plates.size() != 2:
+		msg = "%d plaques STOP trouvées au lieu de 2" % plates.size()
+	for p: Node3D in plates:
+		var axis := p.global_basis.y.normalized()  # axe du cylindre = normale de la plaque
+		var forward := (p.get_parent() as Node3D).global_basis.z.normalized()
+		if absf(axis.dot(forward)) < 0.99:
+			msg = "plaque inclinée (alignement %.2f)" % axis.dot(forward)
+		var text := p.get_parent().get_node_or_null("TexteStop") as Node3D
+		if text == null or text.position.z <= p.position.z + 0.016:
+			msg = "le texte n'est pas devant la plaque"
+	v.queue_free()
+	return msg

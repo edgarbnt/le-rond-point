@@ -20,7 +20,11 @@
 - La défaite drôle est passée en épilogue (mars 2032).
 - Interface « papeterie administrative », documents en chemises de couleur, badge pour l'adjoint(e).
 
+**Organisation (fin de session)**
+- Jalons P2 à P20, étiquettes, fusion automatique des PR aux tests verts, droits de décision dans `CLAUDE.md`.
+- Palier P3 découpé en tickets (#2 à #10). Bug #1 (texte STOP coupé) corrigé par le premier passage
+  ticket → branche → PR, avec un test de non-régression.
+
 **En suspens**
 - 11 règles `a_verifier` dans `data/regles.json` ; nombreux points « à sourcer » dans les fiches.
-- Vérifier la CI GitHub après l'ajout des journaux.
 - Prochain palier : P3 · Nouveau look.
