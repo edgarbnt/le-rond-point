@@ -17,6 +17,10 @@
 | Chaos physique | **Fort** : on peut bousculer un copain, il tombe en poupée de chiffon et lâche ses dossiers. Sols glissants, feuilles qui s'envolent. | Physique des personnages et des objets prioritaire dans le développement. |
 | Saboteur | **Plus tard, en option** (mode « Opposition municipale »). | La première version est une coop pure. |
 | Vocal | **Vocal externe d'abord** (Discord, Steam) + émotes et ping dans le jeu. | Chat vocal de proximité seulement s'il reste du temps. |
+| Humour | **Satire bienveillante**, tout public (viser PEGI 7 ou 12). On se moque des procédures et de l'absurde, jamais des gens ni d'un camp. | Aucun vrai élu, aucun vrai parti. Montrable en stream sans souci. |
+| Guidage | **Pense-bête + découverte** : une liste courte des objectifs de l'étape ; aux joueurs de trouver quelles pièces et qui voir. | La secrétaire de mairie donne des indices si l'équipe est perdue. Le prototype (liste précise + marqueur) devra évoluer. |
+| Erreurs | **Retour à l'envoyeur** : le dossier revient plus tard avec une lettre absurde ; perte de temps et d'un peu de popularité. | Jamais bloquant. Chaque erreur possible doit avoir sa lettre de retour drôle. |
+| Fin de partie | **Bilan + trophées drôles** : note façon rapport de la chambre régionale des comptes, trophées individuels (« A tamponné 4 collègues »). | Il faut compter les bêtises des joueurs pendant la partie (statistiques). |
 
 ## Proposition : les rôles (à valider)
 
@@ -47,7 +51,4 @@ En parallèle, tout au long de la partie : les demandes courantes de la mairie (
 
 ## Questions encore ouvertes
 
-- Ton et limites de l'humour.
-- Comment le jeu guide les joueurs (liste de tâches précise ou découverte).
-- Ce qui se passe quand on se trompe de procédure.
-- Forme de la note de fin.
+- Valider les rôles et la structure en actes ci-dessus.
