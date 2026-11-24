@@ -1,8 +1,7 @@
 # Direction artistique
 
 > Décisions du 24/11/2026. Planche interactive : [`prototypes/web/da/rond-point-da.html`](../prototypes/web/da/rond-point-da.html)
-> (logo, personnages 3D, interface, documents, saisons, voix et musique). La capture de fond de la maquette
-> d'interface (`hud-bg.jpg`) n'est pas dans le dépôt : l'envoi de fichiers LFS est bloqué depuis l'environnement cloud.
+> (logo, personnages 3D, interface, documents, saisons, voix et musique).
 
 ## Les 8 choix
 
@@ -36,7 +35,7 @@
 | Rôle | Attributs fixes (pour reconnaître le rôle de loin) | Proposition |
 |---|---|---|
 | Maire | Écharpe tricolore | Costume bleu marine, moustache, cheveux gris |
-| Adjoint(e) | (à définir : badge ? carnet ?) | Gilet moutarde, lunettes, coupe au carré |
+| Adjoint(e) | Badge « Adjoint(e) au maire » sur la poitrine | Gilet moutarde, lunettes, coupe au carré |
 | Secrétaire générale | Chemise verte à la main | Chemisier vert d'eau, chignon, lunettes |
 | Agent technique | Gilet orange à bandes, casquette | Tenue de travail verte |
 
@@ -51,5 +50,4 @@ Documents et dialogues : machine à écrire (Special Elite) · Étiquettes et do
 ## Prochaines étapes
 
 - Retours sur la planche, puis intégration dans Godot : visages peints, proportions, textures par saison.
-- L'attribut fixe de l'adjoint(e) reste à trouver.
 - Composer (ou commander) la vraie musique ; les sons de la planche sont des esquisses synthétisées.
