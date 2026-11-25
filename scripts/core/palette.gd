@@ -43,3 +43,8 @@ const FOLDER_GREEN := Color("9cc58f")  ## la chemise verte de la secrétaire gé
 const VEST_STRIPE := Color("e8e8e0")
 const INK := Color("2a2118")
 const SKINS := [Color("f0c9a6"), Color("d9a07a"), Color("f2d2b6"), Color("c88b62")]
+
+# Interface « papeterie » et logo (planche de DA)
+const SIGN_BLUE := Color("1f5fae")  ## bleu des panneaux routiers (logo « sens giratoire »)
+const KRAFT := Color("c9a87c")  ## chemise cartonnée
+const CARD := Color("fbf7ef")

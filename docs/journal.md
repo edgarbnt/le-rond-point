@@ -3,6 +3,19 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 25/11/2026 · Menu : logo panneau et style papeterie (ticket #9)
+
+**Fait**
+- `RoundaboutSign` : logo « sens giratoire » dessiné par le code (portage de `signSVG` de la planche) : rond bleu
+  bordé de blanc, trois flèches dans le sens inverse des aiguilles d'une montre. Il tourne doucement sur l'écran titre,
+  dans le sens des flèches.
+- Menu refait : chemise cartonnée kraft à onglet (`FolderPanel`) avec une feuille dedans, logo horizontal de la planche
+  (panneau + « LE / ROND- / POINT » en Barlow Condensed + « BOURG-LES-DOSSIERS »), boutons façon étiquettes
+  (papier blanc, bord noir, ombre décalée, jaune post-it quand ils sont sélectionnés), adresse en champ de formulaire.
+- Navigation explicite (haut, bas, gauche, droite) entre les boutons et le champ d'adresse.
+- Correction : le bouton A de la manette n'était branché ni sur `ui_accept` ni B sur `ui_cancel` (le moteur ne le fait
+  pas) : impossible de valider un bouton du menu à la manette. Ajoutés dans `controls.gd`.
+
 ## 25/11/2026 · Bulles de dialogue tapées à la machine (ticket #8)
 
 **Fait**
