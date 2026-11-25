@@ -1,0 +1,101 @@
+class_name PropModels
+extends RefCounted
+## Apparence des objets qu'on manipule (piste H : volumes cubiques, matière peinte, sans contour).
+## Tailles à l'échelle des personnages à grosse tête : une chemise doit se lire à la distance de la caméra.
+
+const KINDS := ["chemise", "tampon", "stylo"]
+const TOOLS := ["tampon", "stylo"]  ## outils (une main) ; le reste est un document (pile dans les bras)
+const DEFAULT_FAMILY := "kraft"
+
+## Boîte de collision de chaque type d'objet (mètres).
+const SIZES := {
+	"chemise": Vector3(0.38, 0.04, 0.29),
+	"tampon": Vector3(0.12, 0.16, 0.08),
+	"stylo": Vector3(0.24, 0.03, 0.03),
+}
+const MASSES := {"chemise": 0.4, "tampon": 0.35, "stylo": 0.05}
+
+
+static func size(kind: String) -> Vector3:
+	return SIZES.get(kind, SIZES["chemise"])
+
+
+static func mass(kind: String) -> float:
+	return MASSES.get(kind, 0.3)
+
+
+static func is_tool(kind: String) -> bool:
+	return TOOLS.has(kind)
+
+
+static func family_color(family: String) -> Color:
+	return Palette.FOLDER_FAMILIES.get(family, Palette.FOLDER_FAMILIES[DEFAULT_FAMILY])
+
+
+## Le modèle de l'objet, centré sur sa boîte de collision. Le volume principal s'appelle « Corps ».
+static func build(kind: String, family := DEFAULT_FAMILY) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Modele"
+	match kind:
+		"tampon":
+			_build_stamp(root)
+		"stylo":
+			_build_pen(root)
+		_:
+			_build_folder(root, family)
+	return root
+
+
+## Chemise cartonnée : couverture de la couleur de la famille, onglet, feuilles qui dépassent, pictogramme.
+static func _build_folder(root: Node3D, family: String) -> void:
+	var s := size("chemise")
+	var color := family_color(family)
+	_box(root, "Corps", s, Vector3.ZERO, color)
+	_box(root, "Feuilles", Vector3(s.x - 0.03, s.y * 0.5, s.z - 0.02), Vector3(0.022, 0, 0.004), Palette.PAPER)
+	_box(root, "Onglet", Vector3(s.x * 0.42, s.y * 0.7, 0.035), Vector3(-s.x * 0.22, -s.y * 0.15, -s.z / 2.0 - 0.016), color)
+	var picto := MeshInstance3D.new()
+	picto.name = "Pictogramme"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.25, 0.25 * FolderArt.VIEW.y / FolderArt.VIEW.x)  # environ les deux tiers de la chemise : lisible de loin
+	picto.mesh = quad
+	picto.rotation.x = -PI / 2.0  # à plat sur le dessus, lisible depuis la caméra
+	picto.position = Vector3(0, s.y / 2.0 + 0.002, 0.01)
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = FolderArt.texture(family)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	m.alpha_scissor_threshold = 0.4
+	m.roughness = 1.0
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	picto.material_override = m
+	picto.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(picto)
+
+
+## Tampon encreur : semelle en caoutchouc encrée, socle, col et pommeau en bois.
+static func _build_stamp(root: Node3D) -> void:
+	var s := size("tampon")
+	var bottom := -s.y / 2.0
+	_box(root, "Encre", Vector3(s.x - 0.01, 0.014, s.z - 0.01), Vector3(0, bottom + 0.007, 0), Palette.STAMP_INK)
+	_box(root, "Corps", Vector3(s.x, 0.045, s.z), Vector3(0, bottom + 0.036, 0), Palette.WOOD_DARK)
+	_box(root, "Col", Vector3(0.035, 0.05, 0.035), Vector3(0, bottom + 0.083, 0), Palette.WOOD)
+	_box(root, "Pommeau", Vector3(0.075, 0.055, 0.065), Vector3(0, bottom + 0.133, 0), Palette.WOOD)
+
+
+## Stylo à bille : corps bleu, capuchon plus foncé, pointe métal.
+static func _build_pen(root: Node3D) -> void:
+	var s := size("stylo")
+	_box(root, "Corps", Vector3(s.x * 0.72, s.y, s.z), Vector3(-s.x * 0.06, 0, 0), Palette.PEN_BLUE)
+	_box(root, "Capuchon", Vector3(s.x * 0.22, s.y * 1.1, s.z * 1.1), Vector3(s.x * 0.39, 0, 0), Palette.PEN_BLUE.darkened(0.35))
+	_box(root, "Pointe", Vector3(s.x * 0.06, s.y * 0.6, s.z * 0.6), Vector3(-s.x * 0.45, 0, 0), Palette.METAL)
+
+
+static func _box(parent: Node3D, label: String, box_size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = label
+	var mesh := BoxMesh.new()
+	mesh.size = box_size
+	mi.mesh = mesh
+	mi.material_override = Painted.material(color, false)
+	mi.position = pos
+	parent.add_child(mi)
+	return mi

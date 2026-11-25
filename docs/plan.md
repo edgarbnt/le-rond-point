@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 25/11/2026 |
 | **Palier en cours** | P4 · Objets physiques et chaos |
-| **Prochaine action** | Ticket #26 · Objets physiques synchronisés (socle), puis #27 → #33 dans l'ordre |
+| **Prochaine action** | Ticket #27 · Prendre, porter, poser (outil en main, pile dans les bras) |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 76 tests automatiques + test de coop (expressions, état de la partie, bulles) : tout passe |
+| **État des tests** | 83 tests automatiques + test de coop (expressions, état de la partie, bulles, objet poussé) : tout passe |
 
 ## Vue d'ensemble
 

@@ -90,6 +90,25 @@ func _solid(size: Vector3, pos: Vector3, rot_y := 0.0) -> void:
 	add_child(body)
 
 
+## Surface sur laquelle se posent les objets (calque des objets seulement) : les joueurs ne la sentent pas,
+## les chemises ne s'enfoncent pas dans un plancher ou une route qui dépassent un peu du sol.
+func prop_floor(size: Vector3, pos: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = "SolDesObjets"
+	body.collision_layer = Prop.LAYER_PROPS
+	body.collision_mask = 0
+	# même dessus que la surface visible, mais une dalle épaisse : un objet qui retombe vite ne la traverse pas
+	var top := pos.y + size.y / 2.0
+	var depth := top + 0.5
+	body.position = Vector3(pos.x, top - depth / 2.0, pos.z)
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(size.x, depth, size.z)
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	body.add_child(col)
+	add_child(body)
+
+
 ## Texte posé dans le décor. Par défaut en Barlow Condensed (enseignes, panneaux).
 func label(text: String, pos: Vector3, size := 48, color := Color("2a2118"), parent: Node3D = null, font: Font = null) -> Label3D:
 	var l := Label3D.new()
@@ -140,6 +159,8 @@ func _build_ground() -> void:
 func _build_roads() -> void:
 	box(Vector3(34, 0.05, 1.8), Vector3(0, 0.025, 3), Palette.ROAD)
 	box(Vector3(1.8, 0.05, 34), Vector3(7, 0.026, 0), Palette.ROAD)
+	prop_floor(Vector3(34, 0.05, 1.8), Vector3(0, 0.025, 3))
+	prop_floor(Vector3(1.8, 0.05, 34), Vector3(7, 0.025, 0))
 	var t := -15.0
 	while t < 16.0:  # pointillés : on les interrompt au carrefour
 		if absf(t - 7.0) > 1.4:
@@ -150,6 +171,7 @@ func _build_roads() -> void:
 	for dx: float in [-0.36, -0.12, 0.12, 0.36]:  # passage piéton devant la place
 		box(Vector3(0.14, 0.056, 1.3), Vector3(dx, 0.03, 3), Palette.ROAD_LINE)
 	box(Vector3(10, 0.04, 5.4), Vector3(0, 0.02, -1.6), Palette.STONE)  # place de la mairie
+	prop_floor(Vector3(10, 0.04, 5.4), Vector3(0, 0.02, -1.6))
 
 
 # ---------------------------------------------------------------- mairie
@@ -168,6 +190,7 @@ func _build_mairie() -> void:
 	var z0 := MAIRIE_MIN.z
 	var z1 := MAIRIE_MAX.z
 	box(Vector3(7, 0.06, 5), Vector3(0, 0.03, -6.5), Palette.FLOOR_WOOD)
+	prop_floor(Vector3(7, 0.06, 5), Vector3(0, 0.03, -6.5))
 	_wall(x0, z1, -0.75, z1)
 	_wall(0.75, z1, x1, z1)
 	_wall(x0, z0, x1, z0)
@@ -228,8 +251,7 @@ func _build_interior() -> void:
 	# secrétariat
 	box(Vector3(2.1, 0.95, 0.42), Vector3(0, 0.475, -6.85), Palette.WOOD, true)
 	box(Vector3(2.2, 0.05, 0.5), Vector3(0, 0.97, -6.85), Color("e3cda5"))
-	box(Vector3(0.36, 0.06, 0.26), Vector3(-0.6, 1.02, -6.85), Palette.FOLDERS[0])
-	box(Vector3(0.3, 0.12, 0.24), Vector3(-0.62, 1.1, -6.85), Palette.FOLDERS[1], false, null, 0.2)
+	prop_floor(Vector3(2.2, 0.05, 0.5), Vector3(0, 0.97, -6.85))  # les chemises (data/objets.json) se posent sur le comptoir
 	box(Vector3(0.4, 0.3, 0.3), Vector3(0.62, 1.15, -6.95), Palette.METAL)
 	npc("secretaire", Vector3(0, 0, -8.0), 0.0, Color("7a9cc6"), Color("2f2a26"), {"hair_style": "bun"})
 	# ordinateur (plateforme de la préfecture)
@@ -238,8 +260,6 @@ func _build_interior() -> void:
 	box(Vector3(0.03, 0.28, 0.44), Vector3(-1.07, 0.95, -5.2), Color("8fc4e8"))
 	# salle du conseil
 	box(Vector3(0.95, 0.72, 2.0), Vector3(-2.4, 0.36, -7.25), Palette.WOOD, true)
-	box(Vector3(0.3, 0.06, 0.22), Vector3(-2.4, 0.75, -7.6), Palette.FOLDERS[0])
-	box(Vector3(0.3, 0.06, 0.22), Vector3(-2.4, 0.75, -6.9), Palette.FOLDERS[2], false, null, 0.3)
 	var seats := [[-3.05, -7.8, PI / 2], [-3.05, -6.7, PI / 2], [-1.72, -7.8, -PI / 2], [-1.72, -6.7, -PI / 2]]
 	var bodies := [Color("9b6fa8"), Color("6aa36f"), Color("d9a441"), Color("5b8a72")]
 	var hairs := [Color("c9c2b8"), Color("5a3f2c"), Color("2f2a26"), Color("8a6a4c")]
@@ -255,8 +275,6 @@ func _build_interior() -> void:
 	box(Vector3(0.26, 0.06, 0.22), Vector3(-3.05, 1.47, -8.6), Palette.ROOF)
 	# bureau du maire
 	box(Vector3(1.3, 0.75, 0.6), Vector3(2.4, 0.375, -7.45), Palette.WOOD_DARK, true)
-	box(Vector3(0.34, 0.05, 0.24), Vector3(2.2, 0.78, -7.4), Palette.FOLDERS[0])
-	box(Vector3(0.12, 0.1, 0.12), Vector3(2.65, 0.8, -7.4), Palette.ROOF)  # le tampon
 	npc("maire", Vector3(2.4, 0, -8.15), 0.0, Color("2f3a5c"), Color("c9c2b8"), {"sash": true, "pants": Color("2f3a5c"), "hair_style": "sides"})
 	cylinder(0.02, 0.02, 1.5, 6, Vector3(3.15, 0.75, -8.6), Color("d6c9a8"))
 	var flag := [Palette.BLUE, Palette.WHITE, Palette.RED]

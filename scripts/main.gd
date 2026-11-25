@@ -25,14 +25,20 @@ extends Node3D
 ##   --sans-interface           cache l'éphéméride et la fiche (captures du décor)
 ##   --expression=fier          expression du joueur local au départ
 ##   --expect-expression=fier   avec --net-report : vérifie que l'autre joueur a cette expression
+##   --pousser=3.5              (hôte) donne un coup à l'objet « place_kraft » à 3,5 s de jeu (test de coop des objets)
+##   --expect-objets=13         avec --net-report : vérifie le nombre d'objets (et avec --expect-pousse, qu'il a bougé)
+##   --expect-pousse            avec --expect-objets : vérifie que « place_kraft » a bougé et qu'il est arrivé de l'hôte
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
+
+const TEST_PROP := "place_kraft"  ## chemise poussée par le test de coop
 
 var rig: CameraRig
 var ambiance: Ambiance
 var village: Village
 var players: Node3D
+var objects: Props
 var spawner: MultiplayerSpawner
 var menu: MainMenu
 var game_state: GameState
@@ -44,6 +50,7 @@ var _shooting := false
 var _reported := false
 var _expression_set := false
 var _said := false
+var _kicked := false
 
 
 func _ready() -> void:
@@ -64,6 +71,8 @@ func _ready() -> void:
 	village = Village.new()
 	add_child(village)
 	_setup_ambiance()
+	objects = Props.new()  # « Objets » : même chemin partout, l'hôte les crée et fait autorité
+	add_child(objects)
 	rig = CameraRig.new()
 	rig.yaw = float(_args.get("yaw", 0.0))
 	add_child(rig)
@@ -121,6 +130,7 @@ func _start_solo() -> void:
 	Net.leave()
 	_close_menu()
 	_spawn_for(1)
+	objects.spawn_all()
 
 
 func _start_host() -> void:
@@ -131,6 +141,7 @@ func _start_host() -> void:
 		return
 	_close_menu()
 	_spawn_for(1)
+	objects.spawn_all()
 	var ips := Net.lan_addresses()
 	DebugOverlay.notify("Adresse à donner aux amis : %s (F3 pour la revoir)" % (ips[0] if ips.size() > 0 else "pas de réseau local détecté"))
 
@@ -290,6 +301,9 @@ func _physics_process(delta: float) -> void:
 	if _args.has("dire") and not _said and _sim_time >= float(_args["dire"]) and multiplayer.is_server():
 		_said = true  # test de coop : l'hôte fait parler M. Calculo
 		Dialogue.say_line(village.npcs["calculo"], "calculo_estimation")
+	if _args.has("pousser") and not _kicked and _sim_time >= float(_args["pousser"]) and multiplayer.is_server():
+		_kicked = true  # test de coop : l'hôte pousse une chemise de la place
+		objects.kick(TEST_PROP, Vector3(2.2, 1.2, 0.5))
 	if me != null and _args.has("autowalk"):
 		me.forced_input = Vector2(0, 1) if _sim_time < float(_args["autowalk"]) else Vector2.ZERO
 	if _args.has("net-report") and not _reported and _sim_time >= float(_args["net-report"]):
@@ -322,13 +336,32 @@ func _net_report() -> void:
 		var dialogue_ok := true
 		if _args.has("expect-dialogue"):  # la réplique de l'hôte est arrivée ici
 			dialogue_ok = Dialogue.current().received_count > 0
+		var objects_ok := true
+		if _args.has("expect-objets"):  # les objets de l'hôte sont arrivés ici, au bon endroit
+			objects_ok = _check_objects()
 		var state_ok := true
 		if _args.has("expect-budget"):  # l'état de la partie est arrivé de l'hôte
 			state_ok = game_state.budget == int(_args["expect-budget"])
 		Log.info("test", "État : budget %d, popularité %.0f %%, %s" % [game_state.budget, game_state.popularity, Ambiance.format_hour(game_state.hour)])
-		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok else "COOP ÉCHEC")
+		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok else "COOP ÉCHEC")
 	if not _args.has("quit-at"):
 		get_tree().quit()
+
+
+## Test de coop des objets : nombre d'objets, et la chemise poussée par l'hôte a bougé (et la position vient de lui).
+## La ligne « OBJET_TEST » est comparée entre l'hôte et le client par tools/godot.sh coop-test.
+func _check_objects() -> bool:
+	var ok := objects.count() == int(_args["expect-objets"])
+	var p := objects.find(TEST_PROP)
+	if p == null:
+		Log.warn("test", "Objet de test absent : " + TEST_PROP)
+		return false
+	var moved := p.global_position.distance_to(p.home.origin)
+	Log.info("test", "OBJET_TEST %.3f %.3f %.3f (a bougé de %.2f m, objets : %d, haut : %s)" % [p.global_position.x, p.global_position.y,
+		p.global_position.z, moved, objects.count(), p.global_basis.y.snapped(Vector3(0.01, 0.01, 0.01))])
+	if _args.has("expect-pousse"):
+		ok = ok and moved > 0.5 and (p.is_authority() or p.has_received())
+	return ok
 
 
 func _process(_delta: float) -> void:

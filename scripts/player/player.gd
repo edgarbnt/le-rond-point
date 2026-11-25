@@ -66,6 +66,14 @@ func set_expression(expression_name: String) -> void:
 	net_expression = model.expression
 
 
+## Vitesse de marche (horizontale) : celle du joueur local, ou celle reçue par le réseau pour les autres.
+## Sert à l'hôte pour faire pousser les objets par tous les joueurs.
+func move_velocity() -> Vector3:
+	if is_local():
+		return Vector3(velocity.x, 0, velocity.z)
+	return Vector3(sin(net_facing), 0, cos(net_facing)) * net_speed
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if is_local() and event.is_action_pressed("debug_expression"):  # F4 : expression suivante (débogage)
 		var list := FaceArt.EXPRESSIONS

@@ -61,6 +61,7 @@ et passer au ticket suivant plutôt que d'inventer.
 - Les joueurs apparaissent via le `MultiplayerSpawner` de `scripts/main.gd` (fonction appelée sur tous les ordinateurs).
 - Un nœud synchronisé crée son `MultiplayerSynchronizer` dans `_init()` et fixe son autorité dans `_enter_tree()`.
 - Tout effet visuel « local » (vue en coupe, caméra) ne réagit qu'au joueur local (`Player.is_local()`).
+- Les objets (`Prop`, données dans `data/objets.json`) : physique calculée chez l'hôte seulement (moteur Jolt), clients figés qui suivent la position reçue.
 
 ## Journaux et bugs
 

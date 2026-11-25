@@ -27,6 +27,19 @@ const YELLOW := Color("f2c230")
 const TRUNK := Color("8c6a4a")
 const LEAVES := [Color("6fb36a"), Color("8fc56f"), Color("58a07a")]
 const FOLDERS := [Color("f1dca7"), Color("f4b8b0"), Color("a9c7ea"), Color("b9dea6"), Color("f3e28a")]
+## Code couleur des chemises (docs/direction-artistique.md, planche de DA section 4) : famille -> couleur.
+const FOLDER_FAMILIES := {
+	"vert": Color("9cc58f"),  # actes de la commune
+	"rose": Color("e9a0a9"),  # argent
+	"bleu": Color("8fb3e0"),  # courrier de l'État
+	"jaune": Color("f0d36a"),  # département et voirie
+	"orange": Color("f0a25a"),  # chantier et technique
+	"violet": Color("b9a3d9"),  # état civil
+	"kraft": Color("c9a87c"),  # demandes des habitants
+	"rouge": Color("e0533f"),  # lettres de retour
+}
+const STAMP_INK := Color("c8372d")  ## encre du tampon (rouge de la planche)
+const PEN_BLUE := Color("2d55a5")
 const PLAYER := Color("2d55a5")
 const PLAYER_COLORS := [Color("2d55a5"), Color("c8553d"), Color("3f8a4f"), Color("e0a526")]  ## J1 à J4
 const MARKER := Color("f2c230")
