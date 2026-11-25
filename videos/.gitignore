@@ -9,3 +9,5 @@ voix/
 *.mp4
 __pycache__/
 work/essais/
+work/cand_*/
+work/voix_pierre/

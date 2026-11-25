@@ -384,7 +384,7 @@ def audio():
     voice = np.zeros_like(out)
     import wave
     for i, st in enumerate(START):
-        w = wave.open(os.path.join(HERE, "voix_pierre", "%02d_t.wav" % i))
+        w = wave.open(os.path.join(HERE, "voix_cb", "%02d_t.wav" % i))
         x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768
         s = int(st * SR); voice[s:s + len(x)] += x
     voice *= 0.9

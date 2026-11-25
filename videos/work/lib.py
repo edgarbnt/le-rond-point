@@ -179,9 +179,17 @@ def show_words(i):
     return s.split()
 
 
+ALIGN = json.load(open(os.path.join(HERE, "align.json"))) if os.path.exists(os.path.join(HERE, "align.json")) else None
+
+
 def word_times(i):
-    """Début/fin de chaque mot : répartition selon la longueur, avec une pause aux ponctuations."""
+    """Début/fin de chaque mot : instants réels (Whisper) s'ils existent, sinon répartition selon la longueur."""
     ws = show_words(i)
+    if ALIGN:
+        st = [START[i] + a for a, b in ALIGN[i]]
+        for k in range(1, len(st)): st[k] = max(st[k], st[k - 1] + 0.02)
+        en = [st[k + 1] if k + 1 < len(st) else START[i] + DUR[i] for k in range(len(st))]
+        return list(zip(ws, st, en))
     wt = []
     for w in ws:
         x = len(re.sub(r"\W", "", w)) + 1.5
