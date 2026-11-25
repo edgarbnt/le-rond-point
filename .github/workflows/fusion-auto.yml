@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write  # fermer les tickets liés (« Closes #N »)
 
 jobs:
   fusion:
@@ -30,5 +31,11 @@ jobs:
           if [ "$(echo "$pr" | jq -r .isDraft)" = "true" ]; then echo "PR #$num en brouillon"; exit 0; fi
           if echo "$pr" | jq -e '.labels[].name | select(. == "à décider" or . == "ne pas fusionner")' >/dev/null; then
             echo "PR #$num bloquée par une étiquette"; exit 0; fi
+          # Lire les tickets liés avant la fusion (« Closes #N » dans la description).
+          issues=$(gh pr view -R "$REPO" "$num" --json closingIssuesReferences --jq '.closingIssuesReferences[].number')
           gh pr merge -R "$REPO" "$num" --squash --delete-branch
           echo "PR #$num fusionnée"
+          # Une fusion faite avec le jeton de l'action ne ferme pas les tickets liés : on les ferme ici.
+          for i in $issues; do
+            gh issue close -R "$REPO" "$i" --reason completed --comment "Fermé par la fusion de la PR #$num." || true
+          done
