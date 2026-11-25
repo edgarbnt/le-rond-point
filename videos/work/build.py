@@ -10,7 +10,7 @@ LABEL = {"maire": ("LE MAIRE", "signe"), "adjointe": ("L'ADJOINTE", "reçoit les
          "secretaire": ("LA SECRÉTAIRE", "garde le tampon"), "agent": ("L'AGENT", "conduit les engins")}
 
 SFX = []  # (temps, type)
-STAMP_T = START[5] + DUR[5] + 0.1
+STAMP_T = START[9] + DUR[9] + 0.1
 
 
 def hold(i): return START[i], START[i] + DUR[i] + GAP
@@ -36,10 +36,10 @@ def paper_vignette(img):
 
 # ---------- beat 0 : le carrefour
 def s0(t, lt, a, b):
-    i = int(lt * FPS)
+    i = 10 + int(lt * FPS)
     src = clip_frame("c1", i)
     z = lerp(1.0, 1.18, ease_io(lt / (b - a)))
-    img, _, _ = kb(src, 960, 600, z * (1 + 0.05 * max(0, 1 - lt / 0.3)))
+    img, _, _ = kb(src, 960, 520, z * (1 + 0.05 * max(0, 1 - lt / 0.3)))
     # « 20 min » : un panneau qui tombe
     t0 = T(0, "vingt")
     if t >= t0:
@@ -52,11 +52,11 @@ def s0(t, lt, a, b):
 
 # ---------- beat 1 : se présenter aux municipales
 def s1(t, lt, a, b):
-    src = clip_frame("c2", int(lt * FPS * 0.9))
-    z = lerp(1.15, 1.35, ease_io(lt / (b - a)))
-    img, _, _ = kb(src, 1130, 330, z * (1 + 0.05 * max(0, 1 - lt / 0.3)))
+    src = clip_frame("c2", 10 + int(lt * FPS * 0.9))
+    z = lerp(1.1, 1.25, ease_io(lt / (b - a)))
+    img, _, _ = kb(src, 960, 520, z * (1 + 0.05 * max(0, 1 - lt / 0.3)))
     p = plate("15 mars 2026 · municipales", font("barlow", 64), PAPER, INK, 34, 10, 14)
-    place(img, p, 540, 520, scale=pop(t, T(1, "municipales") - 0.3, 0.3), rot=3)
+    place(img, p, 540, 330, scale=pop(t, T(1, "municipales") - 0.3, 0.3), rot=3)
     return img
 
 
@@ -122,6 +122,8 @@ def s4_wide(t, lt, a, b):
     bg = blurbg(src, "roles")
     c = card_from(src, (380, 120, 1540, 780), 1000)
     place(bg, c, 540, 800, scale=lerp(1.0, 1.06, lt / (b - a)) * pop(lt, 0, 0.25), rot=-1)
+    p = plate("4 RÔLES", font("barlow", 130), PAPER, ROOF, 44, 4, 16)
+    place(bg, p, 540, 1120, scale=pop(lt, 0.15, 0.3), rot=-2)
     corner_tag(bg)
     return bg
 
@@ -246,12 +248,12 @@ def s8(t, lt, a, b):
     d.text((40, 56), "C'EST VRAI ?", font=font("mono", 50), fill=INK + (255,), anchor="lm")
     f = font("elite", 50)
     txt = ["Les agents salariés d'une", "commune ne peuvent pas être", "élus au conseil municipal", "de cette commune."]
-    t_txt = T(5, "employé") - 0.1
+    t_txt = T(9, "employé") - 0.1
     nchar = int(max(0, t - t_txt) * 48)
     y = 170
     for ln in txt:
         d.text((50, y), ln[:max(0, nchar)], font=f, fill=INK + (255,)); nchar -= len(ln); y += 78
-    t_src = T(5, "propre") - 0.1
+    t_src = T(9, "propre") - 0.1
     if t >= t_src:
         d.text((50, 700), "Source : Code électoral, art. L231", font=font("mono", 38), fill=(0x55, 0x4a, 0x3c, 255))
     sc = pop(lt, 0.0, 0.3)
@@ -328,6 +330,15 @@ def SFX_once(kind, t0):
 
 
 # ================================================================= assemblage du plan
+def ui_wide(t, lt, a, b):
+    src = load("ui4k.png")
+    bg = blurbg(src, "ui")
+    c = card_from(src, (0, 0, 1920, 1080), 1000)
+    place(bg, c, 540, 800, scale=lerp(1.0, 1.05, lt / (b - a)) * pop(lt, 0, 0.28), rot=-1)
+    corner_tag(bg)
+    return bg
+
+
 def plan():
     SHOTS.clear(); SFX.clear()
     shot(0, START[1], s0, None)
@@ -335,27 +346,37 @@ def plan():
     shot(START[2], START[2] + 0.95, s2a)
     shot(START[2] + 0.95, START[3], s2b)
     shot(START[3], START[4], s3)
-    # rôles : plan large puis un plan par personnage, dans l'ordre de la phrase
-    t_maire, t_sec, t_ag, t_adj = T(4, "maire"), T(4, "secrétaire"), T(4, "agent"), T(4, "adjoint")
-    shot(START[4], t_maire - 0.15, s4_wide)
-    shot(t_maire - 0.15, t_sec - 0.15, s4_char("maire"))
-    shot(t_sec - 0.15, t_ag - 0.15, s4_char("secretaire"))
-    shot(t_ag - 0.15, t_adj - 0.15, s4_char("agent"))
-    shot(t_adj - 0.15, START[5], s4_char("adjointe"))
-    shot(START[5], START[6], s8)
-    t_cub, t_pe, t_con = T(6, "cubes"), T(6, "peinture"), T(6, "contours")
-    shot(START[6], t_cub - 0.1, s9_a)
+    # rôles : « Quatre rôles » (plan large), puis un plan par personnage, chacun le temps de sa phrase
+    shot(START[4], START[5], s4_wide)
+    for k, nm in zip(range(5, 9), ["maire", "secretaire", "agent", "adjointe"]):
+        shot(START[k], START[k + 1], s4_char(nm))
+    shot(START[9], START[10], s8)
+    t_cub, t_pe, t_con = T(10, "cubes"), T(10, "peinture"), T(10, "contours")
+    shot(START[10], t_cub - 0.1, s9_a)
     shot(t_cub - 0.1, t_pe - 0.1, s9_b)
     shot(t_pe - 0.1, t_con - 0.1, s9_c)
-    shot(t_con - 0.1, START[7], s9_d)
-    a, e = START[7], START[8]; th = (e - a) / 3
-    shot(a, a + th, ui_card((1480, 25, 1880, 245), "LE POST-IT : les objectifs", "", -2.5, 960))
-    shot(a + th, a + 2 * th, ui_card((25, 20, 300, 300), "L'ÉPHÉMÉRIDE : la date", "", 2.5, 700))
-    shot(a + 2 * th, e, ui_card((1480, 415, 1880, 720), "LA FICHE : budget, popularité", "", -2, 960))
-    shot(START[8], TOTAL + 1, s11)
+    shot(t_con - 0.1, START[11], s9_d)
+    shot(START[11], START[12], ui_wide)
+    shot(START[12], START[13], ui_card((1480, 25, 1880, 245), "LE POST-IT : les objectifs", "", -2.5, 960))
+    shot(START[13], START[14], ui_card((25, 20, 300, 300), "L'ÉPHÉMÉRIDE : la date", "", 2.5, 700))
+    shot(START[14], START[15], ui_card((1480, 415, 1880, 720), "LA FICHE : budget, popularité", "", -2, 960))
+    shot(START[15], TOTAL + 1, s11)
     SHOTS[0] = (0, START[1], s0)
     SFX.append((T(0, "vingt"), "stamp")); SFX.append((STAMP_T, "stamp"))
     return SHOTS
+
+
+def title_overlay(img, t):
+    """Titre de la série, affiché dans les premières secondes."""
+    T_END = 3.9
+    if t > T_END + 0.3: return
+    fade = 1.0 if t < T_END else max(0.0, 1 - (t - T_END) / 0.3)
+    l1 = plate("JOUR 1", font("barlow", 260), PAPER, RED, 60, 6, 22)
+    l2 = plate("POUR DÉVELOPPER UN JEU", font("barlow", 92), PAPER, INK, 40, 10, 16)
+    l3 = plate("aujourd'hui : les règles et le visuel", font("barlow", 74), INK, YELLOW, 34, 8, 14)
+    place(img, l1, 540, 330, scale=pop(t, 0.1, 0.35), rot=-2, alpha=fade)
+    place(img, l2, 540, 560, scale=pop(t, 0.3, 0.3), rot=1, alpha=fade)
+    place(img, l3, 540, 690, scale=pop(t, 0.5, 0.3), rot=-1, alpha=fade)
 
 
 def render(t):
@@ -364,7 +385,8 @@ def render(t):
     else:
         a, b, fn = SHOTS[-1]
     img = fn(t, t - a, a, b)
-    if t < TOTAL - 1.55 - 0.0 or True:
+    title_overlay(img, t)
+    if True:
         if fn not in (s2a, s11):
             caption(img, t)
         else:
@@ -381,7 +403,7 @@ def audio():
     voice = np.zeros_like(out)
     import wave
     for i, st in enumerate(START):
-        w = wave.open(os.path.join(HERE, "voix_goriot", "%02d_t.wav" % i))
+        w = wave.open(os.path.join(HERE, "voix_g3", "%02d_t.wav" % i))
         x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768
         s = int(st * SR); voice[s:s + len(x)] += x
     voice *= 0.9

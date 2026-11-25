@@ -165,7 +165,7 @@ def folder_img(color, w=170, h=120):
 SAY = json.load(open(os.path.join(HERE, "script.json")))
 SHOW_FIX = {"L deux cent trente et un": "L231"}
 GAP = 0.5; LEAD = 0.4
-EXTRA = {5: 0.7, 7: 2.2}  # temps de respiration ajouté après une phrase
+EXTRA = {4: 0.6, 5: 1.0, 6: 1.0, 7: 1.0, 8: 1.2, 9: 0.7, 12: 0.9, 13: 0.9, 14: 0.9}  # respiration ajoutée après une phrase (laisse le temps de voir)
 DUR = json.load(open(os.path.join(HERE, "durees.json")))  # durées des phrases (voix détourée)
 START = []
 _t = LEAD
