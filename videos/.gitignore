@@ -1,0 +1,10 @@
+# fichiers lourds ou régénérables
+work/raw/
+work/voix_*/
+work/check_*.png
+work/sheet*.png
+work/mix.wav
+work/*.log
+voix/
+*.mp4
+__pycache__/
