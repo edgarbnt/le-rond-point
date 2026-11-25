@@ -3,6 +3,18 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 25/11/2026 · Décisions : courir, défis secrets, pause déjeuner, chaises, émotes
+
+**Fait**
+- PR #34 fusionnée. Le ticket #10 est resté ouvert parce que c'est encore l'ancienne version de l'action qui a fusionné
+  (`workflow_run` lit l'action sur `main`) : fermé à la main. La correction s'applique dès la prochaine fusion.
+- Décisions de l'auteur notées dans `cadrage.md` et tickets créés : chaises à roulettes (#35) et émotes (#36) en P4 ;
+  défis secrets entre coéquipiers (#37) et pause déjeuner jouable (#38) en P6 (ils ont besoin du système de journées).
+
+**Décisions notables**
+- On peut courir ; on ne bouscule qu'en courant.
+- Non retenus pour ne pas surcharger : l'employé du mois au mur, le café de la secrétaire.
+
 ## 25/11/2026 · Captures de référence et clôture du palier P3 (ticket #10)
 
 **Fait**
