@@ -24,3 +24,4 @@ work/voix_v2/
 work/mix_v2.wav
 work/*_v2.json
 work/choix*.log
+*.wav
