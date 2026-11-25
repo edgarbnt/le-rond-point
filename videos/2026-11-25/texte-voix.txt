@@ -8,17 +8,23 @@ Le jeu s'appelle Le Rond-Point. Il est encore en développement.
 
 Quatre rôles.
 
-Le maire.
+Le maire signe.
 
-La secrétaire.
+La secrétaire garde le tampon.
 
-L'agent.
+L'agent conduit les engins.
 
-L'adjointe.
+L'adjointe reçoit les habitants.
 
-Les règles administratives sont les vraies. Un employé de mairie ne peut pas se présenter dans sa propre commune.
+Les règles sont les vraies. Un employé de mairie ne peut pas se présenter dans sa commune.
 
-La DA : des cubes, de la peinture, pas de contours.
+La DA.
+
+Des cubes.
+
+De la peinture.
+
+Pas de contours.
 
 L'interface, c'est de la papeterie.
 

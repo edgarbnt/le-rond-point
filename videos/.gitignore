@@ -20,3 +20,7 @@ work/voix_g3/
 work/align_v4.json
 work/script_v4.json
 work/say_override.json.bak
+work/voix_v2/
+work/mix_v2.wav
+work/*_v2.json
+work/choix*.log
