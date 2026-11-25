@@ -8,7 +8,7 @@
 - **Vertical 1080 × 1920**, **20 à 45 secondes**, **sans voix** : une petite musique de fond et des **sous-titres**.
 - **Un seul sujet** : la fonctionnalité principale de la journée, la plus visible pour un joueur.
 - **Titre** : « Jour N pour développer un jeu : aujourd'hui, *le sujet* ». Le jour 1 est le 25/11/2026 ; N = nombre de jours
-  depuis, plus un. La vidéo 1 (25/11) a été montée à la main (`videos/2026-11-25/`, `videos/work/` : ne pas s'en servir).
+  depuis, plus un. La vidéo 1 (25/11) a été montée à la main (textes dans `videos/2026-11-25/`) avant la création de cet outil.
 - Chaque vidéo dit que **le jeu est en développement** (c'est dans `description.md`, ajouté automatiquement).
 
 ## Le texte : ce qu'il faut et ce qu'il ne faut pas

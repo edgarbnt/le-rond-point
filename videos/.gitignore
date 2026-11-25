@@ -1,27 +1,5 @@
 # fichiers lourds ou régénérables
-work/raw/
-work/voix_*/
-work/check_*.png
-work/sheet*.png
-work/mix.wav
-work/*.log
 voix/
 2026-11-25/*.mp4
 __pycache__/
-work/essais/
-work/cand_*/
-work/voix_pierre/
-work/voix_cb/
-work/voix_goriot/
-work/*_durees.json
-work/align_v3.json
-work/script_v3.json
-work/voix_g3/
-work/align_v4.json
-work/script_v4.json
-work/say_override.json.bak
-work/voix_v2/
-work/mix_v2.wav
-work/*_v2.json
-work/choix*.log
 *.wav
