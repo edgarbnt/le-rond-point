@@ -36,6 +36,9 @@ func _enter_tree() -> void:
 	var a := InputEventJoypadButton.new()
 	a.button_index = JOY_BUTTON_A
 	InputMap.action_add_event("interact", a)
+	# menus à la manette : le moteur ne branche pas de bouton sur ui_accept / ui_cancel
+	_pad_button("ui_accept", JOY_BUTTON_A)
+	_pad_button("ui_cancel", JOY_BUTTON_B)
 
 
 func _axis(action: String, axis: JoyAxis, value: float) -> void:
@@ -43,3 +46,12 @@ func _axis(action: String, axis: JoyAxis, value: float) -> void:
 	ev.axis = axis
 	ev.axis_value = value
 	InputMap.action_add_event(action, ev)
+
+
+func _pad_button(action: String, button: JoyButton) -> void:
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventJoypadButton and (ev as InputEventJoypadButton).button_index == button:
+			return
+	var b := InputEventJoypadButton.new()
+	b.button_index = button
+	InputMap.action_add_event(action, b)
