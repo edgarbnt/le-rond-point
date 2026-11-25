@@ -12,9 +12,9 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 24/11/2026 |
-| **Palier en cours** | P3 · Nouveau look |
-| **Prochaine action** | Ticket #10 · Captures de référence et clôture du palier P3 |
+| **Dernière mise à jour** | 25/11/2026 |
+| **Palier en cours** | P4 · Objets physiques et chaos |
+| **Prochaine action** | Ticket #26 · Objets physiques synchronisés (socle), puis #27 → #33 dans l'ordre |
 | **Version du jeu** | 0.2.0 |
 | **État des tests** | 76 tests automatiques + test de coop (expressions, état de la partie, bulles) : tout passe |
 
@@ -25,8 +25,8 @@
 | P0 | Préproduction (concept, cadrage, procédures, fiches, DA) | ✅ |
 | P1 | Socle technique (Godot, village, déplacement, coop locale) | ✅ |
 | P2 | Outillage qualité (journaux, bugs, tests, débogage, plan, organisation GitHub) | ✅ |
-| P3 | Nouveau look (DA dans Godot) | 🔄 |
-| P4 | Objets physiques et chaos, synchronisés en coop | ⏳ |
+| P3 | Nouveau look (DA dans Godot) | ✅ |
+| P4 | Objets physiques et chaos, synchronisés en coop | 🔄 |
 | P5 | Documents, quêtes en données, « C'est vrai ? » | ⏳ |
 | P6 | Tranche verticale : cinématique + journée 1 (élections) jouable | ⏳ |
 | P7 | Lobby, rôles, solo (stagiaire), sauvegarde | ⏳ |
@@ -86,7 +86,7 @@
 
 **Terminé quand** : un bug peut être signalé avec F8 et joint à un ticket ; chaque session sait où on en est en lisant ce fichier.
 
-## P3 · Nouveau look 🔄
+## P3 · Nouveau look ✅
 
 - [x] Personnages à grosse tête (proportions de la planche), attributs de rôle (écharpe, badge, chemise verte, gilet)
 - [x] Visages peints : textures par expression (content, énervé, endormi, paniqué, fier), changement en jeu
@@ -94,19 +94,21 @@
 - [x] Interface papeterie : éphéméride, post-it, fiche cartonnée (budget, popularité), étiquette d'action
 - [x] Bulles de dialogue tapées à la machine
 - [x] Logo panneau routier dans le menu
-- [ ] Captures de référence mises à jour
+- [x] Captures de référence mises à jour (`tools/godot.sh captures` : 10 vues, dont l'interface complète)
 
-**Terminé quand** : les captures de référence ressemblent à la planche de DA.
+**Terminé quand** : les captures de référence ressemblent à la planche de DA. ✔
+Écarts restants, non bloquants, en tickets : pluie (#15), ombres et ciel (#23), logo badge et icône (#25) en P18 ;
+date de l'éphéméride selon la journée (#24) en P6.
 
-## P4 · Objets physiques et chaos ⏳
+## P4 · Objets physiques et chaos 🔄
 
-- [ ] Objets portables : prendre, porter (outil en main + pile dans les bras), poser, lancer
-- [ ] Pile qui vacille, chute au-delà d'environ 6 documents dans un virage
-- [ ] Bousculade : chute en poupée de chiffon, on lâche tout
-- [ ] Le tampon : viser, tamponner n'importe quoi (documents, collègues)
-- [ ] Synchronisation réseau (l'hôte fait autorité sur les objets)
-- [ ] Statistiques pour les trophées (chutes, lancers, coups de tampon)
-- [ ] Test automatique : un objet lancé par le client arrive au même endroit chez l'hôte
+- [ ] Objets portables : prendre, porter (outil en main + pile dans les bras), poser, lancer (#26, #27, #28)
+- [ ] Pile qui vacille, chute au-delà d'environ 6 documents dans un virage (#29)
+- [ ] Bousculade : chute en poupée de chiffon, on lâche tout (#30)
+- [ ] Le tampon : viser, tamponner n'importe quoi (documents, collègues) (#31)
+- [ ] Synchronisation réseau (l'hôte fait autorité sur les objets) (#26, puis dans chaque ticket)
+- [ ] Statistiques pour les trophées (chutes, lancers, coups de tampon) (#32)
+- [ ] Test automatique : un objet lancé par le client arrive au même endroit chez l'hôte (#28 ; partie à 2 et clôture : #33)
 
 **Terminé quand** : à 2 en réseau, on se lance un dossier, on se bouscule, on se tamponne, et c'est drôle.
 

@@ -3,6 +3,34 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 25/11/2026 · Captures de référence et clôture du palier P3 (ticket #10)
+
+**Fait**
+- PR #22 (menu, ticket #9) vérifiée : fusionnée, tests verts.
+- **Tickets restés ouverts** : les tickets #2 à #9 n'avaient pas été fermés par la fusion de leur PR, alors que la PR
+  contenait bien `Closes #N`. Cause : une fusion faite avec le jeton de l'action (`github-actions[bot]`) ne ferme pas
+  les tickets liés. Fermés à la main ; l'action « Fusion automatique » lit désormais les tickets liés de la PR et les ferme
+  elle-même après la fusion (droit `issues: write`).
+- Captures de référence regénérées (`tools/godot.sh captures`) et comparées à la planche de DA (rendue section par
+  section avec le navigateur) : les 4 rôles, les 5 expressions, le menu, l'interface et les 3 ambiances sont proches de
+  la planche. Nouvelle capture `10-interface.png` : bulle de M. Calculo, objectif coché, étiquette d'action
+  (maquette de la section 3).
+- Écarts restants en tickets : ombres trop sombres et à bord net en fin d'après-midi, ciel presque blanc (#23) ;
+  l'éphéméride reste en mars 2026 quand on choisit une autre saison (#24, avec le système de journées en P6) ;
+  logo badge et icône de la fenêtre (#25). La pluie (#15) passe aussi en P18.
+- **Palier P3 clos**, P4 en cours. Tickets P4 créés dans le jalon : #26 socle des objets synchronisés, #27 prendre /
+  porter / poser, #28 lancer et passe (avec le test « même position chez l'hôte et le client »), #29 pile qui vacille,
+  #30 courir et bousculer, #31 tampon, #32 statistiques, #33 clôture.
+
+**Décisions notables**
+- Les écarts de DA restants ne bloquent pas P3 : ils sont en P18 (finitions) ou en P6 (journées) selon ce qui les
+  résout naturellement.
+- **Courir** : le document dit « un joueur qui court percute quelqu'un ». Il n'y avait pas de course dans le jeu ; le
+  ticket #30 ajoute une touche « courir » et ne fait tomber qu'en courant, pour qu'un simple frôlement ne renverse
+  personne.
+- Les éléments de la planche encore absents qui relèvent de paliers suivants ne sont pas des écarts : indicateur
+  « Dans les bras » (#27), fiche bristol « C'est vrai ? » (P5), guirlandes de l'inauguration (P13).
+
 ## 25/11/2026 · Menu : logo panneau et style papeterie (ticket #9)
 
 **Fait**
