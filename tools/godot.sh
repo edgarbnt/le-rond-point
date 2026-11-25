@@ -40,10 +40,10 @@ case "$cmd" in
   coop-test)
     ensure; import
     logs="$(mktemp -d)"
-    "$BIN" --headless --path "$ROOT" -- --host --net-report=6 --expect-players=2 --expression=fier --expect-expression=panique --budget=123000 --quit-at=12 >"$logs/hote.txt" 2>&1 &
+    "$BIN" --headless --path "$ROOT" -- --host --net-report=6 --expect-players=2 --expression=fier --expect-expression=panique --budget=123000 --dire=4 --expect-dialogue --quit-at=12 >"$logs/hote.txt" 2>&1 &
     host_pid=$!
     sleep 2
-    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=6 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 >"$logs/client.txt" 2>&1 || true
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=6 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 --expect-dialogue >"$logs/client.txt" 2>&1 || true
     wait "$host_pid" || true
     echo "--- hôte";   grep -E "RAPPORT|COOP|ERROR" "$logs/hote.txt" || true
     echo "--- client"; grep -E "RAPPORT|COOP|ERROR" "$logs/client.txt" || true

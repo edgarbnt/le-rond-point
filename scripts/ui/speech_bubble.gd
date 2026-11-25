@@ -1,0 +1,137 @@
+class_name SpeechBubble
+extends Control
+## Bulle de dialogue tapée à la machine (planche de DA, section 3) : fond blanc, bord noir, ombre décalée,
+## en-tête « NOM · FONCTION » en IBM Plex Mono bleu, texte en Special Elite qui s'écrit lettre par lettre,
+## pointe vers le personnage qui parle. Suit la tête du personnage à l'écran (caméra qui tourne comprise).
+
+signal letter_typed(character: String)
+
+const WIDTH := 307.0  ## 24 % de 1280
+const PAD := Vector2(14, 11)
+const TAIL := Vector2(20, 18)  ## largeur et hauteur de la pointe
+const SHADOW := 4.0
+const RADIUS := 13.0
+const HEADER_SIZE := 12
+const TEXT_SIZE := 17
+const INK := Color("2a2118")
+const BLUE := Color("2d55a5")
+const HEAD_ABOVE := 0.2  ## la pointe vise un peu au-dessus de la tête (mètres)
+
+var speaker: Node3D
+var header := ""
+var text := ""
+var chars_per_second := 40.0
+var visible_chars := 0.0
+var _para: TextParagraph
+var _box_size := Vector2(WIDTH, 60)
+var _anchor := Vector2.ZERO  ## point visé à l'écran (au-dessus de la tête)
+
+
+func _init() -> void:
+	name = "Bulle"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func setup(who: Node3D, header_text: String, line: String, speed: float) -> void:
+	speaker = who
+	header = header_text.to_upper()
+	text = line
+	chars_per_second = speed
+	visible_chars = 0.0
+	_para = TextParagraph.new()
+	_para.add_string(text, Fonts.typewriter(), TEXT_SIZE)
+	_para.width = WIDTH - PAD.x * 2.0
+	_para.line_spacing = 3.0
+	_box_size = Vector2(WIDTH, PAD.y * 2.0 + 18.0 + _para.get_size().y)
+	size = _box_size + Vector2(SHADOW, SHADOW + TAIL.y)
+
+
+func is_typing() -> bool:
+	return int(visible_chars) < text.length()
+
+
+## Affiche tout le texte d'un coup (touche d'action pendant la frappe).
+func finish() -> void:
+	visible_chars = text.length()
+	queue_redraw()
+
+
+## Avance la frappe ; renvoie les lettres apparues (pour le charabia, P15).
+func type_step(delta: float) -> String:
+	if not is_typing():
+		return ""
+	var before := int(visible_chars)
+	visible_chars = minf(visible_chars + chars_per_second * delta, text.length())
+	var typed := text.substr(before, int(visible_chars) - before)
+	for ch in typed:
+		letter_typed.emit(ch)
+	queue_redraw()
+	return typed
+
+
+func _process(delta: float) -> void:
+	type_step(delta)
+	_follow_speaker()
+
+
+## Place la bulle au-dessus de la tête du personnage, à l'écran ; cachée s'il est derrière la caméra.
+func _follow_speaker() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or not is_instance_valid(speaker):
+		return
+	var head := speaker.global_position + Vector3(0, PersonModel.HEIGHT + HEAD_ABOVE, 0)
+	if cam.is_position_behind(head):
+		modulate.a = 0.0
+		return
+	modulate.a = 1.0
+	# avec l'étirement canvas_items, unproject_position donne déjà des coordonnées d'interface (base 1280 × 720)
+	var screen := get_viewport().get_visible_rect().size
+	_anchor = cam.unproject_position(head)
+	var tail_x := WIDTH * 0.12 + TAIL.x / 2.0
+	var pos := _anchor - Vector2(tail_x, _box_size.y + TAIL.y)
+	pos.x = clampf(pos.x, 8.0, screen.x - size.x - 8.0)
+	pos.y = clampf(pos.y, 8.0, screen.y - size.y - 8.0)
+	position = pos
+	queue_redraw()
+
+
+func _draw() -> void:
+	var box := Rect2(Vector2.ZERO, _box_size)
+	# pointe : part du bas de la bulle, vise le personnage (même si la bulle est poussée par le bord de l'écran)
+	var base_x := clampf(_anchor.x - position.x, RADIUS + TAIL.x / 2.0, WIDTH - RADIUS - TAIL.x / 2.0)
+	var tip := Vector2(clampf(_anchor.x - position.x, base_x - 30.0, base_x + 30.0), box.end.y + TAIL.y)
+	var tail := PackedVector2Array([Vector2(base_x - TAIL.x / 2.0, box.end.y - 1.0), Vector2(base_x + TAIL.x / 2.0, box.end.y - 1.0), tip])
+	_rounded(box.grow(0.0), INK, Vector2(SHADOW, SHADOW))  # ombre décalée
+	draw_colored_polygon(_offset(tail, Vector2(SHADOW, SHADOW)), INK)
+	_rounded(box, INK, Vector2.ZERO)  # bord noir
+	draw_colored_polygon(tail, INK)
+	_rounded(box.grow(-2.0), Color.WHITE, Vector2.ZERO)
+	var inner := PackedVector2Array([tail[0] + Vector2(3, -1), tail[1] + Vector2(-3, -1), tip + (box.get_center() - tip).normalized() * 4.0])
+	draw_colored_polygon(inner, Color.WHITE)
+	draw_string(Fonts.mono_bold(), PAD + Vector2(0, 11), header, HORIZONTAL_ALIGNMENT_LEFT, WIDTH - PAD.x * 2.0, HEADER_SIZE, BLUE)
+	if _para == null:
+		return
+	# texte tapé : on dessine ligne par ligne les lettres déjà frappées
+	var shown := int(visible_chars)
+	var y := PAD.y + 18.0
+	for i in _para.get_line_count():
+		var r := _para.get_line_range(i)
+		if r.x >= shown:
+			break
+		var line_text := text.substr(r.x, mini(r.y, shown) - r.x)
+		draw_string(Fonts.typewriter(), Vector2(PAD.x, y + _para.get_line_ascent(i)), line_text, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, INK)
+		y += _para.get_line_size(i).y + _para.line_spacing
+
+
+func _rounded(r: Rect2, color: Color, offset: Vector2) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.set_corner_radius_all(int(RADIUS))
+	draw_style_box(sb, Rect2(r.position + offset, r.size))
+
+
+func _offset(points: PackedVector2Array, by: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in points:
+		out.append(p + by)
+	return out

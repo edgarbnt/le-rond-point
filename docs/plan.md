@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 24/11/2026 |
 | **Palier en cours** | P3 · Nouveau look |
-| **Prochaine action** | Ticket #8 · Bulles de dialogue tapées à la machine (jalon « P3 · Nouveau look ») |
+| **Prochaine action** | Ticket #9 · Menu : logo panneau et style papeterie (jalon « P3 · Nouveau look ») |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 62 tests automatiques + test de coop (expressions et état de la partie) : tout passe |
+| **État des tests** | 70 tests automatiques + test de coop (expressions, état de la partie, bulles) : tout passe |
 
 ## Vue d'ensemble
 
@@ -92,7 +92,7 @@
 - [x] Visages peints : textures par expression (content, énervé, endormi, paniqué, fier), changement en jeu
 - [x] Lumière selon l'heure (matin, midi, fin d'après-midi) et palette selon la saison
 - [x] Interface papeterie : éphéméride, post-it, fiche cartonnée (budget, popularité), étiquette d'action
-- [ ] Bulles de dialogue tapées à la machine
+- [x] Bulles de dialogue tapées à la machine
 - [ ] Logo panneau routier dans le menu
 - [ ] Captures de référence mises à jour
 
