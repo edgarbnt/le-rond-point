@@ -3,6 +3,25 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 25/11/2026 · Bulles de dialogue tapées à la machine (ticket #8)
+
+**Fait**
+- `SpeechBubble` : bulle blanche à bord noir, ombre décalée, en-tête « NOM · FONCTION » en IBM Plex Mono bleu, texte en
+  Special Elite tapé lettre par lettre (40 lettres/s, réglable), pointe vers le personnage. Elle suit sa tête à l'écran
+  quand la caméra tourne, reste dans l'écran, se cache s'il passe derrière la caméra.
+- `Dialogue` (nœud « Dialogues ») : `Dialogue.say(personnage, texte, en-tête)` et `Dialogue.say_line(personnage, id)`
+  (répliques dans `data/dialogues.json`). File d'attente par personnage ; touche d'action : finir la frappe, puis
+  réplique suivante ; fermeture seule après un temps de lecture. Signal `letter_typed` prêt pour le charabia (P15).
+- M. Calculo (fiche 02) et sa camionnette « Calculo & Associés » sur la place ; `TalkZone` le fait parler quand un
+  joueur arrive à moins de 2 m.
+- Test de coop : l'hôte fait parler M. Calculo, le client vérifie qu'il a reçu la réplique.
+
+**Décisions notables**
+- **Bulles chez tous les joueurs proches** (à 8 m ou moins du personnage), pas seulement chez celui qui a déclenché :
+  en coop, tout le monde autour de la camionnette entend M. Calculo, c'est plus drôle et plus simple à suivre.
+  L'hôte fait parler les PNJ (il fait autorité sur eux) et envoie la réplique à tous ; la frappe et la touche d'action
+  restent locales à chaque ordinateur.
+
 ## 24/11/2026 · Post-it du pense-bête et étiquette d'action (ticket #7)
 
 **Fait**

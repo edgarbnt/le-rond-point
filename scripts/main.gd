@@ -20,6 +20,8 @@ extends Node3D
 ##   --expect-budget=180000     avec --net-report : vérifie que le budget reçu de l'hôte est celui-là
 ##   --cocher=1                 coche les N premiers objectifs du pense-bête (captures)
 ##   --action="Texte"           affiche l'étiquette d'action (captures)
+##   --dire=4                   (hôte) M. Calculo parle à 4 s de jeu (test de coop des bulles)
+##   --expect-dialogue          avec --net-report : vérifie qu'une réplique est arrivée
 ##   --sans-interface           cache l'éphéméride et la fiche (captures du décor)
 ##   --expression=fier          expression du joueur local au départ
 ##   --expect-expression=fier   avec --net-report : vérifie que l'autre joueur a cette expression
@@ -41,6 +43,7 @@ var _sim_time := 0.0
 var _shooting := false
 var _reported := false
 var _expression_set := false
+var _said := false
 
 
 func _ready() -> void:
@@ -51,6 +54,7 @@ func _ready() -> void:
 	_build_environment()
 	game_state = GameState.new()  # « EtatPartie » : même chemin sur tous les ordinateurs, l'hôte fait autorité
 	add_child(game_state)
+	add_child(Dialogue.new())  # « Dialogues » : même chemin partout, l'hôte y envoie les répliques des PNJ
 	interface = Interface.new()
 	interface.visible = false  # affichée une fois la partie lancée
 	add_child(interface)
@@ -283,6 +287,9 @@ func _physics_process(delta: float) -> void:
 	if me != null and _args.has("expression") and not _expression_set:
 		_expression_set = true
 		me.set_expression(str(_args["expression"]))
+	if _args.has("dire") and not _said and _sim_time >= float(_args["dire"]) and multiplayer.is_server():
+		_said = true  # test de coop : l'hôte fait parler M. Calculo
+		Dialogue.say_line(village.npcs["calculo"], "calculo_estimation")
 	if me != null and _args.has("autowalk"):
 		me.forced_input = Vector2(0, 1) if _sim_time < float(_args["autowalk"]) else Vector2.ZERO
 	if _args.has("net-report") and not _reported and _sim_time >= float(_args["net-report"]):
@@ -312,11 +319,14 @@ func _net_report() -> void:
 			for p: Player in players.get_children():
 				if not p.is_local() and p.model.expression == str(_args["expect-expression"]):
 					faces_ok = true
+		var dialogue_ok := true
+		if _args.has("expect-dialogue"):  # la réplique de l'hôte est arrivée ici
+			dialogue_ok = Dialogue.current().received_count > 0
 		var state_ok := true
 		if _args.has("expect-budget"):  # l'état de la partie est arrivé de l'hôte
 			state_ok = game_state.budget == int(_args["expect-budget"])
 		Log.info("test", "État : budget %d, popularité %.0f %%, %s" % [game_state.budget, game_state.popularity, Ambiance.format_hour(game_state.hour)])
-		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok else "COOP ÉCHEC")
+		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok else "COOP ÉCHEC")
 	if not _args.has("quit-at"):
 		get_tree().quit()
 

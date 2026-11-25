@@ -282,11 +282,35 @@ func _build_place() -> void:
 	obelisk.rotation.y = PI / 4.0
 	_bench(Vector3(3.4, 0, -1.2), 0.0)
 	_bench(Vector3(-1.7, 0, 0.6), PI)
+	_build_calculo()
 	npc("", Vector3(2.6, 0, -0.2), -2.4, Palette.ROOF, Color("c9c2b8"), {"hair_style": "bun"})
 	npc("", Vector3(3.3, 0, 0.1), -1.9, Color("6aa36f"))
 	box(Vector3(0.4, 0.7, 0.32), Vector3(-5.6, 0.35, 1.5), Palette.YELLOW, true)  # boîte aux lettres
 	for lx: Array in [[-13.0, 1.8], [-8.0, 4.2], [-3.0, 1.8], [2.0, 4.2], [12.0, 1.8], [5.7, -4.0], [8.3, 9.0]]:
 		_lamp(Vector3(lx[0], 0, lx[1]))
+
+
+## M. Calculo, du bureau d'études « Calculo & Associés », et sa camionnette garée sur la place (fiche 02).
+func _build_calculo() -> void:
+	var van := Node3D.new()
+	van.name = "Camionnette"
+	van.position = Vector3(-3.9, 0, 0.05)
+	add_child(van)
+	box(Vector3(1.5, 0.85, 0.95), Vector3(-0.2, 0.6, 0), Palette.WHITE, false, van)  # caisse
+	box(Vector3(0.55, 0.6, 0.93), Vector3(0.82, 0.48, 0), Palette.WHITE, false, van)  # cabine
+	box(Vector3(0.04, 0.3, 0.8), Vector3(1.1, 0.6, 0), Palette.WINDOW, false, van)  # pare-brise
+	box(Vector3(0.36, 0.26, 0.02), Vector3(0.8, 0.62, 0.47), Palette.WINDOW, false, van)  # vitre avant
+	box(Vector3(1.4, 0.1, 0.02), Vector3(-0.2, 0.4, 0.48), Palette.BLUE, false, van)  # bande bleue
+	label("CALCULO & ASSOCIÉS", Vector3(-0.2, 0.78, 0.48), 26, Palette.BLUE, van)
+	label("bureau d'études", Vector3(-0.2, 0.66, 0.48), 18, Palette.INK, van, Fonts.text())
+	for w: Vector3 in [Vector3(-0.6, 0.15, 0.45), Vector3(0.75, 0.15, 0.45), Vector3(-0.6, 0.15, -0.45), Vector3(0.75, 0.15, -0.45)]:
+		var wheel := cylinder(0.15, 0.15, 0.12, 10, w, Palette.METAL, van)
+		wheel.rotation.x = PI / 2.0
+	_solid(Vector3(2.1, 1.0, 1.0), van.position + Vector3(0.1, 0.5, 0))
+	var calculo := npc("calculo", Vector3(-3.2, 0, 0.95), 0.0, Palette.WHITE, Color("8a6a4c"),
+		{"hair_style": "short", "pants": Color("4a5b78")})
+	calculo.glasses = true  # « estimations à trois décimales »
+	calculo.add_child(TalkZone.new("calculo_estimation", 2.0))
 
 
 func _bench(pos: Vector3, rot_y: float) -> void:
