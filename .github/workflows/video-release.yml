@@ -1,0 +1,35 @@
+name: Vidéo du jour
+
+# Quand la tâche quotidienne pousse une branche « videos/AAAA-MM-JJ », cette action crée une release EN BROUILLON
+# (vidéo + sous-titres en pièces jointes, description du jour), puis supprime la branche.
+# L'auteur regarde la vidéo et publie la release d'un clic. Voir docs/videos.md.
+on:
+  push:
+    branches: ['videos/**']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Créer la release en brouillon
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          d="${GITHUB_REF_NAME#videos/}"
+          dir="videos/$d"
+          tag="video-$d"
+          test -f "$dir/video.mp4" || { echo "Pas de $dir/video.mp4"; exit 1; }
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "La release $tag existe déjà : rien à faire."
+          else
+            cp "$dir/video.mp4" "$dir/$tag.mp4"
+            cp "$dir/sous-titres.srt" "$dir/$tag.srt"
+            gh release create "$tag" --draft --target main \
+              --title "$(cat "$dir/titre.txt")" --notes-file "$dir/description.md" \
+              "$dir/$tag.mp4" "$dir/$tag.srt"
+          fi
+          git push origin --delete "$GITHUB_REF_NAME"

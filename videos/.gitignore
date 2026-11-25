@@ -1,0 +1,5 @@
+# fichiers lourds ou régénérables
+voix/
+2026-11-25/*.mp4
+__pycache__/
+*.wav
