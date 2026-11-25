@@ -10,6 +10,7 @@ LABEL = {"maire": ("LE MAIRE", "signe"), "adjointe": ("L'ADJOINTE", "reçoit les
          "secretaire": ("LA SECRÉTAIRE", "garde le tampon"), "agent": ("L'AGENT", "conduit les engins")}
 
 SFX = []  # (temps, type)
+STAMP_T = START[5] + DUR[5] + 0.1
 
 
 def hold(i): return START[i], START[i] + DUR[i] + GAP
@@ -245,17 +246,17 @@ def s8(t, lt, a, b):
     d.text((40, 56), "C'EST VRAI ?", font=font("mono", 50), fill=INK + (255,), anchor="lm")
     f = font("elite", 50)
     txt = ["Les agents salariés d'une", "commune ne peuvent pas être", "élus au conseil municipal", "de cette commune."]
-    t_txt = T(8, "employé") - 0.1
+    t_txt = T(5, "employé") - 0.1
     nchar = int(max(0, t - t_txt) * 48)
     y = 170
     for ln in txt:
         d.text((50, y), ln[:max(0, nchar)], font=f, fill=INK + (255,)); nchar -= len(ln); y += 78
-    t_src = T(8, "électoral") - 0.1
+    t_src = T(5, "propre") - 0.1
     if t >= t_src:
         d.text((50, 700), "Source : Code électoral, art. L231", font=font("mono", 38), fill=(0x55, 0x4a, 0x3c, 255))
     sc = pop(lt, 0.0, 0.3)
     place(bg, card, 540, 820, scale=sc, rot=-2)
-    t_v = T(8, "article") + 0.12
+    t_v = STAMP_T
     if t >= t_v:
         st = Image.new("RGBA", (520, 230), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
         sd.rounded_rectangle((4, 4, 515, 225), 22, outline=GREEN + (255,), width=16)
@@ -329,35 +330,31 @@ def SFX_once(kind, t0):
 # ================================================================= assemblage du plan
 def plan():
     SHOTS.clear(); SFX.clear()
-    a0, b0 = START[0] - LEAD, START[1] - 0.0
     shot(0, START[1], s0, None)
-    shot(START[1], START[2] - 0.02, s1)
+    shot(START[1], START[2], s1)
     shot(START[2], START[2] + 0.95, s2a)
-    shot(START[2] + 0.95, START[3] - 0.02, s2b)
-    shot(START[3], START[4] - 0.02, s3)
+    shot(START[2] + 0.95, START[3], s2b)
+    shot(START[3], START[4], s3)
     # rôles : plan large puis un plan par personnage, dans l'ordre de la phrase
     t_maire, t_sec, t_ag, t_adj = T(4, "maire"), T(4, "secrétaire"), T(4, "agent"), T(4, "adjoint")
     shot(START[4], t_maire - 0.15, s4_wide)
     shot(t_maire - 0.15, t_sec - 0.15, s4_char("maire"))
     shot(t_sec - 0.15, t_ag - 0.15, s4_char("secretaire"))
     shot(t_ag - 0.15, t_adj - 0.15, s4_char("agent"))
-    shot(t_adj - 0.15, START[5] - 0.02, s4_char("adjointe"))
-    shot(START[5], START[6] - 0.02, s5)
-    shot(START[6], START[7] - 0.02, s6)
-    shot(START[7], START[8] - 0.02, s7)
-    shot(START[8], START[9] - 0.02, s8)
-    t_cub, t_pe, t_con = T(9, "cubes"), T(9, "peinture"), T(9, "contours")
-    shot(START[9], t_cub - 0.1, s9_a)
+    shot(t_adj - 0.15, START[5], s4_char("adjointe"))
+    shot(START[5], START[6], s8)
+    t_cub, t_pe, t_con = T(6, "cubes"), T(6, "peinture"), T(6, "contours")
+    shot(START[6], t_cub - 0.1, s9_a)
     shot(t_cub - 0.1, t_pe - 0.1, s9_b)
     shot(t_pe - 0.1, t_con - 0.1, s9_c)
-    shot(t_con - 0.1, START[10] - 0.02, s9_d)
-    t_pi, t_eph, t_fi = T(10, "post"), T(10, "éphéméride"), T(10, "fiche")
-    shot(START[10], t_eph - 0.1, ui_card((1480, 25, 1880, 245), "LE POST-IT : les objectifs", "", -2.5, 960))
-    shot(t_eph - 0.1, t_fi - 0.1, ui_card((25, 20, 300, 300), "L'ÉPHÉMÉRIDE : la date", "", 2.5, 700))
-    shot(t_fi - 0.1, START[11] - 0.02, ui_card((1480, 415, 1880, 720), "LA FICHE : budget, popularité", "", -2, 960))
-    shot(START[11], TOTAL + 1, s11)
+    shot(t_con - 0.1, START[7], s9_d)
+    a, e = START[7], START[8]; th = (e - a) / 3
+    shot(a, a + th, ui_card((1480, 25, 1880, 245), "LE POST-IT : les objectifs", "", -2.5, 960))
+    shot(a + th, a + 2 * th, ui_card((25, 20, 300, 300), "L'ÉPHÉMÉRIDE : la date", "", 2.5, 700))
+    shot(a + 2 * th, e, ui_card((1480, 415, 1880, 720), "LA FICHE : budget, popularité", "", -2, 960))
+    shot(START[8], TOTAL + 1, s11)
     SHOTS[0] = (0, START[1], s0)
-    SFX.append((T(0, "vingt"), "stamp")); SFX.append((T(7, "revient"), "stamp")); SFX.append((T(8, "article") + 0.12, "stamp"))
+    SFX.append((T(0, "vingt"), "stamp")); SFX.append((STAMP_T, "stamp"))
     return SHOTS
 
 
@@ -384,7 +381,7 @@ def audio():
     voice = np.zeros_like(out)
     import wave
     for i, st in enumerate(START):
-        w = wave.open(os.path.join(HERE, "voix_cb", "%02d_t.wav" % i))
+        w = wave.open(os.path.join(HERE, "voix_goriot", "%02d_t.wav" % i))
         x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768
         s = int(st * SR); voice[s:s + len(x)] += x
     voice *= 0.9

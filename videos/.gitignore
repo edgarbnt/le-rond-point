@@ -11,3 +11,8 @@ __pycache__/
 work/essais/
 work/cand_*/
 work/voix_pierre/
+work/voix_cb/
+work/voix_goriot/
+work/*_durees.json
+work/align_v3.json
+work/script_v3.json

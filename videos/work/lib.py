@@ -164,12 +164,13 @@ def folder_img(color, w=170, h=120):
 # ------------------------------------------------------------ chronologie (voix)
 SAY = json.load(open(os.path.join(HERE, "script.json")))
 SHOW_FIX = {"L deux cent trente et un": "L231"}
-GAP = 0.15; LEAD = 0.35
+GAP = 0.5; LEAD = 0.4
+EXTRA = {5: 0.7, 7: 2.2}  # temps de respiration ajouté après une phrase
 DUR = json.load(open(os.path.join(HERE, "durees.json")))  # durées des phrases (voix détourée)
 START = []
 _t = LEAD
 for d in DUR:
-    START.append(_t); _t += d + GAP
+    START.append(_t); _t += d + GAP + EXTRA.get(len(START) - 1, 0)
 TOTAL = _t + 0.7
 
 

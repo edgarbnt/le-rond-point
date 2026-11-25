@@ -11,7 +11,7 @@ def nw(w):
 def load(p):
     b = subprocess.check_output(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "1", "-ar", "16000", "-"]); return np.frombuffer(b, dtype=np.float32)
 res = []
-for i in range(12):
+for i in range(len(json.load(open("script.json")))):
     a = load(f"{vdir}/{i:02d}_t.wav"); dur = len(a) / 16000
     seg, _ = m.transcribe(a, language="fr", beam_size=3, word_timestamps=True)
     ww = [(nw(w.word), w.start, w.end) for s in seg for w in s.words if nw(w.word)]

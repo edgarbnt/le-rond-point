@@ -16,6 +16,8 @@ for i, t in enumerate(S):
         a = load(f"{cand}/{f}"); dur = len(a) / 16000
         seg, _ = m.transcribe(a, language="fr", beam_size=3); txt = " ".join(s.text for s in seg)
         score = difflib.SequenceMatcher(None, norm(t), norm(txt)).ratio() - 0.02 * max(0, dur - len(t) / 13.0)
+        must = {2: "rondpoint", 4: "adjoint"}.get(i)
+        if must and must not in norm(txt): score -= 1
         print(i, f, round(score, 3), round(dur, 1), "|", txt.strip()[:70], flush=True)
         if best is None or score > best[0]: best = (score, f)
     src = f"{cand}/{best[1]}"; dst = f"{out}/{i:02d}_t.wav"
