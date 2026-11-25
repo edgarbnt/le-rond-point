@@ -108,6 +108,8 @@ date de l'éphéméride selon la journée (#24) en P6.
 - [ ] Le tampon : viser, tamponner n'importe quoi (documents, collègues) (#31)
 - [ ] Synchronisation réseau (l'hôte fait autorité sur les objets) (#26, puis dans chaque ticket)
 - [ ] Statistiques pour les trophées (chutes, lancers, coups de tampon) (#32)
+- [ ] Chaises de bureau à roulettes (#35)
+- [ ] Émotes : applaudir, râler, montrer du doigt (ping), klaxon (#36)
 - [ ] Test automatique : un objet lancé par le client arrive au même endroit chez l'hôte (#28 ; partie à 2 et clôture : #33)
 
 **Terminé quand** : à 2 en réseau, on se lance un dossier, on se bouscule, on se tamponne, et c'est drôle.
@@ -129,6 +131,8 @@ date de l'éphéméride selon la journée (#24) en P6.
 ## P6 · Tranche verticale : journée 1 ⏳
 
 - [ ] Système de journées (horloge, ouverture, pause déjeuner, ellipses, éphéméride)
+- [ ] Défis secrets entre coéquipiers, un par joueur et par journée (#37)
+- [ ] Pause déjeuner jouable : pétanque, boulettes de papier (#38)
 - [ ] Argument de débogage pour aller directement à une journée (`--jour=5`)
 - [ ] Cinématique dans la voiture
 - [ ] Campagne (tutoriel intégré), bureau de vote, dépouillement, installation du conseil

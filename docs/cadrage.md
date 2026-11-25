@@ -26,6 +26,17 @@
 | Choix des rôles | **Libre au lobby**, gardé toute la partie (sauf écharpe prêtée, délégation de signature). | Écran de lobby avec les 4 rôles. |
 | Fin de partie | **Bilan + trophées drôles** : note façon rapport de la chambre régionale des comptes, trophées individuels (« A tamponné 4 collègues »). | Il faut compter les bêtises des joueurs pendant la partie (statistiques). |
 
+## Décisions (25/11/2026) : le fun entre coéquipiers
+
+| Sujet | Décision | Ce que ça implique |
+|---|---|---|
+| Courir | **On peut courir** (touche dédiée). | La bousculade ne se déclenche qu'en courant (#30). |
+| Défis secrets | **Un défi bête et secret par joueur et par journée**, entre coéquipiers (« tamponne l'agent sans qu'il te voie »). | Les seules « quêtes secondaires » : elles ne touchent pas à la grande quête. Vérifiées par les statistiques, révélées au bilan (#37). |
+| Pause déjeuner | **Jouable** : pétanque sur la place, boulettes de papier dans la corbeille. | Facultatif, réutilise le lancer (#38). |
+| Chaises à roulettes | **Oui** : s'asseoir, se faire pousser, traverser la mairie. | Un objet de chaos de plus, compatible avec la bousculade (#35). |
+| Émotes | **4 émotes** : applaudir, râler, montrer du doigt (ping), klaxon. | Précise la ligne « émotes et ping » ci-dessus (#36). |
+| Écartés pour l'instant | Employé du mois au mur, café de la secrétaire à porter sans le renverser. | Proposés le 25/11, non retenus pour ne pas surcharger. |
+
 ## Proposition : les rôles (à valider)
 
 | Rôle | Pouvoirs exclusifs | Idée drôle |
