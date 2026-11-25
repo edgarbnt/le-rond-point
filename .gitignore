@@ -27,3 +27,11 @@ mono_crash.*.json
 # Outils locaux (binaire Godot téléchargé par tools/godot.sh) et builds
 .tools/
 build/
+
+# Vidéos : captures brutes, images de contrôle, essais et vidéos montées (les vidéos vivent dans les releases)
+videos/*/raw/
+videos/*/_check/
+videos/_test/
+videos/*/_musique.wav
+videos/work/raw/
+__pycache__/

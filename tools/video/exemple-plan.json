@@ -1,0 +1,62 @@
+{
+ "date": "2026-11-24",
+ "day": 2,
+ "title": "le post-it et l'étiquette d'action",
+ "description": "Test de l'outil de montage : le post-it du pense-bête et l'étiquette d'action.",
+ "intro": {
+  "type": "clip",
+  "src": "raw/c1",
+  "dur": 3.6
+ },
+ "shots": [
+  {
+   "type": "framed",
+   "src": "raw/ui4k.png",
+   "dur": 4.4,
+   "label": "L'INTERFACE",
+   "caption": "Du *papier* partout : post-it, éphéméride, fiche"
+  },
+  {
+   "type": "framed",
+   "src": "raw/ui4k.png",
+   "box": [
+    1480,
+    25,
+    1880,
+    245
+   ],
+   "width": 960,
+   "dur": 5.6,
+   "label": "LE POST-IT",
+   "caption": [
+    "Trois objectifs *au plus*",
+    "Cocher, c'est *barrer* à la main"
+   ]
+  },
+  {
+   "type": "framed",
+   "src": "raw/ui4k.png",
+   "box": [
+    780,
+    960,
+    1140,
+    1050
+   ],
+   "width": 960,
+   "dur": 3.6,
+   "label": "L'ÉTIQUETTE",
+   "caption": "Elle dit quelle touche *appuyer*"
+  },
+  {
+   "type": "card",
+   "heading": "PENSE-BÊTE",
+   "lines": [
+    "objectifs du jour",
+    "action possible"
+   ],
+   "color": "orange",
+   "dur": 3.6,
+   "caption": "Bientôt branché sur les *quêtes*"
+  }
+ ]
+}

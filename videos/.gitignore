@@ -6,7 +6,7 @@ work/sheet*.png
 work/mix.wav
 work/*.log
 voix/
-*.mp4
+2026-11-25/*.mp4
 __pycache__/
 work/essais/
 work/cand_*/
