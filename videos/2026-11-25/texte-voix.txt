@@ -2,7 +2,7 @@ Tous les matins, quatre habitants perdent vingt minutes au même carrefour.
 
 Leur solution : se présenter aux municipales.
 
-C'est le jeu : un village, une mairie, un objectif. Construire un rond-point.
+C'est le jeu : un village, une mairie, un objectif. Construire un rond-point. Il est encore en développement.
 
 Ça se joue en coop, de deux à quatre. Ou en solo.
 

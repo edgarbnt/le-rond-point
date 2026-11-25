@@ -25,7 +25,7 @@ def shot(a, b, fn, sfx="whoosh"):
 
 
 def corner_tag(img):
-    p = plate("JOURNAL DE DEV · 1", font("mono", 30), PAPER, INK, 26, 10, 10)
+    p = plate("JOUR 1 · JEU EN DÉVELOPPEMENT", font("mono", 30), PAPER, INK, 26, 10, 10)
     img.paste(p, (46, 92), p)
 
 
@@ -155,8 +155,8 @@ def s5(t, lt, a, b):
     def scr(nm):
         return (540 - 500 + 14 + (HEAD[nm][0] - 380) * k, 800 - (c.height / 2) + 14 + (HEAD[nm][1] - 120) * k)
     order = ["maire", "secretaire", "agent", "adjointe", "maire"]
-    t0 = T(5, "passe") - 0.2
-    seg = 0.42
+    t0 = START[5] + 0.45
+    seg = (DUR[5] - 0.7) / 4
     for j in range(len(order) - 1):
         x = (t - (t0 + j * seg)) / seg
         if 0 <= x <= 1:
@@ -178,11 +178,11 @@ def s6(t, lt, a, b):
     img, m, s = kb(src, cx, cy - 40, 2.0)
     hx, hy = m(HEAD[nm][0], HEAD[nm][1] - 62)
     t_fall = T(6, "virage") + 0.05
-    n_fold = 1 + int(lt / 0.32)
+    n_fold = 1 + int(lt / 0.17)
     n_fold = min(n_fold, 8)
     for j in range(n_fold):
-        t_in = j * 0.32
-        drop = ease_out((lt - t_in) / 0.18)
+        t_in = j * 0.17
+        drop = ease_out((lt - t_in) / 0.12)
         wob = 0.0 if lt >= (t_fall - a) else math.sin(lt * 9 + j) * (3 + 1.2 * j) * min(1, lt / 1.2) * (j / 4)
         off = lerp(-280, 0, drop)
         f = folder_img(FOLDERS[j % 5], 250, 160)
@@ -209,20 +209,20 @@ def s7(t, lt, a, b):
     # Game over barré
     t_go = 0.0
     g = text_img("GAME OVER", font("barlow", 230), INK)
-    place(img, g, 540, 360, scale=pop(lt, 0.0, 0.25) * (1 - 0.3 * ease_io((lt - 1.0) / 0.4)), with_shadow=False, alpha=1 - 0.55 * ease_io((lt - 1.0) / 0.4))
-    x = ease_out((lt - 0.7) / 0.3)
+    place(img, g, 540, 360, scale=pop(lt, 0.0, 0.25) * (1 - 0.3 * ease_io((lt - 0.8) / 0.3)), with_shadow=False, alpha=1 - 0.55 * ease_io((lt - 0.8) / 0.3))
+    x = ease_out((lt - 0.3) / 0.2)
     if x > 0:
         d.line((130, 360, 130 + 820 * x, 360), fill=RED, width=22)
     # lettre
     sheet = Image.new("RGBA", (760, 700), PAPER + (255,)); sd = ImageDraw.Draw(sheet)
     lines = ["Madame, Monsieur,", "", "Votre dossier est incomplet.", "Il manque : le dossier."]
     f = font("elite", 46)
-    tt = max(0, lt - 1.3)
-    nchar = int(tt * 26)
+    tt = max(0, lt - 0.7)
+    nchar = int(tt * 48)
     y = 60
     for ln in lines:
         sd.text((50, y), ln[:nchar], font=f, fill=INK + (255,)); nchar -= len(ln); y += 78
-    sy = lerp(2300, 940, ease_out((lt - 1.1) / 0.45))
+    sy = lerp(2300, 940, ease_out((lt - 0.35) / 0.35))
     place(img, sheet, 540, sy, scale=1.0, rot=2.5)
     ts = T(7, "revient")
     if t >= ts:
@@ -246,7 +246,7 @@ def s8(t, lt, a, b):
     f = font("elite", 50)
     txt = ["Les agents salariés d'une", "commune ne peuvent pas être", "élus au conseil municipal", "de cette commune."]
     t_txt = T(8, "employé") - 0.1
-    nchar = int(max(0, t - t_txt) * 34)
+    nchar = int(max(0, t - t_txt) * 48)
     y = 170
     for ln in txt:
         d.text((50, y), ln[:max(0, nchar)], font=f, fill=INK + (255,)); nchar -= len(ln); y += 78
@@ -255,13 +255,13 @@ def s8(t, lt, a, b):
         d.text((50, 700), "Source : Code électoral, art. L231", font=font("mono", 38), fill=(0x55, 0x4a, 0x3c, 255))
     sc = pop(lt, 0.0, 0.3)
     place(bg, card, 540, 820, scale=sc, rot=-2)
-    t_v = T(8, "article") + 0.35
+    t_v = T(8, "article") + 0.12
     if t >= t_v:
         st = Image.new("RGBA", (520, 230), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
         sd.rounded_rectangle((4, 4, 515, 225), 22, outline=GREEN + (255,), width=16)
         sd.text((260, 120), "VRAI", font=font("barlow", 200), fill=GREEN + (255,), anchor="mm")
         k = 1 + 1.4 * max(0, 1 - (t - t_v) / 0.12)
-        place(bg, st, 700, 1020, scale=k, rot=-12, with_shadow=False, alpha=0.95)
+        place(bg, st, 700, 1195, scale=k, rot=-12, with_shadow=False, alpha=0.95)
         SFX_once("stamp", t_v)
     corner_tag(bg)
     return bg
@@ -332,8 +332,8 @@ def plan():
     a0, b0 = START[0] - LEAD, START[1] - 0.0
     shot(0, START[1], s0, None)
     shot(START[1], START[2] - 0.02, s1)
-    shot(START[2], START[2] + 1.15, s2a)
-    shot(START[2] + 1.15, START[3] - 0.02, s2b)
+    shot(START[2], START[2] + 0.95, s2a)
+    shot(START[2] + 0.95, START[3] - 0.02, s2b)
     shot(START[3], START[4] - 0.02, s3)
     # rôles : plan large puis un plan par personnage, dans l'ordre de la phrase
     t_maire, t_sec, t_ag, t_adj = T(4, "maire"), T(4, "secrétaire"), T(4, "agent"), T(4, "adjoint")
@@ -357,7 +357,7 @@ def plan():
     shot(t_fi - 0.1, START[11] - 0.02, ui_card((1480, 415, 1880, 720), "LA FICHE : budget, popularité", "", -2, 960))
     shot(START[11], TOTAL + 1, s11)
     SHOTS[0] = (0, START[1], s0)
-    SFX.append((T(0, "vingt"), "stamp")); SFX.append((T(7, "revient"), "stamp")); SFX.append((T(8, "article") + 0.35, "stamp"))
+    SFX.append((T(0, "vingt"), "stamp")); SFX.append((T(7, "revient"), "stamp")); SFX.append((T(8, "article") + 0.12, "stamp"))
     return SHOTS
 
 
@@ -384,7 +384,7 @@ def audio():
     voice = np.zeros_like(out)
     import wave
     for i, st in enumerate(START):
-        w = wave.open(os.path.join(HERE, "voix_siwis", "%02d_t.wav" % i))
+        w = wave.open(os.path.join(HERE, "voix_pierre", "%02d_t.wav" % i))
         x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768
         s = int(st * SR); voice[s:s + len(x)] += x
     voice *= 0.9
