@@ -4,7 +4,7 @@
 #   tools/godot.sh shot sortie.png [--args]     capture d'écran (écran virtuel xvfb ; SHOT_SIZE=1920x1080 pour changer la taille)
 #   tools/godot.sh run                          lance le jeu (avec écran)
 #   tools/godot.sh coop-test                    lance un hôte + un client en local et vérifie la coop
-#   tools/godot.sh captures [dossier]           série de captures de référence (lieux, menu, rôles, expressions, ambiances, interface)
+#   tools/godot.sh captures [dossier]           série de captures de référence (lieux, menu, rôles, expressions, ambiances, interface, objets)
 #   tools/godot.sh journaux                     affiche le dernier journal de partie
 #   tools/godot.sh import                       importe les ressources
 set -euo pipefail
@@ -40,14 +40,19 @@ case "$cmd" in
   coop-test)
     ensure; import
     logs="$(mktemp -d)"
-    "$BIN" --headless --path "$ROOT" -- --host --net-report=6 --expect-players=2 --expression=fier --expect-expression=panique --budget=123000 --dire=4 --expect-dialogue --quit-at=12 >"$logs/hote.txt" 2>&1 &
+    "$BIN" --headless --path "$ROOT" -- --host --net-report=6 --expect-players=2 --expression=fier --expect-expression=panique --budget=123000 --dire=4 --expect-dialogue --pousser=3.5 --expect-objets=13 --expect-pousse --quit-at=12 >"$logs/hote.txt" 2>&1 &
     host_pid=$!
     sleep 2
-    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=6 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 --expect-dialogue >"$logs/client.txt" 2>&1 || true
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=6 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 --expect-dialogue --expect-objets=13 --expect-pousse >"$logs/client.txt" 2>&1 || true
     wait "$host_pid" || true
-    echo "--- hôte";   grep -E "RAPPORT|COOP|ERROR" "$logs/hote.txt" || true
-    echo "--- client"; grep -E "RAPPORT|COOP|ERROR" "$logs/client.txt" || true
-    grep -q "COOP OK" "$logs/hote.txt" && grep -q "COOP OK" "$logs/client.txt" && echo "Coop : OK" || { echo "Coop : ÉCHEC"; exit 1; } ;;
+    echo "--- hôte";   grep -E "RAPPORT|COOP|OBJET_TEST|ERROR" "$logs/hote.txt" || true
+    echo "--- client"; grep -E "RAPPORT|COOP|OBJET_TEST|ERROR" "$logs/client.txt" || true
+    # la chemise poussée par l'hôte est au même endroit chez l'hôte et chez le client (écart < 0,3 m)
+    obj() { grep -o "OBJET_TEST [-0-9.]* [-0-9.]* [-0-9.]*" "$1" | head -1 | cut -d' ' -f2-; }
+    ecart="$(echo "$(obj "$logs/hote.txt") $(obj "$logs/client.txt")" | awk 'NF == 6 { printf "%.3f", sqrt(($1-$4)^2 + ($2-$5)^2 + ($3-$6)^2) }')"
+    echo "--- objet poussé : écart hôte / client = ${ecart:-inconnu} m"
+    objets_ok="$(awk -v e="${ecart:-99}" 'BEGIN { print (e < 0.3 ? "oui" : "non") }')"
+    grep -q "COOP OK" "$logs/hote.txt" && grep -q "COOP OK" "$logs/client.txt" && [ "$objets_ok" = "oui" ] && echo "Coop : OK" || { echo "Coop : ÉCHEC"; exit 1; } ;;
   captures)
     ensure; import
     dir="$(realpath -m "${1:-$ROOT/.tools/captures}")"; mkdir -p "$dir"
@@ -61,6 +66,7 @@ case "$cmd" in
     "$0" shot "$dir/08-fin-apres-midi-travaux.png" --saison=travaux --heure=16:45 --yaw=0.5 --shot-at=1.5 >/dev/null
     "$0" shot "$dir/09-midi-reception.png" --saison=reception --heure=12:30 --yaw=0.5 --shot-at=1.5 >/dev/null
     "$0" shot "$dir/10-interface.png" --dire=0.5 --cocher=1 --action="Remettre le plan de situation" --yaw=0.3 --shot-at=4 >/dev/null
+    "$0" shot "$dir/11-objets-mairie.png" --spawn=0.3,-4.9 --shot-at=2.5 --sans-interface >/dev/null
     ls "$dir" ;;
   journaux)
     d="$HOME/.local/share/godot/app_userdata/Le Rond-Point/logs"

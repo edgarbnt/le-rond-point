@@ -64,6 +64,10 @@ func _process(delta: float) -> void:
 		if p is Player and (p as Player).is_local():
 			me = p
 	var amb := get_tree().get_first_node_in_group("ambiance") as Ambiance
+	var objs: Props = null
+	for n in get_tree().get_nodes_in_group("bug_state"):
+		if n is Props:
+			objs = n
 	var lines := [
 		"%d i/s · %s" % [Engine.get_frames_per_second(), RenderingServer.get_video_adapter_name()],
 		"Réseau : %s" % _network_line(),
@@ -72,6 +76,7 @@ func _process(delta: float) -> void:
 		"Erreurs : %d · avertissements : %d" % [Log.error_count, Log.warning_count],
 		"Journal : %s" % ProjectSettings.globalize_path(Log.path),
 		"Ambiance : %s" % (amb.describe() if amb != null else "—"),
+		"Objets : %s" % (objs.describe() if objs != null else "—"),
 		"F4 : expression suivante · F5 : +1 h · F6 : saison suivante · F7 : cocher un objectif",
 		"F8 : rapport de bug",
 	]

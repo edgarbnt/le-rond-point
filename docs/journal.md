@@ -3,6 +3,34 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 25/11/2026 · Objets physiques synchronisés (ticket #26)
+
+**Fait**
+- `Prop` (`scripts/objects/prop.gd`) : objet physique dont l'**hôte fait autorité**. La physique n'est calculée que chez
+  lui ; il publie position et rotation seulement quand elles changent (20 envois par seconde au plus, rien quand l'objet
+  dort). Chez les clients, l'objet est figé et glisse vers la position reçue. Un joueur qui rejoint en cours de partie
+  reçoit la position actuelle.
+- `Props` (nœud « Objets ») : crée les objets de `data/objets.json` chez l'hôte (13 objets : chemises des 8 familles,
+  2 tampons et stylos… dans la mairie, sur la place, près de la boîte aux lettres et du carrefour) et les réplique par
+  un `MultiplayerSpawner`. Les chemises, le tampon et le stylo peints à la main sur les bureaux du village sont
+  remplacés par ces objets.
+- Chemises du code couleur avec leur **pictogramme** (portage des icônes SVG de la planche, `FolderArt`), tampon
+  encreur, stylo bille (`PropModels`).
+- Les joueurs ne butent pas sur les objets (calque à part) : chez l'hôte, un joueur qui marche dans un objet le pousse
+  devant lui (`Prop.push_velocity`, testé), qu'il soit local ou distant.
+- Surfaces des objets (`Village.prop_floor`) : la place, le plancher, les routes et le comptoir dépassent un peu du sol ;
+  les objets s'y posent au lieu de s'y enfoncer.
+- F3 : nombre d'objets et autorité. F8 : position de chaque objet.
+- Test de coop : l'hôte pousse une chemise de la place ; elle est au même endroit chez l'hôte et le client
+  (`tools/godot.sh coop-test` compare les deux positions, écart < 0,3 m). Capture `11-objets-mairie.png`.
+
+**Décisions notables**
+- **Moteur physique Jolt** (intégré à Godot 4.5) au lieu de Godot Physics : avec Godot Physics, une chemise fine
+  retombée sur la place tremblait sans fin, à moitié enfoncée. Avec Jolt, elle se pose à plat et s'endort. Tolérance de
+  pénétration réduite à 2 mm (2 cm par défaut, trop pour une chemise de 4 cm d'épaisseur).
+- Les chemises un peu plus grandes que prévu (38 × 29 cm) et le pictogramme sur les deux tiers de la couverture : à la
+  distance de la caméra, la couleur et le pictogramme se lisent.
+
 ## 25/11/2026 · Décisions : courir, défis secrets, pause déjeuner, chaises, émotes
 
 **Fait**

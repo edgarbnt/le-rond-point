@@ -1,0 +1,184 @@
+class_name Prop
+extends RigidBody3D
+## Objet physique qu'on peut pousser (et bientôt prendre, porter, lancer) : chemise de couleur, tampon, stylo.
+##
+## Réseau : l'HÔTE fait autorité. La physique n'est calculée que chez lui ; il publie position et rotation
+## (propriétés synchronisées, envoyées seulement quand elles changent). Chez les clients, le corps est figé
+## et glisse vers la dernière position reçue.
+## Les joueurs ne butent pas sur les objets (calque à part) : ils les poussent en marchant (chez l'hôte).
+
+const LAYER_PROPS := 2  ## calque des objets (valeur du bit) ; les joueurs et le décor sont sur le calque 1
+const LAYER_WORLD := 1
+const PUSH_MIN_SPEED := 0.4  ## en dessous, le joueur frôle l'objet sans le pousser
+const PUSH_REACH := 0.3  ## rayon du personnage autour de son axe (capsule : 0,27 m)
+const PUSH_FACTOR := 1.25  ## l'objet part un peu plus vite que le joueur
+const PUSH_LIFT := 0.6  ## petit saut vers le haut (m/s) : l'objet décolle, c'est plus drôle
+const PUSH_COOLDOWN := 0.2
+const LOST_BELOW := -10.0  ## tombé hors du monde : remis à sa place de départ (bug, pas un jeu)
+
+var prop_id := ""  ## identifiant unique (data/objets.json), nom du nœud
+var kind := "chemise"
+var family := PropModels.DEFAULT_FAMILY
+var home := Transform3D.IDENTITY  ## place de départ
+
+# état partagé (écrit par l'hôte, lu par les clients)
+var net_pos := Vector3.ZERO
+var net_rot := Quaternion.IDENTITY
+
+var model: Node3D
+var _push_cooldown := 0.0
+var _received := false
+
+
+func _init() -> void:
+	_add_sync()
+
+
+func _enter_tree() -> void:
+	set_multiplayer_authority(1)  # l'hôte
+
+
+## À appeler avant l'ajout dans l'arbre.
+func setup(id: String, prop_kind: String, prop_family: String, start: Transform3D) -> void:
+	prop_id = id
+	name = id
+	if not PropModels.KINDS.has(prop_kind):
+		Log.warn("objets", "Type d'objet inconnu « %s » (%s) : chemise à la place" % [prop_kind, id])
+		prop_kind = "chemise"
+	if prop_kind == "chemise" and not Palette.FOLDER_FAMILIES.has(prop_family):
+		Log.warn("objets", "Famille de chemise inconnue « %s » (%s) : kraft à la place" % [prop_family, id])
+		prop_family = PropModels.DEFAULT_FAMILY
+	kind = prop_kind
+	family = prop_family
+	home = start
+	transform = start
+	net_pos = start.origin
+	net_rot = start.basis.get_rotation_quaternion()
+
+
+func _ready() -> void:
+	add_to_group("prop")
+	collision_layer = LAYER_PROPS
+	collision_mask = LAYER_WORLD | LAYER_PROPS
+	mass = PropModels.mass(kind)
+	continuous_cd = false  # avec Godot Physics, la détection continue enfonçait les chemises dans le sol ; les sols des objets sont épais à la place
+	can_sleep = true
+	var mat := PhysicsMaterial.new()
+	mat.friction = 0.9
+	mat.bounce = 0.1
+	physics_material_override = mat
+	var shape := BoxShape3D.new()
+	shape.size = PropModels.size(kind)
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	add_child(col)
+	model = PropModels.build(kind, family)
+	add_child(model)
+	if not is_authority():
+		freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		freeze = true
+
+
+func is_authority() -> bool:
+	return is_multiplayer_authority()
+
+
+func _add_sync() -> void:
+	var cfg := SceneReplicationConfig.new()
+	for prop in [":net_pos", ":net_rot"]:
+		var path := NodePath("." + prop)
+		cfg.add_property(path)
+		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
+		cfg.property_set_spawn(path, true)  # un joueur qui rejoint en cours de partie reçoit la position actuelle
+	var sync := MultiplayerSynchronizer.new()
+	sync.name = "Sync"
+	sync.replication_config = cfg
+	sync.delta_interval = 0.05  # 20 envois par seconde au plus, et rien quand l'objet est immobile
+	sync.delta_synchronized.connect(func() -> void: _received = true)
+	sync.synchronized.connect(func() -> void: _received = true)
+	add_child(sync)
+
+
+func _physics_process(delta: float) -> void:
+	if is_authority():
+		_push_cooldown = maxf(_push_cooldown - delta, 0.0)
+		_push_by_players()
+		if global_position.y < LOST_BELOW:
+			Log.warn("objets", "%s est tombé hors du monde : remis à sa place" % prop_id)
+			teleport(home)
+		_publish()
+	else:
+		_follow_network(delta)
+
+
+## Hôte : publie la position seulement si elle a changé (sinon rien ne part sur le réseau).
+func _publish() -> void:
+	var q := global_basis.get_rotation_quaternion()
+	if not global_position.is_equal_approx(net_pos):
+		net_pos = global_position
+	if not q.is_equal_approx(net_rot):
+		net_rot = q
+
+
+## Client : glisse vers la dernière position reçue (saut direct si l'écart est grand).
+func _follow_network(delta: float) -> void:
+	var k := 1.0 - exp(-18.0 * delta)
+	var current := global_transform
+	if current.origin.distance_to(net_pos) > 2.0:
+		k = 1.0
+	var q := current.basis.get_rotation_quaternion().slerp(net_rot, k)
+	global_transform = Transform3D(Basis(q), current.origin.lerp(net_pos, k))
+
+
+## Hôte : les joueurs qui marchent dans l'objet le poussent devant eux.
+func _push_by_players() -> void:
+	if _push_cooldown > 0.0:
+		return
+	var reach := PUSH_REACH + maxf(PropModels.size(kind).x, PropModels.size(kind).z) / 2.0
+	for node in get_tree().get_nodes_in_group("player"):
+		var p := node as Player
+		if p == null:
+			continue
+		var want := push_velocity(global_position, p.global_position, p.move_velocity(), reach, PersonModel.HEIGHT)
+		if want == Vector3.ZERO:
+			continue
+		var along := linear_velocity.dot(Vector3(want.x, 0, want.z).normalized())
+		if along >= Vector2(want.x, want.z).length():
+			continue  # il part déjà assez vite
+		apply_central_impulse((want - linear_velocity) * mass)
+		_push_cooldown = PUSH_COOLDOWN
+		return
+
+
+## Vitesse donnée à l'objet par un joueur qui marche dedans, ou ZERO s'il ne le pousse pas.
+## Pur calcul (testé) : objet devant le joueur, à portée, à hauteur du personnage, joueur assez rapide.
+static func push_velocity(prop_pos: Vector3, player_pos: Vector3, player_vel: Vector3, reach: float, height: float) -> Vector3:
+	var v := Vector3(player_vel.x, 0, player_vel.z)
+	if v.length() < PUSH_MIN_SPEED:
+		return Vector3.ZERO
+	var d := prop_pos - player_pos
+	if d.y < -0.1 or d.y > height:
+		return Vector3.ZERO
+	var flat := Vector3(d.x, 0, d.z)
+	if flat.length() > reach:
+		return Vector3.ZERO
+	var away := flat.normalized() if flat.length() > 0.001 else v.normalized()
+	if away.dot(v.normalized()) < 0.0:
+		return Vector3.ZERO  # derrière le joueur
+	return v * PUSH_FACTOR + away * 0.5 + Vector3.UP * PUSH_LIFT
+
+
+## Hôte : remet l'objet à une place, sans vitesse.
+func teleport(where: Transform3D) -> void:
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	global_transform = where
+
+
+## L'objet a-t-il reçu au moins une mise à jour de l'hôte ? (tests réseau)
+func has_received() -> bool:
+	return _received
+
+
+func describe() -> Dictionary:
+	return {"id": prop_id, "type": kind, "famille": family, "position": str(global_position.snapped(Vector3(0.01, 0.01, 0.01)))}
