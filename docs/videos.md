@@ -7,8 +7,9 @@
 
 - **Vertical 1080 × 1920**, **20 à 45 secondes**, **sans voix** : une petite musique de fond et des **sous-titres**.
 - **Un seul sujet** : la fonctionnalité principale de la journée, la plus visible pour un joueur.
-- **Titre** : « Jour N pour développer un jeu : aujourd'hui, *le sujet* ». Le jour 1 est le 25/11/2026 ; N = nombre de jours
-  depuis, plus un. La vidéo 1 (25/11) a été montée à la main (textes dans `videos/2026-11-25/`) avant la création de cet outil.
+- **Titre** : « Jour N pour développer un jeu : aujourd'hui, *le sujet* ». Le « Jour 1 » est une vidéo de présentation du jeu,
+  montée à la main le 25/11/2026 (textes dans `videos/2026-11-25/`) avant la création de cet outil. La première vidéo automatique
+  traite la journée du 25/11 et s'appelle « Jour 2 » : N = nombre de jours écoulés depuis le 25/11/2026, plus deux.
 - Chaque vidéo dit que **le jeu est en développement** (c'est dans `description.md`, ajouté automatiquement).
 
 ## Le texte : ce qu'il faut et ce qu'il ne faut pas
@@ -24,7 +25,7 @@
 
 ## La recette
 
-1. **Date et jour** : la date D est la veille, en heure de Paris. Pas de vidéo si D est le 25/11/2026 ou avant, ni si la release
+1. **Date et jour** : la date D est la veille, en heure de Paris. Pas de vidéo si D est avant le 25/11/2026, ni si la release
    `video-D` ou la branche `videos/D` existe déjà.
 2. **Ce qui s'est passé** : `TZ=Europe/Paris git log origin/main --since="D 00:00" --until="D 23:59:59"`, les PR fusionnées ce jour-là,
    `docs/journal.md` (entrées datées D). S'il n'y a rien qui change le jeu pour un joueur (docs, outils, tests seuls) : pas de vidéo.
