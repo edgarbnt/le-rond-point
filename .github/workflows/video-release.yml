@@ -31,4 +31,6 @@ jobs:
               --title "$(cat "$dir/titre.txt")" --notes-file "$dir/description.md" \
               "$dir/$tag.mp4" "$dir/$tag.srt"
           fi
-          git push origin --delete "$GITHUB_REF_NAME"
+      - name: Supprimer la branche (même si une étape a échoué)
+        if: always()
+        run: git push origin --delete "$GITHUB_REF_NAME" || true
