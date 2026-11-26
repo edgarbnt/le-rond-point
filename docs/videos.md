@@ -84,9 +84,10 @@ pour montrer la nouveauté du jour (une option de capture fait partie de la fonc
 
 Les vidéos ne sont pas dans l'historique du jeu. La tâche pousse une branche **`videos/AAAA-MM-JJ`** qui contient seulement
 `videos/AAAA-MM-JJ/` : `video.mp4`, `sous-titres.srt`, `titre.txt`, `description.md`, `plan.json` (jamais `raw/` ni `_check/`).
-L'action `.github/workflows/video-release.yml` crée alors la release **en brouillon** `video-AAAA-MM-JJ` (vidéo et sous-titres en
-pièces jointes, `description.md` comme texte), puis supprime la branche. L'auteur la regarde et la publie. Pas de PR, jamais de
-poussée sur `main`.
+L'action `.github/workflows/video-release.yml` publie alors directement la release `video-AAAA-MM-JJ` (vidéo et sous-titres en
+pièces jointes, `description.md` comme texte), puis supprime la branche. Pas de PR, jamais de poussée sur `main`.
+La vidéo est donc publique dès qu'elle est poussée : la vérification (`--check`, images de contrôle regardées) est la dernière étape
+avant publication, il n'y a pas de relecture après.
 
 ## En cas de problème
 
