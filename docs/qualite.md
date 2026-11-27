@@ -49,8 +49,9 @@ et sur la PR (après). Elle les compare et :
 - publie la **galerie complète** sur la branche `captures`, dossier `pr-<numéro>/` (GitHub affiche les images) ;
 - joint à l'exécution l'artefact **`galerie`** : `index.html` avec un curseur pour glisser de l'avant à l'après.
 
-Une capture est « modifiée » quand plus de 0,4 % de ses pixels changent nettement (le rendu bouge un peu d'une fois
-à l'autre : animations, ombres). La galerie de la dernière version de `main` est dans le dossier
+Les captures sont **déterministes** : le temps du jeu avance à pas fixe (`--fixed-fps`) et le hasard est le même à
+chaque capture, si bien que deux séries du même code sont identiques au pixel près. Une capture est « modifiée » dès que
+0,05 % de ses pixels changent nettement. La galerie de la dernière version de `main` est dans le dossier
 [`main/`](https://github.com/edgarbnt/le-rond-point/tree/captures/main) de la branche `captures`.
 Ces captures **informent** : la fusion automatique ne les attend pas. Un ticket qui change le visuel ajoute sa capture
 à `tools/captures.json` (nom, titre, description, arguments).

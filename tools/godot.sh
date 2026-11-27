@@ -35,7 +35,8 @@ case "$cmd" in
     ensure; import
     out="$(realpath -m "${1:-$ROOT/.tools/shot.png}")"; shift || true
     size="${SHOT_SIZE:-1280x720}"  # ex. SHOT_SIZE=1920x1080 tools/godot.sh shot …
-    xvfb-run -a -s "-screen 0 ${size}x24" "$BIN" --rendering-driver opengl3 --resolution "$size" \
+    # --fixed-fps : le temps du jeu avance à pas fixe, quelle que soit la vitesse de la machine (captures identiques)
+    xvfb-run -a -s "-screen 0 ${size}x24" "$BIN" --rendering-driver opengl3 --resolution "$size" --fixed-fps 10 \
       --path "$PROJECT" -- --screenshot="$out" "$@" 2>&1 | grep -v -E "ALSA|audio|^\s*at: " || true
     [ -f "$out" ] && echo "Capture : $out" ;;
   coop-test)

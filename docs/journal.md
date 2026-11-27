@@ -3,6 +3,26 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 27/11/2026 · Galerie de captures à chaque PR (ticket #47)
+
+**Fait**
+- Demande de l'auteur : voir à chaque PR où en est le jeu, visuellement. Nouvelle action **« Captures »** : elle prend
+  toutes les captures de référence sur `main` (avant) et sur la PR (après), en parallèle, les compare et commente la PR
+  avec les captures modifiées (avant / après, et où ça change en rose). Galerie complète publiée sur la branche
+  `captures` (dossier `pr-<numéro>/`), page `index.html` avec curseur avant / après dans l'artefact « galerie ».
+  Sur `main`, la galerie de la dernière version (dossier `main/`), liée depuis `docs/plan.md`.
+- La liste des captures passe dans `tools/captures.json` (nom, titre, description, arguments) ; `tools/captures.py`
+  les prend et les compare ; `tools/godot.sh captures` l'utilise.
+- **Captures déterministes** : temps du jeu à pas fixe (`--fixed-fps 10`) et même hasard (`seed`) pendant les
+  captures. Avant : jusqu'à 0,38 % de pixels différents entre deux séries du même code (animations) ; après : 0 %.
+  Le seuil « modifiée » descend à 0,05 % des pixels.
+
+**Décisions notables**
+- Dépôt privé sans GitHub Pages : la galerie se regarde dans le commentaire de la PR et sur la branche `captures`
+  (GitHub affiche les images d'un `README.md`) ; la page HTML avec curseur est dans l'artefact à télécharger.
+- La branche `captures` ne garde qu'un commit, réécrit à chaque publication : les images ne s'accumulent pas dans
+  le dépôt. La galerie d'une PR est retirée quand la PR est fermée.
+
 ## 27/11/2026 · Lancer un objet, passe à un coéquipier (ticket #28)
 
 **Fait**

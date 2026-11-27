@@ -25,9 +25,10 @@ LISTE = os.path.join(OUTILS, "captures.json")
 
 # Un pixel « change » si une de ses couleurs bouge de plus de SEUIL_PIXEL (sur 255) ;
 # une capture est « modifiée » si plus de SEUIL_PART de ses pixels changent.
-# Réglé sur deux séries identiques : le rendu bouge un peu d'une fois à l'autre (animations, ombres).
-SEUIL_PIXEL = 40
-SEUIL_PART = 0.004
+# Les captures sont déterministes (temps à pas fixe, même hasard) : deux séries du même code sont identiques au pixel
+# près (mesuré : 0,0000 %). Le seuil ne sert qu'à ignorer d'infimes écarts d'arrondi du rendu.
+SEUIL_PIXEL = 24
+SEUIL_PART = 0.0005
 QUALITE_JPEG = 85
 LARGEUR_COMMENTAIRE = 420
 
@@ -167,6 +168,11 @@ def resume(lignes):
     return " · ".join(morceaux)
 
 
+def pourcent(part):
+    """0.0123 -> « 1,23 % » (à la française)."""
+    return ("%.2f" % (part * 100)).replace(".", ",") + "\u202f%"
+
+
 def _url(args, chemin):
     """Adresse d'une image publiée sur la branche « captures » (visible dans un commentaire, dépôt privé compris)."""
     return "https://github.com/%s/blob/captures/pr-%s/%s?raw=true" % (args.depot, args.pr, chemin)
@@ -183,7 +189,7 @@ def commentaire(lignes, args):
         out += ["Aucune capture modifiée : rien n'a changé à l'écran sur les vues de référence.", ""]
     for l in changees:
         out.append("### %s %s · %s" % (ICONES[l["statut"]], l["nom"], l["titre"]))
-        out.append("%s%s" % (l["description"], " (%.1f %% des pixels)" % (l["part"] * 100) if l["statut"] == "modifiée" else ""))
+        out.append("%s%s" % (l["description"], " (%s des pixels)" % pourcent(l["part"]) if l["statut"] == "modifiée" else ""))
         out.append("")
         if l["statut"] == "modifiée":
             out.append("| Avant (`main`) | Après (cette PR) |")
@@ -213,7 +219,7 @@ def commentaire(lignes, args):
     out.append(" · ".join(liens))
     out.append("")
     out.append("<sub>Captures prises par l'action « Captures » (rendu logiciel, 1280 × 720). Elles informent, elles ne "
-               "bloquent pas la fusion. Seuil : %.1f %% des pixels.</sub>" % (SEUIL_PART * 100))
+               "bloquent pas la fusion. Seuil : %s des pixels.</sub>" % pourcent(SEUIL_PART))
     return "\n".join(out) + "\n"
 
 

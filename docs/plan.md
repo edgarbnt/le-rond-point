@@ -14,9 +14,10 @@
 |---|---|
 | **Dernière mise à jour** | 27/11/2026 |
 | **Palier en cours** | P4 · Objets physiques et chaos |
-| **Prochaine action** | Ticket #29 · La pile qui vacille et qui tombe (puis #47 · galerie de captures à chaque PR) |
+| **Prochaine action** | Ticket #29 · La pile qui vacille et qui tombe |
+| **Captures** | [galerie de la dernière version de `main`](https://github.com/edgarbnt/le-rond-point/tree/captures/main) ; chaque PR a la sienne en commentaire |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 102 tests automatiques + test de coop (expressions, état de la partie, bulles, objet poussé, objet pris et lancé par le client) : tout passe |
+| **État des tests** | 103 tests automatiques + test de coop (expressions, état de la partie, bulles, objet poussé, objet pris et lancé par le client) : tout passe |
 
 ## Vue d'ensemble
 
