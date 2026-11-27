@@ -16,6 +16,8 @@ const HEAD_SIZE := Vector3(0.62, 0.58, 0.58)
 const HEIGHT := (HEAD_Y + HEAD_SIZE.y / 2.0 + 0.06) * SCALE  ## hauteur totale avec les cheveux (≈ 1,1 m)
 const ROLES := ["maire", "adjoint", "secretaire", "agent"]
 const HAIR_STYLES := ["sides", "bob", "bun", "cap", "short"]
+const HOLD_STACK_ARMS := -1.25  ## bras tendus vers l'avant sous la pile
+const HOLD_TOOL_ARM := -0.5
 
 ## Nom du nœud créé pour chaque attribut de rôle (utile aux tests et au débogage).
 const ATTRIBUTE_NODES := {"maire": "Echarpe", "adjoint": "Badge", "secretaire": "ChemiseVerte", "agent": "Gilet"}
@@ -36,6 +38,7 @@ const ATTRIBUTE_NODES := {"maire": "Echarpe", "adjoint": "Badge", "secretaire": 
 
 ## Expression du visage, réglée par set_expression() (aussi avant l'entrée dans l'arbre).
 @export var expression := FaceArt.DEFAULT
+var hold := 0  ## ce que porte le personnage : 0 rien, 1 un outil dans la main droite, 2 une pile dans les bras (ticket #27)
 
 static var _face_materials: Dictionary = {}
 
@@ -268,6 +271,24 @@ func animate_walk(phase: float, amount: float) -> void:
 	_walk = amount
 	_walk_bob = absf(sin(phase)) * 0.05 * amount
 	_body.position.y = _walk_bob
+	_apply_hold()
+
+
+## Les bras suivent ce qu'on porte : la pile tenue devant soi à deux bras, l'outil un peu levé.
+## Appliqué après la marche et les expressions : porter passe avant (on ne lâche pas sa pile en paniquant).
+func _apply_hold() -> void:
+	if hold == 2:
+		for arm in arms:
+			arm.rotation.x = HOLD_STACK_ARMS
+			arm.rotation.z = 0.0
+	elif hold == 1:
+		arms[0].rotation.x = HOLD_TOOL_ARM
+		arms[0].rotation.z = -0.12
+
+
+## Main droite (bout du bras droit), dans le repère du monde : là où se tient l'outil.
+func right_hand() -> Transform3D:
+	return arms[0].global_transform * Transform3D(Basis.IDENTITY, Vector3(0, -0.42, 0.05))
 
 
 ## Petites animations liées à l'expression (planche : tête penchée et « Z » quand on dort,
@@ -304,3 +325,4 @@ func _process(delta: float) -> void:
 			head.rotation = Vector3(0, 0, sin(t * 0.9) * 0.05 * still)
 			bob = sin(t * 2.0) * 0.012 * still
 	_body.position.y = _walk_bob + bob
+	_apply_hold()

@@ -6,6 +6,10 @@ extends RigidBody3D
 ## (propriétés synchronisées, envoyées seulement quand elles changent). Chez les clients, le corps est figé
 ## et glisse vers la dernière position reçue.
 ## Les joueurs ne butent pas sur les objets (calque à part) : ils les poussent en marchant (chez l'hôte).
+##
+## Porté (ticket #27) : l'hôte décide qui porte l'objet (`carrier`) et où (`carry_index` : -1 = outil dans la main,
+## 0, 1, 2… = place dans la pile). Chaque ordinateur colle alors l'objet à la main ou aux bras du personnage : pas de
+## position à envoyer tant qu'il est porté, et il suit le personnage sans retard.
 
 const LAYER_PROPS := 2  ## calque des objets (valeur du bit) ; les joueurs et le décor sont sur le calque 1
 const LAYER_WORLD := 1
@@ -24,10 +28,13 @@ var home := Transform3D.IDENTITY  ## place de départ
 # état partagé (écrit par l'hôte, lu par les clients)
 var net_pos := Vector3.ZERO
 var net_rot := Quaternion.IDENTITY
+var carrier := 0  ## identifiant réseau du joueur qui porte l'objet (0 : personne)
+var carry_index := -1  ## -1 : outil dans la main ; 0, 1, 2… : place dans la pile (0 en bas)
 
 var model: Node3D
 var _push_cooldown := 0.0
 var _received := false
+var _held := false  ## état de collision appliqué (porté ou non)
 
 
 func _init() -> void:
@@ -58,6 +65,7 @@ func setup(id: String, prop_kind: String, prop_family: String, start: Transform3
 
 func _ready() -> void:
 	add_to_group("prop")
+	process_physics_priority = 10  # après les joueurs : un objet porté suit la position du personnage de cette image
 	collision_layer = LAYER_PROPS
 	collision_mask = LAYER_WORLD | LAYER_PROPS
 	mass = PropModels.mass(kind)
@@ -85,7 +93,7 @@ func is_authority() -> bool:
 
 func _add_sync() -> void:
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":net_pos", ":net_rot"]:
+	for prop in [":net_pos", ":net_rot", ":carrier", ":carry_index"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
@@ -100,6 +108,11 @@ func _add_sync() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if (carrier != 0) != _held:
+		_set_held(carrier != 0)
+	if carrier != 0:
+		_follow_carrier()
+		return
 	if is_authority():
 		_push_cooldown = maxf(_push_cooldown - delta, 0.0)
 		_push_by_players()
@@ -109,6 +122,54 @@ func _physics_process(delta: float) -> void:
 		_publish()
 	else:
 		_follow_network(delta)
+
+
+func is_carried() -> bool:
+	return carrier != 0
+
+
+## Porté : plus de collision ni de physique (sur tous les ordinateurs). Posé : retour à la normale.
+func _set_held(held: bool) -> void:
+	_held = held
+	collision_layer = 0 if held else LAYER_PROPS
+	collision_mask = 0 if held else LAYER_WORLD | LAYER_PROPS
+	if held:
+		freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		freeze = true
+	elif is_authority():
+		freeze = false
+		sleeping = false
+
+
+## Colle l'objet à la main ou aux bras de son porteur (calculé sur chaque ordinateur).
+func _follow_carrier() -> void:
+	var p := _carrier_node()
+	if p != null:
+		global_transform = p.carry_transform(kind, carry_index)
+
+
+func _carrier_node() -> Player:
+	for node in get_tree().get_nodes_in_group("player"):
+		if node is Player and (node as Player).peer_id == carrier:
+			return node
+	return null
+
+
+## Hôte : l'objet est pris par un joueur, à cette place (-1 : main, sinon rang dans la pile).
+func hold_by(peer: int, index: int) -> void:
+	carrier = peer
+	carry_index = index
+	_set_held(true)
+
+
+## Hôte : l'objet est posé à cet endroit, immobile.
+func release_at(where: Transform3D) -> void:
+	carrier = 0
+	carry_index = -1
+	_set_held(false)
+	teleport(where)
+	net_pos = where.origin
+	net_rot = where.basis.get_rotation_quaternion()
 
 
 ## Hôte : publie la position seulement si elle a changé (sinon rien ne part sur le réseau).
@@ -181,4 +242,5 @@ func has_received() -> bool:
 
 
 func describe() -> Dictionary:
-	return {"id": prop_id, "type": kind, "famille": family, "position": str(global_position.snapped(Vector3(0.01, 0.01, 0.01)))}
+	return {"id": prop_id, "type": kind, "famille": family, "position": str(global_position.snapped(Vector3(0.01, 0.01, 0.01))),
+		"porteur": carrier, "place": carry_index}

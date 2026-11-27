@@ -8,6 +8,7 @@ const KEYS := {
 	"move_left": [KEY_A, KEY_LEFT],
 	"move_right": [KEY_D, KEY_RIGHT],
 	"interact": [KEY_E, KEY_SPACE, KEY_ENTER],
+	"drop": [KEY_F],  ## poser l'objet du dessus de la pile (ou l'outil)
 	"bug_report": [KEY_F8],
 	"debug_overlay": [KEY_F3],
 	"debug_expression": [KEY_F4],
@@ -36,6 +37,9 @@ func _enter_tree() -> void:
 	var a := InputEventJoypadButton.new()
 	a.button_index = JOY_BUTTON_A
 	InputMap.action_add_event("interact", a)
+	var b := InputEventJoypadButton.new()
+	b.button_index = JOY_BUTTON_B
+	InputMap.action_add_event("drop", b)
 	# menus à la manette : le moteur ne branche pas de bouton sur ui_accept / ui_cancel
 	_pad_button("ui_accept", JOY_BUTTON_A)
 	_pad_button("ui_cancel", JOY_BUTTON_B)

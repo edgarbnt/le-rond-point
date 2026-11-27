@@ -6,6 +6,8 @@ extends CharacterBody3D
 const SPEED := 3.2
 const ACCEL := 12.0
 const TURN := 12.0
+const STACK_BASE := 0.47  ## hauteur du bas de la pile (mains tendues)
+const STACK_AHEAD := 0.3  ## distance de la pile devant le corps
 
 var peer_id := 1  ## identifiant réseau du joueur qui contrôle ce personnage
 var slot := 0  ## place 0 à 3 : couleur et position de départ
@@ -36,6 +38,7 @@ func _ready() -> void:
 	col.position.y = PersonModel.HEIGHT / 2.0
 	add_child(col)
 	net_pos = position
+	add_child(Hands.new())  # prendre, porter, poser (ticket #27)
 	if is_local():
 		_add_marker()
 		camera_rig = get_tree().get_first_node_in_group("camera_rig") as CameraRig
@@ -64,6 +67,29 @@ func is_local() -> bool:
 func set_expression(expression_name: String) -> void:
 	model.set_expression(expression_name)
 	net_expression = model.expression
+
+
+## Direction du regard (horizontale), là où le personnage est tourné.
+func forward() -> Vector3:
+	var yaw := model.rotation.y if model != null else 0.0
+	return Vector3(sin(yaw), 0, cos(yaw))
+
+
+## Où se place un objet porté : l'outil dans la main droite (index -1), les documents empilés dans les bras.
+## Calculé sur chaque ordinateur à partir du personnage : l'objet suit sans retard réseau.
+func carry_transform(kind: String, index: int) -> Transform3D:
+	var facing := model.global_basis.orthonormalized()
+	if index < 0:
+		var hand := model.right_hand().origin
+		if model.hold == 2:  # une pile dans les bras : l'outil dépasse à droite, pour qu'on le voie
+			hand -= facing.x * 0.16
+		var b := facing if kind != "stylo" else facing * Basis(Vector3.UP, -PI / 2.0)  # le stylo pointe devant
+		return Transform3D(b, hand - Vector3.UP * PropModels.size(kind).y * 0.3)
+	# pile : sur les mains tendues, chaque chemise un peu de travers (toujours la même pour une place donnée)
+	var h := PropModels.size(kind).y
+	var local := Vector3(sin(index * 1.7) * 0.02, STACK_BASE + index * (h + 0.003), STACK_AHEAD)
+	var tilt := Basis(Vector3.UP, sin(index * 2.3) * 0.08)
+	return Transform3D(facing * tilt, model.global_transform * local)
 
 
 ## Vitesse de marche (horizontale) : celle du joueur local, ou celle reçue par le réseau pour les autres.

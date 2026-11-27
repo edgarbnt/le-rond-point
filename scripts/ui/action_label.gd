@@ -10,9 +10,11 @@ const FONT_SIZE := 20
 const LETTER_SPACING := 2.4
 const PAD := Vector2(18, 9)
 const SLIDE := 70.0  ## distance de glissement (pixels)
+const PAD_NAMES := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y"}
 
 var text := ""
 var key_text := "E"
+var action := "interact"  ## action dont on affiche la touche
 var shown := false
 var using_gamepad := false
 var _tween: Tween
@@ -30,10 +32,11 @@ func _init() -> void:
 	visible = false
 
 
-## Affiche l'action possible (ex. « Remettre le plan de situation »).
-func show_action(action_text: String) -> void:
-	var was_shown := shown and text == action_text.to_upper()
+## Affiche l'action possible (ex. « Remettre le plan de situation »), avec la touche de `input_action`.
+func show_action(action_text: String, input_action := "interact") -> void:
+	var was_shown := shown and text == action_text.to_upper() and action == input_action
 	text = action_text.to_upper()
+	action = input_action
 	shown = true
 	_update_key()
 	_relayout()
@@ -78,12 +81,12 @@ func _input(event: InputEvent) -> void:
 		_relayout()
 
 
-## Nom de la touche « interact » pour l'appareil utilisé (touche physique traduite selon la disposition du clavier).
+## Nom de la touche de l'action pour l'appareil utilisé (touche physique traduite selon la disposition du clavier).
 func _update_key() -> void:
-	key_text = "E"
-	for ev in InputMap.action_get_events("interact") if InputMap.has_action("interact") else []:
+	key_text = "?"
+	for ev in InputMap.action_get_events(action) if InputMap.has_action(action) else []:
 		if using_gamepad and ev is InputEventJoypadButton:
-			key_text = "A" if (ev as InputEventJoypadButton).button_index == JOY_BUTTON_A else str((ev as InputEventJoypadButton).button_index)
+			key_text = PAD_NAMES.get((ev as InputEventJoypadButton).button_index, str((ev as InputEventJoypadButton).button_index))
 			return
 		if not using_gamepad and ev is InputEventKey:
 			var phys := (ev as InputEventKey).physical_keycode
