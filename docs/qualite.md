@@ -51,8 +51,10 @@ et sur la PR (après). Elle les compare et :
 
 Les captures sont **déterministes** : le temps du jeu avance à pas fixe (`--fixed-fps`) et le hasard est le même à
 chaque capture, si bien que deux séries du même code sont identiques au pixel près. Une capture est « modifiée » dès que
-0,05 % de ses pixels changent nettement. La galerie de la dernière version de `main` est dans le dossier
-[`main/`](https://github.com/edgarbnt/le-rond-point/tree/captures/main) de la branche `captures`.
+0,05 % de ses pixels changent nettement. **À tout moment**, la galerie de la dernière version de `main` est dans le dossier
+[`main/`](https://github.com/edgarbnt/le-rond-point/tree/captures/main) de la branche `captures` (lien en tête du
+`README.md` du dépôt), mise à jour à chaque fusion. Les galeries des 15 dernières PR fusionnées restent aussi, pour
+revoir l'évolution ; celles des PR fermées sans fusion sont retirées.
 Ces captures **informent** : la fusion automatique ne les attend pas. Un ticket qui change le visuel ajoute sa capture
 à `tools/captures.json` (nom, titre, description, arguments).
 

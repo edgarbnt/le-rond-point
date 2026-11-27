@@ -20,8 +20,10 @@
 **Décisions notables**
 - Dépôt privé sans GitHub Pages : la galerie se regarde dans le commentaire de la PR et sur la branche `captures`
   (GitHub affiche les images d'un `README.md`) ; la page HTML avec curseur est dans l'artefact à télécharger.
-- La branche `captures` ne garde qu'un commit, réécrit à chaque publication : les images ne s'accumulent pas dans
-  le dépôt. La galerie d'une PR est retirée quand la PR est fermée.
+- Galerie permanente de la dernière version de `main` (dossier `main/`), liée en tête du `README.md` du dépôt, à la
+  demande de l'auteur (« voir n'importe quand où on en est »). Les galeries des 15 dernières PR fusionnées restent
+  (historique) ; celles des PR abandonnées sont retirées. La branche `captures` ne garde qu'un commit, réécrit à chaque
+  publication : les images remplacées ne s'accumulent pas dans le dépôt.
 
 ## 27/11/2026 · Lancer un objet, passe à un coéquipier (ticket #28)
 

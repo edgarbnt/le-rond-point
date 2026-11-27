@@ -2,7 +2,8 @@ name: Captures
 # Galerie de captures du jeu à chaque PR (ticket #47) : captures de main (avant) et de la PR (après),
 # comparées ; un commentaire sur la PR montre les captures modifiées, la galerie complète est publiée
 # sur la branche « captures » (dossier pr-<numéro>/), la page avec curseur est jointe à l'exécution.
-# Sur main : la galerie de la dernière version (dossier main/).
+# Sur main : la galerie de la dernière version (dossier main/), liée depuis le README du dépôt.
+# Les galeries des PR fusionnées restent (les 15 dernières) : on peut revoir l'évolution du jeu.
 # Ces captures informent : elles ne bloquent pas la fusion automatique (qui n'attend que « Tests »).
 
 on:
@@ -120,5 +121,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: pr
-      - name: Retirer la galerie de la PR fermée
-        run: bash pr/tools/publier-captures.sh "" "pr-${{ github.event.pull_request.number }}"
+      - name: PR fusionnée, galerie gardée (historique) ; PR abandonnée, galerie retirée
+        run: |
+          if [ "${{ github.event.pull_request.merged }}" = "true" ]; then
+            bash pr/tools/publier-captures.sh --garder "pr-${{ github.event.pull_request.number }}"
+          else
+            bash pr/tools/publier-captures.sh "" "pr-${{ github.event.pull_request.number }}"
+          fi
