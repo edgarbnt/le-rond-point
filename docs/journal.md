@@ -19,6 +19,9 @@
 - Indicateur « Dans les bras » de la planche : une pastille par chemise et « 3/6 » (en rouge au-delà de 6).
 - Test de coop : le client prend une chemise du comptoir, l'hôte la voit dans ses bras. Capture `12-porter.png`.
 - Arguments : `--porter=id,id` (le joueur porte déjà ces objets, pour les captures), `--prendre=SECONDES`.
+- Correction du test de coop (échec en CI) : `--autowalk` et `--prendre` comptaient le temps depuis le lancement, pas
+  depuis l'apparition du personnage. Sur la CI, plus lente à se connecter, le client marchait moins loin et n'atteignait
+  pas le comptoir. Les deux comptent maintenant depuis l'apparition du joueur local.
 
 **Décisions notables**
 - Deux touches séparées pour prendre et poser : avec une seule, on ne pourrait jamais poser sa pile à côté d'autres

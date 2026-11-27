@@ -8,7 +8,7 @@ extends Node3D
 ##   --join=127.0.0.1           rejoint une partie (sans menu)
 ##   --screenshot=/chemin.png   capture une image puis quitte
 ##   --shot-at=1.0              moment de la capture (secondes de jeu)
-##   --autowalk=2.5             le joueur local marche tout droit pendant N secondes
+##   --autowalk=2.5             le joueur local marche tout droit pendant N secondes (comptées depuis son apparition)
 ##   --spawn=x,z                position de départ du joueur local
 ##   --yaw=0.6                  angle de la caméra (radians)
 ##   --vitrine                  les 4 rôles côte à côte devant la caméra (captures des personnages)
@@ -29,7 +29,7 @@ extends Node3D
 ##   --expect-objets=13         avec --net-report : vérifie le nombre d'objets (et avec --expect-pousse, qu'il a bougé)
 ##   --expect-pousse            avec --expect-objets : vérifie que « place_kraft » a bougé et qu'il est arrivé de l'hôte
 ##   --porter=maire_tampon,maire_rose   le joueur local reçoit ces objets au départ (captures)
-##   --prendre=3.6              le joueur local prend l'objet le plus proche à 3,6 s de jeu (test de coop)
+##   --prendre=3.6              le joueur local prend l'objet le plus proche 3,6 s après son apparition (test de coop)
 ##   --expect-porte             avec --net-report : vérifie que le joueur client porte un objet (chez l'hôte et chez lui)
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
@@ -56,6 +56,7 @@ var _said := false
 var _kicked := false
 var _given := false
 var _picked := false
+var _me_since := -1.0  ## moment où le joueur local est apparu (un client attend la connexion : durée variable)
 
 
 func _ready() -> void:
@@ -315,14 +316,17 @@ func _physics_process(delta: float) -> void:
 		_given = true  # captures : le joueur local porte déjà ces objets
 		for id in str(_args["porter"]).split(","):
 			objects.pick(me.peer_id, id, false)
-	if me != null and _args.has("prendre") and not _picked and _sim_time >= float(_args["prendre"]):
+	if me != null and _me_since < 0.0:
+		_me_since = _sim_time
+	var me_time := _sim_time - _me_since  # temps depuis l'apparition : la marche ne dépend pas de la durée de connexion
+	if me != null and _args.has("prendre") and not _picked and me_time >= float(_args["prendre"]):
 		_picked = true  # test de coop : prendre l'objet le plus proche, comme avec la touche d'action
 		var target := objects.best_target(me)
 		Log.info("test", "Le joueur %d prend %s" % [me.peer_id, target.prop_id if target != null else "rien (aucun objet à portée)"])
 		if target != null:
 			objects.request_pick(target.prop_id)
 	if me != null and _args.has("autowalk"):
-		me.forced_input = Vector2(0, 1) if _sim_time < float(_args["autowalk"]) else Vector2.ZERO
+		me.forced_input = Vector2(0, 1) if me_time < float(_args["autowalk"]) else Vector2.ZERO
 	if _args.has("net-report") and not _reported and _sim_time >= float(_args["net-report"]):
 		_reported = true
 		_net_report()
