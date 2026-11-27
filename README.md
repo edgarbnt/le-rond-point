@@ -5,6 +5,8 @@ Objectif de la partie : faire construire **un rond-point** à Bourg-les-Dossiers
 
 Le but numéro un : **rigoler entre potes**. Les procédures sont vraies, le chaos vient des joueurs.
 
+- 📸 **Où en est le jeu, en images : [galerie de la dernière version](https://github.com/edgarbnt/le-rond-point/tree/captures/main)**
+  (mise à jour automatiquement à chaque fusion sur `main` ; [toutes les galeries, PR comprises](https://github.com/edgarbnt/le-rond-point/tree/captures))
 - **Plan de production et état d'avancement : [`docs/plan.md`](docs/plan.md)** · journal de bord : [`docs/journal.md`](docs/journal.md)
 - Qualité (journaux, bugs, tests) : [`docs/qualite.md`](docs/qualite.md)
 - Décisions de cadrage (font autorité) : [`docs/cadrage.md`](docs/cadrage.md)

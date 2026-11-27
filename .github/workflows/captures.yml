@@ -1,0 +1,130 @@
+name: Captures
+# Galerie de captures du jeu à chaque PR (ticket #47) : captures de main (avant) et de la PR (après),
+# comparées ; un commentaire sur la PR montre les captures modifiées, la galerie complète est publiée
+# sur la branche « captures » (dossier pr-<numéro>/), la page avec curseur est jointe à l'exécution.
+# Sur main : la galerie de la dernière version (dossier main/), liée depuis le README du dépôt.
+# Les galeries des PR fusionnées restent (les 15 dernières) : on peut revoir l'évolution du jeu.
+# Ces captures informent : elles ne bloquent pas la fusion automatique (qui n'attend que « Tests »).
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write  # publier sur la branche « captures »
+  pull-requests: write  # commenter la PR
+
+concurrency:
+  group: captures-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prendre:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cote: ${{ github.event_name == 'pull_request' && fromJSON('["avant", "apres"]') || fromJSON('["apres"]') }}
+    steps:
+      - name: Outils (version de la PR ou de main)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          lfs: true
+          path: pr
+      - name: Projet de main (avant)
+        if: matrix.cote == 'avant'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          lfs: true
+          path: base
+      - name: Rendu sans écran (xvfb, Mesa)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 >/dev/null
+      - name: Godot en cache
+        uses: actions/cache@v4
+        with:
+          path: pr/.tools/godot
+          key: godot-4.5-stable
+      - name: Captures
+        run: |
+          if [ "${{ matrix.cote }}" = "avant" ]; then projet="--projet base"; else projet=""; fi
+          python3 pr/tools/captures.py prendre "captures-${{ matrix.cote }}" $projet || echo "Des captures manquent (voir plus haut)."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: captures-${{ matrix.cote }}
+          path: captures-${{ matrix.cote }}
+          retention-days: 7
+
+  galerie:
+    needs: prendre
+    runs-on: ubuntu-latest
+    concurrency:
+      group: captures-publication  # une seule publication à la fois sur la branche « captures »
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: pr
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: captures-*
+      - name: Galerie
+        run: |
+          pip install -q pillow
+          if [ -n "$PR" ]; then
+            python3 pr/tools/captures.py comparer captures-avant captures-apres galerie --depot "$REPO" --pr "$PR" --sha "$SHA" --lien "$RUN_URL"
+            echo "DOSSIER=pr-$PR" >> "$GITHUB_ENV"
+          else
+            python3 pr/tools/captures.py galerie captures-apres galerie --sha "$SHA"
+            echo "DOSSIER=main" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: galerie
+          path: galerie
+          retention-days: 14
+      - name: Publication sur la branche « captures »
+        run: bash pr/tools/publier-captures.sh galerie "$DOSSIER"
+      - name: Commentaire sur la PR
+        if: github.event_name == 'pull_request'
+        run: |
+          id="$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.body | contains("<!-- galerie-captures -->")) | .id' | head -1)"
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@galerie/commentaire.md >/dev/null && echo "Commentaire mis à jour"
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -F body=@galerie/commentaire.md >/dev/null && echo "Commentaire ajouté"
+          fi
+
+  nettoyage:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: captures-publication
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: pr
+      - name: PR fusionnée, galerie gardée (historique) ; PR abandonnée, galerie retirée
+        run: |
+          if [ "${{ github.event.pull_request.merged }}" = "true" ]; then
+            bash pr/tools/publier-captures.sh --garder "pr-${{ github.event.pull_request.number }}"
+          else
+            bash pr/tools/publier-captures.sh "" "pr-${{ github.event.pull_request.number }}"
+          fi

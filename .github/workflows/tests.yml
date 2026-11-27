@@ -2,7 +2,9 @@ name: Tests
 
 on:
   push:
+    branches-ignore: [captures]  # la branche des galeries de captures n'a pas de code
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]  # une PR sortie du brouillon repasse les tests (puis la fusion automatique)
 
 jobs:
   godot-tests:

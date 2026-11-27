@@ -66,6 +66,8 @@ var _me_since := -1.0  ## moment où le joueur local est apparu (un client atten
 
 func _ready() -> void:
 	_args = _parse_args()
+	if _args.has("screenshot"):
+		seed(47)  # captures : le même hasard à chaque fois (animations des PNJ…), pour comparer avant / après
 	Fonts.apply_to_interface()  # polices de la planche pour toute l'interface
 	add_to_group("bug_state")
 	Log.info("jeu", "Démarrage, arguments : %s" % [_args])
