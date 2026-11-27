@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 27/11/2026 |
 | **Palier en cours** | P4 · Objets physiques et chaos |
-| **Prochaine action** | Ticket #29 · La pile qui vacille et qui tombe |
+| **Prochaine action** | Ticket #30 · Courir et bousculer : chute en poupée de chiffon |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 103 tests automatiques + test de coop (expressions, état de la partie, bulles, objet poussé, objet pris et lancé par le client) : tout passe |
+| **État des tests** | 111 tests automatiques + test de coop (expressions, état de la partie, bulles, objet poussé, lancé, pile tombée) : tout passe |
 
 ## Vue d'ensemble
 
@@ -103,7 +103,7 @@ date de l'éphéméride selon la journée (#24) en P6.
 ## P4 · Objets physiques et chaos 🔄
 
 - [ ] Objets portables : prendre, porter (outil en main + pile dans les bras), poser, lancer (#26, #27, #28)
-- [ ] Pile qui vacille, chute au-delà d'environ 6 documents dans un virage (#29)
+- [x] Pile qui vacille, chute au-delà d'environ 6 documents dans un virage (#29)
 - [ ] Bousculade : chute en poupée de chiffon, on lâche tout (#30)
 - [ ] Le tampon : viser, tamponner n'importe quoi (documents, collègues) (#31)
 - [ ] Synchronisation réseau (l'hôte fait autorité sur les objets) (#26, puis dans chaque ticket)

@@ -3,6 +3,24 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 27/11/2026 · La pile qui vacille et qui tombe (ticket #29)
+
+**Fait**
+- `StackMath` : la pile est un ressort amorti, poussé par les accélérations du porteur (démarrer, freiner, tourner) ;
+  plus elle est haute, plus elle penche (au carré du nombre de documents) ; au-delà d'environ 35°, elle tombe.
+  Réglé par simulation de la marche du joueur : 3 chemises tiennent tout ; 6 tiennent en ligne droite et dans un
+  virage à 90° mais tombent dans un demi-tour ; 7 tombent au moindre virage.
+- Affichage : la pile penche autour de son pied (les mains), les chemises du haut glissent un peu plus que les autres.
+  Le porteur calcule l'inclinaison et l'envoie aux autres joueurs (propriété synchronisée du personnage).
+- Chute : le porteur demande à l'hôte (`Props.topple`) ; les documents redeviennent des objets physiques et
+  s'éparpillent en éventail du côté où la pile penchait, ceux du haut plus loin ; l'outil reste dans la main.
+  Le personnage panique 1,2 s.
+- Test de coop : la pile du client tombe, le document tombé est au même endroit chez l'hôte et le client.
+  Capture `14-pile-penchee`. Arguments `--pencher=x,z` et `--renverser=SECONDES`.
+
+**Décisions notables**
+- Foncer dans un mur avec une grosse pile la fait tomber (le choc est une accélération brutale) : c'est voulu.
+
 ## 27/11/2026 · Retrait de la galerie de captures des PR (ticket #50)
 
 **Fait**
