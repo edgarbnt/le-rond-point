@@ -1,5 +1,5 @@
 {
-  "_doc": "Captures de référence (ticket #47). Lues par tools/godot.sh captures et par la galerie de chaque PR (tools/captures.py). Chaque ticket visuel ajoute sa capture ici. args : arguments du jeu (voir l'en-tête de scripts/main.gd).",
+  "_doc": "Captures de référence. Lues par tools/godot.sh captures (via tools/captures.py). Chaque ticket visuel ajoute sa capture ici. args : arguments du jeu (voir l'en-tête de scripts/main.gd).",
   "captures": [
     {"nom": "01-place", "titre": "La place", "description": "Vue de départ : la mairie, la place, la camionnette de M. Calculo, l'interface papeterie.", "args": ["--shot-at=1.5"]},
     {"nom": "02-mairie", "titre": "Dans la mairie", "description": "Le joueur entre : vue en coupe, murs abaissés, noms des pièces.", "args": ["--spawn=0,1", "--autowalk=3"]},

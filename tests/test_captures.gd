@@ -1,5 +1,5 @@
 extends RefCounted
-## La liste des captures de référence (tools/captures.json, ticket #47) est bien formée.
+## La liste des captures de référence (tools/captures.json) est bien formée.
 
 
 func test_liste_des_captures_bien_formee() -> String:

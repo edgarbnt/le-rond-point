@@ -31,7 +31,6 @@ Ne jamais utiliser `print()` directement dans le jeu.
 | Unitaires | `tools/godot.sh test` | Logique pure, données (`regles.json`, fiches), village, journal | À chaque modification, en CI |
 | Coop | `tools/godot.sh coop-test` | Un hôte et un client se voient bouger | À chaque modification du réseau, en CI |
 | Captures | `tools/godot.sh captures` | Série d'images de référence à regarder (liste : `tools/captures.json`) | À chaque modification visuelle |
-| Galerie de PR | Action « Captures » | Captures de `main` et de la PR comparées, commentaire sur la PR | À chaque PR, automatiquement |
 | Parties scriptées | (à venir, P5–P6) | Une journée ou une quête se termine par un chemin automatique | À chaque modification de contenu |
 | Jeu réel | L'auteur, sur PC | Fluidité, sensation, fun, vrai réseau entre deux machines | À chaque palier |
 
@@ -39,24 +38,12 @@ Ne jamais utiliser `print()` directement dans le jeu.
 si tout va bien, ou un message d'échec. Un test qui a besoin de l'arbre de scène déclare `var tree: SceneTree` et attend
 une image (`await tree.process_frame`) après avoir ajouté un nœud.
 
-## La galerie de captures de chaque PR
+## Les captures de référence
 
-À chaque PR, l'action **« Captures »** prend toutes les captures de `tools/captures.json` deux fois : sur `main` (avant)
-et sur la PR (après). Elle les compare et :
-
-- **commente la PR** : les captures modifiées, avant / après côte à côte, et où ça change (en rose) ; les captures
-  identiques sont repliées en bas. Le commentaire est mis à jour à chaque nouveau commit ;
-- publie la **galerie complète** sur la branche `captures`, dossier `pr-<numéro>/` (GitHub affiche les images) ;
-- joint à l'exécution l'artefact **`galerie`** : `index.html` avec un curseur pour glisser de l'avant à l'après.
-
-Les captures sont **déterministes** : le temps du jeu avance à pas fixe (`--fixed-fps`) et le hasard est le même à
-chaque capture, si bien que deux séries du même code sont identiques au pixel près. Une capture est « modifiée » dès que
-0,05 % de ses pixels changent nettement. **À tout moment**, la galerie de la dernière version de `main` est dans le dossier
-[`main/`](https://github.com/edgarbnt/le-rond-point/tree/captures/main) de la branche `captures` (lien en tête du
-`README.md` du dépôt), mise à jour à chaque fusion. Les galeries des 15 dernières PR fusionnées restent aussi, pour
-revoir l'évolution ; celles des PR fermées sans fusion sont retirées.
-Ces captures **informent** : la fusion automatique ne les attend pas. Un ticket qui change le visuel ajoute sa capture
-à `tools/captures.json` (nom, titre, description, arguments).
+`tools/godot.sh captures` prend toutes les captures de `tools/captures.json` (nom, titre, description, arguments).
+Elles sont **déterministes** : le temps du jeu avance à pas fixe (`--fixed-fps`) et le hasard est le même à chaque
+capture, si bien que deux séries du même code sont identiques au pixel près. Un ticket qui change le visuel ajoute sa
+capture à `tools/captures.json`.
 
 ## Définition de « terminé » pour une tâche
 

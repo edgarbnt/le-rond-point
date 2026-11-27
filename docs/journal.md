@@ -3,6 +3,15 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 27/11/2026 · Retrait de la galerie de captures des PR (ticket #50)
+
+**Fait**
+- Décision de l'auteur après essai : la galerie de captures des PR (ticket #47) était « plus galère qu'autre chose ».
+  Retirés : l'action « Captures », la publication sur la branche `captures` (supprimée), le lien du `README.md` et les
+  consignes associées.
+- Gardé pour le travail de l'agent : `tools/captures.json`, `tools/godot.sh captures` et les captures déterministes
+  (temps à pas fixe, même hasard). `tools/captures.py` ne fait plus que lister et prendre les captures.
+
 ## 27/11/2026 · Galerie de captures à chaque PR (ticket #47)
 
 **Fait**
