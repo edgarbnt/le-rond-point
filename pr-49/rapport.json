@@ -1,0 +1,202 @@
+{
+  "titre": "Captures de la PR #49",
+  "captures": [
+    {
+      "nom": "01-place",
+      "titre": "La place",
+      "description": "Vue de départ : la mairie, la place, la camionnette de M. Calculo, l'interface papeterie.",
+      "args": [
+        "--shot-at=1.5"
+      ],
+      "statut": "modifiée",
+      "part": 0.00262,
+      "avant": "avant/01-place.jpg",
+      "apres": "apres/01-place.jpg",
+      "diff": "diff/01-place.jpg"
+    },
+    {
+      "nom": "02-mairie",
+      "titre": "Dans la mairie",
+      "description": "Le joueur entre : vue en coupe, murs abaissés, noms des pièces.",
+      "args": [
+        "--spawn=0,1",
+        "--autowalk=3"
+      ],
+      "statut": "modifiée",
+      "part": 0.00125,
+      "avant": "avant/02-mairie.jpg",
+      "apres": "apres/02-mairie.jpg",
+      "diff": "diff/02-mairie.jpg"
+    },
+    {
+      "nom": "03-carrefour",
+      "titre": "Le carrefour",
+      "description": "Le carrefour du futur rond-point, ses cônes et ses panneaux STOP.",
+      "args": [
+        "--spawn=5,6",
+        "--yaw=0.8",
+        "--shot-at=1.5"
+      ],
+      "statut": "modifiée",
+      "part": 0.00073,
+      "avant": "avant/03-carrefour.jpg",
+      "apres": "apres/03-carrefour.jpg",
+      "diff": "diff/03-carrefour.jpg"
+    },
+    {
+      "nom": "04-menu",
+      "titre": "Le menu",
+      "description": "Écran titre : chemise cartonnée, logo panneau, boutons étiquettes.",
+      "args": [
+        "--menu",
+        "--shot-at=1"
+      ],
+      "statut": "identique",
+      "part": 0.00015,
+      "avant": "avant/04-menu.jpg",
+      "apres": "apres/04-menu.jpg",
+      "diff": null
+    },
+    {
+      "nom": "05-roles",
+      "titre": "Les 4 rôles",
+      "description": "Maire (écharpe), adjoint·e (badge), secrétaire générale (chemise verte), agent (gilet orange).",
+      "args": [
+        "--vitrine",
+        "--spawn=-6,6",
+        "--shot-at=1"
+      ],
+      "statut": "modifiée",
+      "part": 0.00563,
+      "avant": "avant/05-roles.jpg",
+      "apres": "apres/05-roles.jpg",
+      "diff": "diff/05-roles.jpg"
+    },
+    {
+      "nom": "06-expressions",
+      "titre": "Les 5 expressions",
+      "description": "Content, énervé, endormi, paniqué, fier.",
+      "args": [
+        "--vitrine=expressions",
+        "--spawn=-6,6",
+        "--shot-at=1"
+      ],
+      "statut": "modifiée",
+      "part": 0.00725,
+      "avant": "avant/06-expressions.jpg",
+      "apres": "apres/06-expressions.jpg",
+      "diff": "diff/06-expressions.jpg"
+    },
+    {
+      "nom": "07-matin-elections",
+      "titre": "Matin, élections (mars)",
+      "description": "Ambiance du matin au printemps des élections.",
+      "args": [
+        "--saison=elections",
+        "--heure=8:30",
+        "--yaw=0.5",
+        "--shot-at=1.5"
+      ],
+      "statut": "modifiée",
+      "part": 0.00232,
+      "avant": "avant/07-matin-elections.jpg",
+      "apres": "apres/07-matin-elections.jpg",
+      "diff": "diff/07-matin-elections.jpg"
+    },
+    {
+      "nom": "08-fin-apres-midi-travaux",
+      "titre": "Fin d'après-midi, travaux (octobre)",
+      "description": "Lumière rasante et feuillage d'automne.",
+      "args": [
+        "--saison=travaux",
+        "--heure=16:45",
+        "--yaw=0.5",
+        "--shot-at=1.5"
+      ],
+      "statut": "modifiée",
+      "part": 0.00161,
+      "avant": "avant/08-fin-apres-midi-travaux.jpg",
+      "apres": "apres/08-fin-apres-midi-travaux.jpg",
+      "diff": "diff/08-fin-apres-midi-travaux.jpg"
+    },
+    {
+      "nom": "09-midi-reception",
+      "titre": "Midi, réception (novembre)",
+      "description": "Novembre gris, arbres nus, guichet en pause déjeuner.",
+      "args": [
+        "--saison=reception",
+        "--heure=12:30",
+        "--yaw=0.5",
+        "--shot-at=1.5"
+      ],
+      "statut": "modifiée",
+      "part": 0.00111,
+      "avant": "avant/09-midi-reception.jpg",
+      "apres": "apres/09-midi-reception.jpg",
+      "diff": "diff/09-midi-reception.jpg"
+    },
+    {
+      "nom": "10-interface",
+      "titre": "L'interface complète",
+      "description": "Bulle de M. Calculo, objectif coché sur le post-it, étiquette d'action.",
+      "args": [
+        "--dire=0.5",
+        "--cocher=1",
+        "--action=Remettre le plan de situation",
+        "--yaw=0.3",
+        "--shot-at=4"
+      ],
+      "statut": "modifiée",
+      "part": 0.00102,
+      "avant": "avant/10-interface.jpg",
+      "apres": "apres/10-interface.jpg",
+      "diff": "diff/10-interface.jpg"
+    },
+    {
+      "nom": "11-objets-mairie",
+      "titre": "Les objets de la mairie",
+      "description": "Chemises de couleur avec leur pictogramme, tampon et stylos sur les bureaux.",
+      "args": [
+        "--spawn=0.3,-4.9",
+        "--shot-at=2.5",
+        "--sans-interface"
+      ],
+      "statut": "modifiée",
+      "part": 0.00095,
+      "avant": "avant/11-objets-mairie.jpg",
+      "apres": "apres/11-objets-mairie.jpg",
+      "diff": "diff/11-objets-mairie.jpg"
+    },
+    {
+      "nom": "12-porter",
+      "titre": "Porter",
+      "description": "Tampon dans la main droite, 3 chemises dans les bras, indicateur « Dans les bras 3/6 ».",
+      "args": [
+        "--porter=maire_tampon,conseil_vert,maire_rose,carrefour_orange",
+        "--yaw=0.7",
+        "--shot-at=2"
+      ],
+      "statut": "modifiée",
+      "part": 0.00236,
+      "avant": "avant/12-porter.jpg",
+      "apres": "apres/12-porter.jpg",
+      "diff": "diff/12-porter.jpg"
+    },
+    {
+      "nom": "13-viser",
+      "titre": "Viser un lancer",
+      "description": "Pointillés bleus de la trajectoire et post-it jaune au point d'arrivée.",
+      "args": [
+        "--porter=maire_rose",
+        "--viser=0.3",
+        "--face=0.9",
+        "--shot-at=2"
+      ],
+      "statut": "modifiée",
+      "part": 0.00213,
+      "avant": "avant/13-viser.jpg",
+      "apres": "apres/13-viser.jpg",
+      "diff": "diff/13-viser.jpg"
+    }
+  ]
+}
