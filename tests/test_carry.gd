@@ -165,3 +165,43 @@ func test_poser_face_a_un_bureau_le_pose_dessus() -> String:
 	await tree.process_frame  # le personnage doit avoir disparu avant le test suivant
 	var top := 0.75 + PropModelsScript.size("chemise").y / 2.0
 	return "" if y >= top - 0.005 and y < top + 0.1 else "la chemise est posée à y = %.2f au lieu de sur le bureau (%.2f)" % [y, top]
+
+
+func test_la_pile_passe_devant_le_visage_et_l_outil_est_dans_la_main() -> String:
+	var players := Node3D.new()
+	tree.root.add_child(players)
+	var player := Player.new()
+	player.name = "7"
+	player.peer_id = 7
+	players.add_child(player)
+	var items := {"t": "tampon"}
+	for i in 7:
+		items["c%d" % i] = "chemise"
+	var props := _props(items)
+	props.players_root = players
+	for id: String in items:
+		props.pick(7, id, false)
+	for i in 3:
+		await tree.physics_frame
+	var msg := ""
+	# la tête dans le repère du personnage (grosse tête de la planche, à l'échelle du modèle)
+	var model: Node3D = player.model
+	var half: Vector3 = PersonModel.HEAD_SIZE * PersonModel.SCALE / 2.0
+	var head := AABB(Vector3(-half.x, PersonModel.HEAD_Y * PersonModel.SCALE - half.y - 0.06, -half.z), half * 2.0 + Vector3(0, 0.12, 0))
+	var size: Vector3 = PropModelsScript.size("chemise")
+	for p: Node3D in props.carried_by(7)["pile"]:
+		var local := model.global_transform.affine_inverse() * p.global_transform
+		var box := AABB(local.origin - size / 2.0, size)
+		for c in 8:  # les coins de la chemise, de travers compris
+			var corner := local * (Vector3(size.x if c & 1 else 0.0, size.y if c & 2 else 0.0, size.z if c & 4 else 0.0) - size / 2.0)
+			box = box.expand(corner)
+		if box.intersects(head):
+			msg = "%s rentre dans la tête (%s)" % [p.prop_id, box]
+	var tool: Node3D = props.carried_by(7)["outil"]
+	var hand: Vector3 = model.right_hand().origin
+	if msg == "" and tool.global_position.distance_to(hand) > 0.1:
+		msg = "le tampon flotte à %.2f m de la main" % tool.global_position.distance_to(hand)
+	props.queue_free()
+	players.queue_free()
+	await tree.process_frame
+	return msg

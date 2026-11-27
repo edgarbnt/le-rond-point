@@ -7,7 +7,8 @@ const SPEED := 3.2
 const ACCEL := 12.0
 const TURN := 12.0
 const STACK_BASE := 0.47  ## hauteur du bas de la pile (mains tendues)
-const STACK_AHEAD := 0.3  ## distance de la pile devant le corps
+const STACK_AHEAD := 0.41  ## centre de la pile devant le corps : son bord arrière passe devant le visage (grosse tête)
+const STACK_LEFT := 0.06
 
 var peer_id := 1  ## identifiant réseau du joueur qui contrôle ce personnage
 var slot := 0  ## place 0 à 3 : couleur et position de départ
@@ -81,13 +82,12 @@ func carry_transform(kind: String, index: int) -> Transform3D:
 	var facing := model.global_basis.orthonormalized()
 	if index < 0:
 		var hand := model.right_hand().origin
-		if model.hold == 2:  # une pile dans les bras : l'outil dépasse à droite, pour qu'on le voie
-			hand -= facing.x * 0.16
 		var b := facing if kind != "stylo" else facing * Basis(Vector3.UP, -PI / 2.0)  # le stylo pointe devant
 		return Transform3D(b, hand - Vector3.UP * PropModels.size(kind).y * 0.3)
 	# pile : sur les mains tendues, chaque chemise un peu de travers (toujours la même pour une place donnée)
 	var h := PropModels.size(kind).y
-	var local := Vector3(sin(index * 1.7) * 0.02, STACK_BASE + index * (h + 0.003), STACK_AHEAD)
+	var side := STACK_LEFT if model.hold == 3 else 0.0  # main droite prise par un outil : la pile repose sur le bras gauche
+	var local := Vector3(sin(index * 1.7) * 0.02 + side, STACK_BASE + index * (h + 0.003), STACK_AHEAD)
 	var tilt := Basis(Vector3.UP, sin(index * 2.3) * 0.08)
 	return Transform3D(facing * tilt, model.global_transform * local)
 

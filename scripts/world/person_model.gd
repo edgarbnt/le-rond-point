@@ -38,7 +38,7 @@ const ATTRIBUTE_NODES := {"maire": "Echarpe", "adjoint": "Badge", "secretaire": 
 
 ## Expression du visage, réglée par set_expression() (aussi avant l'entrée dans l'arbre).
 @export var expression := FaceArt.DEFAULT
-var hold := 0  ## ce que porte le personnage : 0 rien, 1 un outil dans la main droite, 2 une pile dans les bras (ticket #27)
+var hold := 0  ## ce que porte le personnage : 0 rien, 1 un outil, 2 une pile, 3 une pile et un outil (ticket #27)
 
 static var _face_materials: Dictionary = {}
 
@@ -274,14 +274,17 @@ func animate_walk(phase: float, amount: float) -> void:
 	_apply_hold()
 
 
-## Les bras suivent ce qu'on porte : la pile tenue devant soi à deux bras, l'outil un peu levé.
+## Les bras suivent ce qu'on porte : la pile tenue devant soi à deux bras (au bras gauche seul si la main droite
+## tient un outil), l'outil un peu levé dans la main droite.
 ## Appliqué après la marche et les expressions : porter passe avant (on ne lâche pas sa pile en paniquant).
 func _apply_hold() -> void:
-	if hold == 2:
-		for arm in arms:
+	if hold == 0:
+		return
+	if hold >= 2:
+		for arm in (arms if hold == 2 else [arms[1]]):
 			arm.rotation.x = HOLD_STACK_ARMS
 			arm.rotation.z = 0.0
-	elif hold == 1:
+	if hold == 1 or hold == 3:
 		arms[0].rotation.x = HOLD_TOOL_ARM
 		arms[0].rotation.z = -0.12
 

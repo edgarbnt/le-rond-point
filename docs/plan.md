@@ -16,7 +16,7 @@
 | **Palier en cours** | P4 · Objets physiques et chaos |
 | **Prochaine action** | Ticket #28 · Lancer un objet, passe à un coéquipier |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 93 tests automatiques + test de coop (expressions, état de la partie, bulles, objet poussé, objet pris par le client) : tout passe |
+| **État des tests** | 94 tests automatiques + test de coop (expressions, état de la partie, bulles, objet poussé, objet pris par le client) : tout passe |
 
 ## Vue d'ensemble
 

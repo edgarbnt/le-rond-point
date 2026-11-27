@@ -25,7 +25,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	var held := props.carried_by(player.peer_id)
 	var stack: Array[Prop] = held["pile"]
-	player.model.hold = 2 if not stack.is_empty() else (1 if held["outil"] != null else 0)
+	player.model.hold = (2 if not stack.is_empty() else 0) + (1 if held["outil"] != null else 0)
 	if not player.is_local():
 		return
 	target = props.best_target(player)
