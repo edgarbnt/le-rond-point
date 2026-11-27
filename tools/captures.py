@@ -207,7 +207,8 @@ def commentaire(lignes, args):
         out.append("")
     autres = [l for l in lignes if l["statut"] == "identique" and l["apres"]]
     if autres:
-        out.append("<details><summary>Les %d captures identiques</summary>\n" % len(autres))
+        out.append("<details><summary>%s</summary>\n" % ("La capture identique" if len(autres) == 1
+                                                         else "Les %d captures identiques" % len(autres)))
         for l in autres:
             out.append("**%s · %s** : %s\n\n<img src=\"%s\" width=\"%d\">\n" % (
                 l["nom"], l["titre"], l["description"], _url(args, l["apres"]), LARGEUR_COMMENTAIRE * 2))
