@@ -18,6 +18,7 @@ const PUSH_REACH := 0.3  ## rayon du personnage autour de son axe (capsule : 0,2
 const PUSH_FACTOR := 1.25  ## l'objet part un peu plus vite que le joueur
 const PUSH_LIFT := 0.6  ## petit saut vers le haut (m/s) : l'objet décolle, c'est plus drôle
 const PUSH_COOLDOWN := 0.2
+const MAX_FLIGHT := 3.0  ## au-delà, un objet lancé n'est plus une passe qu'on peut attraper
 const LOST_BELOW := -10.0  ## tombé hors du monde : remis à sa place de départ (bug, pas un jeu)
 
 var prop_id := ""  ## identifiant unique (data/objets.json), nom du nœud
@@ -30,6 +31,8 @@ var net_pos := Vector3.ZERO
 var net_rot := Quaternion.IDENTITY
 var carrier := 0  ## identifiant réseau du joueur qui porte l'objet (0 : personne)
 var carry_index := -1  ## -1 : outil dans la main ; 0, 1, 2… : place dans la pile (0 en bas)
+var thrown_by := 0  ## (hôte) joueur qui vient de lancer l'objet, tant qu'il vole (0 sinon)
+var flight_time := 0.0  ## (hôte) temps de vol depuis le lancer
 
 var model: Node3D
 var _push_cooldown := 0.0
@@ -114,6 +117,10 @@ func _physics_process(delta: float) -> void:
 		_follow_carrier()
 		return
 	if is_authority():
+		if thrown_by != 0:
+			flight_time += delta
+			if flight_time > MAX_FLIGHT or (flight_time > 0.3 and linear_velocity.length() < 0.05):
+				thrown_by = 0  # il s'est posé (ou a assez volé) : ce n'est plus une passe
 		_push_cooldown = maxf(_push_cooldown - delta, 0.0)
 		_push_by_players()
 		if global_position.y < LOST_BELOW:
@@ -170,6 +177,19 @@ func release_at(where: Transform3D) -> void:
 	teleport(where)
 	net_pos = where.origin
 	net_rot = where.basis.get_rotation_quaternion()
+
+
+## Hôte : l'objet part de `from` avec cette vitesse (il tourne un peu sur lui-même, c'est plus vivant).
+func launch(from: Transform3D, vel: Vector3, peer: int) -> void:
+	release_at(from)
+	linear_velocity = vel
+	angular_velocity = Vector3(randf_range(-2, 2), randf_range(-4, 4), randf_range(-2, 2))
+	thrown_by = peer
+	flight_time = 0.0
+
+
+func is_flying() -> bool:
+	return thrown_by != 0
 
 
 ## Hôte : publie la position seulement si elle a changé (sinon rien ne part sur le réseau).

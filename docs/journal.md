@@ -3,6 +3,29 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 27/11/2026 · Lancer un objet, passe à un coéquipier (ticket #28)
+
+**Fait**
+- Touche « lancer » (R, gâchette RB) : maintenir pour viser et charger (force selon la durée, plafonnée en 0,9 s),
+  relâcher pour lancer l'objet du dessus de la pile, ou l'outil. L'étiquette dit « Lancer la chemise rose » [R].
+- Visée (`AimPreview`, seulement chez celui qui vise) : pointillés à l'encre bleue le long de la trajectoire et un
+  post-it jaune là où l'objet va tomber ; la trajectoire s'arrête au premier obstacle (bureau, mur, toit).
+- Aide à la visée (`ThrowMath.assist`) : un coéquipier dans un cône de 22° devant soi attire le lancer, de 6° au plus.
+- Réseau : le lanceur envoie la vitesse à l'hôte, qui la **plafonne** et lâche l'objet ; la trajectoire n'est calculée
+  que chez l'hôte. Attraper : un objet lancé qui passe à moins de 50 cm d'un joueur est attrapé si sa main droite est
+  libre (bras vides ou une pile : la passe va sur la pile) ; avec un outil en main, il lui rebondit dessus. On ne
+  rattrape pas ce qu'on vient de lancer.
+- Pas de téléportation « de sécurité » : un objet lancé sur un toit y reste (testé).
+- Test de coop : le client prend deux chemises et en lance une par-dessus le comptoir ; `coop-test` compare sa position
+  finale chez l'hôte et le client (écart 0,000 m). Capture `13-viser.png`, argument `--face=RADIANS` pour orienter le
+  joueur dans les captures.
+- Ticket #47 créé à la demande de l'auteur : une galerie de captures avant / après sur chaque PR, pour repérer les bugs
+  visuels sans lancer le jeu.
+
+**Décisions notables**
+- Pointillés de visée en bleu encre plutôt qu'en papier blanc : le blanc disparaissait sur la pierre de la place.
+- Pour attraper, il faut la main droite libre : c'est la lecture de « bras libres ou une pile » du ticket.
+
 ## 27/11/2026 · La pile traverse le visage, le tampon flotte (ticket #45)
 
 **Fait**

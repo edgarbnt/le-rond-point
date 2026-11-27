@@ -13,8 +13,14 @@ const PICK_HEIGHT := 1.35  ## on prend sur une table ou un comptoir, pas sur une
 const HOST_TOLERANCE := 1.2  ## marge de l'hôte sur la portée (le joueur a pu bouger pendant l'envoi)
 const DROP_AHEAD := 0.6
 const DROP_HEIGHT := 0.25
+const CATCH_RADIUS := 0.5  ## un objet lancé qui passe à moins de 50 cm d'un joueur est attrapé (ou rebondit)
+const CATCH_LOW := 0.15  ## hauteur du torse : des genoux…
+const CATCH_HIGH := 1.25  ## …à un peu au-dessus de la tête
+const SELF_CATCH_DELAY := 0.5  ## on ne rattrape pas ce qu'on vient de lancer
+const THROW_AHEAD := 0.25  ## l'objet part un peu devant la main ou la pile (pas dans son propre corps)
 
 var players_root: Node  ## nœud des joueurs (pour vérifier la portée et poser devant le joueur)
+var last_throw_id := ""  ## dernier objet lancé (tests réseau)
 
 var spawner: MultiplayerSpawner
 
@@ -193,6 +199,85 @@ func drop(peer: int) -> Prop:
 	_release(p, peer)
 	Log.info("objets", "Joueur %d pose %s" % [peer, p.prop_id])
 	return p
+
+
+## Le joueur local lance l'objet du dessus de sa pile (ou son outil) avec cette vitesse.
+func request_throw(vel: Vector3) -> void:
+	var held := carried_by(multiplayer.get_unique_id())
+	var top: Prop = (held["pile"] as Array).back() if not (held["pile"] as Array).is_empty() else held["outil"]
+	if top != null:
+		last_throw_id = top.prop_id
+	if is_multiplayer_authority():
+		throw(multiplayer.get_unique_id(), vel)
+	else:
+		_rpc_throw.rpc_id(1, vel)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_throw(vel: Vector3) -> void:
+	if is_multiplayer_authority():
+		throw(multiplayer.get_remote_sender_id(), vel)
+
+
+## Hôte : le joueur `peer` lance l'objet du dessus de sa pile (ou son outil). La trajectoire est calculée ici seulement.
+## La vitesse reçue est plafonnée (un client ne peut pas lancer plus fort que le jeu ne le permet).
+func throw(peer: int, vel: Vector3) -> Prop:
+	var held := carried_by(peer)
+	var stack: Array[Prop] = held["pile"]
+	var p: Prop = stack.back() if not stack.is_empty() else held["outil"]
+	if p == null:
+		return null
+	var v := vel.limit_length(ThrowMath.MAX_SPEED)
+	var from := Transform3D(p.global_basis, p.global_position)
+	var player := _player(peer)
+	if player != null:
+		var at := player.carry_transform(p.kind, p.carry_index)
+		from = Transform3D(at.basis, at.origin + player.forward() * THROW_AHEAD + Vector3.UP * 0.05)
+	p.launch(from, v, peer)
+	last_throw_id = p.prop_id
+	Log.info("objets", "Joueur %d lance %s à %.1f m/s" % [peer, p.prop_id, v.length()])
+	return p
+
+
+## Hôte : un objet lancé qui passe près d'un joueur est attrapé, si ses mains sont libres (bras vides ou une pile) ;
+## sinon il lui rebondit dessus (collision normale).
+func _physics_process(_delta: float) -> void:
+	if not is_multiplayer_authority() or players_root == null:
+		return
+	for p in all():
+		if not p.is_flying():
+			continue
+		for node in players_root.get_children():
+			var player := node as Player
+			if player == null or (player.peer_id == p.thrown_by and p.flight_time < SELF_CATCH_DELAY):
+				continue
+			if catch_reach(p.global_position, player.global_position) and can_catch(player.peer_id):
+				_catch(p, player.peer_id)
+				break
+
+
+## Un objet à cette position est-il à portée d'attrape pour un joueur à cette position ?
+static func catch_reach(prop_pos: Vector3, player_pos: Vector3) -> bool:
+	var dy := prop_pos.y - player_pos.y
+	return dy >= CATCH_LOW and dy <= CATCH_HIGH and Vector2(prop_pos.x - player_pos.x, prop_pos.z - player_pos.z).length() <= CATCH_RADIUS
+
+
+## On attrape si la main droite est libre : bras vides, ou une pile (on la pose dessus). Avec un outil en main : raté.
+func can_catch(peer: int) -> bool:
+	return carried_by(peer)["outil"] == null
+
+
+func _catch(p: Prop, peer: int) -> void:
+	var thrower := p.thrown_by
+	var stack: Array[Prop] = carried_by(peer)["pile"]
+	p.thrown_by = 0
+	if PropModels.is_hand_tool(p.kind):
+		p.hold_by(peer, -1)
+	else:
+		p.hold_by(peer, stack.back().carry_index + 1 if not stack.is_empty() else 0)
+	p.linear_velocity = Vector3.ZERO
+	p.angular_velocity = Vector3.ZERO
+	Log.info("objets", "Joueur %d attrape %s (lancé par %d)" % [peer, p.prop_id, thrower])
 
 
 ## Hôte : un joueur part, il lâche tout là où il est.

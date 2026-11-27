@@ -29,8 +29,12 @@ extends Node3D
 ##   --expect-objets=13         avec --net-report : vérifie le nombre d'objets (et avec --expect-pousse, qu'il a bougé)
 ##   --expect-pousse            avec --expect-objets : vérifie que « place_kraft » a bougé et qu'il est arrivé de l'hôte
 ##   --porter=maire_tampon,maire_rose   le joueur local reçoit ces objets au départ (captures)
-##   --prendre=3.6              le joueur local prend l'objet le plus proche 3,6 s après son apparition (test de coop)
+##   --prendre=3.6              le joueur local prend les 2 objets les plus proches, 3,6 s après son apparition (test de coop)
 ##   --expect-porte             avec --net-report : vérifie que le joueur client porte un objet (chez l'hôte et chez lui)
+##   --face=1.57                orientation du joueur local au départ (radians, 0 : vers la route) (captures)
+##   --viser=0.7                le joueur local vise avec cette force (0 à 1) : trajectoire affichée (captures)
+##   --lancer=4.6               le joueur local lance ce qu'il porte 4,6 s après son apparition, force 0,7 (test de coop)
+##   --expect-lancer            avec --net-report : affiche LANCER_TEST (position de l'objet lancé), comparée par coop-test
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -55,7 +59,8 @@ var _expression_set := false
 var _said := false
 var _kicked := false
 var _given := false
-var _picked := false
+var _picks := 0
+var _thrown := false
 var _me_since := -1.0  ## moment où le joueur local est apparu (un client attend la connexion : durée variable)
 
 
@@ -319,12 +324,20 @@ func _physics_process(delta: float) -> void:
 	if me != null and _me_since < 0.0:
 		_me_since = _sim_time
 	var me_time := _sim_time - _me_since  # temps depuis l'apparition : la marche ne dépend pas de la durée de connexion
-	if me != null and _args.has("prendre") and not _picked and me_time >= float(_args["prendre"]):
-		_picked = true  # test de coop : prendre l'objet le plus proche, comme avec la touche d'action
+	if me != null and _args.has("prendre") and _picks < 2 and me_time >= float(_args["prendre"]) + _picks * 0.4:
+		_picks += 1  # test de coop : prendre l'objet le plus proche, comme avec la touche d'action (deux fois)
 		var target := objects.best_target(me)
 		Log.info("test", "Le joueur %d prend %s" % [me.peer_id, target.prop_id if target != null else "rien (aucun objet à portée)"])
 		if target != null:
 			objects.request_pick(target.prop_id)
+	if me != null and _args.has("face") and me_time < 0.1:
+		me.model.rotation.y = float(_args["face"])
+	if me != null and _args.has("viser"):
+		(me.get_node("Mains") as Hands).forced_power = float(_args["viser"])
+	if me != null and _args.has("lancer") and not _thrown and me_time >= float(_args["lancer"]):
+		_thrown = true  # test de coop : lancer ce qu'on porte, comme en relâchant la touche
+		Log.info("test", "Le joueur %d lance" % me.peer_id)
+		(me.get_node("Mains") as Hands).throw_now(0.7)
 	if me != null and _args.has("autowalk"):
 		me.forced_input = Vector2(0, 1) if me_time < float(_args["autowalk"]) else Vector2.ZERO
 	if _args.has("net-report") and not _reported and _sim_time >= float(_args["net-report"]):
@@ -363,11 +376,14 @@ func _net_report() -> void:
 		var carry_ok := true
 		if _args.has("expect-porte"):  # le joueur client porte un objet, chez lui comme chez l'hôte
 			carry_ok = _check_carry()
+		var throw_ok := true
+		if _args.has("expect-lancer"):  # l'objet lancé par le client a atterri (même position chez les deux : coop-test)
+			throw_ok = _check_throw()
 		var state_ok := true
 		if _args.has("expect-budget"):  # l'état de la partie est arrivé de l'hôte
 			state_ok = game_state.budget == int(_args["expect-budget"])
 		Log.info("test", "État : budget %d, popularité %.0f %%, %s" % [game_state.budget, game_state.popularity, Ambiance.format_hour(game_state.hour)])
-		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok else "COOP ÉCHEC")
+		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok else "COOP ÉCHEC")
 	if not _args.has("quit-at"):
 		get_tree().quit()
 
@@ -386,6 +402,18 @@ func _check_objects() -> bool:
 	if _args.has("expect-pousse"):
 		ok = ok and moved > 0.5 and (p.is_authority() or p.has_received())
 	return ok
+
+
+## Test de coop « lancer » : l'objet lancé par le client (le dernier lancé) ne vole plus et n'est plus porté.
+## La ligne LANCER_TEST est comparée entre l'hôte et le client par tools/godot.sh coop-test.
+func _check_throw() -> bool:
+	var p := objects.find(objects.last_throw_id)
+	if p == null:
+		Log.warn("test", "Aucun objet lancé")
+		return false
+	var pos := p.global_position
+	Log.info("test", "LANCER_TEST %.3f %.3f %.3f (%s, porté : %s)" % [pos.x, pos.y, pos.z, p.prop_id, p.is_carried()])
+	return not p.is_carried() and pos.distance_to(p.home.origin) > 0.5
 
 
 ## Test de coop « prendre » : le joueur client (pas l'hôte) porte au moins un objet, vu d'ici.

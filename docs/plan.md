@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 27/11/2026 |
 | **Palier en cours** | P4 · Objets physiques et chaos |
-| **Prochaine action** | Ticket #28 · Lancer un objet, passe à un coéquipier |
+| **Prochaine action** | Ticket #29 · La pile qui vacille et qui tombe (puis #47 · galerie de captures à chaque PR) |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 94 tests automatiques + test de coop (expressions, état de la partie, bulles, objet poussé, objet pris par le client) : tout passe |
+| **État des tests** | 102 tests automatiques + test de coop (expressions, état de la partie, bulles, objet poussé, objet pris et lancé par le client) : tout passe |
 
 ## Vue d'ensemble
 
@@ -110,7 +110,7 @@ date de l'éphéméride selon la journée (#24) en P6.
 - [ ] Statistiques pour les trophées (chutes, lancers, coups de tampon) (#32)
 - [ ] Chaises de bureau à roulettes (#35)
 - [ ] Émotes : applaudir, râler, montrer du doigt (ping), klaxon (#36)
-- [ ] Test automatique : un objet lancé par le client arrive au même endroit chez l'hôte (#28 ; partie à 2 et clôture : #33)
+- [x] Test automatique : un objet lancé par le client arrive au même endroit chez l'hôte (#28 ; partie à 2 et clôture : #33)
 
 **Terminé quand** : à 2 en réseau, on se lance un dossier, on se bouscule, on se tamponne, et c'est drôle.
 
