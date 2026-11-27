@@ -4,13 +4,14 @@
 #   tools/godot.sh shot sortie.png [--args]     capture d'écran (écran virtuel xvfb ; SHOT_SIZE=1920x1080 pour changer la taille)
 #   tools/godot.sh run                          lance le jeu (avec écran)
 #   tools/godot.sh coop-test                    lance un hôte + un client en local et vérifie la coop
-#   tools/godot.sh captures [dossier]           série de captures de référence (lieux, menu, rôles, expressions, ambiances, interface, objets)
+#   tools/godot.sh captures [dossier]           série de captures de référence (liste : tools/captures.json)
 #   tools/godot.sh journaux                     affiche le dernier journal de partie
 #   tools/godot.sh import                       importe les ressources
 set -euo pipefail
 GODOT_VERSION="4.5-stable"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIR="$ROOT/.tools/godot"
+PROJECT="${GODOT_PROJECT:-$ROOT}"  # le projet à lancer (la galerie des PR prend aussi les captures d'un checkout de main)
 BIN="$DIR/Godot_v${GODOT_VERSION}_linux.x86_64"
 
 ensure() {
@@ -24,7 +25,7 @@ ensure() {
   fi
 }
 
-import() { "$BIN" --headless --path "$ROOT" --import >/dev/null 2>&1 || true; }
+import() { "$BIN" --headless --path "$PROJECT" --import >/dev/null 2>&1 || true; }
 
 cmd="${1:-help}"; shift || true
 case "$cmd" in
@@ -35,7 +36,7 @@ case "$cmd" in
     out="$(realpath -m "${1:-$ROOT/.tools/shot.png}")"; shift || true
     size="${SHOT_SIZE:-1280x720}"  # ex. SHOT_SIZE=1920x1080 tools/godot.sh shot …
     xvfb-run -a -s "-screen 0 ${size}x24" "$BIN" --rendering-driver opengl3 --resolution "$size" \
-      --path "$ROOT" -- --screenshot="$out" "$@" 2>&1 | grep -v -E "ALSA|audio|^\s*at: " || true
+      --path "$PROJECT" -- --screenshot="$out" "$@" 2>&1 | grep -v -E "ALSA|audio|^\s*at: " || true
     [ -f "$out" ] && echo "Capture : $out" ;;
   coop-test)
     ensure; import
@@ -60,20 +61,8 @@ case "$cmd" in
     grep -q "COOP OK" "$logs/hote.txt" && grep -q "COOP OK" "$logs/client.txt" && [ "$objets_ok" = "oui" ] && [ "$lancer_ok" = "oui" ] && echo "Coop : OK" || { echo "Coop : ÉCHEC"; exit 1; } ;;
   captures)
     ensure; import
-    dir="$(realpath -m "${1:-$ROOT/.tools/captures}")"; mkdir -p "$dir"
-    "$0" shot "$dir/01-place.png" --shot-at=1.5 >/dev/null
-    "$0" shot "$dir/02-mairie.png" --spawn=0,1 --autowalk=3 >/dev/null
-    "$0" shot "$dir/03-carrefour.png" --spawn=5,6 --yaw=0.8 --shot-at=1.5 >/dev/null
-    "$0" shot "$dir/04-menu.png" --menu --shot-at=1 >/dev/null
-    "$0" shot "$dir/05-roles.png" --vitrine --spawn=-6,6 --shot-at=1 >/dev/null
-    "$0" shot "$dir/06-expressions.png" --vitrine=expressions --spawn=-6,6 --shot-at=1 >/dev/null
-    "$0" shot "$dir/07-matin-elections.png" --saison=elections --heure=8:30 --yaw=0.5 --shot-at=1.5 >/dev/null
-    "$0" shot "$dir/08-fin-apres-midi-travaux.png" --saison=travaux --heure=16:45 --yaw=0.5 --shot-at=1.5 >/dev/null
-    "$0" shot "$dir/09-midi-reception.png" --saison=reception --heure=12:30 --yaw=0.5 --shot-at=1.5 >/dev/null
-    "$0" shot "$dir/10-interface.png" --dire=0.5 --cocher=1 --action="Remettre le plan de situation" --yaw=0.3 --shot-at=4 >/dev/null
-    "$0" shot "$dir/11-objets-mairie.png" --spawn=0.3,-4.9 --shot-at=2.5 --sans-interface >/dev/null
-    "$0" shot "$dir/12-porter.png" --porter=maire_tampon,conseil_vert,maire_rose,carrefour_orange --yaw=0.7 --shot-at=2 >/dev/null
-    "$0" shot "$dir/13-viser.png" --porter=maire_rose --viser=0.3 --face=0.9 --shot-at=2 >/dev/null
+    dir="$(realpath -m "${1:-$ROOT/.tools/captures}")"
+    python3 "$ROOT/tools/captures.py" prendre "$dir"
     ls "$dir" ;;
   journaux)
     d="$HOME/.local/share/godot/app_userdata/Le Rond-Point/logs"

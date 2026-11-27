@@ -73,10 +73,12 @@ et passer au ticket suivant plutôt que d'inventer.
 ```bash
 tools/godot.sh test                                   # doit afficher « 0 échec(s) »
 tools/godot.sh coop-test                              # doit afficher « Coop : OK »
-tools/godot.sh captures                               # captures de référence dans .tools/captures/
+tools/godot.sh captures                               # captures de référence (tools/captures.json) dans .tools/captures/
 tools/godot.sh shot /chemin/capture.png --autowalk=3  # puis regarder l'image
 ```
 
 Options de capture (après le nom du fichier) : `--autowalk=SECONDES`, `--spawn=x,z`, `--yaw=RADIANS`, `--shot-at=SECONDES`.
 Pour tout changement visuel, faire une capture et la regarder avant de dire que c'est fait.
+Un nouvel écran ou une nouvelle mécanique visible : ajouter sa capture à `tools/captures.json`. À chaque PR, l'action
+« Captures » commente la PR avec les captures modifiées (avant / après) : regarder ce commentaire après avoir poussé.
 Le rendu ici est logiciel et lent : juger le rendu sur la capture, pas la fluidité.
