@@ -38,6 +38,9 @@ extends Node3D
 ##   --pencher=0.3,0.2          la pile du joueur local penche de cet angle (radians, x et z du monde) (captures)
 ##   --renverser=6              la pile du joueur local tombe 6 s après son apparition (test de coop)
 ##   --expect-renverse          avec --net-report : affiche PILE_TEST (position d'un document tombé), comparée par coop-test
+##   --tomber=1.2               le joueur local est renversé 1,2 s après son apparition (captures)
+##   --bousculer                (hôte) bouscule l'autre joueur 0,6 s après l'avoir vu lancer un objet (test de coop)
+##   --expect-chute             avec --net-report : le joueur client est tombé et a tout lâché ; CHUTE_TEST comparée par coop-test
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -66,6 +69,10 @@ var _picks := 0
 var _thrown := false
 var _toppled := false
 var _first_picked := ""
+var _fell := false
+var _face_seen := false
+var _bumped := false
+var _throw_seen_at := -1.0
 var _me_since := -1.0  ## moment où le joueur local est apparu (un client attend la connexion : durée variable)
 
 
@@ -354,6 +361,21 @@ func _physics_process(delta: float) -> void:
 		_toppled = true  # test de coop : la pile tombe, comme dans un virage trop serré
 		Log.info("test", "La pile du joueur %d tombe (test)" % me.peer_id)
 		(me.get_node("Mains") as Hands).topple_now(objects)
+	if me != null and _args.has("tomber") and not _fell and me_time >= float(_args["tomber"]):
+		_fell = true  # captures : le joueur local est renversé
+		me.knock_down(me.forward())
+	if me != null and _args.has("bousculer") and not _bumped and multiplayer.is_server():
+		if objects.last_throw_id != "" and _throw_seen_at < 0.0:
+			_throw_seen_at = _sim_time
+		if _throw_seen_at >= 0.0 and _sim_time >= _throw_seen_at + 0.6:
+			for p: Player in players.get_children():
+				if p != me:
+					_bumped = true  # test de coop : comme si l'hôte lui avait foncé dessus en courant
+					me.bump(p, (p.global_position - me.global_position).normalized())
+	if _args.has("expect-expression") and not _face_seen:
+		for p: Player in players.get_children():
+			if not p.is_local() and p.model.expression == str(_args["expect-expression"]):
+				_face_seen = true
 	if me != null and _args.has("autowalk"):
 		me.forced_input = Vector2(0, 1) if me_time < float(_args["autowalk"]) else Vector2.ZERO
 	if _args.has("net-report") and not _reported and _sim_time >= float(_args["net-report"]):
@@ -377,12 +399,8 @@ func _net_report() -> void:
 		for id: int in moved:
 			if moved[id] > 1.5:
 				someone_moved = true
-		var faces_ok := true
-		if _args.has("expect-expression"):  # l'expression de l'autre joueur est arrivée par le réseau
-			faces_ok = false
-			for p: Player in players.get_children():
-				if not p.is_local() and p.model.expression == str(_args["expect-expression"]):
-					faces_ok = true
+		# l'expression de l'autre joueur est arrivée par le réseau (à un moment de la partie : une chute la change ensuite)
+		var faces_ok := _face_seen or not _args.has("expect-expression")
 		var dialogue_ok := true
 		if _args.has("expect-dialogue"):  # la réplique de l'hôte est arrivée ici
 			dialogue_ok = Dialogue.current().received_count > 0
@@ -398,11 +416,14 @@ func _net_report() -> void:
 		var topple_ok := true
 		if _args.has("expect-renverse"):  # un document de la pile tombée (même position chez les deux : coop-test)
 			topple_ok = _check_topple()
+		var fall_ok := true
+		if _args.has("expect-chute"):  # le client est tombé et a tout lâché, vu d'ici
+			fall_ok = _check_fall()
 		var state_ok := true
 		if _args.has("expect-budget"):  # l'état de la partie est arrivé de l'hôte
 			state_ok = game_state.budget == int(_args["expect-budget"])
 		Log.info("test", "État : budget %d, popularité %.0f %%, %s" % [game_state.budget, game_state.popularity, Ambiance.format_hour(game_state.hour)])
-		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok and topple_ok else "COOP ÉCHEC")
+		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok and topple_ok and fall_ok else "COOP ÉCHEC")
 	if not _args.has("quit-at"):
 		get_tree().quit()
 
@@ -433,6 +454,23 @@ func _check_throw() -> bool:
 	var pos := p.global_position
 	Log.info("test", "LANCER_TEST %.3f %.3f %.3f (%s, porté : %s)" % [pos.x, pos.y, pos.z, p.prop_id, p.is_carried()])
 	return not p.is_carried() and pos.distance_to(p.home.origin) > 0.5
+
+
+## Test de coop « bousculade » : le joueur client est tombé (vu d'ici), ne porte plus rien, et l'objet qu'il avait
+## est par terre. La ligne CHUTE_TEST est comparée entre l'hôte et le client par tools/godot.sh coop-test.
+func _check_fall() -> bool:
+	for p: Player in players.get_children():
+		if p.peer_id == 1:
+			continue
+		var held := objects.carried_by(p.peer_id)
+		var n: int = (held["pile"] as Array).size() + (1 if held["outil"] != null else 0)
+		var id: String = objects.last_scatter_ids[0] if not objects.last_scatter_ids.is_empty() else _first_picked
+		var obj := objects.find(id)
+		var pos := obj.global_position if obj != null else Vector3.ZERO
+		Log.info("test", "CHUTE_TEST %.3f %.3f %.3f (joueur %d tombé %d fois, porte encore %d objet(s), %s)"
+			% [pos.x, pos.y, pos.z, p.peer_id, p.tumbles, n, id])
+		return p.tumbles > 0 and n == 0 and obj != null and not obj.is_carried()
+	return false
 
 
 ## Test de coop « pile qui tombe » : le document qui était dans la pile du client est par terre (pas porté).

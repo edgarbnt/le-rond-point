@@ -38,6 +38,10 @@ const ATTRIBUTE_NODES := {"maire": "Echarpe", "adjoint": "Badge", "secretaire": 
 
 ## Expression du visage, réglée par set_expression() (aussi avant l'entrée dans l'arbre).
 @export var expression := FaceArt.DEFAULT
+var tumble_time := -1.0  ## temps écoulé dans la chute (-1 : debout) (ticket #30)
+var tumble_duration := 0.0
+var _tumble_axis := Vector3.RIGHT  ## axe de bascule, dans le repère du personnage
+var _tumble_angle := PI / 2.0  ## à plat (chute) ou un peu penché (trébucher)
 var hold := 0  ## ce que porte le personnage : 0 rien, 1 un outil, 2 une pile, 3 une pile et un outil (ticket #27)
 
 static var _face_materials: Dictionary = {}
@@ -289,6 +293,61 @@ func _apply_hold() -> void:
 		arms[0].rotation.z = -0.12
 
 
+## Chute en poupée de chiffon (ou simple trébuchement) vers `direction` (horizontale, repère du monde).
+## Le personnage bascule autour de ses pieds, la grosse tête rebondit, bras et jambes s'agitent, puis il se relève.
+## Purement visuel : le corps de collision du joueur reste debout (pas de personnage coincé dans le sol ou un mur).
+func tumble(direction: Vector3, duration: float, full := true) -> void:
+	var local := global_basis.orthonormalized().inverse() * Vector3(direction.x, 0, direction.z)
+	if local.length() < 0.01:
+		local = Vector3.FORWARD
+	_tumble_axis = Vector3.UP.cross(local.normalized()).normalized()  # le haut du corps part vers `direction`
+	_tumble_angle = PI / 2.0 if full else 0.45
+	tumble_duration = duration
+	tumble_time = 0.0
+
+
+func is_tumbling() -> bool:
+	return tumble_time >= 0.0
+
+
+## Angle de bascule à l'instant t d'une chute de durée d (0 debout, `full` à plat) : la chute (avec un petit rebond
+## en touchant le sol), le temps au sol, puis le relevé. Pur calcul (testé).
+static func tumble_angle(t: float, d: float, full: float) -> float:
+	var fall := minf(0.3, d * 0.3)
+	var rise := minf(0.5, d * 0.35)
+	if t < 0.0 or t >= d:
+		return 0.0
+	if t < fall:
+		var k := t / fall
+		return full * k * k  # on tombe de plus en plus vite
+	if t < d - rise:
+		var bounce := absf(sin((t - fall) * 14.0)) * exp(-(t - fall) * 6.0) * 0.12
+		return full * (1.0 - bounce)  # rebond en touchant le sol
+	var r := (t - (d - rise)) / rise
+	return full * (1.0 - r * r * (3.0 - 2.0 * r))  # on se relève
+
+
+func _apply_tumble(delta: float) -> void:
+	if tumble_time < 0.0 or _root == null:
+		return
+	tumble_time += delta
+	if tumble_time >= tumble_duration:
+		tumble_time = -1.0
+		_root.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * SCALE), Vector3.ZERO)
+		head.position = Vector3(0, HEAD_Y, 0)
+		return
+	var t := tumble_time
+	var angle := tumble_angle(t, tumble_duration, _tumble_angle)
+	_root.transform = Transform3D(Basis(_tumble_axis, angle).scaled(Vector3.ONE * SCALE), Vector3.ZERO)
+	var flail := exp(-t * 1.5)  # bras et jambes s'agitent, de moins en moins
+	for i in arms.size():
+		arms[i].rotation = Vector3(sin(t * 17.0 + i * 2.0) * 1.3 * flail - 0.4, 0, (1.0 if i else -1.0) * (0.6 + 0.5 * flail))
+	for i in legs.size():
+		legs[i].rotation.x = sin(t * 13.0 + i * 3.0) * 0.8 * flail
+	# la grosse tête rebondit en touchant le sol (planche de DA : « drôle quand ça tombe »)
+	head.position = Vector3(0, HEAD_Y + absf(sin(t * 11.0)) * 0.12 * exp(-t * 2.5), 0)
+
+
 ## Main droite (bout du bras droit), dans le repère du monde : là où se tient l'outil.
 func right_hand() -> Transform3D:
 	return arms[0].global_transform * Transform3D(Basis.IDENTITY, Vector3(0, -0.42, 0.05))
@@ -329,3 +388,4 @@ func _process(delta: float) -> void:
 			bob = sin(t * 2.0) * 0.012 * still
 	_body.position.y = _walk_bob + bob
 	_apply_hold()
+	_apply_tumble(delta)
