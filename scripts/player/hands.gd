@@ -1,10 +1,14 @@
 class_name Hands
 extends Node
-## Les mains d'un joueur (tickets #27, #28) : prendre (touche d'action), poser (touche « poser »), lancer (maintenir
+## Les mains d'un joueur (tickets #27, #28, #29) : prendre (touche d'action), poser (touche « poser »), lancer (maintenir
 ## la touche « lancer » pour viser, relâcher pour lancer), et ce qui va avec :
 ## posture des bras selon ce qu'on porte (chez tout le monde), étiquette d'action et indicateur « Dans les bras »
 ## (seulement pour le joueur de cet ordinateur).
 ## Les décisions (qui porte quoi) sont prises par l'hôte : voir Props.pick / Props.drop.
+## La pile vacille (ticket #29) : le joueur local calcule son inclinaison (StackMath) et l'envoie aux autres ;
+## si elle tombe, il demande à l'hôte de la faire tomber (Props.topple).
+
+const PANIC_TIME := 1.2  ## secondes de panique quand la pile tombe
 
 var player: Player
 var target: Prop  ## objet que le joueur local prendrait en appuyant sur la touche d'action
@@ -12,6 +16,12 @@ var aiming := false  ## touche « lancer » maintenue : on charge et on vise
 var charge := 0.0  ## durée d'appui (secondes)
 var forced_power := -1.0  ## captures et tests : visée figée à cette force (0 à 1), sans touche
 var preview: AimPreview
+var forced_tilt := Vector2.ZERO  ## captures : pile penchée de cet angle (radians, x et z du monde), sans calcul
+var _stack_state := {}
+var _last_velocity := Vector3.ZERO
+var _topple_cooldown := 0.0
+var _panic_time := 0.0
+var _expression_before := ""
 var _label := ""  ## texte de l'étiquette affichée par ces mains (pour ne cacher que la nôtre)
 var _colors: Array = []
 
@@ -35,6 +45,7 @@ func _physics_process(delta: float) -> void:
 	player.model.hold = (2 if not stack.is_empty() else 0) + (1 if held["outil"] != null else 0)
 	if not player.is_local():
 		return
+	_update_stack(props, stack.size(), delta)
 	_update_aim(props, held, delta)
 	target = props.best_target(player)
 	var top: Prop = stack.back() if not stack.is_empty() else held["outil"]
@@ -132,3 +143,45 @@ func throw_now(force: float) -> void:
 	var a := aim(props, force)
 	if not a.is_empty():
 		props.request_throw(a["vel"])
+
+
+# ---------------------------------------------------------------- la pile qui vacille (ticket #29)
+
+func _update_stack(props: Props, count: int, delta: float) -> void:
+	var v := Vector3(player.velocity.x, 0, player.velocity.z)
+	var accel := (v - _last_velocity) / maxf(delta, 0.0001)
+	_last_velocity = v
+	_topple_cooldown = maxf(_topple_cooldown - delta, 0.0)
+	_update_panic(delta)
+	if forced_tilt != Vector2.ZERO:
+		player.stack_tilt = forced_tilt if count > 0 else Vector2.ZERO
+		player.net_tilt = player.stack_tilt
+		return
+	var falls := StackMath.step(_stack_state, Vector2(accel.x, accel.z), count, delta)
+	player.stack_tilt = _stack_state["tilt"]
+	player.net_tilt = player.stack_tilt
+	if falls and _topple_cooldown <= 0.0:
+		topple_now(props)
+
+
+## La pile tombe : on prévient l'hôte, et le personnage panique un instant.
+func topple_now(props: Props) -> void:
+	var lean := player.stack_tilt
+	props.request_topple(lean)
+	_stack_state = {}
+	player.stack_tilt = Vector2.ZERO
+	player.net_tilt = Vector2.ZERO
+	_topple_cooldown = 0.5
+	if _panic_time <= 0.0:
+		_expression_before = player.model.expression
+	_panic_time = PANIC_TIME
+	player.set_expression("panique")
+	Log.info("objets", "La pile du joueur %d tombe" % player.peer_id)
+
+
+func _update_panic(delta: float) -> void:
+	if _panic_time <= 0.0:
+		return
+	_panic_time -= delta
+	if _panic_time <= 0.0 and player.model.expression == "panique":
+		player.set_expression(_expression_before)

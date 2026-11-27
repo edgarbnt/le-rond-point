@@ -21,6 +21,9 @@ var net_pos := Vector3.ZERO
 var net_facing := 0.0
 var net_speed := 0.0
 var net_expression := FaceArt.DEFAULT
+var net_tilt := Vector2.ZERO  ## inclinaison de la pile portée (ticket #29), calculée par le joueur qui la porte
+
+var stack_tilt := Vector2.ZERO  ## inclinaison de la pile affichée (vers où penche le haut, en radians)
 
 var _phase := 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -88,8 +91,16 @@ func carry_transform(kind: String, index: int) -> Transform3D:
 	var h := PropModels.size(kind).y
 	var side := STACK_LEFT if model.hold == 3 else 0.0  # main droite prise par un outil : la pile repose sur le bras gauche
 	var local := Vector3(sin(index * 1.7) * 0.02 + side, STACK_BASE + index * (h + 0.003), STACK_AHEAD)
-	var tilt := Basis(Vector3.UP, sin(index * 2.3) * 0.08)
-	return Transform3D(facing * tilt, model.global_transform * local)
+	var askew := Basis(Vector3.UP, sin(index * 2.3) * 0.08)
+	var at := Transform3D(facing * askew, model.global_transform * local)
+	if stack_tilt.length() < 0.001:
+		return at
+	# la pile penche autour de son pied (les mains) : le haut part vers `stack_tilt`, et les chemises du haut glissent
+	var foot := model.global_transform * Vector3(side, STACK_BASE - h / 2.0, STACK_AHEAD)
+	var lean := Vector3(stack_tilt.x, 0, stack_tilt.y)
+	var bend := Basis(Vector3.UP.cross(lean.normalized()).normalized(), stack_tilt.length())
+	var slide := lean * index * 0.012  # chaque chemise glisse un peu plus que celle d'en dessous
+	return Transform3D(bend * at.basis, foot + bend * (at.origin - foot) + slide)
 
 
 ## Vitesse de marche (horizontale) : celle du joueur local, ou celle reçue par le réseau pour les autres.
@@ -109,7 +120,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _add_sync() -> void:
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":net_pos", ":net_facing", ":net_speed", ":net_expression"]:
+	for prop in [":net_pos", ":net_facing", ":net_speed", ":net_expression", ":net_tilt"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
@@ -177,6 +188,7 @@ func _physics_process(delta: float) -> void:
 ## Personnage d'un autre joueur : on glisse vers la dernière position reçue.
 func _follow_network(delta: float) -> void:
 	global_position = global_position.lerp(net_pos, 1.0 - exp(-15.0 * delta))
+	stack_tilt = stack_tilt.lerp(net_tilt, 1.0 - exp(-15.0 * delta))
 	model.rotation.y = lerp_angle(model.rotation.y, net_facing, 1.0 - exp(-TURN * delta))
 	if model.expression != net_expression:
 		model.set_expression(net_expression)

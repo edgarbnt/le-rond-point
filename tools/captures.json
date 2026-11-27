@@ -13,6 +13,7 @@
     {"nom": "10-interface", "titre": "L'interface complète", "description": "Bulle de M. Calculo, objectif coché sur le post-it, étiquette d'action.", "args": ["--dire=0.5", "--cocher=1", "--action=Remettre le plan de situation", "--yaw=0.3", "--shot-at=4"]},
     {"nom": "11-objets-mairie", "titre": "Les objets de la mairie", "description": "Chemises de couleur avec leur pictogramme, tampon et stylos sur les bureaux.", "args": ["--spawn=0.3,-4.9", "--shot-at=2.5", "--sans-interface"]},
     {"nom": "12-porter", "titre": "Porter", "description": "Tampon dans la main droite, 3 chemises dans les bras, indicateur « Dans les bras 3/6 ».", "args": ["--porter=maire_tampon,conseil_vert,maire_rose,carrefour_orange", "--yaw=0.7", "--shot-at=2"]},
-    {"nom": "13-viser", "titre": "Viser un lancer", "description": "Pointillés bleus de la trajectoire et post-it jaune au point d'arrivée.", "args": ["--porter=maire_rose", "--viser=0.3", "--face=0.9", "--shot-at=2"]}
+    {"nom": "13-viser", "titre": "Viser un lancer", "description": "Pointillés bleus de la trajectoire et post-it jaune au point d'arrivée.", "args": ["--porter=maire_rose", "--viser=0.3", "--face=0.9", "--shot-at=2"]},
+    {"nom": "14-pile-penchee", "titre": "La pile qui vacille", "description": "Six chemises dans les bras, la pile penche et les chemises du haut glissent.", "args": ["--porter=conseil_vert,conseil_jaune,maire_rose,carrefour_orange,boite_rouge,accueil_violet", "--pencher=0.32,0.1", "--face=0.9", "--shot-at=2"]}
   ]
 }

@@ -21,6 +21,7 @@ const THROW_AHEAD := 0.25  ## l'objet part un peu devant la main ou la pile (pas
 
 var players_root: Node  ## nœud des joueurs (pour vérifier la portée et poser devant le joueur)
 var last_throw_id := ""  ## dernier objet lancé (tests réseau)
+var last_topple_ids: Array = []  ## documents de la dernière pile tombée (tests réseau)
 
 var spawner: MultiplayerSpawner
 
@@ -237,6 +238,45 @@ func throw(peer: int, vel: Vector3) -> Prop:
 	last_throw_id = p.prop_id
 	Log.info("objets", "Joueur %d lance %s à %.1f m/s" % [peer, p.prop_id, v.length()])
 	return p
+
+
+## Le joueur local : sa pile tombe, vers `lean` (là où elle penchait, x et z du monde).
+func request_topple(lean: Vector2) -> void:
+	if is_multiplayer_authority():
+		topple(multiplayer.get_unique_id(), lean)
+	else:
+		_rpc_topple.rpc_id(1, lean)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_topple(lean: Vector2) -> void:
+	if is_multiplayer_authority():
+		topple(multiplayer.get_remote_sender_id(), lean)
+
+
+## Hôte : la pile du joueur `peer` tombe (ticket #29). Les documents redeviennent des objets physiques et s'éparpillent
+## du côté où la pile penchait (l'extérieur du virage) ; ceux du haut partent plus loin. L'outil reste dans la main.
+## Renvoie les objets tombés.
+func topple(peer: int, lean: Vector2) -> Array[Prop]:
+	var stack: Array[Prop] = carried_by(peer)["pile"]
+	if stack.is_empty():
+		return stack
+	var player := _player(peer)
+	var away := Vector3(lean.x, 0, lean.y).normalized() if lean.length() > 0.001 else Vector3.FORWARD
+	var carry_v := player.move_velocity() if player != null else Vector3.ZERO
+	for i in stack.size():
+		var p := stack[i]
+		var from := Transform3D(p.global_basis, p.global_position)
+		if player != null:
+			from = player.carry_transform(p.kind, p.carry_index)
+		var side := away.cross(Vector3.UP) * sin(i * 2.1) * 0.6  # en éventail, pas toutes au même endroit
+		var vel := carry_v * 0.6 + away * (1.0 + 0.25 * i) + side + Vector3.UP * (0.6 + 0.15 * i)
+		p.launch(from, vel, 0)  # personne ne l'a lancée : ce n'est pas une passe
+	last_topple_ids = []
+	for p in stack:
+		last_topple_ids.append(p.prop_id)
+	Log.info("objets", "La pile du joueur %d tombe : %d document(s)" % [peer, stack.size()])
+	return stack
 
 
 ## Hôte : un objet lancé qui passe près d'un joueur est attrapé, si ses mains sont libres (bras vides ou une pile) ;
