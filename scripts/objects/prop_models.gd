@@ -24,8 +24,25 @@ static func mass(kind: String) -> float:
 	return MASSES.get(kind, 0.3)
 
 
-static func is_tool(kind: String) -> bool:
+static func is_hand_tool(kind: String) -> bool:
 	return TOOLS.has(kind)
+
+
+## Adjectif de couleur accordé avec « chemise » (féminin).
+const FAMILY_ADJECTIVES := {
+	"vert": "verte", "rose": "rose", "bleu": "bleue", "jaune": "jaune",
+	"orange": "orange", "violet": "violette", "kraft": "kraft", "rouge": "rouge",
+}
+
+
+## Nom de l'objet pour l'étiquette d'action : « la chemise verte », « le tampon ».
+static func display_name(kind: String, family := DEFAULT_FAMILY) -> String:
+	match kind:
+		"tampon":
+			return "le tampon"
+		"stylo":
+			return "le stylo"
+	return "la chemise " + FAMILY_ADJECTIVES.get(family, "kraft")
 
 
 static func family_color(family: String) -> Color:

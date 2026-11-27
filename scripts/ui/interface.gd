@@ -10,13 +10,21 @@ var ephemeride: Ephemeride
 var gauge_card: GaugeCard
 var post_it: PostIt
 var action_label: ActionLabel
+var arms_indicator: ArmsIndicator
 
 
-## Affiche l'étiquette d'action (sur l'interface de cet ordinateur).
-static func show_action(text: String) -> void:
+## Affiche l'étiquette d'action (sur l'interface de cet ordinateur), avec la touche de l'action d'entrée.
+static func show_action(text: String, input_action := "interact") -> void:
 	var ui := _current()
 	if ui != null:
-		ui.action_label.show_action(text)
+		ui.action_label.show_action(text, input_action)
+
+
+## Indicateur « Dans les bras » : couleurs des chemises portées, du bas vers le haut (vide : caché).
+static func set_arms(colors: Array) -> void:
+	var ui := _current()
+	if ui != null:
+		ui.arms_indicator.set_colors(colors)
 
 
 static func hide_action() -> void:
@@ -41,6 +49,8 @@ func _init() -> void:
 	add_child(gauge_card)
 	action_label = ActionLabel.new()
 	add_child(action_label)
+	arms_indicator = ArmsIndicator.new()
+	add_child(arms_indicator)
 	visibility_changed.connect(_on_visibility_changed)
 
 

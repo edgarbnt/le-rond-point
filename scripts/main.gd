@@ -28,6 +28,9 @@ extends Node3D
 ##   --pousser=3.5              (hôte) donne un coup à l'objet « place_kraft » à 3,5 s de jeu (test de coop des objets)
 ##   --expect-objets=13         avec --net-report : vérifie le nombre d'objets (et avec --expect-pousse, qu'il a bougé)
 ##   --expect-pousse            avec --expect-objets : vérifie que « place_kraft » a bougé et qu'il est arrivé de l'hôte
+##   --porter=maire_tampon,maire_rose   le joueur local reçoit ces objets au départ (captures)
+##   --prendre=3.6              le joueur local prend l'objet le plus proche à 3,6 s de jeu (test de coop)
+##   --expect-porte             avec --net-report : vérifie que le joueur client porte un objet (chez l'hôte et chez lui)
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -51,6 +54,8 @@ var _reported := false
 var _expression_set := false
 var _said := false
 var _kicked := false
+var _given := false
+var _picked := false
 
 
 func _ready() -> void:
@@ -79,6 +84,7 @@ func _ready() -> void:
 	players = Node3D.new()
 	players.name = "Players"
 	add_child(players)
+	objects.players_root = players
 	spawner = MultiplayerSpawner.new()
 	spawner.name = "PlayerSpawner"
 	add_child(spawner)
@@ -192,6 +198,7 @@ func _on_peer_disconnected(id: int) -> void:
 	if not multiplayer.is_server():
 		return
 	_slots.erase(id)
+	objects.release_all(id)  # il lâche tout là où il est
 	var p := players.get_node_or_null(str(id))
 	if p != null:
 		p.queue_free()
@@ -304,6 +311,16 @@ func _physics_process(delta: float) -> void:
 	if _args.has("pousser") and not _kicked and _sim_time >= float(_args["pousser"]) and multiplayer.is_server():
 		_kicked = true  # test de coop : l'hôte pousse une chemise de la place
 		objects.kick(TEST_PROP, Vector3(2.2, 1.2, 0.5))
+	if me != null and _args.has("porter") and not _given and multiplayer.is_server():
+		_given = true  # captures : le joueur local porte déjà ces objets
+		for id in str(_args["porter"]).split(","):
+			objects.pick(me.peer_id, id, false)
+	if me != null and _args.has("prendre") and not _picked and _sim_time >= float(_args["prendre"]):
+		_picked = true  # test de coop : prendre l'objet le plus proche, comme avec la touche d'action
+		var target := objects.best_target(me)
+		Log.info("test", "Le joueur %d prend %s" % [me.peer_id, target.prop_id if target != null else "rien (aucun objet à portée)"])
+		if target != null:
+			objects.request_pick(target.prop_id)
 	if me != null and _args.has("autowalk"):
 		me.forced_input = Vector2(0, 1) if _sim_time < float(_args["autowalk"]) else Vector2.ZERO
 	if _args.has("net-report") and not _reported and _sim_time >= float(_args["net-report"]):
@@ -339,11 +356,14 @@ func _net_report() -> void:
 		var objects_ok := true
 		if _args.has("expect-objets"):  # les objets de l'hôte sont arrivés ici, au bon endroit
 			objects_ok = _check_objects()
+		var carry_ok := true
+		if _args.has("expect-porte"):  # le joueur client porte un objet, chez lui comme chez l'hôte
+			carry_ok = _check_carry()
 		var state_ok := true
 		if _args.has("expect-budget"):  # l'état de la partie est arrivé de l'hôte
 			state_ok = game_state.budget == int(_args["expect-budget"])
 		Log.info("test", "État : budget %d, popularité %.0f %%, %s" % [game_state.budget, game_state.popularity, Ambiance.format_hour(game_state.hour)])
-		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok else "COOP ÉCHEC")
+		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok else "COOP ÉCHEC")
 	if not _args.has("quit-at"):
 		get_tree().quit()
 
@@ -362,6 +382,18 @@ func _check_objects() -> bool:
 	if _args.has("expect-pousse"):
 		ok = ok and moved > 0.5 and (p.is_authority() or p.has_received())
 	return ok
+
+
+## Test de coop « prendre » : le joueur client (pas l'hôte) porte au moins un objet, vu d'ici.
+func _check_carry() -> bool:
+	for p: Player in players.get_children():
+		if p.peer_id == 1:
+			continue
+		var held := objects.carried_by(p.peer_id)
+		var n: int = (held["pile"] as Array).size() + (1 if held["outil"] != null else 0)
+		Log.info("test", "PORTE joueur %d : %d objet(s)" % [p.peer_id, n])
+		return n > 0
+	return false
 
 
 func _process(_delta: float) -> void:

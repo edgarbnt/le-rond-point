@@ -3,6 +3,28 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 27/11/2026 · Prendre, porter, poser (ticket #27)
+
+**Fait**
+- Touche d'action (E, bouton A) : prendre l'objet visé, le plus proche juste devant soi, au sol ou sur un bureau.
+  Touche « poser » (F, bouton B) : l'objet du dessus de la pile, ou l'outil quand la pile est vide.
+- Un **outil** (tampon, stylo) dans la main droite : en prendre un autre pose le premier. Les **chemises** s'empilent
+  dans les bras, sans limite (la limite, ce sera la pile qui tombe, ticket #29).
+- L'**hôte décide** : le joueur demande (`Props.request_pick` / `request_drop`, RPC vers l'hôte), l'hôte vérifie que
+  l'objet est libre et à portée. Deux demandes pour le même objet : le premier arrivé l'a. Un joueur qui part lâche tout.
+- Objet porté : sans collision ni physique, collé à la main ou aux bras du personnage, calculé sur chaque ordinateur
+  (rien à envoyer tant qu'il est porté, et pas de retard). Bras tendus sous la pile, bras levé avec un outil.
+- Poser face à un bureau : l'objet se pose dessus (rayon vers le bas), sinon par terre devant soi.
+- Étiquette d'action : « Prendre la chemise verte » [E], « Poser le tampon » [F] ; la touche affichée suit l'action.
+- Indicateur « Dans les bras » de la planche : une pastille par chemise et « 3/6 » (en rouge au-delà de 6).
+- Test de coop : le client prend une chemise du comptoir, l'hôte la voit dans ses bras. Capture `12-porter.png`.
+- Arguments : `--porter=id,id` (le joueur porte déjà ces objets, pour les captures), `--prendre=SECONDES`.
+
+**Décisions notables**
+- Deux touches séparées pour prendre et poser : avec une seule, on ne pourrait jamais poser sa pile à côté d'autres
+  objets (la touche prendrait toujours le voisin).
+- Avec une pile dans les bras, l'outil dépasse sur le côté droit pour rester visible.
+
 ## 25/11/2026 · Objets physiques synchronisés (ticket #26)
 
 **Fait**
