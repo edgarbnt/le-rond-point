@@ -14,11 +14,17 @@ var roof: Node3D
 var facade: Node3D
 var room_labels: Array[Label3D] = []
 var npcs := {}  ## rôle -> PersonModel (secretaire, maire, entrepreneur, conseil_0..3)
+var all_npcs: Array[PersonModel] = []  ## tous les PNJ, dans l'ordre de création (le même sur tous les ordinateurs)
 var _rng := RandomNumberGenerator.new()
 var _tween: Tween
 
 
+func _init() -> void:
+	name = "Village"  # même chemin sur tous les ordinateurs (messages réseau des PNJ renversés)
+
+
 func _ready() -> void:
+	add_to_group("village")
 	_rng.seed = 5
 	cutaway = _group("Murs de la mairie")
 	roof = _group("Toit de la mairie")
@@ -90,6 +96,25 @@ func _solid(size: Vector3, pos: Vector3, rot_y := 0.0) -> void:
 	add_child(body)
 
 
+## Un joueur qui court a renversé le PNJ n° `index` (ticket #30) : il tombe chez tout le monde, panique, puis râle.
+@rpc("any_peer", "call_local", "reliable")
+func npc_bumped(index: int, direction: Vector3) -> void:
+	if index < 0 or index >= all_npcs.size():
+		return
+	var npc := all_npcs[index]
+	if npc.is_tumbling():
+		return
+	var before := npc.expression
+	npc.tumble(direction, Bump.DOWN_TIME, true)
+	npc.set_expression("panique")
+	get_tree().create_timer(Bump.DOWN_TIME).timeout.connect(func() -> void:
+		if is_instance_valid(npc):
+			npc.set_expression("enerve")
+			get_tree().create_timer(1.5).timeout.connect(func() -> void:
+				if is_instance_valid(npc):
+					npc.set_expression(before)))
+
+
 ## Surface sur laquelle se posent les objets (calque des objets seulement) : les joueurs ne la sentent pas,
 ## les chemises ne s'enfoncent pas dans un plancher ou une route qui dépassent un peu du sol.
 func prop_floor(size: Vector3, pos: Vector3) -> void:
@@ -139,6 +164,7 @@ func npc(role: String, pos: Vector3, rot_y: float, body: Color, hair := Color("5
 	p.position = pos
 	p.rotation.y = rot_y
 	add_child(p)
+	all_npcs.append(p)
 	_solid(Vector3(0.45, PersonModel.HEIGHT, 0.45), pos + Vector3(0, PersonModel.HEIGHT / 2.0, 0))
 	if role != "":
 		npcs[role] = p

@@ -3,6 +3,27 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 27/11/2026 · Courir et bousculer : chute en poupée de chiffon (ticket #30)
+
+**Fait**
+- Courir (Maj, stick gauche enfoncé ou gâchette gauche) : 5,6 m/s au lieu de 3,2. On ne bouscule qu'en courant
+  (`Bump` : plus de 4,3 m/s, en fonçant vers l'autre, à moins de 62 cm).
+- Le coureur détecte le choc et prévient celui qu'il percute (il fait autorité sur son personnage) : chute en poupée de
+  chiffon 2 s (bascule autour des pieds, petit rebond, grosse tête qui rebondit, bras et jambes qui s'agitent), puis il
+  se relève, énervé 1,5 s. Il lâche tout : la pile et l'outil volent en éventail (demandé à l'hôte, `Props.scatter`).
+  Le coureur trébuche 0,6 s et garde ce qu'il porte.
+- Les PNJ aussi se font renverser (chez tout le monde : message réseau du village), paniquent puis râlent.
+- La chute est purement visuelle : le corps de collision reste debout, le personnage ne peut pas rester coincé dans
+  le sol ou un mur. Au sol, on ne prend, ne pose et ne lance rien.
+- Test de coop : l'hôte bouscule le client ; le client tombe et lâche ce qu'il porte, vu des deux côtés, et l'objet
+  lâché est au même endroit chez les deux. Capture `15-bousculade`. Argument `--tomber=SECONDES`.
+
+**Décisions notables**
+- Le test de coop vérifie que l'expression de l'autre joueur est arrivée **à un moment** de la partie (une chute la
+  change ensuite), et non plus à l'instant du rapport.
+- Pas de vraie physique de poupée de chiffon (corps reliés) : une culbute animée suffit en rendu Compatibility, reste
+  identique chez tous les joueurs et ne coince personne.
+
 ## 27/11/2026 · La pile qui vacille et qui tombe (ticket #29)
 
 **Fait**

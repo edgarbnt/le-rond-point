@@ -46,6 +46,18 @@ func _physics_process(delta: float) -> void:
 	if not player.is_local():
 		return
 	_update_stack(props, stack.size(), delta)
+	var colors := []
+	for p in stack:
+		colors.append(PropModels.family_color(p.family))
+	if colors != _colors:
+		_colors = colors
+		Interface.set_arms(colors)
+	if player.is_down():  # au sol : on ne prend, ne pose et ne lance rien (ticket #30)
+		aiming = false
+		preview.hide_arc()
+		target = null
+		_show("", "")
+		return
 	_update_aim(props, held, delta)
 	target = props.best_target(player)
 	var top: Prop = stack.back() if not stack.is_empty() else held["outil"]
@@ -57,12 +69,6 @@ func _physics_process(delta: float) -> void:
 		_show("Poser " + PropModels.display_name(top.kind, top.family), "drop")
 	else:
 		_show("", "")
-	var colors := []
-	for p in stack:
-		colors.append(PropModels.family_color(p.family))
-	if colors != _colors:
-		_colors = colors
-		Interface.set_arms(colors)
 
 
 func _show(text: String, action: String) -> void:
@@ -76,7 +82,7 @@ func _show(text: String, action: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if player == null or not player.is_local():
+	if player == null or not player.is_local() or player.is_down():
 		return
 	var props := Props.current()
 	if props == null:

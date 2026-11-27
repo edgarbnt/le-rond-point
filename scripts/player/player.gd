@@ -15,6 +15,12 @@ var slot := 0  ## place 0 à 3 : couleur et position de départ
 var camera_rig: CameraRig
 var model: PersonModel
 var forced_input := Vector2.ZERO  ## pour les captures et tests automatiques
+var forced_run := false  ## captures et tests : courir sans touche
+var down_time := 0.0  ## (joueur local) temps restant au sol après une bousculade (ticket #30)
+var tumbles := 0  ## nombre de chutes vues sur cet ordinateur (tests)
+var _bump_cooldown := {}  ## identifiant réseau -> temps avant de pouvoir le rebousculer
+var _expression_before := ""
+var _angry_time := 0.0
 
 # état partagé sur le réseau (écrit par le propriétaire, lu par les autres)
 var net_pos := Vector3.ZERO
@@ -22,6 +28,8 @@ var net_facing := 0.0
 var net_speed := 0.0
 var net_expression := FaceArt.DEFAULT
 var net_tilt := Vector2.ZERO  ## inclinaison de la pile portée (ticket #29), calculée par le joueur qui la porte
+var net_tumble := 0  ## compteur de chutes (ticket #30) : quand il change, les autres jouent la chute
+var net_tumble_dir := Vector3.ZERO  ## direction de la dernière chute ; longueur 1 : chute, 0,5 : trébuche
 
 var stack_tilt := Vector2.ZERO  ## inclinaison de la pile affichée (vers où penche le haut, en radians)
 
@@ -73,6 +81,107 @@ func set_expression(expression_name: String) -> void:
 	net_expression = model.expression
 
 
+# ---------------------------------------------------------------- courir et bousculer (ticket #30)
+
+func is_down() -> bool:
+	return down_time > 0.0
+
+
+## Joueur local qui court : renverse les autres joueurs et les PNJ qu'il percute (une fois par seconde chacun).
+func _check_bumps(delta: float) -> void:
+	for id: Variant in _bump_cooldown.keys():
+		_bump_cooldown[id] = float(_bump_cooldown[id]) - delta
+		if float(_bump_cooldown[id]) <= 0.0:
+			_bump_cooldown.erase(id)
+	if is_down():
+		return
+	var v := Vector3(velocity.x, 0, velocity.z)
+	if v.length() < Bump.MIN_SPEED:
+		return
+	for node in get_tree().get_nodes_in_group("player"):
+		var other := node as Player
+		if other == null or other == self or _bump_cooldown.has(other.peer_id):
+			continue
+		if Bump.hits(global_position, v, other.global_position):
+			bump(other, Bump.push_direction(global_position, v, other.global_position))
+	var village := get_tree().get_first_node_in_group("village") as Village
+	if village == null:
+		return
+	for i in village.all_npcs.size():
+		var npc: PersonModel = village.all_npcs[i]
+		var key := "pnj_%d" % i
+		if not _bump_cooldown.has(key) and not npc.is_tumbling() and Bump.hits(global_position, v, npc.global_position):
+			_bump_cooldown[key] = Bump.COOLDOWN
+			village.npc_bumped.rpc(i, Bump.push_direction(global_position, v, npc.global_position))
+			stumble(v.normalized())
+
+
+## Renverse ce joueur (c'est lui qui tombe, sur son ordinateur : il fait autorité sur son personnage). On trébuche.
+func bump(other: Player, direction: Vector3) -> void:
+	_bump_cooldown[other.peer_id] = Bump.COOLDOWN
+	Log.info("joueurs", "Le joueur %d bouscule le joueur %d" % [peer_id, other.peer_id])
+	if other.is_local():
+		other.knock_down(direction)
+	else:
+		other.rpc_knock_down.rpc_id(other.peer_id, direction)
+	stumble(Vector3(velocity.x, 0, velocity.z).normalized())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func rpc_knock_down(direction: Vector3) -> void:
+	if is_local():
+		knock_down(direction)
+
+
+## Joueur local : il tombe en poupée de chiffon et lâche tout ce qu'il porte.
+func knock_down(direction: Vector3) -> void:
+	if is_down():
+		return
+	var d := Vector3(direction.x, 0, direction.z).normalized()
+	down_time = Bump.DOWN_TIME
+	velocity = d * Bump.KNOCKBACK
+	_start_tumble(d, true)
+	if _angry_time <= 0.0:
+		_expression_before = model.expression
+	set_expression("panique")
+	var props := Props.current()
+	if props != null:
+		props.request_scatter(Vector2(d.x, d.z))
+	Log.info("joueurs", "Le joueur %d tombe" % peer_id)
+
+
+## Le coureur trébuche un peu (il garde ce qu'il porte).
+func stumble(direction: Vector3) -> void:
+	if is_down():
+		return
+	down_time = Bump.STUMBLE_TIME
+	velocity *= 0.35
+	_start_tumble(direction, false)
+
+
+func _start_tumble(direction: Vector3, full: bool) -> void:
+	model.tumble(direction, Bump.DOWN_TIME if full else Bump.STUMBLE_TIME, full)
+	net_tumble_dir = direction.normalized() * (1.0 if full else 0.5)
+	net_tumble += 1
+	tumbles = net_tumble
+
+
+## On se relève : énervé un moment après une vraie chute.
+func _get_up() -> void:
+	down_time = 0.0
+	if model.expression == "panique":
+		set_expression("enerve")
+		_angry_time = 1.5
+
+
+func _update_mood(delta: float) -> void:
+	if _angry_time <= 0.0:
+		return
+	_angry_time -= delta
+	if _angry_time <= 0.0 and model.expression == "enerve":
+		set_expression(_expression_before if _expression_before != "" else FaceArt.DEFAULT)
+
+
 ## Direction du regard (horizontale), là où le personnage est tourné.
 func forward() -> Vector3:
 	var yaw := model.rotation.y if model != null else 0.0
@@ -120,7 +229,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _add_sync() -> void:
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":net_pos", ":net_facing", ":net_speed", ":net_expression", ":net_tilt"]:
+	for prop in [":net_pos", ":net_facing", ":net_speed", ":net_expression", ":net_tilt", ":net_tumble_dir", ":net_tumble"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
@@ -167,8 +276,15 @@ func _physics_process(delta: float) -> void:
 	if forced_input != Vector2.ZERO:
 		input = forced_input
 	var yaw: float = camera_rig.yaw if camera_rig != null else 0.0
-	var target := MoveMath.camera_relative(input, yaw) * SPEED
-	var k := 1.0 - exp(-ACCEL * delta)
+	var running := forced_run or Input.is_action_pressed("run")
+	var target := MoveMath.camera_relative(input, yaw) * (Bump.RUN_SPEED if running else SPEED)
+	if down_time > 0.0:  # au sol : on ne se commande plus, on glisse sur son élan
+		down_time -= delta
+		target = Vector3.ZERO
+		if down_time <= 0.0:
+			_get_up()
+	_update_mood(delta)
+	var k := 1.0 - exp(-(ACCEL if down_time <= 0.0 else 2.5) * delta)
 	velocity.x = lerpf(velocity.x, target.x, k)
 	velocity.z = lerpf(velocity.z, target.z, k)
 	if is_on_floor():
@@ -177,9 +293,10 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= _gravity * delta
 	move_and_slide()
 	var speed := Vector2(velocity.x, velocity.z).length()
-	if speed > 0.2:
+	if speed > 0.2 and down_time <= 0.0:
 		model.rotation.y = lerp_angle(model.rotation.y, atan2(velocity.x, velocity.z), 1.0 - exp(-TURN * delta))
 	_animate(speed, delta)
+	_check_bumps(delta)
 	net_pos = global_position
 	net_facing = model.rotation.y
 	net_speed = speed
@@ -192,6 +309,10 @@ func _follow_network(delta: float) -> void:
 	model.rotation.y = lerp_angle(model.rotation.y, net_facing, 1.0 - exp(-TURN * delta))
 	if model.expression != net_expression:
 		model.set_expression(net_expression)
+	if net_tumble != tumbles:  # il est tombé chez lui : on joue la chute ici aussi
+		tumbles = net_tumble
+		var full := net_tumble_dir.length() > 0.75
+		model.tumble(net_tumble_dir, Bump.DOWN_TIME if full else Bump.STUMBLE_TIME, full)
 	_animate(net_speed, delta)
 
 

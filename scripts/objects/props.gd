@@ -22,6 +22,7 @@ const THROW_AHEAD := 0.25  ## l'objet part un peu devant la main ou la pile (pas
 var players_root: Node  ## nœud des joueurs (pour vérifier la portée et poser devant le joueur)
 var last_throw_id := ""  ## dernier objet lancé (tests réseau)
 var last_topple_ids: Array = []  ## documents de la dernière pile tombée (tests réseau)
+var last_scatter_ids: Array = []  ## objets lâchés lors de la dernière bousculade (tests réseau)
 
 var spawner: MultiplayerSpawner
 
@@ -277,6 +278,46 @@ func topple(peer: int, lean: Vector2) -> Array[Prop]:
 		last_topple_ids.append(p.prop_id)
 	Log.info("objets", "La pile du joueur %d tombe : %d document(s)" % [peer, stack.size()])
 	return stack
+
+
+## Le joueur local est renversé (ticket #30) : il lâche tout, vers `direction` (x et z du monde).
+func request_scatter(direction: Vector2) -> void:
+	if is_multiplayer_authority():
+		scatter(multiplayer.get_unique_id(), direction)
+	else:
+		_rpc_scatter.rpc_id(1, direction)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_scatter(direction: Vector2) -> void:
+	if is_multiplayer_authority():
+		scatter(multiplayer.get_remote_sender_id(), direction)
+
+
+## Hôte : le joueur `peer` tombe et lâche tout : sa pile s'éparpille (comme une pile qui tombe), et l'outil lui
+## échappe des mains et vole un peu plus loin. Renvoie les objets lâchés.
+func scatter(peer: int, direction: Vector2) -> Array[Prop]:
+	var tool: Prop = carried_by(peer)["outil"]
+	var out: Array[Prop] = topple(peer, direction)
+	# renversé, on lâche tout bien plus fort qu'une pile qui tombe : les documents volent autour de lui
+	var spread := Vector3(direction.x, 0, direction.y).normalized() if direction.length() > 0.001 else Vector3.FORWARD
+	for i in out.size():
+		var fan := spread.rotated(Vector3.UP, (i - (out.size() - 1) / 2.0) * 0.7)
+		out[i].linear_velocity += fan * 2.2 + Vector3.UP * 1.8
+	if tool != null:
+		var player := _player(peer)
+		var from := Transform3D(tool.global_basis, tool.global_position)
+		if player != null:
+			from = player.carry_transform(tool.kind, -1)
+		var away := Vector3(direction.x, 0, direction.y).normalized() if direction.length() > 0.001 else Vector3.FORWARD
+		tool.launch(from, away * 2.0 + away.cross(Vector3.UP) * 0.8 + Vector3.UP * 2.2, 0)
+		out.append(tool)
+	if not out.is_empty():
+		last_scatter_ids = []
+		for p in out:
+			last_scatter_ids.append(p.prop_id)
+		Log.info("objets", "Le joueur %d lâche tout : %d objet(s)" % [peer, out.size()])
+	return out
 
 
 ## Hôte : un objet lancé qui passe près d'un joueur est attrapé, si ses mains sont libres (bras vides ou une pile) ;
