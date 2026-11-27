@@ -3,6 +3,14 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 27/11/2026 · La pile traverse le visage, le tampon flotte (ticket #45)
+
+**Fait**
+- Signalé par l'auteur : à partir de la 4ᵉ chemise, la pile rentrait dans la grosse tête, et avec une pile le tampon
+  flottait à côté de la main. Pile avancée (centre à 0,41 m devant le corps) : elle passe devant le visage. Avec une
+  pile et un outil, le bras gauche porte la pile et le bras droit tient l'outil le long du corps (`PersonModel.hold` = 3).
+- Test géométrique : avec 7 chemises et un tampon, aucune chemise ne touche la tête et le tampon est dans la main.
+
 ## 27/11/2026 · Prendre, porter, poser (ticket #27)
 
 **Fait**
@@ -26,7 +34,7 @@
 **Décisions notables**
 - Deux touches séparées pour prendre et poser : avec une seule, on ne pourrait jamais poser sa pile à côté d'autres
   objets (la touche prendrait toujours le voisin).
-- Avec une pile dans les bras, l'outil dépasse sur le côté droit pour rester visible.
+- Avec une pile dans les bras, l'outil dépasse sur le côté droit pour rester visible (remplacé par le ticket #45).
 
 ## 25/11/2026 · Objets physiques synchronisés (ticket #26)
 
