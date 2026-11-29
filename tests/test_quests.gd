@@ -137,3 +137,33 @@ func test_conditions_evenement_delai_document_complet() -> String:
 			msg = "le document complet termine la quête"
 	await _free(s)
 	return msg
+
+
+func test_sans_progres_la_secretaire_donne_les_indices_du_vague_au_precis() -> String:
+	var s := _scene()
+	var quests: Node = s["quests"]
+	quests.hint_delay = 0.2
+	quests.start("exemple")
+	var hints: Array = quests.current_step()["indices"]
+	var msg := ""
+	if hints.size() < 2:
+		msg = "l'étape a au moins deux indices (du vague au précis)"
+	await tree.create_timer(0.1).timeout
+	if msg == "" and quests.last_hint != "":
+		msg = "pas d'indice avant le délai"
+	await tree.create_timer(0.2).timeout
+	if msg == "" and quests.last_hint != hints[0]:
+		msg = "après le délai sans progrès, le premier indice (le plus vague) : « %s »" % quests.last_hint
+	await tree.create_timer(0.25).timeout
+	if msg == "" and quests.last_hint != hints[1]:
+		msg = "puis le suivant, plus précis"
+	if msg == "":
+		quests.force_next_step()  # du progrès : on repart du premier indice de la nouvelle étape
+		await tree.create_timer(0.1).timeout
+		if quests.last_hint != hints[1]:
+			msg = "un progrès remet le délai à zéro"
+		await tree.create_timer(0.2).timeout
+		if msg == "" and quests.last_hint != quests.current_step()["indices"][0]:
+			msg = "nouvelle étape : on repart de l'indice le plus vague"
+	await _free(s)
+	return msg

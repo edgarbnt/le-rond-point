@@ -117,8 +117,12 @@ func bind(state: GameState) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("debug_objective"):  # F7 : cocher l'objectif suivant (débogage)
-		post_it.check_next()
+	if visible and event.is_action_pressed("debug_objective"):  # F7 : étape suivante de la quête (débogage, hôte)
+		var quests := QuestEngine.current()
+		if quests != null and quests.is_authority() and not quests.quest.is_empty():
+			quests.force_next_step()
+		else:
+			post_it.check_next()
 
 
 ## Le post-it se colle quand l'interface apparaît (il arrive un peu grand et penché, puis se plaque).

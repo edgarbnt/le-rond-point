@@ -2,9 +2,8 @@ class_name PostIt
 extends Control
 ## Post-it du pense-bête, en haut à droite (planche de DA, section 3) : « Aujourd'hui » et 3 objectifs au plus,
 ## écrits à la main (Caveat). Cocher un objectif coche la case et barre le texte (animé), puis l'objectif
-## laisse sa place au suivant. Données de test : data/pense_bete.json (le moteur de quêtes prendra le relais en P5).
+## laisse sa place au suivant. Les objectifs viennent de la quête en cours (`follow`, ticket #64).
 
-const DATA_PATH := "res://data/pense_bete.json"
 const WIDTH := 256.0
 const PAD := Vector2(17, 15)
 const MAX_VISIBLE := 3
@@ -21,6 +20,8 @@ var title := "Aujourd'hui"
 var objectives: Array[Dictionary] = []
 var _time := 0.0
 var _height := 120.0
+var _quests: QuestEngine
+var _step_seen := -2
 
 
 func _init() -> void:
@@ -51,16 +52,34 @@ static func visible_indices(items: Array[Dictionary], now: float) -> Array[int]:
 	return out
 
 
-func load_test_data() -> void:
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
-	if not d is Dictionary:
-		Log.error("interface", "Fichier illisible : " + DATA_PATH)
+## Suit la quête en cours (ticket #64) : les objectifs de l'étape, cochés quand ils sont faits ; à l'étape suivante,
+## ce qui restait est coché et les nouveaux objectifs arrivent.
+func follow(quests: QuestEngine) -> void:
+	_quests = quests
+	_step_seen = -2
+
+
+func _sync_quest() -> void:
+	if _quests == null or not is_instance_valid(_quests):
 		return
-	title = d.get("titre", title)
-	var texts: Array[String] = []
-	for t: Variant in d.get("objectifs", []):
-		texts.append(str(t))
-	set_objectives(texts)
+	if _quests.step_index != _step_seen:
+		for it in objectives:  # l'étape est finie : tout ce qui restait est fait
+			if not it["done"]:
+				it["done"] = true
+				it["done_at"] = _time
+		_step_seen = _quests.step_index
+		for o: Dictionary in _quests.objectives():
+			objectives.append({"text": o["texte"], "done": false, "done_at": -1.0, "id": o["id"], "step": _step_seen})
+		_relayout()
+	for o: Dictionary in _quests.objectives():
+		if not o["fait"]:
+			continue
+		for i in objectives.size():
+			if objectives[i].get("id", "") == o["id"] and objectives[i].get("step", -1) == _step_seen and not objectives[i]["done"]:
+				check(i)
+	# les objectifs faits depuis longtemps sont retirés
+	objectives = objectives.filter(func(it: Dictionary) -> bool:
+		return not it["done"] or _time - float(it["done_at"]) < LINGER_TIME + 1.0)
 
 
 func set_objectives(texts: Array[String]) -> void:
@@ -109,6 +128,7 @@ func advance(seconds: float) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_sync_quest()
 	_relayout()
 
 

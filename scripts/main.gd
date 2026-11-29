@@ -60,7 +60,9 @@ extends Node3D
 ##   --examiner=conseil_vert    le joueur local porte ce document et le regarde de près (captures)
 ##   --signer=secretariat_vert@4.7   le joueur local signe ce document qu'il porte à 4,7 s (test de coop)
 ##   --minijeu=champ            avec --examiner : le mini-jeu en cours sur la feuille (captures : signature, tampon, champ)
-##   --quete=exemple            (hôte) commence cette quête (data/quetes/exemple.json) au départ
+##   --quete=exemple            (hôte) commence cette quête (data/quetes/exemple.json) au départ (par défaut :
+##                              DEFAULT_QUEST ; « aucune » : pas de quête)
+##   --indice-delai=2           secondes sans progrès avant un indice de la secrétaire générale (captures)
 ##   --quete-etape=2            avec --quete : commence à cette étape (0 : la première)
 ##   --quete-avancer=4          (hôte) l'étape en cours est considérée comme faite à 4 s (test de coop)
 ##   --expect-quete=1           avec --net-report : QUETE_TEST (quête, étape, objectifs faits), comparée par coop-test ;
@@ -73,6 +75,7 @@ extends Node3D
 ##   --quit-at=12               quitte à N secondes
 
 const TEST_PROP := "place_kraft"  ## chemise poussée par le test de coop
+const DEFAULT_QUEST := "exemple"  ## quête commencée par l'hôte (data/quetes/)
 
 var rig: CameraRig
 var ambiance: Ambiance
@@ -135,7 +138,6 @@ func _ready() -> void:
 	interface.visible = false  # affichée une fois la partie lancée
 	add_child(interface)
 	interface.bind(game_state)
-	interface.post_it.load_test_data()  # en attendant le moteur de quêtes (P5)
 	add_child(DebugOverlay.new())
 	village = Village.new()
 	add_child(village)
@@ -156,7 +158,9 @@ func _ready() -> void:
 	add_child(stats)
 	stats.watch(objects, stamps, village)
 	quests = QuestEngine.new()  # « Quetes » : l'hôte mène la quête en cours (ticket #61)
+	quests.hint_delay = float(_args.get("indice-delai", QuestEngine.HINT_DELAY))
 	add_child(quests)
+	interface.post_it.follow(quests)
 	mail = Mail.new()  # « Courrier » : bannettes, facteur, lettres de retour (ticket #62)
 	mail.delay = float(_args.get("courrier-delai", Mail.DEFAULT_DELAY))
 	add_child(mail)
@@ -487,9 +491,10 @@ func _physics_process(delta: float) -> void:
 				state = box.split("~")[1]
 				box = box.split("~")[0]
 			doc.fill_box(box, state, 1, value)
-	if me != null and _args.has("quete") and not _quest_started and multiplayer.is_server():
-		_quest_started = true
-		quests.start(str(_args["quete"]), int(_args.get("quete-etape", 0)))
+	if me != null and not _quest_started and multiplayer.is_server():
+		_quest_started = true  # la quête de la partie (en attendant la quête DETR, ticket #65) ; --quete=aucune : rien
+		if str(_args.get("quete", DEFAULT_QUEST)) != "aucune":
+			quests.start(str(_args.get("quete", DEFAULT_QUEST)), int(_args.get("quete-etape", 0)))
 	if me != null and _args.has("quete-avancer") and not _quest_advanced and multiplayer.is_server() \
 			and me_time >= float(_args["quete-avancer"]):
 		_quest_advanced = true

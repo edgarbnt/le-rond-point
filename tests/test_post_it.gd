@@ -58,14 +58,31 @@ func test_cocher_barre_avec_une_animation() -> String:
 	return "" if is_zero_approx(other) else "un objectif non coché ne doit pas être barré"
 
 
-func test_donnees_de_test() -> String:
+func test_suit_l_etape_de_la_quete() -> String:
+	var quests: Node = load("res://scripts/core/quest_engine.gd").new()
+	tree.root.add_child(quests)
+	quests.start("exemple")
 	var p: Control = PI_.new()
-	p.load_test_data()
-	var n: int = p.objectives.size()
-	var shown: int = PI_.visible_indices(p.objectives, 0.0).size()
-	var title: String = p.title
+	p.follow(quests)
+	p._process(0.1)
+	var msg := ""
+	var first: String = quests.objectives()[0]["texte"]
+	if p.objectives.size() != 1 or p.objectives[0]["text"] != first:
+		msg = "le post-it montre l'objectif de la première étape (%s)" % [p.objectives]
+	if msg == "":
+		quests.force_next_step()
+		p._process(0.1)
+		var second: String = quests.objectives()[0]["texte"]
+		if p.objectives.size() != 2 or not p.objectives[0]["done"] or p.objectives[1]["text"] != second:
+			msg = "à l'étape suivante, l'ancien objectif est coché et le nouveau arrive"
+		else:
+			p._process(PI_.LINGER_TIME + 1.5)
+			if p.objectives.size() != 1 or p.objectives[0]["text"] != second:
+				msg = "l'objectif fait laisse sa place"
 	p.free()
-	return "" if n == 4 and shown == 3 and title == "Aujourd'hui" else "%d objectifs, %d affichés, titre %s" % [n, shown, title]
+	quests.queue_free()
+	await tree.process_frame
+	return msg
 
 
 func test_etiquette_d_action() -> String:

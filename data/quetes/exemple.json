@@ -22,7 +22,8 @@
         "detr-pieces"
       ],
       "indices": [
-        "Le plan de situation traîne près du carrefour, dans une chemise orange."
+        "Un bureau d'études chiffre les travaux. Encore faut-il lui montrer où ils auront lieu.",
+        "Le plan de situation traîne près du carrefour, dans une chemise orange. M. Calculo attend sur la place."
       ],
       "a_la_fin": [
         {
@@ -55,7 +56,8 @@
         "secretaire-general"
       ],
       "indices": [
-        "Le tampon dateur est sur le comptoir du secrétariat."
+        "Une pièce reçue en mairie se tamponne « reçu ».",
+        "Le tampon dateur est sur le comptoir du secrétariat. Tamponnez l'estimation, puis donnez-la-moi."
       ],
       "a_la_fin": [
         {
@@ -82,6 +84,7 @@
         "non-commencement"
       ],
       "indices": [
+        "Une attestation sans signature, sans date ni tampon ne vaut rien.",
         "Le courrier part de la bannette « départ », au bout du comptoir, ou de la boîte aux lettres de la place."
       ],
       "a_la_fin": []

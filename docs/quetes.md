@@ -32,7 +32,8 @@ avec les autres joueurs. Un fichier mal écrit est refusé au chargement avec un
         }
       ],
       "regles": ["detr-pieces"],             // règles citées (identifiants de data/regles.json), pour « C'est vrai ? »
-      "indices": ["Le plan de situation traîne près du carrefour."],   // indices de la secrétaire générale (#64)
+      "indices": ["Un bureau d'études chiffre les travaux…", "Le plan de situation traîne près du carrefour…"],
+                                             // indices de la secrétaire générale, du plus vague au plus précis
       "a_la_fin": [{"type": "donner_document", "document": "estimation", "pnj": "calculo", "famille": "orange"}]
     }
   ]
@@ -67,6 +68,13 @@ Rôles des PNJ : `secretaire`, `maire`, `entrepreneur`, `calculo`, `conseil_0` �
 Les répliques sont dans `data/dialogues.json`. Les réponses communes à tous les PNJ (`remise_merci`,
 `remise_incomplet`, `remise_pas_pour_moi`) n'ont pas de `personnage` : l'en-tête de la bulle est celui du PNJ qui
 parle. `{manque}` est remplacé par les cases manquantes.
+
+## Pense-bête et indices
+
+Le post-it (en haut à droite) montre les objectifs de l'étape en cours (3 au plus) et les coche quand ils sont faits.
+Si l'équipe ne progresse pas pendant 90 s (`--indice-delai`), la secrétaire générale donne l'indice suivant de l'étape
+dès qu'un joueur est à portée de voix (8 m) ; la première fois, elle rappelle son titre (règle `secretaire-general`).
+Écrire au moins deux indices par étape, du plus vague au plus précis. F7 (hôte) : étape suivante.
 
 ## Courrier et lettres de retour
 

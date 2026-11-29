@@ -48,6 +48,12 @@
       "lignes": [
         "Estimation reçue, tamponnée. Je la range avec le dossier."
       ]
+    },
+    "secretaire_rappel_titre": {
+      "personnage": "secretaire",
+      "lignes": [
+        "Secrétaire GÉNÉRALE de mairie, depuis la loi du 30 décembre 2023. Bon. Un indice :"
+      ]
     }
   }
 }

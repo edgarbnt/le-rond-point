@@ -3,6 +3,22 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Pense-bête alimenté par la quête, indices de la secrétaire générale (ticket #64)
+
+**Fait**
+- Le post-it suit la quête en cours : les objectifs de l'étape (3 au plus), cochés quand ils sont faits (même
+  animation) ; à l'étape suivante, ce qui restait est coché et les nouveaux objectifs arrivent. `data/pense_bete.json`
+  (données de test) est retiré. F7 (hôte) fait passer à l'étape suivante.
+- Indices : sans progrès pendant 90 s (`--indice-delai`), la secrétaire générale donne l'indice suivant de l'étape,
+  du plus vague au plus précis (`indices` de la quête), dès qu'un joueur est à portée de voix. La première fois, elle
+  rappelle son titre : « Secrétaire GÉNÉRALE de mairie, depuis la loi du 30 décembre 2023 » (règle `secretaire-general`).
+- L'hôte commence la quête d'exemple par défaut (en attendant la quête DETR, #65) ; `--quete=aucune` pour rien.
+- Tests : le post-it suit l'étape ; indices dans l'ordre après le délai, remis à zéro par un progrès. Capture `27-indice`.
+
+**Décisions notables**
+- L'indice attend qu'un joueur soit près de la secrétaire (sinon personne ne l'entendrait) : aller la voir quand on
+  est perdu, c'est le geste naturel.
+
 ## 29/11/2026 · « C'est vrai ? » : la fiche bristol des règles réelles (ticket #63)
 
 **Fait**
