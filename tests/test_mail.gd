@@ -180,3 +180,41 @@ func test_un_dossier_incomplet_revient_en_entier() -> String:
 	items[2]["boxes"]["tampon"] = {"etat": "ok"}
 	v = MailScript.judge_dossier(items, objective)
 	return "" if v["kind"] == "reponse" and v["reponse"] == "accuse_reception" else "complet, le dossier donne l'accusé de réception"
+
+
+func test_un_tract_dans_une_boite_aux_lettres_est_distribue() -> String:
+	var world := Node3D.new()
+	tree.root.add_child(world)
+	var village: Node3D = load("res://scripts/world/village.gd").new()
+	world.add_child(village)
+	var props: Node3D = PropsScript.new()
+	world.add_child(props)
+	var quests: Node = QuestScript.new()
+	world.add_child(quests)
+	quests.start("campagne")
+	var mail: Node = MailScript.new()
+	world.add_child(mail)
+	await tree.physics_frame
+	var msg := ""
+	if village.house_mailboxes.size() < 3:
+		msg = "chaque maison a sa boîte aux lettres"
+	var tract: Prop = null
+	for p: Prop in props.all():
+		if p.doc_type == "tract":
+			tract = p
+	if msg == "" and tract == null:
+		msg = "la campagne pose des tracts"
+	if msg == "":
+		var id := tract.prop_id
+		tract.teleport(Transform3D(Basis.IDENTITY, village.house_mailboxes[0] + Vector3.UP * 0.03))
+		for i in 30:
+			await tree.physics_frame
+			if props.find(id) == null:
+				break
+		if props.find(id) != null:
+			msg = "un tract posé sur la boîte aux lettres d'une maison est distribué (il disparaît)"
+		elif quests.progress.get("tracts", "") != "1/3":
+			msg = "la campagne compte le tract distribué (%s)" % [quests.progress]
+	world.queue_free()
+	await tree.process_frame
+	return msg

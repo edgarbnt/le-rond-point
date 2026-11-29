@@ -35,6 +35,13 @@
     "agent": {
       "nom": "L'agent technique",
       "fonction": "à l'arrière"
+    },
+    "habitant": {
+      "nom": "Un habitant"
+    },
+    "opposant": {
+      "nom": "Jean-Pierre Opposant",
+      "fonction": "maire sortant"
     }
   },
   "repliques": {
@@ -118,6 +125,22 @@
       "personnage": "agent",
       "lignes": [
         "Moi non plus. Mais je peux coller les affiches."
+      ]
+    },
+    "opposant_mode": {
+      "personnage": "opposant",
+      "lignes": [
+        "Un rond-point ? C'est une mode. Bonne journée."
+      ]
+    },
+    "habitant_convaincu": {
+      "lignes": [
+        "Un rond-point ? Au carrefour ? Vous avez ma voix."
+      ]
+    },
+    "remise_deja": {
+      "lignes": [
+        "Vous m'en avez déjà donné un."
       ]
     }
   }

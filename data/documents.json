@@ -278,6 +278,43 @@
       "famille": "rouge",
       "cases": [],
       "regles": []
+    },
+    {
+      "id": "tract",
+      "titre": "Tract de campagne : un rond-point pour Bourg-les-Dossiers",
+      "famille": "jaune",
+      "cases": [],
+      "regles": []
+    },
+    {
+      "id": "affiche",
+      "titre": "Affiche électorale",
+      "famille": "jaune",
+      "cases": [],
+      "regles": []
+    },
+    {
+      "id": "carte_electorale",
+      "titre": "Carte électorale en attente",
+      "famille": "violet",
+      "cases": [
+        {
+          "id": "tampon",
+          "type": "tampon",
+          "attendu": "recu",
+          "libelle": "Tampon de la mairie"
+        }
+      ],
+      "regles": []
+    },
+    {
+      "id": "brochure",
+      "titre": "« Bourg-les-Dossiers, 20 ans de réussite » (brochure du maire sortant, imprimée en janvier)",
+      "famille": "vert",
+      "cases": [],
+      "regles": [
+        "promotion-6-mois"
+      ]
     }
   ]
 }

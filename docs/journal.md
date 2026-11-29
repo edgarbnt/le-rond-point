@@ -3,6 +3,27 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Journée 1, samedi : la campagne (ticket #78)
+
+**Fait**
+- Quête `campagne` (journée 1, fiche 01) : distribuer des tracts dans les boîtes aux lettres (3), convaincre des
+  habitants en leur tendant un tract (3, +0,5 de popularité chacun, jamais deux fois le même), coller les affiches
+  sur les panneaux électoraux (2), tamponner les cartes électorales en attente (3). Au début de l'étape : 6 tracts sur
+  le banc, 2 affiches sur la place, 3 cartes au secrétariat, la brochure « 20 ans de réussite » sur la table du conseil
+  (« C'est vrai ? » : `promotion-6-mois`).
+- Village : une boîte aux lettres jaune devant chaque maison, deux panneaux électoraux à droite de la mairie, deux
+  électeurs de plus, et Jean-Pierre Opposant, maire sortant, devant la mairie (« Un rond-point ? C'est une mode. »).
+- Moteur de quêtes : `nombre` et `effet` sur les conditions, avancement « 0/3 » sur le pense-bête dès le début,
+  remise à un habitant (`pnj: "habitant"`), actions `au_debut` et `poser_documents`.
+- Tests : la campagne se termine par un chemin scripté ; un tract dans une boîte aux lettres est distribué (village
+  réel). Captures `34-campagne-tracts`, `35-campagne-panneaux`, `36-campagne-brochure`.
+
+**Décisions notables**
+- Pas encore de journaliste (montrer la brochure, +2) ni de photocopieuse (tracts imprimés à la mairie, −5) : ce sont
+  de nouveaux personnages ou objets, à voir avec la popularité de départ (#80). La règle de neutralité des agents n'est
+  pas sourcée : rien n'est affiché.
+- Nom de la liste des candidats non inventé : « Tract de campagne : un rond-point pour Bourg-les-Dossiers ».
+
 ## 29/11/2026 · Cinématique d'ouverture dans la voiture (ticket #77)
 
 **Fait**
