@@ -37,6 +37,9 @@ var popularity := 58.0:  ## en %
 var start_budget := 260000
 var reelection_threshold := 50.0
 var cube_value := 10000
+var campaign_popularity := 50.0  ## popularité au début de la journée 1 (ticket #80)
+var start_range := Vector2(50, 65)  ## bornes de la popularité de départ, fixée par la campagne
+var campaign_scale := {}  ## barème de la campagne : action -> points de popularité (fiche 01)
 var counter_hours := {"ouverture": 8.5, "pause_debut": 12.0, "pause_fin": 13.5, "fermeture": 17.0}
 
 
@@ -78,6 +81,21 @@ func _load_start() -> void:
 	reelection_threshold = float(d["seuil_reelection"])
 	cube_value = int(d["valeur_cube"])
 	counter_hours = d["guichet"]
+	campaign_popularity = float(d.get("popularite_campagne", 50))
+	var r: Dictionary = d.get("popularite_depart", {"min": 50, "max": 65})
+	start_range = Vector2(float(r["min"]), float(r["max"]))
+	campaign_scale = d.get("bareme_campagne", {})
+
+
+## Les points de popularité d'une action de campagne (barème de la fiche 01), 0 si elle n'y est pas.
+func campaign_points(action: String) -> float:
+	var v: Variant = campaign_scale.get(action, 0.0)
+	return float(v) if (v is float or v is int) else 0.0
+
+
+## La popularité de départ (pure) : celle de la fin de campagne, bornée (entre 50 et 65 %).
+static func starting_popularity(campaign: float, bounds: Vector2) -> float:
+	return clampf(campaign, bounds.x, bounds.y)
 
 
 ## L'état du guichet selon l'heure (horaires de la fiche 00).

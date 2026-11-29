@@ -67,7 +67,7 @@
             "pnj": "habitant",
             "nombre": 3,
             "effet": {
-              "popularite": 0.5
+              "popularite": "habitant_convaincu"
             }
           },
           "reponse": "habitant_convaincu"
@@ -111,6 +111,9 @@
       "id": "scrutin",
       "titre": "Préparer le bureau de vote",
       "au_debut": [
+        {
+          "type": "popularite_de_depart"
+        },
         {
           "type": "changer_date",
           "date": "2026-03-15",

@@ -3,6 +3,21 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Popularité de départ calculée par la campagne (ticket #80)
+
+**Fait**
+- Barème de la campagne dans `data/depart.json` (fiche 01, « Jauges ») : habitant convaincu +0,5, promesse épinglée +1,
+  brochure montrée au journaliste +2, tracts imprimés à la mairie −5. Un effet de quête peut citer une action du
+  barème (`"effet": {"popularite": "habitant_convaincu"}`).
+- La journée 1 part de 50 % ; à l'ouverture du bureau de vote, la popularité de départ est bornée entre 50 et 65 %
+  (action de quête `popularite_de_depart`) ; elle donne l'écart de la victoire au dépouillement.
+- Tests : barème, bornes, 3 habitants convaincus → 51,5 %. Test de coop : même popularité chez l'hôte et le client
+  (`POPULARITE_TEST`).
+
+**Décisions notables**
+- Promesses épinglées, journaliste et photocopieuse : leurs lignes du barème sont prêtes, les objets et personnages
+  viendront plus tard (ce sont de nouveaux éléments du jeu).
+
 ## 29/11/2026 · Journée 1, dimanche : bureau de vote, dépouillement, installation (ticket #79)
 
 **Fait**

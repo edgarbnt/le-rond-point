@@ -235,3 +235,32 @@ func test_la_campagne_se_termine_par_un_chemin_scripte() -> String:
 	state.queue_free()
 	await _free(s)
 	return msg
+
+
+func test_popularite_de_depart_selon_la_campagne() -> String:
+	var state := GameState.new()
+	if not is_equal_approx(state.campaign_points("habitant_convaincu"), 0.5) or not is_equal_approx(state.campaign_points("tracts_mairie"), -5.0):
+		state.free()
+		return "le barème de la fiche 01 : habitant convaincu +0,5, tracts imprimés à la mairie −5"
+	var r := state.start_range
+	state.free()
+	for c: Array in [[48.0, 50.0], [51.5, 51.5], [72.0, 65.0]]:
+		if not is_equal_approx(GameState.starting_popularity(c[0], r), c[1]):
+			return "fin de campagne à %.1f %% : popularité de départ %.1f %% (bornée entre 50 et 65)" % [c[0], c[1]]
+	# la campagne réelle : 3 habitants convaincus partant de 50 %, puis le scrutin s'ouvre
+	var s := _scene()
+	var quests: Node = s["quests"]
+	var props: Node3D = s["props"]
+	var gs := GameState.new()
+	tree.root.add_child(gs)
+	gs.popularity = gs.campaign_popularity
+	quests.start("campagne")
+	await tree.process_frame
+	var tracts: Array = props.all().filter(func(p: Prop) -> bool: return p.doc_type == "tract")
+	for i in 3:
+		props.pick(5, tracts[i].prop_id, false)
+		quests.give(5, tracts[i], "habitant", i)
+	var msg := "" if is_equal_approx(gs.popularity, 51.5) else "3 habitants convaincus : 51,5 %% (pas %.1f)" % gs.popularity
+	gs.queue_free()
+	await _free(s)
+	return msg

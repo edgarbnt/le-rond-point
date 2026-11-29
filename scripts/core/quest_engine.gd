@@ -18,7 +18,7 @@ const HINT_GIVER := "secretaire"
 const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai"]
 const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
 const ACTIONS := ["donner_document", "poser_documents", "dire", "popularite", "budget", "evenement", "changer_date",
-	"ouvrir_scrutin", "fin_de_journee"]
+	"ouvrir_scrutin", "fin_de_journee", "popularite_de_depart"]
 
 ## État synchronisé (écrit par l'hôte).
 var quest_id := ""
@@ -253,8 +253,9 @@ func _hit(o: Dictionary) -> void:
 	var effect: Dictionary = c.get("effet", {})
 	if effect.has("popularite"):
 		var state := get_tree().get_first_node_in_group("etat_partie") as GameState
-		if state != null:
-			state.popularity += float(effect["popularite"])
+		if state != null:  # un nombre, ou une action du barème de campagne (« habitant_convaincu », ticket #80)
+			var v: Variant = effect["popularite"]
+			state.popularity += state.campaign_points(v) if v is String else float(v)
 	var needed := int(c.get("nombre", 1))
 	if needed > 1:
 		set_progress(o["id"], "%d/%d" % [mini(n, needed), needed])
@@ -448,6 +449,11 @@ func _act(a: Dictionary) -> void:
 			if state != null:
 				state.date = str(a.get("date", state.date))
 				state.hour = float(a.get("heure", state.hour))
+		"popularite_de_depart":  # la campagne est finie : la popularité de départ, bornée (ticket #80)
+			var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+			if state != null:
+				state.popularity = GameState.starting_popularity(state.popularity, state.start_range)
+				Log.info("quetes", "Popularité de départ : %.1f %%" % state.popularity)
 		"ouvrir_scrutin":
 			var sc := Scrutin.current()
 			if sc != null:

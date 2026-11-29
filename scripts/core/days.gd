@@ -94,6 +94,8 @@ func start_day(index: int) -> void:
 	if state != null:
 		state.date = str(days[index]["date"])
 		state.hour = start_hour
+		if int(days[index]["numero"]) == 1:  # la campagne part de 50 % (ticket #80)
+			state.popularity = state.campaign_popularity
 	Log.info("journees", "Journée %d : %s (%s)" % [days[index]["numero"], days[index]["date"], days[index]["etape"]])
 
 
