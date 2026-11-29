@@ -44,6 +44,19 @@ static func show_document(doc: Prop) -> void:
 			ui.document_view.show_document(doc)
 
 
+## Le mini-jeu en cours sur la feuille ouverte ({} : aucun).
+static func set_document_game(game: Dictionary) -> void:
+	var ui := _current()
+	if ui != null:
+		ui.document_view.set_game(game)
+
+
+## Où est une case du bas sur la feuille (de 0 à 1, de gauche à droite), pour le mini-jeu du tampon.
+static func document_box_range(box: String) -> Vector2:
+	var ui := _current()
+	return ui.document_view.box_range(box) if ui != null else Vector2(0, 1)
+
+
 static func shown_document() -> Prop:
 	var ui := _current()
 	return ui.document_view.document if ui != null and ui.document_view.visible else null

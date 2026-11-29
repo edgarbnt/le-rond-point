@@ -16,7 +16,11 @@ const RULE := Color("d6cdbd")
 const BOTTOM_KINDS := ["signature", "tampon", "mention", "agrafe"]  ## cases dessinées en cadres, en bas de la feuille
 
 var document: Prop
+var game := {}  ## mini-jeu en cours (ticket #60), dessiné par-dessus la feuille
 var _last_boxes := {}
+var _field_rects := {}  ## case -> rectangle de sa valeur (dernier dessin)
+var _bottom_rects := {}  ## case -> cadre du bas (dernier dessin)
+var _bottom_span := Vector2(PAD, SIZE.x - PAD)  ## bord gauche et droit des cadres du bas
 
 
 func _init() -> void:
@@ -45,7 +49,22 @@ func show_document(doc: Prop) -> void:
 
 func hide_document() -> void:
 	document = null
+	game = {}
 	visible = false
+
+
+func set_game(g: Dictionary) -> void:
+	game = g
+	queue_redraw()
+
+
+## Où est un cadre du bas, de 0 (bord gauche des cadres) à 1 (bord droit) : pour le curseur du tampon.
+func box_range(box: String) -> Vector2:
+	if not _bottom_rects.has(box):
+		return Vector2(0, 1)
+	var r: Rect2 = _bottom_rects[box]
+	var w := _bottom_span.y - _bottom_span.x
+	return Vector2((r.position.x - _bottom_span.x) / w, (r.end.x - _bottom_span.x) / w)
 
 
 func _process(_delta: float) -> void:
@@ -92,7 +111,8 @@ func _draw() -> void:
 		y += 44.0
 	if not bottom.is_empty():
 		_draw_bottom_boxes(bottom, maxf(y + 10.0, SIZE.y - 190.0))
-	draw_string(mono, Vector2(PAD, SIZE.y - 14), "[V] ranger la feuille", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(INK, 0.5))
+	draw_string(mono, Vector2(PAD, SIZE.y - 14), _hint(), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(INK, 0.5))
+	_draw_game()
 
 
 func _box(c: Dictionary) -> Dictionary:
@@ -106,6 +126,7 @@ func _draw_field(c: Dictionary, y: float) -> void:
 	draw_string(typer, Vector2(PAD, y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, INK)
 	var x := PAD + typer.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 10.0
 	var area := Rect2(Vector2(x, y - 20), Vector2(SIZE.x - PAD - x, 26))
+	_field_rects[c["id"]] = area
 	draw_line(Vector2(PAD, y + 8), Vector2(SIZE.x - PAD, y + 8), RULE, 1.0)
 	var b := _box(c)
 	var style := box_style(b.get("etat", "vide"))
@@ -124,10 +145,12 @@ func _draw_field(c: Dictionary, y: float) -> void:
 func _draw_bottom_boxes(list: Array, top: float) -> void:
 	var gap := 12.0
 	var w := (SIZE.x - PAD * 2 - gap * (list.size() - 1)) / list.size()
+	_bottom_span = Vector2(PAD, SIZE.x - PAD)
 	var h := 120.0
 	for i in list.size():
 		var c: Dictionary = list[i]
 		var r := Rect2(Vector2(PAD + i * (w + gap), top), Vector2(w, h))
+		_bottom_rects[c["id"]] = r
 		var b := _box(c)
 		var style := box_style(b.get("etat", "vide"))
 		if style == "hachure":
@@ -152,6 +175,66 @@ func _draw_bottom_boxes(list: Array, top: float) -> void:
 				draw_line(inner.position + Vector2(10, 12), inner.position + Vector2(inner.size.x - 10, 12), Palette.METAL, 3.0)
 		if style == "faux":
 			_cross(r)
+
+
+func _hint() -> String:
+	match game.get("kind", ""):
+		"signature":
+			return "Maintenir [T] : la plume trace… relâcher au bon moment"
+		"tampon":
+			return "[T] : tamponner quand le curseur est sur la case"
+		"champ":
+			return "◀ ▶ choisir · [T] écrire"
+	return "[T] avec le stylo ou le tampon : remplir · [V] ranger la feuille"
+
+
+## Le mini-jeu en cours, par-dessus la feuille (ticket #60).
+func _draw_game() -> void:
+	match game.get("kind", ""):
+		"tampon":
+			var box: String = game["box"]
+			if _bottom_rects.has(box):
+				draw_rect(_bottom_rects[box], Palette.MARKER, false, 3.0)  # la case à viser
+			var k := DocGames.stamp_cursor(float(game["t"]))
+			var x := lerpf(_bottom_span.x, _bottom_span.y, k)
+			var top: float = (_bottom_rects.values()[0] as Rect2).position.y if not _bottom_rects.is_empty() else SIZE.y - 190.0
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 9, top - 22), Vector2(x + 9, top - 22), Vector2(x, top - 6)]), BLUE)
+			draw_line(Vector2(x, top - 6), Vector2(x, top + 120), Color(BLUE, 0.5), 2.0)
+		"signature":
+			var box: String = game["box"]
+			if not _bottom_rects.has(box):
+				return
+			var r: Rect2 = _bottom_rects[box]
+			draw_rect(r, Palette.MARKER, false, 3.0)
+			# la plume avance tant qu'on appuie ; la zone verte : relâcher là
+			var bar := Rect2(r.position + Vector2(8, r.size.y - 14), Vector2(r.size.x - 16, 6))
+			draw_rect(bar, Color(INK, 0.15))
+			var span := DocGames.SIGN_MAX + 1.5
+			var good := Rect2(bar.position + Vector2(bar.size.x * DocGames.SIGN_MIN / span, 0),
+				Vector2(bar.size.x * (DocGames.SIGN_MAX - DocGames.SIGN_MIN) / span, bar.size.y))
+			draw_rect(good, Color(Palette.PLAYER_COLORS[2], 0.6))
+			var k := clampf(float(game["hold"]) / span, 0.0, 1.0)
+			draw_line(r.position + Vector2(10, r.size.y * 0.6), r.position + Vector2(10 + (r.size.x - 20) * k, r.size.y * 0.6 + sin(k * 20.0) * 6.0), BLUE, 2.5)
+			var tick := bar.position.x + bar.size.x * k  # où en est la plume : relâcher dans le vert
+			draw_line(Vector2(tick, bar.position.y - 5), Vector2(tick, bar.end.y + 5), BLUE, 3.0)
+		"champ":
+			var box: String = game["box"]
+			if not _field_rects.has(box):
+				return
+			var area: Rect2 = _field_rects[box]
+			var options: Array = (game["case"] as Dictionary)["propositions"]
+			var y := area.end.y + 8.0
+			var card := Rect2(Vector2(area.position.x - 10, y - 6), Vector2(area.size.x + 20, options.size() * 24.0 + 10))
+			draw_rect(Rect2(card.position + Vector2(3, 4), card.size), Color(0, 0, 0, 0.15))  # une petite fiche par-dessus
+			draw_rect(card, PAPER)
+			draw_rect(card, INK, false, 1.5)
+			for i in options.size():
+				var chosen := i == int(game["choice"])
+				var r := Rect2(Vector2(area.position.x - 4, y + i * 24.0), Vector2(area.size.x + 8, 22))
+				if chosen:
+					draw_rect(r, Color(Palette.MARKER, 0.8))
+				draw_string(Fonts.typewriter(), r.position + Vector2(6, 16), str(options[i]), HORIZONTAL_ALIGNMENT_LEFT,
+					r.size.x - 10, 13, INK)
 
 
 ## Une signature à l'encre bleue : le nom écrit à la main, penché, avec un paraphe (planche : « J. Bouchon ») ;

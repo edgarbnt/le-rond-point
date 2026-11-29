@@ -3,6 +3,28 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Mini-jeux courts : signer, tamponner, remplir (ticket #60)
+
+**Fait**
+- Sur la feuille ouverte (V), avec l'outil tenu, la touche « utiliser » (T) lance le mini-jeu de la première case à
+  remplir, sans quitter le jeu (2 à 5 s) :
+  - **signer** (stylo) : maintenir, la plume trace ; relâcher dans la zone verte, sinon la signature est illisible
+    (remplie quand même, « de travers ») ;
+  - **tamponner la bonne case** (tampon) : un curseur balaie les cadres du bas ; au centre de la case : bien ; près du
+    bord : de travers ; à côté : la case reste vide ; au bout de 5 s, le tampon s'abat tout seul ;
+  - **remplir un champ** (stylo) : trois propositions tapées à la machine sur une petite fiche (gauche / droite,
+    T pour écrire) ; une proposition fausse remplit la case en « faux » (le document reviendra).
+- Propositions et bonnes réponses dans `data/documents.json` (ex. part de la commune : 0 % est faux, au moins 20 %,
+  règle `participation-20`). Pendant un mini-jeu, les flèches choisissent au lieu de faire marcher.
+- Réseau : le joueur demande à l'hôte de remplir la case (`Props.request_fill`), l'hôte vérifie qu'il porte le
+  document. Test de coop : la signature du client apparaît chez l'hôte. Captures `20-signer`, `21-tamponner`,
+  `22-remplir`.
+
+**Décisions notables**
+- Signature : tout le monde peut signer pour l'instant ; seul le maire le pourra avec les rôles (P7).
+- Le nom en signature dépend de la place du joueur (« J. Bouchon » pour J1, comme sur la planche) en attendant le
+  prénom choisi au lobby (P7).
+
 ## 29/11/2026 · Vue rapprochée d'un document (ticket #59)
 
 **Fait**

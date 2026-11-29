@@ -58,6 +58,8 @@ extends Node3D
 ##                              plusieurs : « id:case=valeur;id:case2~travers » (~travers, ~faux : l'état)
 ##   --expect-document=maire_rose     avec --net-report : DOC_TEST (état des cases du document), comparé par coop-test
 ##   --examiner=conseil_vert    le joueur local porte ce document et le regarde de près (captures)
+##   --signer=secretariat_vert@4.7   le joueur local signe ce document qu'il porte à 4,7 s (test de coop)
+##   --minijeu=champ            avec --examiner : le mini-jeu en cours sur la feuille (captures : signature, tampon, champ)
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -98,6 +100,7 @@ var _chair_kicked := false
 var _emoted := false
 var _filled := false
 var _examined := false
+var _signed := false
 var _bumped := false
 var _throw_seen_at := -1.0
 var _me_since := -1.0  ## moment où le joueur local est apparu (un client attend la connexion : durée variable)
@@ -471,6 +474,23 @@ func _physics_process(delta: float) -> void:
 		var hands := me.get_node("Mains") as Hands
 		hands.keep_document_open = true
 		Interface.show_document(objects.find(str(_args["examiner"])))
+	if me != null and _args.has("signer") and not _signed:
+		var sg := str(_args["signer"]).split("@")
+		if me_time >= float(sg[1]):
+			_signed = true  # test de coop : comme au bout du mini-jeu de la signature
+			objects.request_fill(sg[0], "signature", "ok", "C. Dupli")
+			Log.info("test", "Le joueur %d signe %s" % [me.peer_id, sg[0]])
+	if me != null and _args.has("minijeu") and _examined and multiplayer.is_server():
+		var hands := me.get_node("Mains") as Hands
+		if not hands.in_game():  # captures : l'outil qui va avec le mini-jeu, puis on le lance
+			var mg := str(_args["minijeu"])
+			objects.pick(me.peer_id, "tampon_officiel" if mg == "tampon" else "secretariat_stylo", false)
+			hands.start_game(objects)
+			if mg == "signature":
+				hands.game["hold"] = 1.1
+			elif mg == "champ":
+				hands.game["choice"] = 1
+			_args.erase("minijeu")
 	if me != null and _args.has("tomber") and not _fell and me_time >= float(_args["tomber"]):
 		_fell = true  # captures : le joueur local est renversé
 		me.knock_down(me.forward())
