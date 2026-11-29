@@ -3,6 +3,21 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Défis secrets entre coéquipiers (ticket #37)
+
+**Fait**
+- `data/defis.json` : 8 défis bêtes (« Tamponne un collègue. L'air de rien. », « Traverse la mairie en chaise à
+  roulettes. »…), chacun vérifié par un compteur des statistiques (il doit monter dans la journée) ou un PNJ tamponné.
+- Nœud `Defis` : chaque matin, l'hôte tire un défi par joueur (jamais deux fois le même dans la partie ; en solo,
+  seulement les défis sans collègue) et ne l'envoie qu'à ce joueur. Post-it rose sous l'éphéméride, visible par lui
+  seul ; réussi : coché, barré, confettis. Raté : rien. L'hôte garde l'historique pour le bilan (P13).
+- Tests : catalogue valide, pas de répétition, solo, détection par les statistiques. Test de coop : le client voit le
+  défi que l'hôte a tiré pour lui (`DEFI_TEST`). Capture `39-defi-secret`.
+
+**Décisions notables**
+- Pas encore « Pose 3 chemises sur la tête de quelqu'un » ni « Fais tomber la pile de quelqu'un sans le bousculer » :
+  aucune statistique ne les mesure pour l'instant.
+
 ## 29/11/2026 · Popularité de départ calculée par la campagne (ticket #80)
 
 **Fait**

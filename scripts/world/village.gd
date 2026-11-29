@@ -403,7 +403,7 @@ func _build_place() -> void:
 	npc("", Vector3(2.6, 0, -0.2), -2.4, Palette.ROOF, Color("c9c2b8"), {"hair_style": "bun"})
 	npc("", Vector3(3.3, 0, 0.1), -1.9, Color("6aa36f"))
 	npc("", Vector3(-8.6, 0, 4.6), 0.6, Color("d9a441"), Color("8a6a4c"), {"hair_style": "bob"})  # électeurs (fiche 01)
-	npc("", Vector3(1.0, 0, 5.2), -2.6, Color("9b6fa8"), Color("2f2a26"))
+	npc("", Vector3(5.6, 0, 4.7), -2.6, Color("9b6fa8"), Color("2f2a26"))
 	# Jean-Pierre Opposant, maire sortant : « un rond-point, c'est une mode » (fiche 01). Toujours poli, toujours là.
 	var jp := npc("opposant", Vector3(-1.6, 0, -3.2), 0.3, Color("6d5f4d"), Color("c9c2b8"), {"hair_style": "sides"})
 	jp.add_child(TalkZone.new("opposant_mode", 1.8))

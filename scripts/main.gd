@@ -81,6 +81,7 @@ extends Node3D
 ##   --nouveau=accuse_reception (hôte) un document neuf de ce type apparaît (id « accuse_reception_1 ») (captures)
 ##   --cest-vrai=1.2            le joueur local ouvre « C'est vrai ? » à 1,2 s (captures)
 ##   --expect-jour=2            avec --net-report : JOUR_TEST (journée et date), comparée par coop-test
+##   --expect-defi              avec --net-report : DEFI_TEST (le défi secret du client, vu par l'hôte et par lui)
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -97,6 +98,7 @@ var stats: Stats
 var quests: QuestEngine
 var mail: Mail
 var days: Days
+var challenges: Challenges
 var spawner: MultiplayerSpawner
 var menu: MainMenu
 var game_state: GameState
@@ -190,6 +192,10 @@ func _ready() -> void:
 	days.season_override = str(_args.get("saison", ""))
 	add_child(days)
 	days.day_started.connect(_on_day_started)
+	challenges = Challenges.new()  # « Defis » : un défi secret par joueur et par journée (ticket #37)
+	challenges.players_root = players
+	challenges.stats = stats
+	add_child(challenges)
 	if _args.get("scenario", "") == "partie-a-deux":
 		var sc := Scenario.new()
 		sc.players = players
@@ -370,7 +376,7 @@ func _play_cinematic(me: Player) -> void:
 	add_child(cinematic)
 	me.frozen = true
 	var hud: Array[Control] = [interface.post_it, interface.gauge_card, interface.ephemeride, interface.action_label,
-		interface.arms_indicator]
+		interface.arms_indicator, interface.secret_post_it]
 	for c in hud:
 		c.visible = false
 	cinematic.finished.connect(func() -> void:
@@ -387,6 +393,7 @@ func _play_cinematic(me: Player) -> void:
 func _on_day_started(index: int) -> void:
 	if index < 0 or not multiplayer.is_server() or not _quest_started:
 		return
+	challenges.new_day(index)  # un nouveau défi secret pour chacun
 	var q := str(days.days[index].get("quete", ""))
 	if q != "" and q != quests.quest_id and (quests.quest.is_empty() or quests.is_finished()) and _args.get("quete", "") != "aucune":
 		quests.start(q)
@@ -739,6 +746,13 @@ func _net_report() -> void:
 				Log.info("test", "DOC_TEST %s %s" % [doc.prop_id, line.strip_edges()])
 				doc_ok = not doc.missing_boxes().has("signature")
 		Log.info("test", "POPULARITE_TEST %.1f" % game_state.popularity)
+		if _args.has("expect-defi"):  # le défi secret du client : connu de l'hôte et de lui seul (ticket #37)
+			for p in players.get_children():
+				if p is Player and not (p as Player).is_local() and multiplayer.is_server():
+					var cur: Dictionary = challenges._current.get((p as Player).peer_id, {})
+					Log.info("test", "DEFI_TEST %s" % cur.get("id", "?"))
+			if not multiplayer.is_server():
+				Log.info("test", "DEFI_TEST %s" % challenges.mine.get("id", "?"))
 		var day_ok := true
 		if _args.has("expect-jour"):  # la journée et la date, vues d'ici
 			Log.info("test", "JOUR_TEST %d %s" % [days.current_day().get("numero", 0), game_state.date])

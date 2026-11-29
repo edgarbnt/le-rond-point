@@ -11,6 +11,7 @@ var gauge_card: GaugeCard
 var post_it: PostIt
 var truth_card: TruthCard
 var ellipse_card: EllipseCard
+var secret_post_it: SecretPostIt
 var action_label: ActionLabel
 var arms_indicator: ArmsIndicator
 var document_view: DocumentView
@@ -84,6 +85,13 @@ static func show_ellipse(text: String) -> void:
 		ui.ellipse_card.set_target(text)
 
 
+## Le défi secret du joueur de cet ordinateur (ticket #37) ; "" le cache.
+static func show_secret(text: String, done: bool) -> void:
+	var ui := _current()
+	if ui != null:
+		ui.secret_post_it.show_challenge(text, done)
+
+
 static func truth_card_node() -> TruthCard:
 	var ui := _current()
 	return ui.truth_card if ui != null else null
@@ -113,6 +121,8 @@ func _init() -> void:
 	add_child(truth_card)
 	ellipse_card = EllipseCard.new()
 	add_child(ellipse_card)
+	secret_post_it = SecretPostIt.new()
+	add_child(secret_post_it)
 	visibility_changed.connect(_on_visibility_changed)
 
 
