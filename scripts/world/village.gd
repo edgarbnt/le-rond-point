@@ -96,6 +96,16 @@ func _solid(size: Vector3, pos: Vector3, rot_y := 0.0) -> void:
 	add_child(body)
 
 
+## Le rôle d'un PNJ (« calculo », « maire »…), ou "" pour un habitant sans rôle.
+func role_of(index: int) -> String:
+	if index < 0 or index >= all_npcs.size():
+		return ""
+	for role: String in npcs:
+		if npcs[role] == all_npcs[index]:
+			return role
+	return ""
+
+
 ## Un joueur qui court a renversé le PNJ n° `index` (ticket #30) : il tombe chez tout le monde, panique, puis râle.
 @rpc("any_peer", "call_local", "reliable")
 func npc_bumped(index: int, direction: Vector3) -> void:

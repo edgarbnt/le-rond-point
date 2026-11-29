@@ -6,6 +6,10 @@ extends Node3D
 ## Prendre et poser (ticket #27) : le joueur DEMANDE à l'hôte (`request_pick`, `request_drop`), l'hôte vérifie et décide.
 ## Deux joueurs qui prennent le même objet en même temps : le premier arrivé chez l'hôte l'a, l'autre rien.
 
+signal thrown(peer: int, id: String)  ## (hôte) un joueur a lancé un objet
+signal caught(catcher: int, thrower: int, id: String)  ## (hôte) un objet lancé a été attrapé
+signal toppled(peer: int, count: int, knocked: bool)  ## (hôte) des documents sont tombés de la pile d'un joueur
+
 const DATA_PATH := "res://data/objets.json"
 const PICK_REACH := 0.75  ## portée pour prendre : autour d'un point juste devant le joueur
 const PICK_AHEAD := 0.35
@@ -239,6 +243,7 @@ func throw(peer: int, vel: Vector3) -> Prop:
 	p.launch(from, v, peer)
 	last_throw_id = p.prop_id
 	Log.info("objets", "Joueur %d lance %s à %.1f m/s" % [peer, p.prop_id, v.length()])
+	thrown.emit(peer, p.prop_id)
 	return p
 
 
@@ -259,7 +264,7 @@ func _rpc_topple(lean: Vector2) -> void:
 ## Hôte : la pile du joueur `peer` tombe (ticket #29). Les documents redeviennent des objets physiques et s'éparpillent
 ## du côté où la pile penchait (l'extérieur du virage) ; ceux du haut partent plus loin. L'outil reste dans la main.
 ## Renvoie les objets tombés.
-func topple(peer: int, lean: Vector2) -> Array[Prop]:
+func topple(peer: int, lean: Vector2, knocked := false) -> Array[Prop]:
 	var stack: Array[Prop] = carried_by(peer)["pile"]
 	if stack.is_empty():
 		return stack
@@ -278,6 +283,7 @@ func topple(peer: int, lean: Vector2) -> Array[Prop]:
 	for p in stack:
 		last_topple_ids.append(p.prop_id)
 	Log.info("objets", "La pile du joueur %d tombe : %d document(s)" % [peer, stack.size()])
+	toppled.emit(peer, stack.size(), knocked)
 	return stack
 
 
@@ -299,7 +305,7 @@ func _rpc_scatter(direction: Vector2) -> void:
 ## échappe des mains et vole un peu plus loin. Renvoie les objets lâchés.
 func scatter(peer: int, direction: Vector2) -> Array[Prop]:
 	var tool: Prop = carried_by(peer)["outil"]
-	var out: Array[Prop] = topple(peer, direction)
+	var out: Array[Prop] = topple(peer, direction, true)
 	# renversé, on lâche tout bien plus fort qu'une pile qui tombe : les documents volent autour de lui
 	var spread := Vector3(direction.x, 0, direction.y).normalized() if direction.length() > 0.001 else Vector3.FORWARD
 	for i in out.size():
@@ -360,6 +366,7 @@ func _catch(p: Prop, peer: int) -> void:
 	p.linear_velocity = Vector3.ZERO
 	p.angular_velocity = Vector3.ZERO
 	Log.info("objets", "Joueur %d attrape %s (lancé par %d)" % [peer, p.prop_id, thrower])
+	caught.emit(peer, thrower, p.prop_id)
 
 
 ## Hôte : un joueur part, il lâche tout là où il est.

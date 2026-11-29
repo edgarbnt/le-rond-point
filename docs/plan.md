@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
 | **Palier en cours** | P4 · Objets physiques et chaos |
-| **Prochaine action** | Ticket #32 · Statistiques de chaos pour les trophées |
+| **Prochaine action** | Ticket #35 · Chaises de bureau à roulettes |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 124 tests automatiques + test de coop (expressions, état de la partie, bulles, objets poussé et lancé, client bousculé, hôte tamponné) : tout passe |
+| **État des tests** | 129 tests automatiques + test de coop (expressions, état de la partie, bulles, objets poussé et lancé, client bousculé, hôte tamponné, statistiques) : tout passe |
 
 ## Vue d'ensemble
 
@@ -102,12 +102,12 @@ date de l'éphéméride selon la journée (#24) en P6.
 
 ## P4 · Objets physiques et chaos 🔄
 
-- [ ] Objets portables : prendre, porter (outil en main + pile dans les bras), poser, lancer (#26, #27, #28)
+- [x] Objets portables : prendre, porter (outil en main + pile dans les bras), poser, lancer (#26, #27, #28)
 - [x] Pile qui vacille, chute au-delà d'environ 6 documents dans un virage (#29)
 - [x] Bousculade : chute en poupée de chiffon, on lâche tout (#30)
 - [x] Le tampon : viser, tamponner n'importe quoi (documents, collègues) (#31)
-- [ ] Synchronisation réseau (l'hôte fait autorité sur les objets) (#26, puis dans chaque ticket)
-- [ ] Statistiques pour les trophées (chutes, lancers, coups de tampon) (#32)
+- [x] Synchronisation réseau (l'hôte fait autorité sur les objets) (#26, puis dans chaque ticket)
+- [x] Statistiques pour les trophées (chutes, lancers, coups de tampon) (#32)
 - [ ] Chaises de bureau à roulettes (#35)
 - [ ] Émotes : applaudir, râler, montrer du doigt (ping), klaxon (#36)
 - [x] Test automatique : un objet lancé par le client arrive au même endroit chez l'hôte (#28 ; partie à 2 et clôture : #33)

@@ -113,6 +113,8 @@ func _check_bumps(delta: float) -> void:
 		if not _bump_cooldown.has(key) and not npc.is_tumbling() and Bump.hits(global_position, v, npc.global_position):
 			_bump_cooldown[key] = Bump.COOLDOWN
 			village.npc_bumped.rpc(i, Bump.push_direction(global_position, v, npc.global_position))
+			if Stats.current() != null:
+				Stats.current().report_bump(-1)
 			stumble(v.normalized())
 
 
@@ -120,6 +122,8 @@ func _check_bumps(delta: float) -> void:
 func bump(other: Player, direction: Vector3) -> void:
 	_bump_cooldown[other.peer_id] = Bump.COOLDOWN
 	Log.info("joueurs", "Le joueur %d bouscule le joueur %d" % [peer_id, other.peer_id])
+	if Stats.current() != null:
+		Stats.current().report_bump(other.peer_id)
 	if other.is_local():
 		other.knock_down(direction)
 	else:
