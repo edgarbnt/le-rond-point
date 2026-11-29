@@ -5,6 +5,7 @@
 #   tools/godot.sh run                          lance le jeu (avec écran)
 #   tools/godot.sh coop-test                    lance un hôte + un client en local et vérifie la coop
 #   tools/godot.sh partie-a-deux                partie scriptée à 2 : passe, tampon, bousculade (SERIE=/dossier : captures)
+#   tools/godot.sh partie-journee1              la journée 1 de bout en bout à 2 (SERIE=/dossier : captures)
 #   tools/godot.sh partie-detr                  la quête DETR de bout en bout à 2 (dossier refusé, corrigé, accusé ;
 #                                               SERIE=/dossier : captures)
 #   tools/godot.sh captures [dossier]           série de captures de référence (liste : tools/captures.json)
@@ -141,6 +142,32 @@ case "$cmd" in
     echo "--- statistiques identiques des deux côtés : $same"
     grep -q "PARTIE OK" "$logs/hote.txt" && grep -q "PARTIE OK" "$logs/client.txt" && [ "$same" = "oui" ] \
       && echo "Partie à deux : OK" || { echo "Partie à deux : ÉCHEC"; exit 1; } ;;
+  partie-journee1)
+    # la journée 1 de bout en bout à 2 (ticket #81) : cinématique passée, campagne, scrutin, « Six mois plus tard… ».
+    # SERIE=/dossier : l'hôte joue avec un écran virtuel et prend une capture à chaque étape.
+    ensure; import
+    logs="$(mktemp -d)"
+    if [ -n "${SERIE:-}" ]; then
+      mkdir -p "$SERIE"
+      xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" --rendering-driver opengl3 --resolution 1280x720 --path "$ROOT" -- \
+        --host --scenario=journee1 --jour=1 --serie="$(realpath "$SERIE")" >"$logs/hote.txt" 2>&1 &
+    else
+      "$BIN" --headless --path "$ROOT" -- --host --scenario=journee1 --jour=1 >"$logs/hote.txt" 2>&1 &
+    fi
+    host_pid=$!
+    sleep 2
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --scenario=journee1 >"$logs/client.txt" 2>&1 || true
+    wait "$host_pid" || true
+    echo "--- hôte";   grep -E "\[scenario\]|\[quetes\]|\[scrutin\]|\[journees\]|_TEST|ERROR" "$logs/hote.txt" || true
+    echo "--- client"; grep -E "\[scenario\]|_TEST|ERROR" "$logs/client.txt" || true
+    same=oui
+    for k in JOUR_TEST QUETE_TEST POPULARITE_TEST; do
+      a="$(grep -o "$k .*" "$logs/hote.txt" | head -1)"; b="$(grep -o "$k .*" "$logs/client.txt" | head -1)"
+      [ -n "$a" ] && [ "$a" = "$b" ] || same=non
+    done
+    echo "--- journée, quête et popularité identiques des deux côtés : $same"
+    grep -q "JOURNEE1 OK" "$logs/hote.txt" && grep -q "JOURNEE1 OK" "$logs/client.txt" && [ "$same" = "oui" ] \
+      && echo "Partie journée 1 : OK" || { echo "Partie journée 1 : ÉCHEC"; exit 1; } ;;
   partie-detr)
     # la quête DETR de bout en bout à 2 (ticket #65) : estimation, dossier qui revient, corrigé, accusé de réception.
     # SERIE=/dossier : l'hôte joue avec un écran virtuel et prend une capture à chaque étape clé (ticket #66).

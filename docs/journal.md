@@ -3,6 +3,22 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Partie scriptée de la journée 1, clôture du palier P6 (ticket #81)
+
+**Fait**
+- P6 « Tranche verticale : journée 1 » terminé : journées et ellipses, cinématique, campagne, scrutin, popularité de
+  départ, défis secrets, pause déjeuner.
+- `tools/godot.sh partie-journee1` (en CI) : hôte et client jouent la journée 1 par les vraies mécaniques
+  (cinématique passée, tracts dans les boîtes aux lettres, le client convainc trois habitants et fait voter les
+  électeurs par le réseau, dépouillement), jusqu'à « Six mois plus tard… » et la journée 2 ; même journée, même quête
+  et même popularité des deux côtés. `SERIE=dossier` : 6 captures, envoyées à l'auteur.
+- Correction vue sur la série : le défi secret arrivait pendant la cinématique ; il attend qu'elle soit finie.
+- Tickets du palier P7 créés : #90 (lobby), #91 (répartition des rôles), #92 (pouvoirs exclusifs), #93 (solo et
+  stagiaire), #94 (sauvegarde), #95 (clôture).
+
+**Décisions notables**
+- Le critère « à 2 ou 4 » est vérifié à 2 ; à 4, ce sera avec le lobby (#95 joue la partie à 1, 2, 3 et 4).
+
 ## 29/11/2026 · Pause déjeuner jouable : pétanque et boulettes de papier (ticket #38)
 
 **Fait**
