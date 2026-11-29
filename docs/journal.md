@@ -3,6 +3,20 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Lobby : choix des rôles et personnalisation (ticket #90)
+
+**Fait**
+- Nœud `Equipe` (synchronisé, l'hôte fait autorité) : pour chaque joueur, son rôle, son prénom, sa couleur, sa coiffure
+  et « prêt ». Un joueur qui arrive reçoit le premier rôle libre et un prénom proposé ; deux joueurs ne prennent pas le
+  même rôle ; une fois la partie lancée, les rôles ne changent plus (fiche 01).
+- Lobby (fiche kraft au centre, avant la partie, depuis le menu « Héberger » / « Rejoindre ») : la liste de l'équipe,
+  le prénom, le rôle (◀ ▶ parmi les rôles libres), « Couleur », « Coiffure », « Prêt ! » ; l'hôte lance quand chacun a
+  un rôle différent. Les personnages, sur la place, changent en direct ; le prénom s'affiche au-dessus de la tête et
+  signe les documents.
+- Les tests, les captures et le solo démarrent sans lobby, comme avant.
+- Tests : à 4, chacun son rôle ; rôle déjà pris refusé ; prénom nettoyé ; rôles figés après le lancement ;
+  l'apparence choisie. Test de coop : la même équipe chez l'hôte et le client (`EQUIPE_TEST`). Capture `41-lobby`.
+
 ## 29/11/2026 · Partie scriptée de la journée 1, clôture du palier P6 (ticket #81)
 
 **Fait**

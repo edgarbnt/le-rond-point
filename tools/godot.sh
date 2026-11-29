@@ -46,13 +46,13 @@ case "$cmd" in
   coop-test)
     ensure; import
     logs="$(mktemp -d)"
-    "$BIN" --headless --path "$ROOT" -- --host --net-report=11 --expect-players=2 --expression=fier --expect-expression=panique --budget=123000 --popularite=61.5 --dire=4 --expect-dialogue --pousser=3.5 --expect-objets=20 --quete=exemple --quete-avancer=4 --expect-quete=1 --jour=3 --expect-jour=3 --expect-defi --remplir=maire_rose:signature --expect-document=secretariat_vert --expect-pousse --expect-lancer --bousculer --expect-chute --expect-tampon --expect-stats --assis=place_chaise --pousser-chaise=4 --expect-chaise --expect-emote --quit-at=13 >"$logs/hote.txt" 2>&1 &
+    "$BIN" --headless --path "$ROOT" -- --host --net-report=11 --expect-players=2 --expression=fier --expect-expression=panique --budget=123000 --popularite=61.5 --dire=4 --expect-dialogue --pousser=3.5 --expect-objets=20 --quete=exemple --quete-avancer=4 --expect-quete=1 --jour=3 --expect-jour=3 --expect-defi --equipe=Dominique:2:3 --expect-equipe --remplir=maire_rose:signature --expect-document=secretariat_vert --expect-pousse --expect-lancer --bousculer --expect-chute --expect-tampon --expect-stats --assis=place_chaise --pousser-chaise=4 --expect-chaise --expect-emote --quit-at=13 >"$logs/hote.txt" 2>&1 &
     host_pid=$!
     sleep 2
-    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=7.5 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 --expect-dialogue --expect-objets=20 --expect-quete=1 --expect-jour=3 --expect-defi --expect-document=secretariat_vert --expect-pousse --prendre=3.6 --signer=secretariat_vert@4.7 --prendre-aussi=secretariat_dateur --tamponner=4.6 --lancer=4.9 --expect-lancer --expect-chute --expect-tampon --expect-stats --expect-chaise --emote=montrer@5.2 --expect-emote --quit-at=10 >"$logs/client.txt" 2>&1 || true
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=7.5 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 --expect-dialogue --expect-objets=20 --expect-quete=1 --expect-jour=3 --expect-defi --equipe=Camille:4:1 --expect-equipe --expect-document=secretariat_vert --expect-pousse --prendre=3.6 --signer=secretariat_vert@4.7 --prendre-aussi=secretariat_dateur --tamponner=4.6 --lancer=4.9 --expect-lancer --expect-chute --expect-tampon --expect-stats --expect-chaise --emote=montrer@5.2 --expect-emote --quit-at=10 >"$logs/client.txt" 2>&1 || true
     wait "$host_pid" || true
-    echo "--- hôte";   grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|DOC_TEST|QUETE_TEST|JOUR_TEST|POPULARITE_TEST|DEFI_TEST|PETANQUE_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/hote.txt" || true
-    echo "--- client"; grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|DOC_TEST|QUETE_TEST|JOUR_TEST|POPULARITE_TEST|DEFI_TEST|PETANQUE_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/client.txt" || true
+    echo "--- hôte";   grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|DOC_TEST|QUETE_TEST|JOUR_TEST|POPULARITE_TEST|DEFI_TEST|PETANQUE_TEST|EQUIPE_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/hote.txt" || true
+    echo "--- client"; grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|DOC_TEST|QUETE_TEST|JOUR_TEST|POPULARITE_TEST|DEFI_TEST|PETANQUE_TEST|EQUIPE_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/client.txt" || true
     # la chemise poussée par l'hôte est au même endroit chez l'hôte et chez le client (écart < 0,3 m)
     obj() { grep -o "OBJET_TEST [-0-9.]* [-0-9.]* [-0-9.]*" "$1" | head -1 | cut -d' ' -f2-; }
     ecart="$(echo "$(obj "$logs/hote.txt") $(obj "$logs/client.txt")" | awk 'NF == 6 { printf "%.3f", sqrt(($1-$4)^2 + ($2-$5)^2 + ($3-$6)^2) }')"
@@ -89,6 +89,10 @@ case "$cmd" in
     def() { grep -o "DEFI_TEST .*" "$1" | head -1; }
     defi_ok="$([ -n "$(def "$logs/hote.txt")" ] && [ "$(def "$logs/hote.txt")" != "DEFI_TEST ?" ] && [ "$(def "$logs/hote.txt")" = "$(def "$logs/client.txt")" ] && echo oui || echo non)"
     echo "--- défi secret du client identique chez l'hôte et chez lui : $defi_ok"
+    # l'équipe (rôles, prénoms) est la même chez l'hôte et le client (ticket #90)
+    equ() { grep -o "EQUIPE_TEST .*" "$1" | head -1; }
+    equipe_ok="$([ -n "$(equ "$logs/hote.txt")" ] && [ "$(equ "$logs/hote.txt")" = "$(equ "$logs/client.txt")" ] && echo oui || echo non)"
+    echo "--- équipe identique chez l'hôte et le client : $equipe_ok ($(equ "$logs/hote.txt"))"
     # la journée et la date sont les mêmes chez l'hôte et chez le client (ticket #76)
     jou() { grep -o "JOUR_TEST .*" "$1" | head -1; }
     jour_ok="$([ -n "$(jou "$logs/hote.txt")" ] && [ "$(jou "$logs/hote.txt")" = "$(jou "$logs/client.txt")" ] && echo oui || echo non)"
@@ -117,7 +121,7 @@ case "$cmd" in
     echo "--- boule de pétanque : écart hôte / client = ${ecart_b:-inconnu} m ; ardoise : « $(ard "$logs/hote2.txt") » / « $(ard "$logs/client2.txt") »"
     petanque_ok="$(awk -v e="${ecart_b:-99}" 'BEGIN { print (e < 0.3 ? "oui" : "non") }')"
     [ "$(ard "$logs/hote2.txt")" = "$(ard "$logs/client2.txt")" ] || petanque_ok=non
-    grep -q "COOP OK" "$logs/hote.txt" && grep -q "COOP OK" "$logs/client.txt" && [ "$objets_ok" = "oui" ] && [ "$lancer_ok" = "oui" ] && [ "$pile_ok" = "oui" ] && [ "$stats_ok" = "oui" ] && [ "$chaise_ok" = "oui" ] && [ "$emote_ok" = "oui" ] && [ "$doc_ok" = "oui" ] && [ "$quete_ok" = "oui" ] && [ "$jour_ok" = "oui" ] && [ "$pop_ok" = "oui" ] && [ "$defi_ok" = "oui" ] && [ "$petanque_ok" = "oui" ] && echo "Coop : OK" || { echo "Coop : ÉCHEC"; exit 1; } ;;
+    grep -q "COOP OK" "$logs/hote.txt" && grep -q "COOP OK" "$logs/client.txt" && [ "$objets_ok" = "oui" ] && [ "$lancer_ok" = "oui" ] && [ "$pile_ok" = "oui" ] && [ "$stats_ok" = "oui" ] && [ "$chaise_ok" = "oui" ] && [ "$emote_ok" = "oui" ] && [ "$doc_ok" = "oui" ] && [ "$quete_ok" = "oui" ] && [ "$jour_ok" = "oui" ] && [ "$pop_ok" = "oui" ] && [ "$defi_ok" = "oui" ] && [ "$petanque_ok" = "oui" ] && [ "$equipe_ok" = "oui" ] && echo "Coop : OK" || { echo "Coop : ÉCHEC"; exit 1; } ;;
   partie-a-deux)
     # partie scriptée à 2 (ticket #33) : passe, tampon, bousculade ; statistiques identiques des deux côtés.
     # SERIE=/dossier : l'hôte joue avec un écran virtuel et prend une capture à chaque étape (plus lent).

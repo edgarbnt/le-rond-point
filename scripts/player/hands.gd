@@ -370,6 +370,13 @@ func start_game(props: Props) -> bool:
 
 
 ## La date du jour de la partie, comme on l'écrit sur un formulaire : « 14/03/2026 ».
+## Le nom signé : le prénom choisi au lobby (ticket #90), sinon un nom selon la place.
+func _signer() -> String:
+	var roster := Roster.current()
+	var fallback: String = SIGNERS[player.slot % SIGNERS.size()]
+	return roster.signature_for(player.peer_id, fallback) if roster != null else fallback
+
+
 func today() -> String:
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
 	var d := (state.date if state != null else "2026-03-14").split("-")
@@ -385,7 +392,7 @@ func _game_input(event: InputEvent, props: Props) -> void:
 	match game["kind"]:
 		"signature":
 			if event.is_action_released("use"):
-				_finish(props, DocGames.signature_result(float(game["hold"])), SIGNERS[player.slot % SIGNERS.size()])
+				_finish(props, DocGames.signature_result(float(game["hold"])), _signer())
 		"tampon":
 			if event.is_action_pressed("use"):
 				_resolve_stamp(props)
@@ -413,7 +420,7 @@ func _update_game(props: Props, delta: float) -> void:
 	if game["kind"] == "signature":
 		game["hold"] = float(game["hold"]) + delta
 		if float(game["hold"]) > DocGames.SIGN_MAX + 1.5:  # on n'a jamais relâché : gribouillis
-			_finish(props, "travers", SIGNERS[player.slot % SIGNERS.size()])
+			_finish(props, "travers", _signer())
 	elif game["kind"] == "tampon" and float(game["t"]) >= DocGames.STAMP_TIMEOUT:
 		_resolve_stamp(props)  # le tampon s'abat tout seul
 	_share_game()
