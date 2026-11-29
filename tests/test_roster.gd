@@ -37,7 +37,9 @@ func test_changer_de_role_prenom_apparence() -> String:
 	r.add_member(1, 0)
 	r.add_member(2, 1)
 	var msg := ""
-	if r.next_free_role(2) != "secretaire":
+	if r.member(2)["role"] != "secretaire":
+		msg = "à 2, le deuxième joueur est secrétaire générale par défaut (%s)" % r.member(2)["role"]
+	elif r.next_free_role(2) != "agent":
 		msg = "▶ propose le rôle libre suivant (%s)" % r.next_free_role(2)
 	elif not r.apply(2, "role", "agent") or r.member(2)["role"] != "agent":
 		msg = "on peut prendre un rôle libre"
@@ -53,7 +55,7 @@ func test_changer_de_role_prenom_apparence() -> String:
 			msg = "une fois la partie lancée, les rôles ne changent plus"
 		elif not r.apply(2, "prenom", "Gaëlle"):
 			msg = "le prénom peut encore changer"
-		elif r.describe() != "J1 maire Dominique, J2 agent Gaëlle":
+		elif r.describe() != "J1 maire+adjoint Dominique, J2 agent+secretaire Gaëlle":
 			msg = "describe : %s" % r.describe()
 	r.queue_free()
 	await tree.process_frame
@@ -76,5 +78,55 @@ func test_le_personnage_prend_l_apparence_choisie() -> String:
 		elif p.get_node_or_null("Etiquette") != null and (p.get_node("Etiquette") as Label3D).text != "Camille":
 			msg = "le prénom au-dessus de la tête"
 	p.queue_free()
+	await tree.process_frame
+	return msg
+
+
+func test_a_1_2_3_et_4_joueurs_chaque_role_a_exactement_un_joueur() -> String:
+	var cases := {
+		1: {"a": ["maire", "adjoint", "secretaire", "agent"]},
+		2: {"a": ["maire", "adjoint"], "b": ["secretaire", "agent"]},
+		3: {"a": ["maire", "adjoint"], "b": ["secretaire"], "c": ["agent"]},
+		4: {"a": ["maire"], "b": ["adjoint"], "c": ["secretaire"], "d": ["agent"]},
+	}
+	var mains := {1: {"a": "maire"}, 2: {"a": "maire", "b": "secretaire"}, 3: {"a": "maire", "b": "secretaire", "c": "agent"},
+		4: {"a": "maire", "b": "adjoint", "c": "secretaire", "d": "agent"}}
+	for n: int in cases:
+		var order: Array = (mains[n] as Dictionary).keys()
+		var got: Dictionary = RosterScript.distribute(mains[n], order)
+		var all := []
+		for k: String in got:
+			all.append_array(got[k])
+		all.sort()
+		if all != ["adjoint", "agent", "maire", "secretaire"]:
+			return "à %d joueur(s), chaque rôle a exactement un joueur (%s)" % [n, got]
+		for k: String in cases[n]:
+			var want: Array = cases[n][k]
+			var have: Array = got[k]
+			if want.duplicate() != have.duplicate():
+				var w := want.duplicate()
+				var h := have.duplicate()
+				w.sort()
+				h.sort()
+				if w != h:
+					return "à %d joueur(s), %s : %s au lieu de %s (docs/roles-et-mecaniques.md)" % [n, k, have, want]
+	return ""
+
+
+func test_au_lancement_les_roles_sont_cumules() -> String:
+	var r := _roster()
+	r.add_member(1, 0)
+	r.add_member(2, 1)  # secrétaire par défaut
+	r.start()
+	var msg := ""
+	if not r.has_role(1, "adjoint") or not r.has_role(2, "agent") or r.has_role(1, "agent"):
+		msg = "à 2 : maire + adjoint et secrétaire + agent (%s)" % r.describe()
+	r.add_member(3, 2)  # un troisième arrive en cours de partie : il prend un rôle libre
+	if msg == "" and r.describe() != "J1 maire+adjoint Dominique, J2 secretaire Camille, J3 agent Claude":
+		msg = "un joueur qui arrive en cours de partie prend un rôle libre (%s)" % r.describe()
+	r.remove_member(2)
+	if msg == "" and not r.has_role(3, "secretaire"):
+		msg = "un joueur qui part : ses rôles sont repris (%s)" % r.describe()
+	r.queue_free()
 	await tree.process_frame
 	return msg

@@ -3,6 +3,23 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Répartition des rôles à 1, 2 et 3 joueurs (ticket #91)
+
+**Fait**
+- Au lancement, les rôles que personne n'a choisis sont cumulés : chacun va au joueur qui a son rôle « partenaire »
+  (maire ↔ adjoint, secrétaire ↔ agent), sinon au premier joueur. Les joueurs qui arrivent reçoivent par défaut,
+  dans l'ordre : maire, secrétaire, agent, adjoint. D'où le tableau de `docs/roles-et-mecaniques.md` : à 1, tout ; à 2,
+  maire + adjoint et secrétaire + agent ; à 3, maire + adjoint, secrétaire, agent ; à 4, un rôle chacun.
+- Un joueur qui arrive ou part en cours de partie : les rôles sont redistribués (aucun rôle sans joueur).
+- Le personnage porte les attributs de tous ses rôles (écharpe et badge, chemise verte et gilet…). Le lobby annonce
+  qui cumulera quoi. `Roster.roles_of` / `has_role` pour les pouvoirs exclusifs (#92).
+- Tests : à 1, 2, 3 et 4 joueurs, chaque rôle a exactement un joueur ; cumul au lancement ; arrivée et départ en
+  cours de partie. Test de coop : la répartition est la même chez l'hôte et le client.
+
+**Décisions notables**
+- Le deuxième joueur est maintenant secrétaire générale par défaut (et non plus adjoint) : c'est ce qui donne la
+  répartition à 2 du document des rôles ; il peut changer au lobby.
+
 ## 29/11/2026 · Lobby : choix des rôles et personnalisation (ticket #90)
 
 **Fait**

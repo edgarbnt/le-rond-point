@@ -34,6 +34,7 @@ const ATTRIBUTE_NODES := {"maire": "Echarpe", "adjoint": "Badge", "secretaire": 
 @export var hair_style := "short"  ## un des HAIR_STYLES
 @export var glasses := false
 @export var moustache := false
+var extra_roles: Array = []  ## rôles cumulés (à 1, 2 ou 3 joueurs, ticket #91) : leurs attributs s'ajoutent
 @export var sash := false  ## écharpe tricolore du maire
 @export var badge := false  ## badge « Adjoint(e) au maire »
 @export var folder := false  ## chemise verte à la main
@@ -112,11 +113,12 @@ func _ready() -> void:
 		set_expression(expression)  # nom inconnu : avertissement et repli
 	_time = randf() * 10.0  # pour que les PNJ ne bougent pas tous en même temps
 	# l'attribut fixe du rôle est toujours présent, même si la tenue a été personnalisée
-	match role:
-		"maire": sash = true
-		"adjoint": badge = true
-		"secretaire": folder = true
-		"agent": vest = true
+	for r: String in [role] + extra_roles:  # et ceux des rôles cumulés (ticket #91)
+		match r:
+			"maire": sash = true
+			"adjoint": badge = true
+			"secretaire": folder = true
+			"agent": vest = true
 	_root = Node3D.new()
 	_root.name = "Modele"
 	_root.scale = Vector3.ONE * SCALE

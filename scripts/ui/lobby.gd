@@ -98,6 +98,16 @@ func refresh() -> void:
 		var m: Dictionary = roster.members[k]
 		rows.append("J%d · %-10s · %s%s" % [int(m.get("place", 0)) + 1, m["prenom"], Roster.ROLE_NAMES.get(m["role"], "?"),
 			"  ✔ prêt" if m.get("pret", false) else ""])
+	if roster.members.size() < Roster.ROLES.size():  # à 1, 2 ou 3 : qui cumulera quoi au lancement (ticket #91)
+		var main := {}
+		for k: String in keys:
+			main[k] = roster.members[k]["role"]
+		if not main.values().has(""):
+			var plan := Roster.distribute(main, keys)
+			for k: String in keys:
+				if (plan[k] as Array).size() > 1:
+					rows.append("   %s cumulera : %s" % [roster.members[k]["prenom"],
+						", ".join((plan[k] as Array).slice(1).map(func(r: String) -> String: return Roster.ROLE_NAMES[r].to_lower()))])
 	list.text = "\n".join(rows)
 	var mine := _mine()
 	role_label.text = Roster.ROLE_NAMES.get(str(mine.get("role", "")), "—")
