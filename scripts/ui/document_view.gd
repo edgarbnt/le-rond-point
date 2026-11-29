@@ -94,8 +94,9 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2(6, 8), SIZE), Color(0, 0, 0, 0.18))
 	draw_rect(Rect2(Vector2.ZERO, SIZE), PAPER)
 	draw_rect(Rect2(Vector2.ZERO, Vector2(SIZE.x, 9)), PropModels.family_color(document.family))  # la chemise
-	if not document.letter.is_empty():
-		_draw_letter(document.letter)
+	var letter: Dictionary = document.letter if not document.letter.is_empty() else t.get("lettre", {})
+	if not letter.is_empty():  # une lettre de retour, ou un document qui est une lettre (accusé de réception)
+		_draw_letter(letter)
 		return
 	var mono := Fonts.mono()
 	var typer := Fonts.typewriter()
@@ -261,7 +262,7 @@ func _signature(r: Rect2, who: String, messy: bool) -> void:
 
 
 ## Une lettre de retour (ticket #62) : en-tête de l'expéditeur, objet, corps tapé à la machine, ce qu'il faut renvoyer,
-## et le tampon « RETOUR » rouge de travers.
+## et le tampon de travers (« RETOUR » en rouge ; « REÇU » en bleu pour un accusé de réception).
 func _draw_letter(l: Dictionary) -> void:
 	var mono := Fonts.mono()
 	var typer := Fonts.typewriter()
@@ -280,7 +281,7 @@ func _draw_letter(l: Dictionary) -> void:
 		draw_multiline_string(mono, Vector2(PAD, y + 22), "À RENVOYER : " + str(l["demande"]), HORIZONTAL_ALIGNMENT_LEFT,
 			SIZE.x - PAD * 2, 12, -1, INK)
 	draw_string(typer, Vector2(SIZE.x - 200, SIZE.y - 70), "Le service instructeur", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK)
-	_stamp(Rect2(SIZE.x - 190, SIZE.y - 190, 150, 74), "RETOUR", 0.22, 24)
+	_stamp(Rect2(SIZE.x - 190, SIZE.y - 190, 150, 74), str(l.get("tampon", "RETOUR")), 0.22, 24)
 	draw_string(mono, Vector2(PAD, SIZE.y - 14), "[V] ranger la lettre", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(INK, 0.5))
 
 

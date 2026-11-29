@@ -15,7 +15,7 @@ signal hint_given(text: String)  ## (hôte) la secrétaire générale a donné u
 const DIR := "res://data/quetes"
 const HINT_DELAY := 90.0  ## secondes sans progrès avant que la secrétaire générale donne un indice
 const HINT_GIVER := "secretaire"
-const CONDITIONS := ["remettre", "envoyer", "document_complet", "poser", "evenement", "delai"]
+const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai"]
 const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
 const ACTIONS := ["donner_document", "dire", "popularite", "budget", "evenement"]
 
@@ -23,6 +23,7 @@ const ACTIONS := ["donner_document", "dire", "popularite", "budget", "evenement"
 var quest_id := ""
 var step_index := -1  ## -1 : pas de quête ; = nombre d'étapes : quête terminée
 var done := []  ## identifiants des objectifs faits dans l'étape en cours
+var progress := {}  ## avancement affiché d'un objectif : {objectif: "3/7"} (pièces d'un dossier déposées)
 
 var quest := {}  ## la quête chargée (données)
 var _step_time := 0.0  ## (hôte) temps passé dans l'étape en cours
@@ -38,7 +39,7 @@ var _actor := 0  ## (hôte) le dernier joueur qui a fait avancer la quête (il r
 func _init() -> void:
 	name = "Quetes"
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":quest_id", ":step_index", ":done"]:
+	for prop in [":quest_id", ":step_index", ":done", ":progress"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
@@ -112,7 +113,15 @@ static func validate(q: Dictionary) -> Array:
 				out.append("étape %s : « remettre » sans « pnj »" % step["id"])
 			if cond.get("type", "") == "poser" and not (cond.get("pres_de") is Array and (cond["pres_de"] as Array).size() == 2):
 				out.append("étape %s : « poser » sans « pres_de » [x, z]" % step["id"])
-			if cond.get("type", "") == "envoyer" and cond.has("reponse") and Documents.get_type(str(cond["reponse"])).is_empty():
+			if cond.get("type", "") == "dossier":
+				var pieces: Variant = cond.get("pieces", null)
+				if not pieces is Array or (pieces as Array).is_empty():
+					out.append("étape %s : « dossier » sans « pieces »" % step["id"])
+				else:
+					for pc: Variant in pieces:
+						if not pc is Dictionary or Documents.get_type(str((pc as Dictionary).get("document", ""))).is_empty():
+							out.append("étape %s : pièce inconnue « %s »" % [step["id"], pc])
+			if cond.get("type", "") in ["envoyer", "dossier"] and cond.has("reponse") and Documents.get_type(str(cond["reponse"])).is_empty():
 				out.append("étape %s : document de réponse inconnu « %s »" % [step["id"], cond["reponse"]])
 			if obj.has("reponse") and not Dialogue.has_line(str(obj["reponse"])):
 				out.append("étape %s : réplique inconnue « %s »" % [step["id"], obj["reponse"]])
@@ -171,13 +180,17 @@ func is_finished() -> bool:
 func objectives() -> Array:
 	var out := []
 	for o: Dictionary in current_step().get("objectifs", []):
-		out.append({"id": o["id"], "texte": o["texte"], "fait": done.has(o["id"])})
+		var text: String = o["texte"]
+		if str(progress.get(o["id"], "")) != "":
+			text += " (%s)" % progress[o["id"]]
+		out.append({"id": o["id"], "texte": text, "fait": done.has(o["id"])})
 	return out
 
 
 func _enter_step(index: int) -> void:
 	step_index = index
 	done = []
+	progress = {}
 	_step_time = 0.0
 	_stuck = 0.0
 	_hint_index = 0
@@ -346,15 +359,18 @@ func give(peer: int, doc: Prop, role: String) -> String:
 func _act(a: Dictionary) -> void:
 	var village := get_tree().get_first_node_in_group("village") as Village
 	match a["type"]:
-		"donner_document":  # un document neuf, remis au joueur qui vient d'agir (ou posé près du PNJ)
+		"donner_document":  # un document neuf : dans les bras de celui qui a fait avancer la quête s'il est là, sinon
+			# posé devant le PNJ
 			var props := Props.current()
 			var npc: PersonModel = village.npcs.get(a.get("pnj", ""), null) if village != null else null
 			var pos := npc.global_position + npc.global_basis.z * 0.6 + Vector3.UP * 0.3 if npc != null else Vector3.ZERO
+			var doc_type := str(a["document"])
 			if props != null:
-				var doc := props.spawn_document(str(a["document"]), pos, a.get("cases", {}),
-					str(a.get("famille", PropModels.DEFAULT_FAMILY)))
-				if doc != null and _actor != 0:
-					props.pick(_actor, doc.prop_id, false)  # dans les bras de celui qui a fait avancer la quête
+				var doc := props.spawn_document(doc_type, pos, a.get("cases", {}),
+					str(a.get("famille", Documents.get_type(doc_type).get("famille", PropModels.DEFAULT_FAMILY))))
+				var actor := props._player(_actor)
+				if doc != null and _actor != 0 and (npc == null or actor == null or actor.global_position.distance_to(npc.global_position) < GIVE_REACH):
+					props.pick(_actor, doc.prop_id, false)
 		"dire":
 			var npc: PersonModel = village.npcs.get(a.get("pnj", ""), null) if village != null else null
 			if npc != null:
@@ -377,9 +393,25 @@ func sent_objective(doc: Prop) -> Dictionary:
 		return {}
 	for o: Dictionary in current_step().get("objectifs", []):
 		var c: Dictionary = o["condition"]
-		if not done.has(o["id"]) and c["type"] == "envoyer" and c.get("document", "") == doc.doc_type:
+		if done.has(o["id"]):
+			continue
+		if c["type"] == "envoyer" and c.get("document", "") == doc.doc_type:
 			return o
+		if c["type"] == "dossier":
+			for pc: Dictionary in c["pieces"]:
+				if pc["document"] == doc.doc_type:
+					return o
 	return {}
+
+
+## Hôte : l'avancement affiché d'un objectif (« 3/7 » ; "" pour l'effacer).
+func set_progress(objective_id: String, text: String) -> void:
+	var copy := progress.duplicate()  # un nouveau dictionnaire : le synchroniseur voit le changement
+	if text == "":
+		copy.erase(objective_id)
+	else:
+		copy[objective_id] = text
+	progress = copy
 
 
 ## Hôte : un objectif de l'étape en cours est fait (la réponse au courrier est arrivée).

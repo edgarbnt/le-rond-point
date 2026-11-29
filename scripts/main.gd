@@ -53,6 +53,7 @@ extends Node3D
 ##   --expect-emote             avec --net-report : EMOTE_TEST (l'émote du client et son repère, vus d'ici), comparée par coop-test
 ##   --vitrine=emotes           les 4 émotes côte à côte (captures)
 ##   --scenario=partie-a-deux   partie scriptée à 2 (passe, tampon, bousculade), voir scripts/core/scenario.gd
+##   --scenario=detr            la quête DETR de bout en bout, à 2 (voir scripts/core/scenario_detr.gd)
 ##   --serie=/dossier           avec --scenario (hôte, avec écran) : une capture à chaque étape
 ##   --remplir=maire_rose:signature   (hôte) remplit cette case de ce document au départ (test de coop) ;
 ##                              plusieurs : « id:case=valeur;id:case2~travers » (~travers, ~faux : l'état)
@@ -69,13 +70,15 @@ extends Node3D
 ##                              vérifie que l'étape en cours est celle-là
 ##   --courrier-delai=0.2       délai du facteur (secondes) : un envoi revient au bout de ce temps (captures, tests)
 ##   --envoyer=secretariat_bleu (hôte) envoie ce document au courrier à 0,2 s (captures : une lettre de retour)
+##   --plateforme=maire_note    (hôte) pose ce document sur le bureau de l'ordinateur à 0,3 s (captures : la plateforme)
+##   --nouveau=accuse_reception (hôte) un document neuf de ce type apparaît (id « accuse_reception_1 ») (captures)
 ##   --cest-vrai=1.2            le joueur local ouvre « C'est vrai ? » à 1,2 s (captures)
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
 
 const TEST_PROP := "place_kraft"  ## chemise poussée par le test de coop
-const DEFAULT_QUEST := "exemple"  ## quête commencée par l'hôte (data/quetes/)
+const DEFAULT_QUEST := "detr"  ## quête commencée par l'hôte (data/quetes/)
 
 var rig: CameraRig
 var ambiance: Ambiance
@@ -117,6 +120,8 @@ var _quest_started := false
 var _quest_advanced := false
 var _mail_sent := false
 var _truth_opened := false
+var _platform_done := false
+var _new_doc_done := false
 var _signed := false
 var _bumped := false
 var _throw_seen_at := -1.0
@@ -172,6 +177,13 @@ func _ready() -> void:
 		sc.stats = stats
 		sc.serie = str(_args.get("serie", ""))
 		add_child(sc)
+	elif _args.get("scenario", "") == "detr":
+		var sd := DetrScenario.new()
+		sd.players = players
+		sd.objects = objects
+		sd.quests = quests
+		sd.mail = mail
+		add_child(sd)
 	spawner = MultiplayerSpawner.new()
 	spawner.name = "PlayerSpawner"
 	add_child(spawner)
@@ -504,6 +516,16 @@ func _physics_process(delta: float) -> void:
 		var sent := objects.find(str(_args["envoyer"]))
 		if sent != null:
 			mail.send(sent)
+	if me != null and _args.has("plateforme") and not _platform_done and me_time >= 0.3 and multiplayer.is_server():
+		_platform_done = true  # captures : le document posé sur le bureau de l'ordinateur
+		var pd := objects.find(str(_args["plateforme"]))
+		if pd != null:
+			pd.teleport(Transform3D(Basis(Vector3.UP, 0.2), Mail.PLATFORM + Vector3.UP * 0.03))
+	if me != null and _args.has("nouveau") and not _new_doc_done and me_time >= 0.3 and multiplayer.is_server():
+		_new_doc_done = true
+		var nt := str(_args["nouveau"])
+		objects.spawn_document(nt, me.global_position + me.forward() * 0.6 + Vector3.UP * 0.3, {},
+			str(Documents.get_type(nt).get("famille", PropModels.DEFAULT_FAMILY)))
 	if me != null and _args.has("examiner") and not _examined and me_time >= 0.5 and multiplayer.is_server() \
 			and objects.find(str(_args["examiner"])) != null:
 		_examined = true  # captures : la feuille ouverte

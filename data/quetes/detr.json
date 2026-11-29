@@ -1,0 +1,127 @@
+{
+  "_description": "La quête DETR (ticket #65), portée du prototype et fidèle à la fiche 02 (étapes 1 et 8 : faire estimer le projet, constituer et déposer le dossier DETR). Simplifications tant que le conseil municipal n'existe pas (P9) : la délibération est un document à faire signer, puis à transmettre par la plateforme. Format : docs/quetes.md.",
+  "id": "detr",
+  "titre": "La demande de subvention (DETR)",
+  "etapes": [
+    {
+      "id": "estimer",
+      "titre": "Faire estimer le projet",
+      "objectifs": [
+        {
+          "id": "plan_a_calculo",
+          "texte": "Montrer le plan de situation à M. Calculo",
+          "condition": {
+            "type": "remettre",
+            "document": "plan_situation",
+            "pnj": "calculo",
+            "garde": false
+          },
+          "reponse": "calculo_estimation"
+        }
+      ],
+      "regles": [
+        "detr-pieces"
+      ],
+      "indices": [
+        "Un bureau d'études chiffre les travaux. Encore faut-il lui montrer où ils auront lieu.",
+        "Le plan de situation traîne près du carrefour, dans une chemise orange. M. Calculo attend sur la place, à côté de sa camionnette."
+      ],
+      "a_la_fin": []
+    },
+    {
+      "id": "affiner",
+      "titre": "M. Calculo affine",
+      "objectifs": [
+        {
+          "id": "calculo_affine",
+          "texte": "Attendre que M. Calculo affine l'estimation",
+          "condition": {
+            "type": "delai",
+            "secondes": 30
+          }
+        }
+      ],
+      "regles": [],
+      "indices": [
+        "Il affine. Ça peut prendre un moment.",
+        "Revenez le voir sur la place : il a presque fini d'affiner."
+      ],
+      "a_la_fin": [
+        {
+          "type": "dire",
+          "pnj": "calculo",
+          "replique": "calculo_estimation_finie"
+        },
+        {
+          "type": "donner_document",
+          "document": "estimation",
+          "pnj": "calculo"
+        },
+        {
+          "type": "donner_document",
+          "document": "echeancier",
+          "pnj": "calculo"
+        }
+      ]
+    },
+    {
+      "id": "dossier",
+      "titre": "Déposer la demande de subvention",
+      "objectifs": [
+        {
+          "id": "dossier_detr",
+          "texte": "Déposer les 7 pièces du dossier DETR sur la plateforme",
+          "condition": {
+            "type": "dossier",
+            "reponse": "accuse_reception",
+            "pieces": [
+              {
+                "document": "note_explicative"
+              },
+              {
+                "document": "deliberation",
+                "cases": [
+                  "signature",
+                  "transmission"
+                ]
+              },
+              {
+                "document": "plan_financement"
+              },
+              {
+                "document": "estimation"
+              },
+              {
+                "document": "plan_situation"
+              },
+              {
+                "document": "echeancier"
+              },
+              {
+                "document": "attestation_non_commencement"
+              }
+            ]
+          }
+        }
+      ],
+      "regles": [
+        "detr-pieces",
+        "participation-20",
+        "non-commencement",
+        "deliberation-executoire",
+        "arrete-attributif"
+      ],
+      "indices": [
+        "Une demande de subvention, c'est un dossier complet : sept pièces, toutes remplies, signées et tamponnées.",
+        "Une délibération n'a d'effet qu'une fois transmise au contrôle de légalité : posez-la d'abord sur l'ordinateur.",
+        "Posez les pièces une à une sur le bureau de l'ordinateur. Et si la plateforme fait des siennes, reposez."
+      ],
+      "a_la_fin": [
+        {
+          "type": "popularite",
+          "delta": 2
+        }
+      ]
+    }
+  ]
+}

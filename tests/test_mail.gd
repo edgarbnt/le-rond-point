@@ -134,3 +134,49 @@ func test_les_lettres_ne_citent_que_des_regles_qui_existent() -> String:
 			if not l.has(key):
 				return "lettre %s : il manque « %s »" % [l.get("id", "?"), key]
 	return ""
+
+
+func test_plateforme_session_expiree_puis_transmission_puis_depot() -> String:
+	var s := _scene()
+	var props: Node3D = s["props"]
+	var mail: Node = s["mail"]
+	var quests: Node = s["quests"]
+	quests.start("detr", 2)  # l'étape du dossier
+	props.add_child(PropsScript.make_prop({"id": "delib", "type": "chemise", "famille": "vert", "document": "deliberation",
+		"position": [5, 0.03, 5]}))
+	var delib: Prop = props.find("delib")
+	var msg := ""
+	mail.platform(delib)
+	if props.find("delib") == null or not mail.session_expired:
+		msg = "la première fois, la session a expiré : le document reste là"
+	if msg == "":
+		mail.platform(delib)
+		if props.find("delib") == null or delib.boxes["transmission"]["etat"] != "ok":
+			msg = "une délibération pas transmise est transmise au contrôle de légalité (et reste là)"
+	if msg == "":
+		mail.platform(delib)
+		if props.find("delib") != null:
+			msg = "ensuite, elle est déposée comme pièce du dossier"
+		elif quests.progress.get("dossier_detr", "") != "1/7" or not quests.objectives()[0]["texte"].ends_with("(1/7)"):
+			msg = "le pense-bête montre l'avancement du dossier (%s)" % [quests.progress]
+		elif not mail.pending.is_empty():
+			msg = "le dossier attend toutes ses pièces avant de partir"
+	await _free(s)
+	return msg
+
+
+func test_un_dossier_incomplet_revient_en_entier() -> String:
+	var objective := {"id": "d", "condition": {"type": "dossier", "reponse": "accuse_reception", "pieces": [
+		{"document": "plan_situation"}, {"document": "deliberation", "cases": ["signature"]},
+		{"document": "attestation_non_commencement"}]}}
+	var items := [
+		{"doc_type": "plan_situation", "boxes": {}},
+		{"doc_type": "deliberation", "boxes": {"signature": {"etat": "ok"}, "objet": {"etat": "vide"}}},
+		{"doc_type": "attestation_non_commencement", "boxes": {"signature": {"etat": "ok"}, "date": {"etat": "ok"},
+			"tampon": {"etat": "vide"}}}]
+	var v: Dictionary = MailScript.judge_dossier(items, objective)
+	if v["kind"] != "retour" or v["piece"] != 2 or v["manque"] != ["tampon"]:
+		return "l'attestation sans tampon fait revenir le dossier (pas la délibération : seule la signature compte) : %s" % v
+	items[2]["boxes"]["tampon"] = {"etat": "ok"}
+	v = MailScript.judge_dossier(items, objective)
+	return "" if v["kind"] == "reponse" and v["reponse"] == "accuse_reception" else "complet, le dossier donne l'accusé de réception"

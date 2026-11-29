@@ -72,6 +72,9 @@ func _sync_quest() -> void:
 			objectives.append({"text": o["texte"], "done": false, "done_at": -1.0, "id": o["id"], "step": _step_seen})
 		_relayout()
 	for o: Dictionary in _quests.objectives():
+		for it in objectives:  # l'avancement (« 3/7 ») change le texte
+			if it.get("id", "") == o["id"] and it.get("step", -1) == _step_seen and it["text"] != o["texte"] and not it["done"]:
+				it["text"] = o["texte"]
 		if not o["fait"]:
 			continue
 		for i in objectives.size():

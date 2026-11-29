@@ -54,6 +54,13 @@
       "lignes": [
         "Secrétaire GÉNÉRALE de mairie, depuis la loi du 30 décembre 2023. Bon. Un indice :"
       ]
+    },
+    "calculo_estimation_finie": {
+      "personnage": "calculo",
+      "lignes": [
+        "Voilà : 1 030 000 € HT. À affiner.",
+        "Et l'échéancier qui va avec. À affiner aussi."
+      ]
     }
   }
 }

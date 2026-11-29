@@ -13,6 +13,7 @@ var cutaway: Node3D  ## murs de la mairie, abaissés quand on entre
 var roof: Node3D
 var facade: Node3D
 var room_labels: Array[Label3D] = []
+var computer: Node3D  ## l'écran de l'ordinateur de la mairie (la plateforme de la préfecture « parle » par là)
 var npcs := {}  ## rôle -> PersonModel (secretaire, maire, entrepreneur, conseil_0..3)
 var all_npcs: Array[PersonModel] = []  ## tous les PNJ, dans l'ordre de création (le même sur tous les ordinateurs)
 var _rng := RandomNumberGenerator.new()
@@ -293,8 +294,9 @@ func _build_interior() -> void:
 	_build_mail_trays()
 	# ordinateur (plateforme de la préfecture)
 	box(Vector3(0.55, 0.75, 0.85), Vector3(-0.97, 0.375, -5.2), Palette.WOOD, true)
+	prop_floor(Vector3(0.55, 0.02, 0.85), Vector3(-0.97, 0.74, -5.2))  # un document posé ici est déposé en ligne (Mail)
 	box(Vector3(0.06, 0.34, 0.5), Vector3(-1.1, 0.95, -5.2), Color("2a2f3a"))
-	box(Vector3(0.03, 0.28, 0.44), Vector3(-1.07, 0.95, -5.2), Color("8fc4e8"))
+	computer = box(Vector3(0.03, 0.28, 0.44), Vector3(-1.07, 0.95, -5.2), Color("8fc4e8"))
 	# salle du conseil
 	box(Vector3(0.95, 0.72, 2.0), Vector3(-2.4, 0.36, -7.25), Palette.WOOD, true)
 	var seats := [[-3.05, -7.8, PI / 2], [-3.05, -6.7, PI / 2], [-1.72, -7.8, -PI / 2], [-1.72, -6.7, -PI / 2]]

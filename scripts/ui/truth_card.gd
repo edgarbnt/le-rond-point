@@ -117,7 +117,7 @@ func shown_text() -> String:
 func _layout() -> void:
 	var body := shown_text().split("\n")[0]
 	var h := Fonts.text().get_multiline_string_size(body, HORIZONTAL_ALIGNMENT_LEFT, WIDTH - PAD.x - 16, 15).y
-	_height = 64.0 + h + (34.0 if not rules.is_empty() else 12.0)
+	_height = 64.0 + h + (34.0 if not rules.is_empty() else 12.0) + (16.0 if rules.size() > 1 else 0.0)
 	offset_top = -26.0 - _height
 	offset_bottom = -26.0
 	size = Vector2(WIDTH, _height)
@@ -134,13 +134,14 @@ func _draw() -> void:
 	draw_line(Vector2(MARGIN_X, 0), Vector2(MARGIN_X, size.y), MARGIN, 1.5)
 	draw_string(Fonts.heading(), Vector2(PAD.x, 34), "C'EST VRAI ?", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, BLUE)
 	if rules.size() > 1:
-		draw_string(Fonts.mono(), Vector2(PAD.x + 132, 33), "%d/%d · [C] suivante" % [index + 1, rules.size()],
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MUTED)
+		draw_string(Fonts.mono(), Vector2(PAD.x, size.y - 10), "%d/%d · [C] suivante" % [index + 1, rules.size()],
+			HORIZONTAL_ALIGNMENT_RIGHT, size.x - PAD.x - 16, 11, MUTED)
 	var lines := shown_text().split("\n")
 	draw_multiline_string(Fonts.text(), Vector2(PAD.x, 60), lines[0], HORIZONTAL_ALIGNMENT_LEFT, size.x - PAD.x - 16, 15, -1,
 		INK if not rules.is_empty() else MUTED)
 	if not rules.is_empty():
-		draw_string(Fonts.mono_bold(), Vector2(PAD.x, size.y - 16), lines[1], HORIZONTAL_ALIGNMENT_LEFT, size.x - PAD.x - 16, 12, MUTED)
+		var ref_y := size.y - (30.0 if rules.size() > 1 else 16.0)
+		draw_string(Fonts.mono_bold(), Vector2(PAD.x, ref_y), lines[1], HORIZONTAL_ALIGNMENT_LEFT, size.x - PAD.x - 16, 12, MUTED)
 		_stamp(Vector2(size.x - 62, 22))
 
 
