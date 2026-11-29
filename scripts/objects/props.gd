@@ -212,26 +212,28 @@ func drop(peer: int) -> Prop:
 
 
 ## Le joueur local lance l'objet du dessus de sa pile (ou son outil) avec cette vitesse.
-func request_throw(vel: Vector3) -> void:
+## `from` : le point de départ vu par le lanceur (sa main, dans la direction où il vise ; l'hôte, lui, reçoit son
+## orientation avec un peu de retard). ZERO : l'hôte le calcule.
+func request_throw(vel: Vector3, from := Vector3.ZERO) -> void:
 	var held := carried_by(multiplayer.get_unique_id())
 	var top: Prop = (held["pile"] as Array).back() if not (held["pile"] as Array).is_empty() else held["outil"]
 	if top != null:
 		last_throw_id = top.prop_id
 	if is_multiplayer_authority():
-		throw(multiplayer.get_unique_id(), vel)
+		throw(multiplayer.get_unique_id(), vel, from)
 	else:
-		_rpc_throw.rpc_id(1, vel)
+		_rpc_throw.rpc_id(1, vel, from)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_throw(vel: Vector3) -> void:
+func _rpc_throw(vel: Vector3, from: Vector3) -> void:
 	if is_multiplayer_authority():
-		throw(multiplayer.get_remote_sender_id(), vel)
+		throw(multiplayer.get_remote_sender_id(), vel, from)
 
 
 ## Hôte : le joueur `peer` lance l'objet du dessus de sa pile (ou son outil). La trajectoire est calculée ici seulement.
 ## La vitesse reçue est plafonnée (un client ne peut pas lancer plus fort que le jeu ne le permet).
-func throw(peer: int, vel: Vector3) -> Prop:
+func throw(peer: int, vel: Vector3, origin := Vector3.ZERO) -> Prop:
 	var held := carried_by(peer)
 	var stack: Array[Prop] = held["pile"]
 	var p: Prop = stack.back() if not stack.is_empty() else held["outil"]
@@ -243,6 +245,9 @@ func throw(peer: int, vel: Vector3) -> Prop:
 	if player != null:
 		var at := player.carry_transform(p.kind, p.carry_index)
 		from = Transform3D(at.basis, at.origin + player.forward() * THROW_AHEAD + Vector3.UP * 0.05)
+		# le point de départ du lanceur, s'il est bien près de lui (un client ne lance pas depuis l'autre bout du village)
+		if origin != Vector3.ZERO and origin.distance_to(player.global_position + Vector3.UP * 0.5) < 1.5:
+			from.origin = origin
 	p.launch(from, v, peer)
 	last_throw_id = p.prop_id
 	Log.info("objets", "Joueur %d lance %s à %.1f m/s" % [peer, p.prop_id, v.length()])

@@ -58,7 +58,7 @@ func test_tamponner_un_collegue() -> String:
 	s["players"].add_child(other)
 	await tree.process_frame
 	s["props"].pick(1, "tampon", false)
-	var text: String = s["stamps"].stamp(1, {"kind": "joueur", "id": "2", "pos": Vector3(0, 0.55, 0.17), "normal": Vector3.BACK})
+	var text: String = s["stamps"].stamp(1, {"kind": "joueur", "id": "2", "pos": Vector3(0, 0.6, 0.17), "normal": Vector3.BACK})
 	var msg := ""
 	if text != "VU":
 		msg = "le tampon du maire tamponne « VU » (« %s »)" % text
@@ -72,7 +72,7 @@ func test_le_joueur_tamponne_s_enerve() -> String:
 	var s := _scene()
 	await tree.process_frame
 	var me: Player = s["me"]
-	s["stamps"]._rpc_mark(2, "joueur", "1", Vector3(0, 0.55, 0.17), Vector3.BACK, "VU", Color.RED, 0.1)
+	s["stamps"]._rpc_mark(2, "joueur", "1", Vector3(0, 0.6, 0.17), Vector3.BACK, "VU", Color.RED, 0.1)
 	var expr := me.model.expression
 	await _free(s)
 	return "" if expr == "enerve" else "tamponné, on s'énerve (%s)" % expr
@@ -130,3 +130,21 @@ func test_la_touche_utiliser_existe() -> String:
 		key = key or ev is InputEventKey
 		pad = pad or ev is InputEventJoypadButton
 	return "" if key and pad else "« utiliser » doit avoir une touche du clavier et un bouton de manette"
+
+
+func test_la_marque_suit_le_collegue_qui_tombe() -> String:
+	# Trouvé par la série de captures de la partie à deux : la marque restait en l'air pendant la chute.
+	var s := _scene()
+	var other := Player.new()
+	other.name = "2"
+	other.peer_id = 2
+	s["players"].add_child(other)
+	await tree.process_frame
+	s["stamps"]._rpc_mark(1, "joueur", "2", Vector3(0, 0.6, 0.17), Vector3.BACK, "VU", Color.RED, 0.0)
+	var mark: Node3D = s["stamps"].marks[0]
+	var before := mark.global_position.y
+	other.model.tumble(Vector3(1, 0, 0), 2.0)
+	await tree.create_timer(0.8).timeout  # à plat
+	var after := mark.global_position.y
+	await _free(s)
+	return "" if after < before - 0.2 else "la marque doit tomber avec le collègue (%.2f m → %.2f m)" % [before, after]

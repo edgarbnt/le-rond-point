@@ -164,7 +164,7 @@ func throw_now(force: float) -> void:
 		return
 	var a := aim(props, force)
 	if not a.is_empty():
-		props.request_throw(a["vel"])
+		props.request_throw(a["vel"], a["from"])
 
 
 # ---------------------------------------------------------------- la pile qui vacille (ticket #29)

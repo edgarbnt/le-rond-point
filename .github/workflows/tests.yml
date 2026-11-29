@@ -16,3 +16,5 @@ jobs:
         run: bash tools/godot.sh test
       - name: Test de la coop (hôte + client en local)
         run: bash tools/godot.sh coop-test
+      - name: Partie scriptée à deux (passe, tampon, bousculade)
+        run: bash tools/godot.sh partie-a-deux

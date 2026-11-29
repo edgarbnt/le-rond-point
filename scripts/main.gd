@@ -52,6 +52,8 @@ extends Node3D
 ##   --emote=montrer@5.2        le joueur local fait cette émote à 5,2 s après son apparition (test de coop)
 ##   --expect-emote             avec --net-report : EMOTE_TEST (l'émote du client et son repère, vus d'ici), comparée par coop-test
 ##   --vitrine=emotes           les 4 émotes côte à côte (captures)
+##   --scenario=partie-a-deux   partie scriptée à 2 (passe, tampon, bousculade), voir scripts/core/scenario.gd
+##   --serie=/dossier           avec --scenario (hôte, avec écran) : une capture à chaque étape
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -130,6 +132,14 @@ func _ready() -> void:
 	stats = Stats.new()  # « Statistiques » : tenues par l'hôte, pour les trophées de fin
 	add_child(stats)
 	stats.watch(objects, stamps, village)
+	if _args.get("scenario", "") == "partie-a-deux":
+		var sc := Scenario.new()
+		sc.players = players
+		sc.objects = objects
+		sc.stamps = stamps
+		sc.stats = stats
+		sc.serie = str(_args.get("serie", ""))
+		add_child(sc)
 	spawner = MultiplayerSpawner.new()
 	spawner.name = "PlayerSpawner"
 	add_child(spawner)
@@ -408,7 +418,7 @@ func _physics_process(delta: float) -> void:
 		var host := players.get_node_or_null("1") as Player
 		var hands := me.get_node("Mains") as Hands
 		if host != null and host != me:
-			hands.stamp_now({"kind": "joueur", "id": "1", "pos": Vector3(0, 0.55, 0.17), "normal": Vector3.BACK})
+			hands.stamp_now({"kind": "joueur", "id": "1", "pos": Vector3(0, 0.6, 0.17), "normal": Vector3.BACK})
 		else:
 			hands.stamp_now()
 		Log.info("test", "Le joueur %d tamponne" % me.peer_id)
@@ -417,7 +427,7 @@ func _physics_process(delta: float) -> void:
 		objects.pick(me.peer_id, "maire_tampon", false)
 		stamps.stamp(me.peer_id, {"kind": "objet", "id": "place_kraft", "pos": Vector3(0.05, 0.021, 0.0), "normal": Vector3.UP})
 		var calculo := village.all_npcs.find(village.npcs["calculo"])
-		stamps.stamp(me.peer_id, {"kind": "pnj", "id": str(calculo), "pos": Vector3(0.0, 0.97, 0.235), "normal": Vector3.BACK})  # sur le front
+		stamps.stamp(me.peer_id, {"kind": "pnj", "id": str(calculo), "pos": Vector3(0.0, 1.15, 0.295), "normal": Vector3.BACK})  # sur le front (repère du corps)
 	if me != null and _args.has("assis") and not _seated and me_time >= 1.0 and multiplayer.is_server():
 		_seated = true
 		objects.request_sit(str(_args["assis"]))
