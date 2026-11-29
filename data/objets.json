@@ -7,6 +7,7 @@
     {"id": "conseil_vert", "type": "chemise", "famille": "vert", "document": "deliberation", "position": [-2.4, 0.743, -7.6], "angle": 0},
     {"id": "conseil_jaune", "type": "chemise", "famille": "jaune", "position": [-2.4, 0.743, -6.9], "angle": 17},
     {"id": "maire_rose", "type": "chemise", "famille": "rose", "document": "plan_financement", "position": [2.2, 0.773, -7.4], "angle": 0},
+    {"id": "maire_note", "type": "chemise", "famille": "bleu", "document": "note_explicative", "position": [2.2, 0.815, -7.4], "angle": 8},
     {"id": "maire_tampon", "type": "tampon", "tampon": "vu", "position": [2.7, 0.835, -7.4], "angle": 0},
     {"id": "secretariat_dateur", "type": "tampon", "tampon": "dateur", "position": [0.55, 1.075, -6.72], "angle": 0},
     {"id": "tampon_officiel", "type": "tampon", "tampon": "officiel", "position": [0.95, 1.075, -6.74], "angle": 10},

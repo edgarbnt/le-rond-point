@@ -46,6 +46,7 @@ avec les autres joueurs. Un fichier mal écrit est refusé au chargement avec un
 |---|---|---|
 | `remettre` | `document` (type de `data/documents.json`), `pnj` (rôle), `cases` (facultatif), `garde` (défaut `true`) | Un joueur remet ce document au PNJ (touche d'action face à lui, document en haut de la pile). Toutes les cases doivent être remplies et justes, ou seulement celles de `cases`. Sinon le PNJ le refuse (« Il manque : … »). Avec `garde`, le PNJ garde le document. |
 | `envoyer` | `document`, `reponse` (type de document, facultatif), `cases` (facultatif) | Le document, posé dans la bannette « départ » ou sur la boîte aux lettres, revient juste au passage du facteur : l'objectif est fait et la `reponse` (accusé de réception…) arrive dans la bannette « arrivée ». Incomplet ou faux : il revient avec une lettre de retour (`data/lettres.json`), popularité −1. |
+| `dossier` | `pieces` ([{`document`, `cases` (facultatif)}]), `reponse` | Les pièces sont déposées une à une (plateforme, bannette ou boîte aux lettres) ; le pense-bête montre l'avancement (« 3/7 »). Quand toutes sont là, le dossier part : complet, la `reponse` arrive et l'objectif est fait ; sinon tout revient avec la lettre de la première pièce qui ne va pas. |
 | `document_complet` | `document` | Un document de ce type a toutes ses cases remplies, sans case fausse. |
 | `poser` | `document`, `pres_de` [x, z], `rayon` (défaut 1 m) | Un document de ce type est posé (pas porté) à cet endroit. |
 | `evenement` | `nom` | Le jeu signale cet événement (`QuestEngine.notify(nom)`) : courrier posté (#62), réplique dite, etc. |
@@ -84,8 +85,15 @@ dans la bannette « arrivée ». Un document que personne n'attend revient avec 
 Les lettres sont dans `data/lettres.json` : `quand` = `probleme` (`manque`, `faux`, `destinataire`), et éventuellement
 `document` et `case` ; la plus précise gagne. `{document}`, `{manque}`, `{faux}` sont remplis par le jeu.
 
+## La plateforme de la préfecture
+
+Le bureau de l'ordinateur de la mairie : un document posé dessus est déposé en ligne (comme au courrier). La première
+fois de la partie : « Votre session a expiré » (le document reste, on le reprend et on le repose). Une délibération
+dont la mention « transmis en préfecture » est vide y est transmise au contrôle de légalité, et reste là.
+
 ## Tester une quête
 
 - `tools/godot.sh test` : toutes les quêtes du dossier sont validées.
+- `tools/godot.sh partie-detr` : la quête DETR jouée de bout en bout à deux (en CI).
 - En jeu (hôte) : `--quete=exemple` commence la quête (`--quete-etape=2` : à la 3e étape) ; `--quete-avancer=4` termine l'étape en cours à 4 s.
 - `QuestEngine.force_next_step()` (débogage) termine l'étape en cours.

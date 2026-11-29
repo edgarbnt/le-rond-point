@@ -342,9 +342,20 @@ func start_game(props: Props) -> bool:
 			if empty and c["type"] == "champ" and c.has("propositions"):
 				game = {"kind": "champ", "doc": doc, "box": c["id"], "t": 0.0, "choice": 0, "case": c}
 				break
+			if empty and c["type"] == "date":  # la date du jour, écrite d'un trait (ticket #65)
+				game = {"kind": "date", "doc": doc, "box": c["id"]}
+				_finish(props, "ok", today())
+				return true
 	if in_game():
 		_share_game()
 	return in_game()
+
+
+## La date du jour de la partie, comme on l'écrit sur un formulaire : « 14/03/2026 ».
+func today() -> String:
+	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+	var d := (state.date if state != null else "2026-03-14").split("-")
+	return "%s/%s/%s" % [d[2], d[1], d[0]]
 
 
 func _stamp_text(tool: Prop) -> String:

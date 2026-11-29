@@ -5,6 +5,7 @@
 #   tools/godot.sh run                          lance le jeu (avec écran)
 #   tools/godot.sh coop-test                    lance un hôte + un client en local et vérifie la coop
 #   tools/godot.sh partie-a-deux                partie scriptée à 2 : passe, tampon, bousculade (SERIE=/dossier : captures)
+#   tools/godot.sh partie-detr                  la quête DETR de bout en bout à 2 (dossier refusé, corrigé, accusé)
 #   tools/godot.sh captures [dossier]           série de captures de référence (liste : tools/captures.json)
 #   tools/godot.sh journaux                     affiche le dernier journal de partie
 #   tools/godot.sh import                       importe les ressources
@@ -43,10 +44,10 @@ case "$cmd" in
   coop-test)
     ensure; import
     logs="$(mktemp -d)"
-    "$BIN" --headless --path "$ROOT" -- --host --net-report=11 --expect-players=2 --expression=fier --expect-expression=panique --budget=123000 --dire=4 --expect-dialogue --pousser=3.5 --expect-objets=19 --quete=exemple --quete-avancer=4 --expect-quete=1 --remplir=maire_rose:signature --expect-document=secretariat_vert --expect-pousse --expect-lancer --bousculer --expect-chute --expect-tampon --expect-stats --assis=place_chaise --pousser-chaise=4 --expect-chaise --expect-emote --quit-at=13 >"$logs/hote.txt" 2>&1 &
+    "$BIN" --headless --path "$ROOT" -- --host --net-report=11 --expect-players=2 --expression=fier --expect-expression=panique --budget=123000 --dire=4 --expect-dialogue --pousser=3.5 --expect-objets=20 --quete=exemple --quete-avancer=4 --expect-quete=1 --remplir=maire_rose:signature --expect-document=secretariat_vert --expect-pousse --expect-lancer --bousculer --expect-chute --expect-tampon --expect-stats --assis=place_chaise --pousser-chaise=4 --expect-chaise --expect-emote --quit-at=13 >"$logs/hote.txt" 2>&1 &
     host_pid=$!
     sleep 2
-    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=7.5 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 --expect-dialogue --expect-objets=19 --expect-quete=1 --expect-document=secretariat_vert --expect-pousse --prendre=3.6 --signer=secretariat_vert@4.7 --prendre-aussi=secretariat_dateur --tamponner=4.6 --lancer=4.9 --expect-lancer --expect-chute --expect-tampon --expect-stats --expect-chaise --emote=montrer@5.2 --expect-emote --quit-at=10 >"$logs/client.txt" 2>&1 || true
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=7.5 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 --expect-dialogue --expect-objets=20 --expect-quete=1 --expect-document=secretariat_vert --expect-pousse --prendre=3.6 --signer=secretariat_vert@4.7 --prendre-aussi=secretariat_dateur --tamponner=4.6 --lancer=4.9 --expect-lancer --expect-chute --expect-tampon --expect-stats --expect-chaise --emote=montrer@5.2 --expect-emote --quit-at=10 >"$logs/client.txt" 2>&1 || true
     wait "$host_pid" || true
     echo "--- hôte";   grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|DOC_TEST|QUETE_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/hote.txt" || true
     echo "--- client"; grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|DOC_TEST|QUETE_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/client.txt" || true
@@ -112,6 +113,24 @@ case "$cmd" in
     echo "--- statistiques identiques des deux côtés : $same"
     grep -q "PARTIE OK" "$logs/hote.txt" && grep -q "PARTIE OK" "$logs/client.txt" && [ "$same" = "oui" ] \
       && echo "Partie à deux : OK" || { echo "Partie à deux : ÉCHEC"; exit 1; } ;;
+  partie-detr)
+    # la quête DETR de bout en bout à 2 (ticket #65) : estimation, dossier qui revient, corrigé, accusé de réception.
+    ensure; import
+    logs="$(mktemp -d)"
+    "$BIN" --headless --path "$ROOT" -- --host --scenario=detr --quete=detr --courrier-delai=2 >"$logs/hote.txt" 2>&1 &
+    host_pid=$!
+    sleep 2
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --scenario=detr >"$logs/client.txt" 2>&1 || true
+    wait "$host_pid" || true
+    echo "--- hôte";   grep -E "\[scenario\]|\[quetes\]|\[courrier\]|QUETE_TEST|ERROR" "$logs/hote.txt" || true
+    echo "--- client"; grep -E "\[scenario\]|QUETE_TEST|ERROR" "$logs/client.txt" || true
+    q() { grep -o "QUETE_TEST .*" "$1" | head -1; }
+    same="$([ -n "$(q "$logs/hote.txt")" ] && [ "$(q "$logs/hote.txt")" = "$(q "$logs/client.txt")" ] && echo oui || echo non)"
+    echo "--- étape de la quête identique des deux côtés : $same"
+    grep -q "LETTRE_TEST pieces_complementaires tampon" "$logs/hote.txt" && lettre=oui || lettre=non
+    echo "--- dossier revenu avec une lettre qui cite le tampon manquant : $lettre"
+    grep -q "DETR OK" "$logs/hote.txt" && grep -q "DETR OK" "$logs/client.txt" && [ "$same" = "oui" ] && [ "$lettre" = "oui" ] \
+      && echo "Partie DETR : OK" || { echo "Partie DETR : ÉCHEC"; exit 1; } ;;
   captures)
     ensure; import
     dir="$(realpath -m "${1:-$ROOT/.tools/captures}")"

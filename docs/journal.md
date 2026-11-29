@@ -3,6 +3,29 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · La quête DETR en données, jouable de bout en bout (ticket #65)
+
+**Fait**
+- `data/quetes/detr.json`, quête par défaut de la partie (fiche 02, étapes 1 et 8) : montrer le plan de situation à
+  M. Calculo ; il « affine » 30 s, puis donne l'estimation et l'échéancier (« 1 030 000 € HT. À affiner. ») ;
+  déposer les 7 pièces du dossier sur la plateforme ; l'accusé de réception arrive par le courrier et finit la quête.
+  Règles citées : `detr-pieces`, `participation-20`, `non-commencement`, `deliberation-executoire`, `arrete-attributif`.
+- La plateforme de la préfecture : un document posé sur le bureau de l'ordinateur est déposé en ligne. Première fois :
+  « Votre session a expiré » (seul gag systématique). Une délibération y est d'abord transmise au contrôle de légalité.
+- Nouvelle condition `dossier` : pièces déposées une à une (avancement « 3/7 » sur le pense-bête) ; le dossier part
+  quand il est complet, et revient en entier avec la lettre de la première pièce qui ne va pas.
+- Pour que toutes les cases puissent se remplir : le stylo écrit la date du jour dans une case « date », le tampon
+  dateur date aussi. Note explicative posée sur le bureau du maire. L'accusé de réception est une vraie lettre de la
+  préfecture (tampon « REÇU »).
+- `tools/godot.sh partie-detr` (en CI) : hôte + client ; le client montre le plan à M. Calculo par le réseau ; le
+  dossier revient (attestation sans tampon, lettre qui le cite), on tamponne, il passe, accusé de réception ; même
+  étape des deux côtés. Tests : plateforme, dossier, règles de la quête. Captures `28-plateforme`, `29-accuse-reception`.
+
+**Décisions notables**
+- Délibération simplifiée tant que le conseil n'existe pas (P9) : signature du maire + transmission (ni vote ni tampon
+  exigés). Pas d'étape « convocation » ni « convention » ici : elles viendront avec le conseil et le Département.
+- Le facteur rapporte le courrier au bout de 30 s, en attendant les journées (P6).
+
 ## 29/11/2026 · Pense-bête alimenté par la quête, indices de la secrétaire générale (ticket #64)
 
 **Fait**

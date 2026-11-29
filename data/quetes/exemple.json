@@ -29,8 +29,7 @@
         {
           "type": "donner_document",
           "document": "estimation",
-          "pnj": "calculo",
-          "famille": "orange"
+          "pnj": "calculo"
         }
       ]
     },

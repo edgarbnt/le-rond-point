@@ -10,6 +10,12 @@ extends Node
 ##     ce qui ne va pas ; popularité −1 ;
 ##   - attendu par personne : il revient avec une lettre « destinataire inconnu ».
 ## En attendant le système de journées (P6), le facteur passe après un délai réglable (`--courrier-delai`).
+##
+## La plateforme de la préfecture (ticket #65) : un document posé sur le bureau de l'ordinateur de la mairie est déposé
+## en ligne (comme au courrier). La première fois : « Votre session a expiré » (le seul gag systématique, fiche 02) ;
+## on le reprend, on le repose. Une délibération pas encore transmise y est transmise au contrôle de légalité.
+## Un dossier (condition « dossier ») se dépose pièce par pièce ; il part quand toutes les pièces sont là, et revient
+## en entier (avec la lettre de la première pièce qui ne va pas) s'il est incomplet.
 
 signal sent(doc_id: String)
 signal delivered(kind: String, doc_type: String)  ## « reponse », « retour » ou « destinataire »
@@ -17,13 +23,18 @@ signal delivered(kind: String, doc_type: String)  ## « reponse », « retour »
 const LETTERS_PATH := "res://data/lettres.json"
 const TRAYS := {"depart": Vector3(1.35, 0.81, -6.67), "arrivee": Vector3(1.35, 0.81, -7.13)}
 const MAILBOX := Vector3(-5.6, 0.7, 1.5)  ## dessus de la boîte aux lettres de la place
+const PLATFORM := Vector3(-0.85, 0.75, -5.2)  ## bureau de l'ordinateur de la mairie (dépôt en ligne)
+const PLATFORM_HEADER := "Plateforme en ligne · préfecture"
 const DROP_RADIUS := 0.22  ## distance (à plat) au centre de la bannette pour qu'un document parte
 const SETTLE_SPEED := 0.15  ## un document qui bouge encore (il tombe dans la bannette) ne part pas tout de suite
 const DEFAULT_DELAY := 30.0
 const POPULARITY_LOSS := 1.0
 
 var delay := DEFAULT_DELAY
-var pending: Array = []  ## (hôte) [{at, doc_type, family, boxes, verdict}]
+var pending: Array = []  ## (hôte) [{at, items: [{doc_type, family, boxes}], verdict, objective}]
+var session_expired := false  ## (hôte) le gag de la plateforme a eu lieu
+var dossiers := {}  ## (hôte) objectif « dossier » -> pièces déjà déposées [{doc_type, family, boxes}]
+var _ignored := {}  ## (hôte) documents posés sur la plateforme et déjà traités (à reprendre et reposer)
 var _time := 0.0
 var _letters: Array = []
 
@@ -59,9 +70,15 @@ func _physics_process(delta: float) -> void:
 	if props == null:
 		return
 	for p in props.all():
-		if p.is_document() and p.doc_type != "lettre_retour" and in_outbox(p) and not p.is_carried() and not p.is_flying() \
-				and p.linear_velocity.length() < SETTLE_SPEED:
+		if not p.is_document() or p.doc_type == "lettre_retour" or p.is_carried() or p.is_flying() \
+				or p.linear_velocity.length() >= SETTLE_SPEED:
+			if p.is_carried():
+				_ignored.erase(p.prop_id)
+			continue
+		if in_outbox(p):
 			send(p)
+		elif on_platform(p) and not _ignored.has(p.prop_id):
+			platform(p)
 	while not pending.is_empty() and _time >= float(pending[0]["at"]):
 		_deliver(pending.pop_front())
 
@@ -75,33 +92,119 @@ static func in_outbox(p: Prop) -> bool:
 	return false
 
 
-## Hôte : le document part au courrier (il disparaît ; il reviendra, ou sa réponse, au passage du facteur).
-func send(doc: Prop) -> void:
+## Le document est-il (encore) dans la bannette « arrivée » ? (Une pile peut s'y être étalée : 40 cm autour.)
+static func in_arrival(p: Prop) -> bool:
+	var at: Vector3 = TRAYS["arrivee"]
+	return Vector2(p.global_position.x - at.x, p.global_position.z - at.z).length() < 0.4
+
+
+static func on_platform(p: Prop) -> bool:
+	return Vector2(p.global_position.x - PLATFORM.x, p.global_position.z - PLATFORM.z).length() < DROP_RADIUS \
+		and absf(p.global_position.y - PLATFORM.y) < 0.25
+
+
+## Hôte : un document posé sur le bureau de l'ordinateur : déposé en ligne (sauf la première fois, et sauf une
+## délibération pas encore transmise, qui est transmise au contrôle de légalité et reste là).
+func platform(doc: Prop) -> void:
+	_ignored[doc.prop_id] = true
+	if not session_expired:
+		session_expired = true
+		_platform_says("Votre session a expiré. Veuillez vous reconnecter.")
+		Log.info("courrier", "Plateforme : session expirée (%s reste sur le bureau)" % doc.prop_id)
+		return
+	if (doc.boxes.get("transmission", {}) as Dictionary).get("etat", "") == "vide":
+		var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+		var d := (state.date if state != null else "2026-03-14").split("-")
+		doc.fill_box("transmission", "ok", 0, "Transmis en préfecture le %s/%s/%s" % [d[2], d[1], d[0]])
+		_platform_says("Acte transmis au contrôle de légalité. Accusé de transmission enregistré.")
+		Log.info("courrier", "Plateforme : %s transmise au contrôle de légalité" % doc.prop_id)
+		return
+	send(doc, true)
+
+
+func _platform_says(text: String) -> void:
+	var village := get_tree().get_first_node_in_group("village") as Village
+	if village != null and village.computer != null:
+		Dialogue.say(village.computer, text, PLATFORM_HEADER)
+
+
+## Hôte : le document part (il disparaît ; il reviendra, ou sa réponse, au passage du facteur).
+## Une pièce de dossier attend les autres pièces avant de partir.
+func send(doc: Prop, online := false) -> void:
 	var quests := QuestEngine.current()
 	var objective: Dictionary = quests.sent_objective(doc) if quests != null else {}
-	var verdict := judge(doc, objective)
-	pending.append({"at": _time + delay, "doc_type": doc.doc_type, "family": doc.family, "boxes": doc.boxes.duplicate(true),
-		"verdict": verdict, "objective": objective.get("id", "")})
-	Log.info("courrier", "%s part au courrier (%s), retour dans %.0f s" % [doc.prop_id, verdict["kind"], delay])
-	sent.emit(doc.prop_id)
+	var item := {"doc_type": doc.doc_type, "family": doc.family, "boxes": doc.boxes.duplicate(true)}
 	var props := Props.current()
 	if props != null:
 		props.remove_prop(doc.prop_id)
+	sent.emit(doc.prop_id)
+	if not objective.is_empty() and objective["condition"]["type"] == "dossier":
+		var oid: String = objective["id"]
+		var got: Array = dossiers.get(oid, [])
+		got.append(item)
+		dossiers[oid] = got
+		var total := (objective["condition"]["pieces"] as Array).size()
+		quests.set_progress(oid, "%d/%d" % [got.size(), total])
+		if online:
+			_platform_says("Pièce déposée (%d sur %d)." % [got.size(), total])
+		Log.info("courrier", "Pièce du dossier : %s (%d/%d)" % [doc.doc_type, got.size(), total])
+		if got.size() < total:
+			return
+		dossiers.erase(oid)
+		quests.set_progress(oid, "")
+		_queue(got, judge_dossier(got, objective), oid)
+		return
+	_queue([item], judge(item, objective), objective.get("id", ""))
 
 
-## Ce que l'administration en pensera (pur) : {kind: "reponse" | "retour" | "destinataire", manque, faux, reponse}.
-static func judge(doc: Prop, objective: Dictionary) -> Dictionary:
+func _queue(items: Array, verdict: Dictionary, objective_id: String) -> void:
+	pending.append({"at": _time + delay, "items": items, "verdict": verdict, "objective": objective_id})
+	Log.info("courrier", "Envoi de %d document(s) (%s), retour dans %.0f s" % [items.size(), verdict["kind"], delay])
+
+
+## Ce que l'administration pensera d'un document (pur) : {kind: "reponse" | "retour" | "destinataire", manque, faux,
+## reponse, piece}. `item` : {doc_type, boxes}.
+static func judge(item: Dictionary, objective: Dictionary) -> Dictionary:
 	if objective.is_empty():
-		return {"kind": "destinataire"}
+		return {"kind": "destinataire", "piece": 0}
 	var c: Dictionary = objective["condition"]
-	var missing := doc.missing_boxes()
-	var wrong := doc.wrong_boxes()
-	if c.has("cases"):
-		missing = missing.filter(func(b: String) -> bool: return (c["cases"] as Array).has(b))
-		wrong = wrong.filter(func(b: String) -> bool: return (c["cases"] as Array).has(b))
-	if missing.is_empty() and wrong.is_empty():
+	var problems := problems_of(item, c.get("cases", null))
+	if problems.is_empty():
 		return {"kind": "reponse", "reponse": str(c.get("reponse", ""))}
-	return {"kind": "retour", "manque": missing, "faux": wrong}
+	problems["kind"] = "retour"
+	problems["piece"] = 0
+	return problems
+
+
+## Un dossier (pur) : toutes ses pièces, chacune avec ses cases obligatoires. Le premier problème le fait revenir.
+static func judge_dossier(items: Array, objective: Dictionary) -> Dictionary:
+	var c: Dictionary = objective["condition"]
+	for i in items.size():
+		var piece := {}
+		for p: Dictionary in c["pieces"]:
+			if p["document"] == items[i]["doc_type"]:
+				piece = p
+		var problems := problems_of(items[i], piece.get("cases", null))
+		if not problems.is_empty():
+			problems["kind"] = "retour"
+			problems["piece"] = i
+			return problems
+	return {"kind": "reponse", "reponse": str(c.get("reponse", ""))}
+
+
+## Les cases vides ou fausses d'un document (seulement celles de `cases` si c'est une liste) : {manque, faux}, ou {}.
+static func problems_of(item: Dictionary, cases: Variant) -> Dictionary:
+	var missing := []
+	var wrong := []
+	for id: String in item["boxes"]:
+		if cases is Array and not (cases as Array).has(id):
+			continue
+		match (item["boxes"][id] as Dictionary).get("etat", "vide"):
+			"vide":
+				missing.append(id)
+			"faux":
+				wrong.append(id)
+	return {} if missing.is_empty() and wrong.is_empty() else {"manque": missing, "faux": wrong}
 
 
 ## La lettre de retour (pure) : la plus précise de data/lettres.json qui convient, remplie avec les détails de la partie.
@@ -162,6 +265,7 @@ func _deliver(item: Dictionary) -> void:
 	if props == null:
 		return
 	var verdict: Dictionary = item["verdict"]
+	var items: Array = item["items"]
 	var at := _arrival_spot()
 	if verdict["kind"] == "reponse":
 		var quests := QuestEngine.current()
@@ -170,16 +274,19 @@ func _deliver(item: Dictionary) -> void:
 		if str(verdict.get("reponse", "")) != "":
 			props.spawn_document(str(verdict["reponse"]), at, {}, str(Documents.get_type(verdict["reponse"]).get("famille", "bleu")))
 		Log.info("courrier", "Réponse au courrier : %s" % verdict.get("reponse", "rien"))
-		delivered.emit("reponse", item["doc_type"])
+		delivered.emit("reponse", str(items[0]["doc_type"]))
 		return
-	var letter := letter_for(item["doc_type"], item["boxes"], verdict, _letters)
-	props.spawn_document(item["doc_type"], at, {}, item["family"], {"etat_cases": item["boxes"]})
-	props.spawn_document("lettre_retour", at + Vector3.UP * 0.05, {}, "rouge", {"lettre": letter})
+	var faulty: Dictionary = items[int(verdict.get("piece", 0))]
+	var letter := letter_for(faulty["doc_type"], faulty["boxes"], verdict, _letters)
+	for it: Dictionary in items:  # tout revient, la lettre par-dessus
+		props.spawn_document(it["doc_type"], at, {}, it["family"], {"etat_cases": it["boxes"]})
+		at += Vector3.UP * 0.05
+	props.spawn_document("lettre_retour", at, {}, "rouge", {"lettre": letter})
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
 	if state != null:
 		state.popularity -= POPULARITY_LOSS
-	Log.info("courrier", "Retour à l'envoyeur : %s, lettre « %s »" % [item["doc_type"], letter.get("id", "?")])
-	delivered.emit(verdict["kind"], item["doc_type"])
+	Log.info("courrier", "Retour à l'envoyeur : %s, lettre « %s »" % [faulty["doc_type"], letter.get("id", "?")])
+	delivered.emit(verdict["kind"], str(faulty["doc_type"]))
 
 
 ## Au-dessus de la pile déjà dans la bannette « arrivée ».
@@ -198,5 +305,5 @@ func _arrival_spot() -> Vector3:
 func bug_state() -> Dictionary:
 	var list := []
 	for it: Dictionary in pending:
-		list.append("%s (%s) dans %.0f s" % [it["doc_type"], it["verdict"]["kind"], float(it["at"]) - _time])
+		list.append("%d document(s) (%s) dans %.0f s" % [(it["items"] as Array).size(), it["verdict"]["kind"], float(it["at"]) - _time])
 	return {"courrier": list}
