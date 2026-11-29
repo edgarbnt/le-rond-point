@@ -1,0 +1,94 @@
+{
+  "_description": "Les journées de la partie (ticket #76), reprises du calendrier de docs/fiches/00-vue-d-ensemble.md. date : AAAA-MM-JJ (jours de la semaine vérifiés dans la fiche) ; saison : identifiant de data/ambiances.json ; quete : quête commencée ce jour-là si aucune n'est en cours (data/quetes/), \"\" : aucune pour l'instant ; ellipse : carton de fin de journée. Une journée de mairie (8h30 – 17h) dure environ 5 minutes (cadrage) : secondes_par_heure. Le facteur passe aux heures de « facteur » (le courrier arrive à 8h30, fiche 00).",
+  "secondes_par_heure": 35,
+  "debut": 8.5,
+  "fin": 17.0,
+  "facteur": [
+    8.5,
+    13.5
+  ],
+  "journee_par_defaut": 2,
+  "_journee_par_defaut": "Provisoire : la journée 1 (campagne et scrutin, #78 et #79) n'a pas encore de contenu ; on commence à la journée 2 (quête DETR).",
+  "journees": [
+    {
+      "numero": 1,
+      "date": "2026-03-14",
+      "saison": "elections",
+      "quete": "",
+      "ellipse": "Six mois plus tard…",
+      "etape": "Prologue et élections (tutoriel)"
+    },
+    {
+      "numero": 2,
+      "date": "2026-09-14",
+      "saison": "projet",
+      "quete": "detr",
+      "ellipse": "3 jours francs plus tard…",
+      "etape": "Le projet (1/2)"
+    },
+    {
+      "numero": 3,
+      "date": "2026-09-18",
+      "saison": "projet",
+      "quete": "detr",
+      "ellipse": "Sept mois plus tard…",
+      "etape": "Le projet (2/2)"
+    },
+    {
+      "numero": 4,
+      "date": "2027-04-13",
+      "saison": "budget",
+      "quete": "",
+      "ellipse": "Deux mois plus tard…",
+      "etape": "Le budget"
+    },
+    {
+      "numero": 5,
+      "date": "2027-06-28",
+      "saison": "marche",
+      "quete": "",
+      "ellipse": "Trois semaines plus tard…",
+      "etape": "Le marché public (1/2)"
+    },
+    {
+      "numero": 6,
+      "date": "2027-07-19",
+      "saison": "marche",
+      "quete": "",
+      "ellipse": "Après les vacances…",
+      "etape": "Le marché public (2/2)"
+    },
+    {
+      "numero": 7,
+      "date": "2027-09-06",
+      "saison": "projet",
+      "quete": "",
+      "ellipse": "Un mois plus tard…",
+      "etape": "Les autorisations"
+    },
+    {
+      "numero": 8,
+      "date": "2027-10-04",
+      "saison": "travaux",
+      "quete": "",
+      "ellipse": "Six semaines de chantier plus tard…",
+      "etape": "Les travaux (1/2)"
+    },
+    {
+      "numero": 9,
+      "date": "2027-11-15",
+      "saison": "reception",
+      "quete": "",
+      "ellipse": "Au printemps…",
+      "etape": "Les travaux (2/2), réception"
+    },
+    {
+      "numero": 10,
+      "date": "2028-04-01",
+      "saison": "inauguration",
+      "quete": "",
+      "ellipse": "Quatre ans plus tard…",
+      "etape": "L'inauguration"
+    }
+  ]
+}

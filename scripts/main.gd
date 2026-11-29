@@ -13,7 +13,7 @@ extends Node3D
 ##   --yaw=0.6                  angle de la caméra (radians)
 ##   --vitrine                  les 4 rôles côte à côte devant la caméra (captures des personnages)
 ##   --vitrine=expressions      les 5 expressions côte à côte
-##   --saison=automne           ambiance de départ (identifiant ou saison, voir data/ambiances.json)
+##   --saison=automne           ambiance imposée (identifiant ou saison, voir data/ambiances.json ; sinon : celle de la journée)
 ##   --heure=16:45              heure de départ (éphéméride et lumière)
 ##   --budget=180000            budget de départ (captures, tests réseau)
 ##   --popularite=46            popularité de départ (captures)
@@ -61,8 +61,11 @@ extends Node3D
 ##   --examiner=conseil_vert    le joueur local porte ce document et le regarde de près (captures)
 ##   --signer=secretariat_vert@4.7   le joueur local signe ce document qu'il porte à 4,7 s (test de coop)
 ##   --minijeu=champ            avec --examiner : le mini-jeu en cours sur la feuille (captures : signature, tampon, champ)
-##   --quete=exemple            (hôte) commence cette quête (data/quetes/exemple.json) au départ (par défaut :
-##                              DEFAULT_QUEST ; « aucune » : pas de quête)
+##   --jour=3                   (hôte) commence à cette journée (data/journees.json) : date, saison, quête
+##   --horloge-arretee          (hôte) l'heure ne tourne pas (elle est toujours arrêtée pendant une capture)
+##   --fin-de-journee=2         (hôte) il est 17h à 2 s : carton d'ellipse, puis journée suivante (captures, tests)
+##   --quete=exemple            (hôte) commence cette quête (data/quetes/exemple.json) au départ (par défaut : celle
+##                              de la journée ; « aucune » : pas de quête)
 ##   --indice-delai=2           secondes sans progrès avant un indice de la secrétaire générale (captures)
 ##   --quete-etape=2            avec --quete : commence à cette étape (0 : la première)
 ##   --quete-avancer=4          (hôte) l'étape en cours est considérée comme faite à 4 s (test de coop)
@@ -73,12 +76,12 @@ extends Node3D
 ##   --plateforme=maire_note    (hôte) pose ce document sur le bureau de l'ordinateur à 0,3 s (captures : la plateforme)
 ##   --nouveau=accuse_reception (hôte) un document neuf de ce type apparaît (id « accuse_reception_1 ») (captures)
 ##   --cest-vrai=1.2            le joueur local ouvre « C'est vrai ? » à 1,2 s (captures)
+##   --expect-jour=2            avec --net-report : JOUR_TEST (journée et date), comparée par coop-test
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
 
 const TEST_PROP := "place_kraft"  ## chemise poussée par le test de coop
-const DEFAULT_QUEST := "detr"  ## quête commencée par l'hôte (data/quetes/)
 
 var rig: CameraRig
 var ambiance: Ambiance
@@ -89,6 +92,7 @@ var stamps: Stamps
 var stats: Stats
 var quests: QuestEngine
 var mail: Mail
+var days: Days
 var spawner: MultiplayerSpawner
 var menu: MainMenu
 var game_state: GameState
@@ -121,6 +125,7 @@ var _quest_advanced := false
 var _mail_sent := false
 var _truth_opened := false
 var _platform_done := false
+var _day_ended := false
 var _new_doc_done := false
 var _signed := false
 var _bumped := false
@@ -167,8 +172,14 @@ func _ready() -> void:
 	add_child(quests)
 	interface.post_it.follow(quests)
 	mail = Mail.new()  # « Courrier » : bannettes, facteur, lettres de retour (ticket #62)
-	mail.delay = float(_args.get("courrier-delai", Mail.DEFAULT_DELAY))
+	mail.delay = float(_args.get("courrier-delai", -1.0))  # sans délai imposé : le facteur passe à heures fixes
 	add_child(mail)
+	days = Days.new()  # « Journees » : horloge, fin de journée, ellipses (ticket #76)
+	days.state = game_state
+	days.ambiance = ambiance
+	days.season_override = str(_args.get("saison", ""))
+	add_child(days)
+	days.day_started.connect(_on_day_started)
 	if _args.get("scenario", "") == "partie-a-deux":
 		var sc := Scenario.new()
 		sc.players = players
@@ -343,6 +354,15 @@ func _local_player() -> Player:
 	return null
 
 
+## Une journée commence (sur tous les ordinateurs) : l'hôte lance sa quête si aucune n'est en cours (ticket #76).
+func _on_day_started(index: int) -> void:
+	if index < 0 or not multiplayer.is_server() or not _quest_started:
+		return
+	var q := str(days.days[index].get("quete", ""))
+	if q != "" and q != quests.quest_id and (quests.quest.is_empty() or quests.is_finished()) and _args.get("quete", "") != "aucune":
+		quests.start(q)
+
+
 # ---------------------------------------------------------------- monde
 
 func _build_environment() -> void:
@@ -505,9 +525,14 @@ func _physics_process(delta: float) -> void:
 				box = box.split("~")[0]
 			doc.fill_box(box, state, 1, value)
 	if me != null and not _quest_started and multiplayer.is_server():
-		_quest_started = true  # la quête de la partie (en attendant la quête DETR, ticket #65) ; --quete=aucune : rien
-		if str(_args.get("quete", DEFAULT_QUEST)) != "aucune":
-			quests.start(str(_args.get("quete", DEFAULT_QUEST)), int(_args.get("quete-etape", 0)))
+		_quest_started = true  # la partie commence : la journée (--jour=N), puis sa quête (--quete= ; « aucune » : rien)
+		days.start_day(maxi(days.index_of(int(_args.get("jour", days.default_day))), 0))
+		if _args.has("heure") and Ambiance.parse_hour(str(_args["heure"])) >= 0.0:
+			game_state.hour = Ambiance.parse_hour(str(_args["heure"]))
+		days.running = not _args.has("screenshot") and not _args.has("horloge-arretee")  # captures : l'heure ne bouge pas
+		var q := str(_args.get("quete", days.current_day().get("quete", "")))
+		if q != "" and q != "aucune":
+			quests.start(q, int(_args.get("quete-etape", 0)))
 	if me != null and _args.has("quete-avancer") and not _quest_advanced and multiplayer.is_server() \
 			and me_time >= float(_args["quete-avancer"]):
 		_quest_advanced = true
@@ -517,6 +542,12 @@ func _physics_process(delta: float) -> void:
 		var sent := objects.find(str(_args["envoyer"]))
 		if sent != null:
 			mail.send(sent)
+	if me != null and _args.has("fin-de-journee") and not _day_ended and me_time >= float(_args["fin-de-journee"]) \
+			and multiplayer.is_server():
+		_day_ended = true
+		days.running = true
+		game_state.hour = days.end_hour
+		days.end_day()
 	if me != null and _args.has("plateforme") and not _platform_done and me_time >= 0.3 and multiplayer.is_server():
 		_platform_done = true  # captures : le document posé sur le bureau de l'ordinateur
 		var pd := objects.find(str(_args["plateforme"]))
@@ -659,6 +690,10 @@ func _net_report() -> void:
 					line += "%s=%s " % [k, (doc.boxes[k] as Dictionary).get("etat", "?")]
 				Log.info("test", "DOC_TEST %s %s" % [doc.prop_id, line.strip_edges()])
 				doc_ok = not doc.missing_boxes().has("signature")
+		var day_ok := true
+		if _args.has("expect-jour"):  # la journée et la date, vues d'ici
+			Log.info("test", "JOUR_TEST %d %s" % [days.current_day().get("numero", 0), game_state.date])
+			day_ok = int(days.current_day().get("numero", 0)) == int(_args["expect-jour"])
 		var quest_ok := true
 		if _args.has("expect-quete"):  # l'étape de la quête en cours, vue d'ici
 			Log.info("test", "QUETE_TEST %s %d %s" % [quests.quest_id, quests.step_index, ",".join(quests.done)])
@@ -667,7 +702,7 @@ func _net_report() -> void:
 		if _args.has("expect-budget"):  # l'état de la partie est arrivé de l'hôte
 			state_ok = game_state.budget == int(_args["expect-budget"])
 		Log.info("test", "État : budget %d, popularité %.0f %%, %s" % [game_state.budget, game_state.popularity, Ambiance.format_hour(game_state.hour)])
-		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok and topple_ok and fall_ok and stamp_ok and stats_ok and chair_ok and emote_ok and doc_ok and quest_ok else "COOP ÉCHEC")
+		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok and topple_ok and fall_ok and stamp_ok and stats_ok and chair_ok and emote_ok and doc_ok and quest_ok and day_ok else "COOP ÉCHEC")
 	if not _args.has("quit-at"):
 		get_tree().quit()
 

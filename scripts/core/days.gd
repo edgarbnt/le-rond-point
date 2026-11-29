@@ -1,0 +1,158 @@
+class_name Days
+extends Node
+## Le système de journées (ticket #76), nœud « Journees ». Cadrage : « une journée de mairie (8h30 – 17h) dure environ
+## 5 minutes ; une dizaine de journées par partie ; les délais légaux sont sautés par des ellipses ».
+## Données : data/journees.json (calendrier de la fiche 00).
+##
+## L'hôte fait tourner l'horloge (GameState.hour) ; à 17h, le carton d'ellipse (« Six mois plus tard… », avec le petit
+## bilan de la journée) s'affiche chez tout le monde, puis la journée suivante commence : date, saison, 8h30.
+## La journée en cours et le carton sont synchronisés ; chaque ordinateur applique la saison de la journée.
+## Une quête pas finie continue le lendemain : rien n'est jamais bloquant.
+
+signal day_started(index: int)  ## sur tous les ordinateurs, quand une journée commence
+
+const DATA_PATH := "res://data/journees.json"
+const ELLIPSE_TIME := 4.0  ## secondes de carton d'ellipse (par défaut)
+
+## État synchronisé (écrit par l'hôte).
+var day := -1  ## indice de la journée en cours dans `days` (-1 : pas commencé)
+var ellipse := ""  ## texte du carton d'ellipse affiché, "" sinon
+
+var days: Array = []
+var running := false  ## (hôte) l'horloge tourne
+var ellipse_time := ELLIPSE_TIME
+var seconds_per_hour := 35.0
+var start_hour := 8.5
+var end_hour := 17.0
+var mail_rounds: Array = [8.5, 13.5]
+var default_day := 1
+var season_override := ""  ## captures : saison imposée (--saison)
+var state: GameState
+var ambiance: Ambiance
+var _ellipse_left := 0.0
+var _applied := -1
+var _shown_ellipse := ""
+
+
+func _init() -> void:
+	name = "Journees"
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+	if d is Dictionary:
+		days = d.get("journees", [])
+		seconds_per_hour = float(d.get("secondes_par_heure", seconds_per_hour))
+		start_hour = float(d.get("debut", start_hour))
+		end_hour = float(d.get("fin", end_hour))
+		mail_rounds = d.get("facteur", mail_rounds)
+		default_day = int(d.get("journee_par_defaut", 1))
+	else:
+		Log.error("journees", "Fichier illisible : " + DATA_PATH)
+	var cfg := SceneReplicationConfig.new()
+	for prop in [":day", ":ellipse"]:
+		var path := NodePath("." + prop)
+		cfg.add_property(path)
+		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
+		cfg.property_set_spawn(path, true)
+	var sync := MultiplayerSynchronizer.new()
+	sync.name = "Sync"
+	sync.replication_config = cfg
+	add_child(sync)
+
+
+func _enter_tree() -> void:
+	set_multiplayer_authority(1)
+
+
+func _ready() -> void:
+	add_to_group("journees")
+	add_to_group("bug_state")
+
+
+static func current() -> Days:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.get_first_node_in_group("journees") as Days if tree != null else null
+
+
+## L'indice de la journée qui porte ce numéro (1 à 10), ou -1.
+func index_of(number: int) -> int:
+	for i in days.size():
+		if int(days[i]["numero"]) == number:
+			return i
+	return -1
+
+
+func current_day() -> Dictionary:
+	return days[day] if day >= 0 and day < days.size() else {}
+
+
+## Hôte : commence cette journée (date, 8h30) ; la saison suit sur chaque ordinateur.
+func start_day(index: int) -> void:
+	if index < 0 or index >= days.size():
+		return
+	day = index
+	ellipse = ""
+	if state != null:
+		state.date = str(days[index]["date"])
+		state.hour = start_hour
+	Log.info("journees", "Journée %d : %s (%s)" % [days[index]["numero"], days[index]["date"], days[index]["etape"]])
+
+
+func _physics_process(delta: float) -> void:
+	if day != _applied:  # sur tous les ordinateurs : la saison de la journée
+		_applied = day
+		if ambiance != null and day >= 0:
+			ambiance.set_season(season_override if season_override != "" else str(days[day]["saison"]))
+		day_started.emit(day)
+	if ellipse != _shown_ellipse:
+		_shown_ellipse = ellipse
+		Interface.show_ellipse(ellipse)
+	if not is_multiplayer_authority() or not running or state == null or day < 0:
+		return
+	if ellipse != "":
+		_ellipse_left -= delta
+		if _ellipse_left <= 0.0:
+			if day + 1 < days.size():
+				start_day(day + 1)
+			else:
+				ellipse = ""
+				running = false
+		return
+	state.hour = minf(state.hour + delta / seconds_per_hour, end_hour)
+	if state.hour >= end_hour:
+		end_day()
+
+
+## Hôte : 17h, fermeture : le carton d'ellipse avec le petit bilan de la journée.
+func end_day() -> void:
+	if day < 0:
+		return
+	ellipse = "%s\n%s" % [days[day]["ellipse"], summary()]
+	_ellipse_left = ellipse_time
+	Log.info("journees", "Fin de la journée %d : %s" % [days[day]["numero"], ellipse.replace("\n", " · ")])
+
+
+## Le petit bilan (rôles-et-mécaniques, « 17h, fermeture ») : budget et popularité.
+func summary() -> String:
+	if state == null:
+		return ""
+	return "Budget %s · Popularité %d %%" % [GameState.format_euros(state.budget), roundi(state.popularity)]
+
+
+## Le temps de la partie en heures, d'une journée à l'autre (pour le courrier).
+func now() -> float:
+	return day * 24.0 + (state.hour if state != null else start_hour)
+
+
+## Le prochain passage du facteur (même unité que `now`).
+func next_round() -> float:
+	var t := now()
+	for d: int in [day, day + 1]:
+		for r: Variant in mail_rounds:
+			var at := d * 24.0 + float(r)
+			if at > t + 0.01:
+				return at
+	return t + 24.0
+
+
+## Pour les rapports de bug (F8).
+func bug_state() -> Dictionary:
+	return {"journee": current_day().get("numero", 0), "horloge": running, "ellipse": ellipse}
