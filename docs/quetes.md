@@ -44,6 +44,7 @@ avec les autres joueurs. Un fichier mal écrit est refusé au chargement avec un
 | `type` | Champs | Fait quand |
 |---|---|---|
 | `remettre` | `document` (type de `data/documents.json`), `pnj` (rôle), `cases` (facultatif), `garde` (défaut `true`) | Un joueur remet ce document au PNJ (touche d'action face à lui, document en haut de la pile). Toutes les cases doivent être remplies et justes, ou seulement celles de `cases`. Sinon le PNJ le refuse (« Il manque : … »). Avec `garde`, le PNJ garde le document. |
+| `envoyer` | `document`, `reponse` (type de document, facultatif), `cases` (facultatif) | Le document, posé dans la bannette « départ » ou sur la boîte aux lettres, revient juste au passage du facteur : l'objectif est fait et la `reponse` (accusé de réception…) arrive dans la bannette « arrivée ». Incomplet ou faux : il revient avec une lettre de retour (`data/lettres.json`), popularité −1. |
 | `document_complet` | `document` | Un document de ce type a toutes ses cases remplies, sans case fausse. |
 | `poser` | `document`, `pres_de` [x, z], `rayon` (défaut 1 m) | Un document de ce type est posé (pas porté) à cet endroit. |
 | `evenement` | `nom` | Le jeu signale cet événement (`QuestEngine.notify(nom)`) : courrier posté (#62), réplique dite, etc. |
@@ -67,8 +68,16 @@ Les répliques sont dans `data/dialogues.json`. Les réponses communes à tous l
 `remise_incomplet`, `remise_pas_pour_moi`) n'ont pas de `personnage` : l'en-tête de la bulle est celui du PNJ qui
 parle. `{manque}` est remplacé par les cases manquantes.
 
+## Courrier et lettres de retour
+
+Le courrier (`scripts/objects/mail.gd`, ticket #62) : un document posé dans la bannette « départ » (au bout du comptoir)
+ou sur la boîte aux lettres de la place part ; le facteur le rapporte au bout d'un délai (30 s, `--courrier-delai`)
+dans la bannette « arrivée ». Un document que personne n'attend revient avec la lettre « destinataire inconnu ».
+Les lettres sont dans `data/lettres.json` : `quand` = `probleme` (`manque`, `faux`, `destinataire`), et éventuellement
+`document` et `case` ; la plus précise gagne. `{document}`, `{manque}`, `{faux}` sont remplis par le jeu.
+
 ## Tester une quête
 
 - `tools/godot.sh test` : toutes les quêtes du dossier sont validées.
-- En jeu (hôte) : `--quete=exemple` commence la quête ; `--quete-avancer=4` termine l'étape en cours à 4 s.
+- En jeu (hôte) : `--quete=exemple` commence la quête (`--quete-etape=2` : à la 3e étape) ; `--quete-avancer=4` termine l'étape en cours à 4 s.
 - `QuestEngine.force_next_step()` (débogage) termine l'étape en cours.

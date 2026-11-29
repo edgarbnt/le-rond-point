@@ -3,6 +3,28 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Courrier, envois et lettres de retour (ticket #62)
+
+**Fait**
+- Meuble du courrier au bout du comptoir de la mairie (« COURRIER ») : bannette « départ » devant, « arrivée »
+  derrière. Un document posé dans la bannette « départ » ou sur la boîte aux lettres de la place part au courrier ;
+  le facteur le rapporte au bout de 30 s (réglable, `--courrier-delai`) dans la bannette « arrivée ».
+- Nouvelle condition de quête `envoyer` : juste, la réponse prévue arrive (accusé de réception) et l'objectif est
+  fait ; incomplet ou faux, le document revient tel quel avec une **lettre de retour** (chemise rouge), popularité −1 ;
+  attendu par personne, il revient avec la lettre « destinataire inconnu ».
+- `data/lettres.json` : lettres reprises de la fiche 10 (pièces complémentaires, délibération non exécutoire,
+  participation minimale) et deux génériques ; la plus précise est choisie, elle cite les cases manquantes ou la
+  valeur fausse écrite. Vue rapprochée d'une lettre : expéditeur, objet, corps à la machine, « À RENVOYER », tampon
+  « RETOUR ». La quête d'exemple a une 3e étape : envoyer l'attestation de non-commencement.
+- Tests : document incomplet → lettre qui cite ses cases ; document complet → accusé de réception ; bannette ;
+  choix de la lettre ; règles citées existantes. Captures `24-lettre-retour`, `25-courrier`.
+
+**Décisions notables**
+- Une case « de travers » compte comme remplie (comme pour les tampons) : elle ne fait pas revenir un document.
+- Le facteur n'est pas encore un personnage : il passera à heures fixes avec le système de journées (P6).
+- Textes nouveaux (lettres génériques « mention erronée », « destinataire inconnu ») écrits dans le ton de la fiche 10 :
+  à relire par l'auteur.
+
 ## 29/11/2026 · Quêtes en données et moteur de quêtes (ticket #61)
 
 **Fait**

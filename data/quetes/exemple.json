@@ -63,6 +63,28 @@
           "delta": 1
         }
       ]
+    },
+    {
+      "id": "attestation",
+      "titre": "Envoyer l'attestation",
+      "objectifs": [
+        {
+          "id": "attestation_envoyee",
+          "texte": "Envoyer l'attestation de non-commencement, signée, datée et tamponnée",
+          "condition": {
+            "type": "envoyer",
+            "document": "attestation_non_commencement",
+            "reponse": "accuse_reception"
+          }
+        }
+      ],
+      "regles": [
+        "non-commencement"
+      ],
+      "indices": [
+        "Le courrier part de la bannette « départ », au bout du comptoir, ou de la boîte aux lettres de la place."
+      ],
+      "a_la_fin": []
     }
   ]
 }

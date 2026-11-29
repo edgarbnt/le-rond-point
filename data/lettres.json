@@ -1,0 +1,89 @@
+{
+  "_description": "Lettres de retour (ticket #62), reprises de docs/fiches/10-lettres-de-retour.md. Une lettre est choisie quand un document envoyé revient : « quand » = probleme (manque, faux, destinataire), et éventuellement document et case ; la plus précise gagne. {document}, {manque} (cases manquantes), {faux} (ce qui est faux, avec la valeur écrite) sont remplis par le jeu. regles : identifiants de data/regles.json (jamais de règle inventée ; un test le vérifie). Ton : administratif, poli, absurde, jamais méchant.",
+  "lettres": [
+    {
+      "id": "pieces_complementaires",
+      "expediteur": "Préfecture",
+      "quand": {
+        "probleme": "manque"
+      },
+      "objet": "Votre envoi – Demande de pièces complémentaires",
+      "corps": [
+        "Madame, Monsieur le Maire,",
+        "J'accuse réception de votre {document}, qui a retenu toute mon attention. Il ne peut toutefois pas être instruit en l'état. Il manque : {manque}.",
+        "Je vous saurais gré de bien vouloir me le retransmettre complet. Il vous est retourné dans un second envoi, pour ne pas surcharger le facteur."
+      ],
+      "demande": "Compléter et renvoyer : {manque}.",
+      "regles": []
+    },
+    {
+      "id": "non_executoire",
+      "expediteur": "Préfecture",
+      "quand": {
+        "probleme": "manque",
+        "document": "deliberation",
+        "case": "transmission"
+      },
+      "objet": "Pièce non exécutoire",
+      "corps": [
+        "Madame, Monsieur le Maire,",
+        "La délibération jointe à votre envoi n'a pas été transmise au contrôle de légalité. Elle est donc, en l'état, aussi juridiquement efficace qu'une liste de courses.",
+        "Je vous invite à procéder à sa transmission."
+      ],
+      "demande": "Transmettre la délibération au contrôle de légalité, puis la renvoyer.",
+      "regles": [
+        "deliberation-executoire",
+        "controle-legalite"
+      ]
+    },
+    {
+      "id": "participation_minimale",
+      "expediteur": "Préfecture",
+      "quand": {
+        "probleme": "faux",
+        "document": "plan_financement",
+        "case": "part_commune"
+      },
+      "objet": "Plan de financement",
+      "corps": [
+        "Madame, Monsieur le Maire,",
+        "Votre plan de financement prévoit une participation de la commune de 0 %. Si nous saluons l'optimisme de votre conseil municipal, la réglementation impose une participation minimale du maître d'ouvrage de 20 % des financements publics.",
+        "Je vous invite à revoir votre copie."
+      ],
+      "demande": "Corriger la part de la commune (au moins 20 %).",
+      "regles": [
+        "participation-20"
+      ]
+    },
+    {
+      "id": "mention_erronee",
+      "expediteur": "Préfecture",
+      "quand": {
+        "probleme": "faux"
+      },
+      "objet": "Votre envoi – Mention erronée",
+      "corps": [
+        "Madame, Monsieur le Maire,",
+        "J'ai bien reçu votre {document}. Je relève toutefois une mention erronée ({faux}), que je vous retourne entourée au crayon rouge, avec délicatesse.",
+        "Je vous invite à revoir votre copie."
+      ],
+      "demande": "Corriger : {faux}.",
+      "regles": []
+    },
+    {
+      "id": "destinataire_inconnu",
+      "expediteur": "Service du courrier",
+      "quand": {
+        "probleme": "destinataire"
+      },
+      "objet": "Pli sans destinataire",
+      "corps": [
+        "Madame, Monsieur,",
+        "Le pli ci-joint ({document}) ne semble attendu par aucune administration à ce jour. Plusieurs services l'ont lu avec intérêt, aucun ne l'a réclamé.",
+        "Nous vous le retournons, avec nos encouragements."
+      ],
+      "demande": "Vérifier à qui l'envoyer, et quand.",
+      "regles": []
+    }
+  ]
+}

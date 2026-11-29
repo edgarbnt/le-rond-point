@@ -95,8 +95,8 @@ func test_la_quete_d_exemple_se_termine_par_un_chemin_scripte() -> String:
 		else:
 			estimation.fill_box("tampon_recu", "ok", 5, "REÇU")
 			var ok: String = quests.give(5, estimation, "secretaire")
-			if ok != "" or not quests.is_finished():
-				msg = "tamponnée, la secrétaire l'accepte et la quête est finie (%s, étape %d)" % [ok, quests.step_index]
+			if ok != "" or quests.step_index != 2:
+				msg = "tamponnée, la secrétaire l'accepte et la quête passe à l'étape 3 (%s, étape %d)" % [ok, quests.step_index]
 	await _free(s)
 	return msg
 

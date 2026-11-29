@@ -264,6 +264,13 @@
       "regles": [
         "arrete-attributif"
       ]
+    },
+    {
+      "id": "lettre_retour",
+      "titre": "Lettre de retour",
+      "famille": "rouge",
+      "cases": [],
+      "regles": []
     }
   ]
 }

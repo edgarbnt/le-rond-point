@@ -91,6 +91,10 @@ static func make_prop(data: Variant) -> Node:
 		else:
 			p.doc_type = doc
 			p.boxes = Documents.empty_boxes(doc)
+			if d.get("etat_cases") is Dictionary:  # un document qui revient du courrier, tel qu'il était parti
+				p.boxes.merge(d["etat_cases"], true)
+			if d.get("lettre") is Dictionary:  # une lettre de retour (ticket #62)
+				p.letter = d["lettre"]
 	return p
 
 
@@ -111,14 +115,16 @@ func find(id: String) -> Prop:
 
 
 ## Hôte : un document neuf apparaît (une quête le donne, ticket #61). Ses cases peuvent être déjà remplies :
-## `filled` = {case: valeur}. Renvoie le document créé.
-func spawn_document(doc_type: String, pos: Vector3, filled := {}, family := PropModels.DEFAULT_FAMILY) -> Prop:
+## `filled` = {case: valeur}. `extra` : données de plus pour make_prop (« etat_cases », « lettre »).
+## Renvoie le document créé.
+func spawn_document(doc_type: String, pos: Vector3, filled := {}, family := PropModels.DEFAULT_FAMILY, extra := {}) -> Prop:
 	var n := 1
 	while find("%s_%d" % [doc_type, n]) != null:
 		n += 1
 	var id := "%s_%d" % [doc_type, n]
-	var p := spawner.spawn({"id": id, "type": "chemise", "famille": family, "document": doc_type,
-		"position": [pos.x, pos.y, pos.z]}) as Prop
+	var data := {"id": id, "type": "chemise", "famille": family, "document": doc_type, "position": [pos.x, pos.y, pos.z]}
+	data.merge(extra)
+	var p := spawner.spawn(data) as Prop
 	for box: String in filled:
 		p.fill_box(box, "ok", 0, str(filled[box]))
 	Log.info("objets", "Nouveau document : %s (%s)" % [id, doc_type])
