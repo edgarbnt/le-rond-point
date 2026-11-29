@@ -3,6 +3,22 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Pause déjeuner jouable : pétanque et boulettes de papier (ticket #38)
+
+**Fait**
+- De 12h à 13h30 (guichet fermé) : une caisse de 6 boules et un cochonnet sortent près du banc. On lance les boules
+  avec le lancer habituel ; quand les 6 ont été lancées et se sont arrêtées, le point va au joueur dont la boule est
+  la plus proche du cochonnet (ardoise sur son pied, statistique `points_petanque`). À 13h30, la caisse rentre, les
+  boules restent, et la secrétaire générale annonce la réouverture.
+- Boulettes : à la ramette (bout de la table du conseil), « Froisser une feuille » ; une boulette dans la corbeille de
+  l'accueil est un panier (statistique `paniers`).
+- Nouveaux objets ronds (boule, cochonnet, boulette) : ils roulent, et le gravier les freine (une sphère seule
+  roulait sans fin). Les postes du décor (bureau de vote, ramette) passent par un groupe « station ».
+- Trophées « Carreau ! » (3 points de pétanque) et « Corbeille d'or » (10 paniers).
+- Tests : la caisse ne sort que pendant la pause, le point à la boule la plus proche, la boulette et la corbeille.
+  Test de coop (petite partie à part dans `coop-test`) : une boule au même endroit et la même ardoise chez l'hôte et
+  le client. Capture `40-petanque`.
+
 ## 29/11/2026 · Défis secrets entre coéquipiers (ticket #37)
 
 **Fait**

@@ -28,6 +28,8 @@ const COUNTERS := {
 	"emote_montrer": "Doigts pointés",
 	"emote_klaxon": "Coups de klaxon",
 	"cest_vrai": "« C'est vrai ? » consultés",
+	"points_petanque": "Points de pétanque (boule la plus proche du cochonnet)",
+	"paniers": "Boulettes de papier dans la corbeille",
 }
 
 var table := {}  ## (synchronisé, écrit par l'hôte) identifiant réseau (texte) -> {compteur: nombre, "pnj_tamponnes": {rôle: nombre}}

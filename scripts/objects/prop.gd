@@ -27,6 +27,7 @@ var prop_id := ""  ## identifiant unique (data/objets.json), nom du nœud
 var kind := "chemise"
 var family := PropModels.DEFAULT_FAMILY
 var doc_type := ""  ## pour une chemise : le document qu'elle contient (data/documents.json), ou "" (ticket #58)
+var last_thrower := 0  ## (hôte) le dernier joueur qui l'a lancé (pétanque : à qui va le point, ticket #38)
 var letter := {}  ## une lettre de retour (ticket #62) : {expediteur, objet, corps, demande, regles} ; fixée à l'apparition
 var boxes := {}  ## (synchronisé, écrit par l'hôte) état des cases du document : {case: {"etat", "par", "valeur"}}
 var stamp_kind := "vu"  ## pour un tampon : « vu », « copie », « recu » ou « dateur » (StampMark.TEXTS)
@@ -99,10 +100,19 @@ func _ready() -> void:
 			contact_monitor = true
 			max_contacts_reported = 4
 			body_entered.connect(_on_chair_hit)
-	var shape := BoxShape3D.new()
-	shape.size = PropModels.size(kind)
 	var col := CollisionShape3D.new()
-	col.shape = shape
+	if PropModels.BALLS.has(kind):  # ça roule (pause déjeuner, ticket #38)
+		var ball := SphereShape3D.new()
+		ball.radius = PropModels.size(kind).x / 2.0
+		col.shape = ball
+		mat.friction = 0.5
+		mat.bounce = 0.05 if kind != "boulette" else 0.3
+		angular_damp = 1.5  # sur le gravier, une boule s'arrête vite
+		linear_damp = 0.3
+	else:
+		var shape := BoxShape3D.new()
+		shape.size = PropModels.size(kind)
+		col.shape = shape
 	add_child(col)
 	model = PropModels.build(kind, family)
 	add_child(model)
@@ -144,6 +154,10 @@ func _physics_process(delta: float) -> void:
 				thrown_by = 0  # il s'est posé (ou a assez volé) : ce n'est plus une passe
 		_push_cooldown = maxf(_push_cooldown - delta, 0.0)
 		_push_by_players()
+		if PropModels.BALLS.has(kind) and not is_flying() and linear_velocity.length() < 0.25:
+			# le gravier freine : une boule lente s'arrête (une sphère seule roulerait sans fin)
+			linear_velocity *= 0.9
+			angular_velocity *= 0.9
 		if kind == "chaise":
 			_chair_speed = Vector3(linear_velocity.x, 0, linear_velocity.z).length()
 		if global_position.y < LOST_BELOW:
@@ -259,6 +273,7 @@ func launch(from: Transform3D, vel: Vector3, peer: int) -> void:
 	linear_velocity = vel
 	angular_velocity = Vector3(randf_range(-2, 2), randf_range(-4, 4), randf_range(-2, 2))
 	thrown_by = peer
+	last_thrower = peer
 	flight_time = 0.0
 
 

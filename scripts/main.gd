@@ -65,6 +65,8 @@ extends Node3D
 ##   --cinematique              avec --jour=1 et une capture : joue quand même la cinématique d'ouverture
 ##   --cinematique-depuis=titre avec --cinematique : commence au carton titre, ou à une réplique (« voiture_4 ») (captures)
 ##   --scrutin=5,9              (hôte) à 1 s : 5 électeurs ont voté, 9 bulletins sont sortis de l'urne (captures)
+##   --petanque=5               (hôte) à 5 s, la caisse de boules sort et l'hôte lance les 6 boules (test de coop, captures)
+##   --expect-petanque          avec --net-report : PETANQUE_TEST (position d'une boule, ardoise), comparée par coop-test
 ##   --sans-cinematique         (hôte) pas de cinématique d'ouverture à la journée 1
 ##   --horloge-arretee          (hôte) l'heure ne tourne pas (elle est toujours arrêtée pendant une capture)
 ##   --fin-de-journee=2         (hôte) il est 17h à 2 s : carton d'ellipse, puis journée suivante (captures, tests)
@@ -99,6 +101,9 @@ var quests: QuestEngine
 var mail: Mail
 var days: Days
 var challenges: Challenges
+var lunch: LunchBreak
+var _boules_thrown := 0
+var _boule_next := -1.0
 var spawner: MultiplayerSpawner
 var menu: MainMenu
 var game_state: GameState
@@ -186,6 +191,10 @@ func _ready() -> void:
 	add_child(mail)
 	var scrutin := Scrutin.new()  # « Scrutin » : le bureau de vote du dimanche (ticket #79)
 	add_child(scrutin)
+	lunch = LunchBreak.new()  # « PauseDejeuner » : pétanque et boulettes (ticket #38)
+	lunch.stats = stats
+	lunch.players_root = players
+	add_child(lunch)
 	days = Days.new()  # « Journees » : horloge, fin de journée, ellipses (ticket #76)
 	days.state = game_state
 	days.ambiance = ambiance
@@ -597,6 +606,20 @@ func _physics_process(delta: float) -> void:
 			Scrutin.current().act(me.peer_id, "voter")
 		for i in (int(n[1]) if n.size() > 1 else 0):
 			Scrutin.current().act(me.peer_id, "depouiller")
+	if me != null and _args.has("petanque") and multiplayer.is_server() and _boules_thrown < LunchBreak.BOULES \
+			and me_time >= float(_args["petanque"]):
+		if _boule_next < 0.0:
+			if not lunch.open:
+				lunch.open_lunch(days.day)
+			_boule_next = me_time + 0.3
+		elif _boule_next >= 0.0 and me_time >= _boule_next:  # une boule de plus, toujours le même geste
+			var b := objects.find("boule_%d" % (_boules_thrown + 1))
+			if b != null and objects.pick(me.peer_id, b.prop_id, false):
+				var to := LunchBreak.JACK - me.global_position
+				to.y = 0.0
+				objects.throw(me.peer_id, to.normalized() * (2.2 + 0.15 * _boules_thrown) + Vector3.UP * 2.2)
+			_boules_thrown += 1
+			_boule_next = me_time + 0.35
 	if me != null and _args.has("fin-de-journee") and not _day_ended and me_time >= float(_args["fin-de-journee"]) \
 			and multiplayer.is_server():
 		_day_ended = true
@@ -753,6 +776,11 @@ func _net_report() -> void:
 					Log.info("test", "DEFI_TEST %s" % cur.get("id", "?"))
 			if not multiplayer.is_server():
 				Log.info("test", "DEFI_TEST %s" % challenges.mine.get("id", "?"))
+		if _args.has("expect-petanque"):  # une boule lancée par l'hôte et l'ardoise, vues d'ici (ticket #38)
+			var b := objects.find("boule_3")
+			if b != null:
+				Log.info("test", "PETANQUE_TEST %.3f %.3f %.3f | %s" % [b.global_position.x, b.global_position.y, b.global_position.z,
+					lunch.score.replace("\n", " ")])
 		var day_ok := true
 		if _args.has("expect-jour"):  # la journée et la date, vues d'ici
 			Log.info("test", "JOUR_TEST %d %s" % [days.current_day().get("numero", 0), game_state.date])

@@ -131,6 +131,14 @@ func spawn_document(doc_type: String, pos: Vector3, filled := {}, family := Prop
 	return p
 
 
+## Hôte : un objet neuf (boule, cochonnet, boulette… ticket #38). Renvoie l'objet créé (id « boule_3 »).
+func spawn_object(kind: String, pos: Vector3) -> Prop:
+	var n := 1
+	while find("%s_%d" % [kind, n]) != null:
+		n += 1
+	return spawner.spawn({"id": "%s_%d" % [kind, n], "type": kind, "position": [pos.x, pos.y, pos.z]}) as Prop
+
+
 ## Hôte : un objet disparaît (un PNJ garde le document qu'on lui a remis). Les autres ordinateurs suivent (spawner).
 func remove_prop(id: String) -> void:
 	var p := find(id)

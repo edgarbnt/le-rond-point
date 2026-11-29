@@ -36,6 +36,18 @@
       "condition": "A fait tomber ses collègues au moins 10 fois",
       "compteur": "bousculades",
       "seuil": 10
+    },
+    {
+      "nom": "Carreau !",
+      "condition": "A gagné au moins 3 points à la pétanque de la pause déjeuner",
+      "compteur": "points_petanque",
+      "seuil": 3
+    },
+    {
+      "nom": "Corbeille d'or",
+      "condition": "A mis au moins 10 boulettes de papier dans la corbeille",
+      "compteur": "paniers",
+      "seuil": 10
     }
   ]
 }
