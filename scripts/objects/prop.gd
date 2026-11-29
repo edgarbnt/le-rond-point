@@ -24,6 +24,7 @@ const LOST_BELOW := -10.0  ## tombé hors du monde : remis à sa place de dépar
 var prop_id := ""  ## identifiant unique (data/objets.json), nom du nœud
 var kind := "chemise"
 var family := PropModels.DEFAULT_FAMILY
+var stamp_kind := "vu"  ## pour un tampon : « vu », « copie », « recu » ou « dateur » (StampMark.TEXTS)
 var home := Transform3D.IDENTITY  ## place de départ
 
 # état partagé (écrit par l'hôte, lu par les clients)

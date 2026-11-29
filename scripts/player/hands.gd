@@ -65,6 +65,8 @@ func _physics_process(delta: float) -> void:
 		_show("Lancer " + PropModels.display_name(top.kind, top.family), "throw")
 	elif target != null:
 		_show("Prendre " + PropModels.display_name(target.kind, target.family), "interact")
+	elif top != null and top.kind == "tampon":  # seul en main, le tampon : on peut tamponner (le reste se pose avec F)
+		_show("Tamponner", "use")
 	elif top != null:
 		_show("Poser " + PropModels.display_name(top.kind, top.family), "drop")
 	else:
@@ -87,7 +89,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var props := Props.current()
 	if props == null:
 		return
-	if event.is_action_pressed("throw") and _top(props) != null:
+	if event.is_action_pressed("use") and _holds_stamp(props):
+		stamp_now()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("throw") and _top(props) != null:
 		aiming = true
 		charge = 0.0
 		get_viewport().set_input_as_handled()
@@ -191,3 +196,22 @@ func _update_panic(delta: float) -> void:
 	_panic_time -= delta
 	if _panic_time <= 0.0 and player.model.expression == "panique":
 		player.set_expression(_expression_before)
+
+
+# ---------------------------------------------------------------- tamponner (ticket #31)
+
+func _holds_stamp(props: Props) -> bool:
+	var tool: Prop = props.carried_by(player.peer_id)["outil"]
+	return tool != null and tool.kind == "tampon"
+
+
+## Tamponne ce qui est devant soi (ou `target`, déjà visé : tests).
+func stamp_now(target := {}) -> void:
+	var stamps := Stamps.current()
+	if stamps == null:
+		return
+	var t: Dictionary = target if not target.is_empty() else stamps.aim(player)
+	if t.is_empty():
+		player.model.stamp_gesture()  # dans le vide : le geste quand même
+		return
+	stamps.request_stamp(t)

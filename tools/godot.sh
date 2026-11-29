@@ -42,13 +42,13 @@ case "$cmd" in
   coop-test)
     ensure; import
     logs="$(mktemp -d)"
-    "$BIN" --headless --path "$ROOT" -- --host --net-report=11 --expect-players=2 --expression=fier --expect-expression=panique --budget=123000 --dire=4 --expect-dialogue --pousser=3.5 --expect-objets=13 --expect-pousse --expect-lancer --bousculer --expect-chute --quit-at=13 >"$logs/hote.txt" 2>&1 &
+    "$BIN" --headless --path "$ROOT" -- --host --net-report=11 --expect-players=2 --expression=fier --expect-expression=panique --budget=123000 --dire=4 --expect-dialogue --pousser=3.5 --expect-objets=14 --expect-pousse --expect-lancer --bousculer --expect-chute --expect-tampon --quit-at=13 >"$logs/hote.txt" 2>&1 &
     host_pid=$!
     sleep 2
-    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=7.5 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 --expect-dialogue --expect-objets=13 --expect-pousse --prendre=3.6 --lancer=4.8 --expect-lancer --expect-chute --quit-at=10 >"$logs/client.txt" 2>&1 || true
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=7.5 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 --expect-dialogue --expect-objets=14 --expect-pousse --prendre=3.6 --prendre-aussi=secretariat_dateur --tamponner=4.6 --lancer=4.9 --expect-lancer --expect-chute --expect-tampon --quit-at=10 >"$logs/client.txt" 2>&1 || true
     wait "$host_pid" || true
-    echo "--- hôte";   grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|ERROR" "$logs/hote.txt" || true
-    echo "--- client"; grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|ERROR" "$logs/client.txt" || true
+    echo "--- hôte";   grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/hote.txt" || true
+    echo "--- client"; grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/client.txt" || true
     # la chemise poussée par l'hôte est au même endroit chez l'hôte et chez le client (écart < 0,3 m)
     obj() { grep -o "OBJET_TEST [-0-9.]* [-0-9.]* [-0-9.]*" "$1" | head -1 | cut -d' ' -f2-; }
     ecart="$(echo "$(obj "$logs/hote.txt") $(obj "$logs/client.txt")" | awk 'NF == 6 { printf "%.3f", sqrt(($1-$4)^2 + ($2-$5)^2 + ($3-$6)^2) }')"

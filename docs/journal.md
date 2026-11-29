@@ -3,6 +3,25 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Le tampon : tamponner n'importe quoi (ticket #31)
+
+**Fait**
+- Touche « utiliser » (T, bouton X) : avec un tampon en main, « tchac » (le bras s'abat), et une **marque d'encre**
+  apparaît sur ce qui est devant soi : chemise, mur, bureau, sol, collègue, PNJ. L'étiquette propose « Tamponner ».
+- Marques (`StampMark`) : texte du tampon encadré, à l'encre, un peu de travers, collé sur la cible et qui la suit.
+  Tampons : « VU » (tampon du maire), tampon dateur « REÇU LE 14 MARS 2026 » (date de l'éphéméride, nouveau tampon
+  sur le comptoir du secrétariat) ; « COPIE CONFORME » et « REÇU LE » prêts pour les données.
+- Réseau (`Stamps`, nœud « Tampons ») : le joueur vise et demande, l'hôte vérifie qu'il tient un tampon et envoie la
+  marque à tous. Un collègue tamponné s'énerve 1,5 s ; la marque reste 30 s sur lui. 40 marques au plus : la plus
+  ancienne s'efface. Signal `stamped` prêt pour les statistiques (#32).
+- Test de coop : le client prend le tampon dateur et tamponne l'hôte ; la marque est visible chez les deux.
+  Capture `16-tampon` (« VU » sur le front de M. Calculo, comme le « A VOTÉ » de la fiche 01).
+
+**Décisions notables**
+- Marques en texte 3D à plat plutôt qu'en décalques (`Decal`), que le rendu Compatibility ne gère pas.
+- L'hôte ne vérifie pas la distance au collègue tamponné (jeu entre amis) ; il vérifie seulement le tampon en main.
+- Un joueur qui rejoint en cours de partie ne voit pas les marques posées avant son arrivée.
+
 ## 27/11/2026 · Courir et bousculer : chute en poupée de chiffon (ticket #30)
 
 **Fait**

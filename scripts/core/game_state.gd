@@ -62,6 +62,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	add_to_group("bug_state")
+	add_to_group("etat_partie")
 
 
 func _load_start() -> void:
