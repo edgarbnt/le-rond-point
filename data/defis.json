@@ -1,0 +1,77 @@
+{
+  "_description": "Défis secrets entre coéquipiers (ticket #37, décision de l'auteur du 25/11/2026). Un par joueur et par journée, tiré au hasard, jamais deux fois le même dans une partie. condition : un compteur de scripts/core/stats.gd (« stat ») qui doit monter de « nombre » dans la journée, ou un PNJ tamponné (« pnj »). seul : le défi se joue aussi sans collègue (en solo).",
+  "defis": [
+    {
+      "id": "tamponner_collegue",
+      "texte": "Tamponne un collègue. L'air de rien.",
+      "condition": {
+        "stat": "tampon_collegues",
+        "nombre": 1
+      },
+      "seul": false
+    },
+    {
+      "id": "passe",
+      "texte": "Fais une passe à un collègue (qu'il l'attrape).",
+      "condition": {
+        "stat": "passes",
+        "nombre": 1
+      },
+      "seul": false
+    },
+    {
+      "id": "bousculer",
+      "texte": "Renverse un collègue en courant. Puis excuse-toi.",
+      "condition": {
+        "stat": "bousculades",
+        "nombre": 1
+      },
+      "seul": false
+    },
+    {
+      "id": "chaise",
+      "texte": "Traverse la mairie en chaise à roulettes.",
+      "condition": {
+        "stat": "distance_chaise",
+        "nombre": 8
+      },
+      "seul": true
+    },
+    {
+      "id": "klaxon",
+      "texte": "Klaxonne trois fois. Sans raison.",
+      "condition": {
+        "stat": "emote_klaxon",
+        "nombre": 3
+      },
+      "seul": true
+    },
+    {
+      "id": "pile",
+      "texte": "Fais tomber ta propre pile de dossiers.",
+      "condition": {
+        "stat": "piles_tombees",
+        "nombre": 1
+      },
+      "seul": true
+    },
+    {
+      "id": "calculo",
+      "texte": "Tamponne M. Calculo. Pour voir.",
+      "condition": {
+        "pnj": "calculo",
+        "nombre": 1
+      },
+      "seul": true
+    },
+    {
+      "id": "lancers",
+      "texte": "Lance trois dossiers dans la journée.",
+      "condition": {
+        "stat": "lancers",
+        "nombre": 3
+      },
+      "seul": true
+    }
+  ]
+}
