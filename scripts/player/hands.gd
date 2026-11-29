@@ -75,6 +75,8 @@ func _physics_process(delta: float) -> void:
 		_show("S'asseoir", "interact")
 	elif (aiming or forced_power >= 0.0) and top != null:
 		_show("Lancer " + PropModels.display_name(top.kind, top.family), "throw")
+	elif not _station().is_empty() and not aiming:  # le bureau de vote (ticket #79)
+		_show(str(_station()["texte"]), "interact")
 	elif give_to >= 0 and not aiming:
 		_show("Remettre " + PropModels.display_name(top.kind, top.family), "interact")
 	elif target != null:
@@ -129,6 +131,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact") and props.chair_of(player.peer_id) != null:
 		props.request_stand()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact") and not _station().is_empty():
+		Scrutin.current().request(str(_station()["action"]))
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact") and give_to >= 0 and QuestEngine.current() != null:
 		QuestEngine.current().request_give(_top(props).prop_id, give_to)
 		get_viewport().set_input_as_handled()
@@ -156,6 +161,12 @@ func open_truth(props: Props) -> void:
 		var stats := Stats.current()
 		if stats != null:
 			stats.report_truth()
+
+
+## Ce que le joueur peut faire au bureau de vote : {texte, action} ou {} (ticket #79).
+func _station() -> Dictionary:
+	var sc := Scrutin.current()
+	return sc.prompt_for(player) if sc != null and player != null else {}
 
 
 # ---------------------------------------------------------------- remettre un document (ticket #61)

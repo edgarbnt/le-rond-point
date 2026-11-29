@@ -42,6 +42,9 @@
     "opposant": {
       "nom": "Jean-Pierre Opposant",
       "fonction": "maire sortant"
+    },
+    "bureau_de_vote": {
+      "nom": "Le bureau de vote"
     }
   },
   "repliques": {
@@ -141,6 +144,18 @@
     "remise_deja": {
       "lignes": [
         "Vous m'en avez déjà donné un."
+      ]
+    },
+    "a_vote": {
+      "personnage": "bureau_de_vote",
+      "lignes": [
+        "A voté !"
+      ]
+    },
+    "opposant_verra_bien": {
+      "personnage": "opposant",
+      "lignes": [
+        "Un rond-point. On verra bien."
       ]
     }
   }

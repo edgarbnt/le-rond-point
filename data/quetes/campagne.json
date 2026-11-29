@@ -1,7 +1,7 @@
 {
-  "_description": "La campagne (ticket #78, fiche 01, samedi : dernier jour de campagne). Tutoriel intégré : porter une pile et poser (tracts), parler à un habitant (remettre), poser au bon endroit (affiches), tamponner (cartes électorales). Les gains de popularité de départ suivent la fiche 01 (« Jauges ») : habitant convaincu +0,5.",
+  "_description": "La campagne (ticket #78, fiche 01, samedi : dernier jour de campagne). Tutoriel intégré : porter une pile et poser (tracts), parler à un habitant (remettre), poser au bon endroit (affiches), tamponner (cartes électorales). Les gains de popularité de départ suivent la fiche 01 (« Jauges ») : habitant convaincu +0,5. Puis le dimanche (ticket #79) : le bureau de vote de la salle des fêtes, le vote, le dépouillement, et la fin de la journée 1 (« Six mois plus tard… »).",
   "id": "campagne",
-  "titre": "Dernier jour de campagne",
+  "titre": "Les élections municipales",
   "etapes": [
     {
       "id": "campagne",
@@ -106,6 +106,113 @@
         "Les habitants de la place écoutent qui leur tend un tract. Les affiches vont sur les panneaux à droite de la mairie, et les cartes électorales attendent un coup de tampon au secrétariat."
       ],
       "a_la_fin": []
+    },
+    {
+      "id": "scrutin",
+      "titre": "Préparer le bureau de vote",
+      "au_debut": [
+        {
+          "type": "changer_date",
+          "date": "2026-03-15",
+          "heure": 8.0
+        },
+        {
+          "type": "poser_documents",
+          "document": "liste_emargement",
+          "nombre": 1,
+          "position": [
+            0.3,
+            1.02,
+            -6.85
+          ]
+        },
+        {
+          "type": "ouvrir_scrutin"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "liste",
+          "texte": "Poser la liste d'émargement au bureau de vote",
+          "condition": {
+            "type": "poser",
+            "document": "liste_emargement",
+            "pres_de": [
+              3.0,
+              6.1
+            ],
+            "rayon": 0.9
+          }
+        },
+        {
+          "id": "votes",
+          "texte": "Faire voter les électeurs",
+          "condition": {
+            "type": "evenement",
+            "nom": "a_vote",
+            "nombre": 5
+          }
+        }
+      ],
+      "regles": [
+        "mandat-6-ans",
+        "ineligibilite-agents"
+      ],
+      "indices": [
+        "Dimanche, on vote à la salle des fêtes, au bord de la route. La liste d'émargement est restée au secrétariat.",
+        "Derrière la table du bureau de vote, face à la file : la touche d'action fait voter l'électeur suivant."
+      ],
+      "a_la_fin": []
+    },
+    {
+      "id": "depouillement",
+      "titre": "Dépouiller",
+      "objectifs": [
+        {
+          "id": "urne",
+          "texte": "Dépouiller à l'urne, bulletin par bulletin",
+          "condition": {
+            "type": "evenement",
+            "nom": "depouillement_fini"
+          }
+        }
+      ],
+      "regles": [
+        "mandat-6-ans"
+      ],
+      "indices": [
+        "L'urne est sur la table : approchez-vous et sortez les bulletins un par un.",
+        "Il reste des bulletins dans l'urne. Tout le monde peut dépouiller."
+      ],
+      "a_la_fin": []
+    },
+    {
+      "id": "installation",
+      "titre": "Élus !",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "opposant",
+          "replique": "opposant_verra_bien"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "fete",
+          "texte": "Fêter la victoire",
+          "condition": {
+            "type": "delai",
+            "secondes": 8
+          }
+        }
+      ],
+      "regles": [],
+      "indices": [],
+      "a_la_fin": [
+        {
+          "type": "fin_de_journee"
+        }
+      ]
     }
   ]
 }

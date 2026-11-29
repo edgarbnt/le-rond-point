@@ -332,6 +332,35 @@ func _build_interior() -> void:
 		room_labels.append(l)
 
 
+## La salle des fêtes, au bord de la RD 12 (fiche 01) : le bureau de vote du dimanche. Un préau ouvert vers la route
+## (murs bas, pas de toit : on voit dedans d'en haut). La table, l'urne et les isoloirs ; positions lues par le Scrutin.
+const VOTE_TABLE := Vector3(3.0, 0, 6.1)
+const BALLOT_BOX := Vector3(3.6, 0.78, 6.1)
+
+
+func _build_salle_des_fetes() -> void:
+	var c := Vector3(3.0, 0, 6.6)
+	box(Vector3(4.2, 0.04, 2.8), c + Vector3(0, 0.02, 0), Palette.STONE)
+	prop_floor(Vector3(4.2, 0.04, 2.8), c + Vector3(0, 0.02, 0))
+	for w: Array in [[Vector3(4.2, 1.1, 0.16), Vector3(0, 0.55, 1.4)], [Vector3(0.16, 1.1, 2.8), Vector3(-2.1, 0.55, 0)],
+			[Vector3(0.16, 1.1, 2.8), Vector3(2.1, 0.55, 0)]]:
+		box(w[0], c + w[1], Palette.WALL, true)
+	for x: float in [-2.0, 2.0]:  # le fronton : « SALLE DES FÊTES » au-dessus de l'entrée
+		box(Vector3(0.12, 1.9, 0.12), c + Vector3(x, 0.95, -1.35), Palette.WOOD_DARK, true)
+	box(Vector3(4.2, 0.36, 0.08), c + Vector3(0, 1.95, -1.35), Palette.WOOD_DARK)
+	label("SALLE DES FÊTES", c + Vector3(0, 1.95, -1.4), 30, Palette.PAPER).rotation.y = PI  # lisible depuis la route
+	box(Vector3(1.3, 0.8, 0.04), Vector3(1.55, 1.05, 5.6), Palette.WHITE)  # le tableau du dépouillement, sur un chevalet
+	for x: float in [1.0, 2.1]:
+		box(Vector3(0.05, 1.45, 0.05), Vector3(x, 0.72, 5.63), Palette.WOOD_DARK)
+	box(Vector3(1.6, 0.74, 0.6), VOTE_TABLE + Vector3(0, 0.37, 0), Palette.WOOD, true)  # la table du bureau de vote
+	prop_floor(Vector3(1.6, 0.02, 0.6), VOTE_TABLE + Vector3(0, 0.75, 0))
+	box(Vector3(0.36, 0.42, 0.36), BALLOT_BOX + Vector3(0, 0.21, 0), Color("cfe3f2"))  # l'urne transparente
+	box(Vector3(0.38, 0.03, 0.38), BALLOT_BOX + Vector3(0, 0.43, 0), Palette.METAL)
+	for x: float in [1.6, 2.4]:  # isoloirs : un cadre et un rideau
+		box(Vector3(0.7, 1.5, 0.05), Vector3(x, 0.75, 7.75), Palette.METAL)
+		box(Vector3(0.68, 1.1, 0.03), Vector3(x, 0.85, 7.3), Palette.RED)
+
+
 ## Les panneaux électoraux officiels devant la mairie (fiche 01) : on y colle les affiches de campagne.
 func _build_election_boards() -> void:
 	for x: float in [3.7, 4.9]:
@@ -374,11 +403,12 @@ func _build_place() -> void:
 	npc("", Vector3(2.6, 0, -0.2), -2.4, Palette.ROOF, Color("c9c2b8"), {"hair_style": "bun"})
 	npc("", Vector3(3.3, 0, 0.1), -1.9, Color("6aa36f"))
 	npc("", Vector3(-8.6, 0, 4.6), 0.6, Color("d9a441"), Color("8a6a4c"), {"hair_style": "bob"})  # électeurs (fiche 01)
-	npc("", Vector3(4.6, 0, 6.2), -2.6, Color("9b6fa8"), Color("2f2a26"))
+	npc("", Vector3(1.0, 0, 5.2), -2.6, Color("9b6fa8"), Color("2f2a26"))
 	# Jean-Pierre Opposant, maire sortant : « un rond-point, c'est une mode » (fiche 01). Toujours poli, toujours là.
 	var jp := npc("opposant", Vector3(-1.6, 0, -3.2), 0.3, Color("6d5f4d"), Color("c9c2b8"), {"hair_style": "sides"})
 	jp.add_child(TalkZone.new("opposant_mode", 1.8))
 	_build_election_boards()
+	_build_salle_des_fetes()
 	box(Vector3(0.4, 0.7, 0.32), Vector3(-5.6, 0.35, 1.5), Palette.YELLOW, true)  # boîte aux lettres
 	prop_floor(Vector3(0.4, 0.02, 0.32), Vector3(-5.6, 0.69, 1.5))  # une chemise posée dessus part au courrier
 	for lx: Array in [[-13.0, 1.8], [-8.0, 4.2], [-3.0, 1.8], [2.0, 4.2], [12.0, 1.8], [5.7, -4.0], [8.3, 9.0]]:

@@ -7,8 +7,7 @@
     8.5,
     13.5
   ],
-  "journee_par_defaut": 2,
-  "_journee_par_defaut": "Provisoire : la journée 1 (campagne et scrutin, #78 et #79) n'a pas encore de contenu ; on commence à la journée 2 (quête DETR).",
+  "journee_par_defaut": 1,
   "journees": [
     {
       "numero": 1,

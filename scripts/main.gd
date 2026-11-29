@@ -64,6 +64,7 @@ extends Node3D
 ##   --jour=3                   (hôte) commence à cette journée (data/journees.json) : date, saison, quête
 ##   --cinematique              avec --jour=1 et une capture : joue quand même la cinématique d'ouverture
 ##   --cinematique-depuis=titre avec --cinematique : commence au carton titre, ou à une réplique (« voiture_4 ») (captures)
+##   --scrutin=5,9              (hôte) à 1 s : 5 électeurs ont voté, 9 bulletins sont sortis de l'urne (captures)
 ##   --sans-cinematique         (hôte) pas de cinématique d'ouverture à la journée 1
 ##   --horloge-arretee          (hôte) l'heure ne tourne pas (elle est toujours arrêtée pendant une capture)
 ##   --fin-de-journee=2         (hôte) il est 17h à 2 s : carton d'ellipse, puis journée suivante (captures, tests)
@@ -129,6 +130,7 @@ var _mail_sent := false
 var _truth_opened := false
 var _platform_done := false
 var _day_ended := false
+var _scrutin_done := false
 var _cinematic_played := false
 var _clock_after_cinematic := false
 var cinematic: Cinematic
@@ -180,6 +182,8 @@ func _ready() -> void:
 	mail = Mail.new()  # « Courrier » : bannettes, facteur, lettres de retour (ticket #62)
 	mail.delay = float(_args.get("courrier-delai", -1.0))  # sans délai imposé : le facteur passe à heures fixes
 	add_child(mail)
+	var scrutin := Scrutin.new()  # « Scrutin » : le bureau de vote du dimanche (ticket #79)
+	add_child(scrutin)
 	days = Days.new()  # « Journees » : horloge, fin de journée, ellipses (ticket #76)
 	days.state = game_state
 	days.ambiance = ambiance
@@ -576,6 +580,14 @@ func _physics_process(delta: float) -> void:
 	if me != null and days.cinematic and not _cinematic_played:
 		_cinematic_played = true
 		_play_cinematic(me)
+	if me != null and _args.has("scrutin") and not _scrutin_done and me_time >= 1.0 and multiplayer.is_server() \
+			and Scrutin.current() != null and Scrutin.current().open:
+		_scrutin_done = true
+		var n := str(_args["scrutin"]).split(",")
+		for i in int(n[0]):
+			Scrutin.current().act(me.peer_id, "voter")
+		for i in (int(n[1]) if n.size() > 1 else 0):
+			Scrutin.current().act(me.peer_id, "depouiller")
 	if me != null and _args.has("fin-de-journee") and not _day_ended and me_time >= float(_args["fin-de-journee"]) \
 			and multiplayer.is_server():
 		_day_ended = true

@@ -315,6 +315,13 @@
       "regles": [
         "promotion-6-mois"
       ]
+    },
+    {
+      "id": "liste_emargement",
+      "titre": "Liste d'émargement, bureau de vote n° 1",
+      "famille": "violet",
+      "cases": [],
+      "regles": []
     }
   ]
 }

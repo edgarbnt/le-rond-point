@@ -102,9 +102,9 @@ case "$cmd" in
     if [ -n "${SERIE:-}" ]; then
       mkdir -p "$SERIE"
       xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 10 --path "$ROOT" -- \
-        --host --scenario=partie-a-deux --serie="$(realpath "$SERIE")" --sans-interface >"$logs/hote.txt" 2>&1 &
+        --host --scenario=partie-a-deux --sans-cinematique --serie="$(realpath "$SERIE")" --sans-interface >"$logs/hote.txt" 2>&1 &
     else
-      "$BIN" --headless --path "$ROOT" -- --host --scenario=partie-a-deux >"$logs/hote.txt" 2>&1 &
+      "$BIN" --headless --path "$ROOT" -- --host --scenario=partie-a-deux --sans-cinematique >"$logs/hote.txt" 2>&1 &
     fi
     host_pid=$!
     sleep 2
@@ -126,9 +126,9 @@ case "$cmd" in
     if [ -n "${SERIE:-}" ]; then
       mkdir -p "$SERIE"
       xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" --rendering-driver opengl3 --resolution 1280x720 --path "$ROOT" -- \
-        --host --scenario=detr --quete=detr --courrier-delai=2 --serie="$(realpath "$SERIE")" >"$logs/hote.txt" 2>&1 &
+        --host --scenario=detr --jour=2 --quete=detr --courrier-delai=2 --serie="$(realpath "$SERIE")" >"$logs/hote.txt" 2>&1 &
     else
-      "$BIN" --headless --path "$ROOT" -- --host --scenario=detr --quete=detr --courrier-delai=2 >"$logs/hote.txt" 2>&1 &
+      "$BIN" --headless --path "$ROOT" -- --host --scenario=detr --jour=2 --quete=detr --courrier-delai=2 >"$logs/hote.txt" 2>&1 &
     fi
     host_pid=$!
     sleep 2
