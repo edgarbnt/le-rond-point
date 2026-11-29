@@ -3,6 +3,18 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Vue rapprochée d'un document (ticket #59)
+
+**Fait**
+- Touche « examiner » (V, bouton Y) : le document du dessus de la pile s'affiche en grand, comme une feuille posée sur
+  l'écran (planche, section 4) : bandeau de la couleur de la chemise, « COMMUNE DE BOURG-LES-DOSSIERS » et numéro,
+  titre tapé à la machine, champs remplis à l'encre bleue, cadres du bas (signature manuscrite avec paraphe, ovale
+  du tampon qui rétrécit son texte pour tenir, transmission). Case manquante hachurée en rouge ; contenu faux barré ;
+  « de travers » se voit.
+- Le jeu ne s'arrête pas : la feuille se range quand on marche, qu'on tombe, ou qu'on ne tient plus le document ;
+  elle se redessine quand une case est remplie.
+- Capture `19-document` (délibération à moitié remplie). Arguments `--examiner=id` et `--remplir` à plusieurs cases.
+
 ## 29/11/2026 · Modèle de document : type, chemise, cases (ticket #58)
 
 **Fait**

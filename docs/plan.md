@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
 | **Palier en cours** | P5 · Documents et quêtes en données |
-| **Prochaine action** | Ticket #59 · Vue rapprochée d'un document |
+| **Prochaine action** | Ticket #60 · Mini-jeux courts : signer, tamponner la bonne case, remplir un champ |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 142 tests automatiques + test de coop + partie scriptée à deux : tout passe |
+| **État des tests** | 146 tests automatiques + test de coop + partie scriptée à deux : tout passe |
 
 ## Vue d'ensemble
 
@@ -118,7 +118,7 @@ Vérifié par `tools/godot.sh partie-a-deux` (en CI) ; « c'est drôle » se jug
 ## P5 · Documents et quêtes en données 🔄
 
 - [x] Modèle de document : type, chemise de couleur, cases (champs, signature, tampon, date, agrafe) (#58)
-- [ ] Vue rapprochée d'un document (formulaire avec ses cases) (#59)
+- [x] Vue rapprochée d'un document (formulaire avec ses cases) (#59)
 - [ ] Mini-jeux courts : signer, tamponner, remplir un champ (#60)
 - [ ] Format de quête en données (étapes, conditions, pièces, PNJ) + moteur de quêtes (#61)
 - [ ] Courrier, envois, retours différés (lettres de retour) (#62)

@@ -11,6 +11,7 @@ var gauge_card: GaugeCard
 var post_it: PostIt
 var action_label: ActionLabel
 var arms_indicator: ArmsIndicator
+var document_view: DocumentView
 
 
 ## Affiche l'étiquette d'action (sur l'interface de cet ordinateur), avec la touche de l'action d'entrée.
@@ -33,6 +34,21 @@ static func hide_action() -> void:
 		ui.action_label.hide_action()
 
 
+## Vue rapprochée d'un document (null : la ranger).
+static func show_document(doc: Prop) -> void:
+	var ui := _current()
+	if ui != null:
+		if doc == null:
+			ui.document_view.hide_document()
+		else:
+			ui.document_view.show_document(doc)
+
+
+static func shown_document() -> Prop:
+	var ui := _current()
+	return ui.document_view.document if ui != null and ui.document_view.visible else null
+
+
 static func _current() -> Interface:
 	var tree := Engine.get_main_loop() as SceneTree
 	return tree.get_first_node_in_group("interface") as Interface if tree != null else null
@@ -51,6 +67,8 @@ func _init() -> void:
 	add_child(action_label)
 	arms_indicator = ArmsIndicator.new()
 	add_child(arms_indicator)
+	document_view = DocumentView.new()
+	add_child(document_view)
 	visibility_changed.connect(_on_visibility_changed)
 
 
