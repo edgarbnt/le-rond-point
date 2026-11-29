@@ -9,6 +9,10 @@ const INK := Color("2a2118")
 
 var text := ""
 var done := false
+var muted := false:  ## pendant une cinématique : caché, même si un défi arrive (ticket #81)
+	set(v):
+		muted = v
+		visible = text != "" and not muted
 var _done_time := -1.0
 var _time := 0.0
 
@@ -31,7 +35,7 @@ func show_challenge(t: String, is_done: bool) -> void:
 		_done_time = _time
 	text = t
 	done = is_done
-	visible = t != ""
+	visible = t != "" and not muted
 	queue_redraw()
 
 

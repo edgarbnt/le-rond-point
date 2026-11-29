@@ -13,10 +13,10 @@
 | | |
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
-| **Palier en cours** | P6 · Tranche verticale : journée 1 |
-| **Prochaine action** | Ticket #81 · Captures, partie scriptée de la journée 1 et clôture du palier P6 |
+| **Palier en cours** | P7 · Lobby, rôles, solo, sauvegarde |
+| **Prochaine action** | Ticket #90 · Lobby : choix des rôles et personnalisation |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 188 tests automatiques + test de coop + parties scriptées à deux (P4 et quête DETR) : tout passe |
+| **État des tests** | 188 tests automatiques + test de coop + parties scriptées à deux (P4, journée 1, quête DETR) : tout passe |
 
 ## Vue d'ensemble
 
@@ -28,8 +28,8 @@
 | P3 | Nouveau look (DA dans Godot) | ✅ |
 | P4 | Objets physiques et chaos, synchronisés en coop | ✅ |
 | P5 | Documents, quêtes en données, « C'est vrai ? » | ✅ |
-| P6 | Tranche verticale : cinématique + journée 1 (élections) jouable | 🔄 |
-| P7 | Lobby, rôles, solo (stagiaire), sauvegarde | ⏳ |
+| P6 | Tranche verticale : cinématique + journée 1 (élections) jouable | ✅ |
+| P7 | Lobby, rôles, solo (stagiaire), sauvegarde | 🔄 |
 | P8 | Acte « Le projet » (journées 2 – 3) | ⏳ |
 | P9 | Acte « Le budget » (journée 4) | ⏳ |
 | P10 | Acte « Le marché public » (journées 5 – 6) | ⏳ |
@@ -130,7 +130,7 @@ Vérifié par `tools/godot.sh partie-a-deux` (en CI) ; « c'est drôle » se jug
 **Terminé quand** : la quête DETR se joue de bout en bout à partir de fichiers de données. ✔
 Vérifié par `tools/godot.sh partie-detr` (en CI) ; série de captures avec `SERIE=dossier`.
 
-## P6 · Tranche verticale : journée 1 🔄
+## P6 · Tranche verticale : journée 1 ✅
 
 - [x] Système de journées (horloge, ouverture, pause déjeuner, ellipses, éphéméride) (#76, avec #24)
 - [x] Défis secrets entre coéquipiers, un par joueur et par journée (#37)
@@ -140,17 +140,18 @@ Vérifié par `tools/godot.sh partie-detr` (en CI) ; série de captures avec `SE
 - [x] Campagne (tutoriel intégré) (#78)
 - [x] Bureau de vote, dépouillement, installation du conseil (#79)
 - [x] Popularité de départ calculée (#80)
-- [ ] Captures et partie scriptée automatique de la journée 1 (#81)
+- [x] Captures et partie scriptée automatique de la journée 1 (#81)
 
-**Terminé quand** : on joue la journée 1 à 2 ou 4, du lancement à « Six mois plus tard… ».
+**Terminé quand** : on joue la journée 1 à 2 ou 4, du lancement à « Six mois plus tard… ». ✔
+Vérifié à 2 par `tools/godot.sh partie-journee1` (en CI) ; série de captures avec `SERIE=dossier`.
 
-## P7 · Lobby, rôles, solo, sauvegarde ⏳
+## P7 · Lobby, rôles, solo, sauvegarde 🔄
 
-- [ ] Lobby : choix des rôles, personnalisation (prénom, apparence)
-- [ ] Répartition automatique des rôles à 2 et 3 joueurs
-- [ ] Solo : tous les pouvoirs + stagiaire PNJ
-- [ ] Pouvoirs exclusifs appliqués (signature, ordinateur, engins, accueil)
-- [ ] Sauvegarde entre les journées (reprendre une partie)
+- [ ] Lobby : choix des rôles, personnalisation (prénom, apparence) (#90)
+- [ ] Répartition automatique des rôles à 2 et 3 joueurs (#91)
+- [ ] Solo : tous les pouvoirs + stagiaire PNJ (#93)
+- [ ] Pouvoirs exclusifs appliqués (signature, ordinateur, engins, accueil) (#92)
+- [ ] Sauvegarde entre les journées (reprendre une partie) (#94) ; clôture : #95
 
 **Terminé quand** : une partie démarre à 1, 2, 3 ou 4 joueurs avec les bons rôles.
 

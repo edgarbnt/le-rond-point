@@ -53,6 +53,7 @@ extends Node3D
 ##   --expect-emote             avec --net-report : EMOTE_TEST (l'émote du client et son repère, vus d'ici), comparée par coop-test
 ##   --vitrine=emotes           les 4 émotes côte à côte (captures)
 ##   --scenario=partie-a-deux   partie scriptée à 2 (passe, tampon, bousculade), voir scripts/core/scenario.gd
+##   --scenario=journee1        la journée 1 de bout en bout, à 2 (voir scripts/core/scenario_day1.gd)
 ##   --scenario=detr            la quête DETR de bout en bout, à 2 (voir scripts/core/scenario_detr.gd)
 ##   --serie=/dossier           avec --scenario (hôte, avec écran) : une capture à chaque étape
 ##   --remplir=maire_rose:signature   (hôte) remplit cette case de ce document au départ (test de coop) ;
@@ -213,6 +214,14 @@ func _ready() -> void:
 		sc.stats = stats
 		sc.serie = str(_args.get("serie", ""))
 		add_child(sc)
+	elif _args.get("scenario", "") == "journee1":
+		var s1 := Day1Scenario.new()
+		s1.players = players
+		s1.objects = objects
+		s1.quests = quests
+		s1.days = days
+		s1.serie = str(_args.get("serie", ""))
+		add_child(s1)
 	elif _args.get("scenario", "") == "detr":
 		var sd := DetrScenario.new()
 		sd.players = players
@@ -385,13 +394,15 @@ func _play_cinematic(me: Player) -> void:
 	add_child(cinematic)
 	me.frozen = true
 	var hud: Array[Control] = [interface.post_it, interface.gauge_card, interface.ephemeride, interface.action_label,
-		interface.arms_indicator, interface.secret_post_it]
+		interface.arms_indicator]
 	for c in hud:
 		c.visible = false
+	interface.secret_post_it.muted = true  # le défi secret peut arriver pendant la cinématique : il attend
 	cinematic.finished.connect(func() -> void:
 		me.frozen = false
 		for c in hud:
 			c.visible = true
+		interface.secret_post_it.muted = false
 		if multiplayer.is_server():
 			days.cinematic = false
 			days.running = _clock_after_cinematic)
