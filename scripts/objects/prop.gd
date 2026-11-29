@@ -26,6 +26,8 @@ const LOST_BELOW := -10.0  ## tombé hors du monde : remis à sa place de dépar
 var prop_id := ""  ## identifiant unique (data/objets.json), nom du nœud
 var kind := "chemise"
 var family := PropModels.DEFAULT_FAMILY
+var doc_type := ""  ## pour une chemise : le document qu'elle contient (data/documents.json), ou "" (ticket #58)
+var boxes := {}  ## (synchronisé, écrit par l'hôte) état des cases du document : {case: {"etat", "par", "valeur"}}
 var stamp_kind := "vu"  ## pour un tampon : « vu », « copie », « recu » ou « dateur » (StampMark.TEXTS)
 var home := Transform3D.IDENTITY  ## place de départ
 
@@ -114,7 +116,7 @@ func is_authority() -> bool:
 
 func _add_sync() -> void:
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":net_pos", ":net_rot", ":carrier", ":carry_index", ":rider"]:
+	for prop in [":net_pos", ":net_rot", ":carrier", ":carry_index", ":rider", ":boxes"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
@@ -162,6 +164,44 @@ func seat_transform() -> Transform3D:
 	var bottom := global_position.y - PropModels.size(kind).y / 2.0
 	var yaw := global_basis.get_euler().y
 	return Transform3D(Basis(Vector3.UP, yaw), Vector3(global_position.x, bottom + PropModels.SEAT_HEIGHT - 0.2, global_position.z))
+
+
+# ---------------------------------------------------------------- document (ticket #58)
+
+func is_document() -> bool:
+	return doc_type != ""
+
+
+## Les cases encore vides.
+func missing_boxes() -> Array:
+	var out := []
+	for c: Dictionary in Documents.get_type(doc_type).get("cases", []):
+		if (boxes.get(c["id"], {}) as Dictionary).get("etat", "vide") == "vide":
+			out.append(c["id"])
+	return out
+
+
+## Les cases remplies avec une mauvaise valeur.
+func wrong_boxes() -> Array:
+	var out := []
+	for id: String in boxes:
+		if (boxes[id] as Dictionary).get("etat", "vide") == "faux":
+			out.append(id)
+	return out
+
+
+func is_complete() -> bool:
+	return is_document() and missing_boxes().is_empty()
+
+
+## Hôte : remplit une case (état parmi Documents.STATES, qui l'a fait, ce qui est écrit).
+func fill_box(box_id: String, state: String, by := 0, value := "") -> void:
+	if not boxes.has(box_id) or not Documents.STATES.has(state):
+		Log.warn("documents", "%s : case « %s » ou état « %s » inconnus" % [prop_id, box_id, state])
+		return
+	var copy := boxes.duplicate(true)  # un nouveau dictionnaire : le synchroniseur voit le changement
+	copy[box_id] = {"etat": state, "par": by, "valeur": value}
+	boxes = copy
 
 
 func is_carried() -> bool:
@@ -300,4 +340,4 @@ func has_received() -> bool:
 
 func describe() -> Dictionary:
 	return {"id": prop_id, "type": kind, "famille": family, "position": str(global_position.snapped(Vector3(0.01, 0.01, 0.01))),
-		"porteur": carrier, "place": carry_index}
+		"porteur": carrier, "place": carry_index, "document": doc_type, "cases": boxes}

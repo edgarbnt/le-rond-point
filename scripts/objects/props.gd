@@ -84,6 +84,13 @@ static func make_prop(data: Variant) -> Node:
 		Vector3(float(pos[0]), float(pos[1]), float(pos[2])))
 	p.setup(str(d.get("id", "objet")), str(d.get("type", "chemise")), str(d.get("famille", PropModels.DEFAULT_FAMILY)), start)
 	p.stamp_kind = str(d.get("tampon", "vu"))
+	var doc := str(d.get("document", ""))
+	if doc != "":
+		if Documents.get_type(doc).is_empty():
+			Log.warn("documents", "%s : type de document inconnu « %s »" % [p.prop_id, doc])
+		else:
+			p.doc_type = doc
+			p.boxes = Documents.empty_boxes(doc)
 	return p
 
 

@@ -1,0 +1,201 @@
+{
+  "_doc": "Types de documents (ticket #58), repris de docs/fiches/02-le-projet.md. famille : chemise du code couleur (docs/direction-artistique.md). cases : type champ (texte à remplir), signature (qui signe), tampon (quel tampon : recu, vu, officiel), date, agrafe, mention (ex. « transmise en préfecture »). regles : identifiants de data/regles.json (la règle réelle derrière le document).",
+  "documents": [
+    {
+      "id": "estimation",
+      "titre": "Estimation détaillée des travaux",
+      "famille": "rose",
+      "cases": [
+        {
+          "id": "tampon_recu",
+          "type": "tampon",
+          "attendu": "recu",
+          "libelle": "Tampon « REÇU LE » de la mairie"
+        },
+        {
+          "id": "date",
+          "type": "date",
+          "libelle": "Date de réception"
+        }
+      ],
+      "regles": []
+    },
+    {
+      "id": "convocation",
+      "titre": "Convocation du conseil municipal",
+      "famille": "vert",
+      "cases": [
+        {
+          "id": "ordre_du_jour",
+          "type": "champ",
+          "libelle": "Ordre du jour"
+        },
+        {
+          "id": "signature",
+          "type": "signature",
+          "attendu": "maire",
+          "libelle": "Signature du maire"
+        },
+        {
+          "id": "date",
+          "type": "date",
+          "libelle": "Date d'envoi"
+        }
+      ],
+      "regles": [
+        "convocation-3-jours-francs"
+      ]
+    },
+    {
+      "id": "deliberation",
+      "titre": "Extrait du registre des délibérations du conseil municipal",
+      "famille": "vert",
+      "cases": [
+        {
+          "id": "objet",
+          "type": "champ",
+          "libelle": "Objet"
+        },
+        {
+          "id": "vote",
+          "type": "champ",
+          "libelle": "Vote"
+        },
+        {
+          "id": "signature",
+          "type": "signature",
+          "attendu": "maire",
+          "libelle": "Signature du maire"
+        },
+        {
+          "id": "tampon",
+          "type": "tampon",
+          "attendu": "officiel",
+          "libelle": "Tampon de la mairie"
+        },
+        {
+          "id": "transmission",
+          "type": "mention",
+          "libelle": "Transmis en préfecture le"
+        }
+      ],
+      "regles": [
+        "deliberation-executoire",
+        "controle-legalite"
+      ]
+    },
+    {
+      "id": "plan_financement",
+      "titre": "Plan de financement prévisionnel",
+      "famille": "rose",
+      "cases": [
+        {
+          "id": "part_etat",
+          "type": "champ",
+          "libelle": "État (DETR)"
+        },
+        {
+          "id": "part_departement",
+          "type": "champ",
+          "libelle": "Département"
+        },
+        {
+          "id": "part_commune",
+          "type": "champ",
+          "libelle": "Commune"
+        },
+        {
+          "id": "signature",
+          "type": "signature",
+          "attendu": "maire",
+          "libelle": "Signature du maire"
+        }
+      ],
+      "regles": [
+        "participation-20",
+        "detr-pieces"
+      ]
+    },
+    {
+      "id": "plan_situation",
+      "titre": "Plan de situation du carrefour",
+      "famille": "orange",
+      "cases": [],
+      "regles": [
+        "detr-pieces"
+      ]
+    },
+    {
+      "id": "echeancier",
+      "titre": "Échéancier des travaux",
+      "famille": "orange",
+      "cases": [
+        {
+          "id": "dates",
+          "type": "champ",
+          "libelle": "Dates prévues"
+        }
+      ],
+      "regles": [
+        "detr-pieces"
+      ]
+    },
+    {
+      "id": "note_explicative",
+      "titre": "Note explicative du projet",
+      "famille": "bleu",
+      "cases": [
+        {
+          "id": "texte",
+          "type": "champ",
+          "libelle": "Présentation du projet"
+        },
+        {
+          "id": "signature",
+          "type": "signature",
+          "attendu": "maire",
+          "libelle": "Signature du maire"
+        }
+      ],
+      "regles": [
+        "detr-pieces"
+      ]
+    },
+    {
+      "id": "attestation_non_commencement",
+      "titre": "Attestation de non-commencement des travaux",
+      "famille": "bleu",
+      "cases": [
+        {
+          "id": "signature",
+          "type": "signature",
+          "attendu": "maire",
+          "libelle": "Signature du maire"
+        },
+        {
+          "id": "date",
+          "type": "date",
+          "libelle": "Date"
+        },
+        {
+          "id": "tampon",
+          "type": "tampon",
+          "attendu": "officiel",
+          "libelle": "Tampon de la mairie"
+        }
+      ],
+      "regles": [
+        "non-commencement"
+      ]
+    },
+    {
+      "id": "accuse_reception",
+      "titre": "Accusé de réception de la demande de subvention",
+      "famille": "bleu",
+      "cases": [],
+      "regles": [
+        "arrete-attributif"
+      ]
+    }
+  ]
+}

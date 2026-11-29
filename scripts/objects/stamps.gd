@@ -13,7 +13,9 @@ signal stamped(stamper: int, target_kind: String, target_id: String)  ## pour le
 const MAX_MARKS := 40
 const PLAYER_MARK_LIFE := 30.0
 const REACH := 0.9  ## portée du tampon devant soi
-const INKS := {"vu": Color("c8372d"), "copie": Color("c8372d"), "recu": Color("2d55a5"), "dateur": Color("2d55a5")}
+const INKS := {"vu": Color("c8372d"), "copie": Color("c8372d"), "recu": Color("2d55a5"), "dateur": Color("2d55a5"),
+	"officiel": Color("2d55a5")}
+const ASKEW := 0.18  ## au-delà (radians), un coup de tampon est « de travers » (ça compte quand même)
 
 var players_root: Node
 var marks: Array[StampMark] = []
@@ -123,7 +125,14 @@ func stamp(peer: int, target: Dictionary) -> String:
 		date = state.date
 	var text := StampMark.text_for(tool.stamp_kind, date)
 	var ink: Color = INKS.get(tool.stamp_kind, Palette.STAMP_INK)
-	_rpc_mark.rpc(peer, target["kind"], target["id"], target["pos"], target["normal"], text, ink, randf_range(-0.25, 0.25))
+	var roll := randf_range(-0.25, 0.25)
+	_rpc_mark.rpc(peer, target["kind"], target["id"], target["pos"], target["normal"], text, ink, roll)
+	if target["kind"] == "objet" and props != null:  # un document : le tampon remplit sa case, si c'est le bon (ticket #58)
+		var doc := props.find(target["id"])
+		if doc != null and doc.is_document():
+			var box := Documents.stamp_box(doc.doc_type, doc.boxes, tool.stamp_kind)
+			if box != "":
+				doc.fill_box(box, "travers" if absf(roll) > ASKEW else "ok", peer, text)
 	return text
 
 

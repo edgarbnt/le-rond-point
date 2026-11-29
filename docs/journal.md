@@ -3,6 +3,22 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Modèle de document : type, chemise, cases (ticket #58)
+
+**Fait**
+- `data/documents.json` : 9 types de documents de la fiche 02 (estimation, convocation, délibération, plan de
+  financement, plan de situation, échéancier, note explicative, attestation de non-commencement, accusé de réception),
+  avec leur chemise, leurs cases (champ, signature, tampon, date, agrafe, mention) et les règles citées (identifiants de
+  `data/regles.json`, vérifiés par un test).
+- Une chemise peut contenir un document (`Prop.doc_type`) ; l'état de ses cases (`Prop.boxes` : vide, ok, de travers,
+  faux, qui, quoi) est tenu par l'hôte et synchronisé. « De travers » compte comme rempli (planche, section 4) ;
+  « faux » fera revenir le document.
+- Le tampon remplit la case qui l'attend (le dateur ou « REÇU LE » pour une case « REÇU LE », le tampon officiel pour la
+  case de la mairie) ; un coup trop penché est « de travers ». Le mauvais tampon laisse juste sa marque.
+- Cinq chemises du village contiennent maintenant un document ; nouveau **tampon officiel** (« MAIRIE DE
+  BOURG-LES-DOSSIERS ») posé au secrétariat, en attendant le tiroir de la secrétaire générale (P7).
+- Test de coop : la signature remplie chez l'hôte est la même chez le client.
+
 ## 29/11/2026 · Partie à deux et clôture du palier P4 (ticket #33)
 
 **Fait**

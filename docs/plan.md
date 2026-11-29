@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
 | **Palier en cours** | P5 · Documents et quêtes en données |
-| **Prochaine action** | Ticket #58 · Modèle de document : type, chemise, cases (en données) |
+| **Prochaine action** | Ticket #59 · Vue rapprochée d'un document |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 138 tests automatiques + test de coop + partie scriptée à deux (passe, tampon, bousculade) : tout passe |
+| **État des tests** | 142 tests automatiques + test de coop + partie scriptée à deux : tout passe |
 
 ## Vue d'ensemble
 
@@ -117,7 +117,7 @@ Vérifié par `tools/godot.sh partie-a-deux` (en CI) ; « c'est drôle » se jug
 
 ## P5 · Documents et quêtes en données 🔄
 
-- [ ] Modèle de document : type, chemise de couleur, cases (champs, signature, tampon, date, agrafe) (#58)
+- [x] Modèle de document : type, chemise de couleur, cases (champs, signature, tampon, date, agrafe) (#58)
 - [ ] Vue rapprochée d'un document (formulaire avec ses cases) (#59)
 - [ ] Mini-jeux courts : signer, tamponner, remplir un champ (#60)
 - [ ] Format de quête en données (étapes, conditions, pièces, PNJ) + moteur de quêtes (#61)
