@@ -77,6 +77,7 @@ func _process(delta: float) -> void:
 		"Journal : %s" % ProjectSettings.globalize_path(Log.path),
 		"Ambiance : %s" % (amb.describe() if amb != null else "—"),
 		"Objets : %s" % (objs.describe() if objs != null else "—"),
+		"Statistiques : %s" % (Stats.current().describe(multiplayer.get_unique_id()) if Stats.current() != null else "—"),
 		"F4 : expression suivante · F5 : +1 h · F6 : saison suivante · F7 : cocher un objectif",
 		"F8 : rapport de bug",
 	]

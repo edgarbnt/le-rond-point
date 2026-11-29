@@ -3,6 +3,26 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Statistiques de chaos pour les trophées (ticket #32)
+
+**Fait**
+- `Stats` (nœud « Statistiques ») : compteurs par joueur tenus par l'hôte et envoyés à tous : lancers, passes
+  réussies, chutes, bousculades données, piles tombées, documents perdus, coups de tampon par cible (document,
+  collègue, PNJ avec son rôle, décor).
+- Branchés sur des signaux des objets (`thrown`, `caught`, `toppled`) et du tampon (`stamped`) ; une bousculade, vue par
+  le coureur, lui est signalée par RPC.
+- `data/trophees.json` : les 6 trophées de la fiche 11 qui reposent sur ces compteurs (Tamponneur fou, Lèse-majesté
+  républicaine, Bermudes de l'administration, Passe décisive, Poupée de chiffon, Bulldozer), avec leurs seuils ;
+  `Stats.earned` dit lesquels sont mérités. L'écran des trophées viendra avec le bilan (P13).
+- F3 : les compteurs du joueur local ; F8 : tous les compteurs.
+- Test de coop : les compteurs du client sont identiques chez l'hôte et chez lui.
+- Correction (échec en CI) : une passe pouvait rebondir sur le corps du receveur (contact à 46 cm) avant d'entrer
+  dans la zone d'attrape (50 cm), selon le pas de calcul. Zone d'attrape portée à 60 cm : l'attrape passe toujours avant.
+
+**Décisions notables**
+- « Documents perdus » = documents tombés d'une pile (pile renversée ou joueur bousculé). On pourra affiner en
+  « tombés et jamais repris » quand le bilan existera.
+
 ## 29/11/2026 · Le tampon : tamponner n'importe quoi (ticket #31)
 
 **Fait**

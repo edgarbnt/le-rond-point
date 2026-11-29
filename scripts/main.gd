@@ -45,6 +45,7 @@ extends Node3D
 ##   --tamponner=4.5            le joueur local tamponne l'hôte (ou devant lui, en solo) à 4,5 s (test de coop, captures)
 ##   --expect-tampon            avec --net-report : vérifie que l'hôte porte une marque de tampon (TAMPON_TEST)
 ##   --marques                  (hôte) pose des marques de tampon sur une chemise et sur M. Calculo (captures)
+##   --expect-stats             avec --net-report : affiche STATS (compteurs du joueur client), comparés par coop-test
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -57,6 +58,7 @@ var village: Village
 var players: Node3D
 var objects: Props
 var stamps: Stamps
+var stats: Stats
 var spawner: MultiplayerSpawner
 var menu: MainMenu
 var game_state: GameState
@@ -116,6 +118,9 @@ func _ready() -> void:
 	stamps = Stamps.new()  # « Tampons » : même chemin partout, l'hôte y envoie les coups de tampon
 	add_child(stamps)
 	stamps.players_root = players
+	stats = Stats.new()  # « Statistiques » : tenues par l'hôte, pour les trophées de fin
+	add_child(stats)
+	stats.watch(objects, stamps, village)
 	spawner = MultiplayerSpawner.new()
 	spawner.name = "PlayerSpawner"
 	add_child(spawner)
@@ -455,11 +460,20 @@ func _net_report() -> void:
 			var n := stamps.marks_on(host.model) if host != null else 0
 			Log.info("test", "TAMPON_TEST l'hôte porte %d marque(s) de tampon" % n)
 			stamp_ok = n > 0
+		var stats_ok := true
+		if _args.has("expect-stats"):  # les compteurs du client, vus d'ici (les mêmes chez l'hôte et chez lui)
+			for p: Player in players.get_children():
+				if p.peer_id != 1:
+					var line := ""
+					for c: String in Stats.COUNTERS:
+						line += "%s=%d " % [c, stats.get_count(p.peer_id, c)]
+					Log.info("test", "STATS %s" % line.strip_edges())
+					stats_ok = stats.get_count(p.peer_id, "lancers") > 0 and stats.get_count(p.peer_id, "tampon_collegues") > 0
 		var state_ok := true
 		if _args.has("expect-budget"):  # l'état de la partie est arrivé de l'hôte
 			state_ok = game_state.budget == int(_args["expect-budget"])
 		Log.info("test", "État : budget %d, popularité %.0f %%, %s" % [game_state.budget, game_state.popularity, Ambiance.format_hour(game_state.hour)])
-		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok and topple_ok and fall_ok and stamp_ok else "COOP ÉCHEC")
+		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok and topple_ok and fall_ok and stamp_ok and stats_ok else "COOP ÉCHEC")
 	if not _args.has("quit-at"):
 		get_tree().quit()
 

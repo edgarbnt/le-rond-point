@@ -1,0 +1,41 @@
+{
+  "_doc": "Trophées individuels de docs/fiches/11-trophees-et-bilan.md qui reposent sur les statistiques de chaos (ticket #32). compteur : un des compteurs de scripts/core/stats.gd ; seuil : à partir de combien. pnj : trophée gagné en tamponnant ce PNJ (le sous-préfet arrivera avec l'inauguration, P13). Les autres trophées de la fiche viendront avec leurs mécaniques.",
+  "trophees": [
+    {
+      "nom": "Tamponneur fou",
+      "condition": "A tamponné au moins 4 collègues",
+      "compteur": "tampon_collegues",
+      "seuil": 4
+    },
+    {
+      "nom": "Lèse-majesté républicaine",
+      "condition": "A tamponné le sous-préfet",
+      "pnj": "sous_prefet",
+      "secret": true
+    },
+    {
+      "nom": "Bermudes de l'administration",
+      "condition": "A perdu au moins 10 documents",
+      "compteur": "documents_perdus",
+      "seuil": 10
+    },
+    {
+      "nom": "Passe décisive",
+      "condition": "A réussi 15 lancers de dossier à un coéquipier",
+      "compteur": "passes",
+      "seuil": 15
+    },
+    {
+      "nom": "Poupée de chiffon",
+      "condition": "Est tombé au moins 20 fois",
+      "compteur": "chutes",
+      "seuil": 20
+    },
+    {
+      "nom": "Bulldozer",
+      "condition": "A fait tomber ses collègues au moins 10 fois",
+      "compteur": "bousculades",
+      "seuil": 10
+    }
+  ]
+}
