@@ -27,6 +27,7 @@ const COUNTERS := {
 	"emote_raler": "Râleries",
 	"emote_montrer": "Doigts pointés",
 	"emote_klaxon": "Coups de klaxon",
+	"cest_vrai": "« C'est vrai ? » consultés",
 }
 
 var table := {}  ## (synchronisé, écrit par l'hôte) identifiant réseau (texte) -> {compteur: nombre, "pnj_tamponnes": {rôle: nombre}}
@@ -103,6 +104,20 @@ func report_emote(emote_name: String) -> void:
 func _rpc_emote(emote_name: String) -> void:
 	if is_authority() and PersonModel.EMOTES.has(emote_name):
 		add(multiplayer.get_remote_sender_id(), "emote_" + emote_name)
+
+
+## Le joueur local a consulté « C'est vrai ? » (ticket #63).
+func report_truth() -> void:
+	if is_authority():
+		add(multiplayer.get_unique_id(), "cest_vrai")
+	else:
+		_rpc_truth.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_truth() -> void:
+	if is_authority():
+		add(multiplayer.get_remote_sender_id(), "cest_vrai")
 
 
 ## Le coureur signale une bousculade à l'hôte (c'est lui qui l'a vue). Cible : un joueur (son identifiant) ou -1 (PNJ).

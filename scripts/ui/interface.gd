@@ -9,6 +9,7 @@ extends CanvasLayer
 var ephemeride: Ephemeride
 var gauge_card: GaugeCard
 var post_it: PostIt
+var truth_card: TruthCard
 var action_label: ActionLabel
 var arms_indicator: ArmsIndicator
 var document_view: DocumentView
@@ -62,6 +63,24 @@ static func shown_document() -> Prop:
 	return ui.document_view.document if ui != null and ui.document_view.visible else null
 
 
+## « C'est vrai ? » (ticket #63) : ouvre la fiche avec les règles de ce contexte, ou passe à la suivante, ou la range.
+## Renvoie true si la fiche vient de s'ouvrir.
+static func toggle_truth(ids: Array) -> bool:
+	var ui := _current()
+	if ui == null:
+		return false
+	if ui.truth_card.visible:
+		ui.truth_card.next()
+		return false
+	ui.truth_card.open(ids)
+	return true
+
+
+static func truth_card_node() -> TruthCard:
+	var ui := _current()
+	return ui.truth_card if ui != null else null
+
+
 static func _current() -> Interface:
 	var tree := Engine.get_main_loop() as SceneTree
 	return tree.get_first_node_in_group("interface") as Interface if tree != null else null
@@ -82,6 +101,8 @@ func _init() -> void:
 	add_child(arms_indicator)
 	document_view = DocumentView.new()
 	add_child(document_view)
+	truth_card = TruthCard.new()
+	add_child(truth_card)
 	visibility_changed.connect(_on_visibility_changed)
 
 
