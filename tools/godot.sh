@@ -43,13 +43,13 @@ case "$cmd" in
   coop-test)
     ensure; import
     logs="$(mktemp -d)"
-    "$BIN" --headless --path "$ROOT" -- --host --net-report=11 --expect-players=2 --expression=fier --expect-expression=panique --budget=123000 --dire=4 --expect-dialogue --pousser=3.5 --expect-objets=17 --expect-pousse --expect-lancer --bousculer --expect-chute --expect-tampon --expect-stats --assis=place_chaise --pousser-chaise=4 --expect-chaise --expect-emote --quit-at=13 >"$logs/hote.txt" 2>&1 &
+    "$BIN" --headless --path "$ROOT" -- --host --net-report=11 --expect-players=2 --expression=fier --expect-expression=panique --budget=123000 --dire=4 --expect-dialogue --pousser=3.5 --expect-objets=18 --remplir=maire_rose:signature --expect-document=maire_rose --expect-pousse --expect-lancer --bousculer --expect-chute --expect-tampon --expect-stats --assis=place_chaise --pousser-chaise=4 --expect-chaise --expect-emote --quit-at=13 >"$logs/hote.txt" 2>&1 &
     host_pid=$!
     sleep 2
-    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=7.5 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 --expect-dialogue --expect-objets=17 --expect-pousse --prendre=3.6 --prendre-aussi=secretariat_dateur --tamponner=4.6 --lancer=4.9 --expect-lancer --expect-chute --expect-tampon --expect-stats --expect-chaise --emote=montrer@5.2 --expect-emote --quit-at=10 >"$logs/client.txt" 2>&1 || true
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=7.5 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 --expect-dialogue --expect-objets=18 --expect-document=maire_rose --expect-pousse --prendre=3.6 --prendre-aussi=secretariat_dateur --tamponner=4.6 --lancer=4.9 --expect-lancer --expect-chute --expect-tampon --expect-stats --expect-chaise --emote=montrer@5.2 --expect-emote --quit-at=10 >"$logs/client.txt" 2>&1 || true
     wait "$host_pid" || true
-    echo "--- hôte";   grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/hote.txt" || true
-    echo "--- client"; grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/client.txt" || true
+    echo "--- hôte";   grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|DOC_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/hote.txt" || true
+    echo "--- client"; grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|DOC_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/client.txt" || true
     # la chemise poussée par l'hôte est au même endroit chez l'hôte et chez le client (écart < 0,3 m)
     obj() { grep -o "OBJET_TEST [-0-9.]* [-0-9.]* [-0-9.]*" "$1" | head -1 | cut -d' ' -f2-; }
     ecart="$(echo "$(obj "$logs/hote.txt") $(obj "$logs/client.txt")" | awk 'NF == 6 { printf "%.3f", sqrt(($1-$4)^2 + ($2-$5)^2 + ($3-$6)^2) }')"
@@ -70,6 +70,10 @@ case "$cmd" in
     ecart_e="$(echo "$(emo "$logs/hote.txt") $(emo "$logs/client.txt")" | awk 'NF == 6 { printf "%.3f", sqrt(($1-$4)^2 + ($2-$5)^2 + ($3-$6)^2) }')"
     echo "--- repère de l'émote du client : écart hôte / client = ${ecart_e:-inconnu} m"
     emote_ok="$(awk -v e="${ecart_e:-99}" 'BEGIN { print (e < 0.05 ? "oui" : "non") }')"
+    # l'état des cases du document est le même chez l'hôte et chez le client
+    doc() { grep -o "DOC_TEST .*" "$1" | head -1; }
+    doc_ok="$([ -n "$(doc "$logs/hote.txt")" ] && [ "$(doc "$logs/hote.txt")" = "$(doc "$logs/client.txt")" ] && echo oui || echo non)"
+    echo "--- cases du document identiques chez l'hôte et le client : $doc_ok"
     # les compteurs du client sont les mêmes chez l'hôte et chez lui
     st() { grep -o "STATS .*" "$1" | head -1; }
     stats_ok="$([ -n "$(st "$logs/hote.txt")" ] && [ "$(st "$logs/hote.txt")" = "$(st "$logs/client.txt")" ] && echo oui || echo non)"
@@ -79,7 +83,7 @@ case "$cmd" in
     ecart_p="$(echo "$(pil "$logs/hote.txt") $(pil "$logs/client.txt")" | awk 'NF == 6 { printf "%.3f", sqrt(($1-$4)^2 + ($2-$5)^2 + ($3-$6)^2) }')"
     echo "--- objet lâché par le client bousculé : écart hôte / client = ${ecart_p:-inconnu} m"
     pile_ok="$(awk -v e="${ecart_p:-99}" 'BEGIN { print (e < 0.3 ? "oui" : "non") }')"
-    grep -q "COOP OK" "$logs/hote.txt" && grep -q "COOP OK" "$logs/client.txt" && [ "$objets_ok" = "oui" ] && [ "$lancer_ok" = "oui" ] && [ "$pile_ok" = "oui" ] && [ "$stats_ok" = "oui" ] && [ "$chaise_ok" = "oui" ] && [ "$emote_ok" = "oui" ] && echo "Coop : OK" || { echo "Coop : ÉCHEC"; exit 1; } ;;
+    grep -q "COOP OK" "$logs/hote.txt" && grep -q "COOP OK" "$logs/client.txt" && [ "$objets_ok" = "oui" ] && [ "$lancer_ok" = "oui" ] && [ "$pile_ok" = "oui" ] && [ "$stats_ok" = "oui" ] && [ "$chaise_ok" = "oui" ] && [ "$emote_ok" = "oui" ] && [ "$doc_ok" = "oui" ] && echo "Coop : OK" || { echo "Coop : ÉCHEC"; exit 1; } ;;
   partie-a-deux)
     # partie scriptée à 2 (ticket #33) : passe, tampon, bousculade ; statistiques identiques des deux côtés.
     # SERIE=/dossier : l'hôte joue avec un écran virtuel et prend une capture à chaque étape (plus lent).

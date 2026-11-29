@@ -5,7 +5,8 @@ extends Node3D
 ## lumière (l'encre ne brille pas). Ses axes : z = la normale de la surface (le texte se lit de face).
 
 ## Tampons cités dans docs/roles-et-mecaniques.md. « dateur » : la date de l'éphéméride.
-const TEXTS := {"vu": "VU", "recu": "REÇU LE", "copie": "COPIE CONFORME", "dateur": "REÇU LE\n%s"}
+const TEXTS := {"vu": "VU", "recu": "REÇU LE", "copie": "COPIE CONFORME", "dateur": "REÇU LE\n%s",
+	"officiel": "MAIRIE DE\nBOURG-LES-DOSSIERS"}
 const MONTHS := ["JANV.", "FÉVR.", "MARS", "AVRIL", "MAI", "JUIN", "JUIL.", "AOÛT", "SEPT.", "OCT.", "NOV.", "DÉC."]
 const PIXEL := 0.0025  ## taille d'un pixel du texte, en mètres (lettres d'environ 16 cm)
 const MAX_WIDTH := 0.34  ## un texte long est réduit pour tenir sur une chemise ou un torse

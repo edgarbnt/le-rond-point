@@ -54,6 +54,8 @@ extends Node3D
 ##   --vitrine=emotes           les 4 émotes côte à côte (captures)
 ##   --scenario=partie-a-deux   partie scriptée à 2 (passe, tampon, bousculade), voir scripts/core/scenario.gd
 ##   --serie=/dossier           avec --scenario (hôte, avec écran) : une capture à chaque étape
+##   --remplir=maire_rose:signature   (hôte) remplit cette case de ce document au départ (test de coop)
+##   --expect-document=maire_rose     avec --net-report : DOC_TEST (état des cases du document), comparé par coop-test
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -92,6 +94,7 @@ var _marked := false
 var _seated := false
 var _chair_kicked := false
 var _emoted := false
+var _filled := false
 var _bumped := false
 var _throw_seen_at := -1.0
 var _me_since := -1.0  ## moment où le joueur local est apparu (un client attend la connexion : durée variable)
@@ -442,6 +445,12 @@ func _physics_process(delta: float) -> void:
 		if me_time >= (float(e[1]) if e.size() > 1 else 1.0):
 			_emoted = true
 			me.emote(e[0])
+	if _args.has("remplir") and not _filled and multiplayer.is_server() and objects.count() > 0:
+		_filled = true
+		var parts := str(_args["remplir"]).split(":")
+		var doc := objects.find(parts[0])
+		if doc != null:
+			doc.fill_box(parts[1], "ok", 1, "J. Bouchon")
 	if me != null and _args.has("tomber") and not _fell and me_time >= float(_args["tomber"]):
 		_fell = true  # captures : le joueur local est renversé
 		me.knock_down(me.forward())
@@ -535,11 +544,23 @@ func _net_report() -> void:
 					Log.info("test", "EMOTE_TEST %.3f %.3f %.3f (joueur %d : %d émote(s), dernière « %s »)"
 						% [p.net_ping.x, p.net_ping.y, p.net_ping.z, p.peer_id, p.emotes_seen, p.net_emote_name])
 					emote_ok = p.emotes_seen > 0 and p.net_emote_name == "montrer" and p.net_ping != Vector3.ZERO
+		var doc_ok := true
+		if _args.has("expect-document"):  # l'état des cases du document, vu d'ici
+			var doc := objects.find(str(_args["expect-document"]))
+			doc_ok = doc != null and doc.is_document()
+			if doc_ok:
+				var keys := doc.boxes.keys()
+				keys.sort()
+				var line := ""
+				for k: String in keys:
+					line += "%s=%s " % [k, (doc.boxes[k] as Dictionary).get("etat", "?")]
+				Log.info("test", "DOC_TEST %s %s" % [doc.prop_id, line.strip_edges()])
+				doc_ok = not doc.missing_boxes().has("signature")
 		var state_ok := true
 		if _args.has("expect-budget"):  # l'état de la partie est arrivé de l'hôte
 			state_ok = game_state.budget == int(_args["expect-budget"])
 		Log.info("test", "État : budget %d, popularité %.0f %%, %s" % [game_state.budget, game_state.popularity, Ambiance.format_hour(game_state.hour)])
-		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok and topple_ok and fall_ok and stamp_ok and stats_ok and chair_ok and emote_ok else "COOP ÉCHEC")
+		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok and topple_ok and fall_ok and stamp_ok and stats_ok and chair_ok and emote_ok and doc_ok else "COOP ÉCHEC")
 	if not _args.has("quit-at"):
 		get_tree().quit()
 
