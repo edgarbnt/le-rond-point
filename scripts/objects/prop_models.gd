@@ -3,9 +3,10 @@ extends RefCounted
 ## Apparence des objets qu'on manipule (piste H : volumes cubiques, matière peinte, sans contour).
 ## Tailles à l'échelle des personnages à grosse tête : une chemise doit se lire à la distance de la caméra.
 
-const KINDS := ["chemise", "tampon", "stylo", "chaise"]
+const KINDS := ["chemise", "tampon", "stylo", "chaise", "boule", "cochonnet", "boulette"]
 const VEHICLES := ["chaise"]  ## on ne les porte pas : on s'assoit dessus (ticket #35)
-const TOOLS := ["tampon", "stylo"]  ## outils (une main) ; le reste est un document (pile dans les bras)
+const TOOLS := ["tampon", "stylo", "boule", "cochonnet", "boulette"]  ## dans une main ; le reste : la pile dans les bras
+const BALLS := ["boule", "cochonnet", "boulette"]  ## objets ronds : ils roulent (pause déjeuner, ticket #38)
 const DEFAULT_FAMILY := "kraft"
 
 ## Boîte de collision de chaque type d'objet (mètres).
@@ -14,8 +15,12 @@ const SIZES := {
 	"tampon": Vector3(0.12, 0.16, 0.08),
 	"stylo": Vector3(0.24, 0.03, 0.03),
 	"chaise": Vector3(0.5, 0.5, 0.5),  ## pied et assise ; le dossier dépasse (sans collision)
+	"boule": Vector3(0.16, 0.16, 0.16),  ## diamètre (une sphère)
+	"cochonnet": Vector3(0.07, 0.07, 0.07),
+	"boulette": Vector3(0.11, 0.11, 0.11),
 }
-const MASSES := {"chemise": 0.4, "tampon": 0.35, "stylo": 0.05, "chaise": 8.0}
+const MASSES := {"chemise": 0.4, "tampon": 0.35, "stylo": 0.05, "chaise": 8.0, "boule": 0.7, "cochonnet": 0.05,
+	"boulette": 0.02}
 const SEAT_HEIGHT := 0.48  ## dessus de l'assise, depuis le sol
 
 
@@ -52,6 +57,12 @@ static func display_name(kind: String, family := DEFAULT_FAMILY) -> String:
 			return "le stylo"
 		"chaise":
 			return "la chaise"
+		"boule":
+			return "la boule"
+		"cochonnet":
+			return "le cochonnet"
+		"boulette":
+			return "la boulette"
 	return "la chemise " + FAMILY_ADJECTIVES.get(family, "kraft")
 
 
@@ -70,9 +81,27 @@ static func build(kind: String, family := DEFAULT_FAMILY) -> Node3D:
 			_build_pen(root)
 		"chaise":
 			_build_chair(root)
+		"boule", "cochonnet", "boulette":
+			_build_ball(root, kind)
 		_:
 			_build_folder(root, family)
 	return root
+
+
+## Boule de pétanque (métal), cochonnet (bois), boulette de papier : des cubes un peu arrondis (piste H).
+static func _build_ball(root: Node3D, kind: String) -> void:
+	var d := size(kind).x
+	var color: Color = {"boule": Palette.METAL.lightened(0.35), "cochonnet": Palette.ORANGE, "boulette": Palette.PAPER}[kind]
+	var mesh := SphereMesh.new()
+	mesh.radius = d / 2.0
+	mesh.height = d
+	mesh.radial_segments = 8 if kind != "boulette" else 6  # une boulette, c'est froissé
+	mesh.rings = 4
+	var m := MeshInstance3D.new()
+	m.name = "Corps"
+	m.mesh = mesh
+	m.material_override = Painted.material(color)
+	root.add_child(m)
 
 
 ## Chemise cartonnée : couverture de la couleur de la famille, onglet, feuilles qui dépassent, pictogramme.

@@ -50,6 +50,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	add_to_group("scrutin")
+	add_to_group("station")
 	var colors := [Color("6aa36f"), Color("d9a441"), Color("9b6fa8"), Color("5b8a72"), Color("c8372d")]
 	for i in VOTERS:
 		var p := PersonModel.new()

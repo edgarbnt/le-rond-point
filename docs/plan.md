@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
 | **Palier en cours** | P6 · Tranche verticale : journée 1 |
-| **Prochaine action** | Ticket #38 · Pause déjeuner jouable : pétanque et boulettes de papier |
+| **Prochaine action** | Ticket #81 · Captures, partie scriptée de la journée 1 et clôture du palier P6 |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 185 tests automatiques + test de coop + parties scriptées à deux (P4 et quête DETR) : tout passe |
+| **État des tests** | 188 tests automatiques + test de coop + parties scriptées à deux (P4 et quête DETR) : tout passe |
 
 ## Vue d'ensemble
 
@@ -134,7 +134,7 @@ Vérifié par `tools/godot.sh partie-detr` (en CI) ; série de captures avec `SE
 
 - [x] Système de journées (horloge, ouverture, pause déjeuner, ellipses, éphéméride) (#76, avec #24)
 - [x] Défis secrets entre coéquipiers, un par joueur et par journée (#37)
-- [ ] Pause déjeuner jouable : pétanque, boulettes de papier (#38)
+- [x] Pause déjeuner jouable : pétanque, boulettes de papier (#38)
 - [x] Argument de débogage pour aller directement à une journée (`--jour=5`) (#76)
 - [x] Cinématique dans la voiture (#77)
 - [x] Campagne (tutoriel intégré) (#78)

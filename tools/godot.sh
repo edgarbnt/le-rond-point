@@ -50,8 +50,8 @@ case "$cmd" in
     sleep 2
     "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=7.5 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 --expect-dialogue --expect-objets=20 --expect-quete=1 --expect-jour=3 --expect-defi --expect-document=secretariat_vert --expect-pousse --prendre=3.6 --signer=secretariat_vert@4.7 --prendre-aussi=secretariat_dateur --tamponner=4.6 --lancer=4.9 --expect-lancer --expect-chute --expect-tampon --expect-stats --expect-chaise --emote=montrer@5.2 --expect-emote --quit-at=10 >"$logs/client.txt" 2>&1 || true
     wait "$host_pid" || true
-    echo "--- hôte";   grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|DOC_TEST|QUETE_TEST|JOUR_TEST|POPULARITE_TEST|DEFI_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/hote.txt" || true
-    echo "--- client"; grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|DOC_TEST|QUETE_TEST|JOUR_TEST|POPULARITE_TEST|DEFI_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/client.txt" || true
+    echo "--- hôte";   grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|DOC_TEST|QUETE_TEST|JOUR_TEST|POPULARITE_TEST|DEFI_TEST|PETANQUE_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/hote.txt" || true
+    echo "--- client"; grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|DOC_TEST|QUETE_TEST|JOUR_TEST|POPULARITE_TEST|DEFI_TEST|PETANQUE_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/client.txt" || true
     # la chemise poussée par l'hôte est au même endroit chez l'hôte et chez le client (écart < 0,3 m)
     obj() { grep -o "OBJET_TEST [-0-9.]* [-0-9.]* [-0-9.]*" "$1" | head -1 | cut -d' ' -f2-; }
     ecart="$(echo "$(obj "$logs/hote.txt") $(obj "$logs/client.txt")" | awk 'NF == 6 { printf "%.3f", sqrt(($1-$4)^2 + ($2-$5)^2 + ($3-$6)^2) }')"
@@ -101,7 +101,22 @@ case "$cmd" in
     ecart_p="$(echo "$(pil "$logs/hote.txt") $(pil "$logs/client.txt")" | awk 'NF == 6 { printf "%.3f", sqrt(($1-$4)^2 + ($2-$5)^2 + ($3-$6)^2) }')"
     echo "--- objet lâché par le client bousculé : écart hôte / client = ${ecart_p:-inconnu} m"
     pile_ok="$(awk -v e="${ecart_p:-99}" 'BEGIN { print (e < 0.3 ? "oui" : "non") }')"
-    grep -q "COOP OK" "$logs/hote.txt" && grep -q "COOP OK" "$logs/client.txt" && [ "$objets_ok" = "oui" ] && [ "$lancer_ok" = "oui" ] && [ "$pile_ok" = "oui" ] && [ "$stats_ok" = "oui" ] && [ "$chaise_ok" = "oui" ] && [ "$emote_ok" = "oui" ] && [ "$doc_ok" = "oui" ] && [ "$quete_ok" = "oui" ] && [ "$jour_ok" = "oui" ] && [ "$pop_ok" = "oui" ] && [ "$defi_ok" = "oui" ] && echo "Coop : OK" || { echo "Coop : ÉCHEC"; exit 1; } ;;
+    # pétanque (ticket #38), dans une petite partie à part : l'hôte lance les 6 boules ; une boule au même endroit
+    # (écart < 0,3 m) et la même ardoise chez l'hôte et le client
+    "$BIN" --headless --path "$ROOT" -- --host --jour=2 --heure=12:30 --sans-cinematique --spawn=0.6,-0.8 --face=2.6 --petanque=1 \
+      --net-report=9 --expect-players=2 --expect-petanque --quit-at=10 >"$logs/hote2.txt" 2>&1 &
+    host_pid=$!
+    sleep 2
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --net-report=7 --expect-players=2 --expect-petanque --quit-at=8 \
+      >"$logs/client2.txt" 2>&1 || true
+    wait "$host_pid" || true
+    pet() { grep -o "PETANQUE_TEST [-0-9.]* [-0-9.]* [-0-9.]*" "$1" | head -1 | cut -d' ' -f2-; }
+    ard() { grep -o "PETANQUE_TEST .*" "$1" | head -1 | sed 's/.*| //'; }
+    ecart_b="$(echo "$(pet "$logs/hote2.txt") $(pet "$logs/client2.txt")" | awk 'NF == 6 { printf "%.3f", sqrt(($1-$4)^2 + ($2-$5)^2 + ($3-$6)^2) }')"
+    echo "--- boule de pétanque : écart hôte / client = ${ecart_b:-inconnu} m ; ardoise : « $(ard "$logs/hote2.txt") » / « $(ard "$logs/client2.txt") »"
+    petanque_ok="$(awk -v e="${ecart_b:-99}" 'BEGIN { print (e < 0.3 ? "oui" : "non") }')"
+    [ "$(ard "$logs/hote2.txt")" = "$(ard "$logs/client2.txt")" ] || petanque_ok=non
+    grep -q "COOP OK" "$logs/hote.txt" && grep -q "COOP OK" "$logs/client.txt" && [ "$objets_ok" = "oui" ] && [ "$lancer_ok" = "oui" ] && [ "$pile_ok" = "oui" ] && [ "$stats_ok" = "oui" ] && [ "$chaise_ok" = "oui" ] && [ "$emote_ok" = "oui" ] && [ "$doc_ok" = "oui" ] && [ "$quete_ok" = "oui" ] && [ "$jour_ok" = "oui" ] && [ "$pop_ok" = "oui" ] && [ "$defi_ok" = "oui" ] && [ "$petanque_ok" = "oui" ] && echo "Coop : OK" || { echo "Coop : ÉCHEC"; exit 1; } ;;
   partie-a-deux)
     # partie scriptée à 2 (ticket #33) : passe, tampon, bousculade ; statistiques identiques des deux côtés.
     # SERIE=/dossier : l'hôte joue avec un écran virtuel et prend une capture à chaque étape (plus lent).

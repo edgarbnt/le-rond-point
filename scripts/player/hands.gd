@@ -132,7 +132,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		props.request_stand()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact") and not _station().is_empty():
-		Scrutin.current().request(str(_station()["action"]))
+		var st := _station()
+		(st["noeud"] as Node).call("request", str(st["action"]))
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact") and give_to >= 0 and QuestEngine.current() != null:
 		QuestEngine.current().request_give(_top(props).prop_id, give_to)
@@ -163,10 +164,16 @@ func open_truth(props: Props) -> void:
 			stats.report_truth()
 
 
-## Ce que le joueur peut faire au bureau de vote : {texte, action} ou {} (ticket #79).
+## Ce que le joueur peut faire à un poste du décor (bureau de vote #79, ramette #38) : {texte, action, noeud} ou {}.
 func _station() -> Dictionary:
-	var sc := Scrutin.current()
-	return sc.prompt_for(player) if sc != null and player != null else {}
+	if player == null:
+		return {}
+	for n in get_tree().get_nodes_in_group("station"):
+		var p: Dictionary = n.call("prompt_for", player)
+		if not p.is_empty():
+			p["noeud"] = n
+			return p
+	return {}
 
 
 # ---------------------------------------------------------------- remettre un document (ticket #61)

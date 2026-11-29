@@ -157,6 +157,12 @@
       "lignes": [
         "Un rond-point. On verra bien."
       ]
+    },
+    "pause_finie": {
+      "personnage": "secretaire",
+      "lignes": [
+        "13h30. Le guichet rouvre. Les boules restent où elles sont."
+      ]
     }
   }
 }
