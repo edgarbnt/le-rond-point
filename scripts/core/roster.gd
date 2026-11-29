@@ -9,7 +9,11 @@ extends Node
 
 signal changed
 
-const ROLES := ["maire", "adjoint", "secretaire", "agent"]  ## dans l'ordre où on les distribue
+const ROLES := ["maire", "adjoint", "secretaire", "agent"]
+## L'ordre dans lequel les joueurs qui arrivent reçoivent un rôle : à 2, maire et secrétaire (chacun cumulera son
+## partenaire), à 3, plus l'agent, à 4, plus l'adjoint (docs/roles-et-mecaniques.md, « Selon le nombre de joueurs »).
+const ARRIVAL_ORDER := ["maire", "secretaire", "agent", "adjoint"]
+const PARTNERS := {"maire": "adjoint", "adjoint": "maire", "secretaire": "agent", "agent": "secretaire"}  ## qui cumule quoi
 const ROLE_NAMES := {"maire": "Futur maire", "adjoint": "Futur adjoint(e)", "secretaire": "Secrétaire générale",
 	"agent": "Agent technique"}
 const DEFAULT_NAMES := ["Dominique", "Camille", "Claude", "Sacha"]  ## prénoms proposés selon la place
@@ -56,7 +60,7 @@ func member(peer: int) -> Dictionary:
 
 ## Le premier rôle libre (pur), ou "" si les quatre sont pris.
 static func free_role(taken: Array) -> String:
-	for r: String in ROLES:
+	for r: String in ARRIVAL_ORDER:
 		if not taken.has(r):
 			return r
 	return ""
@@ -78,6 +82,8 @@ func add_member(peer: int, slot: int) -> void:
 	copy[str(peer)] = {"role": free_role(taken_roles()), "prenom": DEFAULT_NAMES[slot % DEFAULT_NAMES.size()],
 		"couleur": 0, "coiffure": -1, "pret": false, "place": slot}
 	members = copy
+	if started:  # arrivé en cours de partie : il prend un rôle libre, les autres cumulent un peu moins
+		_redistribute()
 	changed.emit()
 
 
@@ -87,6 +93,8 @@ func remove_member(peer: int) -> void:
 	var copy := members.duplicate(true)
 	copy.erase(str(peer))
 	members = copy
+	if started and not members.is_empty():  # parti en cours de partie : ses rôles sont repris
+		_redistribute()
 	changed.emit()
 
 
@@ -134,6 +142,20 @@ func apply(peer: int, field: String, value: Variant) -> bool:
 	return true
 
 
+## Les rôles que personne n'a choisis vont à ceux qui les cumulent (voir `distribute`).
+func _redistribute() -> void:
+	var main := {}
+	var order := members.keys()
+	order.sort_custom(func(a: String, b: String) -> bool: return int(members[a].get("place", 0)) < int(members[b].get("place", 0)))
+	for k: String in order:
+		main[k] = members[k]["role"]
+	var roles := distribute(main, order)
+	var copy := members.duplicate(true)
+	for k: String in copy:
+		copy[k]["roles"] = roles[k]
+	members = copy
+
+
 ## Le rôle suivant libre pour ce joueur (pour le bouton ▶ du lobby), ou son rôle actuel.
 func next_free_role(peer: int, step := 1) -> String:
 	var current := str(member(peer).get("role", ""))
@@ -157,10 +179,40 @@ func can_start() -> bool:
 	return not members.is_empty()
 
 
-## Hôte : la partie commence.
+## La répartition des rôles (pure) : chaque joueur garde son rôle choisi ; un rôle que personne n'a va au joueur qui a
+## son rôle « partenaire » (maire ↔ adjoint, secrétaire ↔ agent), sinon au premier joueur. Comme dans
+## docs/roles-et-mecaniques.md : à 3, maire + adjoint ; à 2, maire + adjoint et secrétaire + agent ; à 1, tout.
+## `main` : {joueur: rôle choisi}, `order` : les joueurs par place. Renvoie {joueur: [rôles]}.
+static func distribute(main: Dictionary, order: Array) -> Dictionary:
+	var out := {}
+	for k: Variant in order:
+		out[k] = [main[k]]
+	for r: String in ROLES:
+		if main.values().has(r):
+			continue
+		var holder: Variant = order[0]
+		for k: Variant in order:
+			if main[k] == PARTNERS[r]:
+				holder = k
+		(out[holder] as Array).append(r)
+	return out
+
+
+## Les rôles d'un joueur (son rôle choisi et ceux qu'il cumule).
+func roles_of(peer: int) -> Array:
+	var m := member(peer)
+	return m.get("roles", [m["role"]] if m.has("role") else [])
+
+
+func has_role(peer: int, role_name: String) -> bool:
+	return roles_of(peer).has(role_name)
+
+
+## Hôte : la partie commence ; les rôles que personne n'a pris sont répartis.
 func start() -> bool:
 	if not can_start():
 		return false
+	_redistribute()
 	started = true
 	changed.emit()
 	Log.info("equipe", "La partie commence : %s" % describe())
@@ -172,7 +224,7 @@ func describe() -> String:
 	var rows := []
 	for k: String in members:
 		var m: Dictionary = members[k]
-		rows.append("J%d %s %s" % [int(m.get("place", 0)) + 1, m["role"], m["prenom"]])
+		rows.append("J%d %s %s" % [int(m.get("place", 0)) + 1, "+".join(m.get("roles", [m["role"]])), m["prenom"]])
 	rows.sort()
 	return ", ".join(rows)
 

@@ -391,14 +391,16 @@ func apply_look(m: Dictionary) -> void:
 	var tag := get_node_or_null("Etiquette") as Label3D
 	if tag != null and str(m.get("prenom", "")) != "" and tag.text != str(m["prenom"]):
 		tag.text = str(m["prenom"])  # le prénom au-dessus de la tête
-	var look := [str(m.get("role", "")), int(m.get("couleur", 0)), int(m.get("coiffure", -1))]
+	var extra: Array = (m.get("roles", []) as Array).filter(func(r: String) -> bool: return r != str(m.get("role", "")))
+	var look := [str(m.get("role", "")), int(m.get("couleur", 0)), int(m.get("coiffure", -1)), extra]
 	if _look.is_empty():
-		_look = [PersonModel.role_for_slot(slot), 0, -1]
+		_look = [PersonModel.role_for_slot(slot), 0, -1, []]
 	if look == _look:
 		return  # rien ne change : on ne refait pas le personnage (ses marques de tampon restent)
 	_look = look
 	var fresh := PersonModel.new()
 	fresh.apply_role(str(look[0]))
+	fresh.extra_roles = look[3]  # les attributs des rôles cumulés (ticket #91)
 	if look[1] > 0:
 		fresh.body_color = Color(Roster.COLORS[look[1]])
 	if look[2] >= 0:
