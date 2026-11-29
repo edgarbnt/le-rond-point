@@ -1,5 +1,5 @@
 {
-  "_description": "Les journées de la partie (ticket #76), reprises du calendrier de docs/fiches/00-vue-d-ensemble.md. date : AAAA-MM-JJ (jours de la semaine vérifiés dans la fiche) ; saison : identifiant de data/ambiances.json ; quete : quête commencée ce jour-là si aucune n'est en cours (data/quetes/), \"\" : aucune pour l'instant ; ellipse : carton de fin de journée. Une journée de mairie (8h30 – 17h) dure environ 5 minutes (cadrage) : secondes_par_heure. Le facteur passe aux heures de « facteur » (le courrier arrive à 8h30, fiche 00).",
+  "_description": "Les journées de la partie (ticket #76), reprises du calendrier de docs/fiches/00-vue-d-ensemble.md. date : AAAA-MM-JJ (jours de la semaine vérifiés dans la fiche) ; saison : identifiant de data/ambiances.json ; quete : quête commencée ce jour-là si aucune n'est en cours (data/quetes/), \"\" : aucune pour l'instant ; ellipse : carton de fin de journée. Une journée de mairie (8h30 – 17h) dure environ 5 minutes (cadrage) : secondes_par_heure. Le facteur passe aux heures de « facteur » (le courrier arrive à 8h30, fiche 00). regles (facultatif) : règles de la journée, montrées par « C'est vrai ? » (en plus de celles du document et de la quête).",
   "secondes_par_heure": 35,
   "debut": 8.5,
   "fin": 17.0,
@@ -16,7 +16,11 @@
       "saison": "elections",
       "quete": "",
       "ellipse": "Six mois plus tard…",
-      "etape": "Prologue et élections (tutoriel)"
+      "etape": "Prologue et élections (tutoriel)",
+      "regles": [
+        "ineligibilite-agents",
+        "mandat-6-ans"
+      ]
     },
     {
       "numero": 2,

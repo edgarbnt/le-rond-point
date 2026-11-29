@@ -62,6 +62,9 @@ extends Node3D
 ##   --signer=secretariat_vert@4.7   le joueur local signe ce document qu'il porte à 4,7 s (test de coop)
 ##   --minijeu=champ            avec --examiner : le mini-jeu en cours sur la feuille (captures : signature, tampon, champ)
 ##   --jour=3                   (hôte) commence à cette journée (data/journees.json) : date, saison, quête
+##   --cinematique              avec --jour=1 et une capture : joue quand même la cinématique d'ouverture
+##   --cinematique-depuis=titre avec --cinematique : commence au carton titre, ou à une réplique (« voiture_4 ») (captures)
+##   --sans-cinematique         (hôte) pas de cinématique d'ouverture à la journée 1
 ##   --horloge-arretee          (hôte) l'heure ne tourne pas (elle est toujours arrêtée pendant une capture)
 ##   --fin-de-journee=2         (hôte) il est 17h à 2 s : carton d'ellipse, puis journée suivante (captures, tests)
 ##   --quete=exemple            (hôte) commence cette quête (data/quetes/exemple.json) au départ (par défaut : celle
@@ -126,6 +129,9 @@ var _mail_sent := false
 var _truth_opened := false
 var _platform_done := false
 var _day_ended := false
+var _cinematic_played := false
+var _clock_after_cinematic := false
+var cinematic: Cinematic
 var _new_doc_done := false
 var _signed := false
 var _bumped := false
@@ -354,6 +360,25 @@ func _local_player() -> Player:
 	return null
 
 
+## La cinématique d'ouverture, sur cet ordinateur (ticket #77) : le joueur attend, la papeterie se range.
+func _play_cinematic(me: Player) -> void:
+	cinematic = Cinematic.new()
+	add_child(cinematic)
+	me.frozen = true
+	var hud: Array[Control] = [interface.post_it, interface.gauge_card, interface.ephemeride, interface.action_label,
+		interface.arms_indicator]
+	for c in hud:
+		c.visible = false
+	cinematic.finished.connect(func() -> void:
+		me.frozen = false
+		for c in hud:
+			c.visible = true
+		if multiplayer.is_server():
+			days.cinematic = false
+			days.running = _clock_after_cinematic)
+	cinematic.play(ambiance, str(_args.get("cinematique-depuis", "")))
+
+
 ## Une journée commence (sur tous les ordinateurs) : l'hôte lance sa quête si aucune n'est en cours (ticket #76).
 func _on_day_started(index: int) -> void:
 	if index < 0 or not multiplayer.is_server() or not _quest_started:
@@ -530,6 +555,11 @@ func _physics_process(delta: float) -> void:
 		if _args.has("heure") and Ambiance.parse_hour(str(_args["heure"])) >= 0.0:
 			game_state.hour = Ambiance.parse_hour(str(_args["heure"]))
 		days.running = not _args.has("screenshot") and not _args.has("horloge-arretee")  # captures : l'heure ne bouge pas
+		if int(days.current_day().get("numero", 0)) == 1 and not _args.has("sans-cinematique") \
+				and (not _args.has("screenshot") or _args.has("cinematique")):
+			days.cinematic = true  # la cinématique d'ouverture, chez tout le monde (ticket #77) ; l'heure attend
+			_clock_after_cinematic = days.running
+			days.running = false
 		var q := str(_args.get("quete", days.current_day().get("quete", "")))
 		if q != "" and q != "aucune":
 			quests.start(q, int(_args.get("quete-etape", 0)))
@@ -542,6 +572,9 @@ func _physics_process(delta: float) -> void:
 		var sent := objects.find(str(_args["envoyer"]))
 		if sent != null:
 			mail.send(sent)
+	if me != null and days.cinematic and not _cinematic_played:
+		_cinematic_played = true
+		_play_cinematic(me)
 	if me != null and _args.has("fin-de-journee") and not _day_ended and me_time >= float(_args["fin-de-journee"]) \
 			and multiplayer.is_server():
 		_day_ended = true

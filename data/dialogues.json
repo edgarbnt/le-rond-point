@@ -1,5 +1,5 @@
 {
-  "_description": "Répliques des personnages, par identifiant. « personnage » et « fonction » forment l'en-tête de la bulle. M. Calculo : fiche 02 (bureau d'études Calculo & Associés, tout est « à affiner ») ; réplique de la planche de DA. Répliques communes à tous les PNJ (sans « personnage ») : l'en-tête est celui du PNJ qui parle (rôle du village ; « conseil_2 » → « conseil »). {clés} : remplacées par le jeu.",
+  "_description": "Répliques des personnages, par identifiant. « personnage » et « fonction » forment l'en-tête de la bulle. M. Calculo : fiche 02 (bureau d'études Calculo & Associés, tout est « à affiner ») ; réplique de la planche de DA. Répliques communes à tous les PNJ (sans « personnage ») : l'en-tête est celui du PNJ qui parle (rôle du village ; « conseil_2 » → « conseil »). {clés} : remplacées par le jeu. Répliques « voiture_* » : la cinématique d'ouverture (fiche 01, dialogue indicatif repris tel quel).",
   "personnages": {
     "calculo": {
       "nom": "M. Calculo",
@@ -19,6 +19,22 @@
     },
     "conseil": {
       "nom": "Un conseiller municipal"
+    },
+    "futur_maire": {
+      "nom": "Le futur maire",
+      "fonction": "au volant"
+    },
+    "futur_adjoint": {
+      "nom": "Le futur adjoint",
+      "fonction": "passager"
+    },
+    "secretaire_voiture": {
+      "nom": "La secrétaire générale",
+      "fonction": "à l'arrière"
+    },
+    "agent": {
+      "nom": "L'agent technique",
+      "fonction": "à l'arrière"
     }
   },
   "repliques": {
@@ -60,6 +76,48 @@
       "lignes": [
         "Voilà : 1 030 000 € HT. À affiner.",
         "Et l'échéancier qui va avec. À affiner aussi."
+      ]
+    },
+    "voiture_1": {
+      "personnage": "futur_maire",
+      "lignes": [
+        "Tous les matins. Tous. Les. Matins."
+      ]
+    },
+    "voiture_2": {
+      "personnage": "agent",
+      "lignes": [
+        "Vingt minutes. J'ai chronométré."
+      ]
+    },
+    "voiture_3": {
+      "personnage": "futur_adjoint",
+      "lignes": [
+        "Il faudrait un rond-point."
+      ]
+    },
+    "voiture_4": {
+      "personnage": "secretaire_voiture",
+      "lignes": [
+        "Ça fait vingt ans que le maire dit non. Il dit que les ronds-points, c'est « une mode »."
+      ]
+    },
+    "voiture_5": {
+      "personnage": "futur_maire",
+      "lignes": [
+        "Alors on n'a qu'à se présenter aux élections."
+      ]
+    },
+    "voiture_6": {
+      "personnage": "secretaire_voiture",
+      "lignes": [
+        "Moi je ne peux pas, je suis employée de la commune. Article L231 du Code électoral."
+      ]
+    },
+    "voiture_7": {
+      "personnage": "agent",
+      "lignes": [
+        "Moi non plus. Mais je peux coller les affiches."
       ]
     }
   }

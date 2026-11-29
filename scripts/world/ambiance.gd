@@ -26,6 +26,11 @@ var hour := 12.5  ## heure affichée (suit target_hour en douceur)
 var target_hour := 12.5
 var season: Dictionary = {}
 var environment: Environment
+var extra_fog := 0.0:  ## brouillard en plus (la cinématique d'ouverture, ticket #77)
+	set(v):
+		if environment != null:
+			environment.fog_density += v - extra_fog
+		extra_fog = v
 var sun: DirectionalLight3D
 var _sky: ProceduralSkyMaterial
 var _data: Dictionary = {}
@@ -193,7 +198,7 @@ func _apply_light() -> void:
 	environment.ambient_light_color = Color("fff6e8") * tint
 	environment.ambient_light_energy = 0.4 if overcast else 0.32
 	environment.fog_light_color = horizon
-	environment.fog_density = 0.008 if overcast else 0.006
+	environment.fog_density = (0.008 if overcast else 0.006) + extra_fog
 
 
 ## Recolore le village selon la saison (les matériaux peints sont partagés par couleur).

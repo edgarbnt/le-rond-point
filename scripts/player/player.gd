@@ -15,6 +15,7 @@ var slot := 0  ## place 0 à 3 : couleur et position de départ
 var camera_rig: CameraRig
 var model: PersonModel
 var forced_input := Vector2.ZERO  ## pour les captures et tests automatiques
+var frozen := false  ## pendant une cinématique : le joueur ne bouge pas (ticket #77)
 var forced_run := false  ## captures et tests : courir sans touche
 var down_time := 0.0  ## (joueur local) temps restant au sol après une bousculade (ticket #30)
 var tumbles := 0  ## nombre de chutes vues sur cet ordinateur (tests)
@@ -391,7 +392,7 @@ func _physics_process(delta: float) -> void:
 	if forced_input != Vector2.ZERO:
 		input = forced_input
 	var hands := get_node_or_null("Mains") as Hands
-	if hands != null and hands.in_game():
+	if frozen or (hands != null and hands.in_game()):
 		input = Vector2.ZERO  # pendant un mini-jeu, les flèches servent à choisir (ticket #60)
 	var yaw: float = camera_rig.yaw if camera_rig != null else 0.0
 	if _ride_chair(input, yaw, delta):

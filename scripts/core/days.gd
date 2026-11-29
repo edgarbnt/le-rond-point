@@ -17,6 +17,7 @@ const ELLIPSE_TIME := 4.0  ## secondes de carton d'ellipse (par défaut)
 ## État synchronisé (écrit par l'hôte).
 var day := -1  ## indice de la journée en cours dans `days` (-1 : pas commencé)
 var ellipse := ""  ## texte du carton d'ellipse affiché, "" sinon
+var cinematic := false  ## la cinématique d'ouverture se joue (ticket #77) : chacun la regarde chez lui
 
 var days: Array = []
 var running := false  ## (hôte) l'horloge tourne
@@ -47,7 +48,7 @@ func _init() -> void:
 	else:
 		Log.error("journees", "Fichier illisible : " + DATA_PATH)
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":day", ":ellipse"]:
+	for prop in [":day", ":ellipse", ":cinematic"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
