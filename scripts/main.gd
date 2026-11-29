@@ -68,6 +68,10 @@ extends Node3D
 ##   --scrutin=5,9              (hôte) à 1 s : 5 électeurs ont voté, 9 bulletins sont sortis de l'urne (captures)
 ##   --petanque=5               (hôte) à 5 s, la caisse de boules sort et l'hôte lance les 6 boules (test de coop, captures)
 ##   --expect-petanque          avec --net-report : PETANQUE_TEST (position d'une boule, ardoise), comparée par coop-test
+##   --lobby                    (hôte) le lobby avant la partie, même sans passer par le menu (captures)
+##   --faux-joueur=Camille      (hôte) un deuxième joueur fictif dans le lobby (captures)
+##   --equipe=Camille:2:3       le joueur local demande ce prénom, cette couleur et cette coiffure (test de coop)
+##   --expect-equipe            avec --net-report : EQUIPE_TEST (l'équipe vue d'ici), comparée par coop-test
 ##   --sans-cinematique         (hôte) pas de cinématique d'ouverture à la journée 1
 ##   --horloge-arretee          (hôte) l'heure ne tourne pas (elle est toujours arrêtée pendant une capture)
 ##   --fin-de-journee=2         (hôte) il est 17h à 2 s : carton d'ellipse, puis journée suivante (captures, tests)
@@ -102,6 +106,9 @@ var quests: QuestEngine
 var mail: Mail
 var days: Days
 var challenges: Challenges
+var roster: Roster
+var lobby: Lobby
+var _use_lobby := false
 var lunch: LunchBreak
 var _boules_thrown := 0
 var _boule_next := -1.0
@@ -138,6 +145,7 @@ var _mail_sent := false
 var _truth_opened := false
 var _platform_done := false
 var _day_ended := false
+var _team_set := false
 var _scrutin_done := false
 var _cinematic_played := false
 var _clock_after_cinematic := false
@@ -190,6 +198,8 @@ func _ready() -> void:
 	mail = Mail.new()  # « Courrier » : bannettes, facteur, lettres de retour (ticket #62)
 	mail.delay = float(_args.get("courrier-delai", -1.0))  # sans délai imposé : le facteur passe à heures fixes
 	add_child(mail)
+	roster = Roster.new()  # « Equipe » : rôles, prénoms, apparences (ticket #90)
+	add_child(roster)
 	var scrutin := Scrutin.new()  # « Scrutin » : le bureau de vote du dimanche (ticket #79)
 	add_child(scrutin)
 	lunch = LunchBreak.new()  # « PauseDejeuner » : pétanque et boulettes (ticket #38)
@@ -282,6 +292,7 @@ func _start_solo() -> void:
 	_close_menu()
 	_spawn_for(1)
 	objects.spawn_all()
+	roster.start()
 
 
 func _start_host() -> void:
@@ -290,9 +301,14 @@ func _start_host() -> void:
 	if err != OK:
 		_fail("Impossible d'héberger (le port %d est peut-être déjà utilisé)." % Net.PORT)
 		return
+	_use_lobby = menu != null or _args.has("lobby")  # depuis le menu : le lobby ; tests et captures : tout de suite
 	_close_menu()
 	_spawn_for(1)
 	objects.spawn_all()
+	if _use_lobby:
+		_open_lobby()
+	else:
+		roster.start()
 	var ips := Net.lan_addresses()
 	DebugOverlay.notify("Adresse à donner aux amis : %s (F3 pour la revoir)" % (ips[0] if ips.size() > 0 else "pas de réseau local détecté"))
 
@@ -312,7 +328,26 @@ func _start_join(address: String) -> void:
 
 
 func _on_connected() -> void:
+	_use_lobby = menu != null or _args.has("lobby")
 	_close_menu()  # le personnage arrive tout seul : c'est l'hôte qui le crée
+
+
+## Le lobby (ticket #90) : choisir son rôle, son prénom, son apparence ; l'hôte lance la partie.
+func _open_lobby() -> void:
+	if lobby != null:
+		return
+	lobby = Lobby.new()
+	lobby.roster = roster
+	lobby.start_requested.connect(func() -> void: roster.start())
+	add_child(lobby)
+	interface.visible = false  # la papeterie de la partie attend le lancement
+
+
+func _close_lobby() -> void:
+	if lobby != null:
+		lobby.queue_free()
+		lobby = null
+		interface.visible = not _args.has("vitrine") and not _args.has("sans-interface")
 
 
 func _fail(message: String) -> void:
@@ -343,6 +378,7 @@ func _on_peer_disconnected(id: int) -> void:
 	if not multiplayer.is_server():
 		return
 	_slots.erase(id)
+	roster.remove_member(id)
 	objects.release_all(id)  # il lâche tout là où il est
 	var p := players.get_node_or_null(str(id))
 	if p != null:
@@ -355,6 +391,7 @@ func _spawn_for(id: int) -> void:
 		Log.warn("joueurs", "Partie pleine, le joueur %d n'a pas de place" % id)
 		return
 	_slots[id] = slot
+	roster.add_member(id, slot)
 	Log.info("joueurs", "Apparition du joueur %d (place J%d)" % [id, slot + 1])
 	spawner.spawn({"id": id, "slot": slot})
 
@@ -581,7 +618,22 @@ func _physics_process(delta: float) -> void:
 				state = box.split("~")[1]
 				box = box.split("~")[0]
 			doc.fill_box(box, state, 1, value)
-	if me != null and not _quest_started and multiplayer.is_server():
+	if _use_lobby and not roster.started and lobby == null and me != null:
+		_open_lobby()  # (le client : dès que son personnage est là)
+	elif roster.started and lobby != null:
+		_close_lobby()
+	if _args.has("faux-joueur") and multiplayer.is_server() and not roster.members.has("99"):
+		roster.add_member(99, 1)  # captures : un deuxième joueur dans le lobby
+		roster.apply(99, "prenom", str(_args["faux-joueur"]))
+	if me != null and _args.has("equipe") and not _team_set and roster.member(me.peer_id).size() > 0:
+		_team_set = true  # test de coop : prénom:couleur:coiffure demandés à l'hôte
+		var e := str(_args["equipe"]).split(":")
+		roster.request("prenom", e[0])
+		if e.size() > 1:
+			roster.request("couleur", int(e[1]))
+		if e.size() > 2:
+			roster.request("coiffure", int(e[2]) - 1)
+	if me != null and not _quest_started and multiplayer.is_server() and roster.started:
 		_quest_started = true  # la partie commence : la journée (--jour=N), puis sa quête (--quete= ; « aucune » : rien)
 		days.start_day(maxi(days.index_of(int(_args.get("jour", days.default_day))), 0))
 		if _args.has("heure") and Ambiance.parse_hour(str(_args["heure"])) >= 0.0:
@@ -792,6 +844,8 @@ func _net_report() -> void:
 			if b != null:
 				Log.info("test", "PETANQUE_TEST %.3f %.3f %.3f | %s" % [b.global_position.x, b.global_position.y, b.global_position.z,
 					lunch.score.replace("\n", " ")])
+		if _args.has("expect-equipe"):
+			Log.info("test", "EQUIPE_TEST %s" % roster.describe())
 		var day_ok := true
 		if _args.has("expect-jour"):  # la journée et la date, vues d'ici
 			Log.info("test", "JOUR_TEST %d %s" % [days.current_day().get("numero", 0), game_state.date])

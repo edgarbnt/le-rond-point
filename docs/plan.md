@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
 | **Palier en cours** | P7 · Lobby, rôles, solo, sauvegarde |
-| **Prochaine action** | Ticket #90 · Lobby : choix des rôles et personnalisation |
+| **Prochaine action** | Ticket #91 · Répartition des rôles à 1, 2 et 3 joueurs |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 188 tests automatiques + test de coop + parties scriptées à deux (P4, journée 1, quête DETR) : tout passe |
+| **État des tests** | 191 tests automatiques + test de coop + parties scriptées à deux (P4, journée 1, quête DETR) : tout passe |
 
 ## Vue d'ensemble
 
@@ -147,7 +147,7 @@ Vérifié à 2 par `tools/godot.sh partie-journee1` (en CI) ; série de captures
 
 ## P7 · Lobby, rôles, solo, sauvegarde 🔄
 
-- [ ] Lobby : choix des rôles, personnalisation (prénom, apparence) (#90)
+- [x] Lobby : choix des rôles, personnalisation (prénom, apparence) (#90)
 - [ ] Répartition automatique des rôles à 2 et 3 joueurs (#91)
 - [ ] Solo : tous les pouvoirs + stagiaire PNJ (#93)
 - [ ] Pouvoirs exclusifs appliqués (signature, ordinateur, engins, accueil) (#92)

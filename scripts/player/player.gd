@@ -38,6 +38,7 @@ var net_sitting := false  ## assis sur une chaise à roulettes (ticket #35)
 var net_tumble := 0  ## compteur de chutes (ticket #30) : quand il change, les autres jouent la chute
 var net_tumble_dir := Vector3.ZERO  ## direction de la dernière chute ; longueur 1 : chute, 0,5 : trébuche
 
+var _look := []  ## (rôle, couleur, coiffure) appliqués
 var stack_tilt := Vector2.ZERO  ## inclinaison de la pile affichée (vers où penche le haut, en radians)
 
 var _phase := 0.0
@@ -47,7 +48,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 func _ready() -> void:
 	add_to_group("player")
 	model = PersonModel.new()
-	model.apply_role(PersonModel.role_for_slot(slot))  # en attendant le lobby (P7)
+	model.apply_role(PersonModel.role_for_slot(slot))  # sans lobby : le rôle de la place
 	add_child(model)
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.27
@@ -372,6 +373,7 @@ func _add_marker() -> void:
 
 func _add_name_tag() -> void:
 	var tag := Label3D.new()
+	tag.name = "Etiquette"
 	tag.text = "J%d" % (slot + 1)
 	tag.font = Fonts.title()
 	tag.font_size = 44
@@ -382,6 +384,37 @@ func _add_name_tag() -> void:
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.position.y = PersonModel.HEIGHT + 0.25
 	add_child(tag)
+
+
+## L'apparence choisie au lobby (ticket #90) : rôle, couleur, coiffure. Le personnage est refait.
+func apply_look(m: Dictionary) -> void:
+	var tag := get_node_or_null("Etiquette") as Label3D
+	if tag != null and str(m.get("prenom", "")) != "" and tag.text != str(m["prenom"]):
+		tag.text = str(m["prenom"])  # le prénom au-dessus de la tête
+	var look := [str(m.get("role", "")), int(m.get("couleur", 0)), int(m.get("coiffure", -1))]
+	if _look.is_empty():
+		_look = [PersonModel.role_for_slot(slot), 0, -1]
+	if look == _look:
+		return  # rien ne change : on ne refait pas le personnage (ses marques de tampon restent)
+	_look = look
+	var fresh := PersonModel.new()
+	fresh.apply_role(str(look[0]))
+	if look[1] > 0:
+		fresh.body_color = Color(Roster.COLORS[look[1]])
+	if look[2] >= 0:
+		fresh.hair_style = PersonModel.HAIR_STYLES[look[2]]
+	fresh.rotation = model.rotation
+	fresh.expression = model.expression
+	var old := model
+	model = fresh
+	add_child(fresh)
+	old.queue_free()
+
+
+func _process(_delta: float) -> void:
+	var roster := Roster.current()
+	if roster != null and not roster.member(peer_id).is_empty():
+		apply_look(roster.member(peer_id))
 
 
 func _physics_process(delta: float) -> void:
