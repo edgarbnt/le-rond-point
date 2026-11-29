@@ -76,6 +76,7 @@ static func make_prop(data: Variant) -> Node:
 	var start := Transform3D(Basis(Vector3.UP, deg_to_rad(float(d.get("angle", 0.0)))),
 		Vector3(float(pos[0]), float(pos[1]), float(pos[2])))
 	p.setup(str(d.get("id", "objet")), str(d.get("type", "chemise")), str(d.get("famille", PropModels.DEFAULT_FAMILY)), start)
+	p.stamp_kind = str(d.get("tampon", "vu"))
 	return p
 
 

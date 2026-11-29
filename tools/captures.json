@@ -15,6 +15,7 @@
     {"nom": "12-porter", "titre": "Porter", "description": "Tampon dans la main droite, 3 chemises dans les bras, indicateur « Dans les bras 3/6 ».", "args": ["--porter=maire_tampon,conseil_vert,maire_rose,carrefour_orange", "--yaw=0.7", "--shot-at=2"]},
     {"nom": "13-viser", "titre": "Viser un lancer", "description": "Pointillés bleus de la trajectoire et post-it jaune au point d'arrivée.", "args": ["--porter=maire_rose", "--viser=0.3", "--face=0.9", "--shot-at=2"]},
     {"nom": "14-pile-penchee", "titre": "La pile qui vacille", "description": "Six chemises dans les bras, la pile penche et les chemises du haut glissent.", "args": ["--porter=conseil_vert,conseil_jaune,maire_rose,carrefour_orange,boite_rouge,accueil_violet", "--pencher=0.32,0.1", "--face=0.9", "--shot-at=2"]},
-    {"nom": "15-bousculade", "titre": "Bousculé !", "description": "Renversé en poupée de chiffon : à plat sur la route, tout ce qu'il portait vole en éventail.", "args": ["--porter=maire_tampon,conseil_vert,maire_rose,carrefour_orange", "--face=1.57", "--yaw=-0.5", "--tomber=1.0", "--shot-at=1.55"]}
+    {"nom": "15-bousculade", "titre": "Bousculé !", "description": "Renversé en poupée de chiffon : à plat sur la route, tout ce qu'il portait vole en éventail.", "args": ["--porter=maire_tampon,conseil_vert,maire_rose,carrefour_orange", "--face=1.57", "--yaw=-0.5", "--tomber=1.0", "--shot-at=1.55"]},
+    {"nom": "16-tampon", "titre": "Tamponné !", "description": "« VU » tamponné sur le front de M. Calculo et sur une chemise kraft ; le maire tient le tampon.", "args": ["--marques", "--spawn=-1.2,1.4", "--yaw=0.25", "--shot-at=1.5"]}
   ]
 }

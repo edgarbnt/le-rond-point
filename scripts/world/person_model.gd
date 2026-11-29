@@ -18,6 +18,7 @@ const ROLES := ["maire", "adjoint", "secretaire", "agent"]
 const HAIR_STYLES := ["sides", "bob", "bun", "cap", "short"]
 const HOLD_STACK_ARMS := -1.25  ## bras tendus vers l'avant sous la pile
 const HOLD_TOOL_ARM := -0.5
+const STAMP_GESTURE := 0.3
 
 ## Nom du nœud créé pour chaque attribut de rôle (utile aux tests et au débogage).
 const ATTRIBUTE_NODES := {"maire": "Echarpe", "adjoint": "Badge", "secretaire": "ChemiseVerte", "agent": "Gilet"}
@@ -42,6 +43,7 @@ var tumble_time := -1.0  ## temps écoulé dans la chute (-1 : debout) (ticket #
 var tumble_duration := 0.0
 var _tumble_axis := Vector3.RIGHT  ## axe de bascule, dans le repère du personnage
 var _tumble_angle := PI / 2.0  ## à plat (chute) ou un peu penché (trébucher)
+var stamp_time := 0.0  ## temps restant du geste « tchac » du tampon (ticket #31)
 var hold := 0  ## ce que porte le personnage : 0 rien, 1 un outil, 2 une pile, 3 une pile et un outil (ticket #27)
 
 static var _face_materials: Dictionary = {}
@@ -291,6 +293,14 @@ func _apply_hold() -> void:
 	if hold == 1 or hold == 3:
 		arms[0].rotation.x = HOLD_TOOL_ARM
 		arms[0].rotation.z = -0.12
+		if stamp_time > 0.0:  # « tchac » : le bras se lève puis s'abat devant soi
+			var k := 1.0 - stamp_time / STAMP_GESTURE
+			arms[0].rotation.x = HOLD_TOOL_ARM - sin(k * PI) * 1.1 - 0.3
+
+
+## Le geste du tampon : le bras droit s'abat devant soi.
+func stamp_gesture() -> void:
+	stamp_time = STAMP_GESTURE
 
 
 ## Chute en poupée de chiffon (ou simple trébuchement) vers `direction` (horizontale, repère du monde).
@@ -387,5 +397,6 @@ func _process(delta: float) -> void:
 			head.rotation = Vector3(0, 0, sin(t * 0.9) * 0.05 * still)
 			bob = sin(t * 2.0) * 0.012 * still
 	_body.position.y = _walk_bob + bob
+	stamp_time = maxf(stamp_time - delta, 0.0)
 	_apply_hold()
 	_apply_tumble(delta)

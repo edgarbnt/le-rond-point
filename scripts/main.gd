@@ -41,6 +41,10 @@ extends Node3D
 ##   --tomber=1.2               le joueur local est renversé 1,2 s après son apparition (captures)
 ##   --bousculer                (hôte) bouscule l'autre joueur 0,6 s après l'avoir vu lancer un objet (test de coop)
 ##   --expect-chute             avec --net-report : le joueur client est tombé et a tout lâché ; CHUTE_TEST comparée par coop-test
+##   --prendre-aussi=id         le joueur local demande aussi cet objet, 0,8 s après --prendre (test de coop)
+##   --tamponner=4.5            le joueur local tamponne l'hôte (ou devant lui, en solo) à 4,5 s (test de coop, captures)
+##   --expect-tampon            avec --net-report : vérifie que l'hôte porte une marque de tampon (TAMPON_TEST)
+##   --marques                  (hôte) pose des marques de tampon sur une chemise et sur M. Calculo (captures)
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -52,6 +56,7 @@ var ambiance: Ambiance
 var village: Village
 var players: Node3D
 var objects: Props
+var stamps: Stamps
 var spawner: MultiplayerSpawner
 var menu: MainMenu
 var game_state: GameState
@@ -71,6 +76,9 @@ var _toppled := false
 var _first_picked := ""
 var _fell := false
 var _face_seen := false
+var _also_picked := false
+var _stamped := false
+var _marked := false
 var _bumped := false
 var _throw_seen_at := -1.0
 var _me_since := -1.0  ## moment où le joueur local est apparu (un client attend la connexion : durée variable)
@@ -105,6 +113,9 @@ func _ready() -> void:
 	players.name = "Players"
 	add_child(players)
 	objects.players_root = players
+	stamps = Stamps.new()  # « Tampons » : même chemin partout, l'hôte y envoie les coups de tampon
+	add_child(stamps)
+	stamps.players_root = players
 	spawner = MultiplayerSpawner.new()
 	spawner.name = "PlayerSpawner"
 	add_child(spawner)
@@ -361,6 +372,25 @@ func _physics_process(delta: float) -> void:
 		_toppled = true  # test de coop : la pile tombe, comme dans un virage trop serré
 		Log.info("test", "La pile du joueur %d tombe (test)" % me.peer_id)
 		(me.get_node("Mains") as Hands).topple_now(objects)
+	if me != null and _args.has("prendre-aussi") and not _also_picked and _args.has("prendre") \
+			and me_time >= float(_args["prendre"]) + 0.8:
+		_also_picked = true
+		objects.request_pick(str(_args["prendre-aussi"]))
+	if me != null and _args.has("tamponner") and not _stamped and me_time >= float(_args["tamponner"]):
+		_stamped = true  # test de coop : le client tamponne l'hôte (en solo : ce qui est devant soi)
+		var host := players.get_node_or_null("1") as Player
+		var hands := me.get_node("Mains") as Hands
+		if host != null and host != me:
+			hands.stamp_now({"kind": "joueur", "id": "1", "pos": Vector3(0, 0.55, 0.17), "normal": Vector3.BACK})
+		else:
+			hands.stamp_now()
+		Log.info("test", "Le joueur %d tamponne" % me.peer_id)
+	if me != null and _args.has("marques") and not _marked and me_time >= 0.5 and multiplayer.is_server():
+		_marked = true  # captures : une chemise et M. Calculo tamponnés « VU »
+		objects.pick(me.peer_id, "maire_tampon", false)
+		stamps.stamp(me.peer_id, {"kind": "objet", "id": "place_kraft", "pos": Vector3(0.05, 0.021, 0.0), "normal": Vector3.UP})
+		var calculo := village.all_npcs.find(village.npcs["calculo"])
+		stamps.stamp(me.peer_id, {"kind": "pnj", "id": str(calculo), "pos": Vector3(0.0, 0.97, 0.235), "normal": Vector3.BACK})  # sur le front
 	if me != null and _args.has("tomber") and not _fell and me_time >= float(_args["tomber"]):
 		_fell = true  # captures : le joueur local est renversé
 		me.knock_down(me.forward())
@@ -419,11 +449,17 @@ func _net_report() -> void:
 		var fall_ok := true
 		if _args.has("expect-chute"):  # le client est tombé et a tout lâché, vu d'ici
 			fall_ok = _check_fall()
+		var stamp_ok := true
+		if _args.has("expect-tampon"):  # le client a tamponné l'hôte : la marque est visible ici
+			var host := players.get_node_or_null("1") as Player
+			var n := stamps.marks_on(host.model) if host != null else 0
+			Log.info("test", "TAMPON_TEST l'hôte porte %d marque(s) de tampon" % n)
+			stamp_ok = n > 0
 		var state_ok := true
 		if _args.has("expect-budget"):  # l'état de la partie est arrivé de l'hôte
 			state_ok = game_state.budget == int(_args["expect-budget"])
 		Log.info("test", "État : budget %d, popularité %.0f %%, %s" % [game_state.budget, game_state.popularity, Ambiance.format_hour(game_state.hour)])
-		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok and topple_ok and fall_ok else "COOP ÉCHEC")
+		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok and topple_ok and fall_ok and stamp_ok else "COOP ÉCHEC")
 	if not _args.has("quit-at"):
 		get_tree().quit()
 

@@ -133,6 +133,16 @@ func rpc_knock_down(direction: Vector3) -> void:
 		knock_down(direction)
 
 
+## Un collègue vient de tamponner ce joueur (ticket #31) : il s'énerve un instant (chez lui, il fait autorité).
+func stamped_by(_stamper: int) -> void:
+	if not is_local() or is_down():
+		return
+	if _angry_time <= 0.0:
+		_expression_before = model.expression
+	set_expression("enerve")
+	_angry_time = 1.5
+
+
 ## Joueur local : il tombe en poupée de chiffon et lâche tout ce qu'il porte.
 func knock_down(direction: Vector3) -> void:
 	if is_down():
