@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
 | **Palier en cours** | P5 · Documents et quêtes en données |
-| **Prochaine action** | Ticket #64 · Pense-bête alimenté par la quête, indices de la secrétaire générale |
+| **Prochaine action** | Ticket #65 · Portage de la quête DETR du prototype |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 165 tests automatiques + test de coop + partie scriptée à deux : tout passe |
+| **État des tests** | 166 tests automatiques + test de coop + partie scriptée à deux : tout passe |
 
 ## Vue d'ensemble
 
@@ -123,7 +123,7 @@ Vérifié par `tools/godot.sh partie-a-deux` (en CI) ; « c'est drôle » se jug
 - [x] Format de quête en données (étapes, conditions, pièces, PNJ) + moteur de quêtes (#61, format : `docs/quetes.md`)
 - [x] Courrier, envois, retours différés (lettres de retour) (#62)
 - [x] « C'est vrai ? » branché sur `data/regles.json` (seules les règles affichables) (#63)
-- [ ] Pense-bête alimenté par la quête en cours, indices de la secrétaire générale (#64)
+- [x] Pense-bête alimenté par la quête en cours, indices de la secrétaire générale (#64)
 - [ ] Portage de la quête DETR du prototype comme premier essai (#65)
 - [ ] Tests : une quête se termine par un chemin scripté ; un document incomplet revient (#61, #62, #65 ; clôture : #66)
 

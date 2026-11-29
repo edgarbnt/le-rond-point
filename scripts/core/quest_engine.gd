@@ -10,8 +10,11 @@ extends Node
 signal step_changed(step_index: int)  ## sur tous les ordinateurs, quand l'étape change
 signal objective_done(objective_id: String)
 signal quest_finished(quest_id: String)
+signal hint_given(text: String)  ## (hôte) la secrétaire générale a donné un indice (ticket #64)
 
 const DIR := "res://data/quetes"
+const HINT_DELAY := 90.0  ## secondes sans progrès avant que la secrétaire générale donne un indice
+const HINT_GIVER := "secretaire"
 const CONDITIONS := ["remettre", "envoyer", "document_complet", "poser", "evenement", "delai"]
 const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
 const ACTIONS := ["donner_document", "dire", "popularite", "budget", "evenement"]
@@ -24,6 +27,11 @@ var done := []  ## identifiants des objectifs faits dans l'étape en cours
 var quest := {}  ## la quête chargée (données)
 var _step_time := 0.0  ## (hôte) temps passé dans l'étape en cours
 var _shown_step := -1
+var hint_delay := HINT_DELAY
+var last_hint := ""  ## (hôte) dernier indice donné (tests)
+var _stuck := 0.0  ## (hôte) temps sans progrès
+var _hint_index := 0  ## (hôte) prochain indice de l'étape (du plus vague au plus précis)
+var _reminded := false  ## (hôte) « secrétaire GÉNÉRALE de mairie » déjà rappelé
 var _actor := 0  ## (hôte) le dernier joueur qui a fait avancer la quête (il reçoit les documents donnés)
 
 
@@ -171,6 +179,8 @@ func _enter_step(index: int) -> void:
 	step_index = index
 	done = []
 	_step_time = 0.0
+	_stuck = 0.0
+	_hint_index = 0
 	if is_finished():
 		Log.info("quetes", "Quête « %s » terminée" % quest.get("titre", quest_id))
 		quest_finished.emit(quest_id)
@@ -185,6 +195,9 @@ func _physics_process(delta: float) -> void:
 	if not is_authority() or quest.is_empty() or is_finished():
 		return
 	_step_time += delta
+	_stuck += delta
+	if _stuck >= hint_delay and _hint_index < (current_step().get("indices", []) as Array).size() and _someone_near_giver():
+		give_hint()
 	for o: Dictionary in current_step().get("objectifs", []):
 		if done.has(o["id"]):
 			continue
@@ -232,6 +245,7 @@ func _complete(objective_id: String) -> void:
 	if done.has(objective_id):
 		return
 	done = done + [objective_id]  # un nouveau tableau : le synchroniseur voit le changement
+	_stuck = 0.0
 	objective_done.emit(objective_id)
 	Log.info("quetes", "Objectif fait : %s" % objective_id)
 	var all_done := true
@@ -373,6 +387,41 @@ func complete_objective(objective_id: String) -> void:
 	for o: Dictionary in current_step().get("objectifs", []):
 		if o["id"] == objective_id:
 			_complete(objective_id)
+
+
+# ---------------------------------------------------------------- indices (ticket #64)
+
+## Hôte : la secrétaire générale donne l'indice suivant de l'étape (du plus vague au plus précis).
+## « La secrétaire générale a toujours raison » : la première fois, elle rappelle son titre (règle secretaire-general).
+func give_hint() -> void:
+	var hints: Array = current_step().get("indices", [])
+	if _hint_index >= hints.size():
+		return
+	last_hint = str(hints[_hint_index])
+	_hint_index += 1
+	_stuck = 0.0
+	var village := get_tree().get_first_node_in_group("village") as Village
+	var npc: PersonModel = village.npcs.get(HINT_GIVER, null) if village != null else null
+	if npc != null:
+		if not _reminded:
+			Dialogue.say_line(npc, "secretaire_rappel_titre")
+		Dialogue.say(npc, last_hint, Dialogue.header_of(HINT_GIVER))
+	_reminded = true
+	Log.info("quetes", "Indice %d/%d : %s" % [_hint_index, hints.size(), last_hint])
+	hint_given.emit(last_hint)
+
+
+## Un joueur est-il à portée de voix de la secrétaire générale ? (Sans joueur ni village, par exemple en test : oui.)
+func _someone_near_giver() -> bool:
+	var village := get_tree().get_first_node_in_group("village") as Village
+	var npc: PersonModel = village.npcs.get(HINT_GIVER, null) if village != null else null
+	var players := get_tree().get_nodes_in_group("player")
+	if npc == null or players.is_empty():
+		return true
+	for p: Node in players:
+		if (p as Node3D).global_position.distance_to(npc.global_position) <= Dialogue.HEARING_DISTANCE:
+			return true
+	return false
 
 
 ## Débogage et tests : l'étape en cours est considérée comme faite.

@@ -78,7 +78,7 @@ func _process(delta: float) -> void:
 		"Ambiance : %s" % (amb.describe() if amb != null else "—"),
 		"Objets : %s" % (objs.describe() if objs != null else "—"),
 		"Statistiques : %s" % (Stats.current().describe(multiplayer.get_unique_id()) if Stats.current() != null else "—"),
-		"F4 : expression suivante · F5 : +1 h · F6 : saison suivante · F7 : cocher un objectif",
+		"F4 : expression suivante · F5 : +1 h · F6 : saison suivante · F7 : étape suivante de la quête",
 		"F8 : rapport de bug",
 	]
 	_label.text = "\n".join(lines)
