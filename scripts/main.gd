@@ -72,6 +72,7 @@ extends Node3D
 ##   --faux-joueur=Camille      (hôte) un deuxième joueur fictif dans le lobby (captures)
 ##   --equipe=Camille:2:3       le joueur local demande ce prénom, cette couleur et cette coiffure (test de coop)
 ##   --expect-equipe            avec --net-report : EQUIPE_TEST (l'équipe vue d'ici), comparée par coop-test
+##   --stagiaire                en solo : le stagiaire (sans passer par le menu)
 ##   --sans-cinematique         (hôte) pas de cinématique d'ouverture à la journée 1
 ##   --horloge-arretee          (hôte) l'heure ne tourne pas (elle est toujours arrêtée pendant une capture)
 ##   --fin-de-journee=2         (hôte) il est 17h à 2 s : carton d'ellipse, puis journée suivante (captures, tests)
@@ -231,6 +232,7 @@ func _ready() -> void:
 		s1.quests = quests
 		s1.days = days
 		s1.serie = str(_args.get("serie", ""))
+		s1.solo = _args.has("solo")
 		add_child(s1)
 	elif _args.get("scenario", "") == "detr":
 		var sd := DetrScenario.new()
@@ -289,10 +291,21 @@ func _close_menu() -> void:
 func _start_solo() -> void:
 	Log.info("reseau", "Partie solo")
 	Net.leave()
+	var with_intern := menu != null or _args.has("stagiaire")  # depuis le menu (ou pour un test) : le stagiaire
 	_close_menu()
 	_spawn_for(1)
 	objects.spawn_all()
 	roster.start()
+	if with_intern:
+		_add_intern()
+
+
+## Le stagiaire (ticket #93), en solo : il suit le joueur et porte des documents sur demande.
+func _add_intern() -> void:
+	var intern := Intern.new()
+	intern.leader = players.get_node_or_null("1") as Player
+	intern.position = (intern.leader.position if intern.leader != null else Vector3.ZERO) + Vector3(-1.0, 0, 0.8)
+	players.add_child(intern)
 
 
 func _start_host() -> void:

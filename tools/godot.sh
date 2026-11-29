@@ -170,6 +170,10 @@ case "$cmd" in
       [ -n "$a" ] && [ "$a" = "$b" ] || same=non
     done
     echo "--- journée, quête et popularité identiques des deux côtés : $same"
+    # la même journée, seul avec le stagiaire (ticket #93)
+    "$BIN" --headless --path "$ROOT" -- --solo --stagiaire --scenario=journee1 --jour=1 >"$logs/solo.txt" 2>&1 || true
+    grep -E "JOURNEE1|ERROR" "$logs/solo.txt" | sed 's/^/--- solo : /' || true
+    grep -q "JOURNEE1 OK" "$logs/solo.txt" || same=non
     grep -q "JOURNEE1 OK" "$logs/hote.txt" && grep -q "JOURNEE1 OK" "$logs/client.txt" && [ "$same" = "oui" ] \
       && echo "Partie journée 1 : OK" || { echo "Partie journée 1 : ÉCHEC"; exit 1; } ;;
   partie-detr)
