@@ -230,8 +230,8 @@ func test_la_campagne_se_termine_par_un_chemin_scripte() -> String:
 				p.fill_box("tampon", "ok", 5, "REÇU")
 		await tree.physics_frame
 		await tree.physics_frame
-		if not quests.is_finished():
-			msg = "affiches collées et cartes tamponnées : la campagne est finie (faits : %s)" % [quests.done]
+		if quests.step_index != 1:
+			msg = "affiches collées et cartes tamponnées : on passe au dimanche, le scrutin (étape %d)" % quests.step_index
 	state.queue_free()
 	await _free(s)
 	return msg

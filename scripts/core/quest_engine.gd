@@ -17,7 +17,8 @@ const HINT_DELAY := 90.0  ## secondes sans progrès avant que la secrétaire gé
 const HINT_GIVER := "secretaire"
 const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai"]
 const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
-const ACTIONS := ["donner_document", "poser_documents", "dire", "popularite", "budget", "evenement"]
+const ACTIONS := ["donner_document", "poser_documents", "dire", "popularite", "budget", "evenement", "changer_date",
+	"ouvrir_scrutin", "fin_de_journee"]
 
 ## État synchronisé (écrit par l'hôte).
 var quest_id := ""
@@ -442,6 +443,20 @@ func _act(a: Dictionary) -> void:
 				state.budget += int(a.get("delta", 0))
 		"evenement":
 			notify(str(a.get("nom", "")))
+		"changer_date":  # le lendemain dans la même journée de jeu (samedi → dimanche des élections)
+			var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+			if state != null:
+				state.date = str(a.get("date", state.date))
+				state.hour = float(a.get("heure", state.hour))
+		"ouvrir_scrutin":
+			var sc := Scrutin.current()
+			if sc != null:
+				sc.open_polls()
+		"fin_de_journee":  # le carton d'ellipse, puis la journée suivante
+			var days := Days.current()
+			if days != null:
+				days.running = true
+				days.end_day()
 
 
 ## Hôte : l'objectif « envoyer » de l'étape en cours qui attend ce document (ou {}), voir Mail.

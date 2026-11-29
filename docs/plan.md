@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
 | **Palier en cours** | P6 · Tranche verticale : journée 1 |
-| **Prochaine action** | Ticket #79 · Journée 1, dimanche : bureau de vote, dépouillement, installation du conseil |
+| **Prochaine action** | Ticket #80 · Popularité de départ calculée par la campagne |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 179 tests automatiques + test de coop + parties scriptées à deux (P4 et quête DETR) : tout passe |
+| **État des tests** | 181 tests automatiques + test de coop + parties scriptées à deux (P4 et quête DETR) : tout passe |
 
 ## Vue d'ensemble
 
@@ -138,7 +138,7 @@ Vérifié par `tools/godot.sh partie-detr` (en CI) ; série de captures avec `SE
 - [x] Argument de débogage pour aller directement à une journée (`--jour=5`) (#76)
 - [x] Cinématique dans la voiture (#77)
 - [x] Campagne (tutoriel intégré) (#78)
-- [ ] Bureau de vote, dépouillement, installation du conseil (#79)
+- [x] Bureau de vote, dépouillement, installation du conseil (#79)
 - [ ] Popularité de départ calculée (#80)
 - [ ] Captures et partie scriptée automatique de la journée 1 (#81)
 

@@ -3,6 +3,25 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Journée 1, dimanche : bureau de vote, dépouillement, installation (ticket #79)
+
+**Fait**
+- La quête `campagne` continue le dimanche 15 mars 2026 (même journée de jeu, l'éphéméride change de date) :
+  poser la liste d'émargement au bureau de vote, faire voter 5 électeurs (« A voté ! »), dépouiller à l'urne bulletin
+  par bulletin (tableau des voix sur un chevalet), puis « Élus ! » : Jean-Pierre Opposant, « Un rond-point. On verra
+  bien. », et le carton « Six mois plus tard… » mène à la journée 2.
+- La salle des fêtes au bord de la RD 12 (préau ouvert, table, urne transparente, isoloirs). Nœud `Scrutin` mené par
+  l'hôte et synchronisé (ouverture, votes, bulletins, voix). On gagne toujours ; l'écart suit la popularité.
+- La journée 1 est complète : la partie commence maintenant à la journée 1 (cinématique, campagne, scrutin).
+- Tests : on gagne toujours, plus largement avec plus de popularité ; le dimanche se joue jusqu'à l'installation.
+  Captures `37-bureau-de-vote`, `38-depouillement`.
+
+**Décisions notables**
+- L'élection du maire par le conseil (`election-maire-par-conseil`) n'est pas encore sourcée (les sites officiels ne
+  sont pas joignables d'ici) : l'installation ne présente pas cette règle comme vraie, elle sera ajoutée une fois
+  vérifiée.
+- Pas de mini-jeu de rythme « A voté ! » ni de rappel à l'ordre pour un badge de campagne pour l'instant.
+
 ## 29/11/2026 · Journée 1, samedi : la campagne (ticket #78)
 
 **Fait**
