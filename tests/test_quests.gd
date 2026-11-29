@@ -1,0 +1,139 @@
+extends RefCounted
+## Moteur de quêtes et quêtes en données (ticket #61).
+
+const QuestScript := preload("res://scripts/core/quest_engine.gd")
+const PropsScript := preload("res://scripts/objects/props.gd")
+
+var tree: SceneTree
+
+
+func _scene() -> Dictionary:
+	var world := Node3D.new()
+	tree.root.add_child(world)
+	var props: Node3D = PropsScript.new()
+	world.add_child(props)
+	props.add_child(PropsScript.make_prop({"id": "plan", "type": "chemise", "famille": "orange", "document": "plan_situation",
+		"position": [0, 0.3, 0]}))
+	var quests: Node = QuestScript.new()
+	world.add_child(quests)
+	return {"world": world, "props": props, "quests": quests}
+
+
+func _free(s: Dictionary) -> void:
+	s["world"].queue_free()
+	await tree.process_frame
+
+
+func test_les_quetes_du_jeu_sont_bien_ecrites() -> String:
+	var dir := DirAccess.open(QuestScript.DIR)
+	if dir == null:
+		return "dossier des quêtes introuvable"
+	var n := 0
+	for f in dir.get_files():
+		if not f.ends_with(".json"):
+			continue
+		n += 1
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(QuestScript.DIR.path_join(f)))
+		if not d is Dictionary:
+			return "%s : JSON illisible" % f
+		var problems: Array = QuestScript.validate(d)
+		if not problems.is_empty():
+			return "%s : %s" % [f, problems[0]]
+		if str((d as Dictionary)["id"]) + ".json" != f:
+			return "%s : l'identifiant doit être le nom du fichier" % f
+	return "" if n > 0 else "aucune quête dans " + QuestScript.DIR
+
+
+func test_une_quete_mal_ecrite_avertit_sans_planter() -> String:
+	var bad := {"id": "x", "titre": "X", "etapes": [
+		{"id": "a", "objectifs": [{"id": "o", "texte": "", "condition": {"type": "teleporter"}}],
+			"regles": ["article-invente"], "a_la_fin": [{"type": "dire", "replique": "inconnue"}]},
+		{"titre": "sans id"}]}
+	var problems: Array = QuestScript.validate(bad)
+	if problems.size() < 5:
+		return "il manque des avertissements : %s" % [problems]
+	if not QuestScript.validate({}).size() > 0:
+		return "une quête vide doit être refusée"
+	var s := _scene()
+	var started: bool = s["quests"].start("quete_qui_n_existe_pas")
+	var step: int = s["quests"].step_index
+	await _free(s)
+	return "" if not started and step == -1 else "une quête introuvable ne doit pas commencer"
+
+
+func test_la_quete_d_exemple_se_termine_par_un_chemin_scripte() -> String:
+	var s := _scene()
+	var props: Node3D = s["props"]
+	var quests: Node = s["quests"]
+	var msg := ""
+	if not quests.start("exemple") or quests.step_index != 0:
+		msg = "la quête d'exemple doit commencer à la première étape"
+	if msg == "":
+		props.pick(5, "plan", false)
+		var wrong: String = quests.give(5, props.find("plan"), "maire")
+		var right: String = quests.give(5, props.find("plan"), "calculo")
+		if wrong != "pas_pour_moi":
+			msg = "le maire ne doit pas accepter le plan (%s)" % wrong
+		elif right != "" or quests.step_index != 1:
+			msg = "M. Calculo doit accepter le plan et la quête passer à l'étape 2 (%s, étape %d)" % [right, quests.step_index]
+		elif props.find("plan") != null:
+			msg = "M. Calculo garde le plan"
+	var estimation: Prop = null
+	if msg == "":
+		await tree.process_frame
+		for p: Prop in props.all():
+			if p.doc_type == "estimation":
+				estimation = p
+		if estimation == null:
+			msg = "à la fin de l'étape 1, M. Calculo donne l'estimation"
+		elif estimation.carrier != 5:
+			msg = "l'estimation va dans les bras de celui qui a remis le plan"
+	if msg == "":
+		var refused: String = quests.give(5, estimation, "secretaire")
+		if not refused.begins_with("incomplet:") or quests.step_index != 1:
+			msg = "une estimation pas tamponnée doit être refusée (%s)" % refused
+		else:
+			estimation.fill_box("tampon_recu", "ok", 5, "REÇU")
+			var ok: String = quests.give(5, estimation, "secretaire")
+			if ok != "" or not quests.is_finished():
+				msg = "tamponnée, la secrétaire l'accepte et la quête est finie (%s, étape %d)" % [ok, quests.step_index]
+	await _free(s)
+	return msg
+
+
+func test_conditions_evenement_delai_document_complet() -> String:
+	var s := _scene()
+	var quests: Node = s["quests"]
+	var props: Node3D = s["props"]
+	props.add_child(PropsScript.make_prop({"id": "att", "type": "chemise", "document": "attestation_non_commencement",
+		"position": [2, 0.3, 0]}))
+	quests.quest = {"id": "t", "titre": "T", "etapes": [
+		{"id": "e1", "objectifs": [{"id": "ev", "texte": "a", "condition": {"type": "evenement", "nom": "courrier_poste"}}]},
+		{"id": "e2", "objectifs": [{"id": "de", "texte": "b", "condition": {"type": "delai", "secondes": 0.2}}]},
+		{"id": "e3", "objectifs": [{"id": "dc", "texte": "c", "condition": {"type": "document_complet",
+			"document": "attestation_non_commencement"}}]}]}
+	quests.quest_id = "t"
+	quests._enter_step(0)
+	var msg := ""
+	quests.notify("autre_chose")
+	if quests.step_index != 0:
+		msg = "un autre événement ne fait rien"
+	quests.notify("courrier_poste")
+	if msg == "" and quests.step_index != 1:
+		msg = "l'événement attendu termine l'étape"
+	if msg == "":
+		await tree.create_timer(0.4).timeout
+		if quests.step_index != 2:
+			msg = "le délai écoulé termine l'étape"
+	if msg == "":
+		await tree.create_timer(0.1).timeout
+		if quests.step_index != 2:
+			msg = "un document incomplet ne termine pas l'étape"
+		var att: Prop = props.find("att")
+		for b: String in att.missing_boxes():
+			att.fill_box(b, "ok", 1, "x")
+		await tree.create_timer(0.1).timeout
+		if msg == "" and not quests.is_finished():
+			msg = "le document complet termine la quête"
+	await _free(s)
+	return msg

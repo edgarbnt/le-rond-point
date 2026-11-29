@@ -22,6 +22,7 @@
     {"nom": "19-document", "titre": "Un document de près", "description": "Délibération à moitié remplie : objet et vote à l'encre bleue, signature, tampon de la mairie de travers, transmission manquante hachurée en rouge.", "args": ["--examiner=conseil_vert", "--remplir=conseil_vert:objet=Giratoire RD 12 / VC 3, plan de financement;conseil_vert:vote=pour 6, contre 1, abstention 1;conseil_vert:signature=J. Bouchon;conseil_vert:tampon~travers=MAIRIE DE\\nBOURG-LES-DOSSIERS", "--shot-at=1.5"]},
     {"nom": "20-signer", "titre": "Mini-jeu : signer", "description": "La plume trace tant qu'on appuie ; relâcher dans la zone verte (sinon : illisible).", "args": ["--examiner=secretariat_bleu", "--minijeu=signature", "--shot-at=1.6"]},
     {"nom": "21-tamponner", "titre": "Mini-jeu : tamponner la bonne case", "description": "Le curseur balaie les cadres du bas ; tamponner quand il est sur la case encadrée.", "args": ["--examiner=secretariat_bleu", "--minijeu=tampon", "--shot-at=1.6"]},
-    {"nom": "22-remplir", "titre": "Mini-jeu : remplir un champ", "description": "Trois propositions tapées à la machine sur une fiche ; choisir et écrire.", "args": ["--examiner=maire_rose", "--minijeu=champ", "--shot-at=1.6"]}
+    {"nom": "22-remplir", "titre": "Mini-jeu : remplir un champ", "description": "Trois propositions tapées à la machine sur une fiche ; choisir et écrire.", "args": ["--examiner=maire_rose", "--minijeu=champ", "--shot-at=1.6"]},
+    {"nom": "23-remettre", "titre": "Remettre un document", "description": "Face à M. Calculo avec le plan de situation (quête d'exemple) : étiquette « Remettre la chemise orange ».", "args": ["--spawn=-3.2,2.1", "--face=3.14", "--porter=carrefour_orange", "--quete=exemple", "--yaw=0.5", "--shot-at=1.5"]}
   ]
 }

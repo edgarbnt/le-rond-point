@@ -3,6 +3,28 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Quêtes en données et moteur de quêtes (ticket #61)
+
+**Fait**
+- Format `data/quetes/<id>.json` décrit dans `docs/quetes.md` : étapes (titre), objectifs (texte du pense-bête,
+  condition), règles citées, indices, actions de fin. Conditions : remettre un document à un PNJ (toutes les cases, ou
+  seulement certaines), document complet, document posé quelque part, événement nommé, délai. Actions : donner un
+  document, faire dire une réplique, popularité, budget, événement.
+- `QuestEngine` (nœud « Quetes ») : l'hôte vérifie les objectifs et passe les étapes ; quête, étape et objectifs faits
+  synchronisés. Validation au chargement (conditions, documents, répliques et règles inconnus) : avertissement dans le
+  journal, la quête est refusée sans planter.
+- Remettre un document : face à un PNJ qui a un rôle, document en haut de la pile, la touche d'action affiche
+  « Remettre … ». L'hôte vérifie, le PNJ répond (merci / « Il manque : … » / « Ce n'est pas pour moi »), et garde
+  le document s'il l'accepte. Répliques communes dans `data/dialogues.json` ; en-têtes des PNJ du village ajoutés.
+- Quête d'exemple (`exemple`) : le plan de situation à M. Calculo, qui donne l'estimation ; tamponnée « reçu », à la
+  secrétaire générale. Tests : chemin scripté jusqu'à la fin, quête mal écrite, conditions ; test de coop (l'étape
+  est la même chez l'hôte et le client, `QUETE_TEST`). Capture `23-remettre`.
+
+**Décisions notables**
+- En-têtes de bulle sans prénom inventé (« La secrétaire générale · mairie », « Le maire sortant · mairie ») en
+  attendant les noms des personnages.
+- Le test de coop compte maintenant 19 objets : l'hôte fait avancer la quête d'exemple, qui donne l'estimation.
+
 ## 29/11/2026 · Mini-jeux courts : signer, tamponner, remplir (ticket #60)
 
 **Fait**

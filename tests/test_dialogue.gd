@@ -28,7 +28,7 @@ func test_donnees_coherentes() -> String:
 		return "data/dialogues.json illisible"
 	for id: String in data["repliques"]:
 		var line: Dictionary = data["repliques"][id]
-		if not data["personnages"].has(line["personnage"]):
+		if line.has("personnage") and not data["personnages"].has(line["personnage"]):  # sans : réplique commune
 			return "%s : personnage inconnu %s" % [id, line["personnage"]]
 		if (line["lignes"] as Array).is_empty():
 			return id + " : aucune ligne"
