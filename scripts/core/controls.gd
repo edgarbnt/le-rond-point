@@ -10,6 +10,7 @@ const KEYS := {
 	"interact": [KEY_E, KEY_SPACE, KEY_ENTER],
 	"drop": [KEY_F],  ## poser l'objet du dessus de la pile (ou l'outil)
 	"throw": [KEY_R],  ## maintenir pour viser, relâcher pour lancer
+	"examine": [KEY_V],  ## regarder de près le document du dessus de la pile (ticket #59)
 	"use": [KEY_T],  ## utiliser l'outil tenu : tamponner (ticket #31)
 	"emote_applaudir": [KEY_1],  ## émotes (ticket #36)
 	"emote_raler": [KEY_2],
@@ -47,6 +48,9 @@ func _enter_tree() -> void:
 	var b := InputEventJoypadButton.new()
 	b.button_index = JOY_BUTTON_B
 	InputMap.action_add_event("drop", b)
+	var y := InputEventJoypadButton.new()
+	y.button_index = JOY_BUTTON_Y
+	InputMap.action_add_event("examine", y)
 	var x := InputEventJoypadButton.new()
 	x.button_index = JOY_BUTTON_X
 	InputMap.action_add_event("use", x)

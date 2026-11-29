@@ -16,6 +16,7 @@ var aiming := false  ## touche « lancer » maintenue : on charge et on vise
 var charge := 0.0  ## durée d'appui (secondes)
 var forced_power := -1.0  ## captures et tests : visée figée à cette force (0 à 1), sans touche
 var preview: AimPreview
+var keep_document_open := false  ## captures : la feuille reste ouverte
 var forced_tilt := Vector2.ZERO  ## captures : pile penchée de cet angle (radians, x et z du monde), sans calcul
 var _stack_state := {}
 var _last_velocity := Vector3.ZERO
@@ -46,6 +47,7 @@ func _physics_process(delta: float) -> void:
 	if not player.is_local():
 		return
 	_update_stack(props, stack.size(), delta)
+	_update_document_view(stack)
 	var colors := []
 	for p in stack:
 		colors.append(PropModels.family_color(p.family))
@@ -94,7 +96,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var props := Props.current()
 	if props == null:
 		return
-	if event.is_action_pressed("use") and _holds_stamp(props):
+	if event.is_action_pressed("examine"):
+		toggle_document(props)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("use") and _holds_stamp(props):
 		stamp_now()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("throw") and _top(props) != null:
@@ -226,3 +231,27 @@ func stamp_now(target := {}) -> void:
 		player.model.stamp_gesture()  # dans le vide : le geste quand même
 		return
 	stamps.request_stamp(t)
+
+
+# ---------------------------------------------------------------- regarder un document de près (ticket #59)
+
+## Ouvre (ou range) la vue rapprochée du document du dessus de la pile.
+func toggle_document(props: Props) -> void:
+	if Interface.shown_document() != null:
+		Interface.show_document(null)
+		return
+	var stack: Array[Prop] = props.carried_by(player.peer_id)["pile"]
+	for i in range(stack.size() - 1, -1, -1):
+		if stack[i].is_document():
+			Interface.show_document(stack[i])
+			return
+
+
+## La feuille se range quand on bouge ou qu'on ne tient plus le document (le jeu ne s'arrête jamais).
+func _update_document_view(stack: Array[Prop]) -> void:
+	var shown := Interface.shown_document()
+	if shown == null or keep_document_open:
+		return
+	var moving := Vector2(player.velocity.x, player.velocity.z).length() > 0.6
+	if moving or not stack.has(shown) or player.is_down():
+		Interface.show_document(null)

@@ -54,8 +54,10 @@ extends Node3D
 ##   --vitrine=emotes           les 4 émotes côte à côte (captures)
 ##   --scenario=partie-a-deux   partie scriptée à 2 (passe, tampon, bousculade), voir scripts/core/scenario.gd
 ##   --serie=/dossier           avec --scenario (hôte, avec écran) : une capture à chaque étape
-##   --remplir=maire_rose:signature   (hôte) remplit cette case de ce document au départ (test de coop)
+##   --remplir=maire_rose:signature   (hôte) remplit cette case de ce document au départ (test de coop) ;
+##                              plusieurs : « id:case=valeur;id:case2~travers » (~travers, ~faux : l'état)
 ##   --expect-document=maire_rose     avec --net-report : DOC_TEST (état des cases du document), comparé par coop-test
+##   --examiner=conseil_vert    le joueur local porte ce document et le regarde de près (captures)
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -95,6 +97,7 @@ var _seated := false
 var _chair_kicked := false
 var _emoted := false
 var _filled := false
+var _examined := false
 var _bumped := false
 var _throw_seen_at := -1.0
 var _me_since := -1.0  ## moment où le joueur local est apparu (un client attend la connexion : durée variable)
@@ -447,10 +450,27 @@ func _physics_process(delta: float) -> void:
 			me.emote(e[0])
 	if _args.has("remplir") and not _filled and multiplayer.is_server() and objects.count() > 0:
 		_filled = true
-		var parts := str(_args["remplir"]).split(":")
-		var doc := objects.find(parts[0])
-		if doc != null:
-			doc.fill_box(parts[1], "ok", 1, "J. Bouchon")
+		for item in str(_args["remplir"]).split(";"):
+			var parts := item.split(":")
+			var doc := objects.find(parts[0])
+			if doc == null or parts.size() < 2:
+				continue
+			var state := "ok"
+			var box := parts[1]
+			var value := "J. Bouchon"
+			if "=" in box:
+				value = box.split("=", true, 1)[1].replace("\\n", "\n")
+				box = box.split("=")[0]
+			if "~" in box:
+				state = box.split("~")[1]
+				box = box.split("~")[0]
+			doc.fill_box(box, state, 1, value)
+	if me != null and _args.has("examiner") and not _examined and me_time >= 0.5 and multiplayer.is_server():
+		_examined = true  # captures : la feuille ouverte
+		objects.pick(me.peer_id, str(_args["examiner"]), false)
+		var hands := me.get_node("Mains") as Hands
+		hands.keep_document_open = true
+		Interface.show_document(objects.find(str(_args["examiner"])))
 	if me != null and _args.has("tomber") and not _fell and me_time >= float(_args["tomber"]):
 		_fell = true  # captures : le joueur local est renversé
 		me.knock_down(me.forward())

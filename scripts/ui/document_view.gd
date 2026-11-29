@@ -1,0 +1,225 @@
+class_name DocumentView
+extends Control
+## Vue rapprochée d'un document (ticket #59) : « couleur + pictogramme de loin ; vrai formulaire avec ses cases de près »
+## (docs/direction-artistique.md). Référence : planche de DA, section 4 (extrait du registre des délibérations).
+## Une feuille posée sur l'écran, sans arrêter le jeu : en-tête de la commune, titre tapé à la machine, champs remplis à
+## l'encre bleue, cadres signature / tampon / transmission en bas. Une case manquante est hachurée en rouge.
+## Dessinée par le code, cotes pour 1280 × 720 (l'interface est mise à l'échelle).
+
+const SIZE := Vector2(470, 610)
+const PAD := 30.0
+const PAPER := Color("fbf8f0")
+const INK := Color("2a2118")
+const BLUE := Color("2d55a5")
+const RED := Color("c8372d")
+const RULE := Color("d6cdbd")
+const BOTTOM_KINDS := ["signature", "tampon", "mention", "agrafe"]  ## cases dessinées en cadres, en bas de la feuille
+
+var document: Prop
+var _last_boxes := {}
+
+
+func _init() -> void:
+	name = "VueDocument"
+	anchor_left = 0.5
+	anchor_right = 0.5
+	anchor_top = 0.5
+	anchor_bottom = 0.5
+	offset_left = -SIZE.x / 2.0
+	offset_right = SIZE.x / 2.0
+	offset_top = -SIZE.y / 2.0 - 10.0
+	offset_bottom = SIZE.y / 2.0 - 10.0
+	size = SIZE
+	pivot_offset = SIZE / 2.0
+	rotation = deg_to_rad(-1.2)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visible = false
+
+
+func show_document(doc: Prop) -> void:
+	document = doc
+	_last_boxes = doc.boxes.duplicate(true) if doc != null else {}
+	visible = doc != null
+	queue_redraw()
+
+
+func hide_document() -> void:
+	document = null
+	visible = false
+
+
+func _process(_delta: float) -> void:
+	if visible and document != null and is_instance_valid(document) and document.boxes != _last_boxes:
+		_last_boxes = document.boxes.duplicate(true)  # une case vient d'être remplie : on redessine
+		queue_redraw()
+
+
+## Comment dessiner une case selon son état (pur, testé) : « hachure » (vide), « faux », « travers » ou « ok ».
+static func box_style(state: String) -> String:
+	match state:
+		"ok", "travers", "faux":
+			return state
+	return "hachure"
+
+
+## Numéro du document (comme « N° 2026-014 »), stable pour un même objet.
+static func number_for(id: String) -> String:
+	return "N° 2026-%03d" % (absi(id.hash()) % 900 + 10)
+
+
+func _draw() -> void:
+	if document == null or not is_instance_valid(document):
+		return
+	var t := Documents.get_type(document.doc_type)
+	# feuille et ombre
+	draw_rect(Rect2(Vector2(6, 8), SIZE), Color(0, 0, 0, 0.18))
+	draw_rect(Rect2(Vector2.ZERO, SIZE), PAPER)
+	draw_rect(Rect2(Vector2.ZERO, Vector2(SIZE.x, 9)), PropModels.family_color(document.family))  # la chemise
+	var mono := Fonts.mono()
+	var typer := Fonts.typewriter()
+	draw_string(mono, Vector2(PAD, 42), "COMMUNE DE BOURG-LES-DOSSIERS", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK)
+	draw_string(mono, Vector2(PAD, 42), number_for(document.prop_id), HORIZONTAL_ALIGNMENT_RIGHT, SIZE.x - PAD * 2, 12, INK)
+	draw_line(Vector2(PAD, 52), Vector2(SIZE.x - PAD, 52), INK, 2.0)
+	draw_multiline_string(typer, Vector2(PAD, 84), str(t.get("titre", "?")).to_upper(), HORIZONTAL_ALIGNMENT_CENTER,
+		SIZE.x - PAD * 2, 17, 3, INK)
+	var y := 150.0
+	var bottom: Array = []
+	for c: Dictionary in t.get("cases", []):
+		if BOTTOM_KINDS.has(c["type"]):
+			bottom.append(c)
+			continue
+		_draw_field(c, y)
+		y += 44.0
+	if not bottom.is_empty():
+		_draw_bottom_boxes(bottom, maxf(y + 10.0, SIZE.y - 190.0))
+	draw_string(mono, Vector2(PAD, SIZE.y - 14), "[V] ranger la feuille", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(INK, 0.5))
+
+
+func _box(c: Dictionary) -> Dictionary:
+	return document.boxes.get(c["id"], {"etat": "vide"})
+
+
+## Un champ sur une ligne : « Libellé : » à la machine, la valeur à l'encre bleue ; vide : hachuré rouge.
+func _draw_field(c: Dictionary, y: float) -> void:
+	var label := "%s :" % c.get("libelle", c["id"])
+	var typer := Fonts.typewriter()
+	draw_string(typer, Vector2(PAD, y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, INK)
+	var x := PAD + typer.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 10.0
+	var area := Rect2(Vector2(x, y - 20), Vector2(SIZE.x - PAD - x, 26))
+	draw_line(Vector2(PAD, y + 8), Vector2(SIZE.x - PAD, y + 8), RULE, 1.0)
+	var b := _box(c)
+	var style := box_style(b.get("etat", "vide"))
+	if style == "hachure":
+		_hatch(area)
+		return
+	var value := str(b.get("valeur", ""))
+	if value == "":
+		value = "14/03/2026" if c["type"] == "date" else "…"
+	draw_string(Fonts.hand(), Vector2(x, y + 2), value, HORIZONTAL_ALIGNMENT_LEFT, area.size.x, 22, BLUE)
+	if style == "faux":
+		_cross(area)
+
+
+## Les cadres du bas : signature, tampon, transmission, agrafe.
+func _draw_bottom_boxes(list: Array, top: float) -> void:
+	var gap := 12.0
+	var w := (SIZE.x - PAD * 2 - gap * (list.size() - 1)) / list.size()
+	var h := 120.0
+	for i in list.size():
+		var c: Dictionary = list[i]
+		var r := Rect2(Vector2(PAD + i * (w + gap), top), Vector2(w, h))
+		var b := _box(c)
+		var style := box_style(b.get("etat", "vide"))
+		if style == "hachure":
+			_hatch(r, true)
+		else:
+			draw_rect(r, INK, false, 1.5)
+		draw_multiline_string(Fonts.typewriter(), r.position + Vector2(7, 17), str(c.get("libelle", c["id"])),
+			HORIZONTAL_ALIGNMENT_LEFT, w - 12, 11, 2, INK if style != "hachure" else RED)
+		if style == "hachure":
+			continue
+		var inner := Rect2(r.position + Vector2(8, 34), r.size - Vector2(16, 42))
+		var tilt := 0.25 if style == "travers" else 0.0
+		match c["type"]:
+			"signature":
+				_signature(inner, str(b.get("valeur", "")), style == "travers")
+			"tampon":
+				_stamp(inner, str(b.get("valeur", "VU")), tilt)
+			"mention":
+				draw_string(Fonts.hand(), inner.position + Vector2(4, inner.size.y * 0.6), str(b.get("valeur", "15/03/2026")),
+					HORIZONTAL_ALIGNMENT_LEFT, inner.size.x, 22, BLUE)
+			"agrafe":
+				draw_line(inner.position + Vector2(10, 12), inner.position + Vector2(inner.size.x - 10, 12), Palette.METAL, 3.0)
+		if style == "faux":
+			_cross(r)
+
+
+## Une signature à l'encre bleue : le nom écrit à la main, penché, avec un paraphe (planche : « J. Bouchon ») ;
+## ratée, c'est un gribouillis illisible (toujours le même pour un même nom).
+func _signature(r: Rect2, who: String, messy: bool) -> void:
+	if not messy and who != "":
+		draw_set_transform(r.position + Vector2(6, r.size.y * 0.62), -0.12, Vector2.ONE)
+		draw_string(Fonts.hand(), Vector2.ZERO, who, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, 30, BLUE)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var w := minf(Fonts.hand().get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x, r.size.x - 8)
+		draw_line(r.position + Vector2(10, r.size.y * 0.78), r.position + Vector2(8 + w, r.size.y * 0.66), BLUE, 1.5)  # paraphe
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = who.hash()
+	var pts := PackedVector2Array()
+	var n := 16
+	for i in n:
+		var k := float(i) / (n - 1)
+		pts.append(r.position + Vector2(r.size.x * (0.08 + 0.84 * k), r.size.y * (0.55 + rng.randf_range(-0.45, 0.45))))
+	draw_polyline(pts, BLUE, 2.0, true)
+
+
+## Un coup de tampon : ovale à l'encre, le texte du tampon, éventuellement de travers.
+func _stamp(r: Rect2, text: String, tilt: float) -> void:
+	var c := r.get_center()
+	draw_set_transform(c, -0.12 + tilt, Vector2.ONE)
+	var rx := r.size.x * 0.46
+	var ry := r.size.y * 0.42
+	var pts := PackedVector2Array()
+	for i in 41:
+		var a := TAU * i / 40.0
+		pts.append(Vector2(cos(a) * rx, sin(a) * ry))
+	var ink := BLUE if text.begins_with("REÇU") or text.begins_with("MAIRIE") else RED
+	draw_polyline(pts, ink, 2.0, true)
+	var lines := text.split("\n")
+	var fs := 11  # le texte rétrécit jusqu'à tenir dans l'ovale
+	for l in lines:
+		while fs > 6 and Fonts.mono_bold().get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > rx * 1.7:
+			fs -= 1
+	for i in lines.size():
+		draw_string(Fonts.mono_bold(), Vector2(-rx + 4, (i - (lines.size() - 1) / 2.0) * (fs + 3.0) + 4), lines[i],
+			HORIZONTAL_ALIGNMENT_CENTER, rx * 2 - 8, fs, ink)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Case manquante : cadre rouge en pointillés et hachures (planche, section 4).
+func _hatch(r: Rect2, frame := false) -> void:
+	var col := Color(RED, 0.35)
+	var step := 9.0
+	var x := -r.size.y
+	while x < r.size.x:
+		var from := r.position + Vector2(x, r.size.y)
+		var to := r.position + Vector2(x + r.size.y, 0)
+		# coupe le trait aux bords du cadre
+		if from.x < r.position.x:
+			from = Vector2(r.position.x, from.y - (r.position.x - from.x))
+		if to.x > r.end.x:
+			to = Vector2(r.end.x, to.y + (to.x - r.end.x))
+		draw_line(from, to, col, 1.5)
+		x += step
+	if frame:
+		var dash := 6.0
+		for side: Array in [[r.position, Vector2(r.end.x, r.position.y)], [Vector2(r.position.x, r.end.y), r.end],
+				[r.position, Vector2(r.position.x, r.end.y)], [Vector2(r.end.x, r.position.y), r.end]]:
+			draw_dashed_line(side[0], side[1], RED, 2.0, dash)
+
+
+## Contenu faux : une croix rouge par-dessus (le document reviendra).
+func _cross(r: Rect2) -> void:
+	draw_line(r.position, r.end, RED, 2.5)
+	draw_line(Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.position.y), RED, 2.5)
