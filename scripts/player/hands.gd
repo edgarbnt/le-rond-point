@@ -61,7 +61,12 @@ func _physics_process(delta: float) -> void:
 	_update_aim(props, held, delta)
 	target = props.best_target(player)
 	var top: Prop = stack.back() if not stack.is_empty() else held["outil"]
-	if (aiming or forced_power >= 0.0) and top != null:
+	var seated := props.chair_of(player.peer_id) != null
+	if seated and not aiming:
+		_show("Se lever", "interact")
+	elif target != null and target.kind == "chaise" and not aiming:
+		_show("S'asseoir", "interact")
+	elif (aiming or forced_power >= 0.0) and top != null:
 		_show("Lancer " + PropModels.display_name(top.kind, top.family), "throw")
 	elif target != null:
 		_show("Prendre " + PropModels.display_name(target.kind, target.family), "interact")
@@ -98,6 +103,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_released("throw") and aiming:
 		throw_now(ThrowMath.power(charge))
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact") and props.chair_of(player.peer_id) != null:
+		props.request_stand()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact") and target != null and target.kind == "chaise":
+		props.request_sit(target.prop_id)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact") and target != null:
 		props.request_pick(target.prop_id)

@@ -21,6 +21,8 @@ const COUNTERS := {
 	"tampon_collegues": "Coups de tampon sur un collègue",
 	"tampon_pnj": "Coups de tampon sur un PNJ",
 	"tampon_decor": "Coups de tampon sur le décor",
+	"distance_chaise": "Mètres parcourus en chaise à roulettes",
+	"chutes_chaise": "Éjections de chaise",
 }
 
 var table := {}  ## (synchronisé, écrit par l'hôte) identifiant réseau (texte) -> {compteur: nombre, "pnj_tamponnes": {rôle: nombre}}
@@ -113,6 +115,9 @@ func watch(props: Props, stamps: Stamps, village: Village) -> void:
 	props.caught.connect(func(catcher: int, thrower: int, _id: String) -> void:
 		if thrower != 0 and thrower != catcher:
 			add(thrower, "passes"))
+	props.chair_ride.connect(func(peer: int, meters: int) -> void: add(peer, "distance_chaise", meters))
+	props.chair_fall.connect(func(peer: int) -> void: add(peer, "chutes_chaise"))
+	props.knocked.connect(func(peer: int) -> void: add(peer, "chutes"))
 	props.toppled.connect(func(peer: int, count: int, knocked: bool) -> void:
 		if not knocked:
 			add(peer, "piles_tombees")

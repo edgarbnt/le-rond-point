@@ -3,6 +3,21 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Chaises de bureau à roulettes (ticket #35)
+
+**Fait**
+- Nouvel objet « chaise » (`PropModels`) : piétement en étoile, roulettes, vérin, assise et dossier ; 8 kg, roule
+  presque sans frottement, ralentit doucement et ne se renverse pas. Trois chaises : l'accueil, derrière le bureau du
+  maire, et une sortie prendre l'air sur la place.
+- Touche d'action : « S'asseoir » / « Se lever ». Assis, on suit l'assise (jambes tendues, pose visible chez tous) et on
+  se pousse avec les pieds (lent, 1,3 m/s au plus). Un collègue qui marche dans la chaise l'envoie 1,6 fois plus vite
+  que lui ; elle file en roue libre. On peut s'asseoir en portant une pile : elle vacille avec la vitesse.
+- Chocs (chez l'hôte) au-delà de 2,6 m/s : un piéton percuté est renversé ; contre un mur ou un bureau, le passager est
+  éjecté et tombe en poupée de chiffon. Renversé sur sa chaise, on en tombe aussi.
+- Statistiques : mètres parcourus en chaise, éjections de chaise.
+- Test de coop : l'hôte s'assoit sur la chaise de la place, elle est poussée ; même position chez l'hôte et le client,
+  l'hôte toujours assis dessus. Capture `17-chaise`. Arguments `--assis=id`, `--pousser-chaise=SECONDES`.
+
 ## 29/11/2026 · Statistiques de chaos pour les trophées (ticket #32)
 
 **Fait**

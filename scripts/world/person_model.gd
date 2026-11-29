@@ -43,6 +43,7 @@ var tumble_time := -1.0  ## temps écoulé dans la chute (-1 : debout) (ticket #
 var tumble_duration := 0.0
 var _tumble_axis := Vector3.RIGHT  ## axe de bascule, dans le repère du personnage
 var _tumble_angle := PI / 2.0  ## à plat (chute) ou un peu penché (trébucher)
+var sitting := false  ## assis sur une chaise à roulettes : jambes à l'horizontale (ticket #35)
 var stamp_time := 0.0  ## temps restant du geste « tchac » du tampon (ticket #31)
 var hold := 0  ## ce que porte le personnage : 0 rien, 1 un outil, 2 une pile, 3 une pile et un outil (ticket #27)
 
@@ -398,5 +399,8 @@ func _process(delta: float) -> void:
 			bob = sin(t * 2.0) * 0.012 * still
 	_body.position.y = _walk_bob + bob
 	stamp_time = maxf(stamp_time - delta, 0.0)
+	if sitting:
+		for leg in legs:
+			leg.rotation.x = -1.45  # jambes tendues devant soi
 	_apply_hold()
 	_apply_tumble(delta)
