@@ -4,12 +4,12 @@ extends Node
 ## absurde ; perte de temps et d'un peu de popularité. Jamais bloquant. » (cadrage ; docs/fiches/10-lettres-de-retour.md)
 ##
 ## Hôte seulement : un document posé dans la bannette « départ » de la mairie (ou sur la boîte aux lettres de la place)
-## part au courrier. Le facteur le rapporte au bout de `delay` secondes dans la bannette « arrivée » :
+## part au courrier. Le facteur le rapporte à son prochain passage (8h30 ou 13h30, data/journees.json), ou au bout de
+## `delay` secondes (tests, captures), dans la bannette « arrivée » :
 ##   - attendu par la quête (objectif « envoyer ») et juste : la réponse prévue (accusé de réception…), objectif fait ;
 ##   - incomplet ou faux : le document revient, avec une lettre de retour (chemise rouge, data/lettres.json) qui cite
 ##     ce qui ne va pas ; popularité −1 ;
 ##   - attendu par personne : il revient avec une lettre « destinataire inconnu ».
-## En attendant le système de journées (P6), le facteur passe après un délai réglable (`--courrier-delai`).
 ##
 ## La plateforme de la préfecture (ticket #65) : un document posé sur le bureau de l'ordinateur de la mairie est déposé
 ## en ligne (comme au courrier). La première fois : « Votre session a expiré » (le seul gag systématique, fiche 02) ;
@@ -30,7 +30,7 @@ const SETTLE_SPEED := 0.15  ## un document qui bouge encore (il tombe dans la ba
 const DEFAULT_DELAY := 30.0
 const POPULARITY_LOSS := 1.0
 
-var delay := DEFAULT_DELAY
+var delay := DEFAULT_DELAY  ## secondes ; négatif : le facteur passe aux heures de data/journees.json (ticket #76)
 var pending: Array = []  ## (hôte) [{at, items: [{doc_type, family, boxes}], verdict, objective}]
 var session_expired := false  ## (hôte) le gag de la plateforme a eu lieu
 var dossiers := {}  ## (hôte) objectif « dossier » -> pièces déjà déposées [{doc_type, family, boxes}]
@@ -79,7 +79,7 @@ func _physics_process(delta: float) -> void:
 			send(p)
 		elif on_platform(p) and not _ignored.has(p.prop_id):
 			platform(p)
-	while not pending.is_empty() and _time >= float(pending[0]["at"]):
+	while not pending.is_empty() and _now() >= float(pending[0]["at"]):
 		_deliver(pending.pop_front())
 
 
@@ -158,8 +158,20 @@ func send(doc: Prop, online := false) -> void:
 
 
 func _queue(items: Array, verdict: Dictionary, objective_id: String) -> void:
-	pending.append({"at": _time + delay, "items": items, "verdict": verdict, "objective": objective_id})
-	Log.info("courrier", "Envoi de %d document(s) (%s), retour dans %.0f s" % [items.size(), verdict["kind"], delay])
+	var at := _time + delay
+	var days := Days.current()
+	if delay < 0.0:
+		at = days.next_round() if days != null and days.day >= 0 else _time + DEFAULT_DELAY
+	pending.append({"at": at, "items": items, "verdict": verdict, "objective": objective_id})
+	Log.info("courrier", "Envoi de %d document(s) (%s), retour au passage du facteur" % [items.size(), verdict["kind"]])
+
+
+## L'heure du courrier : en secondes avec un délai fixe ; sinon le temps de la partie (Days.now).
+func _now() -> float:
+	var days := Days.current()
+	if delay < 0.0 and days != null and days.day >= 0:
+		return days.now()
+	return _time
 
 
 ## Ce que l'administration pensera d'un document (pur) : {kind: "reponse" | "retour" | "destinataire", manque, faux,
@@ -305,5 +317,5 @@ func _arrival_spot() -> Vector3:
 func bug_state() -> Dictionary:
 	var list := []
 	for it: Dictionary in pending:
-		list.append("%d document(s) (%s) dans %.0f s" % [(it["items"] as Array).size(), it["verdict"]["kind"], float(it["at"]) - _time])
+		list.append("%d document(s) (%s), arrivée à %.2f" % [(it["items"] as Array).size(), it["verdict"]["kind"], float(it["at"])])
 	return {"courrier": list}

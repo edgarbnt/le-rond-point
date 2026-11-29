@@ -10,6 +10,7 @@ var ephemeride: Ephemeride
 var gauge_card: GaugeCard
 var post_it: PostIt
 var truth_card: TruthCard
+var ellipse_card: EllipseCard
 var action_label: ActionLabel
 var arms_indicator: ArmsIndicator
 var document_view: DocumentView
@@ -76,6 +77,13 @@ static func toggle_truth(ids: Array) -> bool:
 	return true
 
 
+## Le carton d'ellipse de fin de journée (ticket #76) ; "" le range.
+static func show_ellipse(text: String) -> void:
+	var ui := _current()
+	if ui != null:
+		ui.ellipse_card.set_target(text)
+
+
 static func truth_card_node() -> TruthCard:
 	var ui := _current()
 	return ui.truth_card if ui != null else null
@@ -103,6 +111,8 @@ func _init() -> void:
 	add_child(document_view)
 	truth_card = TruthCard.new()
 	add_child(truth_card)
+	ellipse_card = EllipseCard.new()
+	add_child(ellipse_card)
 	visibility_changed.connect(_on_visibility_changed)
 
 

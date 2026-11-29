@@ -3,6 +3,25 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Système de journées : horloge, guichet, ellipses (tickets #76 et #24)
+
+**Fait**
+- `data/journees.json` : les 10 journées du calendrier de la fiche 00 (date, saison, quête, carton d'ellipse).
+  L'hôte fait tourner l'horloge (35 s par heure de jeu : une journée de 8h30 à 17h dure 5 minutes, comme le cadrage) ;
+  l'éphéméride suit (date, heure, guichet ouvert / pause déjeuner / fermé).
+- 17h : carton kraft « 3 jours francs plus tard… » avec le petit bilan (budget, popularité), puis la journée suivante
+  (date, saison, 8h30) ; la quête de la journée commence si aucune n'est en cours (une quête pas finie continue).
+- Le facteur passe à 8h30 et 13h30 (le courrier arrive à son passage) ; `--courrier-delai` garde un délai fixe pour
+  les tests.
+- `--jour=N` (date, saison et quête ensemble), `--fin-de-journee=T`, `--horloge-arretee` (l'heure ne tourne jamais
+  pendant une capture). Les captures 07, 08, 09 utilisent `--jour=` (#24) : la réception affiche « novembre 2027 ».
+- Tests : chaque journée a une date du mois de sa saison et les bons jours de la semaine ; l'horloge, l'ellipse et la
+  journée suivante ; les passages du facteur. Test de coop : même journée chez l'hôte et le client (`JOUR_TEST`).
+  Capture `30-ellipse`.
+
+**Décisions notables**
+- Provisoire : la partie commence à la journée 2 (quête DETR) tant que la journée 1 n'a pas de contenu (#78, #79).
+
 ## 29/11/2026 · Clôture du palier P5, tickets du palier P6 (ticket #66)
 
 **Fait**
