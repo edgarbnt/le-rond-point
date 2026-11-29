@@ -184,6 +184,8 @@ func _draw_bottom_boxes(list: Array, top: float) -> void:
 func _hint() -> String:
 	match game.get("kind", ""):
 		"signature":
+			if not Props.may(multiplayer.get_unique_id(), "maire"):
+				return "Maintenir [T] : une imitation (seul le maire signe)…"
 			return "Maintenir [T] : la plume trace… relâcher au bon moment"
 		"tampon":
 			return "[T] : tamponner quand le curseur est sur la case"

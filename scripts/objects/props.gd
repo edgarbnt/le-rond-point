@@ -445,9 +445,27 @@ func fill(peer: int, id: String, box: String, state: String, value: String) -> b
 	var doc := find(id)
 	if doc == null or not doc.is_document() or doc.carrier != peer:
 		return false
+	if not may(peer, "maire") and _box_type(doc, box) == "signature" and state == "ok":
+		state = "travers"  # seul le maire signe (ticket #92) : les autres imitent sa signature, de travers
+		Log.info("documents", "Joueur %d imite la signature du maire" % peer)
 	doc.fill_box(box, state, peer, value)
 	Log.info("documents", "Joueur %d remplit « %s » de %s : %s (%s)" % [peer, box, id, value.replace("\n", " "), state])
 	return true
+
+
+## Ce joueur a-t-il ce pouvoir exclusif ? (son rôle, ou un rôle qu'il cumule ; sans équipe, par exemple en test : oui)
+static func may(peer: int, role_name: String) -> bool:
+	var roster := Roster.current()
+	if roster == null or roster.member(peer).is_empty():
+		return true
+	return roster.has_role(peer, role_name)
+
+
+static func _box_type(doc: Prop, box: String) -> String:
+	for c: Dictionary in Documents.get_type(doc.doc_type).get("cases", []):
+		if c["id"] == box:
+			return str(c["type"])
+	return ""
 
 
 # ---------------------------------------------------------------- chaises à roulettes (ticket #35)

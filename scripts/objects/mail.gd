@@ -133,6 +133,11 @@ static func on_platform(p: Prop) -> bool:
 ## délibération pas encore transmise, qui est transmise au contrôle de légalité et reste là).
 func platform(doc: Prop) -> void:
 	_ignored[doc.prop_id] = true
+	if doc.last_carrier != 0 and not Props.may(doc.last_carrier, "secretaire"):
+		# l'ordinateur est à la secrétaire générale (ticket #92) : les autres n'ont pas le mot de passe
+		_platform_says("Identifiant ou mot de passe incorrect. Veuillez contacter votre secrétaire générale.")
+		Log.info("courrier", "Plateforme : %s posé par le joueur %d, qui n'a pas le mot de passe" % [doc.prop_id, doc.last_carrier])
+		return
 	if not session_expired:
 		session_expired = true
 		_platform_says("Votre session a expiré. Veuillez vous reconnecter.")

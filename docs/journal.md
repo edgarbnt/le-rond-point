@@ -3,6 +3,21 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Pouvoirs exclusifs des rôles (ticket #92)
+
+**Fait**
+- Vérifiés par l'hôte, sur les rôles et les rôles cumulés (`Props.may`) ; jamais un blocage, une conséquence drôle :
+  - seul le maire signe « ok » : un autre joueur imite sa signature, la case est remplie « de travers » (la feuille
+    le prévient pendant le mini-jeu : « une imitation (seul le maire signe) ») ;
+  - seule la secrétaire générale dépose sur la plateforme : posé par un autre, le document reste et l'ordinateur
+    répond « Identifiant ou mot de passe incorrect. Veuillez contacter votre secrétaire générale. »
+- En solo (et sans équipe, dans les tests), tous les pouvoirs.
+- Tests : la signature du maire et l'imitation, la plateforme, le solo.
+
+**Décisions notables**
+- La clé du tiroir du tampon officiel, le local technique, les engins et l'accueil viendront avec leurs objets et
+  mécaniques (P8 à P14) ; `Props.may(joueur, rôle)` est prêt pour eux.
+
 ## 29/11/2026 · Répartition des rôles à 1, 2 et 3 joueurs (ticket #91)
 
 **Fait**
