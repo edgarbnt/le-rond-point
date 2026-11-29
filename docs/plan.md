@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
 | **Palier en cours** | P4 · Objets physiques et chaos |
-| **Prochaine action** | Ticket #36 · Émotes et klaxon |
+| **Prochaine action** | Ticket #33 · Captures, partie à 2 et clôture du palier P4 |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 134 tests automatiques + test de coop (expressions, état de la partie, bulles, objets poussé et lancé, client bousculé, hôte tamponné, statistiques, hôte en chaise poussée) : tout passe |
+| **État des tests** | 137 tests automatiques + test de coop (expressions, état de la partie, bulles, objets poussé et lancé, client bousculé, hôte tamponné, statistiques, chaise poussée, émote) : tout passe |
 
 ## Vue d'ensemble
 
@@ -109,7 +109,7 @@ date de l'éphéméride selon la journée (#24) en P6.
 - [x] Synchronisation réseau (l'hôte fait autorité sur les objets) (#26, puis dans chaque ticket)
 - [x] Statistiques pour les trophées (chutes, lancers, coups de tampon) (#32)
 - [x] Chaises de bureau à roulettes (#35)
-- [ ] Émotes : applaudir, râler, montrer du doigt (ping), klaxon (#36)
+- [x] Émotes : applaudir, râler, montrer du doigt (ping), klaxon (#36)
 - [x] Test automatique : un objet lancé par le client arrive au même endroit chez l'hôte (#28 ; partie à 2 et clôture : #33)
 
 **Terminé quand** : à 2 en réseau, on se lance un dossier, on se bouscule, on se tamponne, et c'est drôle.

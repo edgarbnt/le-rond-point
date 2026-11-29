@@ -19,6 +19,9 @@ const HAIR_STYLES := ["sides", "bob", "bun", "cap", "short"]
 const HOLD_STACK_ARMS := -1.25  ## bras tendus vers l'avant sous la pile
 const HOLD_TOOL_ARM := -0.5
 const STAMP_GESTURE := 0.3
+const EMOTES := ["applaudir", "raler", "montrer", "klaxon"]  ## ticket #36
+const EMOTE_TIME := 1.6
+const EXTRA_HEIGHT := 0.45  ## nuage ou onomatopée bien au-dessus de la grosse tête
 
 ## Nom du nœud créé pour chaque attribut de rôle (utile aux tests et au débogage).
 const ATTRIBUTE_NODES := {"maire": "Echarpe", "adjoint": "Badge", "secretaire": "ChemiseVerte", "agent": "Gilet"}
@@ -43,6 +46,9 @@ var tumble_time := -1.0  ## temps écoulé dans la chute (-1 : debout) (ticket #
 var tumble_duration := 0.0
 var _tumble_axis := Vector3.RIGHT  ## axe de bascule, dans le repère du personnage
 var _tumble_angle := PI / 2.0  ## à plat (chute) ou un peu penché (trébucher)
+var emote := ""  ## émote en cours (ticket #36) : applaudir, raler, montrer, klaxon
+var emote_time := 0.0  ## temps restant
+var _emote_extra: Node3D  ## nuage noir ou onomatopée au-dessus de la tête
 var sitting := false  ## assis sur une chaise à roulettes : jambes à l'horizontale (ticket #35)
 var stamp_time := 0.0  ## temps restant du geste « tchac » du tampon (ticket #31)
 var hold := 0  ## ce que porte le personnage : 0 rien, 1 un outil, 2 une pile, 3 une pile et un outil (ticket #27)
@@ -299,6 +305,85 @@ func _apply_hold() -> void:
 			arms[0].rotation.x = HOLD_TOOL_ARM - sin(k * PI) * 1.1 - 0.3
 
 
+## Joue une émote (ticket #36). Les bras s'animent par-dessus ce qu'on fait ; on garde ce qu'on porte.
+func play_emote(emote_name: String) -> void:
+	if not EMOTES.has(emote_name):
+		Log.warn("personnages", "Émote inconnue : « %s »" % emote_name)
+		return
+	emote = emote_name
+	emote_time = EMOTE_TIME
+	if _emote_extra != null:  # l'émote d'avant laisse sa place tout de suite
+		remove_child(_emote_extra)
+		_emote_extra.queue_free()
+		_emote_extra = null
+	if emote_name == "raler":
+		_emote_extra = _cloud()
+	elif emote_name == "klaxon":
+		_emote_extra = _honk_label()
+	if _emote_extra != null:
+		_emote_extra.position = Vector3(0, HEIGHT + EXTRA_HEIGHT, 0)
+		add_child(_emote_extra)
+
+
+func _apply_emote(delta: float) -> void:
+	if emote_time <= 0.0:
+		return
+	emote_time -= delta
+	var t := EMOTE_TIME - emote_time
+	match emote:
+		"applaudir":  # les deux mains se tapent devant soi
+			for i in arms.size():
+				arms[i].rotation = Vector3(-1.2, 0, (-1.0 if i else 1.0) * (0.15 + absf(sin(t * 14.0)) * 0.35))  # vers l'intérieur
+		"raler":  # bras croisés, on tape du pied
+			for i in arms.size():
+				arms[i].rotation = Vector3(-0.9, 0, (-1.0 if i else 1.0) * 0.95)  # les mains se croisent devant
+			legs[0].rotation.x = -absf(sin(t * 9.0)) * 0.3
+		"montrer":  # le bras droit tendu devant soi
+			arms[0].rotation = Vector3(-1.55, 0, -0.1)
+		"klaxon":  # la main presse la poire du klaxon, deux fois
+			arms[0].rotation = Vector3(-1.0 - absf(sin(t * 8.0)) * 0.4, 0, -0.2)
+	if _emote_extra != null:
+		_emote_extra.position.y = HEIGHT + EXTRA_HEIGHT + sin(t * 4.0) * 0.04
+		if emote == "klaxon":
+			_emote_extra.scale = Vector3.ONE * (1.0 + absf(sin(t * 8.0)) * 0.25)
+	if emote_time <= 0.0:
+		emote = ""
+		if _emote_extra != null:
+			_emote_extra.queue_free()
+			_emote_extra = null
+
+
+## Petit nuage noir de mauvaise humeur (cubes gris foncé, matière peinte).
+func _cloud() -> Node3D:
+	var c := Node3D.new()
+	c.name = "Nuage"
+	for b in [[Vector3(0, 0, 0), 0.22], [Vector3(0.16, -0.03, 0), 0.16], [Vector3(-0.15, -0.02, 0.02), 0.17]]:
+		var mi := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3.ONE * float(b[1])
+		mi.mesh = mesh
+		mi.material_override = Painted.material(Palette.METAL, false)
+		mi.position = b[0]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		c.add_child(mi)
+	return c
+
+
+## « POUET POUET » peint au-dessus de la tête.
+func _honk_label() -> Node3D:
+	var l := Label3D.new()
+	l.name = "Pouet"
+	l.text = "POUET POUET"
+	l.font = Fonts.title()
+	l.font_size = 56
+	l.pixel_size = 0.004
+	l.modulate = Palette.YELLOW
+	l.outline_size = 14
+	l.outline_modulate = Palette.INK
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	return l
+
+
 ## Le geste du tampon : le bras droit s'abat devant soi.
 func stamp_gesture() -> void:
 	stamp_time = STAMP_GESTURE
@@ -403,4 +488,5 @@ func _process(delta: float) -> void:
 		for leg in legs:
 			leg.rotation.x = -1.45  # jambes tendues devant soi
 	_apply_hold()
+	_apply_emote(delta)
 	_apply_tumble(delta)

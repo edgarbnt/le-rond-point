@@ -49,6 +49,9 @@ extends Node3D
 ##   --assis=place_chaise       (hôte) le joueur local s'assoit sur cette chaise à 1 s (test de coop, captures)
 ##   --pousser-chaise=4         (hôte) la chaise du joueur local reçoit un coup à 4 s (test de coop)
 ##   --expect-chaise            avec --net-report : CHAISE_TEST (position de la chaise, l'hôte assis dessus), comparée par coop-test
+##   --emote=montrer@5.2        le joueur local fait cette émote à 5,2 s après son apparition (test de coop)
+##   --expect-emote             avec --net-report : EMOTE_TEST (l'émote du client et son repère, vus d'ici), comparée par coop-test
+##   --vitrine=emotes           les 4 émotes côte à côte (captures)
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -86,6 +89,7 @@ var _stamped := false
 var _marked := false
 var _seated := false
 var _chair_kicked := false
+var _emoted := false
 var _bumped := false
 var _throw_seen_at := -1.0
 var _me_since := -1.0  ## moment où le joueur local est apparu (un client attend la connexion : durée variable)
@@ -326,6 +330,7 @@ func _build_showcase() -> void:
 	showcase.position = Vector3(0.3, 0, 1.45)
 	add_child(showcase)
 	var faces := str(_args["vitrine"]) == "expressions"
+	var emotes := str(_args["vitrine"]) == "emotes"
 	var count := FaceArt.EXPRESSIONS.size() if faces else PersonModel.ROLES.size()
 	for i in count:
 		var m := PersonModel.new()
@@ -336,6 +341,18 @@ func _build_showcase() -> void:
 			m.expression = str(_args["expression"])
 		m.position = Vector3((i - (count - 1) / 2.0) * 0.95, 0, 0)
 		showcase.add_child(m)
+		if emotes:  # chacun son émote, rejouée en boucle pour les captures
+			var e: String = PersonModel.EMOTES[i]
+			m.set_expression({"applaudir": "fier", "raler": "enerve", "klaxon": "content", "montrer": "content"}[e])
+			var t := Timer.new()
+			t.wait_time = 1.2  # première fois à 1,2 s, puis en boucle
+			t.autostart = true
+			t.timeout.connect(func() -> void: m.play_emote(e))
+			m.add_child(t)
+			if e == "montrer":
+				var ping := PingMarker.new()
+				showcase.add_child(ping)
+				ping.position = m.position + Vector3(0.6, 0, 1.4)
 	rig.target = showcase
 	rig.snap()
 
@@ -410,6 +427,11 @@ func _physics_process(delta: float) -> void:
 		var chair := objects.chair_of(me.peer_id)
 		if chair != null:
 			objects.kick(chair.prop_id, Vector3(0, 0, -2.2) * chair.mass)
+	if me != null and _args.has("emote") and not _emoted:
+		var e := str(_args["emote"]).split("@")
+		if me_time >= (float(e[1]) if e.size() > 1 else 1.0):
+			_emoted = true
+			me.emote(e[0])
 	if me != null and _args.has("tomber") and not _fell and me_time >= float(_args["tomber"]):
 		_fell = true  # captures : le joueur local est renversé
 		me.knock_down(me.forward())
@@ -495,11 +517,19 @@ func _net_report() -> void:
 				Log.info("test", "CHAISE_TEST %.3f %.3f %.3f (passager %d, à %.2f m de l'assise, a roulé de %.2f m)"
 					% [c.x, c.y, c.z, chair.rider, gap, c.distance_to(chair.home.origin)])
 				chair_ok = chair.rider == 1 and gap < 0.4 and c.distance_to(chair.home.origin) > 0.8
+		var emote_ok := true
+		if _args.has("expect-emote"):  # l'émote « montrer » du client et son repère, vus d'ici
+			emote_ok = false
+			for p: Player in players.get_children():
+				if p.peer_id != 1:
+					Log.info("test", "EMOTE_TEST %.3f %.3f %.3f (joueur %d : %d émote(s), dernière « %s »)"
+						% [p.net_ping.x, p.net_ping.y, p.net_ping.z, p.peer_id, p.emotes_seen, p.net_emote_name])
+					emote_ok = p.emotes_seen > 0 and p.net_emote_name == "montrer" and p.net_ping != Vector3.ZERO
 		var state_ok := true
 		if _args.has("expect-budget"):  # l'état de la partie est arrivé de l'hôte
 			state_ok = game_state.budget == int(_args["expect-budget"])
 		Log.info("test", "État : budget %d, popularité %.0f %%, %s" % [game_state.budget, game_state.popularity, Ambiance.format_hour(game_state.hour)])
-		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok and topple_ok and fall_ok and stamp_ok and stats_ok and chair_ok else "COOP ÉCHEC")
+		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok and topple_ok and fall_ok and stamp_ok and stats_ok and chair_ok and emote_ok else "COOP ÉCHEC")
 	if not _args.has("quit-at"):
 		get_tree().quit()
 

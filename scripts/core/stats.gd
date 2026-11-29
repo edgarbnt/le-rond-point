@@ -23,6 +23,10 @@ const COUNTERS := {
 	"tampon_decor": "Coups de tampon sur le décor",
 	"distance_chaise": "Mètres parcourus en chaise à roulettes",
 	"chutes_chaise": "Éjections de chaise",
+	"emote_applaudir": "Applaudissements",
+	"emote_raler": "Râleries",
+	"emote_montrer": "Doigts pointés",
+	"emote_klaxon": "Coups de klaxon",
 }
 
 var table := {}  ## (synchronisé, écrit par l'hôte) identifiant réseau (texte) -> {compteur: nombre, "pnj_tamponnes": {rôle: nombre}}
@@ -85,6 +89,20 @@ func add_stamped_npc(peer: int, role: String) -> void:
 
 func get_count(peer: int, counter: String) -> int:
 	return int((table.get(str(peer), {}) as Dictionary).get(counter, 0))
+
+
+## Le joueur local signale une émote à l'hôte (il fait autorité sur son personnage).
+func report_emote(emote_name: String) -> void:
+	if is_authority():
+		add(multiplayer.get_unique_id(), "emote_" + emote_name)
+	else:
+		_rpc_emote.rpc_id(1, emote_name)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_emote(emote_name: String) -> void:
+	if is_authority() and PersonModel.EMOTES.has(emote_name):
+		add(multiplayer.get_remote_sender_id(), "emote_" + emote_name)
 
 
 ## Le coureur signale une bousculade à l'hôte (c'est lui qui l'a vue). Cible : un joueur (son identifiant) ou -1 (PNJ).

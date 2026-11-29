@@ -29,6 +29,10 @@ var net_facing := 0.0
 var net_speed := 0.0
 var net_expression := FaceArt.DEFAULT
 var net_tilt := Vector2.ZERO  ## inclinaison de la pile portée (ticket #29), calculée par le joueur qui la porte
+var net_emote := 0  ## compteur d'émotes (ticket #36) : quand il change, les autres la jouent
+var net_emote_name := ""
+var net_ping := Vector3.ZERO  ## où montre le doigt (émote « montrer »)
+var emotes_seen := 0  ## émotes jouées sur cet ordinateur (tests)
 var net_sitting := false  ## assis sur une chaise à roulettes (ticket #35)
 var net_tumble := 0  ## compteur de chutes (ticket #30) : quand il change, les autres jouent la chute
 var net_tumble_dir := Vector3.ZERO  ## direction de la dernière chute ; longueur 1 : chute, 0,5 : trébuche
@@ -81,6 +85,64 @@ func is_local() -> bool:
 func set_expression(expression_name: String) -> void:
 	model.set_expression(expression_name)
 	net_expression = model.expression
+
+
+# ---------------------------------------------------------------- émotes (ticket #36)
+
+const EMOTE_MOODS := {"applaudir": "fier", "raler": "enerve"}
+const PING_RANGE := 12.0
+
+## Joueur local : joue une émote, chez lui et chez les autres. Même au sol ou assis.
+func emote(emote_name: String) -> void:
+	if not PersonModel.EMOTES.has(emote_name):
+		return
+	var ping := Vector3.ZERO
+	if emote_name == "montrer":
+		ping = _pointed_spot()
+	net_emote_name = emote_name
+	net_ping = ping
+	net_emote += 1
+	emotes_seen = net_emote
+	_show_emote(emote_name, ping)
+	if EMOTE_MOODS.has(emote_name):
+		if _angry_time <= 0.0:
+			_expression_before = model.expression
+		set_expression(EMOTE_MOODS[emote_name])
+		_angry_time = PersonModel.EMOTE_TIME
+	if Stats.current() != null:
+		Stats.current().report_emote(emote_name)
+
+
+## Sur chaque ordinateur : l'animation, le repère au bout du doigt, le klaxon.
+func _show_emote(emote_name: String, ping: Vector3) -> void:
+	model.play_emote(emote_name)
+	if emote_name == "montrer" and ping != Vector3.ZERO:
+		var marker := PingMarker.new()
+		var scene := get_tree().current_scene
+		if scene != null:
+			scene.add_child(marker)
+		else:
+			add_child(marker)
+		marker.global_position = ping
+	elif emote_name == "klaxon":
+		var horn := get_node_or_null("Klaxon") as AudioStreamPlayer3D
+		if horn == null:
+			horn = AudioStreamPlayer3D.new()
+			horn.name = "Klaxon"
+			horn.stream = Sounds.honk()
+			horn.position.y = 1.0
+			add_child(horn)
+		horn.play()
+
+
+## Le point que montre le doigt : là où le regard tombe sur le sol ou un mur, à 12 m au plus.
+func _pointed_spot() -> Vector3:
+	var from := global_position + Vector3.UP * 0.9
+	var to := from + forward() * PING_RANGE + Vector3.DOWN * 2.5
+	var q := PhysicsRayQueryParameters3D.create(from, to, Prop.LAYER_WORLD | Prop.LAYER_PROPS)
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return hit["position"] if not hit.is_empty() else global_position + forward() * 4.0
 
 
 # ---------------------------------------------------------------- chaise à roulettes (ticket #35)
@@ -225,7 +287,7 @@ func _update_mood(delta: float) -> void:
 	if _angry_time <= 0.0:
 		return
 	_angry_time -= delta
-	if _angry_time <= 0.0 and model.expression == "enerve":
+	if _angry_time <= 0.0 and (model.expression == "enerve" or model.expression == "fier"):
 		set_expression(_expression_before if _expression_before != "" else FaceArt.DEFAULT)
 
 
@@ -268,6 +330,12 @@ func move_velocity() -> Vector3:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_local():
+		for e: String in PersonModel.EMOTES:
+			if event.is_action_pressed("emote_" + e):
+				emote(e)
+				get_viewport().set_input_as_handled()
+				return
 	if is_local() and event.is_action_pressed("debug_expression"):  # F4 : expression suivante (débogage)
 		var list := FaceArt.EXPRESSIONS
 		set_expression(list[(list.find(model.expression) + 1) % list.size()])
@@ -276,7 +344,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _add_sync() -> void:
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":net_pos", ":net_facing", ":net_speed", ":net_expression", ":net_tilt", ":net_tumble_dir", ":net_tumble", ":net_sitting"]:
+	for prop in [":net_pos", ":net_facing", ":net_speed", ":net_expression", ":net_tilt", ":net_tumble_dir", ":net_tumble", ":net_sitting", ":net_emote_name", ":net_ping", ":net_emote"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
@@ -359,6 +427,9 @@ func _follow_network(delta: float) -> void:
 	if model.expression != net_expression:
 		model.set_expression(net_expression)
 	model.sitting = net_sitting
+	if net_emote != emotes_seen:  # il a fait une émote chez lui : on la joue ici aussi
+		emotes_seen = net_emote
+		_show_emote(net_emote_name, net_ping)
 	if net_tumble != tumbles:  # il est tombé chez lui : on joue la chute ici aussi
 		tumbles = net_tumble
 		var full := net_tumble_dir.length() > 0.75
