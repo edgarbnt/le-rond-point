@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
 | **Palier en cours** | P7 · Lobby, rôles, solo, sauvegarde |
-| **Prochaine action** | Ticket #92 · Pouvoirs exclusifs des rôles |
+| **Prochaine action** | Ticket #93 · Solo : tous les pouvoirs et le stagiaire PNJ |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 193 tests automatiques + test de coop + parties scriptées à deux (P4, journée 1, quête DETR) : tout passe |
+| **État des tests** | 196 tests automatiques + test de coop + parties scriptées à deux (P4, journée 1, quête DETR) : tout passe |
 
 ## Vue d'ensemble
 
@@ -150,7 +150,7 @@ Vérifié à 2 par `tools/godot.sh partie-journee1` (en CI) ; série de captures
 - [x] Lobby : choix des rôles, personnalisation (prénom, apparence) (#90)
 - [x] Répartition automatique des rôles à 2 et 3 joueurs (#91)
 - [ ] Solo : tous les pouvoirs + stagiaire PNJ (#93)
-- [ ] Pouvoirs exclusifs appliqués (signature, ordinateur, engins, accueil) (#92)
+- [x] Pouvoirs exclusifs appliqués (signature, ordinateur ; engins et accueil avec leurs mécaniques) (#92)
 - [ ] Sauvegarde entre les journées (reprendre une partie) (#94) ; clôture : #95
 
 **Terminé quand** : une partie démarre à 1, 2, 3 ou 4 joueurs avec les bons rôles.
