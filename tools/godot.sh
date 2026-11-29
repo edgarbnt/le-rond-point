@@ -43,10 +43,10 @@ case "$cmd" in
   coop-test)
     ensure; import
     logs="$(mktemp -d)"
-    "$BIN" --headless --path "$ROOT" -- --host --net-report=11 --expect-players=2 --expression=fier --expect-expression=panique --budget=123000 --dire=4 --expect-dialogue --pousser=3.5 --expect-objets=18 --remplir=maire_rose:signature --expect-document=maire_rose --expect-pousse --expect-lancer --bousculer --expect-chute --expect-tampon --expect-stats --assis=place_chaise --pousser-chaise=4 --expect-chaise --expect-emote --quit-at=13 >"$logs/hote.txt" 2>&1 &
+    "$BIN" --headless --path "$ROOT" -- --host --net-report=11 --expect-players=2 --expression=fier --expect-expression=panique --budget=123000 --dire=4 --expect-dialogue --pousser=3.5 --expect-objets=18 --remplir=maire_rose:signature --expect-document=secretariat_vert --expect-pousse --expect-lancer --bousculer --expect-chute --expect-tampon --expect-stats --assis=place_chaise --pousser-chaise=4 --expect-chaise --expect-emote --quit-at=13 >"$logs/hote.txt" 2>&1 &
     host_pid=$!
     sleep 2
-    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=7.5 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 --expect-dialogue --expect-objets=18 --expect-document=maire_rose --expect-pousse --prendre=3.6 --prendre-aussi=secretariat_dateur --tamponner=4.6 --lancer=4.9 --expect-lancer --expect-chute --expect-tampon --expect-stats --expect-chaise --emote=montrer@5.2 --expect-emote --quit-at=10 >"$logs/client.txt" 2>&1 || true
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=7.5 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 --expect-dialogue --expect-objets=18 --expect-document=secretariat_vert --expect-pousse --prendre=3.6 --signer=secretariat_vert@4.7 --prendre-aussi=secretariat_dateur --tamponner=4.6 --lancer=4.9 --expect-lancer --expect-chute --expect-tampon --expect-stats --expect-chaise --emote=montrer@5.2 --expect-emote --quit-at=10 >"$logs/client.txt" 2>&1 || true
     wait "$host_pid" || true
     echo "--- hôte";   grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|DOC_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/hote.txt" || true
     echo "--- client"; grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|DOC_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/client.txt" || true

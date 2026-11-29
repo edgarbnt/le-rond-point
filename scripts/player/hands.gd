@@ -16,6 +16,7 @@ var aiming := false  ## touche « lancer » maintenue : on charge et on vise
 var charge := 0.0  ## durée d'appui (secondes)
 var forced_power := -1.0  ## captures et tests : visée figée à cette force (0 à 1), sans touche
 var preview: AimPreview
+var game := {}  ## mini-jeu en cours sur le document ouvert (ticket #60), {} sinon
 var keep_document_open := false  ## captures : la feuille reste ouverte
 var forced_tilt := Vector2.ZERO  ## captures : pile penchée de cet angle (radians, x et z du monde), sans calcul
 var _stack_state := {}
@@ -48,6 +49,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_update_stack(props, stack.size(), delta)
 	_update_document_view(stack)
+	_update_game(props, delta)
 	var colors := []
 	for p in stack:
 		colors.append(PropModels.family_color(p.family))
@@ -96,7 +98,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	var props := Props.current()
 	if props == null:
 		return
-	if event.is_action_pressed("examine"):
+	if in_game():
+		_game_input(event, props)
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("use") and Interface.shown_document() != null and start_game(props):
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("examine"):
 		toggle_document(props)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("use") and _holds_stamp(props):
@@ -250,8 +258,110 @@ func toggle_document(props: Props) -> void:
 ## La feuille se range quand on bouge ou qu'on ne tient plus le document (le jeu ne s'arrête jamais).
 func _update_document_view(stack: Array[Prop]) -> void:
 	var shown := Interface.shown_document()
-	if shown == null or keep_document_open:
+	if shown == null or keep_document_open or in_game():
 		return
 	var moving := Vector2(player.velocity.x, player.velocity.z).length() > 0.6
 	if moving or not stack.has(shown) or player.is_down():
 		Interface.show_document(null)
+
+
+# ---------------------------------------------------------------- mini-jeux des documents (ticket #60)
+
+const SIGNERS := ["J. Bouchon", "C. Dupli", "S. Ganté", "R. Pelle"]  ## signature selon la place (en attendant le lobby, P7)
+
+
+func in_game() -> bool:
+	return not game.is_empty()
+
+
+## Commence le mini-jeu qui va avec l'outil tenu, sur le document ouvert. Renvoie false s'il n'y a rien à faire.
+func start_game(props: Props) -> bool:
+	var doc := Interface.shown_document()
+	var tool: Prop = props.carried_by(player.peer_id)["outil"]
+	if doc == null or tool == null:
+		return false
+	var t := Documents.get_type(doc.doc_type)
+	if tool.kind == "tampon":
+		var box := Documents.stamp_box(doc.doc_type, doc.boxes, tool.stamp_kind)
+		if box == "":
+			return false
+		game = {"kind": "tampon", "doc": doc, "box": box, "t": 0.0, "text": _stamp_text(tool)}
+	elif tool.kind == "stylo":
+		for c: Dictionary in t.get("cases", []):
+			var empty: bool = (doc.boxes.get(c["id"], {}) as Dictionary).get("etat", "vide") == "vide"
+			if empty and c["type"] == "signature":
+				game = {"kind": "signature", "doc": doc, "box": c["id"], "t": 0.0, "hold": 0.0, "holding": true}
+				break
+			if empty and c["type"] == "champ" and c.has("propositions"):
+				game = {"kind": "champ", "doc": doc, "box": c["id"], "t": 0.0, "choice": 0, "case": c}
+				break
+	if in_game():
+		_share_game()
+	return in_game()
+
+
+func _stamp_text(tool: Prop) -> String:
+	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+	return StampMark.text_for(tool.stamp_kind, state.date if state != null else "2026-03-14")
+
+
+func _game_input(event: InputEvent, props: Props) -> void:
+	match game["kind"]:
+		"signature":
+			if event.is_action_released("use"):
+				_finish(props, DocGames.signature_result(float(game["hold"])), SIGNERS[player.slot % SIGNERS.size()])
+		"tampon":
+			if event.is_action_pressed("use"):
+				_resolve_stamp(props)
+		"champ":
+			var options: Array = (game["case"] as Dictionary)["propositions"]
+			if event.is_action_pressed("move_left") or event.is_action_pressed("ui_left"):
+				game["choice"] = (int(game["choice"]) + options.size() - 1) % options.size()
+				_share_game()
+			elif event.is_action_pressed("move_right") or event.is_action_pressed("ui_right"):
+				game["choice"] = (int(game["choice"]) + 1) % options.size()
+				_share_game()
+			elif event.is_action_pressed("use"):
+				var choice: String = options[int(game["choice"])]
+				_finish(props, DocGames.field_result(game["case"], choice), choice)
+	if event.is_action_pressed("examine"):  # on range la feuille : le mini-jeu s'arrête, la case reste vide
+		game = {}
+		_share_game()
+		Interface.show_document(null)
+
+
+func _update_game(props: Props, delta: float) -> void:
+	if not in_game():
+		return
+	game["t"] = float(game["t"]) + delta
+	if game["kind"] == "signature":
+		game["hold"] = float(game["hold"]) + delta
+		if float(game["hold"]) > DocGames.SIGN_MAX + 1.5:  # on n'a jamais relâché : gribouillis
+			_finish(props, "travers", SIGNERS[player.slot % SIGNERS.size()])
+	elif game["kind"] == "tampon" and float(game["t"]) >= DocGames.STAMP_TIMEOUT:
+		_resolve_stamp(props)  # le tampon s'abat tout seul
+	_share_game()
+
+
+func _resolve_stamp(props: Props) -> void:
+	var span := Interface.document_box_range(game["box"])
+	var result := DocGames.stamp_result(DocGames.stamp_cursor(float(game["t"])), span.x, span.y)
+	player.model.stamp_gesture()
+	if result == "hors":
+		Log.info("documents", "Coup de tampon à côté de la case")
+		game = {}
+		_share_game()
+		return
+	_finish(props, result, game["text"])
+
+
+func _finish(props: Props, state: String, value: String) -> void:
+	var doc: Prop = game["doc"]
+	props.request_fill(doc.prop_id, game["box"], state, value)
+	game = {}
+	_share_game()
+
+
+## La feuille affiche le mini-jeu en cours (curseur, plume, propositions).
+func _share_game() -> void:
+	Interface.set_document_game(game)

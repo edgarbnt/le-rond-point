@@ -385,6 +385,32 @@ func _catch(p: Prop, peer: int) -> void:
 	caught.emit(peer, thrower, p.prop_id)
 
 
+# ---------------------------------------------------------------- remplir un document (ticket #60)
+
+## Le joueur local remplit une case d'un document qu'il porte (résultat d'un mini-jeu).
+func request_fill(id: String, box: String, state: String, value: String) -> void:
+	if is_multiplayer_authority():
+		fill(multiplayer.get_unique_id(), id, box, state, value)
+	else:
+		_rpc_fill.rpc_id(1, id, box, state, value)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_fill(id: String, box: String, state: String, value: String) -> void:
+	if is_multiplayer_authority():
+		fill(multiplayer.get_remote_sender_id(), id, box, state, value)
+
+
+## Hôte : le joueur remplit la case, s'il porte bien ce document.
+func fill(peer: int, id: String, box: String, state: String, value: String) -> bool:
+	var doc := find(id)
+	if doc == null or not doc.is_document() or doc.carrier != peer:
+		return false
+	doc.fill_box(box, state, peer, value)
+	Log.info("documents", "Joueur %d remplit « %s » de %s : %s (%s)" % [peer, box, id, value.replace("\n", " "), state])
+	return true
+
+
 # ---------------------------------------------------------------- chaises à roulettes (ticket #35)
 
 const PADDLE_SPEED := 1.3  ## assis, on se pousse avec les pieds : lentement

@@ -390,6 +390,9 @@ func _physics_process(delta: float) -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_back", "move_forward")
 	if forced_input != Vector2.ZERO:
 		input = forced_input
+	var hands := get_node_or_null("Mains") as Hands
+	if hands != null and hands.in_game():
+		input = Vector2.ZERO  # pendant un mini-jeu, les flèches servent à choisir (ticket #60)
 	var yaw: float = camera_rig.yaw if camera_rig != null else 0.0
 	if _ride_chair(input, yaw, delta):
 		return
