@@ -27,6 +27,7 @@ var prop_id := ""  ## identifiant unique (data/objets.json), nom du nœud
 var kind := "chemise"
 var family := PropModels.DEFAULT_FAMILY
 var doc_type := ""  ## pour une chemise : le document qu'elle contient (data/documents.json), ou "" (ticket #58)
+var letter := {}  ## une lettre de retour (ticket #62) : {expediteur, objet, corps, demande, regles} ; fixée à l'apparition
 var boxes := {}  ## (synchronisé, écrit par l'hôte) état des cases du document : {case: {"etat", "par", "valeur"}}
 var stamp_kind := "vu"  ## pour un tampon : « vu », « copie », « recu » ou « dateur » (StampMark.TEXTS)
 var home := Transform3D.IDENTITY  ## place de départ

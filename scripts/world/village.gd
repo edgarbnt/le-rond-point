@@ -290,6 +290,7 @@ func _build_interior() -> void:
 	prop_floor(Vector3(2.2, 0.05, 0.5), Vector3(0, 0.97, -6.85))  # les chemises (data/objets.json) se posent sur le comptoir
 	box(Vector3(0.4, 0.3, 0.3), Vector3(0.62, 1.15, -6.95), Palette.METAL)
 	npc("secretaire", Vector3(0, 0, -8.0), 0.0, Color("7a9cc6"), Color("2f2a26"), {"hair_style": "bun"})
+	_build_mail_trays()
 	# ordinateur (plateforme de la préfecture)
 	box(Vector3(0.55, 0.75, 0.85), Vector3(-0.97, 0.375, -5.2), Palette.WOOD, true)
 	box(Vector3(0.06, 0.34, 0.5), Vector3(-1.1, 0.95, -5.2), Color("2a2f3a"))
@@ -317,7 +318,7 @@ func _build_interior() -> void:
 	for i in 3:
 		box(Vector3(0.14, 0.32, 0.02), Vector3(3.24 + i * 0.14, 1.3, -8.6), flag[i])
 	for info: Array in [["SECRÉTARIAT", Vector3(0, 1.9, -7.4)], ["SALLE DU CONSEIL", Vector3(-2.4, 1.9, -8.2)],
-			["BUREAU DU MAIRE", Vector3(2.4, 1.9, -8.4)], ["ORDINATEUR", Vector3(-1.0, 1.5, -5.2)]]:
+			["BUREAU DU MAIRE", Vector3(2.4, 1.9, -8.4)], ["ORDINATEUR", Vector3(-1.0, 1.5, -5.2)], ["COURRIER", Vector3(1.35, 1.35, -6.9)]]:
 		var l := label(info[0], info[1], 40, Color.WHITE)
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		l.no_depth_test = true
@@ -325,6 +326,24 @@ func _build_interior() -> void:
 		l.outline_modulate = Color("2d55a5")
 		l.visible = false
 		room_labels.append(l)
+
+
+## Le meuble du courrier, au bout du comptoir (ticket #62) : bannette « départ » (devant) et « arrivée » (derrière).
+## Positions lues par le courrier (Mail.TRAYS).
+func _build_mail_trays() -> void:
+	box(Vector3(0.42, 0.8, 0.92), Vector3(1.35, 0.4, -6.9), Palette.WOOD_DARK, true)
+	prop_floor(Vector3(0.42, 0.02, 0.92), Vector3(1.35, 0.81, -6.9))
+	for t: Array in [["DÉPART", Mail.TRAYS["depart"]], ["ARRIVÉE", Mail.TRAYS["arrivee"]]]:
+		var at: Vector3 = t[1]
+		var tray := Node3D.new()
+		tray.position = at
+		add_child(tray)
+		box(Vector3(0.4, 0.015, 0.42), Vector3(0, 0.008, 0), Palette.WHITE, false, tray)
+		for side: Array in [[Vector3(0.4, 0.06, 0.015), Vector3(0, 0.03, 0.205)], [Vector3(0.4, 0.06, 0.015), Vector3(0, 0.03, -0.205)],
+				[Vector3(0.015, 0.06, 0.42), Vector3(0.2, 0.03, 0)], [Vector3(0.015, 0.06, 0.42), Vector3(-0.2, 0.03, 0)]]:
+			box(side[0], side[1], Palette.WHITE, false, tray)
+		var l := label(t[0], Vector3(0.21, 0.035, 0), 20, Palette.INK, tray, Fonts.text())
+		l.rotation.y = PI / 2.0
 
 
 # ---------------------------------------------------------------- place et décor
@@ -340,6 +359,7 @@ func _build_place() -> void:
 	npc("", Vector3(2.6, 0, -0.2), -2.4, Palette.ROOF, Color("c9c2b8"), {"hair_style": "bun"})
 	npc("", Vector3(3.3, 0, 0.1), -1.9, Color("6aa36f"))
 	box(Vector3(0.4, 0.7, 0.32), Vector3(-5.6, 0.35, 1.5), Palette.YELLOW, true)  # boîte aux lettres
+	prop_floor(Vector3(0.4, 0.02, 0.32), Vector3(-5.6, 0.69, 1.5))  # une chemise posée dessus part au courrier
 	for lx: Array in [[-13.0, 1.8], [-8.0, 4.2], [-3.0, 1.8], [2.0, 4.2], [12.0, 1.8], [5.7, -4.0], [8.3, 9.0]]:
 		_lamp(Vector3(lx[0], 0, lx[1]))
 

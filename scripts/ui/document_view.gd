@@ -94,6 +94,9 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2(6, 8), SIZE), Color(0, 0, 0, 0.18))
 	draw_rect(Rect2(Vector2.ZERO, SIZE), PAPER)
 	draw_rect(Rect2(Vector2.ZERO, Vector2(SIZE.x, 9)), PropModels.family_color(document.family))  # la chemise
+	if not document.letter.is_empty():
+		_draw_letter(document.letter)
+		return
 	var mono := Fonts.mono()
 	var typer := Fonts.typewriter()
 	draw_string(mono, Vector2(PAD, 42), "COMMUNE DE BOURG-LES-DOSSIERS", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK)
@@ -257,8 +260,32 @@ func _signature(r: Rect2, who: String, messy: bool) -> void:
 	draw_polyline(pts, BLUE, 2.0, true)
 
 
+## Une lettre de retour (ticket #62) : en-tête de l'expéditeur, objet, corps tapé à la machine, ce qu'il faut renvoyer,
+## et le tampon « RETOUR » rouge de travers.
+func _draw_letter(l: Dictionary) -> void:
+	var mono := Fonts.mono()
+	var typer := Fonts.typewriter()
+	draw_string(Fonts.mono_bold(), Vector2(PAD, 42), str(l.get("expediteur", "")).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK)
+	draw_string(mono, Vector2(PAD, 42), "à Bourg-les-Dossiers", HORIZONTAL_ALIGNMENT_RIGHT, SIZE.x - PAD * 2, 11, INK)
+	draw_line(Vector2(PAD, 52), Vector2(SIZE.x - PAD, 52), INK, 1.0)
+	draw_multiline_string(Fonts.mono_bold(), Vector2(PAD, 82), "Objet : " + str(l.get("objet", "")), HORIZONTAL_ALIGNMENT_LEFT,
+		SIZE.x - PAD * 2, 13, 2, INK)
+	var y := 130.0
+	for para: String in str(l.get("corps", "")).split("\n"):
+		var lines := typer.get_multiline_string_size(para, HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - PAD * 2, 13).y
+		draw_multiline_string(typer, Vector2(PAD, y), para, HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - PAD * 2, 13, -1, INK)
+		y += lines + 12.0
+	if str(l.get("demande", "")) != "":
+		draw_rect(Rect2(PAD, y, SIZE.x - PAD * 2, 1), RULE)
+		draw_multiline_string(mono, Vector2(PAD, y + 22), "À RENVOYER : " + str(l["demande"]), HORIZONTAL_ALIGNMENT_LEFT,
+			SIZE.x - PAD * 2, 12, -1, INK)
+	draw_string(typer, Vector2(SIZE.x - 200, SIZE.y - 70), "Le service instructeur", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK)
+	_stamp(Rect2(SIZE.x - 190, SIZE.y - 190, 150, 74), "RETOUR", 0.22, 24)
+	draw_string(mono, Vector2(PAD, SIZE.y - 14), "[V] ranger la lettre", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(INK, 0.5))
+
+
 ## Un coup de tampon : ovale à l'encre, le texte du tampon, éventuellement de travers.
-func _stamp(r: Rect2, text: String, tilt: float) -> void:
+func _stamp(r: Rect2, text: String, tilt: float, max_size := 11) -> void:
 	var c := r.get_center()
 	draw_set_transform(c, -0.12 + tilt, Vector2.ONE)
 	var rx := r.size.x * 0.46
@@ -270,7 +297,7 @@ func _stamp(r: Rect2, text: String, tilt: float) -> void:
 	var ink := BLUE if text.begins_with("REÇU") or text.begins_with("MAIRIE") else RED
 	draw_polyline(pts, ink, 2.0, true)
 	var lines := text.split("\n")
-	var fs := 11  # le texte rétrécit jusqu'à tenir dans l'ovale
+	var fs := max_size  # le texte rétrécit jusqu'à tenir dans l'ovale
 	for l in lines:
 		while fs > 6 and Fonts.mono_bold().get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > rx * 1.7:
 			fs -= 1

@@ -61,9 +61,12 @@ extends Node3D
 ##   --signer=secretariat_vert@4.7   le joueur local signe ce document qu'il porte à 4,7 s (test de coop)
 ##   --minijeu=champ            avec --examiner : le mini-jeu en cours sur la feuille (captures : signature, tampon, champ)
 ##   --quete=exemple            (hôte) commence cette quête (data/quetes/exemple.json) au départ
+##   --quete-etape=2            avec --quete : commence à cette étape (0 : la première)
 ##   --quete-avancer=4          (hôte) l'étape en cours est considérée comme faite à 4 s (test de coop)
 ##   --expect-quete=1           avec --net-report : QUETE_TEST (quête, étape, objectifs faits), comparée par coop-test ;
 ##                              vérifie que l'étape en cours est celle-là
+##   --courrier-delai=0.2       délai du facteur (secondes) : un envoi revient au bout de ce temps (captures, tests)
+##   --envoyer=secretariat_bleu (hôte) envoie ce document au courrier à 0,2 s (captures : une lettre de retour)
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -78,6 +81,7 @@ var objects: Props
 var stamps: Stamps
 var stats: Stats
 var quests: QuestEngine
+var mail: Mail
 var spawner: MultiplayerSpawner
 var menu: MainMenu
 var game_state: GameState
@@ -107,6 +111,7 @@ var _filled := false
 var _examined := false
 var _quest_started := false
 var _quest_advanced := false
+var _mail_sent := false
 var _signed := false
 var _bumped := false
 var _throw_seen_at := -1.0
@@ -150,6 +155,9 @@ func _ready() -> void:
 	stats.watch(objects, stamps, village)
 	quests = QuestEngine.new()  # « Quetes » : l'hôte mène la quête en cours (ticket #61)
 	add_child(quests)
+	mail = Mail.new()  # « Courrier » : bannettes, facteur, lettres de retour (ticket #62)
+	mail.delay = float(_args.get("courrier-delai", Mail.DEFAULT_DELAY))
+	add_child(mail)
 	if _args.get("scenario", "") == "partie-a-deux":
 		var sc := Scenario.new()
 		sc.players = players
@@ -479,12 +487,18 @@ func _physics_process(delta: float) -> void:
 			doc.fill_box(box, state, 1, value)
 	if me != null and _args.has("quete") and not _quest_started and multiplayer.is_server():
 		_quest_started = true
-		quests.start(str(_args["quete"]))
+		quests.start(str(_args["quete"]), int(_args.get("quete-etape", 0)))
 	if me != null and _args.has("quete-avancer") and not _quest_advanced and multiplayer.is_server() \
 			and me_time >= float(_args["quete-avancer"]):
 		_quest_advanced = true
 		quests.force_next_step()
-	if me != null and _args.has("examiner") and not _examined and me_time >= 0.5 and multiplayer.is_server():
+	if me != null and _args.has("envoyer") and not _mail_sent and me_time >= 0.2 and multiplayer.is_server():
+		_mail_sent = true
+		var sent := objects.find(str(_args["envoyer"]))
+		if sent != null:
+			mail.send(sent)
+	if me != null and _args.has("examiner") and not _examined and me_time >= 0.5 and multiplayer.is_server() \
+			and objects.find(str(_args["examiner"])) != null:
 		_examined = true  # captures : la feuille ouverte
 		objects.pick(me.peer_id, str(_args["examiner"]), false)
 		var hands := me.get_node("Mains") as Hands

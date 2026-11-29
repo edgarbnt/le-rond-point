@@ -12,7 +12,7 @@ signal objective_done(objective_id: String)
 signal quest_finished(quest_id: String)
 
 const DIR := "res://data/quetes"
-const CONDITIONS := ["remettre", "document_complet", "poser", "evenement", "delai"]
+const CONDITIONS := ["remettre", "envoyer", "document_complet", "poser", "evenement", "delai"]
 const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
 const ACTIONS := ["donner_document", "dire", "popularite", "budget", "evenement"]
 
@@ -98,12 +98,14 @@ static func validate(q: Dictionary) -> Array:
 				out.append("étape %s : condition inconnue « %s »" % [step["id"], cond.get("type", "")])
 			if str(obj.get("texte", "")) == "":
 				out.append("étape %s : un objectif sans « texte » (pour le pense-bête)" % step["id"])
-			if cond.get("type", "") in ["remettre", "document_complet", "poser"] and Documents.get_type(str(cond.get("document", ""))).is_empty():
+			if cond.get("type", "") in ["remettre", "envoyer", "document_complet", "poser"] and Documents.get_type(str(cond.get("document", ""))).is_empty():
 				out.append("étape %s : document inconnu « %s »" % [step["id"], cond.get("document", "")])
 			if cond.get("type", "") == "remettre" and str(cond.get("pnj", "")) == "":
 				out.append("étape %s : « remettre » sans « pnj »" % step["id"])
 			if cond.get("type", "") == "poser" and not (cond.get("pres_de") is Array and (cond["pres_de"] as Array).size() == 2):
 				out.append("étape %s : « poser » sans « pres_de » [x, z]" % step["id"])
+			if cond.get("type", "") == "envoyer" and cond.has("reponse") and Documents.get_type(str(cond["reponse"])).is_empty():
+				out.append("étape %s : document de réponse inconnu « %s »" % [step["id"], cond["reponse"]])
 			if obj.has("reponse") and not Dialogue.has_line(str(obj["reponse"])):
 				out.append("étape %s : réplique inconnue « %s »" % [step["id"], obj["reponse"]])
 		for r: Variant in step.get("regles", []):
@@ -130,14 +132,14 @@ static func _rule_ids() -> Array:
 
 # ---------------------------------------------------------------- déroulement (hôte)
 
-## Hôte : commence une quête à sa première étape.
-func start(id: String) -> bool:
+## Hôte : commence une quête à sa première étape (ou à l'étape `step`, débogage et captures).
+func start(id: String, step := 0) -> bool:
 	var q := load_quest(id)
 	if q.is_empty():
 		return false
 	quest = q
 	quest_id = id
-	_enter_step(0)
+	_enter_step(clampi(step, 0, (q["etapes"] as Array).size() - 1))
 	Log.info("quetes", "Quête « %s » commencée" % q["titre"])
 	return true
 
@@ -353,6 +355,24 @@ func _act(a: Dictionary) -> void:
 				state.budget += int(a.get("delta", 0))
 		"evenement":
 			notify(str(a.get("nom", "")))
+
+
+## Hôte : l'objectif « envoyer » de l'étape en cours qui attend ce document (ou {}), voir Mail.
+func sent_objective(doc: Prop) -> Dictionary:
+	if quest.is_empty() or is_finished():
+		return {}
+	for o: Dictionary in current_step().get("objectifs", []):
+		var c: Dictionary = o["condition"]
+		if not done.has(o["id"]) and c["type"] == "envoyer" and c.get("document", "") == doc.doc_type:
+			return o
+	return {}
+
+
+## Hôte : un objectif de l'étape en cours est fait (la réponse au courrier est arrivée).
+func complete_objective(objective_id: String) -> void:
+	for o: Dictionary in current_step().get("objectifs", []):
+		if o["id"] == objective_id:
+			_complete(objective_id)
 
 
 ## Débogage et tests : l'étape en cours est considérée comme faite.
