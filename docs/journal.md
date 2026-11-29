@@ -3,6 +3,25 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Cinématique d'ouverture dans la voiture (ticket #77)
+
+**Fait**
+- Lundi 2 février 2026, 7h52 (carton) : la voiture des quatre amis au STOP de la VC 3, dans le brouillard ; un tracteur,
+  un camion, un autre tracteur passent sur la RD 12. Les 7 répliques de la fiche 01, reprises telles quelles, en bulles
+  tapées à la machine, l'une après l'autre ; caméra sur celui qui parle (par la vitre). Silence : tout le monde se
+  tourne vers la secrétaire. Klaxon derrière eux, carton titre « LE ROND-POINT », puis « Six semaines plus tard… ».
+- Jouée chez chacun au début d'une partie qui commence à la journée 1 (l'hôte la lance, l'horloge attend), une seule
+  fois ; maintenir E la passe, appuyer accélère les bulles. Le joueur ne bouge pas, la papeterie se range.
+- « C'est vrai ? » pendant la journée 1 : l'inéligibilité des agents (Code électoral, art. L231) et le mandat de 6 ans
+  (`regles` de la journée dans `data/journees.json`).
+- Tests : elle se termine (toutes les répliques), rend la caméra et lève le brouillard ; elle se passe ; règle sourcée.
+  Captures `31-cinematique-stop`, `32-cinematique-secretaire`, `33-cinematique-titre`.
+
+**Décisions notables**
+- Dialogue repris mot pour mot de la fiche (indicatif) : à retravailler avec l'auteur si besoin.
+- La partie commence toujours à la journée 2 tant que la journée 1 n'a pas de contenu ; la cinématique se voit avec
+  `--jour=1`.
+
 ## 29/11/2026 · Système de journées : horloge, guichet, ellipses (tickets #76 et #24)
 
 **Fait**

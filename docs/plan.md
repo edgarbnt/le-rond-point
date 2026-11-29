@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
 | **Palier en cours** | P6 · Tranche verticale : journée 1 |
-| **Prochaine action** | Ticket #77 · Cinématique d'ouverture dans la voiture |
+| **Prochaine action** | Ticket #78 · Journée 1, samedi : la campagne (tutoriel intégré) |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 173 tests automatiques + test de coop + parties scriptées à deux (P4 et quête DETR) : tout passe |
+| **État des tests** | 177 tests automatiques + test de coop + parties scriptées à deux (P4 et quête DETR) : tout passe |
 
 ## Vue d'ensemble
 
@@ -136,7 +136,7 @@ Vérifié par `tools/godot.sh partie-detr` (en CI) ; série de captures avec `SE
 - [ ] Défis secrets entre coéquipiers, un par joueur et par journée (#37)
 - [ ] Pause déjeuner jouable : pétanque, boulettes de papier (#38)
 - [x] Argument de débogage pour aller directement à une journée (`--jour=5`) (#76)
-- [ ] Cinématique dans la voiture (#77)
+- [x] Cinématique dans la voiture (#77)
 - [ ] Campagne (tutoriel intégré) (#78), bureau de vote, dépouillement, installation du conseil (#79)
 - [ ] Popularité de départ calculée (#80)
 - [ ] Captures et partie scriptée automatique de la journée 1 (#81)

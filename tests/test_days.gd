@@ -91,3 +91,13 @@ func test_le_facteur_passe_a_8h30_et_13h30() -> String:
 	if not is_equal_approx(a, 24.0 + 13.5):
 		return "à 9h, le prochain passage est à 13h30 (%.2f)" % a
 	return "" if is_equal_approx(b, 48.0 + 8.5) else "à 14h, le prochain passage est le lendemain à 8h30 (%.2f)" % b
+
+
+func test_c_est_vrai_montre_les_regles_de_la_journee_1() -> String:
+	var days: Node = DaysScript.new()
+	tree.root.add_child(days)
+	days.day = 0
+	var ids: Array = TruthCard.context_ids(null, null)
+	days.queue_free()
+	await tree.process_frame
+	return "" if ids.has("ineligibilite-agents") else "journée 1 : « C'est vrai ? » montre l'inéligibilité des agents"

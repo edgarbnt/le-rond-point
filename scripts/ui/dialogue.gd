@@ -53,6 +53,32 @@ static func say_line(speaker: Node3D, line_id: String, who := "", params := {}) 
 		say(speaker, text.format(params), header)
 
 
+## Comme say_line, mais seulement sur cet ordinateur et sans portée de voix (cinématiques, ticket #77).
+static func say_line_local(speaker: Node3D, line_id: String) -> void:
+	var d := current()
+	if d == null or speaker == null:
+		return
+	var line: Dictionary = d._data.get("repliques", {}).get(line_id, {})
+	if line.is_empty():
+		Log.warn("dialogues", "Réplique inconnue : " + line_id)
+		return
+	var header := header_of(str(line.get("personnage", "")))
+	for text: String in line.get("lignes", []):
+		d._show(speaker, header, text)
+
+
+## Range toutes les bulles (fin d'une cinématique).
+static func clear() -> void:
+	var d := current()
+	if d == null:
+		return
+	d._queues.clear()
+	for b: SpeechBubble in d._bubbles.values():
+		b.queue_free()
+	d._bubbles.clear()
+	d._linger.clear()
+
+
 ## L'en-tête de bulle d'un personnage : « M. Calculo · bureau d'études ».
 static func header_of(character: String) -> String:
 	var d := current()
@@ -98,6 +124,10 @@ func _broadcast(speaker_path: NodePath, header: String, text: String) -> void:
 	received_count += 1
 	if not can_hear(speaker):
 		return
+	_show(speaker, header, text)
+
+
+func _show(speaker: Node3D, header: String, text: String) -> void:
 	Log.info("dialogues", "%s : « %s »" % [header, text])
 	if not _queues.has(speaker):
 		_queues[speaker] = []

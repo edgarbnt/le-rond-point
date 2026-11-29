@@ -84,6 +84,9 @@ static func context_ids(doc: Prop, quests: QuestEngine) -> Array:
 			ids.append_array(Documents.get_type(doc.doc_type).get("regles", []))
 	if quests != null:
 		ids.append_array(quests.current_step().get("regles", []))
+	var days := Days.current()
+	if days != null:  # puis celles de la journée (la cinématique : l'inéligibilité des agents, ticket #77)
+		ids.append_array(days.current_day().get("regles", []))
 	return ids
 
 
