@@ -3,6 +3,22 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Émotes et klaxon (ticket #36)
+
+**Fait**
+- 4 émotes, touches 1 à 4 et croix de la manette : **applaudir** (fier), **râler** (bras croisés, on tape du pied,
+  petit nuage noir, énervé), **montrer du doigt** (bras tendu ; un repère post-it jaune et une flèche bleue apparaissent
+  là où l'on montre, au sol ou sur un mur, 4 s, chez tous), **klaxon** de vélo (« POUET POUET » peint au-dessus de la
+  tête, son provisoire fabriqué par le code en attendant P15).
+- Réseau : chaque joueur joue son émote (il fait autorité sur son personnage) ; les autres la reçoivent par un compteur
+  synchronisé, avec le point montré. Utilisable même au sol ou assis.
+- Statistiques : nombre d'émotes par type (idée de trophée « Râleur professionnel »).
+- Test de coop : l'émote « montrer » du client est vue chez l'hôte, repère au même endroit. Capture `18-emotes`.
+
+**Décisions notables**
+- Touches directes (1 à 4, croix de la manette) plutôt qu'une roue : plus rapide en pleine bêtise ; une roue pourra
+  venir avec les options (P18) si on ajoute d'autres émotes.
+
 ## 29/11/2026 · Chaises de bureau à roulettes (ticket #35)
 
 **Fait**

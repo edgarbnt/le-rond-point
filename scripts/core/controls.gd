@@ -11,6 +11,10 @@ const KEYS := {
 	"drop": [KEY_F],  ## poser l'objet du dessus de la pile (ou l'outil)
 	"throw": [KEY_R],  ## maintenir pour viser, relâcher pour lancer
 	"use": [KEY_T],  ## utiliser l'outil tenu : tamponner (ticket #31)
+	"emote_applaudir": [KEY_1],  ## émotes (ticket #36)
+	"emote_raler": [KEY_2],
+	"emote_montrer": [KEY_3],
+	"emote_klaxon": [KEY_4],
 	"run": [KEY_SHIFT],  ## maintenir pour courir (on ne bouscule qu'en courant)
 	"bug_report": [KEY_F8],
 	"debug_overlay": [KEY_F3],
@@ -46,6 +50,11 @@ func _enter_tree() -> void:
 	var x := InputEventJoypadButton.new()
 	x.button_index = JOY_BUTTON_X
 	InputMap.action_add_event("use", x)
+	for pair: Array in [["emote_applaudir", JOY_BUTTON_DPAD_UP], ["emote_raler", JOY_BUTTON_DPAD_DOWN],
+			["emote_montrer", JOY_BUTTON_DPAD_RIGHT], ["emote_klaxon", JOY_BUTTON_DPAD_LEFT]]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = pair[1]
+		InputMap.action_add_event(pair[0], e)
 	var ls := InputEventJoypadButton.new()
 	ls.button_index = JOY_BUTTON_LEFT_STICK
 	InputMap.action_add_event("run", ls)
