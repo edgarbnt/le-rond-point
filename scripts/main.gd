@@ -183,6 +183,7 @@ func _ready() -> void:
 		sd.objects = objects
 		sd.quests = quests
 		sd.mail = mail
+		sd.serie = str(_args.get("serie", ""))
 		add_child(sd)
 	spawner = MultiplayerSpawner.new()
 	spawner.name = "PlayerSpawner"

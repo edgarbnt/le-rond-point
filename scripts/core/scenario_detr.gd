@@ -10,6 +10,7 @@ extends Node
 ##      (après « Votre session a expiré »), puis les 7 pièces y sont déposées ;
 ##   4. le dossier revient avec une lettre de retour qui cite le tampon manquant ; on tamponne, on redépose ;
 ##   5. l'accusé de réception arrive : la quête est finie. Chacun écrit QUETE_TEST et vérifie ce qu'il voit.
+## `--serie=DOSSIER` (hôte, avec écran) : une capture à chaque étape clé, pour l'auteur.
 
 const GIVE_AT := 0.5
 const GO_AT := 1.0
@@ -19,6 +20,7 @@ var players: Node
 var objects: Props
 var quests: QuestEngine
 var mail: Mail
+var serie := ""  ## dossier des captures (hôte avec écran), ou ""
 var _t := -1.0
 var _done := {}
 var _queue: Array = []  ## (hôte) documents à poser sur la plateforme, un par un
@@ -35,7 +37,9 @@ func _physics_process(delta: float) -> void:
 	var other := _other()
 	if me == null or other == null:
 		if _t > 0.0 and multiplayer.is_server():
-			get_tree().quit()  # le client est parti après son rapport
+			_t += delta
+			if _report_at < 0.0 or _t > _report_at + (3.0 if serie != "" else 0.0):
+				get_tree().quit()  # le client est parti après son rapport (la dernière capture est prise)
 		return
 	if _t < 0.0:
 		_t = 0.0
@@ -47,9 +51,18 @@ func _physics_process(delta: float) -> void:
 		objects.pick(other.peer_id, "carrefour_orange", false)
 	if _t >= GO_AT and _once("aller"):
 		_rpc_show_plan.rpc_id(other.peer_id)
-	if quests.step_index == 1 and _once("affiner"):
+	if quests.step_index == 1 and not _done.has("affiner") and not _done.has("vu_affiner"):
+		_done["vu_affiner"] = _t
+	if quests.step_index == 1 and _t >= float(_done.get("vu_affiner", 0.0)) + (2.5 if serie != "" else 0.0) \
+			and _once("affiner"):
 		Log.info("scenario", "M. Calculo affine (30 s sautées)")
 		quests.force_next_step()
+	if quests.step_index == 1 and serie != "" and _once("vue_calculo"):
+		_shot("1-calculo", 0.6)
+	if quests.step_index == 2 and serie != "" and _once("vue_mairie"):
+		me.global_position = Vector3(-0.1, 0.0, -4.6)  # l'hôte va voir l'ordinateur de la mairie
+		me.model.rotation.y = -1.3
+		_shot("2-session-expiree", 0.9)
 	if quests.step_index == 2 and _once("remplir"):
 		_fill_all(true)
 		_queue = ["conseil_vert", "conseil_vert", "conseil_vert"]  # session expirée, transmission, dépôt
@@ -59,6 +72,8 @@ func _physics_process(delta: float) -> void:
 		var letter := _letter()
 		Log.info("scenario", "Lettre de retour : « %s »" % str(letter.letter.get("objet", "")))
 		Log.info("scenario", "LETTRE_TEST %s %s" % [letter.letter.get("id", ""), "tampon" if "tampon" in str(letter.letter.get("corps", "")) else "?"])
+		if serie != "":
+			_show(letter, "3-lettre-de-retour")
 		_fill_all(false)  # on tamponne l'attestation revenue
 		var pieces := []
 		for pc: Dictionary in quests.current_step()["objectifs"][0]["condition"]["pieces"]:
@@ -67,11 +82,15 @@ func _physics_process(delta: float) -> void:
 			if pieces.has(p.doc_type) and Mail.in_arrival(p):
 				_queue.append(p.prop_id)
 	_drop_next()
+	if quests.is_finished() and serie != "" and _once("vue_accuse"):
+		for p in objects.all():
+			if p.doc_type == "accuse_reception":
+				_show(p, "4-accuse-de-reception")
 	if (quests.is_finished() or _t > TIMEOUT) and _once("rapport"):
 		_report_at = _t
 		_rpc_report.rpc_id(other.peer_id)
 		_report()
-	if _report_at >= 0.0 and _t > _report_at + 1.5:
+	if _report_at >= 0.0 and _t > _report_at + (3.0 if serie != "" else 1.5):
 		get_tree().quit()  # l'hôte part après le client
 
 
@@ -109,6 +128,26 @@ func _fill_all(first: bool) -> void:
 		for box: String in fills.get(p.doc_type, {}):
 			if (p.boxes.get(box, {}) as Dictionary).get("etat", "vide") == "vide":
 				p.fill_box(box, "ok", 1, fills[p.doc_type][box])
+
+
+## Hôte avec écran : l'hôte prend ce document et le regarde de près, puis capture.
+func _show(doc: Prop, shot: String) -> void:
+	var me := _me()
+	var stack: Array[Prop] = objects.carried_by(me.peer_id)["pile"]
+	for p in stack:
+		objects.drop(me.peer_id)
+	objects.pick(me.peer_id, doc.prop_id, false)
+	(me.get_node("Mains") as Hands).keep_document_open = true
+	Interface.show_document(doc)
+	_shot(shot, 0.8)
+
+
+func _shot(shot: String, after: float) -> void:
+	await get_tree().create_timer(after).timeout
+	await RenderingServer.frame_post_draw
+	var path := serie.path_join(shot + ".png")
+	get_viewport().get_texture().get_image().save_png(path)
+	Log.info("scenario", "Capture : " + path)
 
 
 func _letter() -> Prop:
