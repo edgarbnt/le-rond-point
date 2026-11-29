@@ -1,0 +1,74 @@
+# Écrire une quête
+
+> Format des fichiers `data/quetes/<id>.json`, lus par le moteur de quêtes (`scripts/core/quest_engine.gd`, nœud
+> « Quetes », ticket #61). Les quêtes des actes (P8 à P13) s'écrivent ici, sans toucher au code.
+> Exemple complet : [`data/quetes/exemple.json`](../data/quetes/exemple.json).
+
+## Principe
+
+Une quête est une suite d'**étapes**. Chaque étape a des **objectifs** (affichés sur le pense-bête) ; quand tous sont
+faits, l'étape joue ses **actions de fin** et la suivante commence. Quand la dernière est finie, la quête est terminée.
+
+L'hôte fait autorité : c'est lui qui vérifie les objectifs. L'étape en cours et les objectifs faits sont synchronisés
+avec les autres joueurs. Un fichier mal écrit est refusé au chargement avec un avertissement clair dans le journal
+(`tools/godot.sh journaux`, catégorie `quetes`), sans planter le jeu ; un test vérifie toutes les quêtes du dossier.
+
+## Format
+
+```json
+{
+  "id": "exemple",                       // = nom du fichier
+  "titre": "Une première estimation",
+  "etapes": [
+    {
+      "id": "plan",
+      "titre": "Faire chiffrer le carrefour",            // titre de l'étape (pense-bête)
+      "objectifs": [
+        {
+          "id": "plan_a_calculo",
+          "texte": "Apporter le plan de situation à M. Calculo",   // ligne du pense-bête
+          "condition": {"type": "remettre", "document": "plan_situation", "pnj": "calculo"},
+          "reponse": "calculo_estimation"                // réplique du PNJ qui accepte (facultatif)
+        }
+      ],
+      "regles": ["detr-pieces"],             // règles citées (identifiants de data/regles.json), pour « C'est vrai ? »
+      "indices": ["Le plan de situation traîne près du carrefour."],   // indices de la secrétaire générale (#64)
+      "a_la_fin": [{"type": "donner_document", "document": "estimation", "pnj": "calculo", "famille": "orange"}]
+    }
+  ]
+}
+```
+
+## Conditions (`objectifs[].condition`)
+
+| `type` | Champs | Fait quand |
+|---|---|---|
+| `remettre` | `document` (type de `data/documents.json`), `pnj` (rôle), `cases` (facultatif), `garde` (défaut `true`) | Un joueur remet ce document au PNJ (touche d'action face à lui, document en haut de la pile). Toutes les cases doivent être remplies et justes, ou seulement celles de `cases`. Sinon le PNJ le refuse (« Il manque : … »). Avec `garde`, le PNJ garde le document. |
+| `document_complet` | `document` | Un document de ce type a toutes ses cases remplies, sans case fausse. |
+| `poser` | `document`, `pres_de` [x, z], `rayon` (défaut 1 m) | Un document de ce type est posé (pas porté) à cet endroit. |
+| `evenement` | `nom` | Le jeu signale cet événement (`QuestEngine.notify(nom)`) : courrier posté (#62), réplique dite, etc. |
+| `delai` | `secondes` | Ce temps est écoulé depuis le début de l'étape. |
+
+Rôles des PNJ : `secretaire`, `maire`, `entrepreneur`, `calculo`, `conseil_0` à `conseil_3` (`scripts/world/village.gd`).
+
+## Actions de fin (`a_la_fin`)
+
+| `type` | Champs | Effet |
+|---|---|---|
+| `donner_document` | `document`, `pnj`, `famille`, `cases` ({case: valeur} déjà remplies) | Un document neuf, dans les bras du joueur qui a fait avancer la quête (sinon posé devant le PNJ). |
+| `dire` | `pnj`, `replique` (identifiant de `data/dialogues.json`) | Le PNJ dit cette réplique. |
+| `popularite` | `delta` | Popularité (en points). |
+| `budget` | `delta` | Budget (en euros). |
+| `evenement` | `nom` | Signale un événement (peut faire un objectif de l'étape suivante). |
+
+## Répliques
+
+Les répliques sont dans `data/dialogues.json`. Les réponses communes à tous les PNJ (`remise_merci`,
+`remise_incomplet`, `remise_pas_pour_moi`) n'ont pas de `personnage` : l'en-tête de la bulle est celui du PNJ qui
+parle. `{manque}` est remplacé par les cases manquantes.
+
+## Tester une quête
+
+- `tools/godot.sh test` : toutes les quêtes du dossier sont validées.
+- En jeu (hôte) : `--quete=exemple` commence la quête ; `--quete-avancer=4` termine l'étape en cours à 4 s.
+- `QuestEngine.force_next_step()` (débogage) termine l'étape en cours.

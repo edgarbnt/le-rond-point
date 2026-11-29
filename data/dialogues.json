@@ -1,9 +1,53 @@
 {
-  "_description": "Répliques des personnages, par identifiant. « personnage » et « fonction » forment l'en-tête de la bulle. M. Calculo : fiche 02 (bureau d'études Calculo & Associés, tout est « à affiner ») ; réplique de la planche de DA.",
+  "_description": "Répliques des personnages, par identifiant. « personnage » et « fonction » forment l'en-tête de la bulle. M. Calculo : fiche 02 (bureau d'études Calculo & Associés, tout est « à affiner ») ; réplique de la planche de DA. Répliques communes à tous les PNJ (sans « personnage ») : l'en-tête est celui du PNJ qui parle (rôle du village ; « conseil_2 » → « conseil »). {clés} : remplacées par le jeu.",
   "personnages": {
-    "calculo": {"nom": "M. Calculo", "fonction": "bureau d'études"}
+    "calculo": {
+      "nom": "M. Calculo",
+      "fonction": "bureau d'études"
+    },
+    "secretaire": {
+      "nom": "La secrétaire générale",
+      "fonction": "mairie"
+    },
+    "maire": {
+      "nom": "Le maire sortant",
+      "fonction": "mairie"
+    },
+    "entrepreneur": {
+      "nom": "L'entrepreneur",
+      "fonction": "travaux publics"
+    },
+    "conseil": {
+      "nom": "Un conseiller municipal"
+    }
   },
   "repliques": {
-    "calculo_estimation": {"personnage": "calculo", "lignes": ["C'est une première estimation. À affiner."]}
+    "calculo_estimation": {
+      "personnage": "calculo",
+      "lignes": [
+        "C'est une première estimation. À affiner."
+      ]
+    },
+    "remise_merci": {
+      "lignes": [
+        "Merci, je m'en occupe."
+      ]
+    },
+    "remise_incomplet": {
+      "lignes": [
+        "Il manque : {manque}. Revenez quand c'est complet."
+      ]
+    },
+    "remise_pas_pour_moi": {
+      "lignes": [
+        "Ce n'est pas pour moi, ça."
+      ]
+    },
+    "secretaire_estimation_recue": {
+      "personnage": "secretaire",
+      "lignes": [
+        "Estimation reçue, tamponnée. Je la range avec le dossier."
+      ]
+    }
   }
 }

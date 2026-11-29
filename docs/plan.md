@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
 | **Palier en cours** | P5 · Documents et quêtes en données |
-| **Prochaine action** | Ticket #61 · Quêtes en données et moteur de quêtes |
+| **Prochaine action** | Ticket #62 · Courrier, envois, retours différés (lettres de retour) |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 151 tests automatiques + test de coop + partie scriptée à deux : tout passe |
+| **État des tests** | 155 tests automatiques + test de coop + partie scriptée à deux : tout passe |
 
 ## Vue d'ensemble
 
@@ -120,7 +120,7 @@ Vérifié par `tools/godot.sh partie-a-deux` (en CI) ; « c'est drôle » se jug
 - [x] Modèle de document : type, chemise de couleur, cases (champs, signature, tampon, date, agrafe) (#58)
 - [x] Vue rapprochée d'un document (formulaire avec ses cases) (#59)
 - [x] Mini-jeux courts : signer, tamponner, remplir un champ (#60)
-- [ ] Format de quête en données (étapes, conditions, pièces, PNJ) + moteur de quêtes (#61)
+- [x] Format de quête en données (étapes, conditions, pièces, PNJ) + moteur de quêtes (#61, format : `docs/quetes.md`)
 - [ ] Courrier, envois, retours différés (lettres de retour) (#62)
 - [ ] « C'est vrai ? » branché sur `data/regles.json` (seules les règles affichables) (#63)
 - [ ] Pense-bête alimenté par la quête en cours, indices de la secrétaire générale (#64)

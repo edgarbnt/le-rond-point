@@ -60,6 +60,10 @@ extends Node3D
 ##   --examiner=conseil_vert    le joueur local porte ce document et le regarde de près (captures)
 ##   --signer=secretariat_vert@4.7   le joueur local signe ce document qu'il porte à 4,7 s (test de coop)
 ##   --minijeu=champ            avec --examiner : le mini-jeu en cours sur la feuille (captures : signature, tampon, champ)
+##   --quete=exemple            (hôte) commence cette quête (data/quetes/exemple.json) au départ
+##   --quete-avancer=4          (hôte) l'étape en cours est considérée comme faite à 4 s (test de coop)
+##   --expect-quete=1           avec --net-report : QUETE_TEST (quête, étape, objectifs faits), comparée par coop-test ;
+##                              vérifie que l'étape en cours est celle-là
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -73,6 +77,7 @@ var players: Node3D
 var objects: Props
 var stamps: Stamps
 var stats: Stats
+var quests: QuestEngine
 var spawner: MultiplayerSpawner
 var menu: MainMenu
 var game_state: GameState
@@ -100,6 +105,8 @@ var _chair_kicked := false
 var _emoted := false
 var _filled := false
 var _examined := false
+var _quest_started := false
+var _quest_advanced := false
 var _signed := false
 var _bumped := false
 var _throw_seen_at := -1.0
@@ -141,6 +148,8 @@ func _ready() -> void:
 	stats = Stats.new()  # « Statistiques » : tenues par l'hôte, pour les trophées de fin
 	add_child(stats)
 	stats.watch(objects, stamps, village)
+	quests = QuestEngine.new()  # « Quetes » : l'hôte mène la quête en cours (ticket #61)
+	add_child(quests)
 	if _args.get("scenario", "") == "partie-a-deux":
 		var sc := Scenario.new()
 		sc.players = players
@@ -468,6 +477,13 @@ func _physics_process(delta: float) -> void:
 				state = box.split("~")[1]
 				box = box.split("~")[0]
 			doc.fill_box(box, state, 1, value)
+	if me != null and _args.has("quete") and not _quest_started and multiplayer.is_server():
+		_quest_started = true
+		quests.start(str(_args["quete"]))
+	if me != null and _args.has("quete-avancer") and not _quest_advanced and multiplayer.is_server() \
+			and me_time >= float(_args["quete-avancer"]):
+		_quest_advanced = true
+		quests.force_next_step()
 	if me != null and _args.has("examiner") and not _examined and me_time >= 0.5 and multiplayer.is_server():
 		_examined = true  # captures : la feuille ouverte
 		objects.pick(me.peer_id, str(_args["examiner"]), false)
@@ -596,11 +612,15 @@ func _net_report() -> void:
 					line += "%s=%s " % [k, (doc.boxes[k] as Dictionary).get("etat", "?")]
 				Log.info("test", "DOC_TEST %s %s" % [doc.prop_id, line.strip_edges()])
 				doc_ok = not doc.missing_boxes().has("signature")
+		var quest_ok := true
+		if _args.has("expect-quete"):  # l'étape de la quête en cours, vue d'ici
+			Log.info("test", "QUETE_TEST %s %d %s" % [quests.quest_id, quests.step_index, ",".join(quests.done)])
+			quest_ok = quests.step_index == int(_args["expect-quete"])
 		var state_ok := true
 		if _args.has("expect-budget"):  # l'état de la partie est arrivé de l'hôte
 			state_ok = game_state.budget == int(_args["expect-budget"])
 		Log.info("test", "État : budget %d, popularité %.0f %%, %s" % [game_state.budget, game_state.popularity, Ambiance.format_hour(game_state.hour)])
-		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok and topple_ok and fall_ok and stamp_ok and stats_ok and chair_ok and emote_ok and doc_ok else "COOP ÉCHEC")
+		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok and topple_ok and fall_ok and stamp_ok and stats_ok and chair_ok and emote_ok and doc_ok and quest_ok else "COOP ÉCHEC")
 	if not _args.has("quit-at"):
 		get_tree().quit()
 

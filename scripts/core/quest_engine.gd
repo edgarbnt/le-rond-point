@@ -1,0 +1,368 @@
+class_name QuestEngine
+extends Node
+## Le moteur de quêtes (ticket #61), nœud « Quetes ». Les quêtes sont des données : data/quetes/<id>.json
+## (format décrit dans docs/quetes.md). « Les contenus vont dans des fichiers de données, pas en dur dans le code. »
+##
+## L'hôte fait autorité : il reçoit les événements du jeu (un document remis à un PNJ, un document complété, un
+## événement nommé…), vérifie les objectifs de l'étape en cours, joue les actions de fin d'étape et passe à la suivante.
+## L'état (quête, étape, objectifs faits) est synchronisé : le pense-bête des clients le lit (ticket #64).
+
+signal step_changed(step_index: int)  ## sur tous les ordinateurs, quand l'étape change
+signal objective_done(objective_id: String)
+signal quest_finished(quest_id: String)
+
+const DIR := "res://data/quetes"
+const CONDITIONS := ["remettre", "document_complet", "poser", "evenement", "delai"]
+const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
+const ACTIONS := ["donner_document", "dire", "popularite", "budget", "evenement"]
+
+## État synchronisé (écrit par l'hôte).
+var quest_id := ""
+var step_index := -1  ## -1 : pas de quête ; = nombre d'étapes : quête terminée
+var done := []  ## identifiants des objectifs faits dans l'étape en cours
+
+var quest := {}  ## la quête chargée (données)
+var _step_time := 0.0  ## (hôte) temps passé dans l'étape en cours
+var _shown_step := -1
+var _actor := 0  ## (hôte) le dernier joueur qui a fait avancer la quête (il reçoit les documents donnés)
+
+
+func _init() -> void:
+	name = "Quetes"
+	var cfg := SceneReplicationConfig.new()
+	for prop in [":quest_id", ":step_index", ":done"]:
+		var path := NodePath("." + prop)
+		cfg.add_property(path)
+		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
+		cfg.property_set_spawn(path, true)
+	var sync := MultiplayerSynchronizer.new()
+	sync.name = "Sync"
+	sync.replication_config = cfg
+	add_child(sync)
+
+
+func _enter_tree() -> void:
+	set_multiplayer_authority(1)
+
+
+func _ready() -> void:
+	add_to_group("quetes")
+	add_to_group("bug_state")
+
+
+static func current() -> QuestEngine:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.get_first_node_in_group("quetes") as QuestEngine if tree != null else null
+
+
+func is_authority() -> bool:
+	return is_multiplayer_authority()
+
+
+# ---------------------------------------------------------------- chargement et validation
+
+## Charge une quête (data/quetes/<id>.json). Renvoie {} et écrit des avertissements si elle est mal écrite.
+static func load_quest(id: String) -> Dictionary:
+	var path := DIR.path_join(id + ".json")
+	if not FileAccess.file_exists(path):
+		Log.warn("quetes", "Quête introuvable : " + path)
+		return {}
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not d is Dictionary:
+		Log.warn("quetes", "Quête illisible (JSON) : " + path)
+		return {}
+	var problems := validate(d)
+	for p in problems:
+		Log.warn("quetes", "%s : %s" % [id, p])
+	return d if problems.is_empty() else {}
+
+
+## Les problèmes d'une quête (liste vide : elle est bien écrite).
+static func validate(q: Dictionary) -> Array:
+	var out := []
+	if str(q.get("id", "")) == "" or str(q.get("titre", "")) == "":
+		out.append("il manque « id » ou « titre »")
+	var steps: Variant = q.get("etapes", null)
+	if not steps is Array or (steps as Array).is_empty():
+		out.append("il faut au moins une étape (« etapes »)")
+		return out
+	for s: Variant in steps:
+		if not s is Dictionary or not (s as Dictionary).has("id") or not (s as Dictionary).has("objectifs"):
+			out.append("une étape sans « id » ou « objectifs »")
+			continue
+		var step: Dictionary = s
+		for o: Variant in step["objectifs"]:
+			var obj: Dictionary = o if o is Dictionary else {}
+			var cond: Dictionary = obj.get("condition", {})
+			if not CONDITIONS.has(cond.get("type", "")):
+				out.append("étape %s : condition inconnue « %s »" % [step["id"], cond.get("type", "")])
+			if str(obj.get("texte", "")) == "":
+				out.append("étape %s : un objectif sans « texte » (pour le pense-bête)" % step["id"])
+			if cond.get("type", "") in ["remettre", "document_complet", "poser"] and Documents.get_type(str(cond.get("document", ""))).is_empty():
+				out.append("étape %s : document inconnu « %s »" % [step["id"], cond.get("document", "")])
+			if cond.get("type", "") == "remettre" and str(cond.get("pnj", "")) == "":
+				out.append("étape %s : « remettre » sans « pnj »" % step["id"])
+			if cond.get("type", "") == "poser" and not (cond.get("pres_de") is Array and (cond["pres_de"] as Array).size() == 2):
+				out.append("étape %s : « poser » sans « pres_de » [x, z]" % step["id"])
+			if obj.has("reponse") and not Dialogue.has_line(str(obj["reponse"])):
+				out.append("étape %s : réplique inconnue « %s »" % [step["id"], obj["reponse"]])
+		for r: Variant in step.get("regles", []):
+			if not _rule_ids().has(str(r)):
+				out.append("étape %s : règle inconnue « %s » (data/regles.json)" % [step["id"], r])
+		for a: Variant in step.get("a_la_fin", []):
+			if not a is Dictionary or not ACTIONS.has((a as Dictionary).get("type", "")):
+				out.append("étape %s : action inconnue « %s »" % [step["id"], a])
+			elif (a as Dictionary)["type"] == "dire" and not Dialogue.has_line(str((a as Dictionary).get("replique", ""))):
+				out.append("étape %s : réplique inconnue « %s »" % [step["id"], (a as Dictionary).get("replique", "")])
+			elif (a as Dictionary)["type"] == "donner_document" and Documents.get_type(str((a as Dictionary).get("document", ""))).is_empty():
+				out.append("étape %s : document inconnu « %s »" % [step["id"], (a as Dictionary).get("document", "")])
+	return out
+
+
+static func _rule_ids() -> Array:
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/regles.json"))
+	var ids := []
+	if d is Dictionary:
+		for r: Dictionary in (d as Dictionary).get("regles", []):
+			ids.append(str(r.get("id", "")))
+	return ids
+
+
+# ---------------------------------------------------------------- déroulement (hôte)
+
+## Hôte : commence une quête à sa première étape.
+func start(id: String) -> bool:
+	var q := load_quest(id)
+	if q.is_empty():
+		return false
+	quest = q
+	quest_id = id
+	_enter_step(0)
+	Log.info("quetes", "Quête « %s » commencée" % q["titre"])
+	return true
+
+
+func steps() -> Array:
+	if quest.is_empty() and quest_id != "":
+		quest = load_quest(quest_id)  # chez un client : on charge les mêmes données
+	return quest.get("etapes", [])
+
+
+func current_step() -> Dictionary:
+	var s := steps()
+	return s[step_index] if step_index >= 0 and step_index < s.size() else {}
+
+
+func is_finished() -> bool:
+	return step_index >= 0 and step_index >= steps().size()
+
+
+## Les objectifs de l'étape en cours : [{id, texte, fait}], pour le pense-bête.
+func objectives() -> Array:
+	var out := []
+	for o: Dictionary in current_step().get("objectifs", []):
+		out.append({"id": o["id"], "texte": o["texte"], "fait": done.has(o["id"])})
+	return out
+
+
+func _enter_step(index: int) -> void:
+	step_index = index
+	done = []
+	_step_time = 0.0
+	if is_finished():
+		Log.info("quetes", "Quête « %s » terminée" % quest.get("titre", quest_id))
+		quest_finished.emit(quest_id)
+	else:
+		Log.info("quetes", "Étape : %s" % current_step().get("titre", current_step()["id"]))
+
+
+func _physics_process(delta: float) -> void:
+	if _shown_step != step_index:  # sur tous les ordinateurs
+		_shown_step = step_index
+		step_changed.emit(step_index)
+	if not is_authority() or quest.is_empty() or is_finished():
+		return
+	_step_time += delta
+	for o: Dictionary in current_step().get("objectifs", []):
+		if done.has(o["id"]):
+			continue
+		var c: Dictionary = o["condition"]
+		if c["type"] == "delai" and _step_time >= float(c.get("secondes", 0.0)):
+			_complete(o["id"])
+		elif c["type"] == "document_complet" and _any_complete(str(c["document"])):
+			_complete(o["id"])
+		elif c["type"] == "poser" and _any_near(c):
+			_complete(o["id"])
+
+
+func _any_complete(doc_type: String) -> bool:
+	var props := Props.current()
+	if props == null:
+		return false
+	for p in props.all():
+		if p.doc_type == doc_type and p.is_complete() and p.wrong_boxes().is_empty():
+			return true
+	return false
+
+
+## Un document de ce type posé (pas porté) à moins de `rayon` m du point `pres_de` [x, z].
+func _any_near(c: Dictionary) -> bool:
+	var props := Props.current()
+	if props == null:
+		return false
+	var at := Vector2(float(c["pres_de"][0]), float(c["pres_de"][1]))
+	for p in props.all():
+		if p.doc_type == str(c["document"]) and not p.is_carried() \
+				and Vector2(p.global_position.x, p.global_position.z).distance_to(at) <= float(c.get("rayon", 1.0)):
+			return true
+	return false
+
+
+## Les cases qui manquent pour cette condition : toutes les cases, ou seulement `cases` si la condition les nomme.
+static func missing_for(doc: Prop, c: Dictionary) -> Array:
+	var missing := doc.missing_boxes() + doc.wrong_boxes()
+	if c.has("cases"):
+		missing = missing.filter(func(b: String) -> bool: return (c["cases"] as Array).has(b))
+	return missing
+
+
+func _complete(objective_id: String) -> void:
+	if done.has(objective_id):
+		return
+	done = done + [objective_id]  # un nouveau tableau : le synchroniseur voit le changement
+	objective_done.emit(objective_id)
+	Log.info("quetes", "Objectif fait : %s" % objective_id)
+	var all_done := true
+	for o: Dictionary in current_step().get("objectifs", []):
+		all_done = all_done and done.has(o["id"])
+	if all_done:
+		for a: Dictionary in current_step().get("a_la_fin", []):
+			_act(a)
+		_enter_step(step_index + 1)
+
+
+## Hôte : un événement nommé du jeu (« plateforme_deposee »…), provoqué par le joueur `peer` (0 : personne).
+func notify(event_name: String, peer := 0) -> void:
+	if not is_authority() or quest.is_empty() or is_finished():
+		return
+	for o: Dictionary in current_step().get("objectifs", []):
+		var c: Dictionary = o["condition"]
+		if c["type"] == "evenement" and c.get("nom", "") == event_name:
+			if peer != 0:
+				_actor = peer
+			_complete(o["id"])
+
+
+## Le joueur local remet le document du dessus de sa pile au PNJ n° `npc_index` (Village.all_npcs).
+func request_give(id: String, npc_index: int) -> void:
+	if is_authority():
+		give_to(multiplayer.get_unique_id(), id, npc_index)
+	else:
+		_rpc_give.rpc_id(1, id, npc_index)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_give(id: String, npc_index: int) -> void:
+	if is_authority():
+		give_to(multiplayer.get_remote_sender_id(), id, npc_index)
+
+
+## Hôte : vérifie la remise (le joueur porte ce document, il est près du PNJ), la joue et fait répondre le PNJ.
+## Renvoie le résultat de `give`.
+func give_to(peer: int, id: String, npc_index: int) -> String:
+	var props := Props.current()
+	var village := get_tree().get_first_node_in_group("village") as Village
+	var doc := props.find(id) if props != null else null
+	if doc == null or doc.carrier != peer or not doc.is_document() or village == null \
+			or npc_index < 0 or npc_index >= village.all_npcs.size():
+		return "invalide"
+	var npc := village.all_npcs[npc_index]
+	var player := props._player(peer)
+	if player != null and player.global_position.distance_to(npc.global_position) > GIVE_REACH:
+		return "invalide"
+	var role := village.role_of(npc_index)
+	var objective := _objective_for(doc, role)
+	var result := give(peer, doc, role)
+	if result == "":
+		Dialogue.say_line(npc, str(objective.get("reponse", "remise_merci")), role)
+	elif result.begins_with("incomplet:"):
+		Dialogue.say_line(npc, "remise_incomplet", role, {"manque": result.trim_prefix("incomplet:")})
+	else:
+		Dialogue.say_line(npc, "remise_pas_pour_moi", role)
+	return result
+
+
+func _objective_for(doc: Prop, role: String) -> Dictionary:
+	for o: Dictionary in current_step().get("objectifs", []):
+		var c: Dictionary = o["condition"]
+		if not done.has(o["id"]) and c["type"] == "remettre" and c.get("pnj", "") == role and c.get("document", "") == doc.doc_type:
+			return o
+	return {}
+
+
+## Hôte : le joueur `peer` remet le document `doc` au PNJ de rôle `role`. Renvoie "" (accepté : l'objectif est fait),
+## "incomplet:<cases manquantes>" (le PNJ le rend) ou "pas_pour_moi".
+func give(peer: int, doc: Prop, role: String) -> String:
+	if quest.is_empty() or is_finished():
+		return "pas_pour_moi"
+	for o: Dictionary in current_step().get("objectifs", []):
+		var c: Dictionary = o["condition"]
+		if done.has(o["id"]) or c["type"] != "remettre" or c.get("pnj", "") != role or c.get("document", "") != doc.doc_type:
+			continue
+		var missing := missing_for(doc, c)
+		if not missing.is_empty():
+			var names := []
+			for c2: Dictionary in Documents.get_type(doc.doc_type).get("cases", []):
+				if missing.has(c2["id"]):
+					names.append(str(c2.get("libelle", c2["id"])).to_lower())
+			return "incomplet:" + ", ".join(names)
+		Log.info("quetes", "Joueur %d remet %s à %s" % [peer, doc.prop_id, role])
+		_actor = peer
+		var props := Props.current()
+		if props != null and c.get("garde", true):
+			props.remove_prop(doc.prop_id)  # le PNJ le garde
+		_complete(o["id"])
+		return ""
+	return "pas_pour_moi"
+
+
+## Hôte : une action de fin d'étape.
+func _act(a: Dictionary) -> void:
+	var village := get_tree().get_first_node_in_group("village") as Village
+	match a["type"]:
+		"donner_document":  # un document neuf, remis au joueur qui vient d'agir (ou posé près du PNJ)
+			var props := Props.current()
+			var npc: PersonModel = village.npcs.get(a.get("pnj", ""), null) if village != null else null
+			var pos := npc.global_position + npc.global_basis.z * 0.6 + Vector3.UP * 0.3 if npc != null else Vector3.ZERO
+			if props != null:
+				var doc := props.spawn_document(str(a["document"]), pos, a.get("cases", {}),
+					str(a.get("famille", PropModels.DEFAULT_FAMILY)))
+				if doc != null and _actor != 0:
+					props.pick(_actor, doc.prop_id, false)  # dans les bras de celui qui a fait avancer la quête
+		"dire":
+			var npc: PersonModel = village.npcs.get(a.get("pnj", ""), null) if village != null else null
+			if npc != null:
+				Dialogue.say_line(npc, str(a["replique"]))
+		"popularite":
+			var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+			if state != null:
+				state.popularity += float(a.get("delta", 0))
+		"budget":
+			var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+			if state != null:
+				state.budget += int(a.get("delta", 0))
+		"evenement":
+			notify(str(a.get("nom", "")))
+
+
+## Débogage et tests : l'étape en cours est considérée comme faite.
+func force_next_step() -> void:
+	if not is_authority() or quest.is_empty() or is_finished():
+		return
+	for o: Dictionary in current_step().get("objectifs", []):
+		_complete(o["id"])
+
+
+## Pour les rapports de bug (F8).
+func bug_state() -> Dictionary:
+	return {"quete": quest_id, "etape": step_index, "faits": done}

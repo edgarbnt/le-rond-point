@@ -38,7 +38,9 @@ static func say(speaker: Node3D, text: String, header := "") -> void:
 
 
 ## Fait dire une réplique de data/dialogues.json (toutes ses lignes, l'une après l'autre).
-static func say_line(speaker: Node3D, line_id: String) -> void:
+## `who` : le personnage qui parle (data/dialogues.json, « personnages »), si la réplique n'en fixe pas un
+## (les répliques communes à tous les PNJ). `params` remplace les {clés} du texte.
+static func say_line(speaker: Node3D, line_id: String, who := "", params := {}) -> void:
 	var d := current()
 	if d == null:
 		return
@@ -46,10 +48,27 @@ static func say_line(speaker: Node3D, line_id: String) -> void:
 	if line.is_empty():
 		Log.warn("dialogues", "Réplique inconnue : " + line_id)
 		return
-	var who: Dictionary = d._data.get("personnages", {}).get(line.get("personnage", ""), {})
-	var header := "%s · %s" % [who.get("nom", "?"), who.get("fonction", "")] if who.has("fonction") else str(who.get("nom", ""))
+	var header := header_of(str(line.get("personnage", who)))
 	for text: String in line.get("lignes", []):
-		say(speaker, text, header)
+		say(speaker, text.format(params), header)
+
+
+## L'en-tête de bulle d'un personnage : « M. Calculo · bureau d'études ».
+static func header_of(character: String) -> String:
+	var d := current()
+	if d == null:
+		return ""
+	var all: Dictionary = d._data.get("personnages", {})
+	var who: Dictionary = all.get(character, all.get(character.rsplit("_", true, 1)[0], {}))  # « conseil_2 » → « conseil »
+	if who.is_empty():
+		return ""
+	return "%s · %s" % [who.get("nom", "?"), who.get("fonction", "")] if who.has("fonction") else str(who.get("nom", ""))
+
+
+## Une réplique existe-t-elle ? (validation des quêtes)
+static func has_line(line_id: String) -> bool:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+	return parsed is Dictionary and (parsed as Dictionary).get("repliques", {}).has(line_id)
 
 
 static func current() -> Dialogue:

@@ -110,6 +110,31 @@ func find(id: String) -> Prop:
 	return get_node_or_null(id) as Prop
 
 
+## Hôte : un document neuf apparaît (une quête le donne, ticket #61). Ses cases peuvent être déjà remplies :
+## `filled` = {case: valeur}. Renvoie le document créé.
+func spawn_document(doc_type: String, pos: Vector3, filled := {}, family := PropModels.DEFAULT_FAMILY) -> Prop:
+	var n := 1
+	while find("%s_%d" % [doc_type, n]) != null:
+		n += 1
+	var id := "%s_%d" % [doc_type, n]
+	var p := spawner.spawn({"id": id, "type": "chemise", "famille": family, "document": doc_type,
+		"position": [pos.x, pos.y, pos.z]}) as Prop
+	for box: String in filled:
+		p.fill_box(box, "ok", 0, str(filled[box]))
+	Log.info("objets", "Nouveau document : %s (%s)" % [id, doc_type])
+	return p
+
+
+## Hôte : un objet disparaît (un PNJ garde le document qu'on lui a remis). Les autres ordinateurs suivent (spawner).
+func remove_prop(id: String) -> void:
+	var p := find(id)
+	if p == null:
+		return
+	remove_child(p)
+	p.queue_free()
+	Log.info("objets", "%s disparaît" % id)
+
+
 ## Débogage et tests réseau : l'hôte donne un coup à un objet.
 func kick(id: String, impulse: Vector3) -> void:
 	var p := find(id)

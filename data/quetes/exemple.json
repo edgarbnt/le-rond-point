@@ -1,0 +1,68 @@
+{
+  "_description": "Quête d'exemple (ticket #61) : petite boucle de la fiche 02, pour tester le moteur. Format : docs/quetes.md.",
+  "id": "exemple",
+  "titre": "Une première estimation",
+  "etapes": [
+    {
+      "id": "plan",
+      "titre": "Faire chiffrer le carrefour",
+      "objectifs": [
+        {
+          "id": "plan_a_calculo",
+          "texte": "Apporter le plan de situation à M. Calculo",
+          "condition": {
+            "type": "remettre",
+            "document": "plan_situation",
+            "pnj": "calculo"
+          },
+          "reponse": "calculo_estimation"
+        }
+      ],
+      "regles": [
+        "detr-pieces"
+      ],
+      "indices": [
+        "Le plan de situation traîne près du carrefour, dans une chemise orange."
+      ],
+      "a_la_fin": [
+        {
+          "type": "donner_document",
+          "document": "estimation",
+          "pnj": "calculo",
+          "famille": "orange"
+        }
+      ]
+    },
+    {
+      "id": "estimation",
+      "titre": "Enregistrer l'estimation",
+      "objectifs": [
+        {
+          "id": "estimation_a_secretaire",
+          "texte": "Faire tamponner l'estimation « reçu » et la remettre à la secrétaire générale",
+          "condition": {
+            "type": "remettre",
+            "document": "estimation",
+            "pnj": "secretaire",
+            "cases": [
+              "tampon_recu"
+            ]
+          },
+          "reponse": "secretaire_estimation_recue"
+        }
+      ],
+      "regles": [
+        "secretaire-general"
+      ],
+      "indices": [
+        "Le tampon dateur est sur le comptoir du secrétariat."
+      ],
+      "a_la_fin": [
+        {
+          "type": "popularite",
+          "delta": 1
+        }
+      ]
+    }
+  ]
+}
