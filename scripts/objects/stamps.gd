@@ -35,7 +35,8 @@ static func current() -> Stamps:
 
 # ---------------------------------------------------------------- viser
 
-## Ce que le joueur tamponnerait maintenant : {kind, id, pos, normal} (pos et normal dans le repère de la cible),
+## Ce que le joueur tamponnerait maintenant : {kind, id, pos, normal} (pos et normal dans le repère de la cible :
+## pour un personnage, le repère de son corps, voir PersonModel.mark_anchor),
 ## ou {} s'il n'y a rien devant lui. kind : "objet", "joueur", "pnj" ou "decor".
 func aim(player: Player) -> Dictionary:
 	var space := player.get_world_3d().direct_space_state
@@ -66,13 +67,13 @@ func describe_hit(collider: Object, point: Vector3, normal: Vector3) -> Dictiona
 	elif collider is Player:
 		kind = "joueur"
 		id = str((collider as Player).peer_id)
-		anchor = (collider as Player).model
+		anchor = (collider as Player).model.mark_anchor()
 	else:
 		var npc := _npc_near(point)
 		if npc >= 0:
 			kind = "pnj"
 			id = str(npc)
-			anchor = _village().all_npcs[npc]
+			anchor = _village().all_npcs[npc].mark_anchor()
 	var inv := anchor.global_transform.affine_inverse()
 	return {"kind": kind, "id": id, "pos": inv * point, "normal": (inv.basis * normal).normalized()}
 
@@ -164,11 +165,11 @@ func _anchor(kind: String, id: String) -> Node3D:
 			return props.find(id) if props != null else null
 		"joueur":
 			var p := _player(int(id))
-			return p.model if p != null else null
+			return p.model.mark_anchor() if p != null else null
 		"pnj":
 			var v := _village()
 			var i := int(id)
-			return v.all_npcs[i] if v != null and i >= 0 and i < v.all_npcs.size() else null
+			return v.all_npcs[i].mark_anchor() if v != null and i >= 0 and i < v.all_npcs.size() else null
 	return self
 
 
@@ -178,10 +179,10 @@ func _player(peer: int) -> Player:
 	return players_root.get_node_or_null(str(peer)) as Player
 
 
-## Marques collées sur ce nœud (tests).
+## Marques collées sur ce nœud ou l'un de ses enfants (tests) : un personnage compte les marques de son corps.
 func marks_on(anchor: Node) -> int:
 	var n := 0
 	for m in marks:
-		if is_instance_valid(m) and m.get_parent() == anchor:
+		if is_instance_valid(m) and (m.get_parent() == anchor or anchor.is_ancestor_of(m)):
 			n += 1
 	return n

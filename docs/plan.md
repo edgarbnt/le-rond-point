@@ -13,10 +13,10 @@
 | | |
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
-| **Palier en cours** | P4 · Objets physiques et chaos |
-| **Prochaine action** | Ticket #33 · Captures, partie à 2 et clôture du palier P4 |
+| **Palier en cours** | P5 · Documents et quêtes en données |
+| **Prochaine action** | Ticket #58 · Modèle de document : type, chemise, cases (en données) |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 137 tests automatiques + test de coop (expressions, état de la partie, bulles, objets poussé et lancé, client bousculé, hôte tamponné, statistiques, chaise poussée, émote) : tout passe |
+| **État des tests** | 138 tests automatiques + test de coop + partie scriptée à deux (passe, tampon, bousculade) : tout passe |
 
 ## Vue d'ensemble
 
@@ -26,8 +26,8 @@
 | P1 | Socle technique (Godot, village, déplacement, coop locale) | ✅ |
 | P2 | Outillage qualité (journaux, bugs, tests, débogage, plan, organisation GitHub) | ✅ |
 | P3 | Nouveau look (DA dans Godot) | ✅ |
-| P4 | Objets physiques et chaos, synchronisés en coop | 🔄 |
-| P5 | Documents, quêtes en données, « C'est vrai ? » | ⏳ |
+| P4 | Objets physiques et chaos, synchronisés en coop | ✅ |
+| P5 | Documents, quêtes en données, « C'est vrai ? » | 🔄 |
 | P6 | Tranche verticale : cinématique + journée 1 (élections) jouable | ⏳ |
 | P7 | Lobby, rôles, solo (stagiaire), sauvegarde | ⏳ |
 | P8 | Acte « Le projet » (journées 2 – 3) | ⏳ |
@@ -100,7 +100,7 @@
 Écarts restants, non bloquants, en tickets : pluie (#15), ombres et ciel (#23), logo badge et icône (#25) en P18 ;
 date de l'éphéméride selon la journée (#24) en P6.
 
-## P4 · Objets physiques et chaos 🔄
+## P4 · Objets physiques et chaos ✅
 
 - [x] Objets portables : prendre, porter (outil en main + pile dans les bras), poser, lancer (#26, #27, #28)
 - [x] Pile qui vacille, chute au-delà d'environ 6 documents dans un virage (#29)
@@ -112,19 +112,20 @@ date de l'éphéméride selon la journée (#24) en P6.
 - [x] Émotes : applaudir, râler, montrer du doigt (ping), klaxon (#36)
 - [x] Test automatique : un objet lancé par le client arrive au même endroit chez l'hôte (#28 ; partie à 2 et clôture : #33)
 
-**Terminé quand** : à 2 en réseau, on se lance un dossier, on se bouscule, on se tamponne, et c'est drôle.
+**Terminé quand** : à 2 en réseau, on se lance un dossier, on se bouscule, on se tamponne, et c'est drôle. ✔
+Vérifié par `tools/godot.sh partie-a-deux` (en CI) ; « c'est drôle » se juge sur la série de captures (`SERIE=dossier`).
 
-## P5 · Documents et quêtes en données ⏳
+## P5 · Documents et quêtes en données 🔄
 
-- [ ] Modèle de document : type, chemise de couleur, cases (champs, signature, tampon, date, agrafe)
-- [ ] Vue rapprochée d'un document (formulaire avec ses cases)
-- [ ] Mini-jeux courts : signer, tamponner, remplir un champ
-- [ ] Format de quête en données (étapes, conditions, pièces, PNJ) + moteur de quêtes
-- [ ] Courrier, envois, retours différés (lettres de retour)
-- [ ] « C'est vrai ? » branché sur `data/regles.json` (seules les règles affichables)
-- [ ] Pense-bête alimenté par la quête en cours, indices de la secrétaire générale
-- [ ] Portage de la quête DETR du prototype comme premier essai
-- [ ] Tests : une quête se termine par un chemin scripté ; un document incomplet revient
+- [ ] Modèle de document : type, chemise de couleur, cases (champs, signature, tampon, date, agrafe) (#58)
+- [ ] Vue rapprochée d'un document (formulaire avec ses cases) (#59)
+- [ ] Mini-jeux courts : signer, tamponner, remplir un champ (#60)
+- [ ] Format de quête en données (étapes, conditions, pièces, PNJ) + moteur de quêtes (#61)
+- [ ] Courrier, envois, retours différés (lettres de retour) (#62)
+- [ ] « C'est vrai ? » branché sur `data/regles.json` (seules les règles affichables) (#63)
+- [ ] Pense-bête alimenté par la quête en cours, indices de la secrétaire générale (#64)
+- [ ] Portage de la quête DETR du prototype comme premier essai (#65)
+- [ ] Tests : une quête se termine par un chemin scripté ; un document incomplet revient (#61, #62, #65 ; clôture : #66)
 
 **Terminé quand** : la quête DETR se joue de bout en bout à partir de fichiers de données.
 

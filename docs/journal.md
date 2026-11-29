@@ -3,6 +3,28 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Partie à deux et clôture du palier P4 (ticket #33)
+
+**Fait**
+- **Partie scriptée à deux** (`tools/godot.sh partie-a-deux`, en CI ; `scripts/core/scenario.gd`) : les deux joueurs
+  côte à côte ; le client fait une passe à l'hôte, qui l'attrape ; l'hôte le tamponne puis le bouscule ; les
+  statistiques des deux joueurs sont identiques des deux côtés. L'hôte mène la partie et dit au client quand agir.
+  `SERIE=dossier` : l'hôte joue avec un écran et prend une capture à chaque étape (pour juger si c'est drôle).
+- Captures de référence du palier : objets de la mairie, porter, viser, pile penchée, bousculade, tampon, chaise,
+  émotes (`tools/captures.json`, 18 vues).
+- Bugs trouvés par la partie à deux, corrigés :
+  - le point de départ d'un lancer était calculé par l'hôte avec l'orientation du lanceur reçue en retard : la passe
+    partait du mauvais côté. Le lanceur envoie maintenant son point de départ (accepté s'il est près de lui) ;
+  - la marque de tampon d'un collègue restait en l'air quand il tombait : les marques sont collées au corps
+    (`PersonModel.mark_anchor`), qui suit la chute. Test ajouté.
+- **Palier P4 clos**, P5 en cours. Tickets P5 créés dans le jalon : #58 modèle de document, #59 vue rapprochée,
+  #60 mini-jeux, #61 quêtes en données, #62 courrier et lettres de retour, #63 « C'est vrai ? », #64 pense-bête et
+  indices, #65 quête DETR, #66 clôture.
+
+**Décisions notables**
+- Le critère « c'est drôle » ne se teste pas automatiquement : la série de captures de la partie à deux est envoyée
+  à l'auteur.
+
 ## 29/11/2026 · Émotes et klaxon (ticket #36)
 
 **Fait**

@@ -4,6 +4,7 @@
 #   tools/godot.sh shot sortie.png [--args]     capture d'écran (écran virtuel xvfb ; SHOT_SIZE=1920x1080 pour changer la taille)
 #   tools/godot.sh run                          lance le jeu (avec écran)
 #   tools/godot.sh coop-test                    lance un hôte + un client en local et vérifie la coop
+#   tools/godot.sh partie-a-deux                partie scriptée à 2 : passe, tampon, bousculade (SERIE=/dossier : captures)
 #   tools/godot.sh captures [dossier]           série de captures de référence (liste : tools/captures.json)
 #   tools/godot.sh journaux                     affiche le dernier journal de partie
 #   tools/godot.sh import                       importe les ressources
@@ -79,6 +80,30 @@ case "$cmd" in
     echo "--- objet lâché par le client bousculé : écart hôte / client = ${ecart_p:-inconnu} m"
     pile_ok="$(awk -v e="${ecart_p:-99}" 'BEGIN { print (e < 0.3 ? "oui" : "non") }')"
     grep -q "COOP OK" "$logs/hote.txt" && grep -q "COOP OK" "$logs/client.txt" && [ "$objets_ok" = "oui" ] && [ "$lancer_ok" = "oui" ] && [ "$pile_ok" = "oui" ] && [ "$stats_ok" = "oui" ] && [ "$chaise_ok" = "oui" ] && [ "$emote_ok" = "oui" ] && echo "Coop : OK" || { echo "Coop : ÉCHEC"; exit 1; } ;;
+  partie-a-deux)
+    # partie scriptée à 2 (ticket #33) : passe, tampon, bousculade ; statistiques identiques des deux côtés.
+    # SERIE=/dossier : l'hôte joue avec un écran virtuel et prend une capture à chaque étape (plus lent).
+    ensure; import
+    logs="$(mktemp -d)"
+    if [ -n "${SERIE:-}" ]; then
+      mkdir -p "$SERIE"
+      xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 10 --path "$ROOT" -- \
+        --host --scenario=partie-a-deux --serie="$(realpath "$SERIE")" --sans-interface >"$logs/hote.txt" 2>&1 &
+    else
+      "$BIN" --headless --path "$ROOT" -- --host --scenario=partie-a-deux >"$logs/hote.txt" 2>&1 &
+    fi
+    host_pid=$!
+    sleep 2
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --scenario=partie-a-deux >"$logs/client.txt" 2>&1 || true
+    wait "$host_pid" || true
+    echo "--- hôte";   grep -E "\[scenario\]|ERROR" "$logs/hote.txt" || true
+    echo "--- client"; grep -E "\[scenario\]|ERROR" "$logs/client.txt" || true
+    j() { grep -o "STATS_$2 .*" "$1" | head -1; }
+    same="$([ -n "$(j "$logs/hote.txt" J1)" ] && [ "$(j "$logs/hote.txt" J1)" = "$(j "$logs/client.txt" J1)" ] \
+      && [ "$(j "$logs/hote.txt" J2)" = "$(j "$logs/client.txt" J2)" ] && echo oui || echo non)"
+    echo "--- statistiques identiques des deux côtés : $same"
+    grep -q "PARTIE OK" "$logs/hote.txt" && grep -q "PARTIE OK" "$logs/client.txt" && [ "$same" = "oui" ] \
+      && echo "Partie à deux : OK" || { echo "Partie à deux : ÉCHEC"; exit 1; } ;;
   captures)
     ensure; import
     dir="$(realpath -m "${1:-$ROOT/.tools/captures}")"

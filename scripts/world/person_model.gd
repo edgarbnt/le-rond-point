@@ -444,6 +444,12 @@ func _apply_tumble(delta: float) -> void:
 	head.position = Vector3(0, HEAD_Y + absf(sin(t * 11.0)) * 0.12 * exp(-t * 2.5), 0)
 
 
+## Là où se collent les marques de tampon (ticket #31) : le corps, qui suit la chute en poupée de chiffon.
+## Repère du corps : à l'échelle de la planche (avant SCALE), tête centrée à HEAD_Y.
+func mark_anchor() -> Node3D:
+	return _body if _body != null else self
+
+
 ## Main droite (bout du bras droit), dans le repère du monde : là où se tient l'outil.
 func right_hand() -> Transform3D:
 	return arms[0].global_transform * Transform3D(Basis.IDENTITY, Vector3(0, -0.42, 0.05))
