@@ -3,6 +3,21 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Clôture du palier P5, tickets du palier P6 (ticket #66)
+
+**Fait**
+- P5 « Documents et quêtes en données » terminé : documents à cases, vue rapprochée, mini-jeux, quêtes en données,
+  courrier et lettres de retour, « C'est vrai ? », pense-bête et indices, quête DETR jouable de bout en bout (vérifiée
+  en CI par `tools/godot.sh partie-detr`).
+- Captures de référence du palier : `19` à `29` (document, mini-jeux, remise, lettre de retour, courrier,
+  « C'est vrai ? », indice, plateforme, accusé de réception).
+- `SERIE=dossier tools/godot.sh partie-detr` : série de 4 captures de la partie DETR à deux (M. Calculo, session
+  expirée, lettre de retour, accusé de réception), envoyée à l'auteur.
+- La plateforme ne parle plus à chaque pièce déposée (les bulles s'empilaient) : le pense-bête montre l'avancement,
+  elle annonce seulement le dossier complet.
+- Tickets du palier P6 créés : #76 (journées), #77 (cinématique), #78 (campagne), #79 (scrutin et installation),
+  #80 (popularité de départ), #81 (clôture) ; déjà rattachés : #24, #37, #38.
+
 ## 29/11/2026 · La quête DETR en données, jouable de bout en bout (ticket #65)
 
 **Fait**

@@ -13,8 +13,8 @@
 | | |
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
-| **Palier en cours** | P5 · Documents et quêtes en données |
-| **Prochaine action** | Ticket #66 · Clôture du palier P5 et création des tickets P6 |
+| **Palier en cours** | P6 · Tranche verticale : journée 1 |
+| **Prochaine action** | Ticket #76 · Système de journées (horloge, guichet, pause déjeuner, ellipses) |
 | **Version du jeu** | 0.2.0 |
 | **État des tests** | 169 tests automatiques + test de coop + parties scriptées à deux (P4 et quête DETR) : tout passe |
 
@@ -27,8 +27,8 @@
 | P2 | Outillage qualité (journaux, bugs, tests, débogage, plan, organisation GitHub) | ✅ |
 | P3 | Nouveau look (DA dans Godot) | ✅ |
 | P4 | Objets physiques et chaos, synchronisés en coop | ✅ |
-| P5 | Documents, quêtes en données, « C'est vrai ? » | 🔄 |
-| P6 | Tranche verticale : cinématique + journée 1 (élections) jouable | ⏳ |
+| P5 | Documents, quêtes en données, « C'est vrai ? » | ✅ |
+| P6 | Tranche verticale : cinématique + journée 1 (élections) jouable | 🔄 |
 | P7 | Lobby, rôles, solo (stagiaire), sauvegarde | ⏳ |
 | P8 | Acte « Le projet » (journées 2 – 3) | ⏳ |
 | P9 | Acte « Le budget » (journée 4) | ⏳ |
@@ -115,7 +115,7 @@ date de l'éphéméride selon la journée (#24) en P6.
 **Terminé quand** : à 2 en réseau, on se lance un dossier, on se bouscule, on se tamponne, et c'est drôle. ✔
 Vérifié par `tools/godot.sh partie-a-deux` (en CI) ; « c'est drôle » se juge sur la série de captures (`SERIE=dossier`).
 
-## P5 · Documents et quêtes en données 🔄
+## P5 · Documents et quêtes en données ✅
 
 - [x] Modèle de document : type, chemise de couleur, cases (champs, signature, tampon, date, agrafe) (#58)
 - [x] Vue rapprochée d'un document (formulaire avec ses cases) (#59)
@@ -125,20 +125,21 @@ Vérifié par `tools/godot.sh partie-a-deux` (en CI) ; « c'est drôle » se jug
 - [x] « C'est vrai ? » branché sur `data/regles.json` (seules les règles affichables) (#63)
 - [x] Pense-bête alimenté par la quête en cours, indices de la secrétaire générale (#64)
 - [x] Portage de la quête DETR du prototype comme premier essai (#65)
-- [ ] Tests : une quête se termine par un chemin scripté ; un document incomplet revient (#61, #62, #65 ; clôture : #66)
+- [x] Tests : une quête se termine par un chemin scripté ; un document incomplet revient (#61, #62, #65 ; clôture : #66)
 
-**Terminé quand** : la quête DETR se joue de bout en bout à partir de fichiers de données.
+**Terminé quand** : la quête DETR se joue de bout en bout à partir de fichiers de données. ✔
+Vérifié par `tools/godot.sh partie-detr` (en CI) ; série de captures avec `SERIE=dossier`.
 
-## P6 · Tranche verticale : journée 1 ⏳
+## P6 · Tranche verticale : journée 1 🔄
 
-- [ ] Système de journées (horloge, ouverture, pause déjeuner, ellipses, éphéméride)
+- [ ] Système de journées (horloge, ouverture, pause déjeuner, ellipses, éphéméride) (#76, avec #24)
 - [ ] Défis secrets entre coéquipiers, un par joueur et par journée (#37)
 - [ ] Pause déjeuner jouable : pétanque, boulettes de papier (#38)
-- [ ] Argument de débogage pour aller directement à une journée (`--jour=5`)
-- [ ] Cinématique dans la voiture
-- [ ] Campagne (tutoriel intégré), bureau de vote, dépouillement, installation du conseil
-- [ ] Popularité de départ calculée
-- [ ] Captures et partie scriptée automatique de la journée 1
+- [ ] Argument de débogage pour aller directement à une journée (`--jour=5`) (#76)
+- [ ] Cinématique dans la voiture (#77)
+- [ ] Campagne (tutoriel intégré) (#78), bureau de vote, dépouillement, installation du conseil (#79)
+- [ ] Popularité de départ calculée (#80)
+- [ ] Captures et partie scriptée automatique de la journée 1 (#81)
 
 **Terminé quand** : on joue la journée 1 à 2 ou 4, du lancement à « Six mois plus tard… ».
 

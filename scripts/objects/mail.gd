@@ -144,14 +144,14 @@ func send(doc: Prop, online := false) -> void:
 		got.append(item)
 		dossiers[oid] = got
 		var total := (objective["condition"]["pieces"] as Array).size()
-		quests.set_progress(oid, "%d/%d" % [got.size(), total])
-		if online:
-			_platform_says("Pièce déposée (%d sur %d)." % [got.size(), total])
+		quests.set_progress(oid, "%d/%d" % [got.size(), total])  # le pense-bête montre l'avancement
 		Log.info("courrier", "Pièce du dossier : %s (%d/%d)" % [doc.doc_type, got.size(), total])
 		if got.size() < total:
 			return
 		dossiers.erase(oid)
 		quests.set_progress(oid, "")
+		if online:
+			_platform_says("Dossier complet : %d pièces transmises. Un accusé de réception vous sera adressé." % total)
 		_queue(got, judge_dossier(got, objective), oid)
 		return
 	_queue([item], judge(item, objective), objective.get("id", ""))
