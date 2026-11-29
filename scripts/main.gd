@@ -46,6 +46,9 @@ extends Node3D
 ##   --expect-tampon            avec --net-report : vérifie que l'hôte porte une marque de tampon (TAMPON_TEST)
 ##   --marques                  (hôte) pose des marques de tampon sur une chemise et sur M. Calculo (captures)
 ##   --expect-stats             avec --net-report : affiche STATS (compteurs du joueur client), comparés par coop-test
+##   --assis=place_chaise       (hôte) le joueur local s'assoit sur cette chaise à 1 s (test de coop, captures)
+##   --pousser-chaise=4         (hôte) la chaise du joueur local reçoit un coup à 4 s (test de coop)
+##   --expect-chaise            avec --net-report : CHAISE_TEST (position de la chaise, l'hôte assis dessus), comparée par coop-test
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -81,6 +84,8 @@ var _face_seen := false
 var _also_picked := false
 var _stamped := false
 var _marked := false
+var _seated := false
+var _chair_kicked := false
 var _bumped := false
 var _throw_seen_at := -1.0
 var _me_since := -1.0  ## moment où le joueur local est apparu (un client attend la connexion : durée variable)
@@ -396,6 +401,15 @@ func _physics_process(delta: float) -> void:
 		stamps.stamp(me.peer_id, {"kind": "objet", "id": "place_kraft", "pos": Vector3(0.05, 0.021, 0.0), "normal": Vector3.UP})
 		var calculo := village.all_npcs.find(village.npcs["calculo"])
 		stamps.stamp(me.peer_id, {"kind": "pnj", "id": str(calculo), "pos": Vector3(0.0, 0.97, 0.235), "normal": Vector3.BACK})  # sur le front
+	if me != null and _args.has("assis") and not _seated and me_time >= 1.0 and multiplayer.is_server():
+		_seated = true
+		objects.request_sit(str(_args["assis"]))
+	if me != null and _args.has("pousser-chaise") and not _chair_kicked and _sim_time >= float(_args["pousser-chaise"]) \
+			and multiplayer.is_server():
+		_chair_kicked = true  # test de coop : comme si un collègue avait poussé la chaise de l'hôte
+		var chair := objects.chair_of(me.peer_id)
+		if chair != null:
+			objects.kick(chair.prop_id, Vector3(0, 0, -2.2) * chair.mass)
 	if me != null and _args.has("tomber") and not _fell and me_time >= float(_args["tomber"]):
 		_fell = true  # captures : le joueur local est renversé
 		me.knock_down(me.forward())
@@ -469,11 +483,23 @@ func _net_report() -> void:
 						line += "%s=%d " % [c, stats.get_count(p.peer_id, c)]
 					Log.info("test", "STATS %s" % line.strip_edges())
 					stats_ok = stats.get_count(p.peer_id, "lancers") > 0 and stats.get_count(p.peer_id, "tampon_collegues") > 0
+		var chair_ok := true
+		if _args.has("expect-chaise"):  # la chaise de l'hôte a roulé, l'hôte est assis dessus, vu d'ici
+			var chair := objects.find("place_chaise")
+			var host := players.get_node_or_null("1") as Player
+			if chair == null or host == null:
+				chair_ok = false
+			else:
+				var c := chair.global_position
+				var gap := Vector2(host.global_position.x - c.x, host.global_position.z - c.z).length()
+				Log.info("test", "CHAISE_TEST %.3f %.3f %.3f (passager %d, à %.2f m de l'assise, a roulé de %.2f m)"
+					% [c.x, c.y, c.z, chair.rider, gap, c.distance_to(chair.home.origin)])
+				chair_ok = chair.rider == 1 and gap < 0.4 and c.distance_to(chair.home.origin) > 0.8
 		var state_ok := true
 		if _args.has("expect-budget"):  # l'état de la partie est arrivé de l'hôte
 			state_ok = game_state.budget == int(_args["expect-budget"])
 		Log.info("test", "État : budget %d, popularité %.0f %%, %s" % [game_state.budget, game_state.popularity, Ambiance.format_hour(game_state.hour)])
-		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok and topple_ok and fall_ok and stamp_ok and stats_ok else "COOP ÉCHEC")
+		Log.info("test", "COOP OK" if ok and someone_moved and faces_ok and state_ok and dialogue_ok and objects_ok and carry_ok and throw_ok and topple_ok and fall_ok and stamp_ok and stats_ok and chair_ok else "COOP ÉCHEC")
 	if not _args.has("quit-at"):
 		get_tree().quit()
 

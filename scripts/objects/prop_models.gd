@@ -3,7 +3,8 @@ extends RefCounted
 ## Apparence des objets qu'on manipule (piste H : volumes cubiques, matière peinte, sans contour).
 ## Tailles à l'échelle des personnages à grosse tête : une chemise doit se lire à la distance de la caméra.
 
-const KINDS := ["chemise", "tampon", "stylo"]
+const KINDS := ["chemise", "tampon", "stylo", "chaise"]
+const VEHICLES := ["chaise"]  ## on ne les porte pas : on s'assoit dessus (ticket #35)
 const TOOLS := ["tampon", "stylo"]  ## outils (une main) ; le reste est un document (pile dans les bras)
 const DEFAULT_FAMILY := "kraft"
 
@@ -12,8 +13,10 @@ const SIZES := {
 	"chemise": Vector3(0.38, 0.04, 0.29),
 	"tampon": Vector3(0.12, 0.16, 0.08),
 	"stylo": Vector3(0.24, 0.03, 0.03),
+	"chaise": Vector3(0.5, 0.5, 0.5),  ## pied et assise ; le dossier dépasse (sans collision)
 }
-const MASSES := {"chemise": 0.4, "tampon": 0.35, "stylo": 0.05}
+const MASSES := {"chemise": 0.4, "tampon": 0.35, "stylo": 0.05, "chaise": 8.0}
+const SEAT_HEIGHT := 0.48  ## dessus de l'assise, depuis le sol
 
 
 static func size(kind: String) -> Vector3:
@@ -26,6 +29,11 @@ static func mass(kind: String) -> float:
 
 static func is_hand_tool(kind: String) -> bool:
 	return TOOLS.has(kind)
+
+
+## Peut-on le prendre dans ses mains ? (pas une chaise)
+static func is_carriable(kind: String) -> bool:
+	return not VEHICLES.has(kind)
 
 
 ## Adjectif de couleur accordé avec « chemise » (féminin).
@@ -42,6 +50,8 @@ static func display_name(kind: String, family := DEFAULT_FAMILY) -> String:
 			return "le tampon"
 		"stylo":
 			return "le stylo"
+		"chaise":
+			return "la chaise"
 	return "la chemise " + FAMILY_ADJECTIVES.get(family, "kraft")
 
 
@@ -58,6 +68,8 @@ static func build(kind: String, family := DEFAULT_FAMILY) -> Node3D:
 			_build_stamp(root)
 		"stylo":
 			_build_pen(root)
+		"chaise":
+			_build_chair(root)
 		_:
 			_build_folder(root, family)
 	return root
@@ -96,6 +108,21 @@ static func _build_stamp(root: Node3D) -> void:
 	_box(root, "Corps", Vector3(s.x, 0.045, s.z), Vector3(0, bottom + 0.036, 0), Palette.WOOD_DARK)
 	_box(root, "Col", Vector3(0.035, 0.05, 0.035), Vector3(0, bottom + 0.083, 0), Palette.WOOD)
 	_box(root, "Pommeau", Vector3(0.075, 0.055, 0.065), Vector3(0, bottom + 0.133, 0), Palette.WOOD)
+
+
+## Chaise de bureau à roulettes : piétement en étoile, roulettes, vérin, assise et dossier rembourrés.
+static func _build_chair(root: Node3D) -> void:
+	var bottom := -size("chaise").y / 2.0
+	var fabric := Palette.BLUE.darkened(0.25)
+	for a in [0.0, PI / 2.5, PI * 2 / 2.5, PI * 3 / 2.5, PI * 4 / 2.5]:  # cinq branches
+		var branch := _box(root, "Branche", Vector3(0.05, 0.04, 0.26), Vector3(0, bottom + 0.07, 0), Palette.METAL)
+		branch.rotation.y = a
+		branch.position += Vector3(sin(a), 0, cos(a)) * 0.13
+		_box(root, "Roulette", Vector3(0.05, 0.05, 0.05), Vector3(sin(a) * 0.24, bottom + 0.025, cos(a) * 0.24), Palette.INK)
+	_box(root, "Verin", Vector3(0.05, 0.26, 0.05), Vector3(0, bottom + 0.22, 0), Palette.METAL)
+	_box(root, "Corps", Vector3(0.48, 0.09, 0.48), Vector3(0, bottom + SEAT_HEIGHT - 0.045, 0), fabric)
+	_box(root, "Dossier", Vector3(0.44, 0.42, 0.08), Vector3(0, bottom + SEAT_HEIGHT + 0.25, -0.22), fabric)
+	_box(root, "Tige", Vector3(0.05, 0.1, 0.04), Vector3(0, bottom + SEAT_HEIGHT + 0.02, -0.2), Palette.METAL)
 
 
 ## Stylo à bille : corps bleu, capuchon plus foncé, pointe métal.

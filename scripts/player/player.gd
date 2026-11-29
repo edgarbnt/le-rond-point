@@ -21,6 +21,7 @@ var tumbles := 0  ## nombre de chutes vues sur cet ordinateur (tests)
 var _bump_cooldown := {}  ## identifiant réseau -> temps avant de pouvoir le rebousculer
 var _expression_before := ""
 var _angry_time := 0.0
+var _paddle_timer := 0.0
 
 # état partagé sur le réseau (écrit par le propriétaire, lu par les autres)
 var net_pos := Vector3.ZERO
@@ -28,6 +29,7 @@ var net_facing := 0.0
 var net_speed := 0.0
 var net_expression := FaceArt.DEFAULT
 var net_tilt := Vector2.ZERO  ## inclinaison de la pile portée (ticket #29), calculée par le joueur qui la porte
+var net_sitting := false  ## assis sur une chaise à roulettes (ticket #35)
 var net_tumble := 0  ## compteur de chutes (ticket #30) : quand il change, les autres jouent la chute
 var net_tumble_dir := Vector3.ZERO  ## direction de la dernière chute ; longueur 1 : chute, 0,5 : trébuche
 
@@ -79,6 +81,35 @@ func is_local() -> bool:
 func set_expression(expression_name: String) -> void:
 	model.set_expression(expression_name)
 	net_expression = model.expression
+
+
+# ---------------------------------------------------------------- chaise à roulettes (ticket #35)
+
+## Assis sur une chaise : on suit l'assise (la chaise est poussée par l'hôte), on se pousse avec les pieds.
+## Renvoie false si on n'est pas assis (déplacement normal).
+func _ride_chair(input: Vector2, yaw: float, delta: float) -> bool:
+	var props := Props.current()
+	var chair := props.chair_of(peer_id) if props != null else null
+	model.sitting = chair != null and not is_down()
+	net_sitting = model.sitting
+	if not model.sitting:
+		return false
+	var seat := chair.seat_transform()
+	var before := global_position
+	global_position = seat.origin
+	velocity = (global_position - before) / maxf(delta, 0.0001)  # pour la pile qui vacille (ticket #29)
+	velocity.y = 0.0
+	model.rotation.y = seat.basis.get_euler().y
+	_paddle_timer -= delta
+	if input.length() > 0.1 and _paddle_timer <= 0.0:
+		_paddle_timer = 0.15
+		var dir := MoveMath.camera_relative(input, yaw)
+		props.request_paddle(Vector2(dir.x, dir.z))
+	_animate(0.0, delta)
+	net_pos = global_position
+	net_facing = model.rotation.y
+	net_speed = 0.0
+	return true
 
 
 # ---------------------------------------------------------------- courir et bousculer (ticket #30)
@@ -161,6 +192,8 @@ func knock_down(direction: Vector3) -> void:
 	var props := Props.current()
 	if props != null:
 		props.request_scatter(Vector2(d.x, d.z))
+		if props.chair_of(peer_id) != null:  # renversé sur sa chaise : on en tombe
+			props.request_stand()
 	Log.info("joueurs", "Le joueur %d tombe" % peer_id)
 
 
@@ -243,7 +276,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _add_sync() -> void:
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":net_pos", ":net_facing", ":net_speed", ":net_expression", ":net_tilt", ":net_tumble_dir", ":net_tumble"]:
+	for prop in [":net_pos", ":net_facing", ":net_speed", ":net_expression", ":net_tilt", ":net_tumble_dir", ":net_tumble", ":net_sitting"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
@@ -290,6 +323,8 @@ func _physics_process(delta: float) -> void:
 	if forced_input != Vector2.ZERO:
 		input = forced_input
 	var yaw: float = camera_rig.yaw if camera_rig != null else 0.0
+	if _ride_chair(input, yaw, delta):
+		return
 	var running := forced_run or Input.is_action_pressed("run")
 	var target := MoveMath.camera_relative(input, yaw) * (Bump.RUN_SPEED if running else SPEED)
 	if down_time > 0.0:  # au sol : on ne se commande plus, on glisse sur son élan
@@ -323,6 +358,7 @@ func _follow_network(delta: float) -> void:
 	model.rotation.y = lerp_angle(model.rotation.y, net_facing, 1.0 - exp(-TURN * delta))
 	if model.expression != net_expression:
 		model.set_expression(net_expression)
+	model.sitting = net_sitting
 	if net_tumble != tumbles:  # il est tombé chez lui : on joue la chute ici aussi
 		tumbles = net_tumble
 		var full := net_tumble_dir.length() > 0.75

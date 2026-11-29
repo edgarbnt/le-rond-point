@@ -18,6 +18,8 @@ const PUSH_REACH := 0.3  ## rayon du personnage autour de son axe (capsule : 0,2
 const PUSH_FACTOR := 1.25  ## l'objet part un peu plus vite que le joueur
 const PUSH_LIFT := 0.6  ## petit saut vers le haut (m/s) : l'objet décolle, c'est plus drôle
 const PUSH_COOLDOWN := 0.2
+const CHAIR_PUSH := 1.6  ## une chaise poussée part plus vite que celui qui la pousse
+const CHAIR_CRASH := 2.6  ## m/s : au-delà, un choc fait tomber (le passager contre un mur, le piéton percuté)
 const MAX_FLIGHT := 3.0  ## au-delà, un objet lancé n'est plus une passe qu'on peut attraper
 const LOST_BELOW := -10.0  ## tombé hors du monde : remis à sa place de départ (bug, pas un jeu)
 
@@ -32,13 +34,17 @@ var net_pos := Vector3.ZERO
 var net_rot := Quaternion.IDENTITY
 var carrier := 0  ## identifiant réseau du joueur qui porte l'objet (0 : personne)
 var carry_index := -1  ## -1 : outil dans la main ; 0, 1, 2… : place dans la pile (0 en bas)
+var rider := 0  ## chaise : identifiant réseau du joueur assis dessus (0 : personne) (ticket #35)
 var thrown_by := 0  ## (hôte) joueur qui vient de lancer l'objet, tant qu'il vole (0 sinon)
 var flight_time := 0.0  ## (hôte) temps de vol depuis le lancer
 
 var model: Node3D
 var _push_cooldown := 0.0
 var _received := false
-var _held := false  ## état de collision appliqué (porté ou non)
+var _held := false
+var _chair_speed := 0.0  ## (hôte) vitesse de la chaise à l'image d'avant (avant que le choc ne la freine)
+
+signal chair_crashed(chair: Prop, hit: Node, speed: float)  ## (hôte) choc rapide d'une chaise  ## état de collision appliqué (porté ou non)
 
 
 func _init() -> void:
@@ -79,6 +85,17 @@ func _ready() -> void:
 	mat.friction = 0.9
 	mat.bounce = 0.1
 	physics_material_override = mat
+	if kind == "chaise":  # des roulettes : elle glisse, ralentit doucement, et ne se renverse pas
+		mat.friction = 0.02
+		mat.bounce = 0.25
+		linear_damp = 0.45
+		angular_damp = 2.0
+		axis_lock_angular_x = true
+		axis_lock_angular_z = true
+		if is_authority():
+			contact_monitor = true
+			max_contacts_reported = 4
+			body_entered.connect(_on_chair_hit)
 	var shape := BoxShape3D.new()
 	shape.size = PropModels.size(kind)
 	var col := CollisionShape3D.new()
@@ -97,7 +114,7 @@ func is_authority() -> bool:
 
 func _add_sync() -> void:
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":net_pos", ":net_rot", ":carrier", ":carry_index"]:
+	for prop in [":net_pos", ":net_rot", ":carrier", ":carry_index", ":rider"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
@@ -124,12 +141,27 @@ func _physics_process(delta: float) -> void:
 				thrown_by = 0  # il s'est posé (ou a assez volé) : ce n'est plus une passe
 		_push_cooldown = maxf(_push_cooldown - delta, 0.0)
 		_push_by_players()
+		if kind == "chaise":
+			_chair_speed = Vector3(linear_velocity.x, 0, linear_velocity.z).length()
 		if global_position.y < LOST_BELOW:
 			Log.warn("objets", "%s est tombé hors du monde : remis à sa place" % prop_id)
 			teleport(home)
 		_publish()
 	else:
 		_follow_network(delta)
+
+
+## Hôte : la chaise heurte quelque chose. Lent : rien. Rapide : Props décide (passager éjecté, piéton renversé).
+func _on_chair_hit(body: Node) -> void:
+	if _chair_speed >= CHAIR_CRASH:
+		chair_crashed.emit(self, body, _chair_speed)
+
+
+## Où s'assoit le passager d'une chaise (le bassin sur l'assise), et dans quel sens il regarde.
+func seat_transform() -> Transform3D:
+	var bottom := global_position.y - PropModels.size(kind).y / 2.0
+	var yaw := global_basis.get_euler().y
+	return Transform3D(Basis(Vector3.UP, yaw), Vector3(global_position.x, bottom + PropModels.SEAT_HEIGHT - 0.2, global_position.z))
 
 
 func is_carried() -> bool:
@@ -221,9 +253,13 @@ func _push_by_players() -> void:
 		var p := node as Player
 		if p == null:
 			continue
+		if p.peer_id == rider:
+			continue  # on ne se pousse pas soi-même en restant assis
 		var want := push_velocity(global_position, p.global_position, p.move_velocity(), reach, PersonModel.HEIGHT)
 		if want == Vector3.ZERO:
 			continue
+		if kind == "chaise":  # poussée par un collègue, la chaise file (et ne décolle pas)
+			want = Vector3(want.x, 0, want.z).normalized() * Vector2(p.move_velocity().x, p.move_velocity().z).length() * CHAIR_PUSH
 		var along := linear_velocity.dot(Vector3(want.x, 0, want.z).normalized())
 		if along >= Vector2(want.x, want.z).length():
 			continue  # il part déjà assez vite

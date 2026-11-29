@@ -9,6 +9,9 @@ extends Node3D
 signal thrown(peer: int, id: String)  ## (hôte) un joueur a lancé un objet
 signal caught(catcher: int, thrower: int, id: String)  ## (hôte) un objet lancé a été attrapé
 signal toppled(peer: int, count: int, knocked: bool)  ## (hôte) des documents sont tombés de la pile d'un joueur
+signal chair_fall(peer: int)  ## (hôte) un passager éjecté de sa chaise
+signal chair_ride(peer: int, meters: int)  ## (hôte) des mètres parcourus en chaise
+signal knocked(peer: int)  ## (hôte) un joueur renversé par une chaise
 
 const DATA_PATH := "res://data/objets.json"
 const PICK_REACH := 0.75  ## portée pour prendre : autour d'un point juste devant le joueur
@@ -176,7 +179,7 @@ func _rpc_drop() -> void:
 ## Un outil va dans la main (l'outil qu'on tenait est posé) ; un document va en haut de la pile.
 func pick(peer: int, id: String, check_reach := true) -> bool:
 	var p := find(id)
-	if p == null or p.is_carried():
+	if p == null or p.is_carried() or not PropModels.is_carriable(p.kind):
 		return false
 	var player := _player(peer)
 	if player != null and check_reach:
@@ -329,9 +332,10 @@ func scatter(peer: int, direction: Vector2) -> Array[Prop]:
 
 ## Hôte : un objet lancé qui passe près d'un joueur est attrapé, si ses mains sont libres (bras vides ou une pile) ;
 ## sinon il lui rebondit dessus (collision normale).
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not is_multiplayer_authority() or players_root == null:
 		return
+	_count_chair_distance(delta)
 	for p in all():
 		if not p.is_flying():
 			continue
@@ -369,8 +373,147 @@ func _catch(p: Prop, peer: int) -> void:
 	caught.emit(peer, thrower, p.prop_id)
 
 
+# ---------------------------------------------------------------- chaises à roulettes (ticket #35)
+
+const PADDLE_SPEED := 1.3  ## assis, on se pousse avec les pieds : lentement
+
+var _chair_distance := {}  ## (hôte) chaise -> mètres parcourus avec un passager, pas encore comptés
+
+
+## La chaise sur laquelle ce joueur est assis (ou null).
+func chair_of(peer: int) -> Prop:
+	for p in all():
+		if p.kind == "chaise" and p.rider == peer:
+			return p
+	return null
+
+
+func request_sit(id: String) -> void:
+	if is_multiplayer_authority():
+		sit(multiplayer.get_unique_id(), id)
+	else:
+		_rpc_sit.rpc_id(1, id)
+
+
+func request_stand() -> void:
+	if is_multiplayer_authority():
+		stand(multiplayer.get_unique_id())
+	else:
+		_rpc_stand.rpc_id(1)
+
+
+## Assis : se pousser avec les pieds dans cette direction (x, z du monde).
+func request_paddle(direction: Vector2) -> void:
+	if is_multiplayer_authority():
+		paddle(multiplayer.get_unique_id(), direction)
+	else:
+		_rpc_paddle.rpc_id(1, direction)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_sit(id: String) -> void:
+	if is_multiplayer_authority():
+		sit(multiplayer.get_remote_sender_id(), id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_stand() -> void:
+	if is_multiplayer_authority():
+		stand(multiplayer.get_remote_sender_id())
+
+
+@rpc("any_peer", "call_remote", "unreliable_ordered")
+func _rpc_paddle(direction: Vector2) -> void:
+	if is_multiplayer_authority():
+		paddle(multiplayer.get_remote_sender_id(), direction)
+
+
+## Hôte : le joueur s'assoit sur la chaise (libre, à portée). On peut s'asseoir en portant une pile.
+func sit(peer: int, id: String) -> bool:
+	var chair := find(id)
+	if chair == null or chair.kind != "chaise" or chair.rider != 0 or chair_of(peer) != null:
+		return false
+	var player := _player(peer)
+	if player != null:
+		if Vector2(chair.global_position.x - player.global_position.x, chair.global_position.z - player.global_position.z).length() \
+				> PICK_AHEAD + PICK_REACH + HOST_TOLERANCE:
+			return false
+		chair.add_collision_exception_with(player)  # la chaise ne bute pas sur son propre passager
+	chair.rider = peer
+	if not chair.chair_crashed.is_connected(_on_chair_crash):
+		chair.chair_crashed.connect(_on_chair_crash)
+	Log.info("objets", "Joueur %d s'assoit sur %s" % [peer, id])
+	return true
+
+
+## Hôte : le joueur se lève (il reste où il est, à côté de la chaise).
+func stand(peer: int) -> void:
+	var chair := chair_of(peer)
+	if chair == null:
+		return
+	chair.rider = 0
+	var player := _player(peer)
+	if player != null:
+		chair.remove_collision_exception_with(player)
+	Log.info("objets", "Joueur %d se lève de %s" % [peer, chair.prop_id])
+
+
+## Hôte : le passager se pousse avec les pieds (on ne va jamais vite tout seul).
+func paddle(peer: int, direction: Vector2) -> void:
+	var chair := chair_of(peer)
+	if chair == null or direction.length() < 0.1:
+		return
+	var want := Vector3(direction.x, 0, direction.y).normalized() * PADDLE_SPEED
+	var v := Vector3(chair.linear_velocity.x, 0, chair.linear_velocity.z)
+	if v.dot(want.normalized()) < PADDLE_SPEED:
+		chair.apply_central_impulse((want - v) * chair.mass * 0.15)
+
+
+## Hôte : choc rapide d'une chaise. Un piéton percuté tombe ; contre un mur ou un bureau, le passager est éjecté.
+func _on_chair_crash(chair: Prop, hit: Node, speed: float) -> void:
+	var dir := Vector3(chair.linear_velocity.x, 0, chair.linear_velocity.z).normalized()
+	if hit is Player:
+		var victim := hit as Player
+		if victim.peer_id != chair.rider:
+			_knock(victim, dir)
+			Log.info("objets", "%s (%.1f m/s) renverse le joueur %d" % [chair.prop_id, speed, victim.peer_id])
+		return
+	if not (hit is StaticBody3D or (hit is Prop and (hit as Prop).kind == "chaise")):
+		return  # une chemise sur le chemin ne fait pas tomber
+	if chair.rider == 0:
+		return
+	var rider := _player(chair.rider)
+	var peer := chair.rider
+	stand(peer)
+	if rider != null:
+		_knock(rider, dir if dir.length() > 0.01 else Vector3.FORWARD)
+	chair_fall.emit(peer)
+	Log.info("objets", "Le passager de %s est éjecté (%.1f m/s)" % [chair.prop_id, speed])
+
+
+func _knock(player: Player, direction: Vector3) -> void:
+	if player.is_local():
+		player.knock_down(direction)
+	else:
+		player.rpc_knock_down.rpc_id(player.peer_id, direction)
+	knocked.emit(player.peer_id)
+
+
+## Hôte : la distance parcourue en chaise, en mètres entiers (pour les statistiques).
+func _count_chair_distance(delta: float) -> void:
+	for p in all():
+		if p.kind != "chaise" or p.rider == 0:
+			continue
+		var d: float = float(_chair_distance.get(p, 0.0)) + Vector3(p.linear_velocity.x, 0, p.linear_velocity.z).length() * delta
+		if d >= 1.0:
+			chair_ride.emit(p.rider, int(d))
+			d -= int(d)
+		_chair_distance[p] = d
+
+
 ## Hôte : un joueur part, il lâche tout là où il est.
 func release_all(peer: int) -> void:
+	stand(peer)
 	for p in all():
 		if p.carrier == peer:
 			_release(p, peer)
