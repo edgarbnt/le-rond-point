@@ -3,6 +3,19 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · « C'est vrai ? » : la fiche bristol des règles réelles (ticket #63)
+
+**Fait**
+- Touche « C'est vrai ? » (C, bouton Select/Back) : fiche bristol en bas à gauche (planche, section 3) : titre bleu,
+  lignes bleues et marge rouge, la règle en une ou deux phrases, la référence exacte, tampon « VRAI » de travers.
+  Règles du document regardé ou du dessus de la pile (ou de la lettre de retour), puis de l'étape de quête en cours ;
+  plusieurs règles : la même touche passe à la suivante (« 1/2 »), puis range la fiche. Le jeu ne s'arrête pas.
+- Seules les règles affichables apparaissent (statut `verifie` ou `source_officielle` ET au moins une source) ;
+  sinon « On vérifie et on vous dit. »
+- Statistique « C'est vrai ? consultés » (pour le bilan), comptée par l'hôte.
+- Tests : une règle `a_verifier` citée par une quête n'apparaît jamais ; chaque règle affichée a une source et une
+  référence ; défilement ; la fiche n'arrête pas le jeu. Capture `26-cest-vrai`.
+
 ## 29/11/2026 · Courrier, envois et lettres de retour (ticket #62)
 
 **Fait**

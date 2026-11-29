@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
 | **Palier en cours** | P5 · Documents et quêtes en données |
-| **Prochaine action** | Ticket #63 · « C'est vrai ? » branché sur `data/regles.json` |
+| **Prochaine action** | Ticket #64 · Pense-bête alimenté par la quête, indices de la secrétaire générale |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 160 tests automatiques + test de coop + partie scriptée à deux : tout passe |
+| **État des tests** | 165 tests automatiques + test de coop + partie scriptée à deux : tout passe |
 
 ## Vue d'ensemble
 
@@ -122,7 +122,7 @@ Vérifié par `tools/godot.sh partie-a-deux` (en CI) ; « c'est drôle » se jug
 - [x] Mini-jeux courts : signer, tamponner, remplir un champ (#60)
 - [x] Format de quête en données (étapes, conditions, pièces, PNJ) + moteur de quêtes (#61, format : `docs/quetes.md`)
 - [x] Courrier, envois, retours différés (lettres de retour) (#62)
-- [ ] « C'est vrai ? » branché sur `data/regles.json` (seules les règles affichables) (#63)
+- [x] « C'est vrai ? » branché sur `data/regles.json` (seules les règles affichables) (#63)
 - [ ] Pense-bête alimenté par la quête en cours, indices de la secrétaire générale (#64)
 - [ ] Portage de la quête DETR du prototype comme premier essai (#65)
 - [ ] Tests : une quête se termine par un chemin scripté ; un document incomplet revient (#61, #62, #65 ; clôture : #66)

@@ -67,6 +67,7 @@ extends Node3D
 ##                              vérifie que l'étape en cours est celle-là
 ##   --courrier-delai=0.2       délai du facteur (secondes) : un envoi revient au bout de ce temps (captures, tests)
 ##   --envoyer=secretariat_bleu (hôte) envoie ce document au courrier à 0,2 s (captures : une lettre de retour)
+##   --cest-vrai=1.2            le joueur local ouvre « C'est vrai ? » à 1,2 s (captures)
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -112,6 +113,7 @@ var _examined := false
 var _quest_started := false
 var _quest_advanced := false
 var _mail_sent := false
+var _truth_opened := false
 var _signed := false
 var _bumped := false
 var _throw_seen_at := -1.0
@@ -521,6 +523,9 @@ func _physics_process(delta: float) -> void:
 			elif mg == "champ":
 				hands.game["choice"] = 1
 			_args.erase("minijeu")
+	if me != null and _args.has("cest-vrai") and not _truth_opened and me_time >= float(_args["cest-vrai"]):
+		_truth_opened = true
+		(me.get_node("Mains") as Hands).open_truth(objects)
 	if me != null and _args.has("tomber") and not _fell and me_time >= float(_args["tomber"]):
 		_fell = true  # captures : le joueur local est renversé
 		me.knock_down(me.forward())
