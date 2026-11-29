@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
 | **Palier en cours** | P6 · Tranche verticale : journée 1 |
-| **Prochaine action** | Ticket #80 · Popularité de départ calculée par la campagne |
+| **Prochaine action** | Ticket #81 · Captures, partie scriptée de la journée 1 et clôture du palier P6 |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 181 tests automatiques + test de coop + parties scriptées à deux (P4 et quête DETR) : tout passe |
+| **État des tests** | 182 tests automatiques + test de coop + parties scriptées à deux (P4 et quête DETR) : tout passe |
 
 ## Vue d'ensemble
 
@@ -139,7 +139,7 @@ Vérifié par `tools/godot.sh partie-detr` (en CI) ; série de captures avec `SE
 - [x] Cinématique dans la voiture (#77)
 - [x] Campagne (tutoriel intégré) (#78)
 - [x] Bureau de vote, dépouillement, installation du conseil (#79)
-- [ ] Popularité de départ calculée (#80)
+- [x] Popularité de départ calculée (#80)
 - [ ] Captures et partie scriptée automatique de la journée 1 (#81)
 
 **Terminé quand** : on joue la journée 1 à 2 ou 4, du lancement à « Six mois plus tard… ».

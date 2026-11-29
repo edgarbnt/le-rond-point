@@ -559,6 +559,8 @@ func _physics_process(delta: float) -> void:
 		days.start_day(maxi(days.index_of(int(_args.get("jour", days.default_day))), 0))
 		if _args.has("heure") and Ambiance.parse_hour(str(_args["heure"])) >= 0.0:
 			game_state.hour = Ambiance.parse_hour(str(_args["heure"]))
+		if _args.has("popularite"):  # après la journée 1, qui remet la popularité de campagne
+			game_state.popularity = float(_args["popularite"])
 		days.running = not _args.has("screenshot") and not _args.has("horloge-arretee")  # captures : l'heure ne bouge pas
 		if int(days.current_day().get("numero", 0)) == 1 and not _args.has("sans-cinematique") \
 				and (not _args.has("screenshot") or _args.has("cinematique")):
@@ -736,6 +738,7 @@ func _net_report() -> void:
 					line += "%s=%s " % [k, (doc.boxes[k] as Dictionary).get("etat", "?")]
 				Log.info("test", "DOC_TEST %s %s" % [doc.prop_id, line.strip_edges()])
 				doc_ok = not doc.missing_boxes().has("signature")
+		Log.info("test", "POPULARITE_TEST %.1f" % game_state.popularity)
 		var day_ok := true
 		if _args.has("expect-jour"):  # la journée et la date, vues d'ici
 			Log.info("test", "JOUR_TEST %d %s" % [days.current_day().get("numero", 0), game_state.date])
