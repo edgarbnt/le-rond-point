@@ -160,7 +160,7 @@ func open_truth(props: Props) -> void:
 
 # ---------------------------------------------------------------- remettre un document (ticket #61)
 
-## Le PNJ « qui a un rôle » le plus proche devant le joueur (indice dans Village.all_npcs), ou -1.
+## Le PNJ le plus proche devant le joueur (indice dans Village.all_npcs), ou -1.
 func _npc_in_front() -> int:
 	var village := get_tree().get_first_node_in_group("village") as Village
 	if village == null:
@@ -172,7 +172,7 @@ func _npc_in_front() -> int:
 		var to := village.all_npcs[i].global_position - player.global_position
 		to.y = 0.0
 		var d := to.length()
-		if d < best_d and d > 0.01 and fwd.dot(to / d) > 0.5 and village.role_of(i) != "":
+		if d < best_d and d > 0.01 and fwd.dot(to / d) > 0.5:  # un PNJ qui a un rôle, ou un habitant (ticket #78)
 			best = i
 			best_d = d
 	return best

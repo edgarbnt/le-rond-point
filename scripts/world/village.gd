@@ -13,6 +13,8 @@ var cutaway: Node3D  ## murs de la mairie, abaissés quand on entre
 var roof: Node3D
 var facade: Node3D
 var room_labels: Array[Label3D] = []
+var house_mailboxes: Array[Vector3] = []  ## dessus des boîtes aux lettres des maisons (tracts, ticket #78)
+var election_boards: Array[Vector3] = []  ## pied des panneaux électoraux devant la mairie (affiches, ticket #78)
 var computer: Node3D  ## l'écran de l'ordinateur de la mairie (la plateforme de la préfecture « parle » par là)
 var npcs := {}  ## rôle -> PersonModel (secretaire, maire, entrepreneur, conseil_0..3)
 var all_npcs: Array[PersonModel] = []  ## tous les PNJ, dans l'ordre de création (le même sur tous les ordinateurs)
@@ -330,6 +332,17 @@ func _build_interior() -> void:
 		room_labels.append(l)
 
 
+## Les panneaux électoraux officiels devant la mairie (fiche 01) : on y colle les affiches de campagne.
+func _build_election_boards() -> void:
+	for x: float in [3.7, 4.9]:
+		var at := Vector3(x, 0, -3.5)
+		for dx: float in [-0.45, 0.45]:
+			box(Vector3(0.06, 1.3, 0.06), at + Vector3(dx, 0.65, 0), Palette.METAL)
+		box(Vector3(1.0, 0.75, 0.04), at + Vector3(0, 0.95, 0), Palette.WHITE, true)
+		label("ÉLECTIONS MUNICIPALES", at + Vector3(0, 1.38, 0.03), 13, Palette.BLUE, null, Fonts.text_bold())
+		election_boards.append(at)
+
+
 ## Le meuble du courrier, au bout du comptoir (ticket #62) : bannette « départ » (devant) et « arrivée » (derrière).
 ## Positions lues par le courrier (Mail.TRAYS).
 func _build_mail_trays() -> void:
@@ -360,6 +373,12 @@ func _build_place() -> void:
 	_build_calculo()
 	npc("", Vector3(2.6, 0, -0.2), -2.4, Palette.ROOF, Color("c9c2b8"), {"hair_style": "bun"})
 	npc("", Vector3(3.3, 0, 0.1), -1.9, Color("6aa36f"))
+	npc("", Vector3(-8.6, 0, 4.6), 0.6, Color("d9a441"), Color("8a6a4c"), {"hair_style": "bob"})  # électeurs (fiche 01)
+	npc("", Vector3(4.6, 0, 6.2), -2.6, Color("9b6fa8"), Color("2f2a26"))
+	# Jean-Pierre Opposant, maire sortant : « un rond-point, c'est une mode » (fiche 01). Toujours poli, toujours là.
+	var jp := npc("opposant", Vector3(-1.6, 0, -3.2), 0.3, Color("6d5f4d"), Color("c9c2b8"), {"hair_style": "sides"})
+	jp.add_child(TalkZone.new("opposant_mode", 1.8))
+	_build_election_boards()
 	box(Vector3(0.4, 0.7, 0.32), Vector3(-5.6, 0.35, 1.5), Palette.YELLOW, true)  # boîte aux lettres
 	prop_floor(Vector3(0.4, 0.02, 0.32), Vector3(-5.6, 0.69, 1.5))  # une chemise posée dessus part au courrier
 	for lx: Array in [[-13.0, 1.8], [-8.0, 4.2], [-3.0, 1.8], [2.0, 4.2], [12.0, 1.8], [5.7, -4.0], [8.3, 9.0]]:
@@ -454,6 +473,12 @@ func _build_houses() -> void:
 		box(Vector3(0.4, 0.7, 0.04), pos + Vector3(0, 0.35, 1.01), Palette.WOOD_DARK)
 		for s: float in [-1.0, 1.0]:
 			box(Vector3(0.36, 0.36, 0.04), pos + Vector3(s * w * 0.3, 1.0, 1.01), Palette.WINDOW)
+		# boîte aux lettres devant la maison, à côté de la porte (ticket #78) : un tract posé dessus est distribué
+		var mb := pos + Vector3(0.55, 0, 1.45)
+		box(Vector3(0.05, 0.6, 0.05), mb + Vector3(0, 0.3, 0), Palette.WOOD_DARK)
+		box(Vector3(0.34, 0.22, 0.26), mb + Vector3(0, 0.71, 0), Palette.YELLOW, true)
+		prop_floor(Vector3(0.34, 0.02, 0.26), mb + Vector3(0, 0.81, 0))
+		house_mailboxes.append(mb + Vector3(0, 0.82, 0))
 
 
 func _build_crossroads() -> void:

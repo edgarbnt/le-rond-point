@@ -17,7 +17,7 @@ const HINT_DELAY := 90.0  ## secondes sans progrès avant que la secrétaire gé
 const HINT_GIVER := "secretaire"
 const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai"]
 const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
-const ACTIONS := ["donner_document", "dire", "popularite", "budget", "evenement"]
+const ACTIONS := ["donner_document", "poser_documents", "dire", "popularite", "budget", "evenement"]
 
 ## État synchronisé (écrit par l'hôte).
 var quest_id := ""
@@ -33,6 +33,8 @@ var last_hint := ""  ## (hôte) dernier indice donné (tests)
 var _stuck := 0.0  ## (hôte) temps sans progrès
 var _hint_index := 0  ## (hôte) prochain indice de l'étape (du plus vague au plus précis)
 var _reminded := false  ## (hôte) « secrétaire GÉNÉRALE de mairie » déjà rappelé
+var _counts := {}  ## (hôte) objectif -> nombre de fois réussi (conditions avec « nombre »)
+var _convinced := {}  ## (hôte) « objectif:PNJ » déjà servis (on ne convainc pas deux fois le même habitant)
 var _actor := 0  ## (hôte) le dernier joueur qui a fait avancer la quête (il reçoit les documents donnés)
 
 
@@ -128,12 +130,12 @@ static func validate(q: Dictionary) -> Array:
 		for r: Variant in step.get("regles", []):
 			if not _rule_ids().has(str(r)):
 				out.append("étape %s : règle inconnue « %s » (data/regles.json)" % [step["id"], r])
-		for a: Variant in step.get("a_la_fin", []):
+		for a: Variant in step.get("a_la_fin", []) + step.get("au_debut", []):
 			if not a is Dictionary or not ACTIONS.has((a as Dictionary).get("type", "")):
 				out.append("étape %s : action inconnue « %s »" % [step["id"], a])
 			elif (a as Dictionary)["type"] == "dire" and not Dialogue.has_line(str((a as Dictionary).get("replique", ""))):
 				out.append("étape %s : réplique inconnue « %s »" % [step["id"], (a as Dictionary).get("replique", "")])
-			elif (a as Dictionary)["type"] == "donner_document" and Documents.get_type(str((a as Dictionary).get("document", ""))).is_empty():
+			elif (a as Dictionary)["type"] in ["donner_document", "poser_documents"] and Documents.get_type(str((a as Dictionary).get("document", ""))).is_empty():
 				out.append("étape %s : document inconnu « %s »" % [step["id"], (a as Dictionary).get("document", "")])
 	return out
 
@@ -194,6 +196,15 @@ func _enter_step(index: int) -> void:
 	_step_time = 0.0
 	_stuck = 0.0
 	_hint_index = 0
+	_counts = {}
+	if not is_finished():
+		for a: Dictionary in current_step().get("au_debut", []):  # ce qui arrive au début de l'étape
+			_act(a)
+		var start_progress := {}
+		for o: Dictionary in current_step().get("objectifs", []):  # « 0/3 » sur le pense-bête dès le début
+			if int(o["condition"].get("nombre", 1)) > 1:
+				start_progress[o["id"]] = "0/%d" % int(o["condition"]["nombre"])
+		progress = start_progress
 	if is_finished():
 		Log.info("quetes", "Quête « %s » terminée" % quest.get("titre", quest_id))
 		quest_finished.emit(quest_id)
@@ -217,33 +228,61 @@ func _physics_process(delta: float) -> void:
 		var c: Dictionary = o["condition"]
 		if c["type"] == "delai" and _step_time >= float(c.get("secondes", 0.0)):
 			_complete(o["id"])
-		elif c["type"] == "document_complet" and _any_complete(str(c["document"])):
-			_complete(o["id"])
-		elif c["type"] == "poser" and _any_near(c):
-			_complete(o["id"])
+		elif c["type"] == "document_complet":
+			_reach(o, _count_complete(str(c["document"])))
+		elif c["type"] == "poser":
+			_reach(o, _count_near(c))
 
 
-func _any_complete(doc_type: String) -> bool:
+## Conditions d'état (document complet, posé) : `n` documents conviennent maintenant ; avec « nombre », l'avancement.
+func _reach(o: Dictionary, n: int) -> void:
+	var needed := int(o["condition"].get("nombre", 1))
+	if needed > 1 and progress.get(o["id"], "") != "%d/%d" % [mini(n, needed), needed]:
+		set_progress(o["id"], "%d/%d" % [mini(n, needed), needed])
+	if n >= needed:
+		_complete(o["id"])
+
+
+## Conditions d'événement (remise, événement) : une fois de plus. Avec « nombre », il en faut plusieurs ; « effet » :
+## ce que rapporte chaque fois ({"popularite": 0.5}).
+func _hit(o: Dictionary) -> void:
+	var c: Dictionary = o["condition"]
+	var n := int(_counts.get(o["id"], 0)) + 1
+	_counts[o["id"]] = n
+	var effect: Dictionary = c.get("effet", {})
+	if effect.has("popularite"):
+		var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+		if state != null:
+			state.popularity += float(effect["popularite"])
+	var needed := int(c.get("nombre", 1))
+	if needed > 1:
+		set_progress(o["id"], "%d/%d" % [mini(n, needed), needed])
+	if n >= needed:
+		_complete(o["id"])
+
+
+func _count_complete(doc_type: String) -> int:
 	var props := Props.current()
-	if props == null:
-		return false
-	for p in props.all():
-		if p.doc_type == doc_type and p.is_complete() and p.wrong_boxes().is_empty():
-			return true
-	return false
+	var n := 0
+	if props != null:
+		for p in props.all():
+			if p.doc_type == doc_type and p.is_complete() and p.wrong_boxes().is_empty():
+				n += 1
+	return n
 
 
-## Un document de ce type posé (pas porté) à moins de `rayon` m du point `pres_de` [x, z].
-func _any_near(c: Dictionary) -> bool:
+## Les documents de ce type posés (pas portés) à moins de `rayon` m du point `pres_de` [x, z].
+func _count_near(c: Dictionary) -> int:
 	var props := Props.current()
+	var n := 0
 	if props == null:
-		return false
+		return 0
 	var at := Vector2(float(c["pres_de"][0]), float(c["pres_de"][1]))
 	for p in props.all():
 		if p.doc_type == str(c["document"]) and not p.is_carried() \
 				and Vector2(p.global_position.x, p.global_position.z).distance_to(at) <= float(c.get("rayon", 1.0)):
-			return true
-	return false
+			n += 1
+	return n
 
 
 ## Les cases qui manquent pour cette condition : toutes les cases, ou seulement `cases` si la condition les nomme.
@@ -276,10 +315,10 @@ func notify(event_name: String, peer := 0) -> void:
 		return
 	for o: Dictionary in current_step().get("objectifs", []):
 		var c: Dictionary = o["condition"]
-		if c["type"] == "evenement" and c.get("nom", "") == event_name:
+		if c["type"] == "evenement" and c.get("nom", "") == event_name and not done.has(o["id"]):
 			if peer != 0:
 				_actor = peer
-			_complete(o["id"])
+			_hit(o)
 
 
 ## Le joueur local remet le document du dessus de sa pile au PNJ n° `npc_index` (Village.all_npcs).
@@ -310,9 +349,13 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 	if player != null and player.global_position.distance_to(npc.global_position) > GIVE_REACH:
 		return "invalide"
 	var role := village.role_of(npc_index)
+	if role == "":
+		role = "habitant"  # un électeur, un passant (ticket #78)
 	var objective := _objective_for(doc, role)
-	var result := give(peer, doc, role)
-	if result == "":
+	var result := give(peer, doc, role, npc_index)
+	if result == "deja":
+		Dialogue.say_line(npc, "remise_deja", role)
+	elif result == "":
 		Dialogue.say_line(npc, str(objective.get("reponse", "remise_merci")), role)
 	elif result.begins_with("incomplet:"):
 		Dialogue.say_line(npc, "remise_incomplet", role, {"manque": result.trim_prefix("incomplet:")})
@@ -331,7 +374,8 @@ func _objective_for(doc: Prop, role: String) -> Dictionary:
 
 ## Hôte : le joueur `peer` remet le document `doc` au PNJ de rôle `role`. Renvoie "" (accepté : l'objectif est fait),
 ## "incomplet:<cases manquantes>" (le PNJ le rend) ou "pas_pour_moi".
-func give(peer: int, doc: Prop, role: String) -> String:
+## `npc_index` : le PNJ précis (un habitant ne se convainc qu'une fois), -1 s'il ne compte pas.
+func give(peer: int, doc: Prop, role: String, npc_index := -1) -> String:
 	if quest.is_empty() or is_finished():
 		return "pas_pour_moi"
 	for o: Dictionary in current_step().get("objectifs", []):
@@ -345,12 +389,17 @@ func give(peer: int, doc: Prop, role: String) -> String:
 				if missing.has(c2["id"]):
 					names.append(str(c2.get("libelle", c2["id"])).to_lower())
 			return "incomplet:" + ", ".join(names)
+		var key := "%s:%d" % [o["id"], npc_index]
+		if npc_index >= 0 and _convinced.has(key):
+			return "deja"
+		if npc_index >= 0:
+			_convinced[key] = true
 		Log.info("quetes", "Joueur %d remet %s à %s" % [peer, doc.prop_id, role])
 		_actor = peer
 		var props := Props.current()
 		if props != null and c.get("garde", true):
 			props.remove_prop(doc.prop_id)  # le PNJ le garde
-		_complete(o["id"])
+		_hit(o)
 		return ""
 	return "pas_pour_moi"
 
@@ -371,6 +420,14 @@ func _act(a: Dictionary) -> void:
 				var actor := props._player(_actor)
 				if doc != null and _actor != 0 and (npc == null or actor == null or actor.global_position.distance_to(npc.global_position) < GIVE_REACH):
 					props.pick(_actor, doc.prop_id, false)
+		"poser_documents":  # des documents neufs posés là (tracts sur le banc…) : {document, nombre, position, famille}
+			var props := Props.current()
+			var doc_type := str(a["document"])
+			var at: Array = a.get("position", [0, 0.3, 0])
+			for i in int(a.get("nombre", 1)):
+				if props != null:
+					props.spawn_document(doc_type, Vector3(float(at[0]) + i * 0.05, float(at[1]) + i * 0.045, float(at[2])),
+						{}, str(a.get("famille", Documents.get_type(doc_type).get("famille", PropModels.DEFAULT_FAMILY))))
 		"dire":
 			var npc: PersonModel = village.npcs.get(a.get("pnj", ""), null) if village != null else null
 			if npc != null:

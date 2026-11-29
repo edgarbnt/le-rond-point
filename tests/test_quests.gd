@@ -186,3 +186,52 @@ func test_detr_regles_citees_existent_et_seules_les_verifiees_s_affichent() -> S
 	if pieces.size() != 7 or last["objectifs"][0]["condition"].get("reponse", "") != "accuse_reception":
 		return "la dernière étape : les 7 pièces du dossier (fiche 02), et l'accusé de réception"
 	return ""
+
+
+func test_la_campagne_se_termine_par_un_chemin_scripte() -> String:
+	var s := _scene()
+	var quests: Node = s["quests"]
+	var props: Node3D = s["props"]
+	var state := GameState.new()
+	tree.root.add_child(state)
+	var pop_before := state.popularity
+	quests.start("campagne")
+	await tree.process_frame
+	var tracts := []
+	for p: Prop in props.all():
+		if p.doc_type == "tract":
+			tracts.append(p)
+	var msg := ""
+	if tracts.size() != 6:
+		msg = "au début de la campagne, 6 tracts sont posés (%d)" % tracts.size()
+	for i in 3:  # trois tracts distribués dans les boîtes aux lettres
+		quests.notify("tract_distribue")
+	if msg == "" and not quests.done.has("tracts"):
+		msg = "3 tracts distribués : l'objectif est fait"
+	if msg == "":
+		props.pick(5, tracts[3].prop_id, false)
+		quests.give(5, tracts[3], "habitant", 1)
+		props.pick(5, tracts[4].prop_id, false)
+		if quests.give(5, tracts[4], "habitant", 1) != "deja":
+			msg = "on ne convainc pas deux fois le même habitant"
+		elif quests.progress.get("habitants", "") != "1/3":
+			msg = "le pense-bête montre « 1/3 » (%s)" % [quests.progress]
+		else:
+			quests.give(5, tracts[4], "habitant", 2)
+			props.pick(5, tracts[5].prop_id, false)
+			quests.give(5, tracts[5], "habitant", 3)
+			if not quests.done.has("habitants") or not is_equal_approx(state.popularity, pop_before + 1.5):
+				msg = "3 habitants convaincus : objectif fait et +0,5 de popularité chacun (%.1f)" % state.popularity
+	if msg == "":
+		for p: Prop in props.all():
+			if p.doc_type == "affiche":
+				p.teleport(Transform3D(Basis.IDENTITY, Vector3(4.3, 0.03, -3.0)))
+			if p.doc_type == "carte_electorale":
+				p.fill_box("tampon", "ok", 5, "REÇU")
+		await tree.physics_frame
+		await tree.physics_frame
+		if not quests.is_finished():
+			msg = "affiches collées et cartes tamponnées : la campagne est finie (faits : %s)" % [quests.done]
+	state.queue_free()
+	await _free(s)
+	return msg

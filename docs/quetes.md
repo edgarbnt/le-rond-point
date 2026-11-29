@@ -54,6 +54,18 @@ avec les autres joueurs. Un fichier mal écrit est refusé au chargement avec un
 
 Rôles des PNJ : `secretaire`, `maire`, `entrepreneur`, `calculo`, `conseil_0` à `conseil_3` (`scripts/world/village.gd`).
 
+## Compter (`nombre`) et récompenser (`effet`)
+
+Les conditions `remettre`, `evenement`, `document_complet` et `poser` acceptent `"nombre": 3` : il en faut trois (le
+pense-bête affiche « 0/3 », « 1/3 »…). `remettre` à `"pnj": "habitant"` vise n'importe quel habitant sans rôle, et un
+habitant ne compte qu'une fois. `"effet": {"popularite": 0.5}` : ce que rapporte chaque réussite.
+Événements du jeu : `tract_distribue` (un tract posé sur la boîte aux lettres d'une maison).
+
+## Actions de début (`au_debut`) et de fin (`a_la_fin`)
+
+`au_debut` : jouées quand l'étape commence (mêmes actions que `a_la_fin`). En plus :
+`poser_documents` {`document`, `nombre`, `position` [x, y, z], `famille`} pose des documents neufs (une pile de tracts).
+
 ## Actions de fin (`a_la_fin`)
 
 | `type` | Champs | Effet |

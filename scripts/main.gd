@@ -469,8 +469,9 @@ func _physics_process(delta: float) -> void:
 	if _args.has("pousser") and not _kicked and _sim_time >= float(_args["pousser"]) and multiplayer.is_server():
 		_kicked = true  # test de coop : l'hôte pousse une chemise de la place
 		objects.kick(TEST_PROP, Vector3(2.2, 1.2, 0.5))
-	if me != null and _args.has("porter") and not _given and multiplayer.is_server():
-		_given = true  # captures : le joueur local porte déjà ces objets
+	if me != null and _args.has("porter") and not _given and multiplayer.is_server() \
+			and Array(str(_args["porter"]).split(",")).all(func(id: String) -> bool: return objects.find(id) != null):
+		_given = true  # captures : le joueur local porte déjà ces objets (dès qu'ils existent : ceux d'une quête aussi)
 		for id in str(_args["porter"]).split(","):
 			objects.pick(me.peer_id, id, false)
 	if me != null and _me_since < 0.0:

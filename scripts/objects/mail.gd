@@ -75,7 +75,9 @@ func _physics_process(delta: float) -> void:
 			if p.is_carried():
 				_ignored.erase(p.prop_id)
 			continue
-		if in_outbox(p):
+		if p.doc_type == "tract" and in_house_mailbox(p):
+			_distribute(p)
+		elif in_outbox(p):
 			send(p)
 		elif on_platform(p) and not _ignored.has(p.prop_id):
 			platform(p)
@@ -96,6 +98,30 @@ static func in_outbox(p: Prop) -> bool:
 static func in_arrival(p: Prop) -> bool:
 	var at: Vector3 = TRAYS["arrivee"]
 	return Vector2(p.global_position.x - at.x, p.global_position.z - at.z).length() < 0.4
+
+
+## Un tract posé sur la boîte aux lettres d'une maison (ticket #78) ?
+static func in_house_mailbox(p: Prop) -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var village := tree.get_first_node_in_group("village") as Village if tree != null else null
+	if village == null:
+		return false
+	for at: Vector3 in village.house_mailboxes:
+		if Vector2(p.global_position.x - at.x, p.global_position.z - at.z).length() < DROP_RADIUS \
+				and absf(p.global_position.y - at.y) < 0.25:
+			return true
+	return false
+
+
+## Hôte : le tract est glissé dans la boîte aux lettres (il disparaît) ; la quête de campagne le compte.
+func _distribute(p: Prop) -> void:
+	var props := Props.current()
+	if props != null:
+		props.remove_prop(p.prop_id)
+	var quests := QuestEngine.current()
+	if quests != null:
+		quests.notify("tract_distribue")
+	Log.info("courrier", "Tract distribué (%s)" % p.prop_id)
 
 
 static func on_platform(p: Prop) -> bool:

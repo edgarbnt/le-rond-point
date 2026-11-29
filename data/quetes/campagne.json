@@ -1,0 +1,111 @@
+{
+  "_description": "La campagne (ticket #78, fiche 01, samedi : dernier jour de campagne). Tutoriel intégré : porter une pile et poser (tracts), parler à un habitant (remettre), poser au bon endroit (affiches), tamponner (cartes électorales). Les gains de popularité de départ suivent la fiche 01 (« Jauges ») : habitant convaincu +0,5.",
+  "id": "campagne",
+  "titre": "Dernier jour de campagne",
+  "etapes": [
+    {
+      "id": "campagne",
+      "titre": "Convaincre les habitants",
+      "au_debut": [
+        {
+          "type": "poser_documents",
+          "document": "tract",
+          "nombre": 6,
+          "position": [
+            -1.7,
+            0.55,
+            0.95
+          ]
+        },
+        {
+          "type": "poser_documents",
+          "document": "affiche",
+          "nombre": 2,
+          "position": [
+            -0.6,
+            0.06,
+            -1.0
+          ]
+        },
+        {
+          "type": "poser_documents",
+          "document": "carte_electorale",
+          "nombre": 3,
+          "position": [
+            -0.15,
+            1.06,
+            -6.78
+          ]
+        },
+        {
+          "type": "poser_documents",
+          "document": "brochure",
+          "nombre": 1,
+          "position": [
+            -2.4,
+            0.76,
+            -6.2
+          ]
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "tracts",
+          "texte": "Distribuer des tracts",
+          "condition": {
+            "type": "evenement",
+            "nom": "tract_distribue",
+            "nombre": 3
+          }
+        },
+        {
+          "id": "habitants",
+          "texte": "Convaincre des habitants",
+          "condition": {
+            "type": "remettre",
+            "document": "tract",
+            "pnj": "habitant",
+            "nombre": 3,
+            "effet": {
+              "popularite": 0.5
+            }
+          },
+          "reponse": "habitant_convaincu"
+        },
+        {
+          "id": "affiches",
+          "texte": "Coller les affiches",
+          "condition": {
+            "type": "poser",
+            "document": "affiche",
+            "pres_de": [
+              4.3,
+              -3.4
+            ],
+            "rayon": 1.2,
+            "nombre": 2
+          }
+        },
+        {
+          "id": "cartes",
+          "texte": "Tamponner les cartes électorales",
+          "condition": {
+            "type": "document_complet",
+            "document": "carte_electorale",
+            "nombre": 3
+          }
+        }
+      ],
+      "regles": [
+        "ineligibilite-agents",
+        "promotion-6-mois",
+        "mandat-6-ans"
+      ],
+      "indices": [
+        "Une campagne, ça se fait dans les boîtes aux lettres et sur la place : les tracts sont sur le banc.",
+        "Les habitants de la place écoutent qui leur tend un tract. Les affiches vont sur les panneaux à droite de la mairie, et les cartes électorales attendent un coup de tampon au secrétariat."
+      ],
+      "a_la_fin": []
+    }
+  ]
+}
