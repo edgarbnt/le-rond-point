@@ -16,6 +16,8 @@
   `Stats.earned` dit lesquels sont mérités. L'écran des trophées viendra avec le bilan (P13).
 - F3 : les compteurs du joueur local ; F8 : tous les compteurs.
 - Test de coop : les compteurs du client sont identiques chez l'hôte et chez lui.
+- Correction (échec en CI) : une passe pouvait rebondir sur le corps du receveur (contact à 46 cm) avant d'entrer
+  dans la zone d'attrape (50 cm), selon le pas de calcul. Zone d'attrape portée à 60 cm : l'attrape passe toujours avant.
 
 **Décisions notables**
 - « Documents perdus » = documents tombés d'une pile (pile renversée ou joueur bousculé). On pourra affiner en
