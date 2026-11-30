@@ -3,6 +3,28 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Les conseillers municipaux et leurs lubies (ticket #103)
+
+**Fait**
+- `data/conseillers.json` : les conseillers de la fiche 02 (Gérard Pinçon, Monique Clocher, Nadia Fibre, Jean-Pierre
+  Opposant, Sylvie Lavande, Kévin Dumoulin, Bernard Maillet) et deux conseillers « sans lubie » ; leur lubie, ce qui
+  les convainc, leur jauge de départ. Avec le maire et l'adjoint joués : 11 membres.
+- Les quatre conseillers déjà assis dans la salle du conseil sont Gérard, Monique, Nadia et un conseiller sans lubie ;
+  Jean-Pierre est sur la place ; Sylvie aux champs, Kévin sur la place, Bernard à son atelier, une conseillère chez
+  elle (nouveaux personnages de la fiche).
+- Nœud `Conseil` : une jauge « pour / contre » par conseiller, synchronisée. On montre un document à un conseiller
+  (la touche « remettre », il ne le garde pas) : Gérard et le plan de financement (« Et c'est l'État qui paie ? »),
+  Sylvie et le plan de situation (les tracteurs), Kévin et la convocation (« on en parle au prochain conseil ») ;
+  Nadia aime la convocation par courriel. Jean-Pierre ne bouge pas. Près d'un conseiller : « Pour », « Hésite » ou
+  « Contre » au-dessus de sa tête.
+- Tests : Gérard, Jean-Pierre, Nadia, tous les conseillers existent dans le village. Test de coop : les mêmes jauges
+  chez l'hôte et le client (`CONSEIL_TEST`). Capture `47-conseillers`.
+
+**Décisions notables**
+- La fiche compte 7 conseillers nommés + 3 « sans lubie » + les joueurs, soit plus de 11 : deux « sans lubie » ici.
+- Monique (la fontaine, fiche 06) et Bernard (la déviation, fiche 05) se convaincront avec ces actes.
+- Répliques de lubie écrites d'après la fiche (courtes) : à relire.
+
 ## 30/11/2026 · CI : parties réseau robustes sur une petite machine
 
 **Fait**
