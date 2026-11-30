@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 30/11/2026 |
 | **Palier en cours** | R2 · Monde ouvert (décision de l'auteur, avant la fin de P8) |
-| **Prochaine action** | Ticket #133 · Quatre quêtes secondaires de plus |
+| **Prochaine action** | Ticket #134 · Trois dernières quêtes secondaires |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 256 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
+| **État des tests** | 259 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
 
 ## Vue d'ensemble
 
@@ -180,7 +180,8 @@ d'abord une fiche de conception à valider (#118), puis les tickets.
 - [x] Popularité = relations (#126)
 - [x] Plusieurs quêtes, découverte et carnet (#127)
 - [x] Trois premières quêtes secondaires (#128)
-- [ ] Sept autres quêtes secondaires (#133, #134)
+- [x] Quatre quêtes secondaires de plus, week-end et fêtes (#133)
+- [ ] Trois dernières quêtes secondaires (#134)
 - [x] Emplois du temps des habitants (#129)
 - [x] Village agrandi : église, boulangerie, café-tabac (#130)
 - [x] Véhicules conduisibles (#131)

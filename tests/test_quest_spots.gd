@@ -87,3 +87,59 @@ func test_la_regle_de_la_haie_n_est_pas_presentee_comme_vraie() -> String:
 	if r.is_empty():
 		return "la règle distance-plantations doit exister"
 	return "" if not TruthCard.displayable(r) else "règle non vérifiée : elle ne doit pas s'afficher"
+
+
+## Ticket #133 : déclencheurs combinés, jour de la semaine, décor de ce qui est fait.
+func test_declencheurs_et_jour() -> String:
+	var t := {"type": "et", "conditions": [{"type": "relation", "habitant": "monique", "sympathie": 8},
+		{"type": "jour", "jours": ["samedi", "dimanche"]}]}
+	var saturday := {"sympathie": {"monique": 10}, "jour_semaine": "samedi"}
+	var monday := {"sympathie": {"monique": 10}, "jour_semaine": "lundi"}
+	var july14 := {"date": "2027-07-14"}
+	if not SideScript.triggered(t, saturday) or SideScript.triggered(t, monday):
+		return "la fête : le week-end, quand Monique nous apprécie"
+	return "" if SideScript.triggered({"type": "jour", "jours": ["07-14"]}, july14) else "une date de fête (« 07-14 »)"
+
+
+func test_la_fete_se_prepare_puis_s_ouvre() -> String:
+	var main: Node = QuestScript.new()
+	tree.root.add_child(main)
+	var side: Node = SideScript.new()
+	tree.root.add_child(side)
+	var spots: Node3D = SpotsScript.new()
+	tree.root.add_child(spots)
+	side.discover("fete_du_village")
+	var msg := ""
+	if spots.act(1, "fete_du_village:discours"):
+		msg = "on n'ouvre pas la fête avant de l'avoir préparée"
+	for id: String in ["tables", "guirlandes", "podium"]:
+		if msg == "" and not spots.act(1, "fete_du_village:" + id):
+			msg = "« %s » ne marche pas" % id
+	side._refresh_states()
+	if msg == "" and int(side.states["fete_du_village"]["etape"]) != 1:
+		msg = "la place préparée : on ouvre la fête"
+	if msg == "" and not spots.act(1, "fete_du_village:discours"):
+		msg = "le discours doit ouvrir la fête"
+	side._refresh_states()
+	if msg == "" and not side.states["fete_du_village"]["finie"]:
+		msg = "la fête doit être finie"
+	for i in 2:  # le décor de ce qui a été fait (podium, tables, guirlandes)
+		await tree.process_frame
+	if msg == "" and spots.get_child_count() < 3:
+		msg = "le podium, les tables et les guirlandes doivent rester (%d décors)" % spots.get_child_count()
+	spots.free()
+	side.free()
+	main.free()
+	return msg
+
+
+func test_les_sept_quetes_secondaires_sont_valides() -> String:
+	var side: Node = SideScript.new()
+	var n: int = side.defs.size()
+	var problems := []
+	for id: String in side.defs:
+		problems.append_array(QuestScript.validate(side.defs[id]))
+	side.free()
+	if n < 7:
+		return "%d quêtes secondaires (attendu au moins 7)" % n
+	return "" if problems.is_empty() else str(problems[0])

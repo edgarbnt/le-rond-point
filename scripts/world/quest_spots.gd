@@ -10,7 +10,7 @@ extends Node3D
 ## l'hôte fait l'action. Un poste « une_fois » disparaît quand il a servi.
 
 const REACH := 1.4
-const DECORS := ["nid_de_poule", "haie", "echelle_posee"]
+const DECORS := ["nid_de_poule", "haie", "echelle_posee", "podium", "guirlande", "tables", "arche"]
 
 var _built := {}  ## « quête:poste » ou « quête:decor:i » -> Node3D
 
@@ -56,6 +56,12 @@ func _process(_delta: float) -> void:
 		var s: Dictionary = o["poste"]
 		if str(s.get("decor", "")) != "":
 			want["%s:%s" % [o["quete"], s["id"]]] = [s["decor"], s["position"]]
+	for k: String in side.used_spots:  # le décor de ce qui a été fait (podium monté, guirlandes…)
+		var parts := k.split(":")
+		for st: Dictionary in (side.defs.get(parts[0], {}) as Dictionary).get("etapes", []):
+			for s: Dictionary in st.get("postes", []):
+				if s["id"] == parts[-1] and str(s.get("decor_fait", "")) != "":
+					want[k + ":fait"] = [s["decor_fait"], s.get("decor_fait_position", s["position"])]
 	for id: String in side.discovered:  # le décor de toute la quête
 		var decor: Array = (side.defs.get(id, {}) as Dictionary).get("decor", [])
 		for i in decor.size():
@@ -82,6 +88,25 @@ func _build(shape: String, at: Array) -> Node3D:
 		"haie":  # une haie bien trop haute (2,6 m), en cubes de feuillage
 			for i in 5:
 				_box(n, Vector3(0.9, 2.6, 0.7), Vector3(i * 0.85 - 1.7, 1.3, 0), Palette.LEAVES[i % 3], 0.05 * (i % 2))
+		"podium":  # le podium de la fête : une estrade, deux marches
+			_box(n, Vector3(2.4, 0.4, 1.6), Vector3(0, 0.2, 0), Palette.WOOD)
+			_box(n, Vector3(0.8, 0.2, 0.4), Vector3(0, 0.1, 1.0), Palette.WOOD_DARK)
+			_box(n, Vector3(2.4, 0.12, 0.04), Vector3(0, 0.46, 0.81), Palette.RED)
+		"guirlande":  # une guirlande de fanions entre deux mâts
+			for x: float in [-2.0, 2.0]:
+				_box(n, Vector3(0.08, 2.6, 0.08), Vector3(x, 1.3, 0), Palette.WOOD_DARK)
+			for i in 9:
+				var f := [Palette.BLUE, Palette.WHITE, Palette.RED][i % 3] as Color
+				_box(n, Vector3(0.22, 0.24, 0.02), Vector3(-1.8 + i * 0.45, 2.3 - 0.12 * sin(i / 8.0 * PI), 0), f)
+		"tables":  # deux grandes tables de banquet
+			for z: float in [-0.7, 0.7]:
+				_box(n, Vector3(2.6, 0.74, 0.8), Vector3(0, 0.37, z), Palette.WHITE)
+		"arche":  # l'arche fleurie du mariage
+			for x: float in [-0.9, 0.9]:
+				_box(n, Vector3(0.12, 2.2, 0.12), Vector3(x, 1.1, 0), Palette.WHITE)
+			_box(n, Vector3(1.95, 0.16, 0.14), Vector3(0, 2.25, 0), Palette.WHITE)
+			for i in 7:
+				_box(n, Vector3(0.16, 0.16, 0.16), Vector3(-0.9 + i * 0.3, 2.36, 0), [Palette.RED, Palette.YELLOW, Palette.WHITE][i % 3] as Color)
 		"echelle_posee":  # l'échelle contre le mur
 			var l := PropModels.build("echelle")
 			l.rotation = Vector3(-1.25, 0, 0)
@@ -158,9 +183,12 @@ func act(peer: int, action: String) -> bool:
 			side.used_spots = side.used_spots + ["%s:%s" % [o["quete"], s["id"]]]
 		var village := get_tree().get_first_node_in_group("village") as Village
 		if s.has("dire") and village != null:
-			var npc: PersonModel = village.npcs.get(str(s["dire"].get("pnj", "")), null)
+			var who := str(s["dire"].get("pnj", ""))
+			var npc: Node3D = village.npcs.get(who, null)
+			if who == "" and Props.current() != null:  # sans PNJ : c'est le joueur qui le dit (ticket #133)
+				npc = Props.current()._player(peer)
 			if npc != null:
-				Dialogue.say_line(npc, str(s["dire"]["replique"]), str(s["dire"]["pnj"]))
+				Dialogue.say_line(npc, str(s["dire"]["replique"]), who)
 		for r: Dictionary in _list(s.get("relation", [])):
 			if Relations.current() != null:
 				Relations.current().record(peer, str(r["habitant"]), str(r["evenement"]))

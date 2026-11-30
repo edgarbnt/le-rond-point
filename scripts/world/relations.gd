@@ -13,6 +13,7 @@ const DATA_PATH := "res://data/relations.json"
 const EMOTE_REACH := 3.0  ## une émote compte pour les habitants à moins de 3 m
 const GREET_REACH := 2.0  ## un habitant salue le joueur qui arrive à moins de 2 m (ticket #125)
 const GREET_COOLDOWN := 45.0  ## secondes avant de resaluer le même joueur
+const GREET_ANY := 4.0  ## un joueur n'est salué que par un habitant à la fois (salle du conseil pleine)
 const FRIEND := 30  ## sympathie à partir de laquelle on est ami
 const ANGRY := -20  ## sympathie en dessous de laquelle on est fâché
 const WITNESS_REACH := 6.0  ## un habitant à moins de 6 m voit la scène (ticket #132)
@@ -279,8 +280,10 @@ func _process(delta: float) -> void:
 			var player := p as Player
 			var k := "%s:%d" % [id, player.peer_id]
 			var near := player.global_position.distance_to(npc.global_position) <= GREET_REACH
-			if near and not _near.has(k) and _clock - float(_greeted.get(k, -INF)) >= GREET_COOLDOWN:
+			if near and not _near.has(k) and _clock - float(_greeted.get(k, -INF)) >= GREET_COOLDOWN \
+					and _clock - float(_greeted.get(player.peer_id, -INF)) >= GREET_ANY:  # pas tout le monde à la fois
 				_greeted[k] = _clock
+				_greeted[player.peer_id] = _clock
 				_greet(npc, id, player.peer_id)
 			if near:
 				_near[k] = true

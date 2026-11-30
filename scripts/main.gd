@@ -99,6 +99,7 @@ extends Node3D
 ##   --conduire=velo            le joueur local monte sur ce véhicule à 0,8 s (velo, voiturette, tracteur ; captures)
 ##   --rumeur=kevin:bouscule    (hôte) dès le début, le joueur local a renversé Kévin, et tout le village le sait (captures)
 ##   --mode=une_heure           (hôte) le mode de partie : libre (par défaut) ou une_heure (ticket #135)
+##   --poste=fete_du_village:tables   (hôte) à 1 s, l'hôte utilise ces postes de quête (captures)
 ##   --carnet=1.5               le carnet (J) s'ouvre à 1,5 s (captures)
 ##   --relation=kevin:-50:bouscule   (hôte) ce que pense cet habitant du joueur local : sympathie, souvenir (captures)
 ##   --expect-conseil           avec --net-report : CONSEIL_TEST (les jauges des conseillers), comparé par coop-test
@@ -168,6 +169,7 @@ var _discovered := false
 var _notebook_open := false
 var _drive_started := false
 var _rumor_set := false
+var _spots_done := false
 var _reported_at := 0.0
 var _scrutin_done := false
 var _cinematic_played := false
@@ -795,6 +797,11 @@ func _physics_process(delta: float) -> void:
 		if Vehicles.DEFS.has(vid):
 			me.global_position = Vehicles.current().state[vid]["position"] + Vector3(0.6, 0, 0)
 			Vehicles.current().request("monter:" + vid)
+	if me != null and _args.has("poste") and not _spots_done and me_time >= 1.0 and multiplayer.is_server():
+		_spots_done = true  # captures : l'hôte utilise ces postes de quête (quete:poste,quete:poste2…)
+		for sp: String in str(_args["poste"]).split(","):
+			QuestSpots.current().act(me.peer_id, sp)
+			SideQuests.current()._refresh_states()
 	if me != null and _args.has("carnet") and not _notebook_open and me_time >= float(_args["carnet"]):
 		_notebook_open = true  # captures : le carnet ouvert
 		interface.notebook.toggle()

@@ -1,0 +1,83 @@
+{
+  "_description": "Quête secondaire (ticket #133) : Gérard Pinçon jure que son père a planté le tilleul de la place en 1952 ; le registre des délibérations le prouverait. On le retrouve dans les archives de la mairie.",
+  "id": "registre_perdu",
+  "titre": "Le registre perdu",
+  "secondaire": true,
+  "decouverte": {
+    "type": "parler",
+    "habitant": "gerard"
+  },
+  "etapes": [
+    {
+      "id": "chercher",
+      "titre": "Chercher le registre",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "conseil_0",
+          "replique": "registre_gerard_demande"
+        }
+      ],
+      "postes": [
+        {
+          "id": "archives",
+          "position": [
+            3.1,
+            -4.6
+          ],
+          "texte": "Fouiller les archives",
+          "une_fois": true,
+          "evenement": "registre_trouve",
+          "dire": {
+            "pnj": "",
+            "replique": "registre_trouve"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "trouve",
+          "texte": "Retrouver le registre de 1952 dans les archives de la mairie",
+          "condition": {
+            "type": "evenement",
+            "nom": "registre_trouve"
+          }
+        }
+      ]
+    },
+    {
+      "id": "montrer",
+      "titre": "Montrer le registre",
+      "postes": [
+        {
+          "id": "montrer",
+          "position": [
+            -1.9,
+            -8.3
+          ],
+          "texte": "Montrer le registre à Gérard",
+          "une_fois": true,
+          "evenement": "registre_montre",
+          "dire": {
+            "pnj": "conseil_0",
+            "replique": "registre_gerard_merci"
+          },
+          "relation": {
+            "habitant": "gerard",
+            "evenement": "aide"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "montre",
+          "texte": "Montrer le registre à Gérard (salle du conseil)",
+          "condition": {
+            "type": "evenement",
+            "nom": "registre_montre"
+          }
+        }
+      ]
+    }
+  ]
+}

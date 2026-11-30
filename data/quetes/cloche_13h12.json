@@ -1,0 +1,90 @@
+{
+  "_description": "Quête secondaire (ticket #133, fiche 12) : la cloche de l'église sonne midi… à 13h12. On la découvre en étant près du clocher à ce moment-là ; l'agent technique remet l'horloge à l'heure.",
+  "id": "cloche_13h12",
+  "titre": "La cloche de 13h12",
+  "secondaire": true,
+  "decouverte": {
+    "type": "et",
+    "conditions": [
+      {
+        "type": "lieu",
+        "position": [
+          -14.9,
+          -14.6
+        ],
+        "rayon": 14.0,
+        "heure_min": 13.15,
+        "heure_max": 13.45
+      }
+    ]
+  },
+  "etapes": [
+    {
+      "id": "monter",
+      "titre": "Monter au clocher",
+      "postes": [
+        {
+          "id": "monter",
+          "position": [
+            -14.9,
+            -12.9
+          ],
+          "texte": "Monter au clocher",
+          "une_fois": true,
+          "evenement": "clocher_monte",
+          "dire": {
+            "pnj": "",
+            "replique": "cloche_mecanisme"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "monte",
+          "texte": "La cloche sonne midi à 13h12 : monter au clocher voir pourquoi",
+          "condition": {
+            "type": "evenement",
+            "nom": "clocher_monte"
+          }
+        }
+      ]
+    },
+    {
+      "id": "regler",
+      "titre": "Régler l'horloge",
+      "postes": [
+        {
+          "id": "regler",
+          "position": [
+            -14.9,
+            -12.9
+          ],
+          "texte": "Remettre l'horloge à l'heure",
+          "role": "agent",
+          "une_fois": true,
+          "evenement": "horloge_reglee",
+          "dire": {
+            "pnj": "",
+            "replique": "cloche_reglee"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "reglee",
+          "texte": "Remettre l'horloge du clocher à l'heure (agent technique)",
+          "condition": {
+            "type": "evenement",
+            "nom": "horloge_reglee"
+          }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "popularite",
+          "delta": 1
+        }
+      ]
+    }
+  ]
+}
