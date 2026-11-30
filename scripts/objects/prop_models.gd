@@ -3,9 +3,9 @@ extends RefCounted
 ## Apparence des objets qu'on manipule (piste H : volumes cubiques, matière peinte, sans contour).
 ## Tailles à l'échelle des personnages à grosse tête : une chemise doit se lire à la distance de la caméra.
 
-const KINDS := ["chemise", "tampon", "stylo", "chaise", "boule", "cochonnet", "boulette"]
+const KINDS := ["chemise", "tampon", "stylo", "chaise", "boule", "cochonnet", "boulette", "tuyau"]
 const VEHICLES := ["chaise"]  ## on ne les porte pas : on s'assoit dessus (ticket #35)
-const TOOLS := ["tampon", "stylo", "boule", "cochonnet", "boulette"]  ## dans une main ; le reste : la pile dans les bras
+const TOOLS := ["tampon", "stylo", "boule", "cochonnet", "boulette", "tuyau"]  ## dans une main ; le reste : la pile dans les bras
 const BALLS := ["boule", "cochonnet", "boulette"]  ## objets ronds : ils roulent (pause déjeuner, ticket #38)
 const DEFAULT_FAMILY := "kraft"
 
@@ -18,9 +18,10 @@ const SIZES := {
 	"boule": Vector3(0.16, 0.16, 0.16),  ## diamètre (une sphère)
 	"cochonnet": Vector3(0.07, 0.07, 0.07),
 	"boulette": Vector3(0.11, 0.11, 0.11),
+	"tuyau": Vector3(0.06, 0.05, 1.7),  ## le tuyau compteur de trafic, roulé… déroulé (ticket #106)
 }
 const MASSES := {"chemise": 0.4, "tampon": 0.35, "stylo": 0.05, "chaise": 8.0, "boule": 0.7, "cochonnet": 0.05,
-	"boulette": 0.02}
+	"boulette": 0.02, "tuyau": 0.6}
 const SEAT_HEIGHT := 0.48  ## dessus de l'assise, depuis le sol
 
 
@@ -63,6 +64,8 @@ static func display_name(kind: String, family := DEFAULT_FAMILY) -> String:
 			return "le cochonnet"
 		"boulette":
 			return "la boulette"
+		"tuyau":
+			return "le tuyau compteur"
 	return "la chemise " + FAMILY_ADJECTIVES.get(family, "kraft")
 
 
@@ -83,9 +86,30 @@ static func build(kind: String, family := DEFAULT_FAMILY) -> Node3D:
 			_build_chair(root)
 		"boule", "cochonnet", "boulette":
 			_build_ball(root, kind)
+		"tuyau":
+			_build_hose(root)
 		_:
 			_build_folder(root, family)
 	return root
+
+
+## Le tuyau compteur : un long boudin noir, un petit boîtier orange au bout.
+static func _build_hose(root: Node3D) -> void:
+	var s := size("tuyau")
+	var m := MeshInstance3D.new()
+	m.name = "Corps"
+	var mesh := BoxMesh.new()
+	mesh.size = s
+	m.mesh = mesh
+	m.material_override = Painted.material(Color("2a2118"))
+	root.add_child(m)
+	var b := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.14, 0.09, 0.12)
+	b.mesh = bm
+	b.material_override = Painted.material(Palette.ORANGE)
+	b.position = Vector3(0, 0.02, s.z / 2.0)
+	root.add_child(b)
 
 
 ## Boule de pétanque (métal), cochonnet (bois), boulette de papier : des cubes un peu arrondis (piste H).

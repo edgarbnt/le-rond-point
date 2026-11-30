@@ -163,6 +163,18 @@
       "lignes": [
         "13h30. Le guichet rouvre. Les boules restent où elles sont."
       ]
+    },
+    "agent_comptage": {
+      "personnage": "agent",
+      "lignes": [
+        "Un tracteur toutes les 4 minutes. Je le savais."
+      ]
+    },
+    "calculo_comptage": {
+      "personnage": "calculo",
+      "lignes": [
+        "Un comptage ! Avec ça, on peut estimer. À affiner."
+      ]
     }
   }
 }

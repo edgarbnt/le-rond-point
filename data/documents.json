@@ -322,6 +322,19 @@
       "famille": "violet",
       "cases": [],
       "regles": []
+    },
+    {
+      "id": "comptage_trafic",
+      "titre": "Comptage du trafic au carrefour RD 12 / VC 3",
+      "famille": "orange",
+      "cases": [
+        {
+          "id": "resultat",
+          "type": "mention",
+          "libelle": "Résultat"
+        }
+      ],
+      "regles": []
     }
   ]
 }

@@ -92,6 +92,8 @@ extends Node3D
 ##   --cest-vrai=1.2            le joueur local ouvre « C'est vrai ? » à 1,2 s (captures)
 ##   --expect-jour=2            avec --net-report : JOUR_TEST (journée et date), comparée par coop-test
 ##   --expect-defi              avec --net-report : DEFI_TEST (le défi secret du client, vu par l'hôte et par lui)
+##   --quitter-avec-hote        (client, tests) quitte quand l'hôte part (au lieu de revenir au menu)
+##   --partir-apres-rapport=2   (hôte, tests) quitte 2 s après son rapport
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -150,6 +152,7 @@ var _truth_opened := false
 var _platform_done := false
 var _day_ended := false
 var _team_set := false
+var _reported_at := 0.0
 var _scrutin_done := false
 var _cinematic_played := false
 var _clock_after_cinematic := false
@@ -204,6 +207,7 @@ func _ready() -> void:
 	add_child(mail)
 	roster = Roster.new()  # « Equipe » : rôles, prénoms, apparences (ticket #90)
 	add_child(roster)
+	add_child(TrafficCount.new())  # « Comptage » : le tracteur, le tuyau compteur, le clicker (ticket #106)
 	var scrutin := Scrutin.new()  # « Scrutin » : le bureau de vote du dimanche (ticket #79)
 	add_child(scrutin)
 	lunch = LunchBreak.new()  # « PauseDejeuner » : pétanque et boulettes (ticket #38)
@@ -259,7 +263,11 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(func() -> void: _back_to_menu("Impossible de rejoindre cette adresse."))
-	multiplayer.server_disconnected.connect(func() -> void: _back_to_menu("L'hôte a quitté la partie."))
+	multiplayer.server_disconnected.connect(func() -> void:
+		if _args.has("quitter-avec-hote"):
+			get_tree().quit()  # (tests) le client reste jusqu'au départ de l'hôte, puis s'en va
+		else:
+			_back_to_menu("L'hôte a quitté la partie."))
 	rig.position = Vector3.ZERO
 	rig.camera.position = Vector3(0, 6, 9)
 	rig.camera.look_at(Vector3(0, 0.5, -3))
@@ -781,11 +789,24 @@ func _physics_process(delta: float) -> void:
 				_face_seen = true
 	if me != null and _args.has("autowalk"):
 		me.forced_input = Vector2(0, 1) if me_time < float(_args["autowalk"]) else Vector2.ZERO
-	if _args.has("net-report") and not _reported and _sim_time >= float(_args["net-report"]):
+	if _args.has("net-report") and not _reported and _sim_time >= float(_args["net-report"]) and _all_there():
 		_reported = true
+		_reported_at = _sim_time
 		_net_report()
+	if _args.has("partir-apres-rapport") and _reported and _sim_time >= _reported_at + float(_args["partir-apres-rapport"]):
+		get_tree().quit()  # (tests) l'hôte part un peu après son rapport : les clients partent avec lui
 	if _args.has("quit-at") and _sim_time >= float(_args["quit-at"]):
 		get_tree().quit()
+
+
+## (tests) Tout le monde est-il là ? Avec --expect-players, le rapport attend les joueurs attendus (30 s au plus) :
+## sur une machine lente, un joueur arrive plus tard, il ne faut pas faire le rapport sans lui.
+func _all_there() -> bool:
+	if not _args.has("expect-players"):
+		return true
+	var n := players.get_children().filter(func(p: Node) -> bool: return p is Player and not p is Intern).size()
+	var team_ok := not _args.has("expect-equipe") or roster.members.size() >= int(_args["expect-players"])
+	return (n >= int(_args["expect-players"]) and team_ok) or _sim_time >= float(_args["net-report"]) + 30.0
 
 
 func _net_report() -> void:
