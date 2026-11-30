@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 30/11/2026 |
 | **Palier en cours** | R2 · Monde ouvert (décision de l'auteur, avant la fin de P8) |
-| **Prochaine action** | Ticket #126 · La popularité, moyenne des relations |
+| **Prochaine action** | Ticket #127 · Plusieurs quêtes et quêtes à découvrir |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 231 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
+| **État des tests** | 232 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
 
 ## Vue d'ensemble
 
@@ -177,7 +177,7 @@ d'abord une fiche de conception à valider (#118), puis les tickets.
 - [x] Habitants en données (#123)
 - [x] Moteur de relations (#124)
 - [x] Répliques selon la relation (#125)
-- [ ] Popularité = relations (#126)
+- [x] Popularité = relations (#126)
 - [ ] Plusieurs quêtes et découverte (#127), 10 quêtes secondaires (#128, #133, #134)
 - [ ] Emplois du temps (#129), village agrandi (#130), véhicules (#131), rumeurs (#132)
 - [ ] Partie d'une heure ou libre (#135), reprise à la date réelle (#136)

@@ -1,6 +1,9 @@
 class_name Relations
 extends Node
 ## Le moteur de relations (ticket #124, fiche 12), nœud « Relations ». Données : data/relations.json.
+## La popularité suit (ticket #126, décision de l'auteur) : popularité = opinion publique (campagne, quêtes, lettres)
+## + la moyenne de ce que pensent les habitants de l'équipe (sympathie / 2, de −50 à +50 points). Chaque relation qui
+## bouge fait donc bouger la popularité.
 ## Pour chaque habitant (data/habitants.json) et chaque joueur, désigné par sa place (stable d'une partie à l'autre) :
 ## sympathie (-100 à 100), confiance (0 à 100), dette, et les derniers souvenirs. Ce que font les joueurs (bousculer,
 ## tamponner, applaudir, aider, convaincre…) les fait bouger ; les goûts de l'habitant comptent.
@@ -118,9 +121,7 @@ func record(peer: int, resident: String, event_name: String) -> void:
 		while m.size() > memories_max:
 			m.pop_front()
 		r["m"] = m
-	var copy := table.duplicate(true)  # un nouveau dictionnaire : le synchroniseur voit le changement
-	copy[key] = r
-	table = copy
+	_set_entry(key, r)
 	Log.info("relations", "%s : %s (joueur %d) → sympathie %d, confiance %d" % [h["nom"], event_name, peer, r["s"], r["c"]])
 
 
@@ -234,9 +235,34 @@ func set_sympathy(resident: String, place: int, value: int, memory := "") -> voi
 	r["s"] = clampi(value, -100, 100)
 	if memory != "" and events.has(memory):
 		r["m"] = [{"quoi": events[memory].get("souvenir", ""), "evenement": memory, "date": _date()}]
-	var copy := table.duplicate(true)
+	_set_entry(key, r)
+
+
+## Hôte : écrit une relation, et la popularité suit la moyenne des relations (ticket #126).
+func _set_entry(key: String, r: Dictionary) -> void:
+	var before := mean_sympathy()
+	var copy := table.duplicate(true)  # un nouveau dictionnaire : le synchroniseur voit le changement
 	copy[key] = r
 	table = copy
+	var state := get_tree().get_first_node_in_group("etat_partie") as GameState if is_inside_tree() else null
+	if state != null:
+		state.popularity += popularity_points(mean_sympathy()) - popularity_points(before)
+
+
+## Ce que pensent les habitants de l'équipe, en moyenne (−100 à 100) : chaque habitant compte pour un.
+func mean_sympathy() -> float:
+	var all := Residents.all()
+	if all.is_empty():
+		return 0.0
+	var total := 0.0
+	for h: Dictionary in all:
+		total += team_sympathy(str(h["id"]))
+	return total / all.size()
+
+
+## La part des habitants dans la popularité, en points (pur) : la moitié de la sympathie moyenne (−50 à +50).
+static func popularity_points(mean: float) -> float:
+	return mean / 2.0
 
 
 func bug_state() -> Dictionary:
@@ -257,5 +283,6 @@ func describe_near(player: Node3D, peer: int) -> String:
 		return "—"
 	var id := str(best.get_meta("habitant"))
 	var r := get_relation(id, _place_of(peer))
-	return "%s : sympathie %d, confiance %d, dette %d, souvenirs %d" % [Residents.by_id(id).get("nom", id),
-		r["sympathie"], r["confiance"], r["dette"], (r["souvenirs"] as Array).size()]
+	return "%s : sympathie %d, confiance %d, dette %d, souvenirs %d · habitants : %+.1f pts de popularité" % [
+		Residents.by_id(id).get("nom", id), r["sympathie"], r["confiance"], r["dette"], (r["souvenirs"] as Array).size(),
+		popularity_points(mean_sympathy())]

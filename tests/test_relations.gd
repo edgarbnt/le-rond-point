@@ -2,6 +2,7 @@ extends RefCounted
 ## Le moteur de relations (ticket #124).
 
 const RelationsScript := preload("res://scripts/world/relations.gd")
+const ResidentsScript := preload("res://scripts/world/residents.gd")
 
 var tree: SceneTree
 
@@ -114,3 +115,22 @@ func test_les_repliques_existent() -> String:
 		if (r[e] as Dictionary).has("souvenir") and not d["repliques"].has("souvenir_" + e):
 			return "réplique manquante : souvenir_" + e
 	return "" if RelationsScript.short_date("2026-09-14") == "14 septembre" else RelationsScript.short_date("2026-09-14")
+
+
+## Ticket #126 : la popularité suit la moyenne des relations.
+func test_la_popularite_suit_les_relations() -> String:
+	var state: Node = preload("res://scripts/core/game_state.gd").new()
+	tree.root.add_child(state)
+	var r := _make()
+	state.popularity = 58.0
+	r.record(1, "kevin", "bouscule")  # −15 pour Kévin, un habitant sur 12
+	var n := ResidentsScript.all().size()
+	var want := 58.0 + (-15.0 / n) / 2.0
+	var after: float = state.popularity
+	r.record(1, "monique", "aide")
+	var helped: float = state.popularity
+	r.free()
+	state.free()
+	if absf(after - want) > 0.01:
+		return "après une bousculade : %.2f %% (attendu %.2f %%)" % [after, want]
+	return "" if helped > after else "aider Monique doit faire remonter la popularité"
