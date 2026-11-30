@@ -1,0 +1,59 @@
+{
+  "_description": "Quête secondaire (ticket #134) : une lettre pour Bernard Maillet traîne depuis trois semaines dans la bannette « arrivée » de la mairie. On la découvre en passant près du meuble du courrier ; on la lui porte.",
+  "id": "lettre_egaree",
+  "titre": "La lettre égarée",
+  "secondaire": true,
+  "decouverte": {
+    "type": "lieu",
+    "position": [
+      1.35,
+      -6.4
+    ],
+    "rayon": 1.4
+  },
+  "decor": [
+    {
+      "forme": "lettre",
+      "position": [
+        1.2,
+        -6.6
+      ]
+    }
+  ],
+  "etapes": [
+    {
+      "id": "porter",
+      "titre": "Porter la lettre",
+      "postes": [
+        {
+          "id": "porter",
+          "position": [
+            11.2,
+            10.6
+          ],
+          "texte": "Donner sa lettre à Bernard",
+          "une_fois": true,
+          "evenement": "lettre_rendue",
+          "dire": {
+            "pnj": "bernard",
+            "replique": "lettre_bernard"
+          },
+          "relation": {
+            "habitant": "bernard",
+            "evenement": "aide"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "rendue",
+          "texte": "Une lettre pour Bernard Maillet traîne au courrier : la lui porter (son atelier)",
+          "condition": {
+            "type": "evenement",
+            "nom": "lettre_rendue"
+          }
+        }
+      ]
+    }
+  ]
+}
