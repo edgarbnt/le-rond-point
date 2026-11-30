@@ -10,6 +10,7 @@ extends Node
 ## Une quête pas finie continue le lendemain : rien n'est jamais bloquant.
 
 signal day_started(index: int)  ## sur tous les ordinateurs, quand une journée commence
+signal day_ended(index: int)  ## (hôte) 17h : la journée est finie (la sauvegarde, ticket #94)
 
 const DATA_PATH := "res://data/journees.json"
 const ELLIPSE_TIME := 4.0  ## secondes de carton d'ellipse (par défaut)
@@ -130,6 +131,7 @@ func end_day() -> void:
 		return
 	ellipse = "%s\n%s" % [days[day]["ellipse"], summary()]
 	_ellipse_left = ellipse_time
+	day_ended.emit(day)
 	Log.info("journees", "Fin de la journée %d : %s" % [days[day]["numero"], ellipse.replace("\n", " · ")])
 
 
