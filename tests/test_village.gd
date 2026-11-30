@@ -120,3 +120,27 @@ func test_nouveaux_lieux_visitables() -> String:
 			msg = "dedans, le toit du café doit disparaître"
 	v.free()
 	return msg
+
+
+## Ticket #152 : les maisons dans le visuel B, sans changer le plan au sol.
+func test_maisons_visuel_b() -> String:
+	var v: Node3D = VillageScript.new()
+	tree.root.add_child(v)
+	var msg := ""
+	var house: Node3D = v.get_node_or_null("Maison0")
+	if house == null:
+		msg = "la première maison doit exister"
+	elif house.get_child_count() < 40:
+		msg = "une maison du visuel B a des tuiles, des volets, des jardinières… (%d pièces)" % house.get_child_count()
+	elif v.house_mailboxes.size() != 6:
+		msg = "six boîtes aux lettres (une par maison)"
+	v.free()
+	return msg
+
+
+func test_demi_disque_des_arches() -> String:
+	var m: ArrayMesh = Shapes.half_disc(0.3, 0.06)
+	var aabb := m.get_aabb()
+	if aabb.position.y < -0.001 or not is_equal_approx(aabb.size.y, 0.3) or not is_equal_approx(aabb.size.x, 0.6):
+		return "le demi-disque : rond vers le haut, rayon 0,3 (%s)" % aabb
+	return ""
