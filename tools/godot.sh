@@ -110,11 +110,11 @@ case "$cmd" in
     # pétanque (ticket #38), dans une petite partie à part : l'hôte lance les 6 boules ; une boule au même endroit
     # (écart < 0,3 m) et la même ardoise chez l'hôte et le client
     "$BIN" --headless --path "$ROOT" -- --host --jour=2 --heure=12:30 --sans-cinematique --spawn=0.6,-0.8 --face=2.6 --petanque=1 \
-      --net-report=9 --expect-players=2 --expect-petanque --quit-at=10 >"$logs/hote2.txt" 2>&1 &
+      --net-report=12 --expect-players=2 --expect-petanque --partir-apres-rapport=3 --quit-at=40 >"$logs/hote2.txt" 2>&1 &
     host_pid=$!
     sleep 2
-    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --net-report=7 --expect-players=2 --expect-petanque --quit-at=8 \
-      >"$logs/client2.txt" 2>&1 || true
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --net-report=10 --expect-players=2 --expect-petanque \
+      --quitter-avec-hote --quit-at=40 >"$logs/client2.txt" 2>&1 || true
     wait "$host_pid" || true
     pet() { grep -o "PETANQUE_TEST [-0-9.]* [-0-9.]* [-0-9.]*" "$1" | head -1 | cut -d' ' -f2-; }
     ard() { grep -o "PETANQUE_TEST .*" "$1" | head -1 | sed 's/.*| //'; }
@@ -127,11 +127,11 @@ case "$cmd" in
     "$BIN" --headless --path "$ROOT" -- --solo --jour=2 --budget=111000 --fin-de-journee=1 --sauvegarde="$logs/partie.json" \
       --quit-at=4 >"$logs/solo3.txt" 2>&1 || true
     "$BIN" --headless --path "$ROOT" -- --host --reprendre --sauvegarde="$logs/partie.json" --net-report=8 --expect-players=2 \
-      --expect-jour=3 --quit-at=9 >"$logs/hote3.txt" 2>&1 &
+      --expect-jour=3 --partir-apres-rapport=3 --quit-at=40 >"$logs/hote3.txt" 2>&1 &
     host_pid=$!
     sleep 2
     "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=2 --net-report=5 --expect-players=2 --expect-budget=111000 \
-      --expect-jour=3 --quit-at=6 >"$logs/client3.txt" 2>&1 || true
+      --expect-jour=3 --quitter-avec-hote --quit-at=40 >"$logs/client3.txt" 2>&1 || true
     wait "$host_pid" || true
     reprise_ok="$(grep -q "COOP OK" "$logs/client3.txt" && grep -q "Partie reprise" "$logs/hote3.txt" && echo oui || echo non)"
     echo "--- partie reprise, vue par le client (journée 3, budget 111 000 €) : $reprise_ok"
