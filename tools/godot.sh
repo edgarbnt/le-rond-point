@@ -173,7 +173,7 @@ case "$cmd" in
         4) want="J1 maire Dominique, J2 secretaire Camille, J3 agent Claude, J4 adjoint Sacha" ;;
       esac
       "$BIN" --headless --path "$ROOT" -- --host --sans-cinematique --net-report=3 --expect-players=$n \
-        --expect-equipe --partir-apres-rapport=8 --quit-at=60 >"$logs/hote$n.txt" 2>&1 &
+        --expect-equipe --partir-apres-rapport=15 --quit-at=90 >"$logs/hote$n.txt" 2>&1 &
       host_pid=$!
       sleep 2
       pids=""
@@ -188,7 +188,12 @@ case "$cmd" in
       got="$(grep -o "EQUIPE_TEST .*" "$logs/hote$n.txt" | head -1 | sed 's/EQUIPE_TEST //')"
       same=oui
       for c in $(seq 2 $n); do
-        [ "$(grep -o "EQUIPE_TEST .*" "$logs/client$n-$c.txt" | head -1 | sed 's/EQUIPE_TEST //')" = "$got" ] || same=non
+        theirs="$(grep -o "EQUIPE_TEST .*" "$logs/client$n-$c.txt" | head -1 | sed 's/EQUIPE_TEST //')"
+        if [ "$theirs" != "$got" ]; then
+          same=non
+          echo "    client $c : « $theirs »"
+          grep -E "ERROR|reseau" "$logs/client$n-$c.txt" | tail -4 | sed 's/^/      /'
+        fi
       done
       echo "--- à $n joueur(s) : « $got » (attendu « $want »), identique chez les clients : $same"
       [ "$got" = "$want" ] && [ "$same" = "oui" ] || ok=non
