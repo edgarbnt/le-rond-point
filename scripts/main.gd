@@ -95,6 +95,7 @@ extends Node3D
 ##   --quitter-avec-hote        (client, tests) quitte quand l'hôte part (au lieu de revenir au menu)
 ##   --partir-apres-rapport=2   (hôte, tests) quitte 2 s après son rapport
 ##   --montrer=conseil_0:maire_rose   (hôte) à 3 s, montre ce document à ce conseiller (test de coop)
+##   --relation=kevin:-50:bouscule   (hôte) ce que pense cet habitant du joueur local : sympathie, souvenir (captures)
 ##   --expect-conseil           avec --net-report : CONSEIL_TEST (les jauges des conseillers), comparé par coop-test
 ##   --date=2026-11-30          (hôte) une nouvelle partie commence à cette date (sinon : aujourd'hui ; captures et
 ##                              tests : les dates de l'histoire)
@@ -157,6 +158,7 @@ var _platform_done := false
 var _day_ended := false
 var _team_set := false
 var _shown_council := false
+var _relation_set := false
 var _reported_at := 0.0
 var _scrutin_done := false
 var _cinematic_played := false
@@ -765,6 +767,11 @@ func _physics_process(delta: float) -> void:
 				objects.throw(me.peer_id, to.normalized() * (2.2 + 0.15 * _boules_thrown) + Vector3.UP * 2.2)
 			_boules_thrown += 1
 			_boule_next = me_time + 0.35
+	if me != null and _args.has("relation") and not _relation_set and multiplayer.is_server():
+		_relation_set = true  # captures : ce que pense un habitant du joueur local (habitant:sympathie[:souvenir])
+		var rr := str(_args["relation"]).split(":")
+		Relations.current().set_sympathy(rr[0], int(roster.member(me.peer_id).get("place", 0)), int(rr[1]),
+			rr[2] if rr.size() > 2 else "")
 	if me != null and _args.has("montrer") and not _shown_council and me_time >= 3.0 and multiplayer.is_server():
 		_shown_council = true  # test de coop : l'hôte montre un document à un conseiller (rôle:document)
 		var mm := str(_args["montrer"]).split(":")

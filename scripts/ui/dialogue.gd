@@ -67,6 +67,12 @@ static func say_line_local(speaker: Node3D, line_id: String) -> void:
 		d._show(speaker, header, text)
 
 
+## Les lignes d'une réplique (data/dialogues.json), [] si elle n'existe pas.
+static func lines_of(line_id: String) -> Array:
+	var d := current()
+	return (d._data.get("repliques", {}).get(line_id, {}) as Dictionary).get("lignes", []) if d != null else []
+
+
 ## Range toutes les bulles (fin d'une cinématique).
 static func clear() -> void:
 	var d := current()

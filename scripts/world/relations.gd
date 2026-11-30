@@ -8,6 +8,10 @@ extends Node
 
 const DATA_PATH := "res://data/relations.json"
 const EMOTE_REACH := 3.0  ## une émote compte pour les habitants à moins de 3 m
+const GREET_REACH := 2.0  ## un habitant salue le joueur qui arrive à moins de 2 m (ticket #125)
+const GREET_COOLDOWN := 45.0  ## secondes avant de resaluer le même joueur
+const FRIEND := 30  ## sympathie à partir de laquelle on est ami
+const ANGRY := -20  ## sympathie en dessous de laquelle on est fâché
 
 ## État synchronisé (écrit par l'hôte) : « habitant:place » -> {s, c, d, m: [souvenirs]}.
 var table := {}
@@ -16,6 +20,11 @@ var events := {}
 var start := {"sympathie": 0, "confiance": 30, "dette": 0}
 var memories_max := 3
 var _today := {}  ## (hôte) « habitant:place:événement » déjà comptés aujourd'hui
+var _near := {}  ## (hôte) « habitant:joueur » à portée de salut
+var _greeted := {}  ## (hôte) « habitant:joueur » -> moment du dernier salut
+var _cited := {}  ## (hôte) souvenirs déjà cités (« habitant:place:date:événement »)
+var _clock := 0.0
+var _check := 0.0
 
 
 func _init() -> void:
@@ -151,6 +160,83 @@ func _date() -> String:
 
 func _day() -> String:
 	return _date()
+
+
+## Ce que pense l'habitant : « ami », « neutre » ou « fache » (pur).
+static func mood(sympathy: int) -> String:
+	if sympathy >= FRIEND:
+		return "ami"
+	return "fache" if sympathy <= ANGRY else "neutre"
+
+
+## Ce que dit un habitant à ce joueur (pur) : un souvenir pas encore cité (le plus récent), sinon un salut selon
+## l'humeur. Renvoie {replique, date (du souvenir), souvenir (clé à marquer comme cité)}.
+static func greeting_for(relation: Dictionary, cited: Dictionary, key: String) -> Dictionary:
+	var memories: Array = relation.get("souvenirs", [])
+	if not memories.is_empty():
+		var last: Dictionary = memories.back()
+		var mk := "%s:%s:%s" % [key, last.get("date", ""), last.get("evenement", "")]
+		if not cited.has(mk):
+			return {"replique": "souvenir_" + str(last.get("evenement", "")), "date": str(last.get("date", "")), "souvenir": mk}
+	return {"replique": "salut_" + mood(int(relation.get("sympathie", 0))), "date": "", "souvenir": ""}
+
+
+## « 14 septembre » (pur).
+static func short_date(d: String) -> String:
+	var p := d.split("-")
+	return "%d %s" % [int(p[2]), GameState.MONTHS[int(p[1]) - 1]] if p.size() == 3 else d
+
+
+## Hôte : les habitants saluent les joueurs qui arrivent près d'eux, selon leur relation (ticket #125).
+func _process(delta: float) -> void:
+	_clock += delta
+	_check += delta
+	if _check < 0.5 or not is_multiplayer_authority():
+		return
+	_check = 0.0
+	var village := get_tree().get_first_node_in_group("village") as Village
+	if village == null:
+		return
+	for npc: PersonModel in village.all_npcs:
+		var id := str(npc.get_meta("habitant", ""))
+		if id == "" or Residents.by_id(id).has("parle"):  # ceux qui ont leur propre réplique la gardent
+			continue
+		for p in get_tree().get_nodes_in_group("player"):
+			var player := p as Player
+			var k := "%s:%d" % [id, player.peer_id]
+			var near := player.global_position.distance_to(npc.global_position) <= GREET_REACH
+			if near and not _near.has(k) and _clock - float(_greeted.get(k, -INF)) >= GREET_COOLDOWN:
+				_greeted[k] = _clock
+				_greet(npc, id, player.peer_id)
+			if near:
+				_near[k] = true
+			else:
+				_near.erase(k)
+
+
+func _greet(npc: PersonModel, id: String, peer: int) -> void:
+	var place := _place_of(peer)
+	var g := greeting_for(get_relation(id, place), _cited, "%s:%d" % [id, place])
+	var lines := Dialogue.lines_of(str(g["replique"]))
+	if lines.is_empty():
+		return
+	if g["souvenir"] != "":
+		_cited[g["souvenir"]] = true
+	var h := Residents.by_id(id)
+	var text := str(lines[randi() % lines.size()]).format({"date": short_date(str(g["date"]))})
+	Dialogue.say(npc, text, "%s · %s" % [h["nom"], h.get("metier", "")])
+
+
+## Hôte : réglage direct d'une relation (captures, tests : `--relation=kevin:-50`).
+func set_sympathy(resident: String, place: int, value: int, memory := "") -> void:
+	var key := "%s:%d" % [resident, place]
+	var r: Dictionary = (table.get(key, {}) as Dictionary).duplicate(true)
+	r["s"] = clampi(value, -100, 100)
+	if memory != "" and events.has(memory):
+		r["m"] = [{"quoi": events[memory].get("souvenir", ""), "evenement": memory, "date": _date()}]
+	var copy := table.duplicate(true)
+	copy[key] = r
+	table = copy
 
 
 func bug_state() -> Dictionary:

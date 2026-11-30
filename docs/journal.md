@@ -3,6 +3,18 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Les répliques suivent la relation (ticket #125)
+
+**Fait**
+- Les habitants nommés saluent le joueur qui s'approche (2 m ; pas plus d'une fois toutes les 45 s), selon leur
+  humeur : ami (sympathie ≥ 30), neutre, fâché (≤ −20). Un souvenir pas encore cité passe d'abord : « Vous m'avez
+  renversé le 14 septembre. Je m'en souviens, moi. »
+- Un habitant fâché prend quand même le document qu'on lui remet (jamais bloquant), en grognant : « Bon. Je le
+  prends. Mais je n'oublie pas. »
+- Répliques en données (`salut_*`, `souvenir_*`, `remise_fache`) ; en-tête de bulle : nom et métier.
+- `--relation=kevin:-50:bouscule` pour les captures (51 et 52).
+- Tests : humeur, souvenir cité une fois, répliques présentes (231 tests).
+
 ## 30/11/2026 · Le moteur de relations (ticket #124)
 
 **Fait**
