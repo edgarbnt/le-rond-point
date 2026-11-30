@@ -175,6 +175,13 @@ func _ready() -> void:
 	add_to_group("bug_state")
 	Log.info("jeu", "Démarrage, arguments : %s" % [_args])
 	_build_environment()
+	if _args.has("vitrine-perso"):
+		ambiance.set_hour(10.5, false)
+		add_child(CharacterShowcase.new(_args))
+		set_process(false)
+		set_physics_process(false)
+		set_process_unhandled_input(false)
+		return
 	game_state = GameState.new()  # « EtatPartie » : même chemin sur tous les ordinateurs, l'hôte fait autorité
 	add_child(game_state)
 	add_child(Dialogue.new())  # « Dialogues » : même chemin partout, l'hôte y envoie les répliques des PNJ

@@ -1,5 +1,5 @@
 extends RefCounted
-## Personnages « grosse tête » : rôles, attributs, animation.
+## Personnages : rôles, attributs, corps articulé (ticket #115), animation.
 
 const PM := preload("res://scripts/world/person_model.gd")
 
@@ -56,10 +56,55 @@ func test_role_inconnu_tenue_libre() -> String:
 	return "" if ok else "un rôle inconnu doit donner une tenue libre"
 
 
-func test_grosse_tete_un_tiers() -> String:
-	var head_h: float = PM.HEAD_SIZE.y * PM.SCALE
+func test_personnage_elance() -> String:
+	var head_h: float = PM.HEAD_SIZE.y * PM.HEAD_SCALE * PM.SCALE
 	var ratio: float = head_h / PM.HEIGHT
-	return "" if ratio > 0.3 and ratio < 0.45 else "tête = %.2f de la hauteur" % ratio
+	if PM.HEIGHT < 1.3 or PM.HEIGHT > 1.55:
+		return "hauteur %.2f m (attendu : environ 1,4 m)" % PM.HEIGHT
+	return "" if ratio > 0.22 and ratio < 0.32 else "tête = %.2f de la hauteur" % ratio
+
+
+func test_genoux_et_coudes() -> String:
+	var m := _make("maire")
+	var msg := ""
+	if m.knees.size() != 2 or m.elbows.size() != 2:
+		msg = "%d genoux, %d coudes" % [m.knees.size(), m.elbows.size()]
+	else:
+		m.animate_walk(0.0, 1.0)  # la jambe 0 revient vers l'avant : son genou plie
+		if maxf(m.knees[0].rotation.x, m.knees[1].rotation.x) < 0.5:
+			msg = "en marchant, aucun genou ne plie"
+		elif m.elbows[0].rotation.x > -0.3:
+			msg = "en marchant, le coude ne plie pas"
+	m.free()
+	return msg
+
+
+func test_assis_les_genoux_plient() -> String:
+	var m := _make("agent")
+	m.sitting = true
+	m._process(0.016)
+	var ok: bool = m.knees[0].rotation.x > 1.0 and m.legs[0].rotation.x < -1.0
+	m.free()
+	return "" if ok else "assis : cuisses à l'horizontale et genoux pliés attendus"
+
+
+func test_sourcils_suivent_l_expression() -> String:
+	var m := _make("adjoint")
+	m._process(0.016)
+	var calm: float = m.brows[0].rotation.z
+	m.set_expression("enerve")
+	m._process(0.016)
+	var angry: float = m.brows[0].rotation.z
+	m.free()
+	return "" if absf(angry - calm) > 0.3 else "les sourcils ne bougent pas avec la colère"
+
+
+func test_main_au_bout_du_bras() -> String:
+	var m := _make("secretaire")
+	var hand: Vector3 = m.right_hand().origin
+	var ok := hand.y > 0.45 and hand.y < 0.85 and absf(hand.x) > 0.15
+	m.free()
+	return "" if ok else "main droite à %s" % hand
 
 
 func test_roles_des_places() -> String:

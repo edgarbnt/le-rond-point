@@ -1,22 +1,24 @@
 class_name PersonModel
 extends Node3D
-## Personnage cubique « grosse tête » (joueurs et PNJ), d'après la planche de DA
-## (prototypes/web/da/rond-point-da.html, section « Les personnages ») :
-## tête ≈ 1/3 de la hauteur, corps cubique, jambes courtes.
+## Personnage cubique (joueurs et PNJ), d'après la planche de DA (prototypes/web/da/rond-point-da.html, section
+## « Les personnages »), élancé et détaillé depuis le ticket #115 (maquette #114 validée par l'auteur) :
+## membres articulés (genoux, coudes), vêtements et visage détaillés (PersonDetails), mouvements lisibles.
 ##
 ## Les cotes sont celles de la planche, puis tout le personnage est réduit de SCALE
 ## pour rester à l'échelle du village (portes, bureaux).
 ## Un rôle (`role`) applique une tenue par défaut et un attribut fixe, reconnaissable de loin :
 ##   maire : écharpe tricolore · adjoint : badge · secretaire : chemise verte · agent : gilet orange + casquette.
-## Les pivots des jambes, des bras et de la tête sont exposés pour l'animation.
+## Les pivots des jambes, des genoux, des bras, des coudes et de la tête sont exposés pour l'animation.
 
 const SCALE := 0.8
-const HEAD_Y := 1.03  ## centre de la tête (cotes de la planche)
 const HEAD_SIZE := Vector3(0.62, 0.58, 0.58)
-const HEIGHT := (HEAD_Y + HEAD_SIZE.y / 2.0 + 0.06) * SCALE  ## hauteur totale avec les cheveux (≈ 1,1 m)
+const HEAD_SCALE := 0.85  ## tête un peu plus petite que sur la planche : le corps est élancé (#115)
+const HEAD_Y := PersonDetails.TORSO_TOP + HEAD_SIZE.y * HEAD_SCALE / 2.0 + 0.04  ## centre de la tête (cotes de la planche)
+const HEIGHT := (HEAD_Y + (HEAD_SIZE.y / 2.0 + 0.06) * HEAD_SCALE) * SCALE  ## hauteur totale avec les cheveux (≈ 1,4 m)
 const ROLES := ["maire", "adjoint", "secretaire", "agent"]
 const HAIR_STYLES := ["sides", "bob", "bun", "cap", "short"]
-const HOLD_STACK_ARMS := -1.25  ## bras tendus vers l'avant sous la pile
+const HOLD_STACK_ARMS := -0.75  ## bras vers l'avant sous la pile…
+const HOLD_STACK_ELBOWS := -0.75  ## … et avant-bras qui la bercent
 const HOLD_TOOL_ARM := -0.5
 const STAMP_GESTURE := 0.3
 const EMOTES := ["applaudir", "raler", "montrer", "klaxon"]  ## ticket #36
@@ -55,6 +57,11 @@ var stamp_time := 0.0  ## temps restant du geste « tchac » du tampon (ticket #
 var hold := 0  ## ce que porte le personnage : 0 rien, 1 un outil, 2 une pile, 3 une pile et un outil (ticket #27)
 
 static var _face_materials: Dictionary = {}
+var knees: Array[Node3D] = []  ## pivots des genoux
+var elbows: Array[Node3D] = []  ## pivots des coudes
+var brows: Array[MeshInstance3D] = []  ## sourcils
+var _lean := 0.0  ## buste penché en marchant
+var _twist := 0.0  ## épaules qui tournent en marchant
 
 var legs: Array[Node3D] = []
 var arms: Array[Node3D] = []
@@ -125,31 +132,21 @@ func _ready() -> void:
 	_root.name = "Modele"
 	_root.scale = Vector3.ONE * SCALE
 	add_child(_root)
-	for s: float in [-1.0, 1.0]:
-		var leg := Node3D.new()
-		leg.position = Vector3(s * 0.1, 0.24, 0.0)
-		_root.add_child(leg)
-		_part(Vector3(0.16, 0.24, 0.18), Vector3(0, -0.12, 0), pants_color, leg)
-		legs.append(leg)
 	_body = Node3D.new()
 	_root.add_child(_body)
-	_part(Vector3(0.5, 0.5, 0.32), Vector3(0, 0.49, 0), body_color)
-	for s: float in [-1.0, 1.0]:
-		var arm := Node3D.new()
-		arm.position = Vector3(s * 0.32, 0.7, 0.0)
-		arm.rotation.z = s * 0.12
-		_body.add_child(arm)
-		_part(Vector3(0.13, 0.38, 0.14), Vector3(0, -0.17, 0), body_color, arm)
-		_part(Vector3(0.12, 0.1, 0.12), Vector3(0, -0.39, 0), skin_color, arm)
-		arms.append(arm)
+	PersonDetails.build_body(self)
 	head = Node3D.new()
 	head.name = "Tete"
 	head.position.y = HEAD_Y
+	head.scale = Vector3.ONE * HEAD_SCALE
 	_body.add_child(head)
 	_part(HEAD_SIZE, Vector3.ZERO, skin_color, head)
 	_build_face()
 	_build_hair()
+	PersonDetails.build_head(self)
 	_build_attributes()
+	PersonDetails.stretch_attributes(self)
+	PersonDetails.dress(self)
 
 
 func _build_face() -> void:
@@ -288,7 +285,22 @@ func animate_walk(phase: float, amount: float) -> void:
 	_walk = amount
 	_walk_bob = absf(sin(phase)) * 0.05 * amount
 	_body.position.y = _walk_bob
+	_walk_details(phase, amount)
 	_apply_hold()
+
+
+## Une marche qui se lit : le genou plie quand la jambe revient vers l'avant, le coude plie, le buste
+## se penche, les épaules tournent à l'inverse des hanches, un petit écrasement quand le pied touche le sol.
+func _walk_details(phase: float, amount: float) -> void:
+	for i in legs.size():
+		var p := phase + i * PI
+		knees[i].rotation.x = amount * (0.12 + 0.9 * maxf(0.0, -cos(p)))  # la jambe revient vers l'avant : le pied se lève
+		legs[i].rotation.x += -amount * 0.12  # les cuisses montent un peu plus
+	for i in arms.size():
+		elbows[i].rotation.x = -amount * (0.35 + 0.35 * maxf(0.0, sin(phase + i * PI)))
+	_lean = 0.08 * amount
+	_twist = sin(phase) * 0.1 * amount
+	_body.scale = Vector3(1.0 + 0.03 * amount * maxf(0.0, -cos(phase * 2.0)), 1.0 - 0.04 * amount * maxf(0.0, -cos(phase * 2.0)), 1.0)
 
 
 ## Les bras suivent ce qu'on porte : la pile tenue devant soi à deux bras (au bras gauche seul si la main droite
@@ -301,6 +313,8 @@ func _apply_hold() -> void:
 		for arm in (arms if hold == 2 else [arms[1]]):
 			arm.rotation.x = HOLD_STACK_ARMS
 			arm.rotation.z = 0.0
+		for i in (range(2) if hold == 2 else [1]):  # les avant-bras bercent la pile, coudes pliés
+			elbows[i].rotation.x = HOLD_STACK_ELBOWS
 	if hold == 1 or hold == 3:
 		arms[0].rotation.x = HOLD_TOOL_ARM
 		arms[0].rotation.z = -0.12
@@ -456,7 +470,7 @@ func mark_anchor() -> Node3D:
 
 ## Main droite (bout du bras droit), dans le repère du monde : là où se tient l'outil.
 func right_hand() -> Transform3D:
-	return arms[0].global_transform * Transform3D(Basis.IDENTITY, Vector3(0, -0.42, 0.05))
+	return elbows[0].global_transform * Transform3D(Basis.IDENTITY, Vector3(0, -0.15 * PersonDetails.ARMS - 0.05, 0.05))
 
 
 ## Petites animations liées à l'expression (planche : tête penchée et « Z » quand on dort,
@@ -493,10 +507,42 @@ func _process(delta: float) -> void:
 			head.rotation = Vector3(0, 0, sin(t * 0.9) * 0.05 * still)
 			bob = sin(t * 2.0) * 0.012 * still
 	_body.position.y = _walk_bob + bob
+	_brow_pose()
+	_idle_details(t, still)
 	stamp_time = maxf(stamp_time - delta, 0.0)
 	if sitting:
 		for leg in legs:
 			leg.rotation.x = -1.45  # jambes tendues devant soi
+		for k in knees:  # assis pour de bon : les genoux plient
+			k.rotation.x = 1.35
 	_apply_hold()
 	_apply_emote(delta)
 	_apply_tumble(delta)
+
+
+## Les sourcils suivent l'expression : froncés en colère, hauts quand on panique, bas quand on dort.
+func _brow_pose() -> void:
+	var tilt := {"enerve": 0.45, "panique": -0.3, "endormi": 0.0, "fier": -0.15}.get(expression, 0.0) as float
+	var lift := {"panique": 0.05, "fier": 0.02, "endormi": -0.03, "enerve": -0.02}.get(expression, 0.0) as float
+	for i in brows.size():
+		var s := -1.0 if i == 0 else 1.0
+		brows[i].rotation.z = -s * tilt
+		brows[i].position.y = 0.15 + lift
+
+
+## À l'arrêt : on respire, le poids passe d'une jambe à l'autre, le regard se promène. En marchant :
+## le buste penché et les épaules qui tournent (calculés par _walk_details).
+func _idle_details(t: float, still: float) -> void:
+	_body.rotation = Vector3(_lean, _twist, sin(t * 0.7) * 0.03 * still)
+	head.rotation.y += -_twist * 0.8 + sin(t * 0.37) * 0.25 * smoothstep(0.3, 1.0, absf(sin(t * 0.37))) * still
+	var breath := sin(t * 1.6) * 0.015 * still
+	if _walk < 0.05:
+		_body.scale = Vector3(1.0 + breath, 1.0 + breath * 0.5, 1.0 + breath)
+	if not sitting and _walk < 0.05 and tumble_time < 0.0:
+		var shift := sin(t * 0.7)
+		knees[0].rotation.x = maxf(0.0, shift) * 0.18 * still  # le genou du côté qui se repose plie un peu
+		knees[1].rotation.x = maxf(0.0, -shift) * 0.18 * still
+		for e in elbows:
+			e.rotation.x = -0.12 * still
+	_lean = move_toward(_lean, 0.0, 0.02)
+	_twist = move_toward(_twist, 0.0, 0.02)

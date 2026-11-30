@@ -3,6 +3,25 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Personnages grands et détaillés (ticket #115)
+
+**Fait**
+- Maquettes montrées à l'auteur : le décor (#113, refermée : « détailler, c'est rendre tout plus précis, pas
+  ajouter des choses »), puis les personnages (#114). Choix de l'auteur : **niveau 3, grand** ; éphéméride à la
+  **date réelle** ; **monde ouvert** (relations, quêtes à découvrir, village vivant, liberté totale).
+- Nouveaux paliers R1 (grands personnages, #115 à #117) et R2 (monde ouvert, #118 : fiche de conception d'abord).
+- `scripts/world/person_details.gd` : corps élancé (jambes ×2, buste ×1,45, bras ×1,5, tête ×0,85), genoux et
+  coudes, mains avec pouce, chaussures, cou, oreilles ; vêtements par rôle (col, cravate, revers, boutons, poches) ;
+  nez, sourcils qui suivent l'expression, mèches. Hauteur : environ 1,4 m (au lieu de 1,1 m).
+- `PersonModel` : marche lisible (genoux et coudes qui plient, buste penché, épaules qui tournent, écrasement à
+  chaque pas), respiration, poids d'une jambe sur l'autre, regard qui se promène, pile bercée dans les bras, genoux
+  pliés quand on est assis. Pile portée plus haut (Player.STACK_BASE).
+- Vitrine des personnages : `--vitrine-perso=groupe|gros-plan|marche|anim` ; captures 48 et 49.
+- Tests : hauteur et proportions, genoux et coudes, assis, sourcils, main au bout du bras (211 tests).
+
+**En suspens**
+- Le village est encore à l'ancienne échelle (les personnages dépassent presque les murs des maisons) : #116.
+
 ## 30/11/2026 · Les conseillers municipaux et leurs lubies (ticket #103)
 
 **Fait**

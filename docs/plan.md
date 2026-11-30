@@ -12,11 +12,11 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 29/11/2026 |
-| **Palier en cours** | P8 · Acte « Le projet » (journées 2 et 3) |
-| **Prochaine action** | Ticket #104 · Le Département : Mme Bitumier et la convention |
+| **Dernière mise à jour** | 30/11/2026 |
+| **Palier en cours** | R1 · Grands personnages (décision de l'auteur, avant la fin de P8) |
+| **Prochaine action** | Ticket #116 · Village à l'échelle des grands personnages |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 207 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
+| **État des tests** | 211 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
 
 ## Vue d'ensemble
 
@@ -30,7 +30,9 @@
 | P5 | Documents, quêtes en données, « C'est vrai ? » | ✅ |
 | P6 | Tranche verticale : cinématique + journée 1 (élections) jouable | ✅ |
 | P7 | Lobby, rôles, solo (stagiaire), sauvegarde | ✅ |
-| P8 | Acte « Le projet » (journées 2 – 3) | ⏳ |
+| R1 | Grands personnages : corps détaillé, village à l'échelle, éphéméride à la date réelle | 🔄 |
+| R2 | Monde ouvert : relations, quêtes à découvrir, village vivant, liberté | ⏳ |
+| P8 | Acte « Le projet » (journées 2 – 3) | 🔄 |
 | P9 | Acte « Le budget » (journée 4) | ⏳ |
 | P10 | Acte « Le marché public » (journées 5 – 6) | ⏳ |
 | P11 | Acte « Les autorisations » (journée 7) | ⏳ |
@@ -155,6 +157,23 @@ Vérifié à 2 par `tools/godot.sh partie-journee1` (en CI) ; série de captures
 
 **Terminé quand** : une partie démarre à 1, 2, 3 ou 4 joueurs avec les bons rôles. ✔
 Vérifié par `tools/godot.sh partie-roles` (en CI).
+
+## R1 · Grands personnages 🔄
+
+Décision de l'auteur (30/11/2026, maquette #114) : des personnages plus grands et plus précis (« niveau 3, grand »),
+un village à leur échelle, et l'éphéméride à la date réelle. Tickets #115 à #117.
+
+- [x] Personnages grands et détaillés par défaut (#115)
+- [ ] Village à l'échelle des grands personnages (#116)
+- [ ] Éphéméride à la date réelle (#117)
+
+## R2 · Monde ouvert ⏳
+
+Décision de l'auteur (30/11/2026) : un jeu très ouvert, « à la GTA » : moteur de relations, quêtes à découvrir,
+village plus grand et vivant, liberté totale (la quête principale n'est jamais obligatoire). Changement du cadrage :
+d'abord une fiche de conception à valider (#118), puis les tickets.
+
+- [ ] Fiche de conception `docs/fiches/12-monde-ouvert.md` (#118, à décider)
 
 ## P8 à P13 · Les actes 🔄
 

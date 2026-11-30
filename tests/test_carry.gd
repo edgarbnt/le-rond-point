@@ -184,9 +184,9 @@ func test_la_pile_passe_devant_le_visage_et_l_outil_est_dans_la_main() -> String
 	for i in 3:
 		await tree.physics_frame
 	var msg := ""
-	# la tête dans le repère du personnage (grosse tête de la planche, à l'échelle du modèle)
+	# la tête dans le repère du personnage (à l'échelle du modèle)
 	var model: Node3D = player.model
-	var half: Vector3 = PersonModel.HEAD_SIZE * PersonModel.SCALE / 2.0
+	var half: Vector3 = PersonModel.HEAD_SIZE * PersonModel.HEAD_SCALE * PersonModel.SCALE / 2.0
 	var head := AABB(Vector3(-half.x, PersonModel.HEAD_Y * PersonModel.SCALE - half.y - 0.06, -half.z), half * 2.0 + Vector3(0, 0.12, 0))
 	var size: Vector3 = PropModelsScript.size("chemise")
 	for p: Node3D in props.carried_by(7)["pile"]:
