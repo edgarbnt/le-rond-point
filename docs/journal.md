@@ -3,6 +3,17 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Graphismes B : les maisons (ticket #152)
+
+**Fait**
+- Maquette #150 (actuel / A « adouci » / B « formes et courbes ») : l'auteur choisit **B**. Palier R3 (#152 à #155).
+- `Shapes` : bloc aux arêtes chanfreinées, demi-disque épais (le haut des arches, sans le cercle complet de la
+  maquette), cylindres, sphères ; même matière peinte (projection triplanaire).
+- `HouseStyle` : les six maisons du village : murs biseautés, soubassement en pierre, corniche, pignons, toit épais
+  qui déborde avec tuiles rondes et faîtage, cheminée, porte et fenêtres en arche, meneau, appui, volets à lames
+  (couleur selon la maison), jardinières fleuries, marquise. Collisions et plan au sol inchangés.
+- Capture 66 ; tests : la maison est détaillée, six boîtes aux lettres, le demi-disque (261 tests).
+
 ## 30/11/2026 · Les trois dernières quêtes secondaires (ticket #134)
 
 **Fait**
