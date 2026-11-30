@@ -285,6 +285,8 @@ func throw(peer: int, vel: Vector3, origin := Vector3.ZERO) -> Prop:
 	var p: Prop = stack.back() if not stack.is_empty() else held["outil"]
 	if p == null:
 		return null
+	if PropModels.NO_THROW.has(p.kind):  # Pompon saute des bras et retombe sur ses pattes, à côté (ticket #128)
+		vel = vel.normalized() * 1.2 + Vector3.UP
 	var v := vel.limit_length(ThrowMath.MAX_SPEED)
 	var from := Transform3D(p.global_basis, p.global_position)
 	var player := _player(peer)

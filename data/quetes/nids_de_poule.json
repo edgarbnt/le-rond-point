@@ -1,0 +1,88 @@
+{
+  "_description": "Quête secondaire (ticket #128) : Bernard Maillet se plaint des nids-de-poule devant son atelier ; l'agent technique les rebouche.",
+  "id": "nids_de_poule",
+  "titre": "Les nids-de-poule de la VC 3",
+  "secondaire": true,
+  "decouverte": {
+    "type": "parler",
+    "habitant": "bernard"
+  },
+  "etapes": [
+    {
+      "id": "reboucher",
+      "titre": "Reboucher les trous",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "bernard",
+          "replique": "nids_bernard_plainte"
+        }
+      ],
+      "postes": [
+        {
+          "id": "nid_1",
+          "position": [
+            7.2,
+            8.0
+          ],
+          "texte": "Reboucher le nid-de-poule",
+          "role": "agent",
+          "une_fois": true,
+          "decor": "nid_de_poule",
+          "evenement": "nid_rebouche"
+        },
+        {
+          "id": "nid_2",
+          "position": [
+            6.5,
+            10.4
+          ],
+          "texte": "Reboucher le nid-de-poule",
+          "role": "agent",
+          "une_fois": true,
+          "decor": "nid_de_poule",
+          "evenement": "nid_rebouche"
+        },
+        {
+          "id": "nid_3",
+          "position": [
+            7.6,
+            12.4
+          ],
+          "texte": "Reboucher le nid-de-poule",
+          "role": "agent",
+          "une_fois": true,
+          "decor": "nid_de_poule",
+          "evenement": "nid_rebouche"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "trous",
+          "texte": "Reboucher les nids-de-poule de la VC 3 (agent technique)",
+          "condition": {
+            "type": "evenement",
+            "nom": "nid_rebouche",
+            "nombre": 3
+          }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "dire",
+          "pnj": "bernard",
+          "replique": "nids_bernard_merci"
+        },
+        {
+          "type": "relation",
+          "habitant": "bernard",
+          "evenement": "aide"
+        },
+        {
+          "type": "popularite",
+          "delta": 1
+        }
+      ]
+    }
+  ]
+}

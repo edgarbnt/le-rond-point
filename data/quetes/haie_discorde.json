@@ -1,0 +1,149 @@
+{
+  "_description": "Quête secondaire (ticket #128) : la haie trop haute qui gêne les tracteurs de Sylvie Lavande. On la mesure, puis on tranche : la tailler (tout le monde y gagne), la laisser ou l'arracher (on se fâche avec l'un des deux). La règle de distance des plantations (data/regles.json, distance-plantations) est encore à vérifier : personne ne la présente comme vraie.",
+  "id": "haie_discorde",
+  "titre": "La haie de la discorde",
+  "secondaire": true,
+  "decouverte": {
+    "type": "parler",
+    "habitant": "sylvie"
+  },
+  "decor": [
+    {
+      "forme": "haie",
+      "position": [
+        11.0,
+        -7.8
+      ]
+    }
+  ],
+  "etapes": [
+    {
+      "id": "mesurer",
+      "titre": "Mesurer la haie",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "sylvie",
+          "replique": "haie_sylvie_plainte"
+        }
+      ],
+      "postes": [
+        {
+          "id": "mesure",
+          "position": [
+            11.0,
+            -7.0
+          ],
+          "texte": "Mesurer la haie (mètre ruban)",
+          "une_fois": true,
+          "evenement": "haie_mesuree",
+          "dire": {
+            "pnj": "sylvie",
+            "replique": "haie_mesure"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "mesuree",
+          "texte": "Mesurer la haie près des champs de Sylvie",
+          "condition": {
+            "type": "evenement",
+            "nom": "haie_mesuree"
+          }
+        }
+      ],
+      "regles": [
+        "distance-plantations"
+      ]
+    },
+    {
+      "id": "trancher",
+      "titre": "Trancher",
+      "postes": [
+        {
+          "id": "tailler",
+          "position": [
+            10.0,
+            -7.0
+          ],
+          "texte": "Tailler la haie à 2 m (tout le monde y gagne)",
+          "une_fois": true,
+          "evenement": "haie_reglee",
+          "dire": {
+            "pnj": "sylvie",
+            "replique": "haie_taillee"
+          },
+          "relation": [
+            {
+              "habitant": "sylvie",
+              "evenement": "aide"
+            },
+            {
+              "habitant": "bernard",
+              "evenement": "aide"
+            }
+          ]
+        },
+        {
+          "id": "laisser",
+          "position": [
+            12.0,
+            -7.0
+          ],
+          "texte": "Laisser la haie comme elle est",
+          "une_fois": true,
+          "evenement": "haie_reglee",
+          "dire": {
+            "pnj": "sylvie",
+            "replique": "haie_laissee"
+          },
+          "relation": [
+            {
+              "habitant": "sylvie",
+              "evenement": "bouscule"
+            },
+            {
+              "habitant": "bernard",
+              "evenement": "aide"
+            }
+          ]
+        },
+        {
+          "id": "arracher",
+          "position": [
+            11.0,
+            -8.6
+          ],
+          "texte": "Arracher la haie",
+          "une_fois": true,
+          "evenement": "haie_reglee",
+          "dire": {
+            "pnj": "sylvie",
+            "replique": "haie_arrachee"
+          },
+          "relation": [
+            {
+              "habitant": "sylvie",
+              "evenement": "aide"
+            },
+            {
+              "habitant": "bernard",
+              "evenement": "bouscule"
+            }
+          ]
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "reglee",
+          "texte": "Trancher : tailler, laisser ou arracher la haie",
+          "condition": {
+            "type": "evenement",
+            "nom": "haie_reglee"
+          }
+        }
+      ]
+    }
+  ]
+}

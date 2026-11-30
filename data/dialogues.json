@@ -221,6 +221,51 @@
       "lignes": [
         "Bon. Je le prends. Mais je n'oublie pas."
       ]
+    },
+    "chat_monique_demande": {
+      "lignes": [
+        "Pompon est sur le toit de la maison d'à côté depuis mardi ! Il faudrait une échelle…"
+      ]
+    },
+    "chat_monique_merci": {
+      "lignes": [
+        "Pompon ! Mon petit Pompon ! Je vous revaudrai ça, je vous le jure."
+      ]
+    },
+    "nids_bernard_plainte": {
+      "lignes": [
+        "Les trous de la VC 3, devant mon atelier : mes clients y laissent leurs enjoliveurs."
+      ]
+    },
+    "nids_bernard_merci": {
+      "lignes": [
+        "Plus un seul trou. Vous savez quoi ? Je vais peut-être voter pour vous."
+      ]
+    },
+    "haie_sylvie_plainte": {
+      "lignes": [
+        "Cette haie, mes tracteurs ne passent plus ! Il paraît qu'il y a une règle sur la distance des haies. Faudrait vérifier."
+      ]
+    },
+    "haie_mesure": {
+      "lignes": [
+        "Alors ? 2,60 m de haut, plantée à 1,20 m de la limite. Qu'est-ce qu'on fait ?"
+      ]
+    },
+    "haie_taillee": {
+      "lignes": [
+        "Taillée à 2 m ! Mes tracteurs passent, Bernard garde sa haie. Vous êtes doués."
+      ]
+    },
+    "haie_laissee": {
+      "lignes": [
+        "On la laisse ?! Mes tracteurs vont finir dans le fossé. Merci bien."
+      ]
+    },
+    "haie_arrachee": {
+      "lignes": [
+        "Arrachée ! Enfin ! … Par contre, Bernard ne va pas être content."
+      ]
     }
   }
 }

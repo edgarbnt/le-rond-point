@@ -3,6 +3,27 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Trois premières quêtes secondaires (ticket #128)
+
+**Fait**
+- **Le chat de Mme Clocher** (on la découvre en parlant à Monique) : Pompon est coincé sur un toit ; l'échelle de
+  l'agent (nouvel objet) posée contre la maison le fait descendre ; on le rapporte à Monique (Pompon, nouvel objet :
+  on ne le lance pas, il saute des bras et retombe sur ses pattes).
+- **Les nids-de-poule de la VC 3** (Bernard) : trois trous dans la route ; l'agent technique les rebouche.
+- **La haie de la discorde** (Sylvie) : une haie de 2,60 m ; on la mesure, puis on tranche : la tailler à 2 m (tout
+  le monde y gagne), la laisser ou l'arracher (on se fâche avec l'un des deux).
+- Des briques réutilisables : les **postes** de quête décrits dans les données (`QuestSpots`, avec décor : trou, haie),
+  la condition « poser » pour un objet, les actions « poser_objet » figé et « liberer_objet ». Les bulles des habitants
+  portent leur nom et leur métier.
+- Règle `distance-plantations` (Code civil, art. 671) ajoutée en **a_verifier** : les sites officiels ne sont pas
+  joignables d'ici ; elle n'est pas affichée par « C'est vrai ? » et les personnages en parlent comme d'une rumeur
+  (« Il paraît qu'il y a une règle… Faudrait vérifier »).
+- Captures 54 à 56 ; tests : quêtes chargées, postes ouverts, nids rebouchés, haie tranchée une seule fois, règle non
+  affichée (242 tests).
+
+**En suspens**
+- Vérifier l'article 671 du Code civil sur Légifrance (P17) avant de l'afficher.
+
 ## 30/11/2026 · Plusieurs quêtes, quêtes à découvrir, carnet (ticket #127)
 
 **Fait**
