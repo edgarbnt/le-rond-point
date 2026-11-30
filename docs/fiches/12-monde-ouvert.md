@@ -96,18 +96,11 @@ Premières idées, dans l'esprit du jeu (vraies procédures quand il y en a, sou
   ordinateur, engins), mais tout le reste est ouvert.
 - Les **bêtises** restent permises (règle n° 1 du projet) et ont des **conséquences dans les relations**.
 
-## 5. L'éphéméride à la date réelle (décision de l'auteur, ticket #117)
+## 5. L'éphéméride à la date réelle (fait : ticket #117)
 
-La date réelle **contredit le calendrier de l'histoire** (élections du 15 mars 2026, budget avant le 15 avril,
-inauguration le 1er avril 2028, épilogue en mars 2032). Proposition :
-- la partie **commence à la date réelle** du jour où on la crée ; chaque journée jouée avance d'un jour ouvré ;
-- les étapes de la quête principale gardent leurs **délais relatifs** (les ellipses « Deux mois plus tard… » font
-  avancer la date) ;
-- les **dates du calendrier légal** (budget avant le 15 avril…) se calculent à partir de la date de la partie ;
-- la **saison** suit la date (neige en décembre).
-
-❓ Quand on reprend une partie un autre jour : la date de la partie reste celle de la sauvegarde (proposé), ou elle
-saute à la date réelle ?
+La partie commence à la date réelle ; tout le calendrier de l'histoire est décalé d'autant (les écarts « trois jours
+francs », « six mois plus tard » restent justes) ; la saison suit le mois. Une partie reprise un autre jour **garde
+son calendrier** (choix par défaut). ❓ Ou faut-il qu'elle saute à la date réelle ?
 
 ## Découpage proposé en tickets (palier R2)
 
@@ -130,4 +123,4 @@ saute à la date réelle ?
 2. Fondre la popularité dans les relations ?
 3. Combien de quêtes secondaires pour une première version (proposition : 10) ?
 4. Véhicules conduisibles ?
-5. Reprise d'une partie un autre jour : date de la sauvegarde ou date réelle ?
+5. Reprise d'une partie un autre jour : garder la date de la sauvegarde (fait par défaut) ou sauter à la date réelle ?
