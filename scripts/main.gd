@@ -96,6 +96,7 @@ extends Node3D
 ##   --partir-apres-rapport=2   (hôte, tests) quitte 2 s après son rapport
 ##   --montrer=conseil_0:maire_rose   (hôte) à 3 s, montre ce document à ce conseiller (test de coop)
 ##   --decouvrir=chat_monique   (hôte) à 0,5 s, ces quêtes secondaires sont découvertes (captures, tests)
+##   --conduire=velo            le joueur local monte sur ce véhicule à 0,8 s (velo, voiturette, tracteur ; captures)
 ##   --carnet=1.5               le carnet (J) s'ouvre à 1,5 s (captures)
 ##   --relation=kevin:-50:bouscule   (hôte) ce que pense cet habitant du joueur local : sympathie, souvenir (captures)
 ##   --expect-conseil           avec --net-report : CONSEIL_TEST (les jauges des conseillers), comparé par coop-test
@@ -163,6 +164,7 @@ var _shown_council := false
 var _relation_set := false
 var _discovered := false
 var _notebook_open := false
+var _drive_started := false
 var _reported_at := 0.0
 var _scrutin_done := false
 var _cinematic_played := false
@@ -235,6 +237,7 @@ func _ready() -> void:
 	add_child(SideQuests.new())  # « QuetesSecondaires » : les quêtes à découvrir (ticket #127)
 	add_child(QuestSpots.new())  # « PostesDeQuete » : ce qu'on fait pour elles (ticket #128)
 	add_child(Schedules.new())  # « EmploisDuTemps » : les habitants vont et viennent selon l'heure (ticket #129)
+	add_child(Vehicles.new())  # « Vehicules » : vélo, voiture sans permis, tracteur de l'agent (ticket #131)
 	var scrutin := Scrutin.new()  # « Scrutin » : le bureau de vote du dimanche (ticket #79)
 	add_child(scrutin)
 	lunch = LunchBreak.new()  # « PauseDejeuner » : pétanque et boulettes (ticket #38)
@@ -778,6 +781,12 @@ func _physics_process(delta: float) -> void:
 		_discovered = true  # captures, tests : ces quêtes secondaires sont découvertes (id,id2…)
 		for id: String in str(_args["decouvrir"]).split(","):
 			SideQuests.current().discover(id)
+	if me != null and _args.has("conduire") and not _drive_started and me_time >= 0.8:
+		_drive_started = true  # captures, tests : le joueur local monte dans ce véhicule (il est téléporté à côté)
+		var vid := str(_args["conduire"])
+		if Vehicles.DEFS.has(vid):
+			me.global_position = Vehicles.current().state[vid]["position"] + Vector3(0.6, 0, 0)
+			Vehicles.current().request("monter:" + vid)
 	if me != null and _args.has("carnet") and not _notebook_open and me_time >= float(_args["carnet"]):
 		_notebook_open = true  # captures : le carnet ouvert
 		interface.notebook.toggle()
