@@ -173,64 +173,19 @@ func bug_state() -> Dictionary:
 	return {"vehicules": state}
 
 
-# ---------------------------------------------------------------- modèles (cubes peints)
+# ---------------------------------------------------------------- modèles (VehicleStyle, visuel B)
 
 static func build_model(id: String) -> Node3D:
 	var root := Node3D.new()
-	match id:
+	match id:  # visuel B (ticket #154) : l'avant vers +z (le sens du conducteur)
 		"velo":
-			for z: float in [-0.5, 0.5]:  # les roues
-				var w := _cyl(root, 0.3, 0.06, Vector3(0, 0.3, z), Palette.INK)
-				w.rotation.z = PI / 2.0
-			_box(root, Vector3(0.05, 0.05, 0.9), Vector3(0, 0.5, 0), Palette.RED)  # le cadre
-			_box(root, Vector3(0.05, 0.4, 0.05), Vector3(0, 0.55, -0.05), Palette.RED)
-			_box(root, Vector3(0.16, 0.05, 0.24), Vector3(0, 0.74, -0.08), Palette.INK)  # la selle
-			_box(root, Vector3(0.5, 0.04, 0.04), Vector3(0, 0.9, 0.45), Palette.METAL)  # le guidon
-			_box(root, Vector3(0.04, 0.4, 0.04), Vector3(0, 0.7, 0.45), Palette.METAL)
-			_box(root, Vector3(0.28, 0.12, 0.2), Vector3(0, 0.75, 0.6), Palette.WOOD)  # le panier
+			VehicleStyle.bike(root)
 		"voiturette":
-			_box(root, Vector3(1.4, 0.55, 2.0), Vector3(0, 0.45, 0), Palette.YELLOW)  # la caisse
-			_box(root, Vector3(1.3, 0.06, 0.9), Vector3(0, 1.55, -0.15), Palette.YELLOW)  # le toit
-			for x: float in [-0.62, 0.62]:
-				for z: float in [-0.55, 0.3]:
-					_box(root, Vector3(0.06, 0.85, 0.06), Vector3(x, 1.12, z), Palette.YELLOW.darkened(0.2))
-			_box(root, Vector3(1.2, 0.5, 0.04), Vector3(0, 1.0, 0.34), Color("cfe3f2"))  # le pare-brise
-			for x: float in [-0.68, 0.68]:
-				for z: float in [-0.7, 0.7]:
-					var w := _cyl(root, 0.22, 0.14, Vector3(x, 0.22, z), Palette.INK)
-					w.rotation.z = PI / 2.0
+			VehicleStyle.microcar(root)
 		"tracteur":
-			_box(root, Vector3(1.0, 0.7, 1.8), Vector3(0, 0.75, 0.35), Color("6aa36f"))  # le capot
-			_box(root, Vector3(0.5, 0.08, 0.5), Vector3(0, 1.0, -0.45), Palette.INK)  # le siège
-			_box(root, Vector3(0.08, 0.6, 0.08), Vector3(0, 1.25, 0.25), Palette.INK)  # le volant
-			_box(root, Vector3(0.1, 0.5, 0.1), Vector3(0.3, 1.35, 0.9), Palette.METAL)  # le pot d'échappement
-			for x: float in [-0.62, 0.62]:
-				var big := _cyl(root, 0.62, 0.3, Vector3(x, 0.62, -0.45), Palette.INK)
-				big.rotation.z = PI / 2.0
-				var small := _cyl(root, 0.32, 0.2, Vector3(x, 0.32, 0.95), Palette.INK)
-				small.rotation.z = PI / 2.0
+			var t := Node3D.new()
+			t.rotation.y = -PI / 2.0  # le tracteur est dessiné l'avant vers +x
+			t.position.z = 0.3  # le conducteur au niveau de la cabine
+			root.add_child(t)
+			VehicleStyle.tractor(t, Color("6aa36f"))
 	return root
-
-
-static func _box(root: Node3D, s: Vector3, pos: Vector3, color: Color) -> void:
-	var m := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = s
-	m.mesh = mesh
-	m.material_override = Painted.material(color)
-	m.position = pos
-	root.add_child(m)
-
-
-static func _cyl(root: Node3D, r: float, h: float, pos: Vector3, color: Color) -> MeshInstance3D:
-	var m := MeshInstance3D.new()
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = r
-	mesh.bottom_radius = r
-	mesh.height = h
-	mesh.radial_segments = 10
-	m.mesh = mesh
-	m.material_override = Painted.material(color)
-	m.position = pos
-	root.add_child(m)
-	return m

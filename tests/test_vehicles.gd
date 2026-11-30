@@ -45,7 +45,7 @@ func test_le_tracteur_est_un_engin() -> String:
 func test_les_modeles_se_construisent() -> String:
 	for id: String in VehiclesScript.DEFS:
 		var m: Node3D = VehiclesScript.build_model(id)
-		var n := m.get_child_count()
+		var n := m.find_children("*", "MeshInstance3D", true, false).size()  # toutes les pièces, pivots compris
 		m.free()
 		if n < 4:
 			return "%s : modèle vide" % id

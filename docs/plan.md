@@ -14,7 +14,7 @@
 |---|---|
 | **Dernière mise à jour** | 30/11/2026 |
 | **Palier en cours** | R3 · Graphismes B (décision de l'auteur, maquette #150) |
-| **Prochaine action** | Ticket #154 · Graphismes B : les véhicules |
+| **Prochaine action** | Ticket #155 · Graphismes B : nature et mobilier |
 | **Version du jeu** | 0.2.0 |
 | **État des tests** | 261 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
 
@@ -198,7 +198,7 @@ personnages. Tickets #152 à #155.
 
 - [x] Les maisons (#152)
 - [x] Mairie, église et lieux visitables (#153)
-- [ ] Les véhicules (#154)
+- [x] Les véhicules (#154)
 - [ ] Nature et mobilier (#155)
 
 ## P8 à P13 · Les actes 🔄
