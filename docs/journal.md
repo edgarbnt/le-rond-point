@@ -3,6 +3,23 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Convoquer le conseil municipal (ticket #102)
+
+**Fait**
+- La photocopieuse de la mairie (contre le mur ouest) : avec un document en haut de la pile, « Photocopier » donne
+  6 exemplaires identiques (cases comprises) sur la pile ; ça vacille.
+- Une convocation posée sur la boîte aux lettres d'une maison est distribuée ; ou bien, posée sur l'ordinateur (la
+  secrétaire générale), elle part par courriel à tous d'un coup. La date du premier envoi est gardée.
+- La règle des 3 jours francs calculée sur les dates (`GameState.clear_days`, `regular_convocation`) : envoi le lundi
+  14, séance le vendredi 18 : régulière ; le mardi : plus régulière. La conséquence (lettre « convocation
+  irrégulière ») viendra avec la séance (#105).
+- Quête DETR, journée 2 : « Convoquer le conseil municipal » (6 convocations distribuées) ; règle
+  `convocation-3-jours-francs` dans « C'est vrai ? ».
+- Tests : les jours francs ; photocopier, distribuer, envoyer par courriel. Capture `46-photocopieuse`.
+
+**Décisions notables**
+- 6 exemplaires (une par maison du village) au lieu des 10 de la fiche : il y aura une maison par conseiller avec #103.
+
 ## 30/11/2026 · Estimer le projet : comptage du trafic et plan de situation (ticket #106)
 
 **Fait**

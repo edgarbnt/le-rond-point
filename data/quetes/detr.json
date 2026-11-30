@@ -35,14 +35,25 @@
             "garde": false
           },
           "reponse": "calculo_estimation"
+        },
+        {
+          "id": "convocations",
+          "texte": "Convoquer le conseil municipal (signée, photocopiée, distribuée)",
+          "condition": {
+            "type": "evenement",
+            "nom": "convocation_distribuee",
+            "nombre": 6
+          }
         }
       ],
       "regles": [
-        "detr-pieces"
+        "detr-pieces",
+        "convocation-3-jours-francs"
       ],
       "indices": [
         "M. Calculo veut savoir combien de véhicules passent au carrefour, et où il est exactement.",
-        "L'agent pose le tuyau compteur en travers de la RD 12, puis compte au clicker sur la chaise pliante. Le plan de situation s'imprime à l'ordinateur (ou traîne près du carrefour)."
+        "L'agent pose le tuyau compteur en travers de la RD 12, puis compte au clicker sur la chaise pliante. Le plan de situation s'imprime à l'ordinateur (ou traîne près du carrefour).",
+        "La convocation du conseil est au secrétariat : l'ordre du jour, la signature du maire, la photocopieuse, puis une dans chaque boîte aux lettres. Ou un courriel, depuis l'ordinateur."
       ],
       "a_la_fin": [],
       "au_debut": [

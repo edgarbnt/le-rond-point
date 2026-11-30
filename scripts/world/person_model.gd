@@ -87,8 +87,10 @@ static func role_outfit(role_name: String) -> Dictionary:
 
 
 ## Rôle des joueurs selon leur place, en attendant le lobby (P7) : J1 maire, J2 adjoint(e)…
+## Le rôle par défaut d'une place : l'ordre d'arrivée de l'équipe (maire, secrétaire, agent, adjoint, ticket #91).
 static func role_for_slot(slot: int) -> String:
-	return ROLES[posmod(slot, ROLES.size())]
+	const ARRIVAL := ["maire", "secretaire", "agent", "adjoint"]
+	return ARRIVAL[posmod(slot, ARRIVAL.size())]
 
 
 ## Applique la tenue par défaut et l'attribut fixe du rôle. À appeler avant l'entrée dans l'arbre.

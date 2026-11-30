@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
 | **Palier en cours** | P8 · Acte « Le projet » (journées 2 et 3) |
-| **Prochaine action** | Ticket #102 · Convoquer le conseil municipal |
+| **Prochaine action** | Ticket #103 · Les conseillers municipaux et leurs lubies |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 201 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
+| **État des tests** | 203 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
 
 ## Vue d'ensemble
 
@@ -158,7 +158,7 @@ Vérifié par `tools/godot.sh partie-roles` (en CI).
 
 ## P8 à P13 · Les actes 🔄
 
-P8 (« Le projet ») : tickets #102 à #107. Fait : #106 (comptage du trafic, plan de situation).
+P8 (« Le projet ») : tickets #102 à #107. Fait : #106 (comptage du trafic, plan de situation), #102 (convocation du conseil).
 
 Pour chaque acte, la fiche correspondante (`docs/fiches/`) sert de cahier des charges. Liste type :
 

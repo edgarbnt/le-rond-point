@@ -98,6 +98,19 @@ static func starting_popularity(campaign: float, bounds: Vector2) -> float:
 	return clampf(campaign, bounds.x, bounds.y)
 
 
+## Les jours francs entre deux dates (pur) : les jours entiers entre l'envoi et la séance, sans compter ni l'un ni
+## l'autre. Envoi le lundi 14, séance le vendredi 18 : 15, 16 et 17, soit 3 (`[convocation-3-jours-francs]`).
+static func clear_days(sent: String, meeting: String) -> int:
+	var a := Time.get_unix_time_from_datetime_string(sent + "T12:00:00")
+	var b := Time.get_unix_time_from_datetime_string(meeting + "T12:00:00")
+	return maxi(roundi((b - a) / 86400.0) - 1, 0)
+
+
+## La séance est-elle régulièrement convoquée ? (au moins 3 jours francs : communes de moins de 3 500 habitants)
+static func regular_convocation(sent: String, meeting: String) -> bool:
+	return sent != "" and clear_days(sent, meeting) >= 3
+
+
 ## L'état du guichet selon l'heure (horaires de la fiche 00).
 func counter_state() -> Counter:
 	if hour < float(counter_hours["ouverture"]) or hour >= float(counter_hours["fermeture"]):

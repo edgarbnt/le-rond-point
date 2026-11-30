@@ -410,6 +410,11 @@ func apply_look(m: Dictionary) -> void:
 	var old := model
 	model = fresh
 	add_child(fresh)
+	for mark in old.mark_anchor().get_children():  # les marques de tampon suivent le nouveau corps
+		if mark is StampMark:
+			var t: Transform3D = (mark as Node3D).transform
+			mark.reparent(fresh.mark_anchor(), false)
+			(mark as Node3D).transform = t
 	old.queue_free()
 
 

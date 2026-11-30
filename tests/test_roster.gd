@@ -67,7 +67,7 @@ func test_le_personnage_prend_l_apparence_choisie() -> String:
 	p.slot = 1
 	tree.root.add_child(p)
 	var before := p.model
-	p.apply_look({"role": "adjoint", "couleur": 0, "coiffure": -1, "prenom": "Camille"})
+	p.apply_look({"role": "secretaire", "couleur": 0, "coiffure": -1, "prenom": "Camille"})  # le rôle de la place 2
 	var msg := ""
 	if p.model != before:
 		msg = "sans changement de rôle ni d'apparence, le personnage n'est pas refait"
@@ -130,3 +130,17 @@ func test_au_lancement_les_roles_sont_cumules() -> String:
 	r.queue_free()
 	await tree.process_frame
 	return msg
+
+
+func test_refait_le_personnage_garde_ses_marques_de_tampon() -> String:
+	var p := Player.new()
+	p.slot = 0
+	tree.root.add_child(p)
+	var mark := StampMark.make("VU", Color.RED, 0.0)
+	p.model.mark_anchor().add_child(mark)
+	p.apply_look({"role": "agent", "couleur": 2, "coiffure": -1, "prenom": "Sacha"})
+	await tree.process_frame
+	var ok: bool = is_instance_valid(mark) and mark.get_parent() == p.model.mark_anchor()
+	p.queue_free()
+	await tree.process_frame
+	return "" if ok else "un personnage refait garde ses marques de tampon"

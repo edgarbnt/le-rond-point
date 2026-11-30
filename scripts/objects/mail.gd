@@ -75,7 +75,7 @@ func _physics_process(delta: float) -> void:
 			if p.is_carried():
 				_ignored.erase(p.prop_id)
 			continue
-		if p.doc_type == "tract" and in_house_mailbox(p):
+		if p.doc_type in ["tract", "convocation"] and in_house_mailbox(p):
 			_distribute(p)
 		elif in_outbox(p):
 			send(p)
@@ -113,15 +113,33 @@ static func in_house_mailbox(p: Prop) -> bool:
 	return false
 
 
-## Hôte : le tract est glissé dans la boîte aux lettres (il disparaît) ; la quête de campagne le compte.
+## Hôte : le tract (ou la convocation, ticket #102) est glissé dans la boîte aux lettres (il disparaît) ; la quête le
+## compte. La date d'envoi des convocations est gardée (« 3 jours francs », voir `convocation_sent_on`).
 func _distribute(p: Prop) -> void:
 	var props := Props.current()
 	if props != null:
 		props.remove_prop(p.prop_id)
 	var quests := QuestEngine.current()
-	if quests != null:
+	if p.doc_type == "convocation":
+		_convocation_sent(p.last_carrier)
+	elif quests != null:
 		quests.notify("tract_distribue")
-	Log.info("courrier", "Tract distribué (%s)" % p.prop_id)
+	Log.info("courrier", "%s distribué (%s)" % [p.doc_type.capitalize(), p.prop_id])
+
+
+## Hôte : la date du premier envoi des convocations (AAAA-MM-JJ), "" si elles ne sont pas parties.
+var convocation_sent_on := ""
+
+
+func _convocation_sent(peer: int, count := 1) -> void:
+	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+	if convocation_sent_on == "" and state != null:
+		convocation_sent_on = state.date
+		Log.info("courrier", "Convocations envoyées le %s" % convocation_sent_on)
+	var quests := QuestEngine.current()
+	if quests != null:
+		for i in count:
+			quests.notify("convocation_distribuee", peer)
 
 
 static func on_platform(p: Prop) -> bool:
@@ -142,6 +160,11 @@ func platform(doc: Prop) -> void:
 		session_expired = true
 		_platform_says("Votre session a expiré. Veuillez vous reconnecter.")
 		Log.info("courrier", "Plateforme : session expirée (%s reste sur le bureau)" % doc.prop_id)
+		return
+	if doc.doc_type == "convocation":  # par courriel, à tous les conseillers d'un coup (ticket #102)
+		_convocation_sent(doc.last_carrier, Photocopier.COPIES)
+		_platform_says("Convocation envoyée par courriel aux conseillers municipaux.")
+		Log.info("courrier", "Plateforme : convocation envoyée par courriel")
 		return
 	if (doc.boxes.get("transmission", {}) as Dictionary).get("etat", "") == "vide":
 		var state := get_tree().get_first_node_in_group("etat_partie") as GameState

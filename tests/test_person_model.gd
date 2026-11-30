@@ -66,7 +66,8 @@ func test_roles_des_places() -> String:
 	var got := []
 	for s in 5:
 		got.append(PM.role_for_slot(s))
-	return "" if got == ["maire", "adjoint", "secretaire", "agent", "maire"] else str(got)
+	# l'ordre d'arrivée de l'équipe (ticket #91) : à 2, maire et secrétaire ; à 4, l'adjoint arrive en dernier
+	return "" if got == ["maire", "secretaire", "agent", "adjoint", "maire"] else str(got)
 
 
 func test_marche_anime_bras_et_jambes() -> String:
