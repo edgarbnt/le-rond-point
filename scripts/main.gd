@@ -167,6 +167,7 @@ var cinematic: Cinematic
 var _new_doc_done := false
 var _signed := false
 var _bumped := false
+var _fall_seen_at := -1.0
 var _throw_seen_at := -1.0
 var _me_since := -1.0  ## moment où le joueur local est apparu (un client attend la connexion : durée variable)
 
@@ -855,7 +856,19 @@ func _all_there() -> bool:
 		return true
 	var n := players.get_children().filter(func(p: Node) -> bool: return p is Player and not p is Intern).size()
 	var team_ok := not _args.has("expect-equipe") or roster.members.size() >= int(_args["expect-players"])
-	return (n >= int(_args["expect-players"]) and team_ok) or _sim_time >= float(_args["net-report"]) + 30.0
+	return (n >= int(_args["expect-players"]) and team_ok and _fall_settled()) or _sim_time >= float(_args["net-report"]) + 30.0
+
+
+## Test de coop : avec --expect-chute, on attend que le client soit tombé, et 2 s de plus (les objets lâchés
+## retombent), avant le rapport : un client qui s'est connecté tard lance tard, et l'hôte le bouscule tard.
+func _fall_settled() -> bool:
+	if not _args.has("expect-chute"):
+		return true
+	if _fall_seen_at < 0.0:
+		for p: Player in players.get_children():
+			if p.peer_id != 1 and p.tumbles > 0:
+				_fall_seen_at = _sim_time
+	return _fall_seen_at >= 0.0 and _sim_time >= _fall_seen_at + 2.0
 
 
 func _net_report() -> void:

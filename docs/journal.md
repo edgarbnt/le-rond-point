@@ -14,6 +14,8 @@
 - Répliques en données (`salut_*`, `souvenir_*`, `remise_fache`) ; en-tête de bulle : nom et métier.
 - `--relation=kevin:-50:bouscule` pour les captures (51 et 52).
 - Tests : humeur, souvenir cité une fois, répliques présentes (231 tests).
+- Test de coop plus robuste : l'hôte et le client attendent la chute du client (et 2 s) avant leur rapport ; un
+  client connecté tard faisait rater la comparaison des statistiques en CI.
 
 ## 30/11/2026 · Le moteur de relations (ticket #124)
 
