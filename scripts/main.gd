@@ -96,6 +96,8 @@ extends Node3D
 ##   --partir-apres-rapport=2   (hôte, tests) quitte 2 s après son rapport
 ##   --montrer=conseil_0:maire_rose   (hôte) à 3 s, montre ce document à ce conseiller (test de coop)
 ##   --expect-conseil           avec --net-report : CONSEIL_TEST (les jauges des conseillers), comparé par coop-test
+##   --date=2026-11-30          (hôte) une nouvelle partie commence à cette date (sinon : aujourd'hui ; captures et
+##                              tests : les dates de l'histoire)
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -496,6 +498,19 @@ func _play_cinematic(me: Player) -> void:
 	cinematic.play(ambiance, str(_args.get("cinematique-depuis", "")))
 
 
+## Hôte : le décalage du calendrier de la partie (ticket #117). Une partie reprise garde le sien ; une nouvelle partie
+## commence à la date réelle (ou `--date=AAAA-MM-JJ`) ; les parties automatiques (captures, tests) gardent les dates
+## de l'histoire, pour des résultats identiques d'un jour à l'autre.
+func _date_offset() -> int:
+	if not _resume.is_empty():
+		return int(_resume.get("decalage_date", 0))
+	var first := str(days.days[0]["date"]) if not days.days.is_empty() else "2026-03-14"
+	if _args.has("date"):
+		return GameState.days_between(first, str(_args["date"]))
+	var automated := ["scenario", "net-report", "quit-at", "screenshot"].any(func(k: String) -> bool: return _args.has(k))
+	return 0 if automated else GameState.days_between(first, GameState.today())
+
+
 ## Hôte : 17h, fin de journée : la partie est enregistrée pour reprendre à la suivante (ticket #94).
 func _on_day_ended(index: int) -> void:
 	var automated := ["scenario", "net-report", "quit-at", "screenshot"].any(func(k: String) -> bool: return _args.has(k))
@@ -693,6 +708,7 @@ func _physics_process(delta: float) -> void:
 			roster.request("coiffure", int(e[2]) - 1)
 	if me != null and not _quest_started and multiplayer.is_server() and roster.started:
 		_quest_started = true  # la partie commence : la journée (--jour=N), puis sa quête (--quete= ; « aucune » : rien)
+		game_state.date_offset = _date_offset()  # la journée 1 tombe aujourd'hui (ticket #117)
 		if not _resume.is_empty():  # une partie reprise : sa journée, son budget, sa quête… (ticket #94)
 			days.start_day(clampi(int(_resume["journee"]), 0, days.days.size() - 1))
 			SaveGame.restore(_resume, game_state, quests, objects, stats, challenges, roster)
