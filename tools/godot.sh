@@ -172,27 +172,28 @@ case "$cmd" in
         3) want="J1 maire+adjoint Dominique, J2 secretaire Camille, J3 agent Claude" ;;
         4) want="J1 maire Dominique, J2 secretaire Camille, J3 agent Claude, J4 adjoint Sacha" ;;
       esac
-      "$BIN" --headless --path "$ROOT" -- --host --sans-cinematique --net-report=3 --expect-players=$n \
+      # (--max-fps : cinq jeux sur une petite machine de CI, sans quoi le réseau étouffe et un client décroche)
+      "$BIN" --headless --max-fps 30 --path "$ROOT" -- --host --sans-cinematique --net-report=3 --expect-players=$n \
         --expect-equipe --partir-apres-rapport=15 --quit-at=90 >"$logs/hote$n.txt" 2>&1 &
       host_pid=$!
       sleep 2
       pids=""
       for c in $(seq 2 $n); do
-        "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --net-report=0.5 --expect-players=$n --expect-equipe \
+        "$BIN" --headless --max-fps 30 --path "$ROOT" -- --join=127.0.0.1 --net-report=0.5 --expect-players=$n --expect-equipe \
           --quitter-avec-hote --quit-at=60 >"$logs/client$n-$c.txt" 2>&1 &
         pids="$pids $!"
         sleep 1.5
       done
       for pid in $pids; do wait "$pid" || true; done
       wait "$host_pid" || true
-      got="$(grep -o "EQUIPE_TEST .*" "$logs/hote$n.txt" | head -1 | sed 's/EQUIPE_TEST //')"
+      got="$(grep -o "EQUIPE_TEST .*" "$logs/hote$n.txt" | head -1 | sed 's/EQUIPE_TEST //' || true)"
       same=oui
       for c in $(seq 2 $n); do
-        theirs="$(grep -o "EQUIPE_TEST .*" "$logs/client$n-$c.txt" | head -1 | sed 's/EQUIPE_TEST //')"
+        theirs="$(grep -o "EQUIPE_TEST .*" "$logs/client$n-$c.txt" | head -1 | sed 's/EQUIPE_TEST //' || true)"
         if [ "$theirs" != "$got" ]; then
           same=non
           echo "    client $c : « $theirs »"
-          grep -E "ERROR|reseau" "$logs/client$n-$c.txt" | tail -4 | sed 's/^/      /'
+          grep -E "ERROR|reseau|RAPPORT" "$logs/client$n-$c.txt" | tail -5 | sed 's/^/      /' || true
         fi
       done
       echo "--- à $n joueur(s) : « $got » (attendu « $want »), identique chez les clients : $same"

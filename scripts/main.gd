@@ -266,6 +266,10 @@ func _ready() -> void:
 	multiplayer.connection_failed.connect(func() -> void: _back_to_menu("Impossible de rejoindre cette adresse."))
 	multiplayer.server_disconnected.connect(func() -> void:
 		if _args.has("quitter-avec-hote"):
+			if _args.has("net-report") and not _reported:  # (tests) pas encore de rapport : on dit ce qu'on a vu
+				_reported = true
+				Log.warn("test", "L'hôte est parti avant le rapport de ce client")
+				_net_report()
 			get_tree().quit()  # (tests) le client reste jusqu'au départ de l'hôte, puis s'en va
 		else:
 			_back_to_menu("L'hôte a quitté la partie."))
