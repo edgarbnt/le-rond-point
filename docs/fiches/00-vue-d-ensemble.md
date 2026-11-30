@@ -26,6 +26,7 @@ peuvent pas être candidats (article L231). Une fois élus, il leur faudra deux 
 | [09 – Imprévus](09-imprevus.md) | Les événements tirés au hasard |
 | [10 – Lettres de retour](10-lettres-de-retour.md) | Les courriers absurdes quand on se trompe |
 | [11 – Trophées et bilan](11-trophees-et-bilan.md) | La fin de partie |
+| [12 – Monde ouvert](12-monde-ouvert.md) | Proposition à valider : relations, quêtes à découvrir, village vivant, liberté |
 
 ## Le calendrier de la partie
 
