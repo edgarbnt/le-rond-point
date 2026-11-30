@@ -94,3 +94,29 @@ func test_decor_a_l_echelle_des_personnages() -> String:
 	if VillageScript.ROAD_W < 4.0 * 0.6:
 		return "route trop étroite"
 	return ""
+
+
+## Ticket #130 : les nouveaux lieux, visitables, dans le monde agrandi.
+func test_nouveaux_lieux_visitables() -> String:
+	var v: Node3D = VillageScript.new()
+	tree.root.add_child(v)
+	var msg := ""
+	for n: String in ["Eglise", "Boulangerie", "Cafe"]:
+		var b: Node3D = v.buildings.get(n, null)
+		if b == null:
+			msg = "%s absent" % n
+			break
+		var flat := Vector2(b.global_position.x, b.global_position.z)
+		if flat.length() + 4.0 > VillageScript.WORLD_RADIUS:
+			msg = "%s dépasse le bord du monde" % n
+			break
+		if b.get_node_or_null("Dedans") == null or b.get_node_or_null("Toit") == null:
+			msg = "%s : pas de vue en coupe" % n
+			break
+	if msg == "":
+		var cafe: Node3D = v.buildings["Cafe"]
+		cafe.set_inside(true)
+		if cafe.get_node("Toit").visible:
+			msg = "dedans, le toit du café doit disparaître"
+	v.free()
+	return msg

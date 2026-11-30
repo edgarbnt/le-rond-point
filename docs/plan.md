@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 30/11/2026 |
 | **Palier en cours** | R2 · Monde ouvert (décision de l'auteur, avant la fin de P8) |
-| **Prochaine action** | Ticket #130 · Village agrandi : premiers nouveaux lieux |
+| **Prochaine action** | Ticket #131 · Véhicules conduisibles |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 247 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
+| **État des tests** | 248 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
 
 ## Vue d'ensemble
 
@@ -182,7 +182,8 @@ d'abord une fiche de conception à valider (#118), puis les tickets.
 - [x] Trois premières quêtes secondaires (#128)
 - [ ] Sept autres quêtes secondaires (#133, #134)
 - [x] Emplois du temps des habitants (#129)
-- [ ] Village agrandi (#130), véhicules (#131), rumeurs (#132)
+- [x] Village agrandi : église, boulangerie, café-tabac (#130)
+- [ ] Véhicules (#131), rumeurs (#132)
 - [ ] Partie d'une heure ou libre (#135), reprise à la date réelle (#136)
 
 ## P8 à P13 · Les actes 🔄

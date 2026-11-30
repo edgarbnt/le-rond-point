@@ -3,6 +3,23 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Le village agrandi : premiers nouveaux lieux (ticket #130)
+
+**Fait**
+- Le monde s'agrandit : rayon de 26 m (16,3 avant), routes prolongées, dix arbres de plus.
+- `Building` (scripts/world/building.gd) : un bâtiment visitable (murs et porte, toit, enseigne, fenêtres ; vue en
+  coupe quand le joueur local entre, comme la mairie), avec ses collisions.
+- Trois nouveaux lieux, à l'échelle des personnages :
+  - **l'église** au nord-ouest (bancs, allée, autel, cierges ; clocher de 7 m à l'angle, avec son horloge) ;
+  - **la boulangerie** à l'ouest de la RD 12 (comptoir, baguettes, étagère du fond) ;
+  - **le café-tabac** à l'est (le zinc, deux tables dedans, la terrasse, la carotte du tabac).
+- Kévin passe la fin de matinée en terrasse du café (emploi du temps).
+- Captures 58 à 60 ; test : les lieux existent, dans le monde, avec la vue en coupe (248 tests).
+
+**En suspens**
+- Ces lieux sont encore vides d'habitants (une boulangère, un cafetier… : de nouveaux personnages, à proposer à
+  l'auteur) ; la cloche de 13h12 viendra avec #133.
+
 ## 30/11/2026 · Les emplois du temps des habitants (ticket #129)
 
 **Fait**
