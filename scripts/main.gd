@@ -96,6 +96,7 @@ extends Node3D
 ##   --partir-apres-rapport=2   (hôte, tests) quitte 2 s après son rapport
 ##   --montrer=conseil_0:maire_rose   (hôte) à 3 s, montre ce document à ce conseiller (test de coop)
 ##   --decouvrir=chat_monique   (hôte) à 0,5 s, ces quêtes secondaires sont découvertes (captures, tests)
+##   --conduire=velo            le joueur local monte sur ce véhicule à 0,8 s (velo, voiturette, tracteur ; captures)
 ##   --carnet=1.5               le carnet (J) s'ouvre à 1,5 s (captures)
 ##   --relation=kevin:-50:bouscule   (hôte) ce que pense cet habitant du joueur local : sympathie, souvenir (captures)
 ##   --expect-conseil           avec --net-report : CONSEIL_TEST (les jauges des conseillers), comparé par coop-test
@@ -163,6 +164,7 @@ var _shown_council := false
 var _relation_set := false
 var _discovered := false
 var _notebook_open := false
+var _drive_started := false
 var _reported_at := 0.0
 var _scrutin_done := false
 var _cinematic_played := false
@@ -171,6 +173,7 @@ var cinematic: Cinematic
 var _new_doc_done := false
 var _signed := false
 var _bumped := false
+var _fall_seen_at := -1.0
 var _throw_seen_at := -1.0
 var _me_since := -1.0  ## moment où le joueur local est apparu (un client attend la connexion : durée variable)
 
@@ -235,6 +238,7 @@ func _ready() -> void:
 	add_child(SideQuests.new())  # « QuetesSecondaires » : les quêtes à découvrir (ticket #127)
 	add_child(QuestSpots.new())  # « PostesDeQuete » : ce qu'on fait pour elles (ticket #128)
 	add_child(Schedules.new())  # « EmploisDuTemps » : les habitants vont et viennent selon l'heure (ticket #129)
+	add_child(Vehicles.new())  # « Vehicules » : vélo, voiture sans permis, tracteur de l'agent (ticket #131)
 	var scrutin := Scrutin.new()  # « Scrutin » : le bureau de vote du dimanche (ticket #79)
 	add_child(scrutin)
 	lunch = LunchBreak.new()  # « PauseDejeuner » : pétanque et boulettes (ticket #38)
@@ -778,6 +782,12 @@ func _physics_process(delta: float) -> void:
 		_discovered = true  # captures, tests : ces quêtes secondaires sont découvertes (id,id2…)
 		for id: String in str(_args["decouvrir"]).split(","):
 			SideQuests.current().discover(id)
+	if me != null and _args.has("conduire") and not _drive_started and me_time >= 0.8:
+		_drive_started = true  # captures, tests : le joueur local monte dans ce véhicule (il est téléporté à côté)
+		var vid := str(_args["conduire"])
+		if Vehicles.DEFS.has(vid):
+			me.global_position = Vehicles.current().state[vid]["position"] + Vector3(0.6, 0, 0)
+			Vehicles.current().request("monter:" + vid)
 	if me != null and _args.has("carnet") and not _notebook_open and me_time >= float(_args["carnet"]):
 		_notebook_open = true  # captures : le carnet ouvert
 		interface.notebook.toggle()
@@ -869,7 +879,31 @@ func _all_there() -> bool:
 		return true
 	var n := players.get_children().filter(func(p: Node) -> bool: return p is Player and not p is Intern).size()
 	var team_ok := not _args.has("expect-equipe") or roster.members.size() >= int(_args["expect-players"])
-	return (n >= int(_args["expect-players"]) and team_ok) or _sim_time >= float(_args["net-report"]) + 30.0
+	return (n >= int(_args["expect-players"]) and team_ok and _fall_settled()) or _sim_time >= float(_args["net-report"]) + 30.0
+
+
+## Test de coop : qui conduit quoi, et où sont garés les véhicules (ticket #131).
+func _vehicles_line() -> String:
+	var v := Vehicles.current()
+	if v == null:
+		return ""
+	var out := []
+	for id: String in v.state:
+		var p: Vector3 = v.state[id]["position"]
+		out.append("%s=%d@%.1f,%.1f" % [id, 1 if int(v.state[id]["conducteur"]) != 0 else 0, p.x, p.z])
+	return " ".join(out)
+
+
+## Test de coop : avec --expect-chute, on attend que le client soit tombé, et 2 s de plus (les objets lâchés
+## retombent), avant le rapport : un client qui s'est connecté tard lance tard, et l'hôte le bouscule tard.
+func _fall_settled() -> bool:
+	if not _args.has("expect-chute"):
+		return true
+	if _fall_seen_at < 0.0:
+		for p: Player in players.get_children():
+			if p.peer_id != 1 and p.tumbles > 0:
+				_fall_seen_at = _sim_time
+	return _fall_seen_at >= 0.0 and _sim_time >= _fall_seen_at + 2.0
 
 
 func _net_report() -> void:
@@ -977,7 +1011,7 @@ func _net_report() -> void:
 			rk.sort()
 			var sched := get_node_or_null("EmploisDuTemps") as Schedules  # et où sont les habitants (ticket #129)
 			Log.info("test", "CONSEIL_TEST %s | habitants %s | relations %s" % [" ".join(keys.map(func(k: String) -> String: return "%s=%d" % [k, g[k]])),
-				sched.describe() if sched != null else "", " ".join(rk.map(func(k: String) -> String: return "%s=%d/%d" % [k, rel[k].get("s", 0), rel[k].get("c", 0)]))])
+				(sched.describe() if sched != null else "") + " " + _vehicles_line(), " ".join(rk.map(func(k: String) -> String: return "%s=%d/%d" % [k, rel[k].get("s", 0), rel[k].get("c", 0)]))])
 		var day_ok := true
 		if _args.has("expect-jour"):  # la journée et la date, vues d'ici
 			Log.info("test", "JOUR_TEST %d %s" % [days.current_day().get("numero", 0), game_state.date])

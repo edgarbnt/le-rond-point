@@ -154,9 +154,10 @@ func _pointed_spot() -> Vector3:
 func _ride_chair(input: Vector2, yaw: float, delta: float) -> bool:
 	var props := Props.current()
 	var chair := props.chair_of(peer_id) if props != null else null
-	model.sitting = chair != null and not is_down()
+	var driving := Vehicles.current() != null and Vehicles.current().driven_by(peer_id) != ""  # assis au volant (#131)
+	model.sitting = (chair != null or driving) and not is_down()
 	net_sitting = model.sitting
-	if not model.sitting:
+	if chair == null or not model.sitting:
 		return false
 	var seat := chair.seat_transform()
 	var before := global_position
@@ -438,7 +439,8 @@ func _physics_process(delta: float) -> void:
 	if _ride_chair(input, yaw, delta):
 		return
 	var running := forced_run or Input.is_action_pressed("run")
-	var target := MoveMath.camera_relative(input, yaw) * (Bump.RUN_SPEED if running else SPEED)
+	var drive := Vehicles.current().speed_of(peer_id) if Vehicles.current() != null else 0.0  # au volant (ticket #131)
+	var target := MoveMath.camera_relative(input, yaw) * (drive if drive > 0.0 else (Bump.RUN_SPEED if running else SPEED))
 	if down_time > 0.0:  # au sol : on ne se commande plus, on glisse sur son élan
 		down_time -= delta
 		target = Vector3.ZERO
@@ -483,4 +485,6 @@ func _follow_network(delta: float) -> void:
 
 func _animate(speed: float, delta: float) -> void:
 	_phase += speed * delta * 3.4
-	model.animate_walk(_phase, clampf(speed / 2.0, 0.0, 1.0))
+	var lift := Vehicles.current().seat_lift(peer_id) if Vehicles.current() != null else 0.0
+	model.position.y = lift  # assis sur la selle ou le siège (ticket #131)
+	model.animate_walk(_phase, 0.0 if lift > 0.0 else clampf(speed / 2.0, 0.0, 1.0))

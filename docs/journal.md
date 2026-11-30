@@ -3,6 +3,24 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Les véhicules conduisibles (ticket #131)
+
+**Fait**
+- `Vehicles` (nœud « Vehicules ») : le vélo (près de chez Kévin), la voiture sans permis (près du café) et le
+  tracteur de l'agent (près de la cabane ; un engin : l'agent seulement, sinon « c'est l'agent technique qui
+  conduit »). On monte et on descend au poste (touche d'action).
+- Le conducteur pilote son personnage (il en a l'autorité) : plus vite (5 à 7 m/s), assis sur la selle ou le siège ;
+  le véhicule le suit sur tous les ordinateurs. Foncer dans quelqu'un le renverse (la bousculade existante).
+  L'hôte fait autorité sur qui conduit quoi et où les véhicules sont garés (synchronisé).
+- `--conduire=velo` pour les captures (61, 62) ; le test de coop compare l'état des véhicules ; tests : monter,
+  descendre, véhicule pris, le plus proche, le tracteur réservé, les modèles (252 tests).
+- Rattrapage : la correction du test de coop « attendre la chute du client avant le rapport » (journal du ticket
+  #125) n'était pas arrivée sur main (la PR avait été fusionnée juste avant) ; elle est remise ici.
+
+**En suspens**
+- Le véhicule n'a pas sa propre collision (c'est celle du conducteur) : il peut frôler un mur.
+- Le test de coop ne fait pas encore conduire un joueur (il compare l'état garé).
+
 ## 30/11/2026 · Le village agrandi : premiers nouveaux lieux (ticket #130)
 
 **Fait**
