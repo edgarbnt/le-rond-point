@@ -134,3 +134,32 @@ func test_la_popularite_suit_les_relations() -> String:
 	if absf(after - want) > 0.01:
 		return "après une bousculade : %.2f %% (attendu %.2f %%)" % [after, want]
 	return "" if helped > after else "aider Monique doit faire remonter la popularité"
+
+
+## Ticket #132 : les rumeurs.
+func test_les_temoins_puis_tout_le_village() -> String:
+	var v: Node3D = preload("res://scripts/world/village.gd").new()
+	tree.root.add_child(v)
+	var r := _make()
+	r.record(1, "kevin", "bouscule")  # sur la place : Jean-Pierre et M. Calculo voient la scène
+	var msg := ""
+	var jp: int = r.get_relation("jean_pierre", 1)["sympathie"]
+	var sylvie: int = r.get_relation("sylvie", 1)["sympathie"]
+	if jp >= 0:
+		msg = "Jean-Pierre a tout vu : sympathie %d" % jp
+	elif sylvie != 0:
+		msg = "Sylvie est aux champs : elle ne sait rien encore (%d)" % sylvie
+	else:
+		r._spread_rumors()  # le lendemain
+		if r.get_relation("sylvie", 1)["sympathie"] >= 0:
+			msg = "le lendemain, Sylvie doit l'avoir appris"
+		elif r.get_relation("jean_pierre", 1)["sympathie"] != jp:
+			msg = "un témoin ne compte pas deux fois"
+	var heard: Dictionary = RelationsScript.rumor_for(r.rumors, "sylvie", 1, {})
+	if msg == "" and (heard.is_empty() or heard["qui"] != "kevin"):
+		msg = "Sylvie doit pouvoir en parler : %s" % heard
+	if msg == "" and not RelationsScript.rumor_for(r.rumors, "kevin", 1, {}).is_empty():
+		msg = "Kévin ne se raconte pas sa propre rumeur"
+	r.free()
+	v.free()
+	return msg
