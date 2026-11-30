@@ -3,6 +3,18 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Partie libre ou partie d'une heure (ticket #135)
+
+**Fait**
+- Décision de l'auteur (proposée par Claude) : les deux modes, **partie libre par défaut**. L'hôte choisit au lobby
+  (« Mode : Partie libre ↔ ») ; le mode est synchronisé et enregistré dans la sauvegarde ; `--mode=une_heure`.
+- Partie d'une heure : comme avant, les journées du rond-point s'enchaînent à 17h.
+- Partie libre : à 17h, si la quête principale du jour n'est pas finie, « Le lendemain… » : la date avance d'un
+  jour, sans avancer l'histoire ; quand elle est finie, la journée suivante de l'histoire. Après la dernière journée,
+  la partie continue. Une quête qui termine elle-même la journée (le scrutin) fait toujours avancer l'histoire.
+- Dans le lobby, les habitants ne saluent pas encore.
+- Tests : quand on reste, quand on avance, le lendemain (256 tests). Coop, journée 1, DETR : OK.
+
 ## 30/11/2026 · Reprise d'une partie à la date réelle (ticket #136)
 
 **Fait**

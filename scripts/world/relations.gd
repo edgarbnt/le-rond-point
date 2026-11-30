@@ -266,6 +266,8 @@ func _process(delta: float) -> void:
 	if _last_date != "" and d != _last_date:  # une nouvelle journée : la rumeur a fait le tour du village
 		_spread_rumors()
 	_last_date = d
+	if Roster.current() != null and not Roster.current().started:
+		return  # dans le lobby, personne ne salue encore
 	var village := get_tree().get_first_node_in_group("village") as Village
 	if village == null:
 		return

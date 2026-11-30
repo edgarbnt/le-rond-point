@@ -66,3 +66,34 @@ func test_reprise_a_la_date_reelle() -> String:
 	if four != 14:
 		return "enregistrée le 1er, reprise le 5 : 4 jours ont passé (%d)" % four
 	return "" if same == 10 and old_save == 10 and test_run == 10 else "%d / %d / %d" % [same, old_save, test_run]
+
+
+## Ticket #135 : partie libre ou d'une heure.
+func test_partie_libre_ou_d_une_heure() -> String:
+	if DaysScript.stays(false, false, false):
+		return "partie d'une heure : les journées s'enchaînent même si la quête n'est pas finie"
+	if not DaysScript.stays(true, false, false):
+		return "partie libre : quête pas finie, on reste dans la même journée de l'histoire"
+	if DaysScript.stays(true, true, false):
+		return "partie libre : quête finie, la journée suivante de l'histoire"
+	return "" if DaysScript.stays(true, true, true) else "partie libre : après la dernière journée, on continue"
+
+
+func test_le_lendemain_en_partie_libre() -> String:
+	var state: Node = GS.new()
+	tree.root.add_child(state)
+	var days: Node = DaysScript.new()
+	days.state = state
+	tree.root.add_child(days)
+	days.start_day(1)
+	var before: String = state.date
+	days.next_calendar_day()
+	var msg := ""
+	if state.date != GS.shift_date(before, 1) or days.day != 1:
+		msg = "le lendemain : %s (journée %d), attendu %s" % [state.date, days.day, GS.shift_date(before, 1)]
+	days.start_day(2)  # la journée suivante de l'histoire reste décalée d'un jour
+	if msg == "" and state.date != GS.shift_date(str(days.days[2]["date"]), 1):
+		msg = "journée suivante : %s" % state.date
+	days.free()
+	state.free()
+	return msg

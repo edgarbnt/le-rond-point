@@ -19,16 +19,23 @@ const ROLE_NAMES := {"maire": "Futur maire", "adjoint": "Futur adjoint(e)", "sec
 const DEFAULT_NAMES := ["Dominique", "Camille", "Claude", "Sacha"]  ## prénoms proposés selon la place
 const COLORS := ["", "2f3a5c", "c8372d", "3f8a4f", "d9a441", "9b6fa8", "5b6b7a"]  ## "" : la tenue du rôle
 const NAME_MAX := 14
+const MODES := {"libre": "Partie libre", "une_heure": "Partie d'une heure"}  ## ticket #135
 
 ## État synchronisé (écrit par l'hôte).
 var members := {}  ## identifiant réseau (texte) -> {role, prenom, couleur, coiffure, pret}
 var started := false
+## Le mode de partie (ticket #135, décision de l'auteur) : « libre » (par défaut) ou « une_heure ». Choisi par l'hôte.
+var mode := "libre":
+	set(v):
+		if v != mode and MODES.has(v):
+			mode = v
+			changed.emit()
 
 
 func _init() -> void:
 	name = "Equipe"
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":members", ":started"]:
+	for prop in [":members", ":started", ":mode"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)

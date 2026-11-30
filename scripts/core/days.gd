@@ -17,6 +17,7 @@ const ELLIPSE_TIME := 4.0  ## secondes de carton d'ellipse (par défaut)
 
 ## État synchronisé (écrit par l'hôte).
 var day := -1  ## indice de la journée en cours dans `days` (-1 : pas commencé)
+var _stay := false  ## (hôte) partie libre : la journée de l'histoire ne change pas (ticket #135)
 var ellipse := ""  ## texte du carton d'ellipse affiché, "" sinon
 var cinematic := false  ## la cinématique d'ouverture se joue (ticket #77) : chacun la regarde chez lui
 
@@ -121,7 +122,9 @@ func _physics_process(delta: float) -> void:
 	if ellipse != "":
 		_ellipse_left -= delta
 		if _ellipse_left <= 0.0:
-			if day + 1 < days.size():
+			if _stay:
+				next_calendar_day()
+			elif day + 1 < days.size():
 				start_day(day + 1)
 			else:
 				ellipse = ""
@@ -133,13 +136,43 @@ func _physics_process(delta: float) -> void:
 
 
 ## Hôte : 17h, fermeture : le carton d'ellipse avec le petit bilan de la journée.
-func end_day() -> void:
+## `by_quest` : c'est la quête qui termine la journée (action « fin_de_journee ») : l'histoire avance toujours.
+func end_day(by_quest := false) -> void:
 	if day < 0:
 		return
-	ellipse = "%s\n%s" % [days[day]["ellipse"], summary()]
+	_stay = stays(free_mode(), by_quest or _quest_done(), day + 1 >= days.size())
+	ellipse = "%s\n%s" % ["Le lendemain…" if _stay else days[day]["ellipse"], summary()]
 	_ellipse_left = ellipse_time
 	day_ended.emit(day)
 	Log.info("journees", "Fin de la journée %d : %s" % [days[day]["numero"], ellipse.replace("\n", " · ")])
+
+
+## Partie libre (ticket #135) : la journée de l'histoire ne change que si sa quête principale est finie ; sinon, on
+## passe au lendemain sans avancer l'histoire. Après la dernière journée, la partie libre continue (pur).
+static func stays(free: bool, quest_done: bool, last_day: bool) -> bool:
+	return free and (not quest_done or last_day)
+
+
+func free_mode() -> bool:
+	var roster := Roster.current()
+	return roster != null and roster.mode == "libre"
+
+
+func _quest_done() -> bool:
+	var q := QuestEngine.current()
+	return q == null or q.quest.is_empty() or q.is_finished()
+
+
+## Hôte : le lendemain, dans la même journée de l'histoire (partie libre) : la date avance d'un jour, il est 8h30.
+func next_calendar_day() -> void:
+	ellipse = ""
+	_stay = false
+	if state != null:
+		state.date_offset += 1
+		state.date = state.story_date(str(days[day]["date"]))
+		state.hour = start_hour
+	Log.info("journees", "Le lendemain : %s (toujours « %s »)" % [state.date if state != null else "?", days[day]["etape"]])
+	day_started.emit(day)
 
 
 ## Le petit bilan (rôles-et-mécaniques, « 17h, fermeture ») : budget et popularité.
