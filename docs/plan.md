@@ -13,10 +13,10 @@
 | | |
 |---|---|
 | **Dernière mise à jour** | 30/11/2026 |
-| **Palier en cours** | P8 · Acte « Le projet » (journées 2 et 3) |
-| **Prochaine action** | Ticket #104 · Le Département : Mme Bitumier et la convention |
+| **Palier en cours** | R4 · Décor robuste (demande de l'auteur) |
+| **Prochaine action** | Tickets #161 et #162 · Règles par type, véhicules par accroche, zéro erreur |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 261 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
+| **État des tests** | 268 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
 
 ## Vue d'ensemble
 
@@ -33,6 +33,7 @@
 | R1 | Grands personnages : corps détaillé, village à l'échelle, éphéméride à la date réelle | ✅ |
 | R2 | Monde ouvert : relations, quêtes à découvrir, village vivant, liberté | ✅ |
 | R3 | Graphismes B « formes et courbes » : maisons, bâtiments, véhicules, nature et mobilier | ✅ |
+| R4 | Décor robuste : contrôle géométrique automatique, règles par type, construction par accroche | 🔄 |
 | P8 | Acte « Le projet » (journées 2 – 3) | 🔄 |
 | P9 | Acte « Le budget » (journée 4) | ⏳ |
 | P10 | Acte « Le marché public » (journées 5 – 6) | ⏳ |
@@ -200,6 +201,17 @@ personnages. Tickets #152 à #155.
 - [x] Mairie, église et lieux visitables (#153)
 - [x] Les véhicules (#154)
 - [x] Nature et mobilier (#155)
+
+## R4 · Décor robuste 🔄
+
+Demande de l'auteur (30/11/2026) : s'assurer **par le calcul** qu'aucune pièce du décor ne traverse une autre, ne
+flotte ou ne scintille, sans juger des captures à l'œil. Tickets #160 à #164.
+
+- [x] Contrôle géométrique automatique : `tools/godot.sh decor` (#160)
+- [ ] Règles par type d'objet (#161)
+- [ ] Véhicules par accroche, zéro erreur (#162)
+- [ ] Bâtiments, panneaux, mobilier : zéro erreur (#163)
+- [ ] Comparaison automatique des captures (#164)
 
 ## P8 à P13 · Les actes 🔄
 

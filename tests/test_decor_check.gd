@@ -1,0 +1,102 @@
+extends RefCounted
+## Le contrôle géométrique du décor (ticket #160) : il doit voir juste, sur des cas qu'on sait calculer à la main.
+
+const DC := preload("res://scripts/core/decor_check.gd")
+const DA := preload("res://scripts/core/decor_assemblies.gd")
+
+var tree: SceneTree
+
+
+func _box(root: Node3D, n: String, size: Vector3, pos: Vector3, rot_y := 0.0) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.name = n
+	var b := BoxMesh.new()
+	b.size = size
+	m.mesh = b
+	m.position = pos
+	m.rotation.y = rot_y
+	root.add_child(m)
+	return m
+
+
+func _types(errors: Array) -> Array:
+	return errors.map(func(e: Dictionary) -> String: return e["type"])
+
+
+func test_traversee_et_sa_profondeur() -> String:
+	var r := Node3D.new()
+	_box(r, "A", Vector3(1, 1, 1), Vector3(0, 0.5, 0))
+	_box(r, "B", Vector3(1, 1, 1), Vector3(0.9, 0.5, 0))  # se recouvrent de 10 cm
+	var e: Array = DC.check(r)
+	r.free()
+	if e.is_empty() or e[0]["type"] != "traverse":  # (leurs faces du dessus, au même plan, scintillent aussi)
+		return "attendu une traversée : %s" % [e]
+	return "" if absf(float(e[0]["profondeur"]) - 0.1) < 0.001 else "profondeur %.4f (attendu 0,1)" % e[0]["profondeur"]
+
+
+func test_deux_pieces_qui_se_touchent() -> String:
+	var r := Node3D.new()
+	_box(r, "Socle", Vector3(1, 1, 1), Vector3(0, 0.5, 0))
+	_box(r, "Dessus", Vector3(0.5, 0.2, 0.5), Vector3(0, 1.1, 0))  # posé pile dessus
+	var e: Array = DC.check(r)
+	r.free()
+	return "" if e.is_empty() else "posé dessus : aucune erreur attendue (%s)" % [e]
+
+
+func test_une_piece_qui_flotte() -> String:
+	var r := Node3D.new()
+	_box(r, "Socle", Vector3(1, 1, 1), Vector3(0, 0.5, 0))
+	_box(r, "Chapeau", Vector3(0.5, 0.2, 0.5), Vector3(0, 1.15, 0))  # 5 cm au-dessus
+	var e: Array = DC.check(r)
+	r.free()
+	return "" if _types(e) == ["flotte"] and str(e[0]["b"]).contains("Chapeau") else "le chapeau flotte : %s" % [e]
+
+
+func test_encastrement_declare() -> String:
+	var r := Node3D.new()
+	_box(r, "Mur", Vector3(2, 2, 0.2), Vector3(0, 1, 0))
+	var frame := _box(r, "Cadre", Vector3(0.6, 0.6, 0.1), Vector3(0, 1, 0.12))  # 3 cm dans le mur
+	DC.embed(frame, "Mur", 0.04)
+	var ok: Array = DC.check(r)
+	frame.position.z = 0.08  # 7 cm dans le mur : trop
+	var too_deep: Array = DC.check(r)
+	r.free()
+	if not ok.is_empty():
+		return "encastré de 3 cm (déclaré 4) : pas d'erreur (%s)" % [ok]
+	return "" if _types(too_deep) == ["encastre"] else "encastré de 7 cm : trop (%s)" % [too_deep]
+
+
+func test_les_faces_qui_scintillent() -> String:
+	var r := Node3D.new()
+	_box(r, "Dalle", Vector3(1, 0.02, 1), Vector3(0, 0.01, 0))
+	_box(r, "Tapis", Vector3(0.6, 0.02, 0.6), Vector3(0.1, 0.01, 0.1))  # exactement au même niveau
+	var e: Array = DC.check(r)
+	r.free()
+	return "" if _types(e).has("scintille") else "deux faces au même plan : elles scintillent (%s)" % [e]
+
+
+func test_piece_tournee() -> String:
+	var r := Node3D.new()
+	_box(r, "Socle", Vector3(1, 1, 1), Vector3(0, 0.5, 0))
+	var turned := _box(r, "Tourne", Vector3(1, 1, 1), Vector3(1.21, 0.5, 0), PI / 4.0)  # coin à 0,7071 m : écart de 2,9 mm
+	var near: Array = DC.check(r)
+	turned.position.x = 1.19  # 1,7 cm de recouvrement
+	var into: Array = DC.check(r)
+	r.free()
+	if not near.is_empty():
+		return "un cube tourné de 45° à 2,9 mm : en contact, pas d'erreur (%s)" % [near]
+	# (au sol, leurs faces du dessous se recouvrent sur un petit triangle : elles scintillent aussi)
+	return "" if into[0]["type"] == "traverse" and absf(float(into[0]["profondeur"]) - 0.0171) < 0.001 else "1,7 cm : %s" % [into]
+
+
+func test_tous_les_assemblages_se_controlent() -> String:
+	for name: String in DA.all():
+		var root: Node3D = DA.build(name)
+		var e: Array = DC.check(root)
+		var n: int = DC.pieces(root).size()
+		root.free()
+		if n < 5:
+			return "%s : trop peu de pièces (%d)" % [name, n]
+		if DA.STRICT.has(name) and not e.is_empty():
+			return DC.report(name, e)
+	return ""
