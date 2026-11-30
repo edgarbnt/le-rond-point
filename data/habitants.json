@@ -1,109 +1,169 @@
 {
-  "_description": "Les habitants de Bourg-les-Dossiers (ticket #123, fiche 12) : qui ils sont, à quoi ils ressemblent, où ils sont, et leurs relations entre eux. pnj : identifiant du PNJ dans le village (Village.npcs, data/conseillers.json, data/dialogues.json). metier et traits : d'après les fiches 01 et 02. aime / deteste : ce qui fera bouger leur relation avec les joueurs (moteur de relations, #124). apparence : corps, cheveux, pantalon (couleurs), coiffure (PersonModel.HAIR_STYLES), lunettes, expression, casque, gilet. lieu : position [x, z] et angle (radians) au début de la journée. parle : réplique de leur zone de parole (data/dialogues.json) et rayon. relations : avec les autres habitants (réciproques) ; amis, famille, voisins, rivaux, collegues.",
+  "_description": "Les habitants de Bourg-les-Dossiers (ticket #123, fiche 12) : qui ils sont, à quoi ils ressemblent, où ils sont, et leurs relations entre eux. pnj : identifiant du PNJ dans le village (Village.npcs, data/conseillers.json, data/dialogues.json). metier et traits : d'après les fiches 01 et 02. aime / deteste : ce qui fera bouger leur relation avec les joueurs (moteur de relations, #124). apparence : corps, cheveux, pantalon (couleurs), coiffure (PersonModel.HAIR_STYLES), lunettes, expression, casque, gilet. lieu : position [x, z] et angle (radians) au début de la journée. parle : réplique de leur zone de parole (data/dialogues.json) et rayon. relations : avec les autres habitants (réciproques) ; amis, famille, voisins, rivaux, collegues. emploi_du_temps (ticket #129) : [{de (heure), lieu [x, z], angle, par (points de passage)}] : où l'habitant va dans la journée ; week_end : le samedi et le dimanche (scripts/world/schedules.gd).",
   "habitants": [
     {
-      "id": "brigitte", "nom": "Brigitte Fourneau", "pnj": "secretaire",
+      "id": "brigitte",
+      "nom": "Brigitte Fourneau",
+      "pnj": "secretaire",
       "metier": "secrétaire générale de mairie (quand personne ne joue le rôle)",
       "traits": ["a toujours raison", "sait où est la clé de l'armoire"],
-      "aime": ["dossiers_complets", "politesse"], "deteste": ["dossiers_jetes", "papier_froisse"],
+      "aime": ["dossiers_complets", "politesse"],
+      "deteste": ["dossiers_jetes", "papier_froisse"],
       "apparence": {"corps": "7a9cc6", "cheveux": "2f2a26", "coiffure": "bun"},
       "lieu": {"position": [0.0, -8.0], "angle": 0.0}
     },
     {
-      "id": "calculo", "nom": "Thibault Calculo", "pnj": "calculo",
+      "id": "calculo",
+      "nom": "Thibault Calculo",
+      "pnj": "calculo",
       "metier": "bureau d'études « Calculo & Associés »",
       "traits": ["tout est « à affiner »", "estimations à trois décimales"],
-      "aime": ["plans", "chiffres_precis"], "deteste": ["approximations"],
+      "aime": ["plans", "chiffres_precis"],
+      "deteste": ["approximations"],
       "apparence": {"corps": "f7f5ef", "cheveux": "8a6a4c", "pantalon": "4a5b78", "coiffure": "short", "lunettes": true},
       "lieu": {"position": [-3.2, 1.25], "angle": 0.0},
       "parle": {"replique": "calculo_estimation", "rayon": 2.0}
     },
     {
-      "id": "gerard", "nom": "Gérard Pinçon", "pnj": "conseil_0",
+      "id": "gerard",
+      "nom": "Gérard Pinçon",
+      "pnj": "conseil_0",
       "metier": "retraité, doyen du conseil municipal",
       "traits": ["vote contre tout ce qui coûte plus cher que la salle des fêtes de 1987", "s'endort pendant les séances"],
-      "aime": ["economies", "sieste"], "deteste": ["bruit", "depenses"],
+      "aime": ["economies", "sieste"],
+      "deteste": ["bruit", "depenses"],
       "apparence": {"corps": "9b6fa8", "cheveux": "c9c2b8", "coiffure": "sides", "expression": "endormi"},
       "lieu": {"position": [-3.05, -7.8], "angle": 1.5708},
       "relations": {"jean_pierre": "collegues"}
     },
     {
-      "id": "monique", "nom": "Monique Clocher", "pnj": "conseil_1",
+      "id": "monique",
+      "nom": "Monique Clocher",
+      "pnj": "conseil_1",
       "metier": "présidente du comité des fêtes",
       "traits": ["veut une fontaine au centre du giratoire", "boude si on rit de sa fontaine"],
-      "aime": ["fetes", "fontaines"], "deteste": ["moqueries"],
+      "aime": ["fetes", "fontaines"],
+      "deteste": ["moqueries"],
       "apparence": {"corps": "6aa36f", "cheveux": "5a3f2c", "coiffure": "short"},
       "lieu": {"position": [-3.05, -6.7], "angle": 1.5708},
       "relations": {"kevin": "voisins"}
     },
     {
-      "id": "nadia", "nom": "Nadia Fibre", "pnj": "conseil_2",
+      "id": "nadia",
+      "nom": "Nadia Fibre",
+      "pnj": "conseil_2",
       "metier": "informaticienne",
       "traits": ["veut que tout soit dématérialisé", "corrige l'orthographe des délibérations"],
-      "aime": ["courriels", "demarches_en_ligne"], "deteste": ["papier", "fautes"],
+      "aime": ["courriels", "demarches_en_ligne"],
+      "deteste": ["papier", "fautes"],
       "apparence": {"corps": "d9a441", "cheveux": "2f2a26", "coiffure": "bob"},
       "lieu": {"position": [-1.72, -7.8], "angle": -1.5708}
     },
     {
-      "id": "conseiller_a", "nom": "Un conseiller sans lubie", "pnj": "conseil_3",
+      "id": "conseiller_a",
+      "nom": "Un conseiller sans lubie",
+      "pnj": "conseil_3",
       "metier": "conseiller municipal",
       "traits": ["suit la majorité"],
-      "aime": [], "deteste": [],
+      "aime": [],
+      "deteste": [],
       "apparence": {"corps": "5b8a72", "cheveux": "8a6a4c", "coiffure": "short"},
       "lieu": {"position": [-1.72, -6.7], "angle": -1.5708}
     },
     {
-      "id": "jean_pierre", "nom": "Jean-Pierre Opposant", "pnj": "opposant",
+      "id": "jean_pierre",
+      "nom": "Jean-Pierre Opposant",
+      "pnj": "opposant",
       "metier": "ancien maire, opposition municipale",
       "traits": ["« un rond-point, c'est une mode »", "toujours poli, toujours là", "ne dort jamais"],
-      "aime": ["comme_avant"], "deteste": ["ronds_points", "nouveautes"],
+      "aime": ["comme_avant"],
+      "deteste": ["ronds_points", "nouveautes"],
       "apparence": {"corps": "6d5f4d", "cheveux": "c9c2b8", "coiffure": "sides"},
       "lieu": {"position": [-1.6, -3.2], "angle": 0.3},
       "parle": {"replique": "opposant_mode", "rayon": 1.8},
-      "relations": {"gerard": "collegues"}
+      "relations": {"gerard": "collegues"},
+      "emploi_du_temps": [
+        {"de": 14.0, "lieu": [-2.4, -5.9], "angle": 1.57, "par": [[0.0, -3.4], [0.0, -5.0]]}
+      ]
     },
     {
-      "id": "sylvie", "nom": "Sylvie Lavande", "pnj": "sylvie",
+      "id": "sylvie",
+      "nom": "Sylvie Lavande",
+      "pnj": "sylvie",
       "metier": "agricultrice",
       "traits": ["pense à ses tracteurs", "aux champs le matin"],
-      "aime": ["tracteurs"], "deteste": ["routes_etroites"],
+      "aime": ["tracteurs"],
+      "deteste": ["routes_etroites"],
       "apparence": {"corps": "6aa36f", "cheveux": "8a6a4c", "coiffure": "bob"},
       "lieu": {"position": [13.2, -2.6], "angle": -1.2},
-      "relations": {"bernard": "voisins"}
+      "relations": {"bernard": "voisins"},
+      "emploi_du_temps": [
+        {"de": 12.5, "lieu": [3.4, -0.6], "angle": -1.0, "par": [[12.6, -3.0], [9.0, -3.0]]},
+        {"de": 15.5, "lieu": [13.2, -2.6], "angle": -1.2, "par": [[9.0, -3.0], [12.6, -3.0]]}
+      ]
     },
     {
-      "id": "kevin", "nom": "Kévin Dumoulin", "pnj": "kevin",
+      "id": "kevin",
+      "nom": "Kévin Dumoulin",
+      "pnj": "kevin",
       "metier": "24 ans",
       "traits": ["veut une piste de skate", "retient les promesses non tenues"],
-      "aime": ["skate", "promesses_tenues"], "deteste": ["promesses_oubliees"],
+      "aime": ["skate", "promesses_tenues"],
+      "deteste": ["promesses_oubliees"],
       "apparence": {"corps": "d9a441", "cheveux": "2f2a26", "coiffure": "cap"},
       "lieu": {"position": [0.6, 1.4], "angle": 2.6},
-      "relations": {"monique": "voisins"}
+      "relations": {"monique": "voisins"},
+      "emploi_du_temps": [
+        {"de": 10.5, "lieu": [2.4, 5.0], "angle": 3.0},
+        {"de": 12.0, "lieu": [-3.0, 12.3], "angle": 3.14, "par": [[0.4, 5.0], [-0.6, 12.6]]},
+        {"de": 14.5, "lieu": [0.6, 1.4], "angle": 2.6, "par": [[-0.6, 12.6], [0.4, 5.0]]}
+      ]
     },
     {
-      "id": "bernard", "nom": "Bernard Maillet", "pnj": "bernard",
+      "id": "bernard",
+      "nom": "Bernard Maillet",
+      "pnj": "bernard",
       "metier": "artisan",
       "traits": ["inquiet pour son commerce pendant les travaux", "retient les promesses"],
-      "aime": ["deviations_bien_signalees", "promesses_tenues"], "deteste": ["travaux_devant_chez_lui"],
+      "aime": ["deviations_bien_signalees", "promesses_tenues"],
+      "deteste": ["travaux_devant_chez_lui"],
       "apparence": {"corps": "5b6b7a", "cheveux": "c9c2b8", "coiffure": "short"},
       "lieu": {"position": [11.8, 11.4], "angle": 3.0},
-      "relations": {"sylvie": "voisins"}
+      "relations": {"sylvie": "voisins"},
+      "emploi_du_temps": [
+        {"de": 12.0, "lieu": [3.6, -1.6], "angle": 3.14, "par": [[9.4, 5.2]]},
+        {"de": 13.5, "lieu": [11.8, 11.4], "angle": 3.0, "par": [[9.4, 5.2]]}
+      ],
+      "week_end": [
+        {"de": 10.0, "lieu": [2.6, 4.4], "angle": 3.0},
+        {"de": 12.5, "lieu": [11.8, 11.4], "angle": 3.0}
+      ]
     },
     {
-      "id": "conseiller_b", "nom": "Une conseillère sans lubie", "pnj": "conseillere_b",
+      "id": "conseiller_b",
+      "nom": "Une conseillère sans lubie",
+      "pnj": "conseillere_b",
       "metier": "conseillère municipale",
       "traits": ["suit la majorité"],
-      "aime": [], "deteste": [],
+      "aime": [],
+      "deteste": [],
       "apparence": {"corps": "9b6fa8", "cheveux": "5a3f2c", "coiffure": "bun"},
       "lieu": {"position": [-6.0, -9.4], "angle": 0.4}
     },
     {
-      "id": "dubeton", "nom": "M. Dubéton", "pnj": "entrepreneur",
+      "id": "dubeton",
+      "nom": "M. Dubéton",
+      "pnj": "entrepreneur",
       "metier": "entreprise de travaux publics « TP Dubéton & Fils »",
       "traits": ["toujours en gilet et en casque"],
-      "aime": ["chantiers"], "deteste": ["retards_de_paiement"],
+      "aime": ["chantiers"],
+      "deteste": ["retards_de_paiement"],
       "apparence": {"corps": "5b6b7a", "cheveux": "5a3f2c", "coiffure": "short", "casque": true, "gilet": true},
-      "lieu": {"position": [10.8, -0.55], "angle": 0.0}
+      "lieu": {"position": [10.8, -0.55], "angle": 0.0},
+      "emploi_du_temps": [
+        {"de": 12.0, "lieu": [2.0, -0.2], "angle": 0.5},
+        {"de": 13.5, "lieu": [10.8, -0.55], "angle": 0.0}
+      ]
     }
   ]
 }

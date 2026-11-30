@@ -3,6 +3,22 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Les emplois du temps des habitants (ticket #129)
+
+**Fait**
+- `data/habitants.json` : un emploi du temps (et un planning de week-end) pour Kévin, Sylvie (aux champs le matin,
+  fiche 02), Bernard, Jean-Pierre (l'après-midi à la mairie), M. Dubéton. Créneaux : à quelle heure, où, par quels
+  points de passage (portes, coins de rue, autour des maisons).
+- `Schedules` (nœud « EmploisDuTemps ») : la position de chaque habitant se calcule à partir de l'heure de la partie
+  (synchronisée), comme le tracteur : au même endroit partout, sans rien envoyer. Ils marchent (animation) d'un lieu à
+  l'autre ; un habitant renversé se relève avant de repartir. Les habitants qui bougent n'ont plus d'obstacle fixe.
+- Le test de coop compare le créneau de chaque habitant ; capture 57 (midi sur la place) ; tests : chez soi, en
+  chemin, arrivé, points de passage, week-end, plannings bien écrits (247 tests).
+
+**En suspens**
+- Les chemins sont des lignes droites entre des points de passage écrits à la main (pas de navigation automatique) :
+  à revoir avec le village agrandi (#130).
+
 ## 30/11/2026 · Trois premières quêtes secondaires (ticket #128)
 
 **Fait**

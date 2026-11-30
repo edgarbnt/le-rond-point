@@ -234,6 +234,7 @@ func _ready() -> void:
 	add_child(Relations.new())  # « Relations » : ce que chaque habitant pense de chaque joueur (ticket #124)
 	add_child(SideQuests.new())  # « QuetesSecondaires » : les quêtes à découvrir (ticket #127)
 	add_child(QuestSpots.new())  # « PostesDeQuete » : ce qu'on fait pour elles (ticket #128)
+	add_child(Schedules.new())  # « EmploisDuTemps » : les habitants vont et viennent selon l'heure (ticket #129)
 	var scrutin := Scrutin.new()  # « Scrutin » : le bureau de vote du dimanche (ticket #79)
 	add_child(scrutin)
 	lunch = LunchBreak.new()  # « PauseDejeuner » : pétanque et boulettes (ticket #38)
@@ -974,8 +975,9 @@ func _net_report() -> void:
 			var rel: Dictionary = Relations.current().table  # et ce qu'en pensent les habitants (ticket #124)
 			var rk := rel.keys()
 			rk.sort()
-			Log.info("test", "CONSEIL_TEST %s | relations %s" % [" ".join(keys.map(func(k: String) -> String: return "%s=%d" % [k, g[k]])),
-				" ".join(rk.map(func(k: String) -> String: return "%s=%d/%d" % [k, rel[k].get("s", 0), rel[k].get("c", 0)]))])
+			var sched := get_node_or_null("EmploisDuTemps") as Schedules  # et où sont les habitants (ticket #129)
+			Log.info("test", "CONSEIL_TEST %s | habitants %s | relations %s" % [" ".join(keys.map(func(k: String) -> String: return "%s=%d" % [k, g[k]])),
+				sched.describe() if sched != null else "", " ".join(rk.map(func(k: String) -> String: return "%s=%d/%d" % [k, rel[k].get("s", 0), rel[k].get("c", 0)]))])
 		var day_ok := true
 		if _args.has("expect-jour"):  # la journée et la date, vues d'ici
 			Log.info("test", "JOUR_TEST %d %s" % [days.current_day().get("numero", 0), game_state.date])
