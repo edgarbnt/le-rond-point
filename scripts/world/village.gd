@@ -517,12 +517,13 @@ func _build_houses() -> void:
 		var pos := Vector3(h[0], 0, h[1])
 		var w: float = h[2] * HOUSE_SCALE
 		var d := 2.0 * HOUSE_SCALE
-		# à l'échelle des personnages (1,4 m, ticket #116) : murs de 2,3 m, porte de 1,6 m
-		box(Vector3(w, HOUSE_H, d), pos + Vector3(0, HOUSE_H / 2.0, 0), h[3], true)
-		prism(Vector3(w + 0.4, 1.3, d + 0.3), pos + Vector3(0, HOUSE_H, 0), Palette.ROOF_DARK)
-		box(Vector3(0.6, 1.65, 0.04), pos + Vector3(0, 0.825, d / 2.0 + 0.01), Palette.WOOD_DARK)
-		for s: float in [-1.0, 1.0]:
-			box(Vector3(0.5, 0.55, 0.04), pos + Vector3(s * w * 0.3, 1.35, d / 2.0 + 0.01), Palette.WINDOW)
+		# à l'échelle des personnages (1,4 m, ticket #116), dans le visuel B « formes et courbes » (ticket #152)
+		var house := Node3D.new()
+		house.name = "Maison%d" % house_mailboxes.size()
+		house.position = pos
+		add_child(house)
+		HouseStyle.build(house, w, d, h[3], house_mailboxes.size())
+		_solid(Vector3(w, HOUSE_H, d), pos + Vector3(0, HOUSE_H / 2.0, 0))
 		# boîte aux lettres devant la maison, à côté de la porte (ticket #78) : un tract posé dessus est distribué
 		var mb := pos + Vector3(0.75, 0, d / 2.0 + 0.45)
 		box(Vector3(0.05, 0.6, 0.05), mb + Vector3(0, 0.3, 0), Palette.WOOD_DARK)
