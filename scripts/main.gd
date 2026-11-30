@@ -173,6 +173,7 @@ var cinematic: Cinematic
 var _new_doc_done := false
 var _signed := false
 var _bumped := false
+var _fall_seen_at := -1.0
 var _throw_seen_at := -1.0
 var _me_since := -1.0  ## moment où le joueur local est apparu (un client attend la connexion : durée variable)
 
@@ -878,7 +879,31 @@ func _all_there() -> bool:
 		return true
 	var n := players.get_children().filter(func(p: Node) -> bool: return p is Player and not p is Intern).size()
 	var team_ok := not _args.has("expect-equipe") or roster.members.size() >= int(_args["expect-players"])
-	return (n >= int(_args["expect-players"]) and team_ok) or _sim_time >= float(_args["net-report"]) + 30.0
+	return (n >= int(_args["expect-players"]) and team_ok and _fall_settled()) or _sim_time >= float(_args["net-report"]) + 30.0
+
+
+## Test de coop : qui conduit quoi, et où sont garés les véhicules (ticket #131).
+func _vehicles_line() -> String:
+	var v := Vehicles.current()
+	if v == null:
+		return ""
+	var out := []
+	for id: String in v.state:
+		var p: Vector3 = v.state[id]["position"]
+		out.append("%s=%d@%.1f,%.1f" % [id, 1 if int(v.state[id]["conducteur"]) != 0 else 0, p.x, p.z])
+	return " ".join(out)
+
+
+## Test de coop : avec --expect-chute, on attend que le client soit tombé, et 2 s de plus (les objets lâchés
+## retombent), avant le rapport : un client qui s'est connecté tard lance tard, et l'hôte le bouscule tard.
+func _fall_settled() -> bool:
+	if not _args.has("expect-chute"):
+		return true
+	if _fall_seen_at < 0.0:
+		for p: Player in players.get_children():
+			if p.peer_id != 1 and p.tumbles > 0:
+				_fall_seen_at = _sim_time
+	return _fall_seen_at >= 0.0 and _sim_time >= _fall_seen_at + 2.0
 
 
 func _net_report() -> void:
@@ -986,7 +1011,7 @@ func _net_report() -> void:
 			rk.sort()
 			var sched := get_node_or_null("EmploisDuTemps") as Schedules  # et où sont les habitants (ticket #129)
 			Log.info("test", "CONSEIL_TEST %s | habitants %s | relations %s" % [" ".join(keys.map(func(k: String) -> String: return "%s=%d" % [k, g[k]])),
-				sched.describe() if sched != null else "", " ".join(rk.map(func(k: String) -> String: return "%s=%d/%d" % [k, rel[k].get("s", 0), rel[k].get("c", 0)]))])
+				(sched.describe() if sched != null else "") + " " + _vehicles_line(), " ".join(rk.map(func(k: String) -> String: return "%s=%d/%d" % [k, rel[k].get("s", 0), rel[k].get("c", 0)]))])
 		var day_ok := true
 		if _args.has("expect-jour"):  # la journée et la date, vues d'ici
 			Log.info("test", "JOUR_TEST %d %s" % [days.current_day().get("numero", 0), game_state.date])
