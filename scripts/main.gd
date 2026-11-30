@@ -522,7 +522,9 @@ func _play_cinematic(me: Player) -> void:
 ## de l'histoire, pour des résultats identiques d'un jour à l'autre.
 func _date_offset() -> int:
 	if not _resume.is_empty():
-		return int(_resume.get("decalage_date", 0))
+		var automated_resume := ["scenario", "net-report", "quit-at", "screenshot"].any(func(k: String) -> bool: return _args.has(k))
+		return GameState.resume_offset(int(_resume.get("decalage_date", 0)), str(_resume.get("enregistree_le", "")),
+			"" if automated_resume else GameState.today())  # les jours passés sans jouer passent aussi (ticket #136)
 	var first := str(days.days[0]["date"]) if not days.days.is_empty() else "2026-03-14"
 	if _args.has("date"):
 		return GameState.days_between(first, str(_args["date"]))
@@ -875,8 +877,9 @@ func _physics_process(delta: float) -> void:
 		_net_report()
 	if _args.has("partir-apres-rapport") and _reported and _sim_time >= _reported_at + float(_args["partir-apres-rapport"]):
 		get_tree().quit()  # (tests) l'hôte part un peu après son rapport : les clients partent avec lui
-	if _args.has("quit-at") and _sim_time >= float(_args["quit-at"]):
-		get_tree().quit()
+	if _args.has("quit-at") and _sim_time >= float(_args["quit-at"]) \
+			and (not _args.has("net-report") or not multiplayer.is_server() or (_reported and _sim_time >= _reported_at + 2.0)):
+		get_tree().quit()  # l'hôte laisse 2 s aux clients après son rapport (le sien a pu attendre une chute)
 
 
 ## (tests) Tout le monde est-il là ? Avec --expect-players, le rapport attend les joueurs attendus (30 s au plus) :

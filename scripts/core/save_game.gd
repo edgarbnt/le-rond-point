@@ -38,6 +38,7 @@ static func snapshot(next_day: int, state: GameState, quests: QuestEngine, props
 		"budget": state.budget if state != null else 0,
 		"popularite": state.popularity if state != null else 0.0,
 		"decalage_date": state.date_offset if state != null else 0,
+		"enregistree_le": GameState.today(),  ## la date réelle de l'enregistrement (ticket #136)
 		"quete": {"id": quests.quest_id, "etape": quests.step_index, "finie": quests.is_finished()} if quests != null else {},
 		"documents": docs,
 		"statistiques": stats.table if stats != null else {},

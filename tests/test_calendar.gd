@@ -55,3 +55,14 @@ func test_journee_a_la_date_reelle() -> String:
 	days.free()
 	state.free()
 	return msg
+
+
+## Ticket #136 : reprendre une partie un autre jour.
+func test_reprise_a_la_date_reelle() -> String:
+	var four: int = GS.resume_offset(10, "2026-12-01", "2026-12-05")
+	var same: int = GS.resume_offset(10, "2026-12-01", "2026-12-01")
+	var old_save: int = GS.resume_offset(10, "", "2026-12-05")
+	var test_run: int = GS.resume_offset(10, "2026-12-01", "")
+	if four != 14:
+		return "enregistrée le 1er, reprise le 5 : 4 jours ont passé (%d)" % four
+	return "" if same == 10 and old_save == 10 and test_run == 10 else "%d / %d / %d" % [same, old_save, test_run]

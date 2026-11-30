@@ -99,8 +99,8 @@ Premières idées, dans l'esprit du jeu (vraies procédures quand il y en a, sou
 ## 5. L'éphéméride à la date réelle (fait : ticket #117)
 
 La partie commence à la date réelle ; tout le calendrier de l'histoire est décalé d'autant (les écarts « trois jours
-francs », « six mois plus tard » restent justes) ; la saison suit le mois. Une partie reprise un autre jour **garde
-son calendrier** (choix par défaut). ❓ Ou faut-il qu'elle saute à la date réelle ?
+francs », « six mois plus tard » restent justes) ; la saison suit le mois. Une partie reprise un autre jour **saute à
+la date réelle** (décision de l'auteur, ticket #136) : les jours passés sans jouer passent dans le village.
 
 ## Découpage proposé en tickets (palier R2)
 
