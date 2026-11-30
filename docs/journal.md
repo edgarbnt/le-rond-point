@@ -3,6 +3,20 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Graphismes B : mairie, église et lieux visitables (ticket #153)
+
+**Fait**
+- `Village.box()` biseaute désormais les arêtes de tous les blocs du décor (sauf les éléments très fins : marquages,
+  plaques) : tout le village s'adoucit d'un coup, mobilier intérieur compris.
+- Mairie : murs biseautés, fenêtres en arche, encadrement de porte en pierre et imposte en demi-cercle, soubassement,
+  corniche, toit à tuiles rondes avec pignons, jardinières aux fleurs rondes.
+- `Building` (église, boulangerie, café-tabac) : encadrement de porte en pierre, linteau, corniche, pignons, toit à
+  tuiles rondes, fenêtres en arche, enseigne biseautée, soubassement. `HouseStyle.roof`, `gables` et
+  `arched_window` servent à tous les bâtiments.
+- Clocher : porte et abat-son en arche, cordons de pierre. Salle des fêtes : poteaux ronds. Cabane : un petit toit de
+  tuiles.
+- Tests, coop, DETR, journée 1 : OK (261 tests).
+
 ## 30/11/2026 · Graphismes B : les maisons (ticket #152)
 
 **Fait**

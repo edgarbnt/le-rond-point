@@ -14,7 +14,7 @@
 |---|---|
 | **Dernière mise à jour** | 30/11/2026 |
 | **Palier en cours** | R3 · Graphismes B (décision de l'auteur, maquette #150) |
-| **Prochaine action** | Ticket #153 · Graphismes B : mairie, église et lieux visitables |
+| **Prochaine action** | Ticket #154 · Graphismes B : les véhicules |
 | **Version du jeu** | 0.2.0 |
 | **État des tests** | 261 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
 
@@ -197,7 +197,7 @@ précis, dans la même direction artistique (matière peinte, palette, sans cont
 personnages. Tickets #152 à #155.
 
 - [x] Les maisons (#152)
-- [ ] Mairie, église et lieux visitables (#153)
+- [x] Mairie, église et lieux visitables (#153)
 - [ ] Les véhicules (#154)
 - [ ] Nature et mobilier (#155)
 
