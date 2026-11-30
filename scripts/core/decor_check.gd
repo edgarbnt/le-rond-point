@@ -17,11 +17,18 @@ const CONTACT := 0.006  ## à moins de 6 mm, elles sont en contact (graphe : rie
 const COPLANAR := 0.0006  ## deux faces à moins de 0,6 mm du même plan : elles scintillent
 const META_EMBED := "encastre"
 const META_ANCHOR := "ancre"
+const META_WELDED := "soude"  ## sur un nœud : ses pièces forment un seul objet (une roue : pneu, jante, moyeu)
 
 
 ## Déclare qu'une pièce est encastrée (volontairement) dans une autre, jusqu'à `depth` mètres.
 static func embed(node: Node, into := "", depth := 0.03) -> Node:
 	node.set_meta(META_EMBED, {"dans": into, "max": depth})
+	return node
+
+
+## Déclare que les pièces sous ce nœud forment un seul objet : elles peuvent se chevaucher entre elles.
+static func weld(node: Node) -> Node:
+	node.set_meta(META_WELDED, true)
 	return node
 
 
@@ -41,13 +48,24 @@ static func pieces(root: Node3D) -> Array:
 		if m.mesh == null or not _visible_in(m, root) or m.has_meta("decor_ignore"):
 			continue
 		var t := _relative(m, root)
-		var p := piece_from_mesh(m.mesh, t)
-		if p.is_empty():
-			continue
-		p["noeud"] = m
-		p["nom"] = name_of(m, root)
-		out.append(p)
+		var parts: Array = torus_parts(m.mesh as TorusMesh, t) if m.mesh is TorusMesh else [piece_from_mesh(m.mesh, t)]
+		for p: Dictionary in parts:  # un anneau (pneu de vélo) : son enveloppe convexe boucherait le trou, on le découpe
+			if p.is_empty():
+				continue
+			p["noeud"] = m
+			p["nom"] = name_of(m, root)
+			p["soude"] = _welded_ancestor(m, root)
+			out.append(p)
 	return out
+
+
+static func _welded_ancestor(n: Node, root: Node3D) -> Node:
+	var x: Node = n.get_parent()
+	while x != null and x != root:
+		if x.has_meta(META_WELDED):
+			return x
+		x = x.get_parent()
+	return null
 
 
 static func _visible_in(n: Node3D, root: Node3D) -> bool:
@@ -71,9 +89,14 @@ static func _relative(n: Node3D, root: Node3D) -> Transform3D:
 
 ## Un nom lisible : le nom du nœud s'il en a un, sinon sa forme, sa couleur et sa place.
 static func name_of(m: MeshInstance3D, root: Node3D) -> String:
-	var path := str(root.get_path_to(m)) if m.is_inside_tree() and root.is_inside_tree() else str(m.name)
-	if not str(m.name).begins_with("@"):
-		return path
+	if not str(m.name).begins_with("@"):  # « RoueAvantGauche/Pneu » : le chemin depuis la racine
+		var names := [str(m.name)]
+		var x := m.get_parent()
+		while x != null and x != root:
+			if not str(x.name).begins_with("@"):
+				names.push_front(str(x.name))
+			x = x.get_parent()
+		return "/".join(names)
 	var shape := m.mesh.get_class().trim_suffix("Mesh").to_lower()
 	if m.mesh is ArrayMesh:
 		shape = "bloc biseauté"
@@ -138,6 +161,21 @@ static func piece_from_mesh(mesh: Mesh, t: Transform3D) -> Dictionary:
 	for v in unique:
 		box = box.expand(v)
 	return {"points": unique, "axes": axes, "aretes": edges, "faces": planes.values(), "boite": box}
+
+
+## Un anneau (TorusMesh, à plat dans le plan xz) découpé en 16 blocs le long du cercle : chacun est convexe.
+static func torus_parts(t: TorusMesh, xf: Transform3D) -> Array:
+	var out := []
+	var r := (t.inner_radius + t.outer_radius) / 2.0
+	var thick := t.outer_radius - t.inner_radius
+	var n := 16
+	for k in n:
+		var a := TAU * k / n
+		var seg := BoxMesh.new()
+		seg.size = Vector3(thick, thick, 2.0 * r * sin(PI / n) + 0.002)
+		var local := Transform3D(Basis(Vector3.UP, a), Vector3(cos(a) * r, 0, -sin(a) * r))
+		out.append(piece_from_mesh(seg, xf * local))
+	return out
 
 
 ## Ajoute une direction (au signe près) si elle n'y est pas déjà.
@@ -241,6 +279,9 @@ static func check(root: Node3D) -> Array:
 			var b: Dictionary = ps[j]
 			if not (a["boite"] as AABB).grow(CONTACT).intersects(b["boite"]):
 				continue
+			if a["soude"] != null and a["soude"] == b["soude"]:  # un seul objet (une roue) : pas d'erreur entre ses pièces
+				parent[find.call(i)] = find.call(j)
+				continue
 			var o := overlap(a, b)
 			if o < -CONTACT:
 				continue
@@ -278,11 +319,36 @@ static func _embed_error(a: Dictionary, b: Dictionary, o: float) -> Dictionary:
 		var decl: Dictionary = n.get_meta(META_EMBED)
 		var into := str(decl.get("dans", ""))
 		var other_name := str(pair[1]["nom"])
-		if into == "" or other_name.ends_with(into) or other_name.contains(into + "/"):
+		if into == "" or other_name.contains(into):
 			if o <= float(decl.get("max", 0.03)) + TOL:
 				return {}
 			return {"type": "encastre", "a": pair[0]["nom"], "b": other_name, "profondeur": o}
 	return {"type": "traverse", "a": a["nom"], "b": b["nom"], "profondeur": o}
+
+
+## Les règles d'un type d'objet (ticket #161) : {"requis": {préfixe de nom: nombre}, "avant": direction}. Erreurs :
+##   manque  il manque des pièces obligatoires (une voiture a 4 roues, deux phares, des pare-chocs…) ;
+##   phares  un phare n'est pas à l'avant (à plus de 8 cm de l'extrémité avant de l'assemblage).
+static func check_rules(root: Node3D, rules: Dictionary) -> Array:
+	var errors := []
+	var all := root.find_children("*", "", true, false)
+	for prefix: String in rules.get("requis", {}):
+		var want := int(rules["requis"][prefix])
+		var got := all.filter(func(n: Node) -> bool: return str(n.name).begins_with(prefix)).size()
+		if got < want:
+			errors.append({"type": "manque", "a": prefix, "b": "%d au lieu de %d" % [got, want], "profondeur": 0.0})
+	if rules.has("avant"):
+		var fwd: Vector3 = rules["avant"]
+		var front := -INF
+		for p: Dictionary in pieces(root):
+			for v: Vector3 in p["points"]:
+				front = maxf(front, v.dot(fwd))
+		for p: Dictionary in pieces(root):
+			if str(p["nom"]).get_file().begins_with("Phare"):
+				var c := (p["boite"] as AABB).get_center().dot(fwd)
+				if front - c > 0.08:
+					errors.append({"type": "phares", "a": p["nom"], "b": "%.0f cm derrière l'avant" % ((front - c) * 100.0), "profondeur": 0.0})
+	return errors
 
 
 ## Le rapport lisible d'un assemblage.
@@ -295,6 +361,10 @@ static func report(name: String, errors: Array) -> String:
 		match e["type"]:
 			"flotte":
 				lines.append("  - FLOTTE : %s" % e["b"])
+			"manque":
+				lines.append("  - MANQUE : %s (%s)" % [e["a"], e["b"]])
+			"phares":
+				lines.append("  - PHARE PAS À L'AVANT : %s (%s)" % [e["a"], e["b"]])
 			"scintille":
 				lines.append("  - SCINTILLE : %s / %s (faces dans le même plan)" % [e["a"], e["b"]])
 			_:

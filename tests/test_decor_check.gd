@@ -92,7 +92,7 @@ func test_piece_tournee() -> String:
 func test_tous_les_assemblages_se_controlent() -> String:
 	for name: String in DA.all():
 		var root: Node3D = DA.build(name)
-		var e: Array = DC.check(root)
+		var e: Array = DA.errors_of(name, root)
 		var n: int = DC.pieces(root).size()
 		root.free()
 		if n < 5:
@@ -100,3 +100,13 @@ func test_tous_les_assemblages_se_controlent() -> String:
 		if DA.STRICT.has(name) and not e.is_empty():
 			return DC.report(name, e)
 	return ""
+
+
+func test_les_regles_voient_ce_qui_manque() -> String:
+	var root: Node3D = DA.build("voiture_bleue")
+	root.find_child("PareChocsAvant", true, false).free()  # on enlève le pare-chocs avant…
+	var lamp: Node3D = root.find_child("Phare0", true, false)
+	lamp.position.z += 0.6  # … et on recule un phare
+	var e: Array = DC.check_rules(root, DA.RULES["voiture_bleue"])
+	root.free()
+	return "" if _types(e).has("manque") and _types(e).has("phares") else "pare-chocs manquant, phare reculé : %s" % [e]

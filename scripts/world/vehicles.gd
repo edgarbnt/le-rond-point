@@ -12,7 +12,7 @@ const DEFS := {
 		"position": Vector3(-1.2, 0, 13.6), "angle": 1.57},
 	"voiturette": {"nom": "la voiture sans permis", "monter": "Conduire la voiture sans permis", "vitesse": 7.0,
 		"assise": 0.02, "position": Vector3(21.2, 0, 4.9), "angle": -1.57},
-	"tracteur": {"nom": "le tracteur", "monter": "Conduire le tracteur", "vitesse": 5.0, "assise": 0.5,
+	"tracteur": {"nom": "le tracteur", "monter": "Conduire le tracteur", "vitesse": 5.0, "assise": 0.4,
 		"role": "agent", "position": Vector3(9.2, 0, -3.6), "angle": 1.57},
 }
 
@@ -185,7 +185,7 @@ static func build_model(id: String) -> Node3D:
 		"tracteur":
 			var t := Node3D.new()
 			t.rotation.y = -PI / 2.0  # le tracteur est dessiné l'avant vers +x
-			t.position.z = 0.3  # le conducteur au niveau de la cabine
+			t.position.z = 0.7  # le siège sous le conducteur (VehicleStyle.tractor : 0,75 m derrière le centre du capot)
 			root.add_child(t)
 			VehicleStyle.tractor(t, Color("6aa36f"))
 	return root

@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 30/11/2026 |
 | **Palier en cours** | R4 · Décor robuste (demande de l'auteur) |
-| **Prochaine action** | Tickets #161 et #162 · Règles par type, véhicules par accroche, zéro erreur |
+| **Prochaine action** | Ticket #163 · Bâtiments, panneaux et mobilier : zéro erreur |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 268 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
+| **État des tests** | 269 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
 
 ## Vue d'ensemble
 
@@ -208,8 +208,8 @@ Demande de l'auteur (30/11/2026) : s'assurer **par le calcul** qu'aucune pièce 
 flotte ou ne scintille, sans juger des captures à l'œil. Tickets #160 à #164.
 
 - [x] Contrôle géométrique automatique : `tools/godot.sh decor` (#160)
-- [ ] Règles par type d'objet (#161)
-- [ ] Véhicules par accroche, zéro erreur (#162)
+- [x] Règles par type d'objet (#161)
+- [x] Véhicules par accroche, zéro erreur (#162)
 - [ ] Bâtiments, panneaux, mobilier : zéro erreur (#163)
 - [ ] Comparaison automatique des captures (#164)
 
