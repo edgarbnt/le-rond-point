@@ -3,6 +3,23 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Maquettes : trois niveaux de détail en plus (à décider)
+
+**Fait**
+- À la demande de l'auteur : `scripts/world/village_details.gd`, des détails ajoutés au village, cumulatifs, avec le
+  même style (volumes cubiques, matière peinte, palette, sans contour). Activés seulement avec `--maquette=N`.
+  - Niveau 1 (détails des objets) : encadrements, appuis et volets des fenêtres, portes et marches, faîtages,
+    cheminées, corniche et chaînages de la mairie, poubelles, pots de fleurs, bordures de la RD 12, panneau d'entrée.
+  - Niveau 2 (sols et matières) : dallage de la place, rangs de tuiles, trottoirs, touffes d'herbe, haies,
+    jardinières, barrières en bois.
+  - Niveau 3 (la vie) : voitures garées, vélo, linge qui sèche, oiseaux, affiches, terrasse de café, étagères et
+    classeurs, plantes, horloge et tableau en liège dans la mairie, tapis.
+- Captures comparatives (actuel / 1 / 2 / 3) de la place, des maisons et de l'intérieur de la mairie.
+
+**En suspens**
+- L'auteur choisit un niveau (ou un mélange) : on l'intègre ensuite pour de bon, ticket par ticket, puis on retire
+  l'option `--maquette`. PR étiquetée `à décider` : elle ne fusionne pas toute seule.
+
 ## 30/11/2026 · Les conseillers municipaux et leurs lubies (ticket #103)
 
 **Fait**

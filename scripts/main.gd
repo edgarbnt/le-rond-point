@@ -96,6 +96,7 @@ extends Node3D
 ##   --partir-apres-rapport=2   (hôte, tests) quitte 2 s après son rapport
 ##   --montrer=conseil_0:maire_rose   (hôte) à 3 s, montre ce document à ce conseiller (test de coop)
 ##   --expect-conseil           avec --net-report : CONSEIL_TEST (les jauges des conseillers), comparé par coop-test
+##   --maquette=2               MAQUETTE (à valider) : niveau de détail en plus du décor (1, 2 ou 3)
 ##   --net-report=8             affiche l'état des joueurs à N secondes (tests réseau)
 ##   --expect-players=2         avec --net-report : vérifie la coop, affiche COOP OK / COOP ÉCHEC
 ##   --quit-at=12               quitte à N secondes
@@ -185,6 +186,8 @@ func _ready() -> void:
 	add_child(DebugOverlay.new())
 	village = Village.new()
 	add_child(village)
+	if _args.has("maquette"):  # MAQUETTE à valider : des niveaux de détail en plus (scripts/world/village_details.gd)
+		VillageDetails.build(village, int(_args["maquette"]))
 	_setup_ambiance()
 	objects = Props.new()  # « Objets » : même chemin partout, l'hôte les crée et fait autorité
 	add_child(objects)
