@@ -15,6 +15,8 @@ const GREET_REACH := 2.0  ## un habitant salue le joueur qui arrive à moins de 
 const GREET_COOLDOWN := 45.0  ## secondes avant de resaluer le même joueur
 const FRIEND := 30  ## sympathie à partir de laquelle on est ami
 const ANGRY := -20  ## sympathie en dessous de laquelle on est fâché
+const WITNESS_REACH := 6.0  ## un habitant à moins de 6 m voit la scène (ticket #132)
+const RUMORS_MAX := 20
 
 ## État synchronisé (écrit par l'hôte) : « habitant:place » -> {s, c, d, m: [souvenirs]}.
 var table := {}
@@ -27,6 +29,10 @@ var _near := {}  ## (hôte) « habitant:joueur » à portée de salut
 var _greeted := {}  ## (hôte) « habitant:joueur » -> moment du dernier salut
 var _cited := {}  ## (hôte) souvenirs déjà cités (« habitant:place:date:événement »)
 var _clock := 0.0
+var rumors: Array = []  ## (hôte) [{evenement, qui, place, date, temoins, repandue}] (ticket #132)
+var rumor_witness := 3  ## un témoin : un tiers de la variation
+var rumor_village := 5  ## le reste du village, le lendemain : un cinquième
+var _last_date := ""
 var _check := 0.0
 
 
@@ -37,6 +43,8 @@ func _init() -> void:
 		events = (d as Dictionary).get("evenements", {})
 		start = (d as Dictionary).get("depart", start)
 		memories_max = int((d as Dictionary).get("souvenirs_max", 3))
+		rumor_witness = int((d as Dictionary).get("rumeur_temoin", 3))
+		rumor_village = int((d as Dictionary).get("rumeur_village", 5))
 	else:
 		Log.error("relations", "Fichier illisible : " + DATA_PATH)
 	var cfg := SceneReplicationConfig.new()
@@ -123,6 +131,65 @@ func record(peer: int, resident: String, event_name: String) -> void:
 		r["m"] = m
 	_set_entry(key, r)
 	Log.info("relations", "%s : %s (joueur %d) → sympathie %d, confiance %d" % [h["nom"], event_name, peer, r["s"], r["c"]])
+	if e.get("rumeur", false):
+		_witness(peer, resident, event_name)
+
+
+# ---------------------------------------------------------------- rumeurs (ticket #132)
+
+## Hôte : les habitants qui ont vu la scène (à moins de WITNESS_REACH) en tiennent un peu compte tout de suite ; la
+## rumeur part au café et fera le tour du village au début de la journée suivante (_spread_rumors).
+func _witness(peer: int, about: String, event_name: String) -> void:
+	var place := _place_of(peer)
+	var rumor := {"evenement": event_name, "qui": about, "place": place, "date": _date(), "temoins": [], "repandue": false}
+	var village := get_tree().get_first_node_in_group("village") as Village
+	var victim: PersonModel = village.npcs.get(str(Residents.by_id(about).get("pnj", "")), null) if village != null else null
+	if victim != null:
+		for npc: PersonModel in village.all_npcs:
+			var id := str(npc.get_meta("habitant", ""))
+			if id != "" and id != about and npc.global_position.distance_to(victim.global_position) <= WITNESS_REACH:
+				rumor["temoins"].append(id)
+				_nudge(id, place, event_name, rumor_witness)
+	rumors.append(rumor)
+	if rumors.size() > RUMORS_MAX:
+		rumors.pop_front()
+
+
+## Hôte : la relation d'un habitant qui n'était pas concerné bouge un peu (une fraction de la variation).
+func _nudge(resident: String, place: int, event_name: String, divisor: int) -> void:
+	var h := Residents.by_id(resident)
+	var delta := roundi(float(sympathy_delta(events[event_name], h)) / maxf(divisor, 1))
+	if delta == 0 or h.is_empty():
+		return
+	var key := "%s:%d" % [resident, place]
+	var r: Dictionary = (table.get(key, {}) as Dictionary).duplicate(true)
+	r["s"] = clampi(int(r.get("s", start["sympathie"])) + delta, -100, 100)
+	_set_entry(key, r)
+
+
+## Hôte : au début d'une nouvelle journée, les rumeurs de la veille ont fait le tour du village (le café).
+func _spread_rumors() -> void:
+	for rumor: Dictionary in rumors:
+		if rumor["repandue"]:
+			continue
+		rumor["repandue"] = true
+		for h: Dictionary in Residents.all():
+			var id := str(h["id"])
+			if id != rumor["qui"] and not (rumor["temoins"] as Array).has(id):
+				_nudge(id, int(rumor["place"]), str(rumor["evenement"]), rumor_village)
+		Log.info("relations", "La rumeur fait le tour du village : %s, %s" % [rumor["evenement"], rumor["qui"]])
+
+
+## La rumeur dont cet habitant parlerait à ce joueur (pure) : la plus récente qu'il connaît (témoin, ou répandue),
+## sur ce joueur, à propos d'un autre habitant, pas encore citée. {} s'il n'y en a pas.
+static func rumor_for(rumor_list: Array, resident: String, place: int, cited: Dictionary) -> Dictionary:
+	for i in range(rumor_list.size() - 1, -1, -1):
+		var r: Dictionary = rumor_list[i]
+		var ck := "rumeur:%s:%d:%s:%s:%s" % [resident, place, r["evenement"], r["qui"], r["date"]]
+		if int(r["place"]) == place and r["qui"] != resident and not cited.has(ck) \
+				and (r["repandue"] or (r["temoins"] as Array).has(resident)):
+			return r.merged({"cle": ck})
+	return {}
 
 
 ## Hôte : un événement fait au PNJ n° `npc_index` du village (s'il est un habitant nommé).
@@ -195,6 +262,10 @@ func _process(delta: float) -> void:
 	if _check < 0.5 or not is_multiplayer_authority():
 		return
 	_check = 0.0
+	var d := _date()
+	if _last_date != "" and d != _last_date:  # une nouvelle journée : la rumeur a fait le tour du village
+		_spread_rumors()
+	_last_date = d
 	var village := get_tree().get_first_node_in_group("village") as Village
 	if village == null:
 		return
@@ -218,6 +289,12 @@ func _process(delta: float) -> void:
 func _greet(npc: PersonModel, id: String, peer: int) -> void:
 	var place := _place_of(peer)
 	var g := greeting_for(get_relation(id, place), _cited, "%s:%d" % [id, place])
+	var about := ""
+	if g["souvenir"] == "":  # pas de souvenir à lui ? peut-être une rumeur (ticket #132)
+		var rumor := rumor_for(rumors, id, place, _cited)
+		if not rumor.is_empty() and Dialogue.lines_of("rumeur_" + str(rumor["evenement"])).size() > 0:
+			g = {"replique": "rumeur_" + str(rumor["evenement"]), "date": rumor["date"], "souvenir": rumor["cle"]}
+			about = str(Residents.by_id(str(rumor["qui"])).get("nom", ""))
 	var lines := Dialogue.lines_of(str(g["replique"]))
 	if lines.is_empty():
 		return
@@ -226,7 +303,7 @@ func _greet(npc: PersonModel, id: String, peer: int) -> void:
 	if not table.has("%s:%d" % [id, place]):
 		record(peer, id, "rencontre")  # désormais dans le carnet du joueur (ticket #127)
 	var h := Residents.by_id(id)
-	var text := str(lines[randi() % lines.size()]).format({"date": short_date(str(g["date"]))})
+	var text := str(lines[randi() % lines.size()]).format({"date": short_date(str(g["date"])), "qui": about})
 	Dialogue.say(npc, text, "%s · %s" % [h["nom"], h.get("metier", "")])
 
 

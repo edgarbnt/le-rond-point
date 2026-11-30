@@ -3,6 +3,20 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Les rumeurs (ticket #132)
+
+**Fait**
+- Ce qu'un joueur fait à un habitant devant témoins (bousculer, tamponner, aider) se sait : les habitants à moins de
+  6 m de la scène en tiennent un peu compte tout de suite (un tiers de la variation de sympathie) ; le lendemain, la
+  rumeur a fait le tour du village (le café) et touche un peu tous les autres (un cinquième). La popularité suit.
+- Les habitants en parlent quand on les croise : « Il paraît que vous avez renversé Kévin Dumoulin. Tout le monde en
+  parle au café. » (une fois par rumeur) ; répliques en données (`rumeur_*`), réglages dans data/relations.json.
+- `--rumeur=kevin:bouscule` pour les captures (63) ; test : les témoins, puis le village le lendemain, ce qu'on se
+  raconte (253 tests).
+
+**En suspens**
+- Les rumeurs vivent chez l'hôte pendant la partie (pas encore dans la sauvegarde).
+
 ## 30/11/2026 · Les véhicules conduisibles (ticket #131)
 
 **Fait**

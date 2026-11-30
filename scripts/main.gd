@@ -97,6 +97,7 @@ extends Node3D
 ##   --montrer=conseil_0:maire_rose   (hôte) à 3 s, montre ce document à ce conseiller (test de coop)
 ##   --decouvrir=chat_monique   (hôte) à 0,5 s, ces quêtes secondaires sont découvertes (captures, tests)
 ##   --conduire=velo            le joueur local monte sur ce véhicule à 0,8 s (velo, voiturette, tracteur ; captures)
+##   --rumeur=kevin:bouscule    (hôte) dès le début, le joueur local a renversé Kévin, et tout le village le sait (captures)
 ##   --carnet=1.5               le carnet (J) s'ouvre à 1,5 s (captures)
 ##   --relation=kevin:-50:bouscule   (hôte) ce que pense cet habitant du joueur local : sympathie, souvenir (captures)
 ##   --expect-conseil           avec --net-report : CONSEIL_TEST (les jauges des conseillers), comparé par coop-test
@@ -165,6 +166,7 @@ var _relation_set := false
 var _discovered := false
 var _notebook_open := false
 var _drive_started := false
+var _rumor_set := false
 var _reported_at := 0.0
 var _scrutin_done := false
 var _cinematic_played := false
@@ -791,6 +793,11 @@ func _physics_process(delta: float) -> void:
 	if me != null and _args.has("carnet") and not _notebook_open and me_time >= float(_args["carnet"]):
 		_notebook_open = true  # captures : le carnet ouvert
 		interface.notebook.toggle()
+	if me != null and _args.has("rumeur") and not _rumor_set and multiplayer.is_server():
+		_rumor_set = true  # captures : le joueur local a fait ça à cet habitant (habitant:événement), le village le sait
+		var ru := str(_args["rumeur"]).split(":")
+		Relations.current().record(me.peer_id, ru[0], ru[1])
+		Relations.current()._spread_rumors()
 	if me != null and _args.has("relation") and not _relation_set and multiplayer.is_server():
 		_relation_set = true  # captures : ce que pense un habitant du joueur local (habitant:sympathie[:souvenir])
 		var rr := str(_args["relation"]).split(":")
