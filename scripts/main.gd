@@ -95,6 +95,8 @@ extends Node3D
 ##   --quitter-avec-hote        (client, tests) quitte quand l'hôte part (au lieu de revenir au menu)
 ##   --partir-apres-rapport=2   (hôte, tests) quitte 2 s après son rapport
 ##   --montrer=conseil_0:maire_rose   (hôte) à 3 s, montre ce document à ce conseiller (test de coop)
+##   --decouvrir=chat_monique   (hôte) à 0,5 s, ces quêtes secondaires sont découvertes (captures, tests)
+##   --carnet=1.5               le carnet (J) s'ouvre à 1,5 s (captures)
 ##   --relation=kevin:-50:bouscule   (hôte) ce que pense cet habitant du joueur local : sympathie, souvenir (captures)
 ##   --expect-conseil           avec --net-report : CONSEIL_TEST (les jauges des conseillers), comparé par coop-test
 ##   --date=2026-11-30          (hôte) une nouvelle partie commence à cette date (sinon : aujourd'hui ; captures et
@@ -159,6 +161,8 @@ var _day_ended := false
 var _team_set := false
 var _shown_council := false
 var _relation_set := false
+var _discovered := false
+var _notebook_open := false
 var _reported_at := 0.0
 var _scrutin_done := false
 var _cinematic_played := false
@@ -228,6 +232,7 @@ func _ready() -> void:
 	add_child(Photocopier.new())
 	add_child(Council.new())  # « Conseil » : les conseillers municipaux et leurs jauges (ticket #103)
 	add_child(Relations.new())  # « Relations » : ce que chaque habitant pense de chaque joueur (ticket #124)
+	add_child(SideQuests.new())  # « QuetesSecondaires » : les quêtes à découvrir (ticket #127)
 	var scrutin := Scrutin.new()  # « Scrutin » : le bureau de vote du dimanche (ticket #79)
 	add_child(scrutin)
 	lunch = LunchBreak.new()  # « PauseDejeuner » : pétanque et boulettes (ticket #38)
@@ -767,6 +772,13 @@ func _physics_process(delta: float) -> void:
 				objects.throw(me.peer_id, to.normalized() * (2.2 + 0.15 * _boules_thrown) + Vector3.UP * 2.2)
 			_boules_thrown += 1
 			_boule_next = me_time + 0.35
+	if me != null and _args.has("decouvrir") and not _discovered and me_time >= 0.5 and multiplayer.is_server():
+		_discovered = true  # captures, tests : ces quêtes secondaires sont découvertes (id,id2…)
+		for id: String in str(_args["decouvrir"]).split(","):
+			SideQuests.current().discover(id)
+	if me != null and _args.has("carnet") and not _notebook_open and me_time >= float(_args["carnet"]):
+		_notebook_open = true  # captures : le carnet ouvert
+		interface.notebook.toggle()
 	if me != null and _args.has("relation") and not _relation_set and multiplayer.is_server():
 		_relation_set = true  # captures : ce que pense un habitant du joueur local (habitant:sympathie[:souvenir])
 		var rr := str(_args["relation"]).split(":")

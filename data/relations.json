@@ -1,15 +1,54 @@
 {
-  "_description": "Le moteur de relations (ticket #124, fiche 12). Pour chaque habitant (data/habitants.json) et chaque joueur (par sa place) : sympathie (-100 à 100), confiance (0 à 100), dette (services qu'il doit), souvenirs (les derniers événements marquants). evenements : ce que fait un joueur et ce que ça change ; sympathie et confiance : variation ; dette : +1 (il nous doit un service) ; souvenir : ce dont l'habitant se souviendra (les répliques le citeront, #125) ; goût : si l'habitant « aime » (data/habitants.json) ce goût, la variation de sympathie compte double ; s'il le « déteste », elle compte double, en négatif. une_fois_par_jour : l'événement ne compte qu'une fois par journée pour cet habitant. depart : valeurs de départ. souvenirs_max : combien on en garde.",
-  "depart": {"sympathie": 0, "confiance": 30, "dette": 0},
+  "_description": "Le moteur de relations (ticket #124, fiche 12). Pour chaque habitant (data/habitants.json) et chaque joueur (par sa place) : sympathie (-100 à 100), confiance (0 à 100), dette (services qu'il doit), souvenirs (les derniers événements marquants). evenements : ce que fait un joueur et ce que ça change ; sympathie et confiance : variation ; dette : +1 (il nous doit un service) ; souvenir : ce dont l'habitant se souviendra (les répliques le citeront, #125) ; goût : si l'habitant « aime » (data/habitants.json) ce goût, la variation de sympathie compte double ; s'il le « déteste », elle compte double, en négatif. une_fois_par_jour : l'événement ne compte qu'une fois par journée pour cet habitant. depart : valeurs de départ. souvenirs_max : combien on en garde. rencontre : le premier salut (rien ne change, l'habitant entre dans le carnet du joueur).",
+  "depart": {
+    "sympathie": 0,
+    "confiance": 30,
+    "dette": 0
+  },
   "souvenirs_max": 3,
   "evenements": {
-    "bouscule": {"sympathie": -15, "confiance": -5, "souvenir": "m'a renversé", "gout": "bruit"},
-    "tamponne": {"sympathie": -10, "souvenir": "m'a tamponné", "gout": "papier_froisse"},
-    "applaudi": {"sympathie": 3, "une_fois_par_jour": true, "gout": "fetes"},
-    "rale": {"sympathie": -3, "une_fois_par_jour": true},
-    "klaxon": {"sympathie": -2, "une_fois_par_jour": true, "gout": "bruit"},
-    "document_montre": {"sympathie": 2, "confiance": 2, "une_fois_par_jour": true, "gout": "papier"},
-    "aide": {"sympathie": 8, "confiance": 6, "dette": 1, "souvenir": "m'a aidé"},
-    "convaincu": {"sympathie": 6, "confiance": 8, "souvenir": "m'a convaincu"}
+    "bouscule": {
+      "sympathie": -15,
+      "confiance": -5,
+      "souvenir": "m'a renversé",
+      "gout": "bruit"
+    },
+    "tamponne": {
+      "sympathie": -10,
+      "souvenir": "m'a tamponné",
+      "gout": "papier_froisse"
+    },
+    "applaudi": {
+      "sympathie": 3,
+      "une_fois_par_jour": true,
+      "gout": "fetes"
+    },
+    "rale": {
+      "sympathie": -3,
+      "une_fois_par_jour": true
+    },
+    "klaxon": {
+      "sympathie": -2,
+      "une_fois_par_jour": true,
+      "gout": "bruit"
+    },
+    "document_montre": {
+      "sympathie": 2,
+      "confiance": 2,
+      "une_fois_par_jour": true,
+      "gout": "papier"
+    },
+    "aide": {
+      "sympathie": 8,
+      "confiance": 6,
+      "dette": 1,
+      "souvenir": "m'a aidé"
+    },
+    "convaincu": {
+      "sympathie": 6,
+      "confiance": 8,
+      "souvenir": "m'a convaincu"
+    },
+    "rencontre": {}
   }
 }

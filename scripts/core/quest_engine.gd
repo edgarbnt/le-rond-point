@@ -18,7 +18,7 @@ const HINT_GIVER := "secretaire"
 const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai"]
 const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
 const ACTIONS := ["donner_document", "poser_documents", "dire", "popularite", "budget", "evenement", "changer_date",
-	"ouvrir_scrutin", "fin_de_journee", "popularite_de_depart", "poser_objet"]
+	"ouvrir_scrutin", "fin_de_journee", "popularite_de_depart", "poser_objet", "relation"]
 
 ## État synchronisé (écrit par l'hôte).
 var quest_id := ""
@@ -37,10 +37,14 @@ var _reminded := false  ## (hôte) « secrétaire GÉNÉRALE de mairie » déjà
 var _counts := {}  ## (hôte) objectif -> nombre de fois réussi (conditions avec « nombre »)
 var _convinced := {}  ## (hôte) « objectif:PNJ » déjà servis (on ne convainc pas deux fois le même habitant)
 var _actor := 0  ## (hôte) le dernier joueur qui a fait avancer la quête (il reçoit les documents donnés)
+var secondary := false  ## une quête secondaire (ticket #127) : chez l'hôte seulement, menée par SideQuests
 
 
-func _init() -> void:
+func _init(is_secondary := false) -> void:
+	secondary = is_secondary
 	name = "Quetes"
+	if secondary:
+		return  # son état est envoyé aux autres par SideQuests
 	var cfg := SceneReplicationConfig.new()
 	for prop in [":quest_id", ":step_index", ":done", ":progress"]:
 		var path := NodePath("." + prop)
@@ -58,6 +62,9 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	if secondary:
+		add_to_group("quetes_secondaires")
+		return
 	add_to_group("quetes")
 	add_to_group("bug_state")
 
@@ -154,7 +161,11 @@ static func _rule_ids() -> Array:
 
 ## Hôte : commence une quête à sa première étape (ou à l'étape `step`, débogage et captures).
 func start(id: String, step := 0) -> bool:
-	var q := load_quest(id)
+	return start_data(id, load_quest(id), step)
+
+
+## Hôte : commence une quête déjà chargée (quêtes secondaires, tests).
+func start_data(id: String, q: Dictionary, step := 0) -> bool:
 	if q.is_empty():
 		return false
 	quest = q
@@ -221,7 +232,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_step_time += delta
 	_stuck += delta
-	if _stuck >= hint_delay and _hint_index < (current_step().get("indices", []) as Array).size() and _someone_near_giver():
+	if not secondary and _stuck >= hint_delay and _hint_index < (current_step().get("indices", []) as Array).size() and _someone_near_giver():
 		give_hint()
 	for o: Dictionary in current_step().get("objectifs", []):
 		if done.has(o["id"]):
@@ -313,6 +324,11 @@ func _complete(objective_id: String) -> void:
 
 ## Hôte : un événement nommé du jeu (« plateforme_deposee »…), provoqué par le joueur `peer` (0 : personne).
 func notify(event_name: String, peer := 0) -> void:
+	if not secondary and is_inside_tree():  # les quêtes secondaires, et celles qui se découvrent sur un événement (#127)
+		for q: Node in get_tree().get_nodes_in_group("quetes_secondaires"):
+			(q as QuestEngine).notify(event_name, peer)
+		if SideQuests.current() != null:
+			SideQuests.current().notify(event_name, peer)
 	if not is_authority() or quest.is_empty() or is_finished():
 		return
 	for o: Dictionary in current_step().get("objectifs", []):
@@ -354,6 +370,14 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 	if role == "":
 		role = "habitant"  # un électeur, un passant (ticket #78)
 	var objective := _objective_for(doc, role)
+	var engine: QuestEngine = self
+	if objective.is_empty():  # peut-être pour une quête secondaire (ticket #127)
+		for q: Node in get_tree().get_nodes_in_group("quetes_secondaires"):
+			var o := (q as QuestEngine)._objective_for(doc, role)
+			if not o.is_empty():
+				objective = o
+				engine = q
+				break
 	var council := Council.current()
 	if objective.is_empty() and council != null and not council.member_for(role).is_empty():
 		# un conseiller municipal : on lui montre le document (il ne le garde pas), sa jauge bouge (ticket #103)
@@ -361,7 +385,7 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 		if Relations.current() != null:
 			Relations.current().record_npc(peer, npc_index, "document_montre")
 		return "montre"
-	var result := give(peer, doc, role, npc_index)
+	var result := engine.give(peer, doc, role, npc_index)
 	if Relations.current() != null:  # un habitant qu'on aide s'en souvient (ticket #124)
 		Relations.current().record_npc(peer, npc_index, "aide" if result == "" else "document_montre")
 	var angry := false  # un habitant fâché prend quand même le document (jamais bloquant), en grognant (ticket #125)
@@ -382,6 +406,8 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 
 
 func _objective_for(doc: Prop, role: String) -> Dictionary:
+	if quest.is_empty() or is_finished():
+		return {}
 	for o: Dictionary in current_step().get("objectifs", []):
 		var c: Dictionary = o["condition"]
 		if not done.has(o["id"]) and c["type"] == "remettre" and c.get("pnj", "") == role and c.get("document", "") == doc.doc_type:
@@ -449,6 +475,9 @@ func _act(a: Dictionary) -> void:
 			var npc: PersonModel = village.npcs.get(a.get("pnj", ""), null) if village != null else null
 			if npc != null:
 				Dialogue.say_line(npc, str(a["replique"]))
+		"relation":  # un habitant s'en souviendra (ticket #127) : {habitant, evenement} (data/relations.json)
+			if Relations.current() != null and _actor != 0:
+				Relations.current().record(_actor, str(a.get("habitant", "")), str(a.get("evenement", "aide")))
 		"popularite":
 			var state := get_tree().get_first_node_in_group("etat_partie") as GameState
 			if state != null:

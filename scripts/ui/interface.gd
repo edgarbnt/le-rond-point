@@ -7,6 +7,7 @@ extends CanvasLayer
 ##   Interface.show_action("Remettre le plan de situation")   puis   Interface.hide_action()
 
 var ephemeride: Ephemeride
+var notebook: Notebook  ## le carnet (J), ticket #127
 var gauge_card: GaugeCard
 var post_it: PostIt
 var truth_card: TruthCard
@@ -123,6 +124,12 @@ func _init() -> void:
 	add_child(ellipse_card)
 	secret_post_it = SecretPostIt.new()
 	add_child(secret_post_it)
+	var top := CanvasLayer.new()  # le carnet passe devant les bulles de dialogue
+	top.name = "Dessus"
+	top.layer = 20
+	add_child(top)
+	notebook = Notebook.new()
+	top.add_child(notebook)
 	visibility_changed.connect(_on_visibility_changed)
 
 
@@ -147,6 +154,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Le post-it se colle quand l'interface apparaît (il arrive un peu grand et penché, puis se plaque).
 func _on_visibility_changed() -> void:
+	if not visible and notebook != null:
+		notebook.visible = false
 	if not visible or not is_inside_tree():
 		return
 	post_it.scale = Vector2(1.18, 1.18)

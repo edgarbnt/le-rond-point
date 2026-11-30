@@ -12,7 +12,8 @@ const KEYS := {
 	"throw": [KEY_R],  ## maintenir pour viser, relâcher pour lancer
 	"examine": [KEY_V],  ## regarder de près le document du dessus de la pile (ticket #59)
 	"use": [KEY_T],  ## utiliser l'outil tenu : tamponner (ticket #31)
-	"cest_vrai": [KEY_C],  ## « C'est vrai ? » : la vraie règle derrière ce qu'on fait (ticket #63)
+	"cest_vrai": [KEY_C],
+	"carnet": [KEY_J],  ## le carnet : quêtes et habitants (ticket #127)  ## « C'est vrai ? » : la vraie règle derrière ce qu'on fait (ticket #63)
 	"emote_applaudir": [KEY_1],  ## émotes (ticket #36)
 	"emote_raler": [KEY_2],
 	"emote_montrer": [KEY_3],
