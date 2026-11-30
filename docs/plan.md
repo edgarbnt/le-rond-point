@@ -13,10 +13,10 @@
 | | |
 |---|---|
 | **Dernière mise à jour** | 29/11/2026 |
-| **Palier en cours** | P7 · Lobby, rôles, solo, sauvegarde |
-| **Prochaine action** | Ticket #95 · Parties à 1, 2, 3 et 4 joueurs, clôture du palier P7 |
+| **Palier en cours** | P8 · Acte « Le projet » (journées 2 et 3) |
+| **Prochaine action** | Ticket #106 · Estimer le projet : comptage du trafic et plan de situation |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 199 tests automatiques + test de coop + parties scriptées à deux (P4, journée 1, quête DETR) : tout passe |
+| **État des tests** | 199 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
 
 ## Vue d'ensemble
 
@@ -29,7 +29,7 @@
 | P4 | Objets physiques et chaos, synchronisés en coop | ✅ |
 | P5 | Documents, quêtes en données, « C'est vrai ? » | ✅ |
 | P6 | Tranche verticale : cinématique + journée 1 (élections) jouable | ✅ |
-| P7 | Lobby, rôles, solo (stagiaire), sauvegarde | 🔄 |
+| P7 | Lobby, rôles, solo (stagiaire), sauvegarde | ✅ |
 | P8 | Acte « Le projet » (journées 2 – 3) | ⏳ |
 | P9 | Acte « Le budget » (journée 4) | ⏳ |
 | P10 | Acte « Le marché public » (journées 5 – 6) | ⏳ |
@@ -145,7 +145,7 @@ Vérifié par `tools/godot.sh partie-detr` (en CI) ; série de captures avec `SE
 **Terminé quand** : on joue la journée 1 à 2 ou 4, du lancement à « Six mois plus tard… ». ✔
 Vérifié à 2 par `tools/godot.sh partie-journee1` (en CI) ; série de captures avec `SERIE=dossier`.
 
-## P7 · Lobby, rôles, solo, sauvegarde 🔄
+## P7 · Lobby, rôles, solo, sauvegarde ✅
 
 - [x] Lobby : choix des rôles, personnalisation (prénom, apparence) (#90)
 - [x] Répartition automatique des rôles à 2 et 3 joueurs (#91)
@@ -153,9 +153,12 @@ Vérifié à 2 par `tools/godot.sh partie-journee1` (en CI) ; série de captures
 - [x] Pouvoirs exclusifs appliqués (signature, ordinateur ; engins et accueil avec leurs mécaniques) (#92)
 - [x] Sauvegarde entre les journées (reprendre une partie) (#94) ; clôture : #95
 
-**Terminé quand** : une partie démarre à 1, 2, 3 ou 4 joueurs avec les bons rôles.
+**Terminé quand** : une partie démarre à 1, 2, 3 ou 4 joueurs avec les bons rôles. ✔
+Vérifié par `tools/godot.sh partie-roles` (en CI).
 
-## P8 à P13 · Les actes ⏳
+## P8 à P13 · Les actes 🔄
+
+P8 (« Le projet ») : tickets #102 à #107.
 
 Pour chaque acte, la fiche correspondante (`docs/fiches/`) sert de cahier des charges. Liste type :
 

@@ -5,6 +5,7 @@
 #   tools/godot.sh run                          lance le jeu (avec écran)
 #   tools/godot.sh coop-test                    lance un hôte + un client en local et vérifie la coop
 #   tools/godot.sh partie-a-deux                partie scriptée à 2 : passe, tampon, bousculade (SERIE=/dossier : captures)
+#   tools/godot.sh partie-roles                 la partie démarre à 1, 2, 3 et 4 joueurs avec les bons rôles
 #   tools/godot.sh partie-journee1              la journée 1 de bout en bout à 2 (SERIE=/dossier : captures)
 #   tools/godot.sh partie-detr                  la quête DETR de bout en bout à 2 (dossier refusé, corrigé, accusé ;
 #                                               SERIE=/dossier : captures)
@@ -159,6 +160,40 @@ case "$cmd" in
     echo "--- statistiques identiques des deux côtés : $same"
     grep -q "PARTIE OK" "$logs/hote.txt" && grep -q "PARTIE OK" "$logs/client.txt" && [ "$same" = "oui" ] \
       && echo "Partie à deux : OK" || { echo "Partie à deux : ÉCHEC"; exit 1; } ;;
+  partie-roles)
+    # une partie démarre à 1, 2, 3 et 4 joueurs avec les bons rôles (ticket #95, docs/roles-et-mecaniques.md)
+    ensure; import
+    logs="$(mktemp -d)"
+    ok=oui
+    for n in 1 2 3 4; do
+      case $n in
+        1) want="J1 maire+adjoint+secretaire+agent Dominique" ;;
+        2) want="J1 maire+adjoint Dominique, J2 secretaire+agent Camille" ;;
+        3) want="J1 maire+adjoint Dominique, J2 secretaire Camille, J3 agent Claude" ;;
+        4) want="J1 maire Dominique, J2 secretaire Camille, J3 agent Claude, J4 adjoint Sacha" ;;
+      esac
+      "$BIN" --headless --path "$ROOT" -- --host --sans-cinematique --net-report=$((4 + n * 3)) --expect-players=$n \
+        --expect-equipe --quit-at=$((6 + n * 3)) >"$logs/hote$n.txt" 2>&1 &
+      host_pid=$!
+      sleep 2
+      pids=""
+      for c in $(seq 2 $n); do
+        "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --net-report=$((2 + n * 2)) --expect-players=$n --expect-equipe \
+          --quit-at=$((4 + n * 3)) >"$logs/client$n-$c.txt" 2>&1 &
+        pids="$pids $!"
+        sleep 1.5
+      done
+      for pid in $pids; do wait "$pid" || true; done
+      wait "$host_pid" || true
+      got="$(grep -o "EQUIPE_TEST .*" "$logs/hote$n.txt" | head -1 | sed 's/EQUIPE_TEST //')"
+      same=oui
+      for c in $(seq 2 $n); do
+        [ "$(grep -o "EQUIPE_TEST .*" "$logs/client$n-$c.txt" | head -1 | sed 's/EQUIPE_TEST //')" = "$got" ] || same=non
+      done
+      echo "--- à $n joueur(s) : « $got » (attendu « $want »), identique chez les clients : $same"
+      [ "$got" = "$want" ] && [ "$same" = "oui" ] || ok=non
+    done
+    [ "$ok" = "oui" ] && echo "Partie à 1, 2, 3 et 4 : OK" || { echo "Partie à 1, 2, 3 et 4 : ÉCHEC"; exit 1; } ;;
   partie-journee1)
     # la journée 1 de bout en bout à 2 (ticket #81) : cinématique passée, campagne, scrutin, « Six mois plus tard… ».
     # SERIE=/dossier : l'hôte joue avec un écran virtuel et prend une capture à chaque étape.

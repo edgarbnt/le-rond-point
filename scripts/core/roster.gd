@@ -31,10 +31,11 @@ func _init() -> void:
 	for prop in [":members", ":started"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
-		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
+		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
 		cfg.property_set_spawn(path, true)
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = "Sync"
+	sync.replication_interval = 0.5  # (« toujours », lentement : un joueur qui arrive tard la reçoit aussi)
 	sync.replication_config = cfg
 	sync.synchronized.connect(func() -> void: changed.emit())
 	add_child(sync)
