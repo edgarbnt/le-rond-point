@@ -85,3 +85,32 @@ func test_habitant_inconnu_ignore() -> String:
 	var empty: bool = r.table.is_empty()
 	r.free()
 	return "" if empty else "un habitant ou un événement inconnu ne doit rien changer"
+
+
+## Ticket #125 : ce que dit un habitant selon la relation.
+func test_humeur_selon_la_sympathie() -> String:
+	var got := [RelationsScript.mood(50), RelationsScript.mood(0), RelationsScript.mood(-40)]
+	return "" if got == ["ami", "neutre", "fache"] else str(got)
+
+
+func test_un_souvenir_est_cite_une_fois() -> String:
+	var rel := {"sympathie": -30, "souvenirs": [{"quoi": "m'a renversé", "evenement": "bouscule", "date": "2026-09-14"}]}
+	var cited := {}
+	var first: Dictionary = RelationsScript.greeting_for(rel, cited, "kevin:0")
+	if first["replique"] != "souvenir_bouscule" or first["date"] != "2026-09-14":
+		return "d'abord le souvenir : %s" % first
+	cited[first["souvenir"]] = true
+	var then: Dictionary = RelationsScript.greeting_for(rel, cited, "kevin:0")
+	return "" if then["replique"] == "salut_fache" else "ensuite le salut fâché : %s" % then
+
+
+func test_les_repliques_existent() -> String:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogues.json"))
+	var r: Dictionary = RelationsScript.new().events
+	for id: String in ["salut_ami", "salut_neutre", "salut_fache", "remise_fache"]:
+		if not d["repliques"].has(id):
+			return "réplique manquante : " + id
+	for e: String in r:
+		if (r[e] as Dictionary).has("souvenir") and not d["repliques"].has("souvenir_" + e):
+			return "réplique manquante : souvenir_" + e
+	return "" if RelationsScript.short_date("2026-09-14") == "14 septembre" else RelationsScript.short_date("2026-09-14")

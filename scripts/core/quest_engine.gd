@@ -364,7 +364,13 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 	var result := give(peer, doc, role, npc_index)
 	if Relations.current() != null:  # un habitant qu'on aide s'en souvient (ticket #124)
 		Relations.current().record_npc(peer, npc_index, "aide" if result == "" else "document_montre")
-	if result == "deja":
+	var angry := false  # un habitant fâché prend quand même le document (jamais bloquant), en grognant (ticket #125)
+	if Relations.current() != null and npc.has_meta("habitant"):
+		var place := int(Roster.current().member(peer).get("place", peer)) if Roster.current() != null else peer
+		angry = Relations.mood(Relations.current().get_relation(str(npc.get_meta("habitant")), place)["sympathie"]) == "fache"
+	if result == "" and angry:
+		Dialogue.say_line(npc, "remise_fache", role)
+	elif result == "deja":
 		Dialogue.say_line(npc, "remise_deja", role)
 	elif result == "":
 		Dialogue.say_line(npc, str(objective.get("reponse", "remise_merci")), role)
