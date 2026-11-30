@@ -333,6 +333,36 @@
       "lignes": [
         "Le plus beau jour de ma vie. Après la piste de skate. Enfin, quand on l'aura."
       ]
+    },
+    "tracteur_sylvie_panne": {
+      "lignes": [
+        "Mon tracteur est en panne au milieu du champ. Il fume. Il a jamais fumé, lui."
+      ]
+    },
+    "tracteur_repare": {
+      "lignes": [
+        "Un coup de clé de 12, et il repart. C'était le filtre. Comme d'habitude."
+      ]
+    },
+    "lettre_bernard": {
+      "lignes": [
+        "Une lettre pour moi ? Elle date de trois semaines ! … C'est ma commande de vis. Merci quand même."
+      ]
+    },
+    "cafe_jean_pierre_demande": {
+      "lignes": [
+        "Un café ne serait pas de refus. Remarquez, de mon temps, la mairie offrait le café."
+      ]
+    },
+    "cafe_commande": {
+      "lignes": [
+        "Deux cafés, s'il vous plaît ! Dont un pour l'opposition."
+      ]
+    },
+    "cafe_jean_pierre_merci": {
+      "lignes": [
+        "Merci pour le café. Je voterai contre quand même. Mais avec le sourire."
+      ]
     }
   }
 }

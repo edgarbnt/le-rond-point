@@ -10,7 +10,7 @@ extends Node3D
 ## l'hôte fait l'action. Un poste « une_fois » disparaît quand il a servi.
 
 const REACH := 1.4
-const DECORS := ["nid_de_poule", "haie", "echelle_posee", "podium", "guirlande", "tables", "arche"]
+const DECORS := ["nid_de_poule", "haie", "echelle_posee", "podium", "guirlande", "tables", "arche", "tracteur_panne", "lettre"]
 
 var _built := {}  ## « quête:poste » ou « quête:decor:i » -> Node3D
 
@@ -107,6 +107,15 @@ func _build(shape: String, at: Array) -> Node3D:
 			_box(n, Vector3(1.95, 0.16, 0.14), Vector3(0, 2.25, 0), Palette.WHITE)
 			for i in 7:
 				_box(n, Vector3(0.16, 0.16, 0.16), Vector3(-0.9 + i * 0.3, 2.36, 0), [Palette.RED, Palette.YELLOW, Palette.WHITE][i % 3] as Color)
+		"tracteur_panne":  # le tracteur de Sylvie, en panne au milieu du champ, qui fume
+			var t := Vehicles.build_model("tracteur")
+			t.rotation.y = 0.6
+			n.add_child(t)
+			for i in 3:
+				_box(n, Vector3(0.3, 0.3, 0.3) * (1.0 + i * 0.4), Vector3(0.25 + i * 0.1, 1.9 + i * 0.45, 0.6), Palette.METAL.lightened(0.3 + i * 0.15))
+		"lettre":  # une enveloppe oubliée sur le meuble du courrier
+			_box(n, Vector3(0.3, 0.02, 0.2), Vector3(0, 0.83, 0), Palette.PAPER, 0.3)
+			_box(n, Vector3(0.06, 0.022, 0.05), Vector3(0.08, 0.84, 0.05), Palette.RED, 0.3)
 		"echelle_posee":  # l'échelle contre le mur
 			var l := PropModels.build("echelle")
 			l.rotation = Vector3(-1.25, 0, 0)

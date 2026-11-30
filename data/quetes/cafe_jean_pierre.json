@@ -1,0 +1,69 @@
+{
+  "_description": "Quête secondaire (ticket #134) : Jean-Pierre Opposant, l'après-midi, accepterait bien un café. On le lui offre en terrasse du café-tabac. Il votera contre quand même, mais il s'en souviendra.",
+  "id": "cafe_jean_pierre",
+  "titre": "Un café pour Jean-Pierre",
+  "secondaire": true,
+  "decouverte": {
+    "type": "et",
+    "conditions": [
+      {
+        "type": "parler",
+        "habitant": "jean_pierre"
+      },
+      {
+        "type": "heure",
+        "min": 14.5
+      }
+    ]
+  },
+  "etapes": [
+    {
+      "id": "offrir",
+      "titre": "Offrir un café",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "opposant",
+          "replique": "cafe_jean_pierre_demande"
+        }
+      ],
+      "postes": [
+        {
+          "id": "offrir",
+          "position": [
+            15.4,
+            4.0
+          ],
+          "texte": "Commander deux cafés en terrasse",
+          "une_fois": true,
+          "evenement": "cafe_offert",
+          "dire": {
+            "pnj": "",
+            "replique": "cafe_commande"
+          },
+          "relation": {
+            "habitant": "jean_pierre",
+            "evenement": "aide"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "offert",
+          "texte": "Offrir un café à Jean-Pierre, en terrasse du café-tabac",
+          "condition": {
+            "type": "evenement",
+            "nom": "cafe_offert"
+          }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "dire",
+          "pnj": "opposant",
+          "replique": "cafe_jean_pierre_merci"
+        }
+      ]
+    }
+  ]
+}

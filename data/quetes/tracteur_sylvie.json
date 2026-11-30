@@ -1,0 +1,70 @@
+{
+  "_description": "Quête secondaire (ticket #134) : le tracteur de Sylvie Lavande est en panne au milieu de son champ ; l'agent technique le répare. On la découvre quand Sylvie apprécie l'équipe.",
+  "id": "tracteur_sylvie",
+  "titre": "Le tracteur en panne",
+  "secondaire": true,
+  "decouverte": {
+    "type": "relation",
+    "habitant": "sylvie",
+    "sympathie": 10
+  },
+  "decor": [
+    {
+      "forme": "tracteur_panne",
+      "position": [
+        17.5,
+        -4.5
+      ]
+    }
+  ],
+  "etapes": [
+    {
+      "id": "reparer",
+      "titre": "Réparer le tracteur",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "sylvie",
+          "replique": "tracteur_sylvie_panne"
+        }
+      ],
+      "postes": [
+        {
+          "id": "reparer",
+          "position": [
+            16.4,
+            -3.6
+          ],
+          "texte": "Réparer le tracteur (clé de 12)",
+          "role": "agent",
+          "une_fois": true,
+          "evenement": "tracteur_repare",
+          "dire": {
+            "pnj": "",
+            "replique": "tracteur_repare"
+          },
+          "relation": {
+            "habitant": "sylvie",
+            "evenement": "aide"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "repare",
+          "texte": "Réparer le tracteur de Sylvie, dans son champ (agent technique)",
+          "condition": {
+            "type": "evenement",
+            "nom": "tracteur_repare"
+          }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "popularite",
+          "delta": 1
+        }
+      ]
+    }
+  ]
+}

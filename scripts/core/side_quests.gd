@@ -93,6 +93,9 @@ static func triggered(trigger: Dictionary, ctx: Dictionary) -> bool:
 				if not triggered(c, ctx):
 					return false
 			return not (trigger.get("conditions", []) as Array).is_empty()
+		"heure":  # à partir d'une heure (et jusqu'à une autre) : {"type": "heure", "min": 15.0, "max": 17.0}
+			var h := float(ctx.get("heure", 0.0))
+			return h >= float(trigger.get("min", 0.0)) and h <= float(trigger.get("max", 99.0))
 		"jour":  # un jour de la semaine (« samedi », « dimanche »…) ou une date (« 07-14 ») : week-end et fêtes
 			var days: Array = trigger.get("jours", [])
 			return days.has(str(ctx.get("jour_semaine", ""))) or days.has(str(ctx.get("date", "")).right(5))

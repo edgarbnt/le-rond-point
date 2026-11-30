@@ -3,6 +3,18 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Les trois dernières quêtes secondaires (ticket #134)
+
+**Fait**
+- **Le tracteur en panne** (Sylvie, quand elle apprécie l'équipe) : le tracteur fume au milieu du champ ; l'agent le
+  répare (« C'était le filtre. Comme d'habitude. »).
+- **La lettre égarée** : en passant près du courrier de la mairie, une lettre pour Bernard qui traîne depuis trois
+  semaines ; on la lui porte à son atelier.
+- **Un café pour Jean-Pierre** (l'après-midi) : on lui offre un café en terrasse du café-tabac. Il votera contre
+  quand même, mais avec le sourire.
+- Déclencheur « heure » ; décors « tracteur en panne » et « lettre ». **10 quêtes secondaires** en tout (décision de
+  l'auteur pour la première version) ; le test vérifie qu'elles sont toutes valides (259 tests).
+
 ## 30/11/2026 · Quatre quêtes secondaires de plus, week-end et fêtes (ticket #133)
 
 **Fait**

@@ -133,13 +133,13 @@ func test_la_fete_se_prepare_puis_s_ouvre() -> String:
 	return msg
 
 
-func test_les_sept_quetes_secondaires_sont_valides() -> String:
+func test_les_dix_quetes_secondaires_sont_valides() -> String:
 	var side: Node = SideScript.new()
 	var n: int = side.defs.size()
 	var problems := []
 	for id: String in side.defs:
 		problems.append_array(QuestScript.validate(side.defs[id]))
 	side.free()
-	if n < 7:
-		return "%d quêtes secondaires (attendu au moins 7)" % n
+	if n < 10:  # la première version : 10 quêtes secondaires (décision de l'auteur)
+		return "%d quêtes secondaires (attendu au moins 10)" % n
 	return "" if problems.is_empty() else str(problems[0])
