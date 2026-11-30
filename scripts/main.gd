@@ -877,8 +877,9 @@ func _physics_process(delta: float) -> void:
 		_net_report()
 	if _args.has("partir-apres-rapport") and _reported and _sim_time >= _reported_at + float(_args["partir-apres-rapport"]):
 		get_tree().quit()  # (tests) l'hôte part un peu après son rapport : les clients partent avec lui
-	if _args.has("quit-at") and _sim_time >= float(_args["quit-at"]):
-		get_tree().quit()
+	if _args.has("quit-at") and _sim_time >= float(_args["quit-at"]) \
+			and (not _args.has("net-report") or not multiplayer.is_server() or (_reported and _sim_time >= _reported_at + 2.0)):
+		get_tree().quit()  # l'hôte laisse 2 s aux clients après son rapport (le sien a pu attendre une chute)
 
 
 ## (tests) Tout le monde est-il là ? Avec --expect-players, le rapport attend les joueurs attendus (30 s au plus) :
