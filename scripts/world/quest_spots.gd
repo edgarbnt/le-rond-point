@@ -1,0 +1,178 @@
+class_name QuestSpots
+extends Node3D
+## Les postes des quêtes secondaires (ticket #128), nœud « PostesDeQuete » : des endroits où l'on peut faire quelque
+## chose pendant une étape (reboucher un nid-de-poule, mesurer une haie, trancher un différend), décrits dans la quête :
+##   "postes": [{"id", "position": [x, z], "texte": "Reboucher le nid-de-poule", "evenement": "nid_rebouche",
+##               "role": "agent" (facultatif), "une_fois": true, "decor": "nid_de_poule",
+##               "dire": {"pnj": "bernard", "replique": "…"}, "relation": {"habitant": "bernard", "evenement": "aide"}}]
+## et, pour toute la quête une fois découverte : "decor": [{"forme": "haie", "position": [x, z]}].
+## Sur tous les ordinateurs : les postes de l'étape en cours (état envoyé par SideQuests) sont affichés et proposés ;
+## l'hôte fait l'action. Un poste « une_fois » disparaît quand il a servi.
+
+const REACH := 1.4
+const DECORS := ["nid_de_poule", "haie", "echelle_posee"]
+
+var _built := {}  ## « quête:poste » ou « quête:decor:i » -> Node3D
+
+
+func _init() -> void:
+	name = "PostesDeQuete"
+
+
+func _ready() -> void:
+	add_to_group("station")
+	add_to_group("postes_de_quete")
+
+
+static func current() -> QuestSpots:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.get_first_node_in_group("postes_de_quete") as QuestSpots if tree != null else null
+
+
+## Les postes ouverts en ce moment (pur) : [{quete, poste}], d'après les quêtes découvertes, leur étape et les postes
+## déjà utilisés.
+static func open_spots(defs: Dictionary, discovered: Array, states: Dictionary, used: Array) -> Array:
+	var out := []
+	for id: String in discovered:
+		var st: Dictionary = states.get(id, {})
+		if st.get("finie", false) or not defs.has(id):
+			continue
+		var steps: Array = defs[id].get("etapes", [])
+		var i := int(st.get("etape", 0))
+		if i < 0 or i >= steps.size():
+			continue
+		for s: Dictionary in steps[i].get("postes", []):
+			if not (s.get("une_fois", false) and used.has("%s:%s" % [id, s["id"]])):
+				out.append({"quete": id, "poste": s})
+	return out
+
+
+func _process(_delta: float) -> void:
+	var side := SideQuests.current()
+	if side == null:
+		return
+	var want := {}
+	for o: Dictionary in open_spots(side.defs, side.discovered, side.states, side.used_spots):
+		var s: Dictionary = o["poste"]
+		if str(s.get("decor", "")) != "":
+			want["%s:%s" % [o["quete"], s["id"]]] = [s["decor"], s["position"]]
+	for id: String in side.discovered:  # le décor de toute la quête
+		var decor: Array = (side.defs.get(id, {}) as Dictionary).get("decor", [])
+		for i in decor.size():
+			want["%s:decor:%d" % [id, i]] = [decor[i]["forme"], decor[i]["position"]]
+	for k: String in _built.keys():
+		if not want.has(k):
+			_built[k].queue_free()
+			_built.erase(k)
+	for k: String in want:
+		if not _built.has(k):
+			_built[k] = _build(str(want[k][0]), want[k][1])
+
+
+func _build(shape: String, at: Array) -> Node3D:
+	var n := Node3D.new()
+	n.name = shape.capitalize().replace(" ", "")
+	n.position = Vector3(float(at[0]), 0, float(at[1]))
+	add_child(n)
+	match shape:
+		"nid_de_poule":  # un trou sombre dans la route, des éclats de goudron autour
+			_box(n, Vector3(0.7, 0.02, 0.5), Vector3(0, 0.055, 0), Palette.INK.lightened(0.1))
+			for c: Array in [[Vector3(0.42, 0, 0.1), 0.3], [Vector3(-0.38, 0, -0.18), 1.1], [Vector3(0.1, 0, 0.34), 2.0]]:
+				_box(n, Vector3(0.1, 0.03, 0.08), (c[0] as Vector3) + Vector3(0, 0.05, 0), Palette.ROAD.darkened(0.25), c[1])
+		"haie":  # une haie bien trop haute (2,6 m), en cubes de feuillage
+			for i in 5:
+				_box(n, Vector3(0.9, 2.6, 0.7), Vector3(i * 0.85 - 1.7, 1.3, 0), Palette.LEAVES[i % 3], 0.05 * (i % 2))
+		"echelle_posee":  # l'échelle contre le mur
+			var l := PropModels.build("echelle")
+			l.rotation = Vector3(-1.25, 0, 0)
+			l.position = Vector3(0, 0.95, 0)
+			n.add_child(l)
+	return n
+
+
+func _box(parent: Node3D, s: Vector3, pos: Vector3, color: Color, rot_y := 0.0) -> void:
+	var m := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = s
+	m.mesh = mesh
+	m.material_override = Painted.material(color)
+	m.position = pos
+	m.rotation.y = rot_y
+	parent.add_child(m)
+
+
+# ---------------------------------------------------------------- station (Hands)
+
+func prompt_for(player: Player) -> Dictionary:
+	var spot := _near(player)
+	if spot.is_empty():
+		return {}
+	return {"texte": str(spot["poste"]["texte"]), "action": "%s:%s" % [spot["quete"], spot["poste"]["id"]]}
+
+
+func _near(player: Player) -> Dictionary:
+	var side := SideQuests.current()
+	if side == null:
+		return {}
+	var best := {}
+	var best_d := REACH
+	for o: Dictionary in open_spots(side.defs, side.discovered, side.states, side.used_spots):
+		var at: Array = o["poste"]["position"]
+		var d := Vector2(player.global_position.x - float(at[0]), player.global_position.z - float(at[1])).length()
+		if d <= best_d:
+			best = o
+			best_d = d
+	return best
+
+
+func request(action: String) -> void:
+	if is_multiplayer_authority():
+		act(multiplayer.get_unique_id(), action)
+	else:
+		_rpc_act.rpc_id(1, action)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_act(action: String) -> void:
+	if is_multiplayer_authority():
+		act(multiplayer.get_remote_sender_id(), action)
+
+
+## Hôte : le joueur `peer` utilise le poste « quête:poste ». Renvoie true si l'action a eu lieu.
+func act(peer: int, action: String) -> bool:
+	var side := SideQuests.current()
+	if side == null:
+		return false
+	var parts := action.split(":")
+	for o: Dictionary in open_spots(side.defs, side.discovered, side.states, side.used_spots):
+		var s: Dictionary = o["poste"]
+		if o["quete"] != parts[0] or s["id"] != parts[-1]:
+			continue
+		if s.has("role") and not Props.may(peer, str(s["role"])):
+			Log.info("quetes", "Joueur %d : « %s », c'est le travail de : %s" % [peer, s["texte"], s["role"]])
+			var who := Props.current()._player(peer) if Props.current() != null else null
+			if who != null:
+				Dialogue.say(who, "C'est le travail de l'agent technique." if s["role"] == "agent" else "Ce n'est pas mon rôle.")
+			return false
+		if s.get("une_fois", false):
+			side.used_spots = side.used_spots + ["%s:%s" % [o["quete"], s["id"]]]
+		var village := get_tree().get_first_node_in_group("village") as Village
+		if s.has("dire") and village != null:
+			var npc: PersonModel = village.npcs.get(str(s["dire"].get("pnj", "")), null)
+			if npc != null:
+				Dialogue.say_line(npc, str(s["dire"]["replique"]), str(s["dire"]["pnj"]))
+		for r: Dictionary in _list(s.get("relation", [])):
+			if Relations.current() != null:
+				Relations.current().record(peer, str(r["habitant"]), str(r["evenement"]))
+		var quests := QuestEngine.current()
+		if quests != null and s.has("evenement"):
+			quests.notify(str(s["evenement"]), peer)
+		Log.info("quetes", "Joueur %d : %s" % [peer, s["texte"]])
+		return true
+	return false
+
+
+static func _list(v: Variant) -> Array:
+	if v is Array:
+		return v
+	return [v] if v is Dictionary else []

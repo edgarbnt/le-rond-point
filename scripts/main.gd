@@ -233,6 +233,7 @@ func _ready() -> void:
 	add_child(Council.new())  # « Conseil » : les conseillers municipaux et leurs jauges (ticket #103)
 	add_child(Relations.new())  # « Relations » : ce que chaque habitant pense de chaque joueur (ticket #124)
 	add_child(SideQuests.new())  # « QuetesSecondaires » : les quêtes à découvrir (ticket #127)
+	add_child(QuestSpots.new())  # « PostesDeQuete » : ce qu'on fait pour elles (ticket #128)
 	var scrutin := Scrutin.new()  # « Scrutin » : le bureau de vote du dimanche (ticket #79)
 	add_child(scrutin)
 	lunch = LunchBreak.new()  # « PauseDejeuner » : pétanque et boulettes (ticket #38)

@@ -91,9 +91,13 @@ static func header_of(character: String) -> String:
 	if d == null:
 		return ""
 	var all: Dictionary = d._data.get("personnages", {})
+	var resident := Residents.by_npc(character)  # un habitant nommé (data/habitants.json) : son nom, son métier
+	if not all.has(character) and not resident.is_empty() and not str(resident["nom"]).begins_with("Un"):
+		return "%s · %s" % [resident["nom"], resident.get("metier", "")]
 	var who: Dictionary = all.get(character, all.get(character.rsplit("_", true, 1)[0], {}))  # « conseil_2 » → « conseil »
-	if who.is_empty():
-		return ""
+	if who.is_empty():  # un habitant (data/habitants.json, ticket #128) : son nom et son métier
+		var h := Residents.by_npc(character)
+		return "%s · %s" % [h["nom"], h.get("metier", "")] if not h.is_empty() else ""
 	return "%s · %s" % [who.get("nom", "?"), who.get("fonction", "")] if who.has("fonction") else str(who.get("nom", ""))
 
 

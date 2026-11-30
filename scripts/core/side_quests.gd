@@ -17,6 +17,7 @@ const TALK_REACH := 2.2
 ## État synchronisé (écrit par l'hôte).
 var discovered: Array = []  ## identifiants des quêtes découvertes, dans l'ordre
 var states := {}  ## identifiant -> {etape, faits, progression, finie}
+var used_spots: Array = []  ## postes « une fois » déjà utilisés (« quête:poste », QuestSpots, ticket #128)
 
 var defs := {}  ## identifiant -> quête (données), les quêtes secondaires seulement
 var _check := 0.0
@@ -28,7 +29,7 @@ func _init() -> void:
 	name = "QuetesSecondaires"
 	_load()
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":discovered", ":states"]:
+	for prop in [":discovered", ":states", ":used_spots"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
@@ -202,10 +203,11 @@ func snapshot() -> Dictionary:
 	var steps := {}
 	for id: String in states:
 		steps[id] = int(states[id].get("etape", 0))
-	return {"decouvertes": discovered, "etapes": steps}
+	return {"decouvertes": discovered, "etapes": steps, "postes_utilises": used_spots}
 
 
 func restore(data: Dictionary) -> void:
+	used_spots = data.get("postes_utilises", [])
 	for id: String in data.get("decouvertes", []):
 		discover(id, int((data.get("etapes", {}) as Dictionary).get(id, 0)))
 

@@ -18,7 +18,7 @@ const HINT_GIVER := "secretaire"
 const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai"]
 const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
 const ACTIONS := ["donner_document", "poser_documents", "dire", "popularite", "budget", "evenement", "changer_date",
-	"ouvrir_scrutin", "fin_de_journee", "popularite_de_depart", "poser_objet", "relation"]
+	"ouvrir_scrutin", "fin_de_journee", "popularite_de_depart", "poser_objet", "relation", "liberer_objet"]
 
 ## État synchronisé (écrit par l'hôte).
 var quest_id := ""
@@ -117,7 +117,10 @@ static func validate(q: Dictionary) -> Array:
 				out.append("étape %s : condition inconnue « %s »" % [step["id"], cond.get("type", "")])
 			if str(obj.get("texte", "")) == "":
 				out.append("étape %s : un objectif sans « texte » (pour le pense-bête)" % step["id"])
-			if cond.get("type", "") in ["remettre", "envoyer", "document_complet", "poser"] and Documents.get_type(str(cond.get("document", ""))).is_empty():
+			if cond.get("type", "") == "poser" and cond.has("objet"):  # un objet (l'échelle, Pompon…), pas un document
+				if not PropModels.KINDS.has(str(cond["objet"])):
+					out.append("étape %s : objet inconnu « %s »" % [step["id"], cond["objet"]])
+			elif cond.get("type", "") in ["remettre", "envoyer", "document_complet", "poser"] and Documents.get_type(str(cond.get("document", ""))).is_empty():
 				out.append("étape %s : document inconnu « %s »" % [step["id"], cond.get("document", "")])
 			if cond.get("type", "") == "remettre" and str(cond.get("pnj", "")) == "":
 				out.append("étape %s : « remettre » sans « pnj »" % step["id"])
@@ -138,6 +141,12 @@ static func validate(q: Dictionary) -> Array:
 		for r: Variant in step.get("regles", []):
 			if not _rule_ids().has(str(r)):
 				out.append("étape %s : règle inconnue « %s » (data/regles.json)" % [step["id"], r])
+		for p: Variant in step.get("postes", []):  # les postes des quêtes secondaires (ticket #128)
+			var post: Dictionary = p if p is Dictionary else {}
+			if not post.has("id") or not post.has("position") or str(post.get("texte", "")) == "":
+				out.append("étape %s : un poste sans id, position ou texte" % step["id"])
+			elif post.has("dire") and not Dialogue.has_line(str((post["dire"] as Dictionary).get("replique", ""))):
+				out.append("étape %s : réplique inconnue « %s »" % [step["id"], post["dire"].get("replique", "")])
 		for a: Variant in step.get("a_la_fin", []) + step.get("au_debut", []):
 			if not a is Dictionary or not ACTIONS.has((a as Dictionary).get("type", "")):
 				out.append("étape %s : action inconnue « %s »" % [step["id"], a])
@@ -292,7 +301,8 @@ func _count_near(c: Dictionary) -> int:
 		return 0
 	var at := Vector2(float(c["pres_de"][0]), float(c["pres_de"][1]))
 	for p in props.all():
-		if p.doc_type == str(c["document"]) and not p.is_carried() \
+		var match_it := p.kind == str(c["objet"]) if c.has("objet") else p.doc_type == str(c.get("document", ""))
+		if match_it and not p.is_carried() \
 				and Vector2(p.global_position.x, p.global_position.z).distance_to(at) <= float(c.get("rayon", 1.0)):
 			n += 1
 	return n
@@ -474,7 +484,7 @@ func _act(a: Dictionary) -> void:
 		"dire":
 			var npc: PersonModel = village.npcs.get(a.get("pnj", ""), null) if village != null else null
 			if npc != null:
-				Dialogue.say_line(npc, str(a["replique"]))
+				Dialogue.say_line(npc, str(a["replique"]), str(a.get("pnj", "")))
 		"relation":  # un habitant s'en souviendra (ticket #127) : {habitant, evenement} (data/relations.json)
 			if Relations.current() != null and _actor != 0:
 				Relations.current().record(_actor, str(a.get("habitant", "")), str(a.get("evenement", "aide")))
@@ -502,7 +512,19 @@ func _act(a: Dictionary) -> void:
 			var props := Props.current()
 			var at: Array = a.get("position", [0, 0.3, 0])
 			if props != null and Props.current().find("%s_1" % a.get("objet", "")) == null:
-				props.spawn_object(str(a.get("objet", "")), Vector3(float(at[0]), float(at[1]), float(at[2])))
+				var o := props.spawn_object(str(a.get("objet", "")), Vector3(float(at[0]), float(at[1]), float(at[2])))
+				if o != null and a.get("fige", false):  # coincé là-haut (le chat sur le toit) jusqu'à « liberer_objet »
+					o.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+					o.freeze = true
+		"liberer_objet":  # l'objet coincé descend : {objet (identifiant), position} (ticket #128)
+			var props := Props.current()
+			var o := props.find(str(a.get("objet", ""))) if props != null else null
+			var to: Array = a.get("position", [])
+			if o != null:
+				if to.size() == 3:
+					o.global_position = Vector3(float(to[0]), float(to[1]), float(to[2]))
+				o.freeze = false
+				o.sleeping = false
 		"ouvrir_scrutin":
 			var sc := Scrutin.current()
 			if sc != null:

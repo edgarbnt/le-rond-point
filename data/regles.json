@@ -400,6 +400,14 @@
    "reference": "CGCT, art. L2122-4 et suivants",
    "statut": "a_verifier",
    "sources": []
+  },
+  {
+   "id": "distance-plantations",
+   "acte": "quetes-secondaires",
+   "texte_jeu": "Sans règlement ni usage local, une plantation de plus de 2 m de haut doit être à au moins 2 m de la limite de propriété, les autres à au moins 50 cm.",
+   "reference": "Code civil, art. 671 (à vérifier sur Légifrance)",
+   "statut": "a_verifier",
+   "sources": []
   }
  ]
 }

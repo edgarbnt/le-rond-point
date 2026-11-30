@@ -1,0 +1,103 @@
+{
+  "_description": "Quête secondaire (ticket #128, fiche 12) : Pompon, le chat de Monique Clocher, est coincé sur le toit de la maison à l'ouest de la mairie. On l'aide avec l'échelle de l'agent, puis on le lui rapporte.",
+  "id": "chat_monique",
+  "titre": "Le chat de Mme Clocher",
+  "secondaire": true,
+  "decouverte": {
+    "type": "parler",
+    "habitant": "monique"
+  },
+  "etapes": [
+    {
+      "id": "echelle",
+      "titre": "Pompon est sur le toit",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "conseil_1",
+          "replique": "chat_monique_demande"
+        },
+        {
+          "type": "poser_objet",
+          "objet": "chat",
+          "position": [
+            -10.0,
+            3.75,
+            -7.0
+          ],
+          "fige": true
+        },
+        {
+          "type": "poser_objet",
+          "objet": "echelle",
+          "position": [
+            4.3,
+            0.1,
+            -6.2
+          ]
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "echelle_posee",
+          "texte": "Poser l'échelle contre la maison de Pompon (à l'ouest de la mairie)",
+          "condition": {
+            "type": "poser",
+            "objet": "echelle",
+            "pres_de": [
+              -10.0,
+              -5.4
+            ],
+            "rayon": 2.0
+          }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "liberer_objet",
+          "objet": "chat_1",
+          "position": [
+            -10.4,
+            0.4,
+            -5.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rapporter",
+      "titre": "Rapporter Pompon",
+      "objectifs": [
+        {
+          "id": "chat_rendu",
+          "texte": "Rapporter Pompon à Mme Clocher (salle du conseil)",
+          "condition": {
+            "type": "poser",
+            "objet": "chat",
+            "pres_de": [
+              -3.05,
+              -6.7
+            ],
+            "rayon": 1.8
+          }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "dire",
+          "pnj": "conseil_1",
+          "replique": "chat_monique_merci"
+        },
+        {
+          "type": "relation",
+          "habitant": "monique",
+          "evenement": "aide"
+        },
+        {
+          "type": "popularite",
+          "delta": 1
+        }
+      ]
+    }
+  ]
+}

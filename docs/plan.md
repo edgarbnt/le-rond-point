@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 30/11/2026 |
 | **Palier en cours** | R2 · Monde ouvert (décision de l'auteur, avant la fin de P8) |
-| **Prochaine action** | Ticket #128 · Trois premières quêtes secondaires |
+| **Prochaine action** | Ticket #129 · Emplois du temps des habitants |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 237 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
+| **État des tests** | 242 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
 
 ## Vue d'ensemble
 
@@ -179,7 +179,8 @@ d'abord une fiche de conception à valider (#118), puis les tickets.
 - [x] Répliques selon la relation (#125)
 - [x] Popularité = relations (#126)
 - [x] Plusieurs quêtes, découverte et carnet (#127)
-- [ ] 10 quêtes secondaires (#128, #133, #134)
+- [x] Trois premières quêtes secondaires (#128)
+- [ ] Sept autres quêtes secondaires (#133, #134)
 - [ ] Emplois du temps (#129), village agrandi (#130), véhicules (#131), rumeurs (#132)
 - [ ] Partie d'une heure ou libre (#135), reprise à la date réelle (#136)
 
