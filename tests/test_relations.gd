@@ -1,0 +1,87 @@
+extends RefCounted
+## Le moteur de relations (ticket #124).
+
+const RelationsScript := preload("res://scripts/world/relations.gd")
+
+var tree: SceneTree
+
+
+func _make() -> Node:
+	var r: Node = RelationsScript.new()
+	tree.root.add_child(r)
+	return r
+
+
+func test_les_gouts_comptent() -> String:
+	var e := {"sympathie": 3, "gout": "fetes"}
+	var plain: int = RelationsScript.sympathy_delta(e, {"aime": [], "deteste": []})
+	var likes: int = RelationsScript.sympathy_delta(e, {"aime": ["fetes"]})
+	var hates: int = RelationsScript.sympathy_delta(e, {"deteste": ["fetes"]})
+	return "" if plain == 3 and likes == 6 and hates == -6 else "%d / %d / %d" % [plain, likes, hates]
+
+
+func test_bousculer_fache_et_laisse_un_souvenir() -> String:
+	var r := _make()
+	r.record(5, "kevin", "bouscule")
+	var rel: Dictionary = r.get_relation("kevin", 5)
+	var msg := ""
+	if rel["sympathie"] >= 0:
+		msg = "sympathie %d après une bousculade" % rel["sympathie"]
+	elif (rel["souvenirs"] as Array).size() != 1 or rel["souvenirs"][0]["quoi"] != "m'a renversé":
+		msg = "souvenirs : %s" % [rel["souvenirs"]]
+	elif r.get_relation("kevin", 6)["sympathie"] != 0:
+		msg = "un autre joueur n'est pas concerné"
+	r.free()
+	return msg
+
+
+func test_gerard_deteste_le_bruit() -> String:
+	var r := _make()
+	r.record(1, "gerard", "bouscule")
+	r.record(1, "kevin", "bouscule")
+	var g: int = r.get_relation("gerard", 1)["sympathie"]
+	var k: int = r.get_relation("kevin", 1)["sympathie"]
+	r.free()
+	return "" if g < k else "Gérard (%d) devrait en vouloir plus que Kévin (%d)" % [g, k]
+
+
+func test_une_fois_par_jour() -> String:
+	var r := _make()
+	for i in 5:
+		r.record(1, "monique", "applaudi")
+	var s: int = r.get_relation("monique", 1)["sympathie"]
+	r.free()
+	return "" if s == 6 else "applaudir 5 fois : sympathie %d (attendu 6 : une fois par jour, elle aime les fêtes)" % s
+
+
+func test_aider_cree_une_dette_et_les_souvenirs_sont_limites() -> String:
+	var r := _make()
+	for i in 5:
+		r.record(2, "bernard", "aide")
+	var rel: Dictionary = r.get_relation("bernard", 2)
+	r.free()
+	if rel["dette"] != 5 or rel["confiance"] <= 30:
+		return "dette %d, confiance %d" % [rel["dette"], rel["confiance"]]
+	return "" if (rel["souvenirs"] as Array).size() == 3 else "%d souvenirs (3 au plus)" % (rel["souvenirs"] as Array).size()
+
+
+func test_sympathie_bornee_et_equipe() -> String:
+	var r := _make()
+	for i in 20:
+		r.record(1, "sylvie", "bouscule")
+	r.record(2, "sylvie", "aide")
+	var s: int = r.get_relation("sylvie", 1)["sympathie"]
+	var team: float = r.team_sympathy("sylvie")
+	r.free()
+	if s != -100:
+		return "sympathie %d (bornée à -100)" % s
+	return "" if is_equal_approx(team, (-100.0 + 8.0) / 2.0) else "équipe : %.1f" % team
+
+
+func test_habitant_inconnu_ignore() -> String:
+	var r := _make()
+	r.record(1, "fantome", "aide")
+	r.record(1, "kevin", "evenement_inconnu")
+	var empty: bool = r.table.is_empty()
+	r.free()
+	return "" if empty else "un habitant ou un événement inconnu ne doit rien changer"

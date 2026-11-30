@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 30/11/2026 |
 | **Palier en cours** | R2 · Monde ouvert (décision de l'auteur, avant la fin de P8) |
-| **Prochaine action** | Ticket #124 · Moteur de relations |
+| **Prochaine action** | Ticket #125 · Les répliques suivent la relation |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 221 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
+| **État des tests** | 228 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
 
 ## Vue d'ensemble
 
@@ -175,7 +175,8 @@ d'abord une fiche de conception à valider (#118), puis les tickets.
 
 - [x] Fiche de conception `docs/fiches/12-monde-ouvert.md` (#118), validée avec les réponses de l'auteur
 - [x] Habitants en données (#123)
-- [ ] Moteur de relations (#124), répliques (#125), popularité = relations (#126)
+- [x] Moteur de relations (#124)
+- [ ] Répliques (#125), popularité = relations (#126)
 - [ ] Plusieurs quêtes et découverte (#127), 10 quêtes secondaires (#128, #133, #134)
 - [ ] Emplois du temps (#129), village agrandi (#130), véhicules (#131), rumeurs (#132)
 - [ ] Partie d'une heure ou libre (#135), reprise à la date réelle (#136)

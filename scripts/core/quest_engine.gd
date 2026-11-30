@@ -358,8 +358,12 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 	if objective.is_empty() and council != null and not council.member_for(role).is_empty():
 		# un conseiller municipal : on lui montre le document (il ne le garde pas), sa jauge bouge (ticket #103)
 		Dialogue.say(npc, council.show(peer, role, doc), council.header_for(role))
+		if Relations.current() != null:
+			Relations.current().record_npc(peer, npc_index, "document_montre")
 		return "montre"
 	var result := give(peer, doc, role, npc_index)
+	if Relations.current() != null:  # un habitant qu'on aide s'en souvient (ticket #124)
+		Relations.current().record_npc(peer, npc_index, "aide" if result == "" else "document_montre")
 	if result == "deja":
 		Dialogue.say_line(npc, "remise_deja", role)
 	elif result == "":

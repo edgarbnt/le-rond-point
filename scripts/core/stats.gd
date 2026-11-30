@@ -98,6 +98,8 @@ func get_count(peer: int, counter: String) -> int:
 func report_emote(emote_name: String) -> void:
 	if is_authority():
 		add(multiplayer.get_unique_id(), "emote_" + emote_name)
+		if Relations.current() != null:  # les habitants proches l'ont vu (ticket #124)
+			Relations.current().record_emote(multiplayer.get_unique_id(), emote_name)
 	else:
 		_rpc_emote.rpc_id(1, emote_name)
 
@@ -106,6 +108,8 @@ func report_emote(emote_name: String) -> void:
 func _rpc_emote(emote_name: String) -> void:
 	if is_authority() and PersonModel.EMOTES.has(emote_name):
 		add(multiplayer.get_remote_sender_id(), "emote_" + emote_name)
+		if Relations.current() != null:
+			Relations.current().record_emote(multiplayer.get_remote_sender_id(), emote_name)
 
 
 ## Le joueur local a consulté « C'est vrai ? » (ticket #63).
