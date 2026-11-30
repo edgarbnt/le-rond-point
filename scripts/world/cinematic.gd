@@ -23,6 +23,7 @@ var vehicles: Array[Node3D] = []
 var camera: Camera3D
 var step := ""  ## étape en cours (tests, captures) : « stop », « dialogue », « titre », « fin »
 var line_index := -1
+const OPENING_DATE := "2026-02-02"  ## la cinématique, six semaines avant la journée 1 (fiche 01)
 const VEHICLE_SCALE := 1.45  ## voitures, tracteurs, camions : à l'échelle des personnages de 1,4 m (ticket #116)
 var time_scale := 1.0  ## tests : tout va plus vite
 var _hold := 0.0
@@ -61,7 +62,10 @@ func play(ambiance: Ambiance = null, from := "") -> void:
 func _run(first := 0) -> void:
 	step = "stop"
 	if first == 0:
-		Interface.show_ellipse("Lundi 2 février 2026, 7h52")
+		var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+		var d := state.story_date(OPENING_DATE) if state != null else OPENING_DATE  # à la date réelle (ticket #117)
+		var text := GameState.long_date(d)
+		Interface.show_ellipse("%s, 7h52" % (text.left(1).to_upper() + text.substr(1)))  # « Lundi 2 février 2026, 7h52 »
 		await _wait(2.6)
 		Interface.show_ellipse("")
 		_send(0, 0.0)  # un tracteur passe…

@@ -49,6 +49,7 @@
     {"nom": "46-photocopieuse", "titre": "La photocopieuse", "description": "Dans la mairie, contre le mur : la convocation en main, « Photocopier (6 exemplaires) ».", "args": ["--jour=2", "--spawn=-2.2,-4.6", "--face=-2.3", "--yaw=-0.7", "--porter=secretariat_vert", "--shot-at=1.5"]},
     {"nom": "47-conseillers", "titre": "Les conseillers et leurs jauges", "description": "Gérard Pinçon, à qui on montre le plan de financement : « Et c'est l'État qui paie ? » ; au-dessus des conseillers proches : Pour, Hésite, Contre (Jean-Pierre Opposant).", "args": ["--jour=2", "--spawn=-2.4,-5.7", "--face=3.6", "--yaw=0.3", "--montrer=conseil_0:maire_rose", "--shot-at=5.5"]},
     {"nom": "48-personnages", "titre": "Les personnages, grands et détaillés", "description": "L'équipe et deux habitants (vitrine) : membres articulés, vêtements, nez et sourcils qui suivent l'expression (colère, panique).", "args": ["--vitrine-perso=groupe"]},
-    {"nom": "49-marche", "titre": "La marche décomposée", "description": "De profil : genoux et coudes qui plient, buste penché ; à droite, la pile bercée dans les bras.", "args": ["--vitrine-perso=marche"]}
+    {"nom": "49-marche", "titre": "La marche décomposée", "description": "De profil : genoux et coudes qui plient, buste penché ; à droite, la pile bercée dans les bras.", "args": ["--vitrine-perso=marche"]},
+    {"nom": "50-date-reelle", "titre": "L'éphéméride à la date réelle", "description": "Une partie commencée le 24 décembre 2026 : la journée 1 tombe ce jour-là (un jeudi), arbres nus de l'hiver.", "args": ["--date=2026-12-24", "--shot-at=1.5"]}
   ]
 }

@@ -139,7 +139,7 @@ func _draw_field(c: Dictionary, y: float) -> void:
 		return
 	var value := str(b.get("valeur", ""))
 	if value == "":
-		value = "14/03/2026" if c["type"] == "date" else "…"
+		value = _today() if c["type"] == "date" else "…"
 	draw_string(Fonts.hand(), Vector2(x, y + 2), value, HORIZONTAL_ALIGNMENT_LEFT, area.size.x, 22, BLUE)
 	if style == "faux":
 		_cross(area)
@@ -173,7 +173,7 @@ func _draw_bottom_boxes(list: Array, top: float) -> void:
 			"tampon":
 				_stamp(inner, str(b.get("valeur", "VU")), tilt)
 			"mention":
-				draw_string(Fonts.hand(), inner.position + Vector2(4, inner.size.y * 0.6), str(b.get("valeur", "15/03/2026")),
+				draw_string(Fonts.hand(), inner.position + Vector2(4, inner.size.y * 0.6), str(b.get("valeur", _today())),
 					HORIZONTAL_ALIGNMENT_LEFT, inner.size.x, 22, BLUE)
 			"agrafe":
 				draw_line(inner.position + Vector2(10, 12), inner.position + Vector2(inner.size.x - 10, 12), Palette.METAL, 3.0)
@@ -336,3 +336,10 @@ func _hatch(r: Rect2, frame := false) -> void:
 func _cross(r: Rect2) -> void:
 	draw_line(r.position, r.end, RED, 2.5)
 	draw_line(Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.position.y), RED, 2.5)
+
+
+## La date du jour de la partie, « 14/03/2026 » (exemple d'une case de date vide).
+func _today() -> String:
+	var state := get_tree().get_first_node_in_group("etat_partie") as GameState if is_inside_tree() else null
+	var p := (state.date if state != null else "2026-03-14").split("-")
+	return "%s/%s/%s" % [p[2], p[1], p[0]] if p.size() == 3 else "14/03/2026"

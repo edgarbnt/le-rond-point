@@ -452,7 +452,7 @@ func _act(a: Dictionary) -> void:
 		"changer_date":  # le lendemain dans la même journée de jeu (samedi → dimanche des élections)
 			var state := get_tree().get_first_node_in_group("etat_partie") as GameState
 			if state != null:
-				state.date = str(a.get("date", state.date))
+				state.date = state.story_date(str(a["date"])) if a.has("date") else state.date
 				state.hour = float(a.get("heure", state.hour))
 		"popularite_de_depart":  # la campagne est finie : la popularité de départ, bornée (ticket #80)
 			var state := get_tree().get_first_node_in_group("etat_partie") as GameState

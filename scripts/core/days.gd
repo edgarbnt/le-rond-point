@@ -82,6 +82,13 @@ func index_of(number: int) -> int:
 	return -1
 
 
+## L'ambiance d'une journée : celle de l'histoire, ou, à la date réelle (ticket #117), celle du mois où elle tombe.
+func season_of(index: int) -> String:
+	if state != null and state.date_offset != 0:
+		return GameState.season_for(state.story_date(str(days[index]["date"])))
+	return str(days[index]["saison"])
+
+
 func current_day() -> Dictionary:
 	return days[day] if day >= 0 and day < days.size() else {}
 
@@ -93,7 +100,7 @@ func start_day(index: int) -> void:
 	day = index
 	ellipse = ""
 	if state != null:
-		state.date = str(days[index]["date"])
+		state.date = state.story_date(str(days[index]["date"]))  # décalée à la date réelle (ticket #117)
 		state.hour = start_hour
 		if int(days[index]["numero"]) == 1:  # la campagne part de 50 % (ticket #80)
 			state.popularity = state.campaign_popularity
@@ -104,7 +111,7 @@ func _physics_process(delta: float) -> void:
 	if day != _applied:  # sur tous les ordinateurs : la saison de la journée
 		_applied = day
 		if ambiance != null and day >= 0:
-			ambiance.set_season(season_override if season_override != "" else str(days[day]["saison"]))
+			ambiance.set_season(season_override if season_override != "" else season_of(day))
 		day_started.emit(day)
 	if ellipse != _shown_ellipse:
 		_shown_ellipse = ellipse

@@ -3,6 +3,22 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · L'éphéméride à la date réelle (ticket #117)
+
+**Fait**
+- Décision de l'auteur : l'éphéméride affiche la date réelle du jour où l'on joue. Tout le calendrier de l'histoire
+  (data/journees.json, la date du scrutin, la cinématique « lundi 2 février ») est **décalé** pour que la journée 1
+  tombe le jour où la partie commence : les écarts de l'histoire restent justes (3 jours francs, six mois plus tard).
+- `GameState.date_offset` (synchronisé, enregistré dans la sauvegarde : une partie reprise garde son calendrier).
+- La saison (lumière, feuillage) suit le mois réel : arbres nus de novembre à février, été en juin – août…
+- `--date=AAAA-MM-JJ` pour choisir la date ; captures et tests gardent les dates de l'histoire (résultats stables).
+- Tests : décalage, jours entre deux dates, saison selon le mois, date en lettres, journée à la date réelle (217).
+
+**En suspens**
+- Textes qui citent une date de l'histoire en dur (« Travaux : octobre 2027 » dans l'échéancier, l'épilogue « mars
+  2032 ») : à décaler aussi quand on y touchera.
+- Les jours de la semaine ne sont plus ceux de l'histoire (les élections ne tombent plus forcément un dimanche).
+
 ## 30/11/2026 · Le village à l'échelle des grands personnages (ticket #116)
 
 **Fait**

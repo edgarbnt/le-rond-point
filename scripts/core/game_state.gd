@@ -28,6 +28,9 @@ var budget := 260000:  ## en euros
 		if v != budget:
 			budget = v
 			changed.emit()
+## Décalage (en jours) entre le calendrier de l'histoire (data/journees.json) et celui de la partie (ticket #117) :
+## la journée 1 tombe le jour réel où la partie commence. 0 : les dates de l'histoire (captures, tests).
+var date_offset := 0
 var popularity := 58.0:  ## en %
 	set(v):
 		if not is_equal_approx(v, popularity):
@@ -47,7 +50,7 @@ func _init() -> void:
 	name = "EtatPartie"
 	_load_start()
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":date", ":hour", ":budget", ":popularity"]:
+	for prop in [":date", ":hour", ":budget", ":popularity", ":date_offset"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
@@ -91,6 +94,52 @@ func _load_start() -> void:
 func campaign_points(action: String) -> float:
 	var v: Variant = campaign_scale.get(action, 0.0)
 	return float(v) if (v is float or v is int) else 0.0
+
+
+## Une date de l'histoire (AAAA-MM-JJ), décalée au calendrier de cette partie.
+func story_date(d: String) -> String:
+	return shift_date(d, date_offset)
+
+
+## Une date AAAA-MM-JJ décalée de `days` jours (pur).
+static func shift_date(d: String, days: int) -> String:
+	if days == 0:
+		return d
+	var t := Time.get_unix_time_from_datetime_string(d + "T12:00:00") + days * 86400
+	return Time.get_date_string_from_unix_time(t)
+
+
+## Le nombre de jours de `from` à `to` (pur, AAAA-MM-JJ).
+static func days_between(from: String, to: String) -> int:
+	var a := Time.get_unix_time_from_datetime_string(from + "T12:00:00")
+	var b := Time.get_unix_time_from_datetime_string(to + "T12:00:00")
+	return roundi((b - a) / 86400.0)
+
+
+## La date réelle d'aujourd'hui (AAAA-MM-JJ, heure locale).
+static func today() -> String:
+	return Time.get_date_string_from_system()
+
+
+## L'ambiance (data/ambiances.json) qui va avec le mois d'une date (pur) : printemps, été, rentrée, automne…
+static func season_for(d: String) -> String:
+	var m := int(d.split("-")[1]) if d.count("-") == 2 else 3
+	match m:
+		3, 5: return "elections"  # printemps
+		4: return "budget"  # printemps pluvieux
+		6, 7, 8: return "marche"  # été
+		9: return "projet"  # rentrée
+		10: return "travaux"  # automne
+		_: return "reception"  # novembre à février : arbres nus
+
+
+## « lundi 2 février 2026 » (pur).
+static func long_date(d: String) -> String:
+	var p := d.split("-")
+	if p.size() != 3:
+		return d
+	var wd: int = Time.get_datetime_dict_from_datetime_string(d + "T12:00:00", true)["weekday"]
+	return "%s %d %s %s" % [WEEKDAYS[wd], int(p[2]), MONTHS[int(p[1]) - 1], p[0]]
 
 
 ## La popularité de départ (pure) : celle de la fin de campagne, bornée (entre 50 et 65 %).
