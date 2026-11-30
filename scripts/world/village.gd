@@ -180,6 +180,7 @@ func npc(role: String, pos: Vector3, rot_y: float, body: Color, hair := Color("5
 	p.sash = extra.get("sash", false)
 	p.helmet = extra.get("helmet", false)
 	p.vest = extra.get("vest", false)
+	p.glasses = extra.get("glasses", false)
 	if extra.has("pants"):
 		p.pants_color = extra["pants"]
 	p.position = pos
@@ -300,7 +301,6 @@ func _build_interior() -> void:
 	box(Vector3(2.2, 0.05, 0.5), Vector3(0, 0.97, -6.85), Color("e3cda5"))
 	prop_floor(Vector3(2.2, 0.05, 0.5), Vector3(0, 0.97, -6.85))  # les chemises (data/objets.json) se posent sur le comptoir
 	box(Vector3(0.4, 0.3, 0.3), Vector3(0.62, 1.15, -6.95), Palette.METAL)
-	npc("secretaire", Vector3(0, 0, -8.0), 0.0, Color("7a9cc6"), Color("2f2a26"), {"hair_style": "bun"})
 	_build_mail_trays()
 	# ordinateur (plateforme de la préfecture)
 	box(Vector3(0.55, 0.75, 0.85), Vector3(-0.97, 0.375, -5.2), Palette.WOOD, true)
@@ -309,15 +309,7 @@ func _build_interior() -> void:
 	computer = box(Vector3(0.03, 0.28, 0.44), Vector3(-1.07, 0.95, -5.2), Color("8fc4e8"))
 	# salle du conseil
 	box(Vector3(0.95, 0.72, 2.0), Vector3(-2.4, 0.36, -7.25), Palette.WOOD, true)
-	var seats := [[-3.05, -7.8, PI / 2], [-3.05, -6.7, PI / 2], [-1.72, -7.8, -PI / 2], [-1.72, -6.7, -PI / 2]]
-	var bodies := [Color("9b6fa8"), Color("6aa36f"), Color("d9a441"), Color("5b8a72")]
-	var hairs := [Color("c9c2b8"), Color("5a3f2c"), Color("2f2a26"), Color("8a6a4c")]
-	var styles := ["sides", "short", "bob", "short"]
-	for i in 4:
-		var extra := {"hair_style": styles[i]}
-		if i == 0:  # Gérard Pinçon, le doyen : il s'endort pendant les séances (fiche 02)
-			extra["expression"] = "endormi"
-		npc("conseil_%d" % i, Vector3(seats[i][0], 0, seats[i][1]), seats[i][2], bodies[i], hairs[i], extra)
+	# les conseillers assis autour de la table : data/habitants.json (Gérard, Monique, Nadia, un conseiller)
 	box(Vector3(0.4, 0.9, 0.4), Vector3(-3.05, 0.45, -8.6), Color("e9e1d2"), true)  # Marianne
 	box(Vector3(0.3, 0.3, 0.2), Vector3(-3.05, 1.05, -8.6), Palette.WHITE)
 	box(Vector3(0.2, 0.24, 0.2), Vector3(-3.05, 1.32, -8.6), Palette.WHITE)
@@ -412,14 +404,7 @@ func _build_place() -> void:
 	npc("", Vector3(3.3, 0, 0.1), -1.9, Color("6aa36f"))
 	npc("", Vector3(-8.6, 0, 4.6), 0.6, Color("d9a441"), Color("8a6a4c"), {"hair_style": "bob"})  # électeurs (fiche 01)
 	npc("", Vector3(4.6, 0, 9.0), -2.0, Color("9b6fa8"), Color("2f2a26"))
-	# Jean-Pierre Opposant, maire sortant : « un rond-point, c'est une mode » (fiche 01). Toujours poli, toujours là.
-	var jp := npc("opposant", Vector3(-1.6, 0, -3.2), 0.3, Color("6d5f4d"), Color("c9c2b8"), {"hair_style": "sides"})
-	jp.add_child(TalkZone.new("opposant_mode", 1.8))
-	# les autres conseillers municipaux (fiche 02, ticket #103) : chacun chez soi, ou presque
-	npc("sylvie", Vector3(13.2, 0, -2.6), -1.2, Color("6aa36f"), Color("8a6a4c"), {"hair_style": "bob"})  # aux champs
-	npc("kevin", Vector3(0.6, 0, 1.4), 2.6, Color("d9a441"), Color("2f2a26"), {"hair_style": "cap"})  # sur la place
-	npc("bernard", Vector3(11.8, 0, 11.4), 3.0, Color("5b6b7a"), Color("c9c2b8"), {"hair_style": "short"})  # son atelier
-	npc("conseillere_b", Vector3(-6.0, 0, -9.4), 0.4, Color("9b6fa8"), Color("5a3f2c"), {"hair_style": "bun"})
+	_build_residents()  # les habitants nommés (data/habitants.json, ticket #123)
 	_build_election_boards()
 	_build_salle_des_fetes()
 	box(Vector3(0.4, 0.7, 0.32), Vector3(-5.6, 0.35, 1.5), Palette.YELLOW, true)  # boîte aux lettres
@@ -446,10 +431,20 @@ func _build_calculo() -> void:
 		var wheel := cylinder(0.15, 0.15, 0.12, 10, w, Palette.METAL, van)
 		wheel.rotation.x = PI / 2.0
 	_solid(Vector3(2.1, 1.0, 1.0) * VAN_SCALE, van.position + Vector3(0.1 * VAN_SCALE, 0.5 * VAN_SCALE, 0))
-	var calculo := npc("calculo", Vector3(-3.2, 0, 1.25), 0.0, Palette.WHITE, Color("8a6a4c"),
-		{"hair_style": "short", "pants": Color("4a5b78")})
-	calculo.glasses = true  # « estimations à trois décimales »
-	calculo.add_child(TalkZone.new("calculo_estimation", 2.0))
+	# M. Calculo lui-même : data/habitants.json
+
+
+## Les habitants nommés (data/habitants.json, ticket #123) : apparence, place, zone de parole. Toujours dans le même
+## ordre, sur tous les ordinateurs (l'index dans all_npcs sert au réseau).
+func _build_residents() -> void:
+	for h: Dictionary in Residents.all():
+		var a: Dictionary = h.get("apparence", {})
+		var at: Array = h["lieu"]["position"]
+		var p := npc(str(h["pnj"]), Vector3(float(at[0]), 0, float(at[1])), float(h["lieu"].get("angle", 0.0)),
+			Color(str(a.get("corps", "2d55a5"))), Color(str(a.get("cheveux", "5a3f2c"))), Residents.look_options(h))
+		p.set_meta("habitant", h["id"])
+		if h.has("parle"):
+			p.add_child(TalkZone.new(str(h["parle"]["replique"]), float(h["parle"].get("rayon", 2.0))))
 
 
 func _bench(pos: Vector3, rot_y: float) -> void:
@@ -570,4 +565,3 @@ func _build_cabane() -> void:
 	_solid(Vector3(1, 0.6, 1), Vector3(13.1, 0.3, -1.4))
 	box(Vector3(0.9, 0.15, 0.9), Vector3(12.8, 0.08, 0.2), Color("b98856"), true)
 	box(Vector3(0.9, 0.15, 0.9), Vector3(12.8, 0.24, 0.2), Color("b98856"), false, null, 0.2)
-	npc("entrepreneur", Vector3(10.8, 0, -0.55), 0.0, Color("5b6b7a"), Color("5a3f2c"), {"helmet": true, "vest": true})

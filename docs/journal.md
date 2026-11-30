@@ -3,6 +3,20 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Les habitants en données (ticket #123)
+
+**Fait**
+- `data/habitants.json` : les 12 habitants nommés (secrétaire générale, M. Calculo, les conseillers, Jean-Pierre
+  Opposant, M. Dubéton) : métier et traits (repris des fiches 01 et 02), goûts (« aime », « déteste », pour le moteur
+  de relations), apparence, place, zone de parole, relations entre eux.
+- `Residents` (scripts/world/residents.gd) les lit ; le village les fait apparaître (`_build_residents`), dans le même
+  ordre partout (réseau). Les figurants (électeurs) et le maire PNJ restent dans le code.
+- Tests : identifiants uniques, relations réciproques, conseillers présents, chacun à sa place (221 tests).
+
+**En suspens**
+- Goûts et relations entre habitants : une première proposition (Gérard et Jean-Pierre collègues, Sylvie et Bernard
+  voisins, Monique et Kévin voisins), à enrichir avec les quêtes.
+
 ## 30/11/2026 · Fiche de conception : le monde ouvert (ticket #118, à décider)
 
 **Fait**
