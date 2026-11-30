@@ -3,6 +3,23 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Véhicules par accroche, règles par type (tickets #161 et #162)
+
+**Fait**
+- `VehicleStyle` reconstruit **par accroche** : chaque pièce est placée à partir des dimensions de son support (le
+  dessus plat de la caisse hors biseau, la hauteur utile d'une face, le sol) ; une roue (pneu, jante, moyeu) est un seul
+  objet soudé (`DecorCheck.weld`) ; la jante et le moyeu ne dépassent que vers l'extérieur.
+- Les six véhicules passent le contrôle : **0 erreur** (voiture bleue : 38 avant). Le toit repose sur ses montants,
+  les roues sont hors de la caisse, les pare-chocs et les phares sont accrochés à la face avant, le pare-brise de la
+  camionnette est au-dessus du capot, le siège du tracteur est posé sur son plancher.
+- Règles par type (#161) : pièces obligatoires (4 roues, 2 phares, pare-chocs, montants, toit…) et « les phares sont
+  à l'avant ». Cette règle a trouvé un vrai bug : la camionnette, le tracteur et le camion étaient tournés dans le mauvais
+  sens (ils auraient roulé phares derrière). Corrigé.
+- Le contrôle découpe un anneau (pneu de vélo) en 16 segments : son enveloppe convexe boucherait le trou.
+- Les véhicules sont dans la liste stricte : le test échoue si l'un d'eux a une erreur. Test : une règle voit le
+  pare-chocs enlevé et le phare reculé (269 tests).
+- Le conducteur du tracteur est recalé sur le nouveau siège.
+
 ## 30/11/2026 · Le contrôle géométrique du décor (ticket #160)
 
 **Fait**

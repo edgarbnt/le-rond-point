@@ -13,7 +13,7 @@ func _initialize() -> void:
 			continue
 		var root := DecorAssemblies.build(name)
 		var t := Time.get_ticks_msec()
-		var errors := DecorCheck.check(root)
+		var errors := DecorAssemblies.errors_of(name, root)
 		print(DecorCheck.report(name, errors) + "   (%d pièces, %d ms)" % [DecorCheck.pieces(root).size(), Time.get_ticks_msec() - t])
 		total += errors.size()
 		root.free()

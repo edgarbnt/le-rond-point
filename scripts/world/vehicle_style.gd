@@ -1,95 +1,218 @@
 class_name VehicleStyle
 extends RefCounted
-## Les véhicules dans le visuel B « formes et courbes » (ticket #154) : carrosseries arrondies, roues avec pneu,
-## jante et moyeu, capot, pare-chocs, phares, rétroviseurs. Repère : l'avant vers +x, roues le long de z.
-## Les dimensions reprennent celles des anciens véhicules cubiques (les mêmes échelles et collisions).
+## Les véhicules dans le visuel B « formes et courbes » (ticket #154), construits **par accroche** (ticket #162) :
+## chaque pièce est placée à partir des dimensions de son support (le dessus plat de la caisse, hors biseau ; une face ;
+## le sol), jamais avec un nombre écrit à la main. Une roue (pneu, jante, moyeu) est un seul objet (soudé).
+## Le contrôle géométrique (DecorCheck) garantit qu'aucune pièce ne traverse, ne flotte ni ne scintille.
+## Les dimensions reprennent celles des anciens véhicules (mêmes échelles, mêmes collisions dans le jeu).
+
+const GAP := 0.004  ## jeu entre deux pièces qui se touchent (sous le seuil de contact du contrôle)
 
 
-## Une roue : pneu, jante, moyeu (axe le long de z).
-static func wheel(root: Node3D, pos: Vector3, r: float, w: float) -> void:
+## Un bloc biseauté nommé.
+static func _block(root: Node3D, n: String, size: Vector3, pos: Vector3, color: Color, bevel: float) -> MeshInstance3D:
+	var m := Shapes.cbox(root, size, pos, color, bevel)
+	m.name = n
+	return m
+
+
+static func _cyl(root: Node3D, n: String, r: float, h: float, pos: Vector3, color: Color, rot := Vector3.ZERO, seg := 12) -> MeshInstance3D:
+	var m := Shapes.cylinder(root, r, r, h, pos, color, seg, rot)
+	m.name = n
+	return m
+
+
+## Une roue posée au sol : pneu, jante, moyeu, soudés. `axis_x` : l'essieu le long de x (sinon le long de z).
+## La jante et le moyeu dépassent vers l'extérieur seulement (`outward` : +1 ou -1 le long de l'essieu).
+static func wheel(root: Node3D, n: String, center_xz: Vector2, r: float, w: float, axis_x: bool, outward := 1.0) -> Node3D:
+	var node := Node3D.new()
+	node.name = n
+	node.position = Vector3(center_xz.x, r, center_xz.y)
+	if axis_x:
+		node.rotation.y = PI / 2.0
+	root.add_child(node)
+	DecorCheck.weld(node)
 	var rot := Vector3(PI / 2.0, 0, 0)
-	Shapes.cylinder(root, r, r, w, pos, Palette.INK, 18, rot)
-	Shapes.cylinder(root, r * 0.55, r * 0.55, w + 0.02, pos, Palette.METAL.lightened(0.45), 14, rot)
-	Shapes.cylinder(root, r * 0.18, r * 0.18, w + 0.04, pos, Palette.METAL, 8, rot)
+	_cyl(node, "Pneu", r, w, Vector3.ZERO, Palette.INK, rot, 18)
+	_cyl(node, "Jante", r * 0.55, w + 0.02, Vector3(0, 0, outward * 0.01), Palette.METAL.lightened(0.45), rot, 14)
+	_cyl(node, "Moyeu", r * 0.18, w + 0.04, Vector3(0, 0, outward * 0.02), Palette.METAL, rot, 8)
+	return node
 
 
-static func _lights(root: Node3D, x: float, y: float, half_w: float, r := 0.07) -> void:
-	for z: float in [-half_w, half_w]:
-		Shapes.cylinder(root, r, r, 0.04, Vector3(x, y, z), Color("fff3c4"), 12, Vector3(0, 0, PI / 2.0))
+## Une caisse biseautée posée au-dessus du sol (garde au sol `clearance`), et ce qu'on en sait pour accrocher.
+class Body:
+	var size: Vector3
+	var center: Vector3
+	var bevel: float
+
+	func top() -> float:
+		return center.y + size.y / 2.0
+
+	func front_z() -> float:  ## la face avant (-z)
+		return center.z - size.z / 2.0
+
+	func back_z() -> float:
+		return center.z + size.z / 2.0
+
+	func side_x() -> float:
+		return size.x / 2.0
+
+	## La zone plate du dessus (hors biseau) : demi-largeur et demi-longueur utiles.
+	func flat_half() -> Vector2:
+		return Vector2(size.x / 2.0 - bevel, size.z / 2.0 - bevel)
+
+	## La hauteur utile d'une face verticale (hors biseau) : de… à…
+	func flat_y() -> Vector2:
+		return Vector2(center.y - size.y / 2.0 + bevel, center.y + size.y / 2.0 - bevel)
+
+
+static func _body(root: Node3D, n: String, size: Vector3, clearance: float, z: float, color: Color, bevel: float) -> Body:
+	var b := Body.new()
+	b.size = size
+	b.bevel = bevel
+	b.center = Vector3(0, clearance + size.y / 2.0, z)
+	_block(root, n, size, b.center, color, bevel)
+	return b
+
+
+## Des phares ronds collés sur une face avant (z = `face_z`, vers -z si `dir` = -1).
+static func _lights(root: Node3D, face_z: float, dir: float, y: float, half_x: float, r := 0.07) -> void:
+	var i := 0
+	for x: float in [-half_x, half_x]:
+		_cyl(root, "Phare%d" % i, r, 0.04, Vector3(x, y, face_z + dir * (0.02 + GAP)), Color("fff3c4"), Vector3(PI / 2.0, 0, 0))
+		i += 1
+
+
+# ---------------------------------------------------------------- les véhicules (avant vers -z ou +x)
+
+## La voiture de la cinématique (décapotée, quatre montants et un toit), l'avant vers -z.
+static func car(root: Node3D, color: Color) -> void:
+	var r := 0.2
+	var body := _body(root, "Caisse", Vector3(1.3, 0.5, 2.3), 0.16, 0.0, color, 0.12)
+	var flat := body.flat_half()
+	for side: float in [-1.0, 1.0]:  # roues à l'extérieur de la caisse, garde-boue posé dessus et contre la caisse
+		for zz: float in [-0.75, 0.75]:
+			var wx := side * (body.side_x() + 0.08 + GAP)
+			wheel(root, "Roue%s%s" % ["Avant" if zz < 0 else "Arriere", "Gauche" if side < 0 else "Droite"], Vector2(wx, zz), r, 0.16, true, side)
+			_block(root, "GardeBoue%s%s" % ["Avant" if zz < 0 else "Arriere", "Gauche" if side < 0 else "Droite"],
+				Vector3(0.18, 0.05, 0.5), Vector3(side * (body.side_x() + 0.09), 2.0 * r + 0.025 + GAP, zz), color.darkened(0.1), 0.02)
+	var hood_l := 0.7
+	var hood := Vector3(2.0 * flat.x - 0.02, 0.14, hood_l)
+	var hood_z := body.front_z() + body.bevel + hood_l / 2.0 + 0.01
+	_block(root, "Capot", hood, Vector3(0, body.top() + hood.y / 2.0 + GAP, hood_z), color, 0.05)
+	var trunk_l := 0.5
+	var trunk_z := body.back_z() - body.bevel - trunk_l / 2.0 - 0.01
+	_block(root, "Coffre", Vector3(hood.x, 0.14, trunk_l), Vector3(0, body.top() + 0.07 + GAP, trunk_z), color, 0.05)
+	var px := flat.x - 0.05
+	var pz_front := hood_z + hood_l / 2.0 + 0.06
+	var pz_back := trunk_z - trunk_l / 2.0 - 0.06
+	var ph := 0.5
+	var p_base := body.top() + GAP
+	var i := 0
+	for x: float in [-px, px]:
+		for z: float in [pz_front, pz_back]:
+			_cyl(root, "Montant%d" % i, 0.03, ph, Vector3(x, p_base + ph / 2.0, z), color.darkened(0.15), Vector3.ZERO, 8)
+			i += 1
+	_block(root, "Toit", Vector3(2.0 * px + 0.12, 0.08, pz_back - pz_front + 0.12), Vector3(0, p_base + ph + 0.04 + GAP,
+		(pz_front + pz_back) / 2.0), color, 0.03)
+	_block(root, "PareBrise", Vector3(2.0 * (px - 0.03) - 2.0 * GAP, ph - 0.04, 0.03), Vector3(0, p_base + ph / 2.0, pz_front),
+		Color("cfe3f2"), 0.01)
+	var fy := body.flat_y()
+	_lights(root, body.front_z(), -1.0, fy.y - 0.08, 0.42)
+	_block(root, "PareChocsAvant", Vector3(2.0 * flat.x, 0.1, 0.06), Vector3(0, fy.x + 0.06, body.front_z() - 0.03 - GAP), Palette.METAL, 0.02)
+	_block(root, "PareChocsArriere", Vector3(2.0 * flat.x, 0.1, 0.06), Vector3(0, fy.x + 0.06, body.back_z() + 0.03 + GAP), Palette.METAL, 0.02)
 
 
 ## La camionnette blanche de M. Calculo (caisse, cabine, capot), sans ses inscriptions (le village les pose).
+## L'avant vers +x : on la dessine l'avant vers -z, puis on la tourne.
 static func van(root: Node3D) -> void:
-	Shapes.cbox(root, Vector3(1.5, 0.9, 0.98), Vector3(-0.2, 0.62, 0), Palette.WHITE, 0.2)
-	Shapes.cbox(root, Vector3(0.62, 0.62, 0.96), Vector3(0.82, 0.5, 0), Palette.WHITE, 0.18)
-	Shapes.cbox(root, Vector3(0.36, 0.34, 0.94), Vector3(1.15, 0.36, 0), Palette.WHITE, 0.12)
-	Shapes.cbox(root, Vector3(0.1, 0.12, 1.0), Vector3(1.32, 0.2, 0), Palette.METAL, 0.04)  # pare-chocs
-	Shapes.cbox(root, Vector3(0.1, 0.1, 1.0), Vector3(-0.97, 0.22, 0), Palette.METAL, 0.04)
-	_lights(root, 1.33, 0.4, 0.32)
-	Shapes.cbox(root, Vector3(0.05, 0.3, 0.82), Vector3(1.12, 0.66, 0), Palette.WINDOW, 0.03)  # pare-brise
-	Shapes.cbox(root, Vector3(0.36, 0.26, 0.03), Vector3(0.8, 0.64, 0.48), Palette.WINDOW, 0.02)
-	for z: float in [-0.53, 0.53]:
-		Shapes.cbox(root, Vector3(0.05, 0.12, 0.08), Vector3(1.0, 0.72, z), Palette.METAL, 0.02)  # rétroviseurs
-	for w: Vector3 in [Vector3(-0.6, 0.17, 0.43), Vector3(0.78, 0.17, 0.43), Vector3(-0.6, 0.17, -0.43), Vector3(0.78, 0.17, -0.43)]:
-		wheel(root, w, 0.17, 0.13)
+	var t := Node3D.new()
+	t.name = "Camionnette"
+	t.rotation.y = -PI / 2.0  # dessinée l'avant vers -z : -z devient +x
+	root.add_child(t)
+	var r := 0.17
+	# (garde au sol et biseaux tels que le haut des roues touche le flanc plat : rien ne flotte)
+	var box := _body(t, "Caisse", Vector3(0.98, 0.9, 1.5), 0.15, 0.2, Palette.WHITE, 0.1)  # à l'arrière
+	var cab := _body(t, "Cabine", Vector3(0.96, 0.62, 0.62), 0.15, box.front_z() - 0.31 - GAP, Palette.WHITE, 0.12)
+	var hood := _body(t, "Capot", Vector3(0.94, 0.42, 0.36), 0.15, cab.front_z() - 0.18 - GAP, Palette.WHITE, 0.08)
+	for side: float in [-1.0, 1.0]:
+		for zz: float in [box.center.z + 0.4, hood.center.z - 0.02]:
+			var wx := side * (box.side_x() + 0.065 + GAP)
+			wheel(t, "Roue%s%s" % ["Arriere" if zz > 0 else "Avant", "Gauche" if side < 0 else "Droite"], Vector2(wx, zz), r, 0.13, true, side)
+	var fy := hood.flat_y()
+	_block(t, "PareChocsAvant", Vector3(0.94 - 2.0 * hood.bevel, 0.1, 0.08), Vector3(0, fy.x + 0.05, hood.front_z() - 0.04 - GAP), Palette.METAL, 0.03)
+	_block(t, "PareChocsArriere", Vector3(0.98 - 2.0 * box.bevel, 0.1, 0.08), Vector3(0, box.flat_y().x + 0.05, box.back_z() + 0.04 + GAP), Palette.METAL, 0.03)
+	_lights(t, hood.front_z(), -1.0, fy.y - 0.06, 0.3, 0.06)
+	var cy := cab.flat_y()
+	var shield_lo := hood.top() + GAP  # le pare-brise : au-dessus du capot, contre la cabine
+	_block(t, "PareBrise", Vector3(0.96 - 2.0 * cab.bevel, cy.y - shield_lo, 0.04), Vector3(0, (shield_lo + cy.y) / 2.0,
+		cab.front_z() - 0.02 - GAP), Palette.WINDOW, 0.01)
+	for side: float in [-1.0, 1.0]:  # les vitres latérales, en arrière des rétroviseurs
+		_block(t, "Vitre%s" % ("Gauche" if side < 0 else "Droite"), Vector3(0.03, cy.y - cy.x - 0.06, 0.62 - 2.0 * cab.bevel - 0.12),
+			Vector3(side * (cab.side_x() + 0.015 + GAP), (cy.x + cy.y) / 2.0 + 0.03, cab.center.z + 0.06), Palette.WINDOW, 0.01)
+		_block(t, "Retro%s" % ("Gauche" if side < 0 else "Droite"), Vector3(0.08, 0.12, 0.05),
+			Vector3(side * (cab.side_x() + 0.04 + GAP), cy.y - 0.04, cab.front_z() + cab.bevel + 0.03), Palette.METAL, 0.02)
 
 
-## La voiture de la cinématique (décapotée : on voit les quatre amis), dans une couleur.
-static func car(root: Node3D, color: Color) -> void:
-	Shapes.cbox(root, Vector3(1.3, 0.5, 2.3), Vector3(0, 0.36, 0), color, 0.18)  # la caisse
-	Shapes.cbox(root, Vector3(1.2, 0.2, 0.7), Vector3(0, 0.66, -0.75), color, 0.1)  # le capot (l'avant : -z)
-	Shapes.cbox(root, Vector3(1.2, 0.2, 0.5), Vector3(0, 0.66, 0.95), color, 0.1)  # le coffre
-	Shapes.cbox(root, Vector3(1.2, 0.08, 1.15), Vector3(0, 1.12, 0.1), color, 0.04)  # le toit
-	for x: float in [-0.58, 0.58]:
-		for z: float in [-0.55, 0.62]:
-			Shapes.cylinder(root, 0.03, 0.03, 0.52, Vector3(x, 0.84, z), color.darkened(0.15), 8)  # montants
-	Shapes.cbox(root, Vector3(1.15, 0.34, 0.04), Vector3(0, 0.9, -0.55), Color("cfe3f2"), 0.02)  # pare-brise
-	for x: float in [-0.45, 0.45]:
-		Shapes.cylinder(root, 0.07, 0.07, 0.04, Vector3(x, 0.5, -1.16), Color("fff3c4"), 12, Vector3(PI / 2.0, 0, 0))
-	Shapes.cbox(root, Vector3(1.34, 0.1, 0.08), Vector3(0, 0.22, -1.17), Palette.METAL, 0.03)
-	Shapes.cbox(root, Vector3(1.34, 0.1, 0.08), Vector3(0, 0.22, 1.17), Palette.METAL, 0.03)
-	for x: float in [-0.6, 0.6]:
-		for z: float in [-0.75, 0.75]:
-			var w := Node3D.new()
-			w.position = Vector3(x * 1.05, 0.18, z)
-			w.rotation.y = PI / 2.0
-			root.add_child(w)
-			wheel(w, Vector3.ZERO, 0.18, 0.14)
-
-
-## Un tracteur (capot, cabine vitrée, grandes roues arrière, pot d'échappement). Avant vers +x.
+## Un tracteur (capot, cabine vitrée sur montants, grandes roues arrière, échappement), l'avant vers +x.
 static func tractor(root: Node3D, color: Color) -> void:
-	Shapes.cbox(root, Vector3(1.1, 0.6, 0.8), Vector3(0, 0.75, 0), color, 0.14)  # le capot
-	Shapes.cbox(root, Vector3(0.12, 0.4, 0.6), Vector3(0.56, 0.72, 0), Palette.METAL, 0.04)  # la calandre
-	_lights(root, 0.6, 0.95, 0.28, 0.06)
-	for x: float in [-0.58, -0.02]:  # la cabine : montants, toit, vitres
-		for z: float in [-0.32, 0.32]:
-			Shapes.cylinder(root, 0.03, 0.03, 0.62, Vector3(x, 1.36, z), Palette.INK, 8)
-	Shapes.cbox(root, Vector3(0.66, 0.07, 0.76), Vector3(-0.3, 1.7, 0), color, 0.03)
-	Shapes.cbox(root, Vector3(0.03, 0.5, 0.6), Vector3(-0.01, 1.35, 0), Color("cfe3f2"), 0.01)
-	Shapes.cylinder(root, 0.05, 0.05, 0.6, Vector3(0.4, 1.3, 0.28), Palette.METAL, 10)  # l'échappement
-	Shapes.cylinder(root, 0.07, 0.05, 0.08, Vector3(0.4, 1.62, 0.28), Palette.METAL, 10)
-	for z: float in [-0.45, 0.45]:
-		wheel(root, Vector3(-0.35, 0.4, z), 0.4, 0.2)
-		wheel(root, Vector3(0.45, 0.23, z), 0.23, 0.16)
-		Shapes.cbox(root, Vector3(0.7, 0.05, 0.24), Vector3(-0.35, 0.84, z), color.darkened(0.1), 0.02)  # garde-boue
+	var t := Node3D.new()
+	t.name = "Tracteur"
+	t.rotation.y = -PI / 2.0  # -z devient +x (vérifié par la règle des phares, ticket #161)
+	root.add_child(t)
+	var hood := _body(t, "Capot", Vector3(0.62, 0.55, 1.1), 0.5, -0.1, color, 0.12)  # l'avant vers -z
+	var seat_z := hood.back_z() + 0.3
+	var floor_b := _body(t, "Plancher", Vector3(0.62, 0.12, 0.6), 0.62, seat_z, color.darkened(0.15), 0.03)
+	_block(t, "Calandre", Vector3(0.62 - 2.0 * hood.bevel, hood.size.y - 2.0 * hood.bevel, 0.06),
+		Vector3(0, hood.center.y, hood.front_z() - 0.03 - GAP), Palette.METAL, 0.02)
+	_lights(t, hood.front_z() - 0.06 - GAP, -1.0, hood.flat_y().y - 0.05, 0.2, 0.06)
+	for side: float in [-1.0, 1.0]:  # grandes roues arrière, petites roues avant, à l'extérieur
+		var s := "Gauche" if side < 0 else "Droite"
+		wheel(t, "RoueArriere" + s, Vector2(side * (0.31 + 0.1 + GAP), seat_z), 0.4, 0.2, true, side)
+		wheel(t, "RoueAvant" + s, Vector2(side * (0.31 + 0.08 + GAP), hood.front_z() + 0.25), 0.23, 0.16, true, side)
+		_block(t, "GardeBoue" + s, Vector3(0.18, 0.05, 0.7), Vector3(side * (0.31 + 0.11 + GAP), 0.8 + 0.025 + GAP, seat_z), color.darkened(0.1), 0.02)
+	var top := floor_b.top() + GAP
+	var ph := 0.62
+	var i := 0
+	for x: float in [-0.27, 0.27]:  # la cabine : quatre montants posés sur le plancher, un toit, une vitre avant
+		for z: float in [floor_b.front_z() + 0.04, floor_b.back_z() - 0.04]:
+			_cyl(t, "Montant%d" % i, 0.03, ph, Vector3(x, top + ph / 2.0, z), Palette.INK, Vector3.ZERO, 8)
+			i += 1
+	_block(t, "Toit", Vector3(0.66, 0.07, 0.66), Vector3(0, top + ph + 0.035 + GAP, seat_z), color, 0.03)
+	_block(t, "Vitre", Vector3(0.54 - 0.06 - 2.0 * GAP, ph - 0.1, 0.03), Vector3(0, top + ph / 2.0, floor_b.front_z() + 0.04), Color("cfe3f2"), 0.01)
+	_block(t, "Siege", Vector3(0.36, 0.08, 0.3), Vector3(0, floor_b.top() + 0.04 + GAP, seat_z + 0.08), Palette.INK, 0.02)
+	var ex := Vector3(0.2, hood.top() + 0.3 + GAP, hood.back_z() - 0.2)  # l'échappement, posé sur le capot
+	_cyl(t, "Echappement", 0.05, 0.6, ex, Palette.METAL, Vector3.ZERO, 10)
+	_cyl(t, "Chapeau", 0.07, 0.06, ex + Vector3(0, 0.33 + GAP, 0), Palette.METAL, Vector3.ZERO, 10)
 
 
-## Un camion (cabine rouge, caisse), pour la cinématique. Avant vers +x.
+## Un camion (caisse, cabine rouge), l'avant vers +x.
 static func truck(root: Node3D, color: Color) -> void:
-	Shapes.cbox(root, Vector3(2.6, 1.3, 0.95), Vector3(-0.4, 0.95, 0), color, 0.12)
-	Shapes.cbox(root, Vector3(0.8, 0.95, 0.9), Vector3(1.3, 0.75, 0), Palette.RED, 0.16)
-	Shapes.cbox(root, Vector3(0.04, 0.4, 0.75), Vector3(1.7, 0.95, 0), Color("cfe3f2"), 0.02)
-	_lights(root, 1.71, 0.45, 0.32, 0.06)
-	for x: float in [-1.3, 0.0, 1.3]:
-		for z: float in [-0.45, 0.45]:
-			wheel(root, Vector3(x, 0.2, z), 0.2, 0.14)
+	var t := Node3D.new()
+	t.name = "Camion"
+	t.rotation.y = -PI / 2.0  # -z devient +x (vérifié par la règle des phares, ticket #161)
+	root.add_child(t)
+	var box := _body(t, "Caisse", Vector3(0.95, 1.3, 2.6), 0.25, 0.4, color, 0.1)
+	var cab := _body(t, "Cabine", Vector3(0.9, 0.95, 0.8), 0.25, box.front_z() - 0.4 - GAP, Palette.RED, 0.12)
+	for side: float in [-1.0, 1.0]:
+		for zz: float in [box.back_z() - 0.4, box.front_z() + 0.4, cab.center.z]:
+			wheel(t, "Roue%.1f%s" % [zz, "Gauche" if side < 0 else "Droite"], Vector2(side * (0.475 + 0.07 + GAP), zz), 0.2, 0.14, true, side)
+	var cy := cab.flat_y()
+	_block(t, "PareBrise", Vector3(0.9 - 2.0 * cab.bevel, 0.35, 0.03), Vector3(0, cy.y - 0.2, cab.front_z() - 0.015 - GAP), Color("cfe3f2"), 0.01)
+	_lights(t, cab.front_z(), -1.0, cy.x + 0.05, 0.28, 0.06)
 
 
-## Le vélo : roues fines (pneus en anneau), cadre en tubes, selle, guidon, panier. Avant vers +z.
+## Le vélo : roues fines (pneus en anneau), cadre en tubes, selle, guidon, panier. L'avant vers +z.
 static func bike(root: Node3D) -> void:
+	var wheels := []
 	for z: float in [-0.5, 0.5]:
+		var w := Node3D.new()
+		w.name = "RoueAvant" if z > 0 else "RoueArriere"
+		w.position = Vector3(0, 0.3, z)
+		root.add_child(w)
+		DecorCheck.weld(w)
 		var tyre := MeshInstance3D.new()
+		tyre.name = "Pneu"
 		var t := TorusMesh.new()
 		t.inner_radius = 0.24
 		t.outer_radius = 0.3
@@ -97,32 +220,52 @@ static func bike(root: Node3D) -> void:
 		t.ring_segments = 6
 		tyre.mesh = t
 		tyre.material_override = Painted.material(Palette.INK)
-		tyre.position = Vector3(0, 0.3, z)
 		tyre.rotation.z = PI / 2.0
-		root.add_child(tyre)
-		Shapes.cylinder(root, 0.04, 0.04, 0.08, Vector3(0, 0.3, z), Palette.METAL, 8, Vector3(0, 0, PI / 2.0))
-	Shapes.cylinder(root, 0.025, 0.025, 0.95, Vector3(0, 0.5, 0), Palette.RED, 8, Vector3(PI / 2.0, 0, 0))  # le cadre
-	Shapes.cylinder(root, 0.025, 0.025, 0.5, Vector3(0, 0.5, -0.12), Palette.RED, 8, Vector3(-0.3, 0, 0))
-	Shapes.cylinder(root, 0.025, 0.025, 0.5, Vector3(0, 0.58, 0.42), Palette.RED, 8, Vector3(0.25, 0, 0))
-	Shapes.cbox(root, Vector3(0.16, 0.05, 0.26), Vector3(0, 0.76, -0.12), Palette.INK, 0.02)  # la selle
-	Shapes.cylinder(root, 0.02, 0.02, 0.52, Vector3(0, 0.88, 0.46), Palette.METAL, 8, Vector3(0, 0, PI / 2.0))  # le guidon
-	Shapes.cbox(root, Vector3(0.3, 0.14, 0.22), Vector3(0, 0.76, 0.62), Palette.WOOD, 0.03)  # le panier
+		w.add_child(tyre)
+		_cyl(w, "Moyeu", 0.04, 0.08, Vector3.ZERO, Palette.METAL, Vector3(0, 0, PI / 2.0), 8)
+		for k in 3:  # les rayons, du moyeu à la jante
+			var spoke := _cyl(w, "Rayon%d" % k, 0.008, 0.48, Vector3.ZERO, Palette.METAL.lightened(0.3), Vector3(k * PI / 3.0, 0, 0), 4)
+			spoke.name = "Rayon%d" % k
+		wheels.append(w)
+	var frame := Node3D.new()  # le cadre : un seul objet soudé (tubes, selle, guidon, panier)
+	frame.name = "Cadre"
+	root.add_child(frame)
+	DecorCheck.weld(frame)
+	_cyl(frame, "TubeBas", 0.025, 1.0, Vector3(0, 0.3, 0), Palette.RED, Vector3(PI / 2.0, 0, 0), 8)  # d'un moyeu à l'autre
+	_cyl(frame, "TubeSelle", 0.025, 0.5, Vector3(0, 0.55, -0.12), Palette.RED, Vector3(-0.3, 0, 0), 8)
+	_cyl(frame, "TubeDirection", 0.025, 0.62, Vector3(0, 0.6, 0.42), Palette.RED, Vector3(0.25, 0, 0), 8)
+	_block(frame, "Selle", Vector3(0.16, 0.05, 0.26), Vector3(0, 0.81, -0.19), Palette.INK, 0.02)
+	_cyl(frame, "Guidon", 0.02, 0.52, Vector3(0, 0.91, 0.49), Palette.METAL, Vector3(0, 0, PI / 2.0), 8)
+	_block(frame, "Panier", Vector3(0.3, 0.14, 0.22), Vector3(0, 0.78, 0.62), Palette.WOOD, 0.03)
+	DecorCheck.embed(frame.get_node("TubeBas"), "Roue", 0.06)  # le tube va d'un moyeu à l'autre, entre les rayons
+	DecorCheck.embed(frame.get_node("TubeDirection"), "RoueAvant", 0.06)
 
 
-## La voiture sans permis : une petite coque arrondie, un toit, un pare-brise. Avant vers +z.
+## La voiture sans permis : petite coque arrondie, montants, toit, pare-brise. L'avant vers +z.
 static func microcar(root: Node3D) -> void:
-	Shapes.cbox(root, Vector3(1.4, 0.55, 2.0), Vector3(0, 0.45, 0), Palette.YELLOW, 0.22)
-	Shapes.cbox(root, Vector3(1.3, 0.08, 0.9), Vector3(0, 1.55, -0.15), Palette.YELLOW, 0.04)
-	for x: float in [-0.62, 0.62]:
-		for z: float in [-0.55, 0.3]:
-			Shapes.cylinder(root, 0.035, 0.035, 0.85, Vector3(x, 1.12, z), Palette.YELLOW.darkened(0.2), 8)
-	Shapes.cbox(root, Vector3(1.2, 0.5, 0.04), Vector3(0, 1.0, 0.34), Color("cfe3f2"), 0.02)
-	for x: float in [-0.45, 0.45]:
-		Shapes.cylinder(root, 0.07, 0.07, 0.04, Vector3(x, 0.5, 1.0), Color("fff3c4"), 12, Vector3(PI / 2.0, 0, 0))
-	for x: float in [-0.68, 0.68]:
-		for z: float in [-0.7, 0.7]:
-			var w := Node3D.new()
-			w.position = Vector3(x, 0.22, z)
-			w.rotation.y = PI / 2.0
-			root.add_child(w)
-			wheel(w, Vector3.ZERO, 0.22, 0.14)
+	var t := Node3D.new()
+	t.name = "VoitureSansPermis"
+	t.rotation.y = PI  # dessinée l'avant vers -z
+	root.add_child(t)
+	var r := 0.22
+	var body := _body(t, "Caisse", Vector3(1.2, 0.55, 2.0), 0.2, 0.0, Palette.YELLOW, 0.18)
+	var flat := body.flat_half()
+	for side: float in [-1.0, 1.0]:
+		for zz: float in [-0.65, 0.65]:
+			wheel(t, "Roue%s%s" % ["Avant" if zz < 0 else "Arriere", "Gauche" if side < 0 else "Droite"],
+				Vector2(side * (body.side_x() + 0.07 + GAP), zz), r, 0.14, true, side)
+	var top := body.top() + GAP
+	var ph := 0.8
+	var px := flat.x - 0.05
+	var zs := [-flat.y + 0.25, flat.y - 0.1]
+	var i := 0
+	for x: float in [-px, px]:
+		for z: float in zs:
+			_cyl(t, "Montant%d" % i, 0.035, ph, Vector3(x, top + ph / 2.0, z), Palette.YELLOW.darkened(0.2), Vector3.ZERO, 8)
+			i += 1
+	_block(t, "Toit", Vector3(2.0 * px + 0.14, 0.08, zs[1] - zs[0] + 0.14), Vector3(0, top + ph + 0.04 + GAP, (zs[0] + zs[1]) / 2.0), Palette.YELLOW, 0.04)
+	_block(t, "PareBrise", Vector3(2.0 * (px - 0.035) - 2.0 * GAP, ph - 0.06, 0.03), Vector3(0, top + ph / 2.0, zs[0]), Color("cfe3f2"), 0.01)
+	var fy := body.flat_y()
+	_lights(t, body.front_z(), -1.0, fy.y - 0.06, 0.38, 0.05)
+	_block(t, "PareChocsAvant", Vector3(2.0 * flat.x, 0.08, 0.06), Vector3(0, fy.x + 0.04, body.front_z() - 0.03 - GAP), Palette.METAL, 0.02)
+	_block(t, "PareChocsArriere", Vector3(2.0 * flat.x, 0.08, 0.06), Vector3(0, fy.x + 0.04, body.back_z() + 0.03 + GAP), Palette.METAL, 0.02)
