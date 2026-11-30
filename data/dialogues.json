@@ -283,6 +283,56 @@
         "On dit que vous avez aidé {qui}. C'est bien, ça.",
         "{qui} ne parle que de vous. En bien !"
       ]
+    },
+    "cloche_mecanisme": {
+      "lignes": [
+        "Le mécanisme retarde de douze minutes. Une étiquette : « Réglé par G. Pinçon, 1987. Ne pas toucher. »"
+      ]
+    },
+    "cloche_reglee": {
+      "lignes": [
+        "Voilà : midi sonnera à midi. Gérard ne va pas s'en remettre."
+      ]
+    },
+    "registre_gerard_demande": {
+      "lignes": [
+        "Le tilleul de la place, c'est mon père qui l'a planté, en 1952 ! Le registre le prouve… s'il n'était pas perdu."
+      ]
+    },
+    "registre_trouve": {
+      "lignes": [
+        "Registre des délibérations, 1952 : « Plantation d'un tilleul sur la place, par M. Pinçon père. » Tiens donc."
+      ]
+    },
+    "registre_gerard_merci": {
+      "lignes": [
+        "Je le savais ! Je le savais ! Vous pouvez compter sur moi au prochain conseil. Enfin… sauf si c'est cher."
+      ]
+    },
+    "fete_monique_demande": {
+      "lignes": [
+        "Ce week-end, c'est la fête du village ! Il me faut des tables, des guirlandes et un podium. Et un discours !"
+      ]
+    },
+    "fete_ouverte": {
+      "lignes": [
+        "Que la fête commence ! … Et l'an prochain, on la fait autour de la fontaine du rond-point."
+      ]
+    },
+    "mariage_kevin_demande": {
+      "lignes": [
+        "Léa a dit oui ! On se marie à la mairie, et c'est vous qui célébrez. Il faut juste… tout préparer."
+      ]
+    },
+    "mariage_celebre": {
+      "lignes": [
+        "Kévin, Léa : je vous déclare unis par les liens du mariage. Vous pouvez vous embrasser."
+      ]
+    },
+    "mariage_kevin_merci": {
+      "lignes": [
+        "Le plus beau jour de ma vie. Après la piste de skate. Enfin, quand on l'aura."
+      ]
     }
   }
 }

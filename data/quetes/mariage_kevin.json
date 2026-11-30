@@ -1,0 +1,97 @@
+{
+  "_description": "Quête secondaire (ticket #133) : Kévin Dumoulin va se marier, et il veut que ce soit vous qui célébriez. On la découvre quand Kévin apprécie l'équipe. L'arche dans la salle du conseil, puis la cérémonie (le maire).",
+  "id": "mariage_kevin",
+  "titre": "Le mariage de Kévin",
+  "secondaire": true,
+  "decouverte": {
+    "type": "relation",
+    "habitant": "kevin",
+    "sympathie": 30
+  },
+  "etapes": [
+    {
+      "id": "preparer",
+      "titre": "Préparer la salle",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "kevin",
+          "replique": "mariage_kevin_demande"
+        }
+      ],
+      "postes": [
+        {
+          "id": "arche",
+          "position": [
+            -2.4,
+            -5.4
+          ],
+          "texte": "Installer l'arche fleurie",
+          "une_fois": true,
+          "evenement": "salle_prete",
+          "decor_fait": "arche",
+          "decor_fait_position": [
+            -2.4,
+            -4.6
+          ]
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "prete",
+          "texte": "Installer l'arche dans la salle du conseil",
+          "condition": {
+            "type": "evenement",
+            "nom": "salle_prete"
+          }
+        }
+      ]
+    },
+    {
+      "id": "celebrer",
+      "titre": "Célébrer",
+      "postes": [
+        {
+          "id": "celebrer",
+          "position": [
+            -2.4,
+            -5.4
+          ],
+          "texte": "Célébrer le mariage",
+          "role": "maire",
+          "une_fois": true,
+          "evenement": "mariage_celebre",
+          "dire": {
+            "pnj": "",
+            "replique": "mariage_celebre"
+          },
+          "relation": {
+            "habitant": "kevin",
+            "evenement": "aide"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "celebre",
+          "texte": "Célébrer le mariage de Kévin et Léa (le maire)",
+          "condition": {
+            "type": "evenement",
+            "nom": "mariage_celebre"
+          }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "dire",
+          "pnj": "kevin",
+          "replique": "mariage_kevin_merci"
+        },
+        {
+          "type": "popularite",
+          "delta": 2
+        }
+      ]
+    }
+  ]
+}

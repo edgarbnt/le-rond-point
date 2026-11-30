@@ -3,6 +3,22 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Quatre quêtes secondaires de plus, week-end et fêtes (ticket #133)
+
+**Fait**
+- **La cloche de 13h12** : près du clocher à 13h12, on l'entend sonner midi ; on monte voir (« Réglé par G. Pinçon,
+  1987. Ne pas toucher. ») ; l'agent remet l'horloge à l'heure.
+- **Le registre perdu** (Gérard) : on retrouve dans les archives le registre de 1952 qui prouve que son père a planté
+  le tilleul ; on le lui montre.
+- **La fête du village** (Monique) : seulement le week-end, quand Monique apprécie l'équipe ; tables, guirlandes,
+  podium (l'agent), puis le discours d'ouverture (le maire). Le décor reste une fois installé.
+- **Le mariage de Kévin** : quand Kévin apprécie l'équipe ; l'arche fleurie dans la salle du conseil, puis la
+  cérémonie (le maire). Aucune règle de droit n'est citée.
+- Briques : déclencheurs « et » et « jour » (jours de la semaine, dates de fête « 07-14 »), décor de ce qui a été fait
+  (podium, tables, guirlandes, arche), répliques dites par le joueur lui-même, `--poste=…` pour les captures (64, 65).
+- Un joueur n'est plus salué par toute la salle du conseil à la fois (un salut toutes les 4 s).
+- Tests : déclencheurs, la fête se prépare puis s'ouvre et son décor reste, les sept quêtes sont valides (259 tests).
+
 ## 30/11/2026 · Partie libre ou partie d'une heure (ticket #135)
 
 **Fait**

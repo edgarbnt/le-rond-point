@@ -88,6 +88,14 @@ static func triggered(trigger: Dictionary, ctx: Dictionary) -> bool:
 			for p: Vector3 in ctx.get("joueurs", []):
 				if Vector2(p.x, p.z).distance_to(Vector2(float(pos[0]), float(pos[1]))) <= float(trigger.get("rayon", 2.0)):
 					return true
+		"et":  # toutes les conditions (ticket #133) : {"type": "et", "conditions": [...]}
+			for c: Dictionary in trigger.get("conditions", []):
+				if not triggered(c, ctx):
+					return false
+			return not (trigger.get("conditions", []) as Array).is_empty()
+		"jour":  # un jour de la semaine (« samedi », « dimanche »…) ou une date (« 07-14 ») : week-end et fêtes
+			var days: Array = trigger.get("jours", [])
+			return days.has(str(ctx.get("jour_semaine", ""))) or days.has(str(ctx.get("date", "")).right(5))
 		"relation":
 			var s: Variant = (ctx.get("sympathie", {}) as Dictionary).get(str(trigger.get("habitant", "")), null)
 			return s != null and int(s) >= int(trigger.get("sympathie", 40))
@@ -169,7 +177,8 @@ func _context(event_name: String) -> Dictionary:
 			sympathy[id] = maxi(int(sympathy.get(id, -100)), int((rel.table[k] as Dictionary).get("s", 0)))
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
 	return {"joueurs": players, "habitants": residents, "heure": state.hour if state != null else 0.0,
-		"sympathie": sympathy, "evenement": event_name}
+		"sympathie": sympathy, "evenement": event_name, "jour_semaine": state.weekday_name() if state != null else "",
+		"date": state.date if state != null else ""}
 
 
 ## Pour le carnet, sur tous les ordinateurs : [{titre, objectifs: [{texte, fait}], finie}].

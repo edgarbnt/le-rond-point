@@ -1,0 +1,136 @@
+{
+  "_description": "Quête secondaire (ticket #133) : la fête du village, organisée avec Monique Clocher (comité des fêtes). Elle n'a lieu que le week-end, quand Monique apprécie l'équipe. Tables, guirlandes, podium (l'agent), puis le discours d'ouverture (le maire).",
+  "id": "fete_du_village",
+  "titre": "La fête du village",
+  "secondaire": true,
+  "decouverte": {
+    "type": "et",
+    "conditions": [
+      {
+        "type": "relation",
+        "habitant": "monique",
+        "sympathie": 8
+      },
+      {
+        "type": "jour",
+        "jours": [
+          "samedi",
+          "dimanche"
+        ]
+      }
+    ]
+  },
+  "etapes": [
+    {
+      "id": "preparer",
+      "titre": "Préparer la place",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "conseil_1",
+          "replique": "fete_monique_demande"
+        }
+      ],
+      "postes": [
+        {
+          "id": "tables",
+          "position": [
+            1.6,
+            -0.6
+          ],
+          "texte": "Installer les tables du banquet",
+          "une_fois": true,
+          "evenement": "fete_preparee",
+          "decor_fait": "tables",
+          "decor_fait_position": [
+            1.6,
+            -1.9
+          ]
+        },
+        {
+          "id": "guirlandes",
+          "position": [
+            0.5,
+            -0.2
+          ],
+          "texte": "Accrocher les guirlandes",
+          "une_fois": true,
+          "evenement": "fete_preparee",
+          "decor_fait": "guirlande",
+          "decor_fait_position": [
+            0.5,
+            -0.6
+          ]
+        },
+        {
+          "id": "podium",
+          "position": [
+            -0.8,
+            -2.2
+          ],
+          "texte": "Monter le podium",
+          "role": "agent",
+          "une_fois": true,
+          "evenement": "fete_preparee",
+          "decor_fait": "podium",
+          "decor_fait_position": [
+            -0.8,
+            -3.0
+          ]
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "prete",
+          "texte": "Préparer la place : tables, guirlandes, podium",
+          "condition": {
+            "type": "evenement",
+            "nom": "fete_preparee",
+            "nombre": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "ouvrir",
+      "titre": "Ouvrir la fête",
+      "postes": [
+        {
+          "id": "discours",
+          "position": [
+            -0.8,
+            -2.0
+          ],
+          "texte": "Ouvrir la fête (discours)",
+          "role": "maire",
+          "une_fois": true,
+          "evenement": "fete_ouverte",
+          "dire": {
+            "pnj": "conseil_1",
+            "replique": "fete_ouverte"
+          },
+          "relation": {
+            "habitant": "monique",
+            "evenement": "aide"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "ouverte",
+          "texte": "Ouvrir la fête depuis le podium (le maire)",
+          "condition": {
+            "type": "evenement",
+            "nom": "fete_ouverte"
+          }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "popularite",
+          "delta": 3
+        }
+      ]
+    }
+  ]
+}
