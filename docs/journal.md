@@ -16,6 +16,9 @@
   de l'habitant le plus proche ; le test de coop compare les relations (CONSEIL_TEST).
 - Tests : goûts, bousculade et souvenir, une fois par jour, dette et souvenirs limités, bornes, équipe (228 tests).
 
+- Réseau : délai ENet avant de considérer un joueur parti porté à 15 – 45 s (5 s par défaut) : la partie à 4 de la
+  CI perdait un client sous la charge (personnages plus lourds depuis #115).
+
 **En suspens**
 - Les valeurs (−15, +8…) sont un premier réglage ; les répliques (#125) et la popularité (#126) vont s'en servir.
 

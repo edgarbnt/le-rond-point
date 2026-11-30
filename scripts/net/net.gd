@@ -5,6 +5,10 @@ extends Node
 
 const PORT := 7350
 const MAX_PLAYERS := 4
+## Délais avant de considérer qu'un joueur est parti (ms) : ENet coupe par défaut au bout de 5 s sans réponse, ce qui
+## arrive sur une machine lente qui charge le village ou fait tourner plusieurs jeux (CI) ; on laisse 15 à 45 s.
+const TIMEOUT_MIN := 15000
+const TIMEOUT_MAX := 45000
 
 var last_message := ""  ## message à afficher au retour au menu (ex. « L'hôte a quitté »)
 
@@ -14,6 +18,8 @@ func host(port := PORT) -> Error:
 	var err := peer.create_server(port, MAX_PLAYERS - 1)
 	if err == OK:
 		multiplayer.multiplayer_peer = peer
+		if not multiplayer.peer_connected.is_connected(_patient):
+			multiplayer.peer_connected.connect(_patient)
 	return err
 
 
@@ -22,7 +28,16 @@ func join(address: String, port := PORT) -> Error:
 	var err := peer.create_client(address, port)
 	if err == OK:
 		multiplayer.multiplayer_peer = peer
+		_patient(1)
 	return err
+
+
+## Laisse à ce joueur (ou à l'hôte, vu d'un client) le temps de répondre (TIMEOUT_MIN à TIMEOUT_MAX).
+func _patient(id: int) -> void:
+	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	var p := enet.get_peer(id) if enet != null else null
+	if p != null:
+		p.set_timeout(0, TIMEOUT_MIN, TIMEOUT_MAX)
 
 
 func leave() -> void:
