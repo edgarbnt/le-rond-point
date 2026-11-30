@@ -13,6 +13,8 @@ var door_width := 1.4
 var wall_color := Palette.WALL
 var roof_color := Palette.ROOF
 var sign_text := ""
+var shutters := Color.TRANSPARENT  ## couleur des volets (transparent : pas de volets)
+const ROOF_H := 1.3
 var walls: Node3D  ## abaissés quand on est dedans
 var roof: Node3D  ## caché quand on est dedans
 var inside: Node3D  ## l'intérieur (toujours visible)
@@ -42,14 +44,25 @@ func build() -> void:
 	_wall(Vector2(hw, -hd), Vector2(hw, hd))
 	_wall(Vector2(-hw, hd), Vector2(-door_width / 2.0, hd))  # façade, de part et d'autre de la porte
 	_wall(Vector2(door_width / 2.0, hd), Vector2(hw, hd))
-	var lintel := village.box(Vector3(door_width, 0.45, WALL_T), Vector3(0, height - 0.225, hd), wall_color, false, roof)
+	# visuel B « formes et courbes » (ticket #153) : linteau, encadrement de porte en pierre, corniche, pignons,
+	# toit à tuiles rondes, fenêtres en arche, enseigne biseautée, soubassement (sauf devant la porte)
+	var lintel := Shapes.cbox(roof, Vector3(door_width + 0.3, 0.45, WALL_T + 0.06), Vector3(0, height - 0.225, hd), wall_color, 0.04)
 	lintel.name = "Linteau"
-	var r := village.prism(Vector3(size.x + 0.5, 1.3, size.y + 0.4), Vector3(0, height, 0), roof_color, roof)
+	for s: float in [-1.0, 1.0]:
+		Shapes.cbox(walls, Vector3(0.16, height - 0.45, 0.24), Vector3(s * (door_width / 2.0 + 0.08), (height - 0.45) / 2.0, hd), Palette.STONE, 0.04)
+	Shapes.cbox(roof, Vector3(size.x + 0.16, 0.12, size.y + 0.16), Vector3(0, height + 0.02, 0), Palette.WALL_INNER, 0.04)
+	HouseStyle.gables(roof, size.x, size.y, height + 0.08, ROOF_H, wall_color)
+	HouseStyle.roof(roof, size.x, size.y, height + 0.08, ROOF_H, roof_color, roof_color.darkened(0.15))
+	for side: Array in [[Vector2(-hw, -hd), Vector2(hw, -hd)], [Vector2(-hw, -hd), Vector2(-hw, hd)], [Vector2(hw, -hd), Vector2(hw, hd)]]:
+		var a: Vector2 = side[0]
+		var b: Vector2 = side[1]
+		Shapes.cbox(walls, Vector3(maxf(absf(b.x - a.x), 0.26), 0.35, maxf(absf(b.y - a.y), 0.26)),
+			Vector3((a.x + b.x) / 2.0, 0.175, (a.y + b.y) / 2.0), Palette.STONE, 0.05)
 	if sign_text != "":
-		village.box(Vector3(maxf(1.4, sign_text.length() * 0.16), 0.36, 0.05), Vector3(0, height - 0.45, hd + 0.1), Palette.PAPER, false, roof)
-		village.label(sign_text, Vector3(0, height - 0.45, hd + 0.13), 34, Palette.INK, roof, Fonts.title())
-	for s: float in [-1.0, 1.0]:  # deux fenêtres en façade
-		village.box(Vector3(0.6, 0.6, 0.04), Vector3(s * (hw * 0.55 + 0.2), 1.45, hd + 0.09), Palette.WINDOW, false, roof)
+		Shapes.cbox(roof, Vector3(maxf(1.4, sign_text.length() * 0.16), 0.38, 0.06), Vector3(0, height - 0.45, hd + 0.1), Palette.PAPER, 0.03)
+		village.label(sign_text, Vector3(0, height - 0.45, hd + 0.14), 34, Palette.INK, roof, Fonts.title())
+	for s: float in [-1.0, 1.0]:  # deux fenêtres en arche en façade
+		HouseStyle.arched_window(roof, s * (hw * 0.55 + 0.2), 1.3, hd + 0.05, shutters, false)
 	var area := Area3D.new()
 	area.name = "Dedans"
 	var shape := CollisionShape3D.new()
@@ -74,7 +87,7 @@ func _child(n: String) -> Node3D:
 func _wall(a: Vector2, b: Vector2) -> void:
 	var s := Vector3(maxf(absf(b.x - a.x), WALL_T), height, maxf(absf(b.y - a.y), WALL_T))
 	var p := Vector3((a.x + b.x) / 2.0, height / 2.0, (a.y + b.y) / 2.0)
-	village.box(s, p, wall_color, false, walls)
+	Shapes.cbox(walls, s, p, wall_color, 0.05)  # visuel B : arêtes biseautées
 	village._solid(s, global_transform * p, rotation.y)
 
 
