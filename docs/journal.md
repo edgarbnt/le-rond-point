@@ -3,6 +3,21 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 29/11/2026 · Solo : tous les pouvoirs et le stagiaire (ticket #93)
+
+**Fait**
+- En solo (depuis le menu, ou `--stagiaire`), le stagiaire suit le joueur (chemise blanche, « Stagiaire » au-dessus
+  de la tête). Face à lui : « Donner au stagiaire » lui passe le document du dessus de la pile ; « Reprendre (stagiaire) »
+  le reprend. Il ne fait rien d'autre. C'est un personnage de joueur conduit par le jeu : il porte une pile comme un
+  joueur. Pas de défi secret pour lui.
+- En solo, tous les rôles et tous les pouvoirs (#91, #92).
+- La journée 1 se joue seul de bout en bout : `partie-journee1` joue aussi la journée en solo avec le stagiaire (CI).
+- Tests : il prend et rend un document, il suit le joueur. Capture `42-stagiaire`.
+
+**Décisions notables**
+- Pas de prénom pour le stagiaire, et une tenue neutre dans la palette (pas de nouveau personnage à décider).
+- Il ne tient pas encore le bureau de vote du dimanche (fiche 01) : en solo, le joueur fait voter lui-même.
+
 ## 29/11/2026 · Pouvoirs exclusifs des rôles (ticket #92)
 
 **Fait**

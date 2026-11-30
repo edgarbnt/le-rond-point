@@ -19,6 +19,7 @@ var objects: Props
 var quests: QuestEngine
 var days: Days
 var serie := ""
+var solo := false  ## en solo (ticket #93) : le joueur fait aussi ce que faisait le client
 var _t := -1.0
 var _done := {}
 var _report_at := -1.0
@@ -31,6 +32,8 @@ func _init() -> void:
 func _physics_process(delta: float) -> void:
 	var me := _me()
 	var other := _other()
+	if solo and me != null:
+		other = me
 	if me == null or other == null:
 		if _t > 0.0 and multiplayer.is_server():
 			_t += delta
@@ -46,7 +49,7 @@ func _physics_process(delta: float) -> void:
 		if serie != "" and multiplayer.is_server():
 			_shot("1-cinematique", 0.0)
 		_skip_later(main)
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or (solo and other != me):
 		return
 	var step := quests.step_index if quests.quest_id == "campagne" else -1
 	if step == 0 and _t > 3.0 and _once("campagne"):
@@ -63,7 +66,8 @@ func _physics_process(delta: float) -> void:
 		_shot("6-six-mois-plus-tard", 1.0)
 	if (int(days.current_day().get("numero", 0)) == 2 and quests.quest_id == "detr" or _t > TIMEOUT) and _once("rapport"):
 		_report_at = _t
-		_rpc_report.rpc_id(other.peer_id)
+		if other != me:
+			_rpc_report.rpc_id(other.peer_id)
 		_report()
 	if _report_at >= 0.0 and _t > _report_at + (3.0 if serie != "" else 1.5):
 		get_tree().quit()
@@ -88,7 +92,10 @@ func _campaign(me: Player, other: Player) -> void:
 			habitants.append(i)
 	for i in 3:  # le client reçoit trois tracts et va voir trois habitants
 		objects.pick(other.peer_id, (tracts[3 + i] as Prop).prop_id, false)
-	_rpc_convince.rpc_id(other.peer_id, habitants.slice(0, 3))
+	if other == me:
+		_rpc_convince(habitants.slice(0, 3))
+	else:
+		_rpc_convince.rpc_id(other.peer_id, habitants.slice(0, 3))
 	for p in objects.all():
 		if p.doc_type == "affiche":
 			p.teleport(Transform3D(Basis.IDENTITY, Vector3(4.3, 0.04, -3.0)))
@@ -121,7 +128,10 @@ func _sunday(other: Player) -> void:
 	for p in objects.all():
 		if p.doc_type == "liste_emargement":
 			p.teleport(Transform3D(Basis.IDENTITY, Village.VOTE_TABLE + Vector3(0.45, 0.8, 0)))
-	_rpc_vote.rpc_id(other.peer_id)
+	if other == _me():
+		_rpc_vote()
+	else:
+		_rpc_vote.rpc_id(other.peer_id)
 	if serie != "":
 		_shot("3-dimanche", 1.2)
 
@@ -188,6 +198,6 @@ func _me() -> Player:
 
 func _other() -> Player:
 	for p in players.get_children():
-		if p is Player and not (p as Player).is_local():
+		if p is Player and not (p as Player).is_local() and not p is Intern:
 			return p
 	return null
