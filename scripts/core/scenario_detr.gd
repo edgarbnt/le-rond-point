@@ -49,6 +49,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if _t >= GIVE_AT and _once("donner"):
 		objects.pick(other.peer_id, "carrefour_orange", false)
+		var count := objects.spawn_document("comptage_trafic", other.global_position + Vector3.UP, {"resultat": TrafficCount.RESULT})
+		objects.pick(other.peer_id, count.prop_id, false)  # comme au bout du clicker
+		quests.notify("tuyau_decroche", other.peer_id)  # le tuyau compteur, arraché au premier tracteur
 	if _t >= GO_AT and _once("aller"):
 		_rpc_show_plan.rpc_id(other.peer_id)
 	if quests.step_index == 1 and not _done.has("affiner") and not _done.has("vu_affiner"):
@@ -176,12 +179,14 @@ func _rpc_show_plan() -> void:
 	var to := calculo.global_position - me.global_position
 	me.model.rotation.y = atan2(to.x, to.z)  # face à lui
 	await get_tree().create_timer(0.8).timeout  # l'hôte voit le joueur arriver
-	var stack: Array[Prop] = objects.carried_by(me.peer_id)["pile"]
-	if stack.is_empty():
-		Log.warn("scenario", "Le client n'a pas le plan de situation")
-		return
-	quests.request_give(stack.back().prop_id, village.all_npcs.find(calculo))
-	Log.info("scenario", "Le client montre le plan de situation à M. Calculo")
+	for i in 2:  # le comptage, puis le plan de situation
+		var stack: Array[Prop] = objects.carried_by(me.peer_id)["pile"]
+		if stack.is_empty():
+			Log.warn("scenario", "Le client n'a plus rien à donner à M. Calculo")
+			return
+		quests.request_give(stack.back().prop_id, village.all_npcs.find(calculo))
+		await get_tree().create_timer(0.6).timeout
+	Log.info("scenario", "Le client donne le comptage et montre le plan de situation à M. Calculo")
 
 
 ## Client : écrire son rapport et partir.

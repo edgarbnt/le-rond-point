@@ -204,6 +204,7 @@ func _ready() -> void:
 	add_child(mail)
 	roster = Roster.new()  # « Equipe » : rôles, prénoms, apparences (ticket #90)
 	add_child(roster)
+	add_child(TrafficCount.new())  # « Comptage » : le tracteur, le tuyau compteur, le clicker (ticket #106)
 	var scrutin := Scrutin.new()  # « Scrutin » : le bureau de vote du dimanche (ticket #79)
 	add_child(scrutin)
 	lunch = LunchBreak.new()  # « PauseDejeuner » : pétanque et boulettes (ticket #38)

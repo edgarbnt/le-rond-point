@@ -3,6 +3,25 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Estimer le projet : comptage du trafic et plan de situation (ticket #106)
+
+**Fait**
+- Un tracteur traverse la RD 12 toutes les 20 s de jeu ; sa position se calcule à partir de l'heure synchronisée
+  (même endroit sur tous les ordinateurs, rien de plus à envoyer).
+- Le tuyau compteur (nouvel objet, posé par la quête DETR devant la mairie) : posé en travers de la RD 12, il se
+  décroche au premier tracteur (objectif « tuyau », si c'est l'agent qui l'a posé). Puis le clicker sur la chaise
+  pliante au bord du carrefour (l'agent, exclusif) : au tracteur suivant, la feuille « Comptage du trafic »
+  (« 1 tracteur toutes les 4 minutes ») arrive dans les mains, et l'agent : « Je le savais. »
+- La secrétaire générale imprime le plan de situation depuis le cadastre, à l'ordinateur (exclusif ; les autres :
+  « Identifiant ou mot de passe incorrect »).
+- Quête DETR, étape 1 : M. Calculo veut le comptage **et** le plan (fiche 02, étape 1).
+- Tests : le tracteur passe régulièrement ; le tuyau se décroche ; le clicker (agent) ; l'impression (secrétaire).
+  `partie-detr` mise à jour. Captures `44-tuyau-compteur`, `45-tracteur`.
+
+**Décisions notables**
+- Le plan de situation qui traîne près du carrefour (depuis #65) est gardé : il sert aux captures et aux tests de
+  coop ; l'impression en fait d'autres exemplaires.
+
 ## 30/11/2026 · Parties à 1, 2, 3 et 4 joueurs, clôture du palier P7 (ticket #95)
 
 **Fait**

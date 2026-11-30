@@ -18,7 +18,7 @@ const HINT_GIVER := "secretaire"
 const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai"]
 const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
 const ACTIONS := ["donner_document", "poser_documents", "dire", "popularite", "budget", "evenement", "changer_date",
-	"ouvrir_scrutin", "fin_de_journee", "popularite_de_depart"]
+	"ouvrir_scrutin", "fin_de_journee", "popularite_de_depart", "poser_objet"]
 
 ## État synchronisé (écrit par l'hôte).
 var quest_id := ""
@@ -454,6 +454,11 @@ func _act(a: Dictionary) -> void:
 			if state != null:
 				state.popularity = GameState.starting_popularity(state.popularity, state.start_range)
 				Log.info("quetes", "Popularité de départ : %.1f %%" % state.popularity)
+		"poser_objet":  # un objet neuf posé là (le tuyau compteur…) : {objet, position}
+			var props := Props.current()
+			var at: Array = a.get("position", [0, 0.3, 0])
+			if props != null and Props.current().find("%s_1" % a.get("objet", "")) == null:
+				props.spawn_object(str(a.get("objet", "")), Vector3(float(at[0]), float(at[1]), float(at[2])))
 		"ouvrir_scrutin":
 			var sc := Scrutin.current()
 			if sc != null:
