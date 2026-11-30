@@ -185,14 +185,14 @@ case "$cmd" in
       done
       for pid in $pids; do wait "$pid" || true; done
       wait "$host_pid" || true
-      got="$(grep -o "EQUIPE_TEST .*" "$logs/hote$n.txt" | head -1 | sed 's/EQUIPE_TEST //')"
+      got="$(grep -o "EQUIPE_TEST .*" "$logs/hote$n.txt" | head -1 | sed 's/EQUIPE_TEST //' || true)"
       same=oui
       for c in $(seq 2 $n); do
-        theirs="$(grep -o "EQUIPE_TEST .*" "$logs/client$n-$c.txt" | head -1 | sed 's/EQUIPE_TEST //')"
+        theirs="$(grep -o "EQUIPE_TEST .*" "$logs/client$n-$c.txt" | head -1 | sed 's/EQUIPE_TEST //' || true)"
         if [ "$theirs" != "$got" ]; then
           same=non
           echo "    client $c : « $theirs »"
-          grep -E "ERROR|reseau" "$logs/client$n-$c.txt" | tail -4 | sed 's/^/      /'
+          grep -E "ERROR|reseau|RAPPORT" "$logs/client$n-$c.txt" | tail -5 | sed 's/^/      /' || true
         fi
       done
       echo "--- à $n joueur(s) : « $got » (attendu « $want »), identique chez les clients : $same"
