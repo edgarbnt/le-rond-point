@@ -121,7 +121,20 @@ case "$cmd" in
     echo "--- boule de pétanque : écart hôte / client = ${ecart_b:-inconnu} m ; ardoise : « $(ard "$logs/hote2.txt") » / « $(ard "$logs/client2.txt") »"
     petanque_ok="$(awk -v e="${ecart_b:-99}" 'BEGIN { print (e < 0.3 ? "oui" : "non") }')"
     [ "$(ard "$logs/hote2.txt")" = "$(ard "$logs/client2.txt")" ] || petanque_ok=non
-    grep -q "COOP OK" "$logs/hote.txt" && grep -q "COOP OK" "$logs/client.txt" && [ "$objets_ok" = "oui" ] && [ "$lancer_ok" = "oui" ] && [ "$pile_ok" = "oui" ] && [ "$stats_ok" = "oui" ] && [ "$chaise_ok" = "oui" ] && [ "$emote_ok" = "oui" ] && [ "$doc_ok" = "oui" ] && [ "$quete_ok" = "oui" ] && [ "$jour_ok" = "oui" ] && [ "$pop_ok" = "oui" ] && [ "$defi_ok" = "oui" ] && [ "$petanque_ok" = "oui" ] && [ "$equipe_ok" = "oui" ] && echo "Coop : OK" || { echo "Coop : ÉCHEC"; exit 1; } ;;
+    # partie reprise (ticket #94) : une journée finie en solo est enregistrée ; l'hôte la reprend, le client voit le
+    # même budget et la journée suivante
+    "$BIN" --headless --path "$ROOT" -- --solo --jour=2 --budget=111000 --fin-de-journee=1 --sauvegarde="$logs/partie.json" \
+      --quit-at=4 >"$logs/solo3.txt" 2>&1 || true
+    "$BIN" --headless --path "$ROOT" -- --host --reprendre --sauvegarde="$logs/partie.json" --net-report=8 --expect-players=2 \
+      --expect-jour=3 --quit-at=9 >"$logs/hote3.txt" 2>&1 &
+    host_pid=$!
+    sleep 2
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=2 --net-report=5 --expect-players=2 --expect-budget=111000 \
+      --expect-jour=3 --quit-at=6 >"$logs/client3.txt" 2>&1 || true
+    wait "$host_pid" || true
+    reprise_ok="$(grep -q "COOP OK" "$logs/client3.txt" && grep -q "Partie reprise" "$logs/hote3.txt" && echo oui || echo non)"
+    echo "--- partie reprise, vue par le client (journée 3, budget 111 000 €) : $reprise_ok"
+    grep -q "COOP OK" "$logs/hote.txt" && grep -q "COOP OK" "$logs/client.txt" && [ "$objets_ok" = "oui" ] && [ "$lancer_ok" = "oui" ] && [ "$pile_ok" = "oui" ] && [ "$stats_ok" = "oui" ] && [ "$chaise_ok" = "oui" ] && [ "$emote_ok" = "oui" ] && [ "$doc_ok" = "oui" ] && [ "$quete_ok" = "oui" ] && [ "$jour_ok" = "oui" ] && [ "$pop_ok" = "oui" ] && [ "$defi_ok" = "oui" ] && [ "$petanque_ok" = "oui" ] && [ "$equipe_ok" = "oui" ] && [ "$reprise_ok" = "oui" ] && echo "Coop : OK" || { echo "Coop : ÉCHEC"; exit 1; } ;;
   partie-a-deux)
     # partie scriptée à 2 (ticket #33) : passe, tampon, bousculade ; statistiques identiques des deux côtés.
     # SERIE=/dossier : l'hôte joue avec un écran virtuel et prend une capture à chaque étape (plus lent).

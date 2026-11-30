@@ -5,6 +5,7 @@ extends CanvasLayer
 ## en réseau local. Navigation au clavier et à la manette (actions ui_* du moteur).
 
 signal solo_requested
+signal resume_requested  ## « Reprendre la partie » (la dernière sauvegarde, ticket #94)
 signal host_requested
 signal join_requested(address: String)
 
@@ -42,6 +43,10 @@ func _ready() -> void:
 	col.add_child(solo)
 	var host := _button("Héberger une partie", func() -> void: host_requested.emit())
 	col.add_child(host)
+	var resume: Button = null
+	if SaveGame.exists():  # une partie enregistrée : on la reprend (en hébergeant, les amis peuvent revenir)
+		resume = _button("Reprendre la partie", func() -> void: resume_requested.emit())
+		col.add_child(resume)
 	col.add_child(_spacer(2))
 	col.add_child(_small("ADRESSE DE L'HÔTE", MUTED, Fonts.mono_bold(), 11))
 	var row := HBoxContainer.new()
@@ -64,10 +69,10 @@ func _ready() -> void:
 	col.add_child(_status)
 	col.add_child(_small("Réseau local : tout le monde sur le même Wi-Fi. L'hôte donne son adresse : elle s'affiche au lancement de la partie, puis avec F3.", MUTED, Fonts.text(), 12))
 	# navigation au clavier et à la manette : de haut en bas, puis de gauche à droite sur la ligne d'adresse
-	_chain([solo, host, _address])
+	_chain([solo, host, resume, _address] if resume != null else [solo, host, _address])
 	_address.focus_neighbor_right = _address.get_path_to(join)
 	join.focus_neighbor_left = join.get_path_to(_address)
-	join.focus_neighbor_top = join.get_path_to(host)
+	join.focus_neighbor_top = join.get_path_to(resume if resume != null else host)
 	join.focus_neighbor_bottom = join.get_path_to(solo)
 	_address.focus_neighbor_bottom = _address.get_path_to(solo)
 	solo.focus_neighbor_top = solo.get_path_to(_address)

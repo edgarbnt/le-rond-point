@@ -3,6 +3,20 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Sauvegarde entre les journées (ticket #94)
+
+**Fait**
+- À chaque fin de journée (carton d'ellipse), l'hôte enregistre la partie dans `user://partie.json` (JSON lisible,
+  version 1) : journée à reprendre, budget, popularité, quête et étape, cases remplies des documents, statistiques,
+  défis déjà tirés, prénoms par place.
+- Menu : « Reprendre la partie » (si une sauvegarde existe) : la partie est hébergée au début de la journée suivante,
+  les amis peuvent la rejoindre (lobby). Une sauvegarde illisible, abîmée ou d'une autre version : avertissement clair et
+  nouvelle partie.
+- Les tests, captures et parties scriptées n'écrasent jamais la vraie sauvegarde (seulement un fichier donné avec
+  `--sauvegarde=`). `--reprendre` pour les tests.
+- Tests : enregistrer puis recharger redonne la même partie ; une sauvegarde abîmée ne se charge pas. Test de coop :
+  une journée finie en solo est reprise par un hôte, le client voit la journée 3 et le même budget.
+
 ## 29/11/2026 · Solo : tous les pouvoirs et le stagiaire (ticket #93)
 
 **Fait**

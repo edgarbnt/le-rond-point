@@ -73,6 +73,8 @@ extends Node3D
 ##   --equipe=Camille:2:3       le joueur local demande ce prénom, cette couleur et cette coiffure (test de coop)
 ##   --expect-equipe            avec --net-report : EQUIPE_TEST (l'équipe vue d'ici), comparée par coop-test
 ##   --stagiaire                en solo : le stagiaire (sans passer par le menu)
+##   --sauvegarde=/chemin.json  le fichier de sauvegarde (sinon user://partie.json)
+##   --reprendre                (hôte) reprend la partie enregistrée (test de coop)
 ##   --sans-cinematique         (hôte) pas de cinématique d'ouverture à la journée 1
 ##   --horloge-arretee          (hôte) l'heure ne tourne pas (elle est toujours arrêtée pendant une capture)
 ##   --fin-de-journee=2         (hôte) il est 17h à 2 s : carton d'ellipse, puis journée suivante (captures, tests)
@@ -110,6 +112,7 @@ var challenges: Challenges
 var roster: Roster
 var lobby: Lobby
 var _use_lobby := false
+var _resume := {}  ## la sauvegarde à reprendre (ticket #94), {} pour une nouvelle partie
 var lunch: LunchBreak
 var _boules_thrown := 0
 var _boule_next := -1.0
@@ -213,6 +216,11 @@ func _ready() -> void:
 	days.season_override = str(_args.get("saison", ""))
 	add_child(days)
 	days.day_started.connect(_on_day_started)
+	days.day_ended.connect(_on_day_ended)
+	if _args.has("sauvegarde"):
+		SaveGame.path = str(_args["sauvegarde"])
+	if _args.has("reprendre"):
+		_resume = SaveGame.read()
 	challenges = Challenges.new()  # « Defis » : un défi secret par joueur et par journée (ticket #37)
 	challenges.players_root = players
 	challenges.stats = stats
@@ -275,6 +283,11 @@ func _show_menu() -> void:
 	menu.solo_requested.connect(_start_solo)
 	menu.host_requested.connect(_start_host)
 	menu.join_requested.connect(_start_join)
+	menu.resume_requested.connect(func() -> void:
+		_resume = SaveGame.read()
+		if _resume.is_empty():
+			_fail("Cette sauvegarde est illisible : nouvelle partie.")
+		_start_host())
 
 
 func _close_menu() -> void:
@@ -457,6 +470,14 @@ func _play_cinematic(me: Player) -> void:
 			days.cinematic = false
 			days.running = _clock_after_cinematic)
 	cinematic.play(ambiance, str(_args.get("cinematique-depuis", "")))
+
+
+## Hôte : 17h, fin de journée : la partie est enregistrée pour reprendre à la suivante (ticket #94).
+func _on_day_ended(index: int) -> void:
+	var automated := ["scenario", "net-report", "quit-at", "screenshot"].any(func(k: String) -> bool: return _args.has(k))
+	if multiplayer.is_server() and index + 1 < days.days.size() and (_args.has("sauvegarde") or not automated):
+		# (les tests et les captures n'écrasent jamais la vraie sauvegarde : seulement un fichier donné)
+		SaveGame.write(SaveGame.snapshot(index + 1, game_state, quests, objects, stats, challenges, roster))
 
 
 ## Une journée commence (sur tous les ordinateurs) : l'hôte lance sa quête si aucune n'est en cours (ticket #76).
@@ -648,7 +669,11 @@ func _physics_process(delta: float) -> void:
 			roster.request("coiffure", int(e[2]) - 1)
 	if me != null and not _quest_started and multiplayer.is_server() and roster.started:
 		_quest_started = true  # la partie commence : la journée (--jour=N), puis sa quête (--quete= ; « aucune » : rien)
-		days.start_day(maxi(days.index_of(int(_args.get("jour", days.default_day))), 0))
+		if not _resume.is_empty():  # une partie reprise : sa journée, son budget, sa quête… (ticket #94)
+			days.start_day(clampi(int(_resume["journee"]), 0, days.days.size() - 1))
+			SaveGame.restore(_resume, game_state, quests, objects, stats, challenges, roster)
+		else:
+			days.start_day(maxi(days.index_of(int(_args.get("jour", days.default_day))), 0))
 		if _args.has("heure") and Ambiance.parse_hour(str(_args["heure"])) >= 0.0:
 			game_state.hour = Ambiance.parse_hour(str(_args["heure"]))
 		if _args.has("popularite"):  # après la journée 1, qui remet la popularité de campagne
@@ -660,7 +685,7 @@ func _physics_process(delta: float) -> void:
 			_clock_after_cinematic = days.running
 			days.running = false
 		var q := str(_args.get("quete", days.current_day().get("quete", "")))
-		if q != "" and q != "aucune":
+		if q != "" and q != "aucune" and quests.quest.is_empty():
 			quests.start(q, int(_args.get("quete-etape", 0)))
 	if me != null and _args.has("quete-avancer") and not _quest_advanced and multiplayer.is_server() \
 			and me_time >= float(_args["quete-avancer"]):
