@@ -3,6 +3,20 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · La popularité suit les relations (ticket #126)
+
+**Fait**
+- Décision de l'auteur : la popularité devient la moyenne des relations. Mise en œuvre : popularité = opinion
+  publique (campagne, quêtes, lettres de retour : inchangées) + ce que pensent les habitants de l'équipe en moyenne
+  (sympathie moyenne / 2, de −50 à +50 points). Chaque relation qui bouge fait bouger la popularité : renverser Kévin
+  coûte un peu de popularité, aider Monique en rapporte.
+- F3 affiche la part des habitants dans la popularité.
+- Test : la popularité suit une bousculade puis une aide (232 tests). Coop, journée 1, DETR : OK.
+
+**En suspens**
+- L'opinion publique (sans les habitants nommés) reste à part : elle représente les électeurs qu'on ne connaît pas.
+  Quand le village aura plus d'habitants (#130), leur poids grandira tout seul.
+
 ## 30/11/2026 · Les répliques suivent la relation (ticket #125)
 
 **Fait**
