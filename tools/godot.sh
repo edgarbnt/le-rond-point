@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Outil unique pour piloter Godot en ligne de commande (local, CI, Claude Code).
 #   tools/godot.sh test                         lance les tests automatiques
+#   tools/godot.sh decor [assemblage]          contrôle géométrique du décor (traversées, flotte, scintille)
 #   tools/godot.sh shot sortie.png [--args]     capture d'écran (écran virtuel xvfb ; SHOT_SIZE=1920x1080 pour changer la taille)
 #   tools/godot.sh run                          lance le jeu (avec écran)
 #   tools/godot.sh coop-test                    lance un hôte + un client en local et vérifie la coop
@@ -44,6 +45,10 @@ case "$cmd" in
     xvfb-run -a -s "-screen 0 ${size}x24" "$BIN" --rendering-driver opengl3 --resolution "$size" --fixed-fps 10 \
       --path "$PROJECT" -- --screenshot="$out" "$@" 2>&1 | grep -v -E "ALSA|audio|^\s*at: " || true
     [ -f "$out" ] && echo "Capture : $out" ;;
+  decor)
+    # le contrôle géométrique du décor (ticket #160) : traversées, pièces qui flottent, scintillement
+    ensure; import
+    "$BIN" --headless --path "$ROOT" -s res://tools/decor.gd -- "$@" 2>&1 | grep -v -E "^Godot Engine|^$" ;;
   coop-test)
     ensure; import
     logs="$(mktemp -d)"

@@ -3,6 +3,26 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Le contrôle géométrique du décor (ticket #160)
+
+**Fait**
+- Demande de l'auteur : des montants qui traversent la carrosserie, des panneaux qui se transpercent… « comment
+  s'assurer qu'il n'y a aucun bug, mathématiquement ? ». Palier R4 (#160 à #164).
+- `DecorCheck` : chaque pièce d'un assemblage devient le polyèdre convexe de son vrai maillage ; entre deux pièces,
+  le théorème des axes séparateurs donne la profondeur de traversée ou l'écart (exact pour ces formes à facettes).
+  Erreurs : **traverse** (non déclaré), **encastre** (plus profond que déclaré), **flotte** (graphe de contacts jusqu'au
+  sol), **scintille** (faces au même plan, du même côté, qui se recouvrent : intersection exacte des polygones).
+  Encastrements voulus : `DecorCheck.embed(pièce, "Caisse", 0.03)`.
+- `tools/godot.sh decor [assemblage]` : le rapport (une centaine de millisecondes par véhicule).
+- Premier rapport : 301 erreurs (voiture bleue : 38 ; maison : 137), dont les emboîtements voulus à déclarer. Sur la
+  voiture bleue, il voit ce que l'auteur avait vu : toit et montants arrière qui flottent (le biseau de la caisse),
+  pare-chocs qui flottent, roues qui traversent la caisse de 9 cm, montants avant dans le capot.
+- Tests du contrôle lui-même : traversée et profondeur, contact, pièce qui flotte, encastrement déclaré puis trop
+  profond, faces qui scintillent, cube tourné de 45° (2,9 mm d'écart, puis 1,7 cm de recouvrement) (268 tests).
+
+**En suspens**
+- Les corrections : véhicules (#162), bâtiments et mobilier (#163) ; chacun passera dans la liste stricte du test.
+
 ## 30/11/2026 · Graphismes B : nature et mobilier (ticket #155)
 
 **Fait**
