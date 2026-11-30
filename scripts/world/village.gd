@@ -15,7 +15,8 @@ const HOUSE_SCALE := 1.35  ## emprise des maisons (largeur, profondeur)
 const VAN_SCALE := 1.6
 const MAIRIE_MIN := Vector3(-3.5, 0, -9.0)
 const MAIRIE_MAX := Vector3(3.5, 0, -4.0)
-const WORLD_RADIUS := 16.3
+const WORLD_RADIUS := 26.0  ## (16,3 avant le ticket #130 : le village s'est agrandi)
+const GROUND_RADIUS := 26.8
 
 var cutaway: Node3D  ## murs de la mairie, abaissés quand on entre
 var roof: Node3D
@@ -49,6 +50,7 @@ func _ready() -> void:
 	_build_houses()
 	_build_crossroads()
 	_build_cabane()
+	_build_new_places()
 
 
 # ---------------------------------------------------------------- outils
@@ -200,21 +202,22 @@ func npc(role: String, pos: Vector3, rot_y: float, body: Color, hair := Color("5
 # ---------------------------------------------------------------- sol et routes
 
 func _build_ground() -> void:
-	cylinder(17.0, 17.3, 0.6, 40, Vector3(0, -0.3, 0), Palette.GROUND).add_to_group(Ambiance.GROUP_GROUND)
-	cylinder(17.6, 17.6, 0.25, 40, Vector3(0.1, -0.62, -0.1), Palette.GROUND_EDGE)
-	_solid(Vector3(40, 1, 40), Vector3(0, -0.5, 0))
-	for i in 32:  # bord du monde invisible
-		var a := TAU * i / 32.0
+	cylinder(GROUND_RADIUS, GROUND_RADIUS + 0.3, 0.6, 56, Vector3(0, -0.3, 0), Palette.GROUND).add_to_group(Ambiance.GROUP_GROUND)
+	cylinder(GROUND_RADIUS + 0.6, GROUND_RADIUS + 0.6, 0.25, 56, Vector3(0.1, -0.62, -0.1), Palette.GROUND_EDGE)
+	_solid(Vector3(64, 1, 64), Vector3(0, -0.5, 0))
+	for i in 56:  # bord du monde invisible
+		var a := TAU * i / 56.0
 		_solid(Vector3(3.4, 3, 0.4), Vector3(sin(a), 0, cos(a)) * WORLD_RADIUS + Vector3(0, 1.5, 0), a)
 
 
 func _build_roads() -> void:
-	box(Vector3(34, 0.05, ROAD_W), Vector3(0, 0.025, ROAD_Z), Palette.ROAD)
-	box(Vector3(ROAD_W, 0.05, 34), Vector3(ROAD_X, 0.026, 0), Palette.ROAD)
-	prop_floor(Vector3(34, 0.05, ROAD_W), Vector3(0, 0.025, ROAD_Z))
-	prop_floor(Vector3(ROAD_W, 0.05, 34), Vector3(ROAD_X, 0.025, 0))
-	var t := -15.0
-	while t < 16.0:  # pointillés : on les interrompt au carrefour
+	var road_len := 2.0 * GROUND_RADIUS
+	box(Vector3(road_len, 0.05, ROAD_W), Vector3(0, 0.025, ROAD_Z), Palette.ROAD)
+	box(Vector3(ROAD_W, 0.05, road_len), Vector3(ROAD_X, 0.026, 0), Palette.ROAD)
+	prop_floor(Vector3(road_len, 0.05, ROAD_W), Vector3(0, 0.025, ROAD_Z))
+	prop_floor(Vector3(ROAD_W, 0.05, road_len), Vector3(ROAD_X, 0.025, 0))
+	var t := -GROUND_RADIUS + 1.0
+	while t < GROUND_RADIUS - 1.0:  # pointillés : on les interrompt au carrefour
 		if absf(t - ROAD_X) > ROAD_W * 0.8:
 			box(Vector3(0.9, 0.055, 0.1), Vector3(t, 0.03, ROAD_Z), Palette.ROAD_LINE)
 		if absf(t - ROAD_Z) > ROAD_W * 0.8:
@@ -571,3 +574,95 @@ func _build_cabane() -> void:
 	_solid(Vector3(1, 0.6, 1), Vector3(13.1, 0.3, -1.4))
 	box(Vector3(0.9, 0.15, 0.9), Vector3(12.8, 0.08, 0.2), Color("b98856"), true)
 	box(Vector3(0.9, 0.15, 0.9), Vector3(12.8, 0.24, 0.2), Color("b98856"), false, null, 0.2)
+
+
+# ---------------------------------------------------------------- nouveaux lieux (ticket #130, fiche 12)
+
+var buildings := {}  ## nom -> Building (église, boulangerie, café-tabac)
+
+
+## L'église et son clocher au nord, la boulangerie à l'ouest et le café-tabac à l'est, au bord de la RD 12 ; des
+## chemins de pierre jusqu'aux portes. Tout est visitable (vue en coupe), à l'échelle des personnages.
+func _build_new_places() -> void:
+	# l'église, porte vers le village (au sud)
+	var church := _building("Eglise", Vector3(-11.0, 0, -17.5), 0.0, Vector2(5.5, 7.5), 3.4, Color("e6dccb"), Palette.ROOF_DARK, "")
+	for row in 5:  # les bancs, de part et d'autre de l'allée
+		for s: float in [-1.0, 1.0]:
+			box(Vector3(1.8, 0.45, 0.4), Vector3(s * 1.5, 0.225, -1.6 + row * 1.1), Palette.WOOD_DARK, false, church.inside)
+	box(Vector3(1.6, 0.9, 0.8), Vector3(0, 0.45, -3.0), Palette.STONE, false, church.inside)  # l'autel
+	box(Vector3(1.9, 0.06, 1.0), Vector3(0, 0.93, -3.0), Palette.WHITE, false, church.inside)
+	for x: float in [-1.0, 1.0]:  # deux cierges
+		cylinder(0.04, 0.04, 0.3, 6, Vector3(x * 0.6, 1.1, -3.0), Palette.PAPER, church.inside)
+	_solid(Vector3(1.6, 0.9, 0.8), Vector3(-11.0, 0.45, -20.5))
+	var tower := Vector3(-14.9, 0, -14.6)  # le clocher, à l'angle de la façade
+	box(Vector3(2.2, 7.0, 2.2), tower + Vector3(0, 3.5, 0), Color("e6dccb"), true)
+	box(Vector3(1.0, 1.6, 0.06), tower + Vector3(0, 1.6, 1.12), Palette.WOOD_DARK)  # porte du clocher
+	box(Vector3(0.7, 0.9, 0.06), tower + Vector3(0, 5.6, 1.12), Palette.INK)  # l'abat-son
+	cylinder(0.0, 1.7, 2.4, 4, tower + Vector3(0, 8.2, 0), Palette.ROOF_DARK).rotation.y = PI / 4.0  # la flèche
+	cylinder(0.18, 0.18, 0.06, 16, tower + Vector3(0, 4.4, 1.13), Palette.PAPER).rotation.x = PI / 2.0  # l'horloge
+	box(Vector3(1.4, 0.04, 4.8), Vector3(-11.0, 0.03, -11.4), Palette.STONE)  # le chemin jusqu'au village
+	# la boulangerie, porte vers la RD 12
+	var bakery := _building("Boulangerie", Vector3(-17.0, 0, 7.0), PI, Vector2(5.0, 4.0), 2.6, Color("f3e2c4"), Palette.ROOF, "BOULANGERIE")
+	box(Vector3(3.0, 0.95, 0.6), Vector3(0, 0.475, 0.2), Palette.WOOD, false, bakery.inside)  # le comptoir
+	box(Vector3(3.0, 0.05, 0.65), Vector3(0, 0.97, 0.2), Color("e3cda5"), false, bakery.inside)
+	for i in 6:  # baguettes et pains sur le comptoir
+		var bread := box(Vector3(0.5 if i % 2 == 0 else 0.22, 0.08, 0.1 if i % 2 == 0 else 0.22), Vector3(-1.2 + i * 0.48, 1.04, 0.2),
+			Color("d9a441"), false, bakery.inside)
+		bread.rotation.y = 0.3 * (i % 3)
+	box(Vector3(4.2, 1.6, 0.35), Vector3(0, 0.8, -1.7), Palette.WOOD_DARK, false, bakery.inside)  # l'étagère du fond
+	for i in 8:
+		box(Vector3(0.12, 0.6, 0.12), Vector3(-1.8 + i * 0.5, 1.4, -1.55), Color("d9a441"), false, bakery.inside).rotation.z = 0.25
+	_solid_local(bakery, Vector3(3.0, 0.95, 0.6), Vector3(0, 0.475, 0.2))
+	box(Vector3(1.4, 0.04, 2.0), Vector3(-17.0, 0.03, 5.0), Palette.STONE)
+	# le café-tabac, porte vers la RD 12, et sa terrasse
+	var cafe := _building("Cafe", Vector3(17.0, 0, 7.2), PI, Vector2(5.5, 4.2), 2.6, Color("dfe8d0"), Palette.ROOF, "CAFÉ · TABAC")
+	box(Vector3(0.5, 1.05, 3.0), Vector3(-2.0, 0.525, -0.2), Palette.WOOD_DARK, false, cafe.inside)  # le zinc
+	box(Vector3(0.6, 0.05, 3.1), Vector3(-2.0, 1.07, -0.2), Palette.METAL.lightened(0.4), false, cafe.inside)
+	_solid_local(cafe, Vector3(0.5, 1.05, 3.0), Vector3(-2.0, 0.525, -0.2))
+	for t: Vector2 in [Vector2(0.6, -0.8), Vector2(1.6, 0.8)]:  # deux tables dedans
+		_cafe_table(Vector3(t.x, 0, t.y), cafe.inside)
+	var tabac := Node3D.new()  # la carotte du tabac (losange rouge), au-dessus de la porte
+	tabac.position = Vector3(17.0, 2.85, 4.9)
+	add_child(tabac)
+	box(Vector3(0.36, 0.36, 0.06), Vector3.ZERO, Palette.RED, false, tabac).rotation.z = PI / 4.0
+	for t: Vector2 in [Vector2(15.4, 4.75), Vector2(18.6, 4.75)]:  # la terrasse, au bord de la route
+		_cafe_table(Vector3(t.x, 0, t.y), self)
+	box(Vector3(1.4, 0.04, 0.6), Vector3(17.0, 0.03, 4.8), Palette.STONE)
+	for tr: Array in [[-20.5, -10.0], [-17.0, -19.0], [-2.5, -21.0], [20.0, -6.0], [12.0, -19.0], [-21.0, 15.0], [20.5, 14.0],
+			[2.0, 21.5], [-9.0, 21.0], [14.0, 19.5]]:  # quelques arbres de plus autour
+		_extra_tree(Vector3(tr[0], 0, tr[1]))
+
+
+func _building(n: String, at: Vector3, yaw: float, footprint: Vector2, h: float, wall: Color, roof_c: Color, sign: String) -> Building:
+	var b := Building.new(n, at, yaw, footprint, h)
+	b.village = self
+	b.wall_color = wall
+	b.roof_color = roof_c
+	b.sign_text = sign
+	add_child(b)
+	b.build()
+	buildings[n] = b
+	return b
+
+
+## Une collision dans le repère d'un bâtiment.
+func _solid_local(b: Building, size: Vector3, local: Vector3) -> void:
+	_solid(size, b.global_transform * local, b.rotation.y)
+
+
+func _cafe_table(at: Vector3, parent: Node3D) -> void:
+	cylinder(0.04, 0.06, 0.72, 6, at + Vector3(0, 0.36, 0), Palette.METAL, parent)
+	cylinder(0.38, 0.38, 0.04, 10, at + Vector3(0, 0.74, 0), Palette.WHITE, parent)
+	for s: float in [-1.0, 1.0]:  # deux chaises, de part et d'autre (le long de la route, en terrasse)
+		box(Vector3(0.36, 0.42, 0.36), at + Vector3(s * 0.62, 0.21, 0), Palette.BLUE, false, parent)
+
+
+func _extra_tree(pos: Vector3) -> void:
+	var s := (0.9 + _rng.randf() * 0.4) * TREE_SCALE
+	var c: Color = Palette.LEAVES[_rng.randi() % Palette.LEAVES.size()]
+	box(Vector3(0.24, 1.0, 0.24), pos + Vector3(0, 0.5, 0), Palette.TRUNK)
+	for leaf: MeshInstance3D in [box(Vector3(1, 0.9, 1) * s, pos + Vector3(0, 0.95 + 0.45 * s, 0), c, false, null, _rng.randf()),
+			box(Vector3(0.55, 0.5, 0.55) * s, pos + Vector3(0, 0.95 + 1.15 * s, 0), c, false, null, _rng.randf() + 0.7)]:
+		leaf.set_meta("nuance", 0.0)
+		leaf.add_to_group(Ambiance.GROUP_LEAVES)
+	_solid(Vector3(0.4, 2.2, 0.4), pos + Vector3(0, 1.1, 0))
