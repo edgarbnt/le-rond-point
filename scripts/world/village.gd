@@ -190,7 +190,8 @@ func npc(role: String, pos: Vector3, rot_y: float, body: Color, hair := Color("5
 	p.rotation.y = rot_y
 	add_child(p)
 	all_npcs.append(p)
-	_solid(Vector3(0.45, PersonModel.HEIGHT, 0.45), pos + Vector3(0, PersonModel.HEIGHT / 2.0, 0))
+	if not extra.get("marche", false):  # un habitant qui se déplace (ticket #129) n'a pas d'obstacle fixe
+		_solid(Vector3(0.45, PersonModel.HEIGHT, 0.45), pos + Vector3(0, PersonModel.HEIGHT / 2.0, 0))
 	if role != "":
 		npcs[role] = p
 	return p
@@ -443,8 +444,10 @@ func _build_residents() -> void:
 	for h: Dictionary in Residents.all():
 		var a: Dictionary = h.get("apparence", {})
 		var at: Array = h["lieu"]["position"]
+		var options := Residents.look_options(h)
+		options["marche"] = h.has("emploi_du_temps") or h.has("week_end")
 		var p := npc(str(h["pnj"]), Vector3(float(at[0]), 0, float(at[1])), float(h["lieu"].get("angle", 0.0)),
-			Color(str(a.get("corps", "2d55a5"))), Color(str(a.get("cheveux", "5a3f2c"))), Residents.look_options(h))
+			Color(str(a.get("corps", "2d55a5"))), Color(str(a.get("cheveux", "5a3f2c"))), options)
 		p.set_meta("habitant", h["id"])
 		if h.has("parle"):
 			p.add_child(TalkZone.new(str(h["parle"]["replique"]), float(h["parle"].get("rayon", 2.0))))
