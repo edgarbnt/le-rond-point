@@ -13,8 +13,8 @@
 | | |
 |---|---|
 | **Dernière mise à jour** | 30/11/2026 |
-| **Palier en cours** | R1 · Grands personnages (décision de l'auteur, avant la fin de P8) |
-| **Prochaine action** | Fiche 12 « Monde ouvert » (#118) : réponses de l'auteur attendues ; en attendant, P8 (#104) |
+| **Palier en cours** | R2 · Monde ouvert (décision de l'auteur, avant la fin de P8) |
+| **Prochaine action** | R2 : les tickets du monde ouvert (habitants en données, moteur de relations…) |
 | **Version du jeu** | 0.2.0 |
 | **État des tests** | 217 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
 
@@ -31,7 +31,7 @@
 | P6 | Tranche verticale : cinématique + journée 1 (élections) jouable | ✅ |
 | P7 | Lobby, rôles, solo (stagiaire), sauvegarde | ✅ |
 | R1 | Grands personnages : corps détaillé, village à l'échelle, éphéméride à la date réelle | ✅ |
-| R2 | Monde ouvert : relations, quêtes à découvrir, village vivant, liberté | ⏳ |
+| R2 | Monde ouvert : relations, quêtes à découvrir, village vivant, liberté | 🔄 |
 | P8 | Acte « Le projet » (journées 2 – 3) | 🔄 |
 | P9 | Acte « Le budget » (journée 4) | ⏳ |
 | P10 | Acte « Le marché public » (journées 5 – 6) | ⏳ |
@@ -167,13 +167,17 @@ un village à leur échelle, et l'éphéméride à la date réelle. Tickets #115
 - [x] Village à l'échelle des grands personnages (#116)
 - [x] Éphéméride à la date réelle (#117)
 
-## R2 · Monde ouvert ⏳
+## R2 · Monde ouvert 🔄
 
 Décision de l'auteur (30/11/2026) : un jeu très ouvert, « à la GTA » : moteur de relations, quêtes à découvrir,
 village plus grand et vivant, liberté totale (la quête principale n'est jamais obligatoire). Changement du cadrage :
 d'abord une fiche de conception à valider (#118), puis les tickets.
 
-- [ ] Fiche de conception `docs/fiches/12-monde-ouvert.md` (#118, à décider)
+- [x] Fiche de conception `docs/fiches/12-monde-ouvert.md` (#118), validée avec les réponses de l'auteur
+- [ ] Habitants en données (#123), moteur de relations (#124), répliques (#125), popularité = relations (#126)
+- [ ] Plusieurs quêtes et découverte (#127), 10 quêtes secondaires (#128, #133, #134)
+- [ ] Emplois du temps (#129), village agrandi (#130), véhicules (#131), rumeurs (#132)
+- [ ] Partie d'une heure ou libre (#135), reprise à la date réelle (#136)
 
 ## P8 à P13 · Les actes 🔄
 

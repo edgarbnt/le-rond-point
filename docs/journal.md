@@ -3,6 +3,23 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Fiche de conception : le monde ouvert (ticket #118, à décider)
+
+**Fait**
+- `docs/fiches/12-monde-ouvert.md` : proposition pour la demande de l'auteur (« très ouvert, à la GTA ») :
+  - moteur de relations (sympathie, confiance, dette, souvenirs ; relations entre habitants ; rumeurs) ;
+  - quêtes à découvrir (en parlant, en fouillant, au bon endroit au bon moment ; carnet) ;
+  - village plus grand et vivant (nouveaux lieux, emplois du temps) ;
+  - liberté (quête principale jamais obligatoire) ;
+  - ce que ça change dans le cadrage, et un découpage en 10 tickets.
+
+**Décisions de l'auteur** (inscrites dans la fiche et dans `cadrage.md`)
+- Les deux modes : partie libre par défaut, et « partie d'une heure » (proposé par Claude à sa demande).
+- La popularité devient la moyenne des relations.
+- Première version : 10 quêtes secondaires et des véhicules conduisibles.
+- En reprenant une partie, l'éphéméride saute à la date réelle.
+- Tickets du palier R2 : #123 à #136.
+
 ## 30/11/2026 · L'éphéméride à la date réelle (ticket #117)
 
 **Fait**
