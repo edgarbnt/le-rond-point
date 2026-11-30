@@ -3,6 +3,19 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Parties à 1, 2, 3 et 4 joueurs, clôture du palier P7 (ticket #95)
+
+**Fait**
+- P7 « Lobby, rôles, solo, sauvegarde » terminé : lobby (#90), répartition des rôles (#91), pouvoirs exclusifs (#92),
+  solo et stagiaire (#93), sauvegarde (#94).
+- `tools/godot.sh partie-roles` (en CI) : une partie démarre à 1, 2, 3 et 4 joueurs (un hôte et jusqu'à trois clients) ;
+  chacun voit la même équipe, et la répartition est celle du document des rôles (à 4 : maire, secrétaire, agent,
+  adjoint).
+- La synchronisation de l'équipe passe en « toujours, lentement » (0,5 s) : un joueur qui arrive tard la reçoit
+  sûrement. Capture `43-roles-cumules` (seul : les quatre attributs).
+- Tickets du palier P8 (« Le projet », fiche 02) créés : #102 (convocation), #103 (conseillers), #104 (Département),
+  #105 (séance, quorum, vote, délibérations), #106 (comptage du trafic, plan de situation), #107 (clôture).
+
 ## 30/11/2026 · Sauvegarde entre les journées (ticket #94)
 
 **Fait**
