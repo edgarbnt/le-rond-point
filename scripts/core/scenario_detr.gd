@@ -52,6 +52,8 @@ func _physics_process(delta: float) -> void:
 		var count := objects.spawn_document("comptage_trafic", other.global_position + Vector3.UP, {"resultat": TrafficCount.RESULT})
 		objects.pick(other.peer_id, count.prop_id, false)  # comme au bout du clicker
 		quests.notify("tuyau_decroche", other.peer_id)  # le tuyau compteur, arraché au premier tracteur
+		for i in Photocopier.COPIES:  # les convocations, photocopiées et distribuées
+			quests.notify("convocation_distribuee", 1)
 	if _t >= GO_AT and _once("aller"):
 		_rpc_show_plan.rpc_id(other.peer_id)
 	if quests.step_index == 1 and not _done.has("affiner") and not _done.has("vu_affiner"):
