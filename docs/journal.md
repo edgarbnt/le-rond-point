@@ -3,6 +3,17 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · CI : parties réseau robustes sur une petite machine
+
+**Fait**
+- En CI, `partie-roles` échouait parfois à 4 joueurs : cinq jeux tournant à fond sur la petite machine de CI, le réseau
+  étouffait et un client décrochait. Les jeux de `partie-roles` tournent maintenant à 30 images par seconde
+  (`--max-fps 30`).
+- Diagnostic : un client qui part avec l'hôte sans avoir fait son rapport l'écrit quand même ; `partie-roles` affiche
+  ce que voit chaque client en cas d'écart.
+- (Avec #102 : les marques de tampon suivent un personnage refait ; les tests réseau attendent les joueurs au lieu
+  de délais fixes.)
+
 ## 30/11/2026 · Convoquer le conseil municipal (ticket #102)
 
 **Fait**
