@@ -522,7 +522,9 @@ func _play_cinematic(me: Player) -> void:
 ## de l'histoire, pour des résultats identiques d'un jour à l'autre.
 func _date_offset() -> int:
 	if not _resume.is_empty():
-		return int(_resume.get("decalage_date", 0))
+		var automated_resume := ["scenario", "net-report", "quit-at", "screenshot"].any(func(k: String) -> bool: return _args.has(k))
+		return GameState.resume_offset(int(_resume.get("decalage_date", 0)), str(_resume.get("enregistree_le", "")),
+			"" if automated_resume else GameState.today())  # les jours passés sans jouer passent aussi (ticket #136)
 	var first := str(days.days[0]["date"]) if not days.days.is_empty() else "2026-03-14"
 	if _args.has("date"):
 		return GameState.days_between(first, str(_args["date"]))

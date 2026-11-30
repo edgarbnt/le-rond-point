@@ -3,6 +3,14 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Reprise d'une partie à la date réelle (ticket #136)
+
+**Fait**
+- Décision de l'auteur : en reprenant une partie, l'éphéméride saute à la date réelle. La sauvegarde garde la date
+  réelle de l'enregistrement ; à la reprise, le calendrier de la partie avance d'autant (enregistrée le 1er, reprise
+  le 5 : quatre jours ont passé dans le village). Les parties automatiques (tests) ne bougent pas.
+- Fiche 12 mise à jour ; test : reprise quatre jours plus tard, le même jour, vieille sauvegarde, test (254 tests).
+
 ## 30/11/2026 · Les rumeurs (ticket #132)
 
 **Fait**

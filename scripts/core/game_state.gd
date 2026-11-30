@@ -116,6 +116,14 @@ static func days_between(from: String, to: String) -> int:
 	return roundi((b - a) / 86400.0)
 
 
+## Le décalage d'une partie reprise (pur, ticket #136) : l'éphéméride saute à la date réelle, les jours passés sans
+## jouer passent dans le village. Sans date d'enregistrement ou sans date du jour (tests), rien ne bouge.
+static func resume_offset(saved_offset: int, saved_on: String, today_date: String) -> int:
+	if saved_on == "" or today_date == "":
+		return saved_offset
+	return saved_offset + maxi(days_between(saved_on, today_date), 0)
+
+
 ## La date réelle d'aujourd'hui (AAAA-MM-JJ, heure locale).
 static func today() -> String:
 	return Time.get_date_string_from_system()
