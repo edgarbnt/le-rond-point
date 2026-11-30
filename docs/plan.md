@@ -13,8 +13,8 @@
 | | |
 |---|---|
 | **Dernière mise à jour** | 30/11/2026 |
-| **Palier en cours** | R3 · Graphismes B (décision de l'auteur, maquette #150) |
-| **Prochaine action** | Ticket #155 · Graphismes B : nature et mobilier |
+| **Palier en cours** | P8 · Acte « Le projet » (journées 2 et 3) |
+| **Prochaine action** | Ticket #104 · Le Département : Mme Bitumier et la convention |
 | **Version du jeu** | 0.2.0 |
 | **État des tests** | 261 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
 
@@ -32,7 +32,7 @@
 | P7 | Lobby, rôles, solo (stagiaire), sauvegarde | ✅ |
 | R1 | Grands personnages : corps détaillé, village à l'échelle, éphéméride à la date réelle | ✅ |
 | R2 | Monde ouvert : relations, quêtes à découvrir, village vivant, liberté | ✅ |
-| R3 | Graphismes B « formes et courbes » : maisons, bâtiments, véhicules, nature et mobilier | 🔄 |
+| R3 | Graphismes B « formes et courbes » : maisons, bâtiments, véhicules, nature et mobilier | ✅ |
 | P8 | Acte « Le projet » (journées 2 – 3) | 🔄 |
 | P9 | Acte « Le budget » (journée 4) | ⏳ |
 | P10 | Acte « Le marché public » (journées 5 – 6) | ⏳ |
@@ -190,7 +190,7 @@ d'abord une fiche de conception à valider (#118), puis les tickets.
 - [x] Reprise d'une partie à la date réelle (#136)
 - [x] Partie d'une heure ou libre (#135)
 
-## R3 · Graphismes B 🔄
+## R3 · Graphismes B ✅
 
 Décision de l'auteur (30/11/2026, maquette #150) : le visuel **B « formes et courbes »** : moins cubique, plus
 précis, dans la même direction artistique (matière peinte, palette, sans contour), à la hauteur des nouveaux
@@ -199,7 +199,7 @@ personnages. Tickets #152 à #155.
 - [x] Les maisons (#152)
 - [x] Mairie, église et lieux visitables (#153)
 - [x] Les véhicules (#154)
-- [ ] Nature et mobilier (#155)
+- [x] Nature et mobilier (#155)
 
 ## P8 à P13 · Les actes 🔄
 
