@@ -223,6 +223,8 @@ func _greet(npc: PersonModel, id: String, peer: int) -> void:
 		return
 	if g["souvenir"] != "":
 		_cited[g["souvenir"]] = true
+	if not table.has("%s:%d" % [id, place]):
+		record(peer, id, "rencontre")  # désormais dans le carnet du joueur (ticket #127)
 	var h := Residents.by_id(id)
 	var text := str(lines[randi() % lines.size()]).format({"date": short_date(str(g["date"]))})
 	Dialogue.say(npc, text, "%s · %s" % [h["nom"], h.get("metier", "")])

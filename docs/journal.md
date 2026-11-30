@@ -3,6 +3,24 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Plusieurs quêtes, quêtes à découvrir, carnet (ticket #127)
+
+**Fait**
+- Le moteur de quêtes mène la quête principale et des **quêtes secondaires** en même temps : chacune a son
+  QuestEngine (chez l'hôte) ; les événements et les remises de documents leur sont transmis.
+- `SideQuests` (nœud « QuetesSecondaires ») : une quête de data/quetes/ avec « secondaire » et une « decouverte » se
+  découvre en parlant à un habitant, en étant au bon endroit (au bon moment), quand un habitant nous aime assez, ou
+  sur un événement. Jamais de point d'exclamation : « Nouvelle quête dans le carnet (J) ». État synchronisé,
+  enregistré dans la sauvegarde.
+- Nouvelle action de quête « relation » (récompense : un habitant s'en souviendra).
+- **Le carnet** (touche J) : à gauche les quêtes (objectifs cochés), à droite les habitants rencontrés et ce qu'ils
+  pensent de nous (le premier salut d'un habitant l'y fait entrer). Au-dessus des bulles ; le jeu continue derrière.
+- `--decouvrir=id`, `--carnet=1.5` pour les captures ; capture 53.
+- Tests : déclencheurs, découverte et avancement, la quête principale reste la principale, carnet (237 tests).
+
+**En suspens**
+- Les premières vraies quêtes secondaires : #128.
+
 ## 30/11/2026 · La popularité suit les relations (ticket #126)
 
 **Fait**
