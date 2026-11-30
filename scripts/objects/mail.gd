@@ -163,6 +163,8 @@ func platform(doc: Prop) -> void:
 		return
 	if doc.doc_type == "convocation":  # par courriel, à tous les conseillers d'un coup (ticket #102)
 		_convocation_sent(doc.last_carrier, Photocopier.COPIES)
+		if Council.current() != null:
+			Council.current().notify("convocation_courriel")  # Nadia Fibre aime les courriels
 		_platform_says("Convocation envoyée par courriel aux conseillers municipaux.")
 		Log.info("courrier", "Plateforme : convocation envoyée par courriel")
 		return

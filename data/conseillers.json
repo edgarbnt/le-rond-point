@@ -1,0 +1,106 @@
+{
+  "_description": "Les conseillers municipaux (ticket #103), repris de docs/fiches/02-le-projet.md (« Les conseillers municipaux »). pnj : rôle du personnage dans le village. jauge : de 0 (contre) à 100 (pour), au départ. convaincre : le document qui le fait monter (on le lui montre, il ne le garde pas) et de combien ; evenement : ce qui le fait monter dans le jeu. Avec le maire et l'adjoint (joués), le conseil compte 11 membres. La fiche cite aussi trois conseillers « sans lubie » : il y en a deux ici, pour faire 11 (la fiche en compte un de trop).",
+  "seuils": {
+    "pour": 60,
+    "contre": 40
+  },
+  "conseillers": [
+    {
+      "id": "gerard",
+      "nom": "Gérard Pinçon",
+      "fonction": "doyen",
+      "pnj": "conseil_0",
+      "jauge": 20,
+      "lubie": "Plus cher que la salle des fêtes de 1987 ? Je vote contre.",
+      "convaincre": {
+        "document": "plan_financement",
+        "delta": 45
+      },
+      "convaincu": "Et c'est l'État qui paie ?"
+    },
+    {
+      "id": "monique",
+      "nom": "Monique Clocher",
+      "fonction": "comité des fêtes",
+      "pnj": "conseil_1",
+      "jauge": 55,
+      "lubie": "Il faudra une fontaine, au milieu. Une belle.",
+      "convaincu": "Une fontaine, alors."
+    },
+    {
+      "id": "nadia",
+      "nom": "Nadia Fibre",
+      "fonction": "informaticienne",
+      "pnj": "conseil_2",
+      "jauge": 45,
+      "lubie": "Vous pourriez dématérialiser, quand même.",
+      "evenement": {
+        "nom": "convocation_courriel",
+        "delta": 30
+      },
+      "convaincu": "Un courriel ! Enfin."
+    },
+    {
+      "id": "conseiller_a",
+      "nom": "Un conseiller",
+      "fonction": "sans lubie",
+      "pnj": "conseil_3",
+      "jauge": 50,
+      "lubie": "Je vote comme tout le monde.",
+      "majorite": true
+    },
+    {
+      "id": "jean_pierre",
+      "nom": "Jean-Pierre Opposant",
+      "fonction": "opposition municipale",
+      "pnj": "opposant",
+      "jauge": 0,
+      "lubie": "Un rond-point ? C'est une mode. Bonne journée.",
+      "impossible": true
+    },
+    {
+      "id": "sylvie",
+      "nom": "Sylvie Lavande",
+      "fonction": "agricultrice",
+      "pnj": "sylvie",
+      "jauge": 30,
+      "lubie": "Et mes tracteurs, ils passeront ?",
+      "convaincre": {
+        "document": "plan_situation",
+        "delta": 40
+      },
+      "convaincu": "Si les tracteurs passent, je vote pour."
+    },
+    {
+      "id": "kevin",
+      "nom": "Kévin Dumoulin",
+      "fonction": "24 ans",
+      "pnj": "kevin",
+      "jauge": 35,
+      "lubie": "Et la piste de skate, alors ?",
+      "convaincre": {
+        "document": "convocation",
+        "delta": 40
+      },
+      "convaincu": "Vous en parlez au prochain conseil ? Promis ?"
+    },
+    {
+      "id": "bernard",
+      "nom": "Bernard Maillet",
+      "fonction": "artisan",
+      "pnj": "bernard",
+      "jauge": 45,
+      "lubie": "Pendant les travaux, mes clients passeront par où ?",
+      "convaincu": "Une déviation bien signalée, c'est noté."
+    },
+    {
+      "id": "conseiller_b",
+      "nom": "Une conseillère",
+      "fonction": "sans lubie",
+      "pnj": "conseillere_b",
+      "jauge": 50,
+      "lubie": "Je suivrai la majorité.",
+      "majorite": true
+    }
+  ]
+}

@@ -407,6 +407,11 @@ func _build_place() -> void:
 	# Jean-Pierre Opposant, maire sortant : « un rond-point, c'est une mode » (fiche 01). Toujours poli, toujours là.
 	var jp := npc("opposant", Vector3(-1.6, 0, -3.2), 0.3, Color("6d5f4d"), Color("c9c2b8"), {"hair_style": "sides"})
 	jp.add_child(TalkZone.new("opposant_mode", 1.8))
+	# les autres conseillers municipaux (fiche 02, ticket #103) : chacun chez soi, ou presque
+	npc("sylvie", Vector3(13.2, 0, -2.6), -1.2, Color("6aa36f"), Color("8a6a4c"), {"hair_style": "bob"})  # aux champs
+	npc("kevin", Vector3(0.6, 0, 1.4), 2.6, Color("d9a441"), Color("2f2a26"), {"hair_style": "cap"})  # sur la place
+	npc("bernard", Vector3(11.8, 0, 11.4), 3.0, Color("5b6b7a"), Color("c9c2b8"), {"hair_style": "short"})  # son atelier
+	npc("conseillere_b", Vector3(-6.0, 0, -9.4), 0.4, Color("9b6fa8"), Color("5a3f2c"), {"hair_style": "bun"})
 	_build_election_boards()
 	_build_salle_des_fetes()
 	box(Vector3(0.4, 0.7, 0.32), Vector3(-5.6, 0.35, 1.5), Palette.YELLOW, true)  # boîte aux lettres

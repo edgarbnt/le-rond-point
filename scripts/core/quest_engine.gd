@@ -354,6 +354,11 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 	if role == "":
 		role = "habitant"  # un électeur, un passant (ticket #78)
 	var objective := _objective_for(doc, role)
+	var council := Council.current()
+	if objective.is_empty() and council != null and not council.member_for(role).is_empty():
+		# un conseiller municipal : on lui montre le document (il ne le garde pas), sa jauge bouge (ticket #103)
+		Dialogue.say(npc, council.show(peer, role, doc), council.header_for(role))
+		return "montre"
 	var result := give(peer, doc, role, npc_index)
 	if result == "deja":
 		Dialogue.say_line(npc, "remise_deja", role)
