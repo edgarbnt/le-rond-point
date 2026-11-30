@@ -3,9 +3,9 @@ extends Node3D
 ## Caméra 3e personne : suit le joueur, tourne en glissant la souris
 ## (ou au stick droit), monte quand on entre dans un bâtiment en vue en coupe.
 
-const OUT_HEIGHT := 3.3
-const OUT_DIST := 6.0
-const IN_HEIGHT := 5.2
+const OUT_HEIGHT := 4.4  ## (ticket #116) au-dessus des toits des maisons (3,6 m), personnages de 1,4 m
+const OUT_DIST := 6.8
+const IN_HEIGHT := 5.8
 const IN_DIST := 5.4
 
 var target: Node3D

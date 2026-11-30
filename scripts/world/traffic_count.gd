@@ -11,7 +11,7 @@ extends Node3D
 
 const PERIOD := 20.0  ## secondes de jeu entre deux tracteurs
 const CROSSING := 9.0  ## secondes pour traverser
-const ROAD_Z := 2.6  ## voie de la RD 12 où roule le tracteur
+const ROAD_Z := 2.4  ## voie de la RD 12 où roule le tracteur (côté place)
 const X_FROM := -16.0
 const X_TO := 18.0
 const FOLDING_CHAIR := Vector3(9.4, 0, 1.6)  ## la chaise pliante, au bord du carrefour
@@ -33,6 +33,7 @@ func _ready() -> void:
 	add_to_group("comptage")
 	tractor = Node3D.new()
 	tractor.name = "Tracteur"
+	tractor.scale = Vector3.ONE * Cinematic.VEHICLE_SCALE
 	add_child(tractor)
 	_box(Vector3(1.1, 0.6, 0.8), Vector3(0, 0.75, 0), Color("6aa36f"), tractor)
 	_box(Vector3(0.6, 0.6, 0.7), Vector3(-0.3, 1.35, 0), Color("cfe3f2"), tractor)
@@ -102,7 +103,7 @@ func _watch_hoses(x: float) -> void:
 ## Le tuyau est-il posé en travers de la RD 12 ? (sur la chaussée, et perpendiculaire à elle)
 static func across_road(p: Node3D) -> bool:
 	var z := p.global_position.z
-	return z > 1.9 and z < 4.1 and absf(p.global_basis.z.normalized().z) > 0.7 and p.global_position.y < 0.5
+	return z > Village.ROAD_Z - Village.ROAD_W / 2.0 - 0.2 and z < Village.ROAD_Z + Village.ROAD_W / 2.0 + 0.2 and absf(p.global_basis.z.normalized().z) > 0.7 and p.global_position.y < 0.5
 
 
 ## Station : le clicker sur la chaise pliante (l'agent), l'impression du plan à l'ordinateur (la secrétaire).

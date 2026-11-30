@@ -78,3 +78,19 @@ func test_panneaux_stop_face_a_la_route() -> String:
 			msg = "le texte n'est pas devant la plaque"
 	v.queue_free()
 	return msg
+
+
+## Ticket #116 : le décor grandit avec les personnages (1,4 m).
+func test_decor_a_l_echelle_des_personnages() -> String:
+	var h: float = PersonModel.HEIGHT
+	if VillageScript.HOUSE_H < h * 1.5:
+		return "murs des maisons trop bas (%.1f m pour des personnages de %.1f m)" % [VillageScript.HOUSE_H, h]
+	if VillageScript.WALL_H < h * 1.5:
+		return "murs de la mairie trop bas"
+	if VillageScript.LAMP_H < h * 1.5:
+		return "lampadaires trop bas"
+	if 1.45 * VillageScript.VAN_SCALE < h:  # la camionnette (1,45 m avant mise à l'échelle)
+		return "la camionnette est plus petite qu'un personnage"
+	if VillageScript.ROAD_W < 4.0 * 0.6:
+		return "route trop étroite"
+	return ""

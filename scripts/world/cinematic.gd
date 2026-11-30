@@ -11,7 +11,7 @@ extends Node3D
 
 signal finished
 
-const CAR_POS := Vector3(7.45, 0.0, 5.6)  ## au STOP de la VC 3, en venant du nord (vers -z)
+const CAR_POS := Vector3(7.7, 0.0, 6.4)  ## au STOP de la VC 3, en venant du nord (vers -z)
 const SKIP_HOLD := 1.0  ## secondes de touche d'action maintenue pour passer
 const FOG := 0.045  ## brouillard en plus
 const LINES := ["voiture_1", "voiture_2", "voiture_3", "voiture_4", "voiture_5", "voiture_6", "voiture_7"]
@@ -23,6 +23,7 @@ var vehicles: Array[Node3D] = []
 var camera: Camera3D
 var step := ""  ## étape en cours (tests, captures) : « stop », « dialogue », « titre », « fin »
 var line_index := -1
+const VEHICLE_SCALE := 1.45  ## voitures, tracteurs, camions : à l'échelle des personnages de 1,4 m (ticket #116)
 var time_scale := 1.0  ## tests : tout va plus vite
 var _hold := 0.0
 var _done := false
@@ -205,12 +206,12 @@ func _hide_title() -> void:
 ## Caméra : derrière la voiture (-1), ou sur la personne qui parle (0 à 3).
 func _place_camera(who: int) -> void:
 	if who < 0:
-		camera.position = CAR_POS + Vector3(-0.9, 1.9, 4.2)
+		camera.position = CAR_POS + Vector3(-0.5, 2.7, 6.0)
 		camera.look_at(Vector3(7.2, 0.7, 2.8))
 		return
-	var head := people[who].global_position + Vector3(0, 0.95, 0) if people[who].is_inside_tree() else CAR_POS
+	var head := people[who].global_position + Vector3(0, 1.2, 0) if people[who].is_inside_tree() else CAR_POS
 	var side := -1.0 if who % 2 == 0 else 1.0  # du côté de celui qui parle
-	camera.position = CAR_POS + Vector3(side * 2.3, 1.05, -1.3)  # à hauteur de tête, par la vitre
+	camera.position = CAR_POS + Vector3(side * 2.1, 1.35, -2.4)  # à hauteur de tête, par la vitre
 	camera.look_at(head)
 
 
@@ -222,18 +223,21 @@ func _build_car() -> void:
 	car.position = CAR_POS
 	# l'avant de la voiture (-z) regarde le carrefour
 	add_child(car)
-	_box(Vector3(1.3, 0.56, 2.3), Vector3(0, 0.33, 0), Palette.BLUE, car)  # caisse
-	_box(Vector3(1.2, 0.08, 1.15), Vector3(0, 1.12, 0.1), Palette.BLUE, car)  # toit
+	var body := Node3D.new()  # la carrosserie, à l'échelle des personnages (ticket #116)
+	body.scale = Vector3.ONE * VEHICLE_SCALE
+	car.add_child(body)
+	_box(Vector3(1.3, 0.56, 2.3), Vector3(0, 0.33, 0), Palette.BLUE, body)  # caisse
+	_box(Vector3(1.2, 0.08, 1.15), Vector3(0, 1.12, 0.1), Palette.BLUE, body)  # toit
 	for x: float in [-0.58, 0.58]:
 		for z: float in [-0.55, 0.62]:
-			_box(Vector3(0.06, 0.52, 0.06), Vector3(x, 0.84, z), Palette.BLUE, car)  # montants
+			_box(Vector3(0.06, 0.52, 0.06), Vector3(x, 0.84, z), Palette.BLUE, body)  # montants
 		for z: float in [-0.75, 0.75]:
-			_box(Vector3(0.14, 0.36, 0.36), Vector3(x * 1.05, 0.18, z), Color("2a2118"), car)  # roues
+			_box(Vector3(0.14, 0.36, 0.36), Vector3(x * 1.05, 0.18, z), Color("2a2118"), body)  # roues
 	var looks := [  # maire, adjoint, secrétaire, agent (comme dans le lobby)
-		{"role": "maire", "seat": Vector3(-0.3, -0.18, -0.15)},
-		{"role": "adjoint", "seat": Vector3(0.3, -0.18, -0.15)},
-		{"role": "secretaire", "seat": Vector3(-0.3, -0.18, 0.6)},
-		{"role": "agent", "seat": Vector3(0.3, -0.18, 0.6)},
+		{"role": "maire", "seat": Vector3(-0.42, 0.02, -0.25)},
+		{"role": "adjoint", "seat": Vector3(0.42, 0.02, -0.25)},
+		{"role": "secretaire", "seat": Vector3(-0.42, 0.02, 0.85)},
+		{"role": "agent", "seat": Vector3(0.42, 0.02, 0.85)},
 	]
 	for l: Dictionary in looks:
 		var p := PersonModel.new()
@@ -247,9 +251,10 @@ func _build_car() -> void:
 	for spec: Array in [["tracteur", Color("6aa36f"), 5.0], ["camion", Color("e9e1d2"), 7.0], ["tracteur", Color("d9a441"), 4.5]]:
 		var v := Node3D.new()
 		v.name = spec[0]
-		v.position = Vector3(-16, 0, 2.6)
+		v.position = Vector3(-16, 0, 2.3)
 		v.visible = false
 		v.set_meta("vitesse", spec[2])
+		v.scale = Vector3.ONE * VEHICLE_SCALE
 		add_child(v)
 		if spec[0] == "tracteur":
 			_box(Vector3(1.1, 0.6, 0.8), Vector3(0, 0.75, 0), spec[1], v)
