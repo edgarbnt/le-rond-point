@@ -50,7 +50,7 @@ case "$cmd" in
     "$BIN" --headless --path "$ROOT" -- --host --net-report=11 --expect-players=2 --expression=fier --expect-expression=panique --budget=123000 --popularite=61.5 --dire=4 --expect-dialogue --pousser=3.5 --expect-objets=20 --quete=exemple --quete-avancer=4 --expect-quete=1 --jour=3 --expect-jour=3 --expect-defi --equipe=Dominique:2:3 --expect-equipe --remplir=maire_rose:signature --expect-document=secretariat_vert --expect-pousse --expect-lancer --bousculer --expect-chute --expect-tampon --expect-stats --assis=place_chaise --pousser-chaise=4 --expect-chaise --expect-emote --quit-at=13 >"$logs/hote.txt" 2>&1 &
     host_pid=$!
     sleep 2
-    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=7.5 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 --expect-dialogue --expect-objets=20 --expect-quete=1 --expect-jour=3 --expect-defi --equipe=Camille:4:1 --expect-equipe --expect-document=secretariat_vert --expect-pousse --prendre=3.6 --signer=secretariat_vert@4.7 --prendre-aussi=secretariat_dateur --tamponner=4.6 --lancer=4.9 --expect-lancer --expect-chute --expect-tampon --expect-stats --expect-chaise --emote=montrer@5.2 --expect-emote --quit-at=10 >"$logs/client.txt" 2>&1 || true
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --autowalk=3 --net-report=7.5 --expect-players=2 --expression=panique --expect-expression=fier --expect-budget=123000 --expect-dialogue --expect-objets=20 --expect-quete=1 --expect-jour=3 --expect-defi --equipe=Camille:4:1 --expect-equipe --expect-document=secretariat_vert --expect-pousse --prendre=3.6 --signer=secretariat_vert@4.7 --prendre-aussi=secretariat_dateur --tamponner=4.6 --lancer=4.9 --expect-lancer --expect-chute --expect-tampon --expect-stats --expect-chaise --emote=montrer@5.2 --expect-emote --quitter-avec-hote --quit-at=30 >"$logs/client.txt" 2>&1 || true
     wait "$host_pid" || true
     echo "--- hôte";   grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|DOC_TEST|QUETE_TEST|JOUR_TEST|POPULARITE_TEST|DEFI_TEST|PETANQUE_TEST|EQUIPE_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/hote.txt" || true
     echo "--- client"; grep -E "RAPPORT|COOP|OBJET_TEST|LANCER_TEST|PILE_TEST|CHUTE_TEST|TAMPON_TEST|STATS|CHAISE_TEST|EMOTE_TEST|DOC_TEST|QUETE_TEST|JOUR_TEST|POPULARITE_TEST|DEFI_TEST|PETANQUE_TEST|EQUIPE_TEST|PORTE|prend|lance|attrape|tombe|bouscule|lâche|tamponne|ERROR" "$logs/client.txt" || true
@@ -172,14 +172,14 @@ case "$cmd" in
         3) want="J1 maire+adjoint Dominique, J2 secretaire Camille, J3 agent Claude" ;;
         4) want="J1 maire Dominique, J2 secretaire Camille, J3 agent Claude, J4 adjoint Sacha" ;;
       esac
-      "$BIN" --headless --path "$ROOT" -- --host --sans-cinematique --net-report=$((4 + n * 3)) --expect-players=$n \
-        --expect-equipe --quit-at=$((6 + n * 3)) >"$logs/hote$n.txt" 2>&1 &
+      "$BIN" --headless --path "$ROOT" -- --host --sans-cinematique --net-report=3 --expect-players=$n \
+        --expect-equipe --partir-apres-rapport=8 --quit-at=60 >"$logs/hote$n.txt" 2>&1 &
       host_pid=$!
       sleep 2
       pids=""
       for c in $(seq 2 $n); do
-        "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --net-report=$((2 + n * 2)) --expect-players=$n --expect-equipe \
-          --quit-at=$((4 + n * 3)) >"$logs/client$n-$c.txt" 2>&1 &
+        "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --net-report=0.5 --expect-players=$n --expect-equipe \
+          --quitter-avec-hote --quit-at=60 >"$logs/client$n-$c.txt" 2>&1 &
         pids="$pids $!"
         sleep 1.5
       done

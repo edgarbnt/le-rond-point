@@ -18,6 +18,10 @@
 - Tests : le tracteur passe régulièrement ; le tuyau se décroche ; le clicker (agent) ; l'impression (secrétaire).
   `partie-detr` mise à jour. Captures `44-tuyau-compteur`, `45-tracteur`.
 
+- Tests réseau plus robustes sur une machine lente (la CI a échoué sur des délais trop serrés) : avec
+  `--expect-players`, le rapport attend que tous les joueurs (et l'équipe) soient là ; `--quitter-avec-hote` : un client
+  reste jusqu'au départ de l'hôte ; `--partir-apres-rapport` : l'hôte part après son rapport.
+
 **Décisions notables**
 - Le plan de situation qui traîne près du carrefour (depuis #65) est gardé : il sert aux captures et aux tests de
   coop ; l'impression en fait d'autres exemplaires.
