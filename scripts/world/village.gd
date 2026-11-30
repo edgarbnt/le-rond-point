@@ -432,7 +432,8 @@ func _build_place() -> void:
 	_build_residents()  # les habitants nommés (data/habitants.json, ticket #123)
 	_build_election_boards()
 	_build_salle_des_fetes()
-	box(Vector3(0.4, 0.7, 0.32), Vector3(-5.6, 0.35, 1.5), Palette.YELLOW, true)  # boîte aux lettres
+	box(Vector3(0.4, 0.7, 0.32), Vector3(-5.6, 0.35, 1.5), Palette.YELLOW, true)  # boîte aux lettres (on pose dessus)
+	box(Vector3(0.22, 0.03, 0.02), Vector3(-5.6, 0.52, 1.67), Palette.INK)  # la fente
 	prop_floor(Vector3(0.4, 0.02, 0.32), Vector3(-5.6, 0.69, 1.5))  # une chemise posée dessus part au courrier
 	for lx: Array in [[-13.0, 1.8], [-8.0, 4.2], [-3.0, 1.8], [2.0, 4.2], [12.0, 1.8], [5.7, -4.0], [8.3, 9.0]]:
 		_lamp(Vector3(lx[0], 0, lx[1]))
@@ -468,22 +469,49 @@ func _build_residents() -> void:
 			p.add_child(TalkZone.new(str(h["parle"]["replique"]), float(h["parle"].get("rayon", 2.0))))
 
 
+## Un arbre du visuel B (ticket #155) : un tronc qui s'affine, une branche, un houppier en volumes ronds (le
+## feuillage suit les saisons : groupe Ambiance.GROUP_LEAVES, nuance gardée).
+func _tree_shape(pos: Vector3, s: float, c: Color, shade: float, rot: float) -> void:
+	Shapes.cylinder(self, 0.1, 0.17, 1.4, pos + Vector3(0, 0.7, 0), Palette.TRUNK, 8)
+	var branch := Shapes.cbox(self, Vector3(0.5, 0.1, 0.1), pos + Vector3(sin(rot) * 0.15, 1.15, cos(rot) * 0.15), Palette.TRUNK, 0.03)
+	branch.rotation = Vector3(0, rot, 0.5)
+	var blobs := [[Vector3(0, 0.95 + 0.5 * s, 0), 0.6], [Vector3(0.4, 0.95 + 0.32 * s, 0.15), 0.42],
+		[Vector3(-0.36, 0.95 + 0.38 * s, -0.12), 0.44], [Vector3(0.05, 0.95 + 0.9 * s, -0.08), 0.4],
+		[Vector3(-0.15, 0.95 + 0.25 * s, 0.38), 0.36]]
+	for i in blobs.size():
+		var off: Vector3 = (blobs[i][0] as Vector3).rotated(Vector3.UP, rot)
+		var leaf := Shapes.sphere(self, float(blobs[i][1]) * s, pos + Vector3(off.x * s, off.y, off.z * s), c, Vector3(1, 0.85, 1))
+		leaf.set_meta("nuance", shade + (0.06 if i % 2 else 0.0))
+		leaf.add_to_group(Ambiance.GROUP_LEAVES)
+
+
 func _bench(pos: Vector3, rot_y: float) -> void:
 	var g := Node3D.new()
 	g.position = pos
 	g.rotation.y = rot_y
 	add_child(g)
-	box(Vector3(1.1, 0.07, 0.32), Vector3(0, 0.36, 0), Palette.WOOD, false, g)
-	box(Vector3(1.1, 0.28, 0.06), Vector3(0, 0.58, -0.14), Palette.WOOD, false, g)
-	for a: float in [-0.45, 0.45]:
-		box(Vector3(0.07, 0.36, 0.3), Vector3(a, 0.18, 0), Palette.METAL, false, g)
+	for k in 3:  # visuel B (ticket #155) : l'assise et le dossier en lattes, les pieds en fonte
+		Shapes.cbox(g, Vector3(1.1, 0.05, 0.09), Vector3(0, 0.36, -0.1 + k * 0.1), Palette.WOOD, 0.015)
+	for k in 2:
+		Shapes.cbox(g, Vector3(1.1, 0.08, 0.04), Vector3(0, 0.53 + k * 0.13, -0.18 - k * 0.03), Palette.WOOD, 0.015).rotation.x = -0.2
+	for a: float in [-0.46, 0.46]:
+		for z: float in [-1.0, 1.0]:
+			Shapes.cbox(g, Vector3(0.05, 0.4, 0.05), Vector3(a, 0.18, z * 0.1), Palette.METAL, 0.015).rotation.x = z * 0.35
+		Shapes.cbox(g, Vector3(0.05, 0.4, 0.05), Vector3(a, 0.53, -0.18), Palette.METAL, 0.015).rotation.x = -0.2
+		Shapes.cylinder(g, 0.03, 0.03, 0.34, Vector3(a, 0.58, 0.0), Palette.METAL, 10, Vector3(PI / 2.0, 0, 0))
 	_solid(Vector3(1.1, 0.7, 0.4), pos + Vector3(0, 0.35, 0), rot_y)
 
 
 func _lamp(pos: Vector3) -> void:
-	cylinder(0.04, 0.05, LAMP_H, 4, pos + Vector3(0, LAMP_H / 2.0, 0), Palette.METAL)
-	box(Vector3(0.26, 0.1, 0.26), pos + Vector3(0, LAMP_H + 0.05, 0), Palette.METAL)
-	box(Vector3(0.16, 0.04, 0.16), pos + Vector3(0, LAMP_H - 0.01, 0), Color("ffe6a3"))
+	# visuel B (ticket #155) : un socle, un fût rond avec ses anneaux, une lanterne coiffée
+	Shapes.cylinder(self, 0.12, 0.14, 0.3, pos + Vector3(0, 0.15, 0), Palette.METAL, 12)
+	Shapes.cylinder(self, 0.04, 0.06, LAMP_H, pos + Vector3(0, LAMP_H / 2.0 + 0.1, 0), Palette.METAL, 12)
+	for k in 3:
+		Shapes.cylinder(self, 0.07, 0.07, 0.04, pos + Vector3(0, 0.5 + k * 0.7, 0), Palette.METAL.lightened(0.15), 12)
+	Shapes.cylinder(self, 0.16, 0.08, 0.32, pos + Vector3(0, LAMP_H + 0.3, 0), Palette.METAL, 6)
+	Shapes.cylinder(self, 0.12, 0.12, 0.2, pos + Vector3(0, LAMP_H + 0.12, 0), Color("ffe6a3"), 6)
+	Shapes.cylinder(self, 0.0, 0.2, 0.16, pos + Vector3(0, LAMP_H + 0.54, 0), Palette.METAL, 6)
+	Shapes.sphere(self, 0.05, pos + Vector3(0, LAMP_H + 0.66, 0), Palette.METAL)
 	_solid(Vector3(0.15, LAMP_H, 0.15), pos + Vector3(0, LAMP_H / 2.0, 0))
 
 
@@ -495,13 +523,9 @@ func _build_nature() -> void:
 		var i := _rng.randi() % Palette.LEAVES.size()
 		var c: Color = Palette.LEAVES[i]
 		var shade: float = [0.0, 0.1, -0.08][i]  # nuance gardée quand la saison recolore le feuillage
-		box(Vector3(0.24, 1.0, 0.24), pos + Vector3(0, 0.5, 0), Palette.TRUNK)
 		var low_rot := _rng.randf() * 1.5
-		var low := box(Vector3(1, 0.9, 1) * s, pos + Vector3(0, 0.95 + 0.45 * s, 0), c, false, null, low_rot)
-		var top := box(Vector3(0.55, 0.5, 0.55) * s, pos + Vector3(0, 0.95 + 1.15 * s, 0), c, false, null, _rng.randf() * 1.5 + 0.7)
-		for leaf: MeshInstance3D in [low, top]:
-			leaf.set_meta("nuance", shade)
-			leaf.add_to_group(Ambiance.GROUP_LEAVES)
+		_rng.randf()  # (le tirage de l'ancien houppier du haut : le même hasard partout, mêmes arbres qu'avant)
+		_tree_shape(pos, s, c, shade, low_rot)
 		# fleurs ou fruits de saison : quelques petits cubes posés sur le feuillage (cachés par défaut)
 		for k in 3:
 			var a := low_rot + k * TAU / 3.0 + 0.4
@@ -549,7 +573,8 @@ func _build_crossroads() -> void:
 		var a := TAU * i / 8.0
 		var p := Vector3(ROAD_X + cos(a) * 2.2, 0, ROAD_Z + sin(a) * 2.2)
 		box(Vector3(0.3, 0.04, 0.3), p + Vector3(0, 0.07, 0), Color("2a2118"))
-		cylinder(0.0, 0.15, 0.42, 4, p + Vector3(0, 0.3, 0), Palette.ORANGE)
+		cylinder(0.03, 0.16, 0.5, 12, p + Vector3(0, 0.33, 0), Palette.ORANGE)  # cône arrondi, bande blanche (visuel B)
+		cylinder(0.085, 0.1, 0.08, 12, p + Vector3(0, 0.36, 0), Palette.WHITE)
 	var sign := Node3D.new()
 	sign.position = Vector3(10.6, 0, 7.4)
 	sign.rotation.y = -0.5
@@ -682,9 +707,7 @@ func _cafe_table(at: Vector3, parent: Node3D) -> void:
 func _extra_tree(pos: Vector3) -> void:
 	var s := (0.9 + _rng.randf() * 0.4) * TREE_SCALE
 	var c: Color = Palette.LEAVES[_rng.randi() % Palette.LEAVES.size()]
-	box(Vector3(0.24, 1.0, 0.24), pos + Vector3(0, 0.5, 0), Palette.TRUNK)
-	for leaf: MeshInstance3D in [box(Vector3(1, 0.9, 1) * s, pos + Vector3(0, 0.95 + 0.45 * s, 0), c, false, null, _rng.randf()),
-			box(Vector3(0.55, 0.5, 0.55) * s, pos + Vector3(0, 0.95 + 1.15 * s, 0), c, false, null, _rng.randf() + 0.7)]:
-		leaf.set_meta("nuance", 0.0)
-		leaf.add_to_group(Ambiance.GROUP_LEAVES)
+	var r := _rng.randf()
+	_rng.randf()
+	_tree_shape(pos, s, c, 0.0, r * 3.0)
 	_solid(Vector3(0.4, 2.2, 0.4), pos + Vector3(0, 1.1, 0))

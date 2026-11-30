@@ -86,8 +86,10 @@ func _build(shape: String, at: Array) -> Node3D:
 			for c: Array in [[Vector3(0.42, 0, 0.1), 0.3], [Vector3(-0.38, 0, -0.18), 1.1], [Vector3(0.1, 0, 0.34), 2.0]]:
 				_box(n, Vector3(0.1, 0.03, 0.08), (c[0] as Vector3) + Vector3(0, 0.05, 0), Palette.ROAD.darkened(0.25), c[1])
 		"haie":  # une haie bien trop haute (2,6 m), en cubes de feuillage
-			for i in 5:
-				_box(n, Vector3(0.9, 2.6, 0.7), Vector3(i * 0.85 - 1.7, 1.3, 0), Palette.LEAVES[i % 3], 0.05 * (i % 2))
+			for i in 5:  # visuel B (ticket #155) : un pied, et des boules de feuillage
+				_box(n, Vector3(0.82, 1.2, 0.6), Vector3(i * 0.85 - 1.7, 0.6, 0), Palette.LEAVES[i % 3].darkened(0.1), 0.05 * (i % 2))
+				for k in 3:
+					Shapes.sphere(n, 0.5, Vector3(i * 0.85 - 1.7 + (k - 1) * 0.12, 1.3 + k * 0.5, (k % 2) * 0.1), Palette.LEAVES[(i + k) % 3])
 		"podium":  # le podium de la fête : une estrade, deux marches
 			_box(n, Vector3(2.4, 0.4, 1.6), Vector3(0, 0.2, 0), Palette.WOOD)
 			_box(n, Vector3(0.8, 0.2, 0.4), Vector3(0, 0.1, 1.0), Palette.WOOD_DARK)

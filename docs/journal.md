@@ -3,6 +3,20 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Graphismes B : nature et mobilier (ticket #155)
+
+**Fait**
+- Arbres en volumes ronds : tronc qui s'affine, une branche, cinq boules de feuillage (les saisons recolorent
+  toujours le feuillage ; en hiver, les branches nues). Le même hasard qu'avant : les arbres restent à leur place.
+- Lampadaires à lanterne (socle, fût rond et ses anneaux, lanterne coiffée), bancs à lattes et pieds en fonte, cônes
+  arrondis à bande blanche, fente de la boîte aux lettres, haie de la quête en boules de feuillage.
+- Palier R3 terminé : maisons, bâtiments, véhicules, nature et mobilier dans le visuel B.
+- Tests, coop, journée 1, DETR : OK.
+
+**En suspens**
+- Les objets qu'on manipule (chemises, tampons, chaises) et l'intérieur de la mairie gardent leurs formes (biseautées
+  par Village.box) : à reprendre si l'auteur le souhaite.
+
 ## 30/11/2026 · Graphismes B : les véhicules (ticket #154)
 
 **Fait**
