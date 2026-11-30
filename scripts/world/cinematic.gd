@@ -230,13 +230,7 @@ func _build_car() -> void:
 	var body := Node3D.new()  # la carrosserie, à l'échelle des personnages (ticket #116)
 	body.scale = Vector3.ONE * VEHICLE_SCALE
 	car.add_child(body)
-	_box(Vector3(1.3, 0.56, 2.3), Vector3(0, 0.33, 0), Palette.BLUE, body)  # caisse
-	_box(Vector3(1.2, 0.08, 1.15), Vector3(0, 1.12, 0.1), Palette.BLUE, body)  # toit
-	for x: float in [-0.58, 0.58]:
-		for z: float in [-0.55, 0.62]:
-			_box(Vector3(0.06, 0.52, 0.06), Vector3(x, 0.84, z), Palette.BLUE, body)  # montants
-		for z: float in [-0.75, 0.75]:
-			_box(Vector3(0.14, 0.36, 0.36), Vector3(x * 1.05, 0.18, z), Color("2a2118"), body)  # roues
+	VehicleStyle.car(body, Palette.BLUE)  # visuel B : carrosserie arrondie, capot, coffre, phares (ticket #154)
 	var looks := [  # maire, adjoint, secrétaire, agent (comme dans le lobby)
 		{"role": "maire", "seat": Vector3(-0.42, 0.02, -0.25)},
 		{"role": "adjoint", "seat": Vector3(0.42, 0.02, -0.25)},
@@ -260,18 +254,10 @@ func _build_car() -> void:
 		v.set_meta("vitesse", spec[2])
 		v.scale = Vector3.ONE * VEHICLE_SCALE
 		add_child(v)
-		if spec[0] == "tracteur":
-			_box(Vector3(1.1, 0.6, 0.8), Vector3(0, 0.75, 0), spec[1], v)
-			_box(Vector3(0.6, 0.6, 0.7), Vector3(-0.3, 1.35, 0), Color("cfe3f2"), v)
-			for z: float in [-0.45, 0.45]:
-				_box(Vector3(0.8, 0.8, 0.2), Vector3(-0.35, 0.4, z), Color("2a2118"), v)
-				_box(Vector3(0.45, 0.45, 0.16), Vector3(0.45, 0.23, z), Color("2a2118"), v)
+		if spec[0] == "tracteur":  # visuel B (ticket #154)
+			VehicleStyle.tractor(v, spec[1])
 		else:
-			_box(Vector3(2.6, 1.3, 0.95), Vector3(-0.4, 0.95, 0), spec[1], v)
-			_box(Vector3(0.8, 0.95, 0.9), Vector3(1.3, 0.75, 0), Palette.RED, v)
-			for x: float in [-1.3, 0.0, 1.3]:
-				for z: float in [-0.45, 0.45]:
-					_box(Vector3(0.4, 0.4, 0.14), Vector3(x, 0.2, z), Color("2a2118"), v)
+			VehicleStyle.truck(v, spec[1])
 		vehicles.append(v)
 
 

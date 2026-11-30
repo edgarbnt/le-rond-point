@@ -35,11 +35,7 @@ func _ready() -> void:
 	tractor.name = "Tracteur"
 	tractor.scale = Vector3.ONE * Cinematic.VEHICLE_SCALE
 	add_child(tractor)
-	_box(Vector3(1.1, 0.6, 0.8), Vector3(0, 0.75, 0), Color("6aa36f"), tractor)
-	_box(Vector3(0.6, 0.6, 0.7), Vector3(-0.3, 1.35, 0), Color("cfe3f2"), tractor)
-	for z: float in [-0.45, 0.45]:
-		_box(Vector3(0.8, 0.8, 0.2), Vector3(-0.35, 0.4, z), Color("2a2118"), tractor)
-		_box(Vector3(0.45, 0.45, 0.16), Vector3(0.45, 0.23, z), Color("2a2118"), tractor)
+	VehicleStyle.tractor(tractor, Color("6aa36f"))  # visuel B (ticket #154)
 	var chair := Node3D.new()  # la chaise pliante
 	chair.position = FOLDING_CHAIR
 	add_child(chair)

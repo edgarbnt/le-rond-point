@@ -3,6 +3,16 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Graphismes B : les véhicules (ticket #154)
+
+**Fait**
+- `VehicleStyle` : roues avec pneu, jante et moyeu ; carrosseries arrondies ; capot, pare-chocs, phares, rétroviseurs.
+- La camionnette de M. Calculo, la voiture de la cinématique (capot, coffre, montants ronds, pare-brise), les
+  tracteurs (capot, calandre, cabine vitrée sur montants, échappement, garde-boue, grandes roues arrière), le camion,
+  le vélo (pneus en anneau, cadre en tubes, panier) et la voiture sans permis. Mêmes échelles et collisions.
+- La cabane de l'entreprise a un petit toit de tuiles dans le bon sens.
+- Tests, coop, journée 1 : OK.
+
 ## 30/11/2026 · Graphismes B : mairie, église et lieux visitables (ticket #153)
 
 **Fait**

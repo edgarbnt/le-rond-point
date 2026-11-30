@@ -445,16 +445,10 @@ func _build_calculo() -> void:
 	van.position = Vector3(-3.9, 0, 0.05)
 	van.scale = Vector3.ONE * VAN_SCALE  # à l'échelle des personnages (ticket #116)
 	add_child(van)
-	box(Vector3(1.5, 0.85, 0.95), Vector3(-0.2, 0.6, 0), Palette.WHITE, false, van)  # caisse
-	box(Vector3(0.55, 0.6, 0.93), Vector3(0.82, 0.48, 0), Palette.WHITE, false, van)  # cabine
-	box(Vector3(0.04, 0.3, 0.8), Vector3(1.1, 0.6, 0), Palette.WINDOW, false, van)  # pare-brise
-	box(Vector3(0.36, 0.26, 0.02), Vector3(0.8, 0.62, 0.47), Palette.WINDOW, false, van)  # vitre avant
-	box(Vector3(1.4, 0.1, 0.02), Vector3(-0.2, 0.4, 0.48), Palette.BLUE, false, van)  # bande bleue
-	label("CALCULO & ASSOCIÉS", Vector3(-0.2, 0.78, 0.48), 26, Palette.BLUE, van)
-	label("bureau d'études", Vector3(-0.2, 0.66, 0.48), 18, Palette.INK, van, Fonts.text())
-	for w: Vector3 in [Vector3(-0.6, 0.15, 0.45), Vector3(0.75, 0.15, 0.45), Vector3(-0.6, 0.15, -0.45), Vector3(0.75, 0.15, -0.45)]:
-		var wheel := cylinder(0.15, 0.15, 0.12, 10, w, Palette.METAL, van)
-		wheel.rotation.x = PI / 2.0
+	VehicleStyle.van(van)  # visuel B : caisse arrondie, capot, phares, pare-chocs, roues à jante (ticket #154)
+	Shapes.cbox(van, Vector3(1.4, 0.1, 0.02), Vector3(-0.2, 0.42, 0.495), Palette.BLUE, 0.005)  # bande bleue
+	label("CALCULO & ASSOCIÉS", Vector3(-0.2, 0.8, 0.5), 26, Palette.BLUE, van)
+	label("bureau d'études", Vector3(-0.2, 0.68, 0.5), 18, Palette.INK, van, Fonts.text())
 	_solid(Vector3(2.1, 1.0, 1.0) * VAN_SCALE, van.position + Vector3(0.1 * VAN_SCALE, 0.5 * VAN_SCALE, 0))
 	# M. Calculo lui-même : data/habitants.json
 
@@ -589,7 +583,7 @@ func _build_cabane() -> void:
 	var shed := Node3D.new()  # un petit toit de tuiles (visuel B)
 	shed.position = Vector3(10.8, 0, -1.6)
 	add_child(shed)
-	HouseStyle.roof(shed, 1.3, 2.6, 2.1, 0.5)
+	HouseStyle.roof(shed, 2.6, 1.3, 2.1, 0.5)
 	box(Vector3(0.5, 0.45, 0.04), Vector3(11.6, 1.3, -0.94), Palette.WINDOW)
 	box(Vector3(1.5, 0.28, 0.02), Vector3(10.3, 1.3, -0.94), Palette.BLUE)
 	label("TP DUBÉTON & FILS", Vector3(10.3, 1.3, -0.92), 30, Color.WHITE)
