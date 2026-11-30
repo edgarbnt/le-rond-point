@@ -125,6 +125,9 @@ func npc_bumped(index: int, direction: Vector3) -> void:
 	var npc := all_npcs[index]
 	if npc.is_tumbling():
 		return
+	if multiplayer.is_server() and Relations.current() != null:  # il s'en souviendra (ticket #124)
+		var runner := multiplayer.get_remote_sender_id()
+		Relations.current().record_npc(runner if runner != 0 else multiplayer.get_unique_id(), index, "bouscule")
 	var before := npc.expression
 	npc.tumble(direction, Bump.DOWN_TIME, true)
 	npc.set_expression("panique")

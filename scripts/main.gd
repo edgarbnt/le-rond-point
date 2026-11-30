@@ -210,6 +210,9 @@ func _ready() -> void:
 	stats = Stats.new()  # « Statistiques » : tenues par l'hôte, pour les trophées de fin
 	add_child(stats)
 	stats.watch(objects, stamps, village)
+	stamps.stamped.connect(func(stamper: int, kind: String, id: String) -> void:  # un habitant tamponné s'en souvient
+		if kind == "pnj" and Relations.current() != null:
+			Relations.current().record_npc(stamper, int(id), "tamponne"))
 	quests = QuestEngine.new()  # « Quetes » : l'hôte mène la quête en cours (ticket #61)
 	quests.hint_delay = float(_args.get("indice-delai", QuestEngine.HINT_DELAY))
 	add_child(quests)
@@ -221,7 +224,8 @@ func _ready() -> void:
 	add_child(roster)
 	add_child(TrafficCount.new())
 	add_child(Photocopier.new())
-	add_child(Council.new())  # « Conseil » : les conseillers municipaux et leurs jauges (ticket #103)  # « Photocopieuse » : les convocations (ticket #102)  # « Comptage » : le tracteur, le tuyau compteur, le clicker (ticket #106)
+	add_child(Council.new())  # « Conseil » : les conseillers municipaux et leurs jauges (ticket #103)
+	add_child(Relations.new())  # « Relations » : ce que chaque habitant pense de chaque joueur (ticket #124)
 	var scrutin := Scrutin.new()  # « Scrutin » : le bureau de vote du dimanche (ticket #79)
 	add_child(scrutin)
 	lunch = LunchBreak.new()  # « PauseDejeuner » : pétanque et boulettes (ticket #38)
@@ -947,7 +951,11 @@ func _net_report() -> void:
 			var g: Dictionary = Council.current().gauges
 			var keys := g.keys()
 			keys.sort()
-			Log.info("test", "CONSEIL_TEST %s" % " ".join(keys.map(func(k: String) -> String: return "%s=%d" % [k, g[k]])))
+			var rel: Dictionary = Relations.current().table  # et ce qu'en pensent les habitants (ticket #124)
+			var rk := rel.keys()
+			rk.sort()
+			Log.info("test", "CONSEIL_TEST %s | relations %s" % [" ".join(keys.map(func(k: String) -> String: return "%s=%d" % [k, g[k]])),
+				" ".join(rk.map(func(k: String) -> String: return "%s=%d/%d" % [k, rel[k].get("s", 0), rel[k].get("c", 0)]))])
 		var day_ok := true
 		if _args.has("expect-jour"):  # la journée et la date, vues d'ici
 			Log.info("test", "JOUR_TEST %d %s" % [days.current_day().get("numero", 0), game_state.date])

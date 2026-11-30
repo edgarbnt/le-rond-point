@@ -3,6 +3,25 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Le moteur de relations (ticket #124)
+
+**Fait**
+- `Relations` (nœud « Relations », scripts/world/relations.gd) et `data/relations.json` : pour chaque habitant et
+  chaque joueur (par sa place) : sympathie (-100 à 100), confiance (0 à 100), dette, 3 derniers souvenirs.
+- Branché sur ce que font les joueurs, chez l'hôte : bousculer (−15), tamponner (−10), applaudir (+3), râler, klaxonner
+  (une fois par jour), montrer un document (+2), aider (remise acceptée : +8, dette +1), convaincre un conseiller
+  (+6, confiance +8). Les goûts comptent : Gérard déteste le bruit (une bousculade compte double), Monique aime les
+  fêtes, Nadia déteste le papier.
+- Synchronisé (aussi pour ceux qui arrivent en cours de partie), enregistré dans la sauvegarde ; F3 montre la relation
+  de l'habitant le plus proche ; le test de coop compare les relations (CONSEIL_TEST).
+- Tests : goûts, bousculade et souvenir, une fois par jour, dette et souvenirs limités, bornes, équipe (228 tests).
+
+- Réseau : délai ENet avant de considérer un joueur parti porté à 15 – 45 s (5 s par défaut) : la partie à 4 de la
+  CI perdait un client sous la charge (personnages plus lourds depuis #115).
+
+**En suspens**
+- Les valeurs (−15, +8…) sont un premier réglage ; les répliques (#125) et la popularité (#126) vont s'en servir.
+
 ## 30/11/2026 · Les habitants en données (ticket #123)
 
 **Fait**

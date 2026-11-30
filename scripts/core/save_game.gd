@@ -41,6 +41,7 @@ static func snapshot(next_day: int, state: GameState, quests: QuestEngine, props
 		"quete": {"id": quests.quest_id, "etape": quests.step_index, "finie": quests.is_finished()} if quests != null else {},
 		"documents": docs,
 		"statistiques": stats.table if stats != null else {},
+		"relations": Relations.current().table if Relations.current() != null else {},
 		"defis_tires": challenges._used if challenges != null else {},
 		"prenoms": names,
 	}
@@ -96,6 +97,8 @@ static func restore(data: Dictionary, state: GameState, quests: QuestEngine, pro
 				p.fill_box(box, str(b.get("etat", "ok")), int(b.get("par", 0)), str(b.get("valeur", "")))
 	if stats != null:
 		stats.table = data.get("statistiques", {})
+	if Relations.current() != null:
+		Relations.current().table = data.get("relations", {})
 	if challenges != null:
 		var used := {}
 		for k: String in data.get("defis_tires", {}):

@@ -87,6 +87,9 @@ func show(peer: int, role: String, doc: Prop) -> String:
 			and not _shown.has("%s:%s" % [m["id"], doc.doc_type]):
 		_shown["%s:%s" % [m["id"], doc.doc_type]] = true  # le même document ne le convainc qu'une fois
 		_change(m["id"], int(c.get("delta", 30)))
+		var resident := Residents.by_npc(role)
+		if Relations.current() != null and not resident.is_empty():
+			Relations.current().record(peer, str(resident["id"]), "convaincu")
 		Log.info("conseil", "%s : %s montré par le joueur %d, jauge %d" % [m["nom"], doc.doc_type, peer, gauges[m["id"]]])
 		return str(m.get("convaincu", m["lubie"]))
 	return str(m["lubie"])
