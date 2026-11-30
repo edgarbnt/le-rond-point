@@ -179,7 +179,7 @@ func _on_chair_hit(body: Node) -> void:
 func seat_transform() -> Transform3D:
 	var bottom := global_position.y - PropModels.size(kind).y / 2.0
 	var yaw := global_basis.get_euler().y
-	return Transform3D(Basis(Vector3.UP, yaw), Vector3(global_position.x, bottom + PropModels.SEAT_HEIGHT - 0.2, global_position.z))
+	return Transform3D(Basis(Vector3.UP, yaw), Vector3(global_position.x, bottom + PropModels.SEAT_HEIGHT - PersonDetails.HIP * PersonModel.SCALE + 0.03, global_position.z))  # les hanches sur l'assise
 
 
 # ---------------------------------------------------------------- document (ticket #58)

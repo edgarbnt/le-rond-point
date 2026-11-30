@@ -5,6 +5,14 @@ extends Node3D
 ## les obstacles ont leur collision.
 
 const WALL_H := 2.4
+const HOUSE_H := 2.3  ## murs des maisons (ticket #116 : à l'échelle des personnages de 1,4 m)
+const LAMP_H := 2.4
+const ROAD_W := 2.8  ## largeur des routes (1,8 avant le ticket #116)
+const ROAD_Z := 3.0  ## axe de la RD 12
+const ROAD_X := 7.0  ## axe de la VC 3
+const TREE_SCALE := 1.35
+const HOUSE_SCALE := 1.35  ## emprise des maisons (largeur, profondeur)
+const VAN_SCALE := 1.6
 const MAIRIE_MIN := Vector3(-3.5, 0, -9.0)
 const MAIRIE_MAX := Vector3(3.5, 0, -4.0)
 const WORLD_RADIUS := 16.3
@@ -196,19 +204,19 @@ func _build_ground() -> void:
 
 
 func _build_roads() -> void:
-	box(Vector3(34, 0.05, 1.8), Vector3(0, 0.025, 3), Palette.ROAD)
-	box(Vector3(1.8, 0.05, 34), Vector3(7, 0.026, 0), Palette.ROAD)
-	prop_floor(Vector3(34, 0.05, 1.8), Vector3(0, 0.025, 3))
-	prop_floor(Vector3(1.8, 0.05, 34), Vector3(7, 0.025, 0))
+	box(Vector3(34, 0.05, ROAD_W), Vector3(0, 0.025, ROAD_Z), Palette.ROAD)
+	box(Vector3(ROAD_W, 0.05, 34), Vector3(ROAD_X, 0.026, 0), Palette.ROAD)
+	prop_floor(Vector3(34, 0.05, ROAD_W), Vector3(0, 0.025, ROAD_Z))
+	prop_floor(Vector3(ROAD_W, 0.05, 34), Vector3(ROAD_X, 0.025, 0))
 	var t := -15.0
 	while t < 16.0:  # pointillés : on les interrompt au carrefour
-		if absf(t - 7.0) > 1.4:
-			box(Vector3(0.7, 0.055, 0.08), Vector3(t, 0.03, 3), Palette.ROAD_LINE)
-		if absf(t - 3.0) > 1.4:
-			box(Vector3(0.08, 0.055, 0.7), Vector3(7, 0.03, t), Palette.ROAD_LINE)
-		t += 1.6
-	for dx: float in [-0.36, -0.12, 0.12, 0.36]:  # passage piéton devant la place
-		box(Vector3(0.14, 0.056, 1.3), Vector3(dx, 0.03, 3), Palette.ROAD_LINE)
+		if absf(t - ROAD_X) > ROAD_W * 0.8:
+			box(Vector3(0.9, 0.055, 0.1), Vector3(t, 0.03, ROAD_Z), Palette.ROAD_LINE)
+		if absf(t - ROAD_Z) > ROAD_W * 0.8:
+			box(Vector3(0.1, 0.055, 0.9), Vector3(ROAD_X, 0.03, t), Palette.ROAD_LINE)
+		t += 1.8
+	for dx: float in [-0.5, -0.17, 0.17, 0.5]:  # passage piéton devant la place
+		box(Vector3(0.18, 0.056, ROAD_W - 0.4), Vector3(dx, 0.03, ROAD_Z), Palette.ROAD_LINE)
 	box(Vector3(10, 0.04, 5.4), Vector3(0, 0.02, -1.6), Palette.STONE)  # place de la mairie
 	prop_floor(Vector3(10, 0.04, 5.4), Vector3(0, 0.02, -1.6))
 
@@ -346,9 +354,9 @@ func _build_salle_des_fetes() -> void:
 			[Vector3(0.16, 1.1, 2.8), Vector3(2.1, 0.55, 0)]]:
 		box(w[0], c + w[1], Palette.WALL, true)
 	for x: float in [-2.0, 2.0]:  # le fronton : « SALLE DES FÊTES » au-dessus de l'entrée
-		box(Vector3(0.12, 1.9, 0.12), c + Vector3(x, 0.95, -1.35), Palette.WOOD_DARK, true)
-	box(Vector3(4.2, 0.36, 0.08), c + Vector3(0, 1.95, -1.35), Palette.WOOD_DARK)
-	label("SALLE DES FÊTES", c + Vector3(0, 1.95, -1.4), 30, Palette.PAPER).rotation.y = PI  # lisible depuis la route
+		box(Vector3(0.12, 2.5, 0.12), c + Vector3(x, 1.25, -1.35), Palette.WOOD_DARK, true)
+	box(Vector3(4.2, 0.36, 0.08), c + Vector3(0, 2.55, -1.35), Palette.WOOD_DARK)
+	label("SALLE DES FÊTES", c + Vector3(0, 2.55, -1.4), 30, Palette.PAPER).rotation.y = PI  # lisible depuis la route
 	box(Vector3(1.3, 0.8, 0.04), Vector3(1.55, 1.05, 5.6), Palette.WHITE)  # le tableau du dépouillement, sur un chevalet
 	for x: float in [1.0, 2.1]:
 		box(Vector3(0.05, 1.45, 0.05), Vector3(x, 0.72, 5.63), Palette.WOOD_DARK)
@@ -357,8 +365,8 @@ func _build_salle_des_fetes() -> void:
 	box(Vector3(0.36, 0.42, 0.36), BALLOT_BOX + Vector3(0, 0.21, 0), Color("cfe3f2"))  # l'urne transparente
 	box(Vector3(0.38, 0.03, 0.38), BALLOT_BOX + Vector3(0, 0.43, 0), Palette.METAL)
 	for x: float in [1.6, 2.4]:  # isoloirs : un cadre et un rideau
-		box(Vector3(0.7, 1.5, 0.05), Vector3(x, 0.75, 7.75), Palette.METAL)
-		box(Vector3(0.68, 1.1, 0.03), Vector3(x, 0.85, 7.3), Palette.RED)
+		box(Vector3(0.7, 1.9, 0.05), Vector3(x, 0.95, 7.75), Palette.METAL)
+		box(Vector3(0.68, 1.45, 0.03), Vector3(x, 1.02, 7.3), Palette.RED)
 
 
 ## Les panneaux électoraux officiels devant la mairie (fiche 01) : on y colle les affiches de campagne.
@@ -366,9 +374,9 @@ func _build_election_boards() -> void:
 	for x: float in [3.7, 4.9]:
 		var at := Vector3(x, 0, -3.5)
 		for dx: float in [-0.45, 0.45]:
-			box(Vector3(0.06, 1.3, 0.06), at + Vector3(dx, 0.65, 0), Palette.METAL)
-		box(Vector3(1.0, 0.75, 0.04), at + Vector3(0, 0.95, 0), Palette.WHITE, true)
-		label("ÉLECTIONS MUNICIPALES", at + Vector3(0, 1.38, 0.03), 13, Palette.BLUE, null, Fonts.text_bold())
+			box(Vector3(0.06, 1.8, 0.06), at + Vector3(dx * 1.15, 0.9, 0), Palette.METAL)
+		box(Vector3(1.15, 0.9, 0.04), at + Vector3(0, 1.3, 0), Palette.WHITE, true)
+		label("ÉLECTIONS MUNICIPALES", at + Vector3(0, 1.82, 0.03), 15, Palette.BLUE, null, Fonts.text_bold())
 		election_boards.append(at)
 
 
@@ -395,7 +403,7 @@ func _build_mail_trays() -> void:
 func _build_place() -> void:
 	box(Vector3(1.1, 0.25, 1.1), Vector3(-3.6, 0.125, -2.2), Color("cfc6b6"), true)  # monument aux morts
 	box(Vector3(0.7, 0.5, 0.7), Vector3(-3.6, 0.5, -2.2), Color("d9d1c2"))
-	var obelisk := cylinder(0.14, 0.24, 1.5, 4, Vector3(-3.6, 1.5, -2.2), Color("e3dccf"))
+	var obelisk := cylinder(0.16, 0.28, 2.2, 4, Vector3(-3.6, 1.85, -2.2), Color("e3dccf"))
 	obelisk.rotation.y = PI / 4.0
 	_bench(Vector3(3.4, 0, -1.2), 0.0)
 	_bench(Vector3(-1.7, 0, 0.6), PI)
@@ -403,7 +411,7 @@ func _build_place() -> void:
 	npc("", Vector3(2.6, 0, -0.2), -2.4, Palette.ROOF, Color("c9c2b8"), {"hair_style": "bun"})
 	npc("", Vector3(3.3, 0, 0.1), -1.9, Color("6aa36f"))
 	npc("", Vector3(-8.6, 0, 4.6), 0.6, Color("d9a441"), Color("8a6a4c"), {"hair_style": "bob"})  # électeurs (fiche 01)
-	npc("", Vector3(5.8, 0, 6.6), -2.0, Color("9b6fa8"), Color("2f2a26"))
+	npc("", Vector3(4.6, 0, 9.0), -2.0, Color("9b6fa8"), Color("2f2a26"))
 	# Jean-Pierre Opposant, maire sortant : « un rond-point, c'est une mode » (fiche 01). Toujours poli, toujours là.
 	var jp := npc("opposant", Vector3(-1.6, 0, -3.2), 0.3, Color("6d5f4d"), Color("c9c2b8"), {"hair_style": "sides"})
 	jp.add_child(TalkZone.new("opposant_mode", 1.8))
@@ -425,6 +433,7 @@ func _build_calculo() -> void:
 	var van := Node3D.new()
 	van.name = "Camionnette"
 	van.position = Vector3(-3.9, 0, 0.05)
+	van.scale = Vector3.ONE * VAN_SCALE  # à l'échelle des personnages (ticket #116)
 	add_child(van)
 	box(Vector3(1.5, 0.85, 0.95), Vector3(-0.2, 0.6, 0), Palette.WHITE, false, van)  # caisse
 	box(Vector3(0.55, 0.6, 0.93), Vector3(0.82, 0.48, 0), Palette.WHITE, false, van)  # cabine
@@ -436,8 +445,8 @@ func _build_calculo() -> void:
 	for w: Vector3 in [Vector3(-0.6, 0.15, 0.45), Vector3(0.75, 0.15, 0.45), Vector3(-0.6, 0.15, -0.45), Vector3(0.75, 0.15, -0.45)]:
 		var wheel := cylinder(0.15, 0.15, 0.12, 10, w, Palette.METAL, van)
 		wheel.rotation.x = PI / 2.0
-	_solid(Vector3(2.1, 1.0, 1.0), van.position + Vector3(0.1, 0.5, 0))
-	var calculo := npc("calculo", Vector3(-3.2, 0, 0.95), 0.0, Palette.WHITE, Color("8a6a4c"),
+	_solid(Vector3(2.1, 1.0, 1.0) * VAN_SCALE, van.position + Vector3(0.1 * VAN_SCALE, 0.5 * VAN_SCALE, 0))
+	var calculo := npc("calculo", Vector3(-3.2, 0, 1.25), 0.0, Palette.WHITE, Color("8a6a4c"),
 		{"hair_style": "short", "pants": Color("4a5b78")})
 	calculo.glasses = true  # « estimations à trois décimales »
 	calculo.add_child(TalkZone.new("calculo_estimation", 2.0))
@@ -448,45 +457,45 @@ func _bench(pos: Vector3, rot_y: float) -> void:
 	g.position = pos
 	g.rotation.y = rot_y
 	add_child(g)
-	box(Vector3(0.8, 0.06, 0.24), Vector3(0, 0.26, 0), Palette.WOOD, false, g)
-	box(Vector3(0.8, 0.2, 0.05), Vector3(0, 0.42, -0.1), Palette.WOOD, false, g)
-	for a: float in [-0.33, 0.33]:
-		box(Vector3(0.06, 0.26, 0.22), Vector3(a, 0.13, 0), Palette.METAL, false, g)
-	_solid(Vector3(0.8, 0.5, 0.3), pos + Vector3(0, 0.25, 0), rot_y)
+	box(Vector3(1.1, 0.07, 0.32), Vector3(0, 0.36, 0), Palette.WOOD, false, g)
+	box(Vector3(1.1, 0.28, 0.06), Vector3(0, 0.58, -0.14), Palette.WOOD, false, g)
+	for a: float in [-0.45, 0.45]:
+		box(Vector3(0.07, 0.36, 0.3), Vector3(a, 0.18, 0), Palette.METAL, false, g)
+	_solid(Vector3(1.1, 0.7, 0.4), pos + Vector3(0, 0.35, 0), rot_y)
 
 
 func _lamp(pos: Vector3) -> void:
-	cylinder(0.04, 0.05, 1.6, 4, pos + Vector3(0, 0.8, 0), Palette.METAL)
-	box(Vector3(0.26, 0.1, 0.26), pos + Vector3(0, 1.65, 0), Palette.METAL)
-	box(Vector3(0.16, 0.04, 0.16), pos + Vector3(0, 1.59, 0), Color("ffe6a3"))
-	_solid(Vector3(0.15, 1.6, 0.15), pos + Vector3(0, 0.8, 0))
+	cylinder(0.04, 0.05, LAMP_H, 4, pos + Vector3(0, LAMP_H / 2.0, 0), Palette.METAL)
+	box(Vector3(0.26, 0.1, 0.26), pos + Vector3(0, LAMP_H + 0.05, 0), Palette.METAL)
+	box(Vector3(0.16, 0.04, 0.16), pos + Vector3(0, LAMP_H - 0.01, 0), Color("ffe6a3"))
+	_solid(Vector3(0.15, LAMP_H, 0.15), pos + Vector3(0, LAMP_H / 2.0, 0))
 
 
 func _build_nature() -> void:
 	for t: Array in [[-6.5, -3], [-8, -1], [-7.2, 5.5], [-11, 0], [-4.5, 7.5], [4.8, -6.5], [5.2, -9.5], [12.5, -5],
-			[13.5, 6.5], [-13, -6], [-2, 11.5], [4, 13], [11, 12], [-10.5, 12], [14.5, 0]]:
+			[13.5, 6.5], [-13, -6], [0.8, 12.3], [4, 13], [11, 12], [-10.5, 12], [14.5, 0]]:
 		var pos := Vector3(t[0], 0, t[1])
-		var s := 0.8 + _rng.randf() * 0.5
+		var s := (0.8 + _rng.randf() * 0.5) * TREE_SCALE
 		var i := _rng.randi() % Palette.LEAVES.size()
 		var c: Color = Palette.LEAVES[i]
 		var shade: float = [0.0, 0.1, -0.08][i]  # nuance gardée quand la saison recolore le feuillage
-		box(Vector3(0.18, 0.6, 0.18), pos + Vector3(0, 0.3, 0), Palette.TRUNK)
+		box(Vector3(0.24, 1.0, 0.24), pos + Vector3(0, 0.5, 0), Palette.TRUNK)
 		var low_rot := _rng.randf() * 1.5
-		var low := box(Vector3(1, 0.9, 1) * s, pos + Vector3(0, 0.55 + 0.45 * s, 0), c, false, null, low_rot)
-		var top := box(Vector3(0.55, 0.5, 0.55) * s, pos + Vector3(0, 0.55 + 1.15 * s, 0), c, false, null, _rng.randf() * 1.5 + 0.7)
+		var low := box(Vector3(1, 0.9, 1) * s, pos + Vector3(0, 0.95 + 0.45 * s, 0), c, false, null, low_rot)
+		var top := box(Vector3(0.55, 0.5, 0.55) * s, pos + Vector3(0, 0.95 + 1.15 * s, 0), c, false, null, _rng.randf() * 1.5 + 0.7)
 		for leaf: MeshInstance3D in [low, top]:
 			leaf.set_meta("nuance", shade)
 			leaf.add_to_group(Ambiance.GROUP_LEAVES)
 		# fleurs ou fruits de saison : quelques petits cubes posés sur le feuillage (cachés par défaut)
 		for k in 3:
 			var a := low_rot + k * TAU / 3.0 + 0.4
-			var dot := box(Vector3(0.12, 0.12, 0.12), pos + Vector3(sin(a) * 0.5 * s, 0.55 + (0.62 + 0.25 * k) * s, cos(a) * 0.5 * s),
+			var dot := box(Vector3(0.12, 0.12, 0.12), pos + Vector3(sin(a) * 0.5 * s, 0.95 + (0.62 + 0.25 * k) * s, cos(a) * 0.5 * s),
 				Palette.WHITE, false, null, a)
 			dot.visible = false
 			dot.add_to_group(Ambiance.GROUP_ACCENT)
 		# branches nues (novembre), cachées par défaut
 		var branches := Node3D.new()
-		branches.position = pos + Vector3(0, 0.6, 0)
+		branches.position = pos + Vector3(0, 1.0, 0)
 		branches.rotation.y = low_rot
 		branches.visible = false
 		branches.add_to_group(Ambiance.GROUP_BRANCHES)
@@ -495,21 +504,23 @@ func _build_nature() -> void:
 		for b: Array in [[-0.5, 0.0], [0.55, 0.3], [0.45, -0.4]]:
 			var arm := box(Vector3(0.07, 0.55 * s, 0.07), Vector3(sin(b[0]) * 0.18 * s, 0.35 * s, b[1] * 0.2 * s), Palette.TRUNK, false, branches)
 			arm.rotation = Vector3(b[1] * 0.8, 0, -b[0])
-		_solid(Vector3(0.35, 1.5, 0.35), pos + Vector3(0, 0.75, 0))
+		_solid(Vector3(0.4, 2.2, 0.4), pos + Vector3(0, 1.1, 0))
 
 
 func _build_houses() -> void:
-	for h: Array in [[-10, -7, 2.6, Color("f3e2c4")], [-12.5, 7.5, 2.4, Color("e8d6e6")], [-1.5, 8, 2.8, Color("dfe8d0")],
+	for h: Array in [[-10, -7, 2.6, Color("f3e2c4")], [-12.5, 7.5, 2.4, Color("e8d6e6")], [-3.0, 10.6, 2.8, Color("dfe8d0")],
 			[12.5, 9.8, 2.4, Color("f5ead4")], [-6.5, -11, 2.4, Color("d8e2ec")], [1.5, -12, 2.6, Color("f3e2c4")]]:
 		var pos := Vector3(h[0], 0, h[1])
-		var w: float = h[2]
-		box(Vector3(w, 1.6, 2), pos + Vector3(0, 0.8, 0), h[3], true)
-		prism(Vector3(w + 0.3, 0.9, 2.3), pos + Vector3(0, 1.6, 0), Palette.ROOF_DARK)
-		box(Vector3(0.4, 0.7, 0.04), pos + Vector3(0, 0.35, 1.01), Palette.WOOD_DARK)
+		var w: float = h[2] * HOUSE_SCALE
+		var d := 2.0 * HOUSE_SCALE
+		# à l'échelle des personnages (1,4 m, ticket #116) : murs de 2,3 m, porte de 1,6 m
+		box(Vector3(w, HOUSE_H, d), pos + Vector3(0, HOUSE_H / 2.0, 0), h[3], true)
+		prism(Vector3(w + 0.4, 1.3, d + 0.3), pos + Vector3(0, HOUSE_H, 0), Palette.ROOF_DARK)
+		box(Vector3(0.6, 1.65, 0.04), pos + Vector3(0, 0.825, d / 2.0 + 0.01), Palette.WOOD_DARK)
 		for s: float in [-1.0, 1.0]:
-			box(Vector3(0.36, 0.36, 0.04), pos + Vector3(s * w * 0.3, 1.0, 1.01), Palette.WINDOW)
+			box(Vector3(0.5, 0.55, 0.04), pos + Vector3(s * w * 0.3, 1.35, d / 2.0 + 0.01), Palette.WINDOW)
 		# boîte aux lettres devant la maison, à côté de la porte (ticket #78) : un tract posé dessus est distribué
-		var mb := pos + Vector3(0.55, 0, 1.45)
+		var mb := pos + Vector3(0.75, 0, d / 2.0 + 0.45)
 		box(Vector3(0.05, 0.6, 0.05), mb + Vector3(0, 0.3, 0), Palette.WOOD_DARK)
 		box(Vector3(0.34, 0.22, 0.26), mb + Vector3(0, 0.71, 0), Palette.YELLOW, true)
 		prop_floor(Vector3(0.34, 0.02, 0.26), mb + Vector3(0, 0.81, 0))
@@ -519,42 +530,42 @@ func _build_houses() -> void:
 func _build_crossroads() -> void:
 	for i in 8:  # cônes autour du futur giratoire
 		var a := TAU * i / 8.0
-		var p := Vector3(7 + cos(a) * 1.7, 0, 3 + sin(a) * 1.7)
+		var p := Vector3(ROAD_X + cos(a) * 2.2, 0, ROAD_Z + sin(a) * 2.2)
 		box(Vector3(0.3, 0.04, 0.3), p + Vector3(0, 0.07, 0), Color("2a2118"))
 		cylinder(0.0, 0.15, 0.42, 4, p + Vector3(0, 0.3, 0), Palette.ORANGE)
 	var sign := Node3D.new()
-	sign.position = Vector3(9.6, 0, 5.6)
+	sign.position = Vector3(10.6, 0, 7.4)
 	sign.rotation.y = -0.5
 	add_child(sign)
 	for x: float in [-0.5, 0.5]:
-		cylinder(0.035, 0.035, 1.5, 4, Vector3(x, 0.75, 0), Color("a07e58"), sign)
-	box(Vector3(1.2, 0.7, 0.05), Vector3(0, 1.2, 0), Palette.PAPER, false, sign)
-	box(Vector3(1.2, 0.12, 0.052), Vector3(0, 1.49, 0), Palette.BLUE, false, sign)
-	label("COMMUNE DE BOURG-LES-DOSSIERS", Vector3(0, 1.49, 0.03), 13, Color.WHITE, sign)
-	label("PROJET DE GIRATOIRE", Vector3(0, 1.36, 0.03), 22, Palette.BLUE, sign)
+		cylinder(0.035, 0.035, 2.1, 4, Vector3(x, 1.05, 0), Color("a07e58"), sign)
+	box(Vector3(1.2, 0.7, 0.05), Vector3(0, 1.75, 0), Palette.PAPER, false, sign)
+	box(Vector3(1.2, 0.12, 0.052), Vector3(0, 2.04, 0), Palette.BLUE, false, sign)
+	label("COMMUNE DE BOURG-LES-DOSSIERS", Vector3(0, 2.04, 0.03), 13, Color.WHITE, sign)
+	label("PROJET DE GIRATOIRE", Vector3(0, 1.91, 0.03), 22, Palette.BLUE, sign)
 	label("Maître d'ouvrage : la Commune\nCarrefour RD 12 / VC 3\nMontant estimé : 1 240 000 € TTC\nFinancement : en attente",
-		Vector3(0, 1.13, 0.03), 13, Color("2a2118"), sign, Fonts.text())
-	_solid(Vector3(1.2, 1.5, 0.3), Vector3(9.6, 0.75, 5.6), -0.5)
-	for s: Array in [[5.6, 1.6, PI], [8.4, 4.4, 0.0]]:
+		Vector3(0, 1.68, 0.03), 13, Color("2a2118"), sign, Fonts.text())
+	_solid(Vector3(1.2, 2.1, 0.3), Vector3(10.6, 1.05, 7.4), -0.5)
+	for s: Array in [[ROAD_X - ROAD_W / 2.0 - 0.2, ROAD_Z - ROAD_W / 2.0 - 0.2, PI], [ROAD_X + ROAD_W / 2.0 + 0.2, ROAD_Z + ROAD_W / 2.0 + 0.2, 0.0]]:
 		var g := Node3D.new()
 		g.position = Vector3(s[0], 0, s[1])
 		g.rotation.y = s[2]
 		add_child(g)
-		cylinder(0.03, 0.03, 1.1, 4, Vector3(0, 0.55, 0), Color("c9c2b8"), g)
-		var plate := cylinder(0.22, 0.22, 0.03, 8, Vector3(0, 1.2, 0.04), Color("c8372d"), g)
+		cylinder(0.03, 0.03, 1.7, 4, Vector3(0, 0.85, 0), Color("c9c2b8"), g)
+		var plate := cylinder(0.25, 0.25, 0.03, 8, Vector3(0, 1.8, 0.04), Color("c8372d"), g)
 		plate.name = "PlaqueStop"
 		# d'abord tourner l'octogone sur son axe, ensuite le redresser face à la route
 		plate.basis = Basis(Vector3.RIGHT, PI / 2.0) * Basis(Vector3.UP, PI / 8.0)
-		label("STOP", Vector3(0, 1.2, 0.07), 26, Color.WHITE, g, Fonts.title()).name = "TexteStop"
-		_solid(Vector3(0.12, 1.2, 0.12), Vector3(s[0], 0.6, s[1]))
+		label("STOP", Vector3(0, 1.8, 0.07), 30, Color.WHITE, g, Fonts.title()).name = "TexteStop"
+		_solid(Vector3(0.12, 1.8, 0.12), Vector3(s[0], 0.9, s[1]))
 
 
 func _build_cabane() -> void:
-	box(Vector3(2.6, 1.3, 1.3), Vector3(10.8, 0.65, -1.6), Color("ece6da"), true)
-	box(Vector3(2.62, 0.18, 1.32), Vector3(10.8, 1.1, -1.6), Palette.BLUE)
-	box(Vector3(0.5, 0.4, 0.04), Vector3(11.6, 0.75, -0.94), Palette.WINDOW)
-	box(Vector3(1.5, 0.28, 0.02), Vector3(10.3, 0.75, -0.94), Palette.BLUE)
-	label("TP DUBÉTON & FILS", Vector3(10.3, 0.75, -0.92), 30, Color.WHITE)
+	box(Vector3(2.6, 2.1, 1.3), Vector3(10.8, 1.05, -1.6), Color("ece6da"), true)
+	box(Vector3(2.62, 0.18, 1.32), Vector3(10.8, 1.9, -1.6), Palette.BLUE)
+	box(Vector3(0.5, 0.45, 0.04), Vector3(11.6, 1.3, -0.94), Palette.WINDOW)
+	box(Vector3(1.5, 0.28, 0.02), Vector3(10.3, 1.3, -0.94), Palette.BLUE)
+	label("TP DUBÉTON & FILS", Vector3(10.3, 1.3, -0.92), 30, Color.WHITE)
 	cylinder(0.0, 0.7, 0.6, 6, Vector3(13.1, 0.3, -1.4), Color("d9c08a"))  # tas de sable
 	_solid(Vector3(1, 0.6, 1), Vector3(13.1, 0.3, -1.4))
 	box(Vector3(0.9, 0.15, 0.9), Vector3(12.8, 0.08, 0.2), Color("b98856"), true)

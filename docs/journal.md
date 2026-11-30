@@ -3,6 +3,25 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Le village à l'échelle des grands personnages (ticket #116)
+
+**Fait**
+- Demande de l'auteur : « tout le décor doit grandir en conséquence (la camionnette est petite comparée à la
+  personne) ». Plan au sol inchangé (positions des quêtes, des postes, des PNJ), tout le reste grandit :
+  - maisons : murs de 2,3 m (1,6 avant), emprise ×1,35, porte de 1,65 m, toits plus hauts ;
+  - camionnette de M. Calculo ×1,6 ; voiture de la cinématique, tracteurs et camion ×1,45 (les quatre amis tiennent
+    dans la voiture) ; tracteur du comptage ×1,45 ;
+  - routes de 2,8 m (1,8 avant), pointillés et passage piéton plus grands, cônes et STOP écartés ;
+  - arbres ×1,35 (tronc de 1 m), lampadaires de 2,4 m, bancs, panneaux électoraux, panneau du projet, STOP,
+    obélisque, salle des fêtes (préau), isoloirs, cabane de l'entreprise ;
+  - caméra plus haute et plus loin (au-dessus des toits) ; cinématique recadrée.
+- Déplacés pour la caméra : une maison (vers le nord-ouest), un arbre, un électeur, le panneau du projet.
+- Assis : les hanches sur l'assise (prop.gd).
+- Test : le décor est à l'échelle des personnages (212 tests). Test de coop, DETR, journée 1, partie à deux : OK.
+
+**En suspens**
+- La mairie (murs de 2,4 m) et le mobilier gardent leur taille : à revoir si l'auteur les trouve petits.
+
 ## 30/11/2026 · Personnages grands et détaillés (ticket #115)
 
 **Fait**
