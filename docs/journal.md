@@ -3,6 +3,24 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 30/11/2026 · Maquette : personnages plus détaillés et plus grands (à décider)
+
+**Fait**
+- À la demande de l'auteur (« détailler, c'est rendre tout plus précis », « plus grands, membres mieux définis ») :
+  `scripts/world/person_details.gd`, trois niveaux de détail des personnages, cumulatifs, même style.
+  - Niveau 1 : silhouette articulée (genoux, coudes, mains avec pouce, chaussures, bassin, ceinture, oreilles).
+  - Niveau 2 : vêtements et visage (col, cravate, revers, boutons, poches, poignets, semelles, nez, sourcils qui
+    suivent l'expression, mèches).
+  - Niveau 3 : mouvements lisibles (genoux et coudes qui plient, buste penché, épaules qui tournent, petit
+    écrasement à chaque pas, respiration, poids d'une jambe sur l'autre, regard qui se promène, pile bercée).
+  - Proportions « grand » : jambes ×2, buste ×1,45, bras ×1,5, tête ×0,85, cou. Plus grand que les murs actuels
+    (1,6 m) : le village devra grandir avec eux.
+- `--perso=N` (et `--grand`) en jeu ; vitrine `--vitrine-perso=groupe|gros-plan|marche|proportions|anim`.
+
+**En suspens**
+- L'auteur choisit (niveau, proportions). Ses autres demandes (monde ouvert, moteur de relations, éphéméride à la
+  date réelle) demandent des choix de conception : questions posées, rien n'est commencé.
+
 ## 30/11/2026 · Les conseillers municipaux et leurs lubies (ticket #103)
 
 **Fait**

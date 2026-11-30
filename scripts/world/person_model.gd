@@ -55,6 +55,18 @@ var stamp_time := 0.0  ## temps restant du geste « tchac » du tampon (ticket #
 var hold := 0  ## ce que porte le personnage : 0 rien, 1 un outil, 2 une pile, 3 une pile et un outil (ticket #27)
 
 static var _face_materials: Dictionary = {}
+## MAQUETTE à valider : niveau de détail des personnages créés ensuite (0 actuel, 1 à 3 : voir PersonDetails).
+static var default_detail := 0
+static var default_tall := false  ## MAQUETTE : proportions « grand » (jambes, buste et bras allongés, tête un peu plus petite)
+var detail := 0
+var tall := false
+var head_y := HEAD_Y  ## centre de la tête (plus haut quand le personnage est grand)
+var torso_top := 0.74  ## haut du buste (cotes de la planche)
+var knees: Array[Node3D] = []  ## (détail ≥ 1) pivots des genoux
+var elbows: Array[Node3D] = []  ## (détail ≥ 1) pivots des coudes
+var brows: Array[MeshInstance3D] = []  ## (détail ≥ 2) sourcils
+var _lean := 0.0  ## (détail 3) buste penché en marchant
+var _twist := 0.0  ## (détail 3) épaules qui tournent en marchant
 
 var legs: Array[Node3D] = []
 var arms: Array[Node3D] = []
@@ -110,6 +122,11 @@ func apply_role(role_name: String) -> void:
 	moustache = o.get("moustache", false)
 
 
+func _init() -> void:
+	detail = default_detail
+	tall = default_tall and detail >= 1
+
+
 func _ready() -> void:
 	if not FaceArt.is_known(expression):
 		set_expression(expression)  # nom inconnu : avertissement et repli
@@ -125,14 +142,37 @@ func _ready() -> void:
 	_root.name = "Modele"
 	_root.scale = Vector3.ONE * SCALE
 	add_child(_root)
+	_body = Node3D.new()
+	_root.add_child(_body)
+	if detail >= 1:
+		PersonDetails.build_limbs(self)
+	else:
+		_build_simple_limbs()
+	head = Node3D.new()
+	head.name = "Tete"
+	head.position.y = head_y
+	if tall:
+		head.scale = Vector3.ONE * PersonDetails.TALL_HEAD
+	_body.add_child(head)
+	_part(HEAD_SIZE, Vector3.ZERO, skin_color, head)
+	_build_face()
+	_build_hair()
+	if detail >= 1:
+		PersonDetails.build_head(self)
+	_build_attributes()
+	if tall:
+		PersonDetails.stretch_attributes(self)
+	if detail >= 2:
+		PersonDetails.dress(self)
+
+
+func _build_simple_limbs() -> void:
 	for s: float in [-1.0, 1.0]:
 		var leg := Node3D.new()
 		leg.position = Vector3(s * 0.1, 0.24, 0.0)
 		_root.add_child(leg)
 		_part(Vector3(0.16, 0.24, 0.18), Vector3(0, -0.12, 0), pants_color, leg)
 		legs.append(leg)
-	_body = Node3D.new()
-	_root.add_child(_body)
 	_part(Vector3(0.5, 0.5, 0.32), Vector3(0, 0.49, 0), body_color)
 	for s: float in [-1.0, 1.0]:
 		var arm := Node3D.new()
@@ -142,14 +182,6 @@ func _ready() -> void:
 		_part(Vector3(0.13, 0.38, 0.14), Vector3(0, -0.17, 0), body_color, arm)
 		_part(Vector3(0.12, 0.1, 0.12), Vector3(0, -0.39, 0), skin_color, arm)
 		arms.append(arm)
-	head = Node3D.new()
-	head.name = "Tete"
-	head.position.y = HEAD_Y
-	_body.add_child(head)
-	_part(HEAD_SIZE, Vector3.ZERO, skin_color, head)
-	_build_face()
-	_build_hair()
-	_build_attributes()
 
 
 func _build_face() -> void:
@@ -288,7 +320,23 @@ func animate_walk(phase: float, amount: float) -> void:
 	_walk = amount
 	_walk_bob = absf(sin(phase)) * 0.05 * amount
 	_body.position.y = _walk_bob
+	if detail >= 3:
+		_walk_details(phase, amount)
 	_apply_hold()
+
+
+## (détail 3) Une marche qui se lit : le genou plie quand la jambe revient vers l'avant, le coude plie, le buste
+## se penche, les épaules tournent à l'inverse des hanches, un petit écrasement quand le pied touche le sol.
+func _walk_details(phase: float, amount: float) -> void:
+	for i in legs.size():
+		var p := phase + i * PI
+		knees[i].rotation.x = amount * (0.15 + 0.95 * maxf(0.0, cos(p)) * maxf(0.0, -sin(p) + 0.3))
+		legs[i].rotation.x += -amount * 0.12  # les cuisses montent un peu plus
+	for i in arms.size():
+		elbows[i].rotation.x = -amount * (0.35 + 0.35 * maxf(0.0, sin(phase + i * PI)))
+	_lean = 0.08 * amount
+	_twist = sin(phase) * 0.1 * amount
+	_body.scale = Vector3(1.0 + 0.03 * amount * maxf(0.0, -cos(phase * 2.0)), 1.0 - 0.04 * amount * maxf(0.0, -cos(phase * 2.0)), 1.0)
 
 
 ## Les bras suivent ce qu'on porte : la pile tenue devant soi à deux bras (au bras gauche seul si la main droite
@@ -299,8 +347,11 @@ func _apply_hold() -> void:
 		return
 	if hold >= 2:
 		for arm in (arms if hold == 2 else [arms[1]]):
-			arm.rotation.x = HOLD_STACK_ARMS
+			arm.rotation.x = HOLD_STACK_ARMS if detail < 3 else -0.75
 			arm.rotation.z = 0.0
+		if detail >= 3:  # les avant-bras bercent la pile, coudes pliés
+			for i in (range(2) if hold == 2 else [1]):
+				elbows[i].rotation.x = -0.75
 	if hold == 1 or hold == 3:
 		arms[0].rotation.x = HOLD_TOOL_ARM
 		arms[0].rotation.z = -0.12
@@ -434,7 +485,7 @@ func _apply_tumble(delta: float) -> void:
 	if tumble_time >= tumble_duration:
 		tumble_time = -1.0
 		_root.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * SCALE), Vector3.ZERO)
-		head.position = Vector3(0, HEAD_Y, 0)
+		head.position = Vector3(0, head_y, 0)
 		return
 	var t := tumble_time
 	var angle := tumble_angle(t, tumble_duration, _tumble_angle)
@@ -445,7 +496,7 @@ func _apply_tumble(delta: float) -> void:
 	for i in legs.size():
 		legs[i].rotation.x = sin(t * 13.0 + i * 3.0) * 0.8 * flail
 	# la grosse tête rebondit en touchant le sol (planche de DA : « drôle quand ça tombe »)
-	head.position = Vector3(0, HEAD_Y + absf(sin(t * 11.0)) * 0.12 * exp(-t * 2.5), 0)
+	head.position = Vector3(0, head_y + absf(sin(t * 11.0)) * 0.12 * exp(-t * 2.5), 0)
 
 
 ## Là où se collent les marques de tampon (ticket #31) : le corps, qui suit la chute en poupée de chiffon.
@@ -493,10 +544,44 @@ func _process(delta: float) -> void:
 			head.rotation = Vector3(0, 0, sin(t * 0.9) * 0.05 * still)
 			bob = sin(t * 2.0) * 0.012 * still
 	_body.position.y = _walk_bob + bob
+	if detail >= 2:
+		_brow_pose()
+	if detail >= 3:
+		_idle_details(t, still)
 	stamp_time = maxf(stamp_time - delta, 0.0)
 	if sitting:
 		for leg in legs:
 			leg.rotation.x = -1.45  # jambes tendues devant soi
+		for k in knees:  # (détail ≥ 1) assis pour de bon : les genoux plient
+			k.rotation.x = 1.35
 	_apply_hold()
 	_apply_emote(delta)
 	_apply_tumble(delta)
+
+
+## (détail 2) Les sourcils suivent l'expression : froncés en colère, hauts quand on panique, bas quand on dort.
+func _brow_pose() -> void:
+	var tilt := {"enerve": 0.45, "panique": -0.3, "endormi": 0.0, "fier": -0.15}.get(expression, 0.0) as float
+	var lift := {"panique": 0.05, "fier": 0.02, "endormi": -0.03, "enerve": -0.02}.get(expression, 0.0) as float
+	for i in brows.size():
+		var s := -1.0 if i == 0 else 1.0
+		brows[i].rotation.z = -s * tilt
+		brows[i].position.y = 0.15 + lift
+
+
+## (détail 3) À l'arrêt : on respire, le poids passe d'une jambe à l'autre, le regard se promène. En marchant :
+## le buste penché et les épaules qui tournent (calculés par _walk_details).
+func _idle_details(t: float, still: float) -> void:
+	_body.rotation = Vector3(_lean, _twist, sin(t * 0.7) * 0.03 * still)
+	head.rotation.y += -_twist * 0.8 + sin(t * 0.37) * 0.25 * smoothstep(0.3, 1.0, absf(sin(t * 0.37))) * still
+	var breath := sin(t * 1.6) * 0.015 * still
+	if _walk < 0.05:
+		_body.scale = Vector3(1.0 + breath, 1.0 + breath * 0.5, 1.0 + breath)
+	if not sitting and _walk < 0.05 and tumble_time < 0.0:
+		var shift := sin(t * 0.7)
+		knees[0].rotation.x = maxf(0.0, shift) * 0.18 * still  # le genou du côté qui se repose plie un peu
+		knees[1].rotation.x = maxf(0.0, -shift) * 0.18 * still
+		for e in elbows:
+			e.rotation.x = -0.12 * still
+	_lean = move_toward(_lean, 0.0, 0.02)
+	_twist = move_toward(_twist, 0.0, 0.02)
