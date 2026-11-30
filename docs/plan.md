@@ -16,7 +16,7 @@
 | **Palier en cours** | R2 · Monde ouvert (décision de l'auteur, avant la fin de P8) |
 | **Prochaine action** | Ticket #133 · Quatre quêtes secondaires de plus |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 254 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
+| **État des tests** | 256 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
 
 ## Vue d'ensemble
 
@@ -186,7 +186,7 @@ d'abord une fiche de conception à valider (#118), puis les tickets.
 - [x] Véhicules conduisibles (#131)
 - [x] Rumeurs (#132)
 - [x] Reprise d'une partie à la date réelle (#136)
-- [ ] Partie d'une heure ou libre (#135)
+- [x] Partie d'une heure ou libre (#135)
 
 ## P8 à P13 · Les actes 🔄
 

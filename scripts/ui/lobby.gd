@@ -14,6 +14,7 @@ var roster: Roster
 var list: Label
 var name_edit: LineEdit
 var start_button: Button
+var mode_button: Button
 var role_label: Label
 var status: Label
 var _panel: PanelContainer
@@ -70,6 +71,10 @@ func _ready() -> void:
 	look_row.add_child(_button("Coiffure", func() -> void: roster.request("coiffure", int(_mine().get("coiffure", -1)) + 1)))
 	look_row.add_child(_button("Prêt !", func() -> void: roster.request("pret", not bool(_mine().get("pret", false)))))
 	box.add_child(look_row)
+	mode_button = _button("", func() -> void:  # l'hôte choisit le mode de partie (ticket #135)
+		roster.mode = "une_heure" if roster.mode == "libre" else "libre")
+	mode_button.visible = multiplayer.is_server()
+	box.add_child(mode_button)
 	start_button = _button("Lancer la partie", func() -> void: start_requested.emit())
 	start_button.visible = multiplayer.is_server()
 	box.add_child(start_button)
@@ -108,7 +113,12 @@ func refresh() -> void:
 				if (plan[k] as Array).size() > 1:
 					rows.append("   %s cumulera : %s" % [roster.members[k]["prenom"],
 						", ".join((plan[k] as Array).slice(1).map(func(r: String) -> String: return Roster.ROLE_NAMES[r].to_lower()))])
+	rows.append("")
+	rows.append("Mode : %s" % Roster.MODES.get(roster.mode, roster.mode) + ("  (les journées du rond-point s'enchaînent)"
+		if roster.mode == "une_heure" else "  (on avance à son rythme : rien n'est obligatoire)"))
 	list.text = "\n".join(rows)
+	if mode_button != null:
+		mode_button.text = "Mode : %s ↔" % Roster.MODES.get(roster.mode, roster.mode)
 	var mine := _mine()
 	role_label.text = Roster.ROLE_NAMES.get(str(mine.get("role", "")), "—")
 	if not name_edit.has_focus():

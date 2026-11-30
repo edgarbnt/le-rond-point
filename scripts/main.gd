@@ -98,6 +98,7 @@ extends Node3D
 ##   --decouvrir=chat_monique   (hôte) à 0,5 s, ces quêtes secondaires sont découvertes (captures, tests)
 ##   --conduire=velo            le joueur local monte sur ce véhicule à 0,8 s (velo, voiturette, tracteur ; captures)
 ##   --rumeur=kevin:bouscule    (hôte) dès le début, le joueur local a renversé Kévin, et tout le village le sait (captures)
+##   --mode=une_heure           (hôte) le mode de partie : libre (par défaut) ou une_heure (ticket #135)
 ##   --carnet=1.5               le carnet (J) s'ouvre à 1,5 s (captures)
 ##   --relation=kevin:-50:bouscule   (hôte) ce que pense cet habitant du joueur local : sympathie, souvenir (captures)
 ##   --expect-conseil           avec --net-report : CONSEIL_TEST (les jauges des conseillers), comparé par coop-test
@@ -233,6 +234,8 @@ func _ready() -> void:
 	add_child(mail)
 	roster = Roster.new()  # « Equipe » : rôles, prénoms, apparences (ticket #90)
 	add_child(roster)
+	if _args.has("mode"):  # partie libre ou d'une heure (ticket #135)
+		roster.mode = str(_args["mode"])
 	add_child(TrafficCount.new())
 	add_child(Photocopier.new())
 	add_child(Council.new())  # « Conseil » : les conseillers municipaux et leurs jauges (ticket #103)

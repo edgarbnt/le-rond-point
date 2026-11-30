@@ -533,7 +533,7 @@ func _act(a: Dictionary) -> void:
 			var days := Days.current()
 			if days != null:
 				days.running = true
-				days.end_day()
+				days.end_day(true)
 
 
 ## Hôte : l'objectif « envoyer » de l'étape en cours qui attend ce document (ou {}), voir Mail.

@@ -39,6 +39,7 @@ static func snapshot(next_day: int, state: GameState, quests: QuestEngine, props
 		"popularite": state.popularity if state != null else 0.0,
 		"decalage_date": state.date_offset if state != null else 0,
 		"enregistree_le": GameState.today(),  ## la date réelle de l'enregistrement (ticket #136)
+		"mode": roster.mode if roster != null else "libre",  ## partie libre ou d'une heure (ticket #135)
 		"quete": {"id": quests.quest_id, "etape": quests.step_index, "finie": quests.is_finished()} if quests != null else {},
 		"documents": docs,
 		"statistiques": stats.table if stats != null else {},
@@ -101,6 +102,8 @@ static func restore(data: Dictionary, state: GameState, quests: QuestEngine, pro
 		stats.table = data.get("statistiques", {})
 	if Relations.current() != null:
 		Relations.current().table = data.get("relations", {})
+	if roster != null:
+		roster.mode = str(data.get("mode", "libre"))
 	if SideQuests.current() != null:
 		SideQuests.current().restore(data.get("quetes_secondaires", {}))
 	if challenges != null:
