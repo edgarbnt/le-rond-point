@@ -13,8 +13,12 @@
   - liberté (quête principale jamais obligatoire) ;
   - ce que ça change dans le cadrage, et un découpage en 10 tickets.
 
-**En suspens**
-- Cinq questions à l'auteur (en bas de la fiche) ; la PR attend sa validation (`à décider`).
+**Décisions de l'auteur** (inscrites dans la fiche et dans `cadrage.md`)
+- Les deux modes : partie libre par défaut, et « partie d'une heure » (proposé par Claude à sa demande).
+- La popularité devient la moyenne des relations.
+- Première version : 10 quêtes secondaires et des véhicules conduisibles.
+- En reprenant une partie, l'éphéméride saute à la date réelle.
+- Tickets du palier R2 : #123 à #136.
 
 ## 30/11/2026 · L'éphéméride à la date réelle (ticket #117)
 

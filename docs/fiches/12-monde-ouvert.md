@@ -1,4 +1,4 @@
-# Fiche 12 · Le monde ouvert (proposition à valider)
+# Fiche 12 · Le monde ouvert
 
 > Demande de l'auteur (30/11/2026) : « un jeu très très ouvert, où on peut découvrir des quêtes, où énormément de
 > choses sont à découvrir en dehors de la quête principale, un peu comme GTA ; un moteur de relations très complet ».
@@ -116,11 +116,16 @@ son calendrier** (choix par défaut). ❓ Ou faut-il qu'elle saute à la date r�
 | 8 | Rumeurs (témoins, propagation au café) | 2, 7 |
 | 9 | Popularité = moyenne des relations (si validé) | 2 |
 | 10 | Quatre quêtes secondaires de plus, week-end et fêtes | 5, 6 |
+| 11 | Véhicules conduisibles : vélo, voiture sans permis, tracteur de l'agent | R1 |
+| 12 | Trois dernières quêtes secondaires (10 en tout) | 10 |
+| 13 | Mode « partie d'une heure » et partie libre (choix au lobby) | 4 |
+| 14 | Reprise d'une partie à la date réelle | — |
 
-## Questions à l'auteur (résumé)
+## Réponses de l'auteur (30/11/2026)
 
-1. Garder un mode « partie d'une heure » à côté de la partie libre ?
-2. Fondre la popularité dans les relations ?
-3. Combien de quêtes secondaires pour une première version (proposition : 10) ?
-4. Véhicules conduisibles ?
-5. Reprise d'une partie un autre jour : garder la date de la sauvegarde (fait par défaut) ou sauter à la date réelle ?
+| Question | Décision |
+|---|---|
+| Mode « partie d'une heure » ? | **Les deux modes** (proposé par Claude, à la demande de l'auteur) : partie libre par défaut ; un mode « une heure » qui enchaîne les journées du rond-point jusqu'à l'inauguration et l'épilogue (démo Steam, soirées). Même monde, mêmes quêtes. |
+| Popularité fondue dans les relations ? | **Oui** : la popularité est la moyenne des relations des habitants avec l'équipe. |
+| Première version | **10 quêtes secondaires + véhicules conduisibles** (vélo, voiture sans permis, tracteur de l'agent). |
+| Reprise un autre jour | **Date réelle** : en reprenant, l'éphéméride saute au jour réel ; les jours passés sans jouer passent dans le village. |

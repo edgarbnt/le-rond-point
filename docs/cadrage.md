@@ -37,6 +37,22 @@
 | Émotes | **4 émotes** : applaudir, râler, montrer du doigt (ping), klaxon. | Précise la ligne « émotes et ping » ci-dessus (#36). |
 | Écartés pour l'instant | Employé du mois au mur, café de la secrétaire à porter sans le renverser. | Proposés le 25/11, non retenus pour ne pas surcharger. |
 
+## Décisions (30/11/2026) : le monde ouvert
+
+Demande de l'auteur : « un jeu très ouvert, à la GTA ». Détail dans [`fiches/12-monde-ouvert.md`](fiches/12-monde-ouvert.md).
+Ces décisions remplacent, quand elles les contredisent, les lignes « Contenu », « Durée », « Jauges » et « Défis
+secrets » ci-dessus.
+
+| Sujet | Décision | Ce que ça implique |
+|---|---|---|
+| Contenu | **Le rond-point reste la quête principale**, jamais obligatoire ; autour, des **quêtes secondaires à découvrir** (10 pour la première version). | Plusieurs quêtes en même temps, déclencheurs de découverte, carnet. |
+| Durée | **Partie libre par défaut** + **mode « partie d'une heure »** (démo, soirées). | Choix au lobby ; même monde, mêmes quêtes. |
+| Relations | **Moteur de relations** : chaque habitant a une relation avec chaque joueur (sympathie, confiance, dette, souvenirs) et avec les autres habitants. | Répliques, accords, rumeurs suivent les relations. |
+| Jauges | **La popularité est la moyenne des relations** des habitants avec l'équipe. | Plus de jauge à part. |
+| Village | **Plus grand et vivant** : nouveaux lieux visitables, emplois du temps des habitants, **véhicules conduisibles**. | Navigation des PNJ, intérieurs, conduite. |
+| Personnages | **Grands et détaillés** (1,4 m, membres articulés) ; tout le décor à leur échelle (tickets #115, #116). | — |
+| Date | **La date réelle** : la partie commence aujourd'hui ; en reprenant une partie, l'éphéméride saute au jour réel. | Tickets #117 et suivant. |
+
 ## Proposition : les rôles (à valider)
 
 | Rôle | Pouvoirs exclusifs | Idée drôle |
