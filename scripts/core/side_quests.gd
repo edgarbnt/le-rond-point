@@ -6,7 +6,8 @@ extends Node
 ##   {"type": "lieu", "position": [x, z], "rayon": 2, "heure_min": 13.1, "heure_max": 13.4}   au bon endroit
 ##                                                                 (et au bon moment : heures facultatives) ;
 ##   {"type": "relation", "habitant": "kevin", "sympathie": 40}   un habitant aime assez un joueur ;
-##   {"type": "evenement", "nom": "plainte_nids_de_poule"}         un événement du jeu (QuestEngine.notify).
+##   {"type": "evenement", "nom": "plainte_nids_de_poule"}         un événement du jeu (QuestEngine.notify) ;
+##   {"type": "conversation"}                                      seulement par une réponse en conversation (#206).
 ## Jamais sur une carte avec un point d'exclamation : on les trouve en vivant dans le village.
 ## L'hôte découvre les quêtes et mène chacune avec son propre QuestEngine (secondaire) ; l'état de toutes est envoyé
 ## aux autres ordinateurs (`discovered`, `states`) pour le carnet.

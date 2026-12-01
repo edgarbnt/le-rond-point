@@ -38,14 +38,21 @@
             1.6,
             -0.6
           ],
-          "texte": "Installer les tables du banquet",
+          "texte": "Porter les tables du banquet (à deux)",
           "une_fois": true,
           "evenement": "fete_preparee",
           "decor_fait": "tables",
           "decor_fait_position": [
             1.6,
             -1.9
-          ]
+          ],
+          "geste": {
+            "type": "alterner",
+            "coups": 24,
+            "duree": 10.0
+          },
+          "rate": "La table a basculé. Les nappes sont dans l'herbe.",
+          "a_deux": true
         },
         {
           "id": "guirlandes",
@@ -53,14 +60,24 @@
             0.5,
             -0.2
           ],
-          "texte": "Accrocher les guirlandes",
+          "texte": "Accrocher les guirlandes (l'un tient l'échelle)",
           "une_fois": true,
           "evenement": "fete_preparee",
           "decor_fait": "guirlande",
           "decor_fait_position": [
             0.5,
             -0.6
-          ]
+          ],
+          "geste": {
+            "type": "maintenir",
+            "zone": [
+              0.6,
+              0.85
+            ],
+            "duree": 2.0
+          },
+          "rate": "L'échelle a bougé : la guirlande pend comme une chaussette.",
+          "a_deux": true
         },
         {
           "id": "podium",
@@ -76,7 +93,13 @@
           "decor_fait_position": [
             -0.8,
             -3.0
-          ]
+          ],
+          "geste": {
+            "type": "marteler",
+            "coups": 6,
+            "tempo": 0.75
+          },
+          "rate": "Aïe. C'était votre pouce."
         }
       ],
       "objectifs": [

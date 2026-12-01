@@ -242,7 +242,8 @@ secondaires faites en route et tout le village explorable (partie scriptée à 2
 - [x] Lire la feuille du projet avec [V] : un vrai tract, « [V] lire » quand on porte un document (#204)
 - [ ] Des quêtes plus variées et plus longues (#205)
 - [x] Reparler aux habitants : du neuf, des choix, aider ou envoyer bouler, promesses ; rentrer dormir la nuit (#206)
-- [ ] Des actions à deux et des gestes variés sur les touches (#207)
+- [x] Des actions à deux et des gestes variés sur les touches (#207) : maintenir, marteler, alterner, suite de touches ;
+  postes à deux ; charges lourdes à porter à deux (le piano de Monique)
 - [ ] Une vraie partie à 2 jouée par l'auteur, et ses corrections
 - [ ] Export Windows et partie en réseau local (#196), au dernier moment
 

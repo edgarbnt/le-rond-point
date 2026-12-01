@@ -207,6 +207,44 @@
    ]
   },
   {
+   "id": "monique_piano",
+   "habitants": [
+    "monique"
+   ],
+   "si": {
+    "quete_pas_finie": "piano_monique",
+    "apres": "monique_presentation"
+   },
+   "dit": [
+    "Vous avez des bras ? Deux paires, idéalement.",
+    "Mon piano doit aller à la salle des fêtes. Il est sorti devant chez moi, mais il ne marche pas tout seul."
+   ],
+   "choix": [
+    {
+     "texte": "On s'en occupe, à deux !",
+     "ton": "aide",
+     "reponse": "Merveilleux ! Attention aux coins, c'est un piano de 1952.",
+     "quete": "piano_monique"
+    },
+    {
+     "texte": "Un piano à la salle des fêtes ? Et la fontaine ?",
+     "ton": "blague",
+     "reponse": "Le piano D'ABORD. La fontaine ensuite.",
+     "effets": {
+      "sympathie": 1
+     }
+    },
+    {
+     "texte": "On n'est pas déménageurs.",
+     "ton": "bouler",
+     "reponse": "Personne n'est déménageur. C'est ça, le drame.",
+     "effets": {
+      "sympathie": -4
+     }
+    }
+   ]
+  },
+  {
    "id": "monique_kevin",
    "habitants": [
     "monique"

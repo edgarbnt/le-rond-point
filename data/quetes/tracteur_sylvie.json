@@ -46,7 +46,16 @@
           "relation": {
             "habitant": "sylvie",
             "evenement": "aide"
-          }
+          },
+          "geste": {
+            "type": "maintenir",
+            "zone": [
+              0.62,
+              0.82
+            ],
+            "duree": 2.2
+          },
+          "rate": "CRAC. L'écrou a cassé. Heureusement, Sylvie en a un sac."
         }
       ],
       "objectifs": [

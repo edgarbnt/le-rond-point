@@ -494,6 +494,21 @@
         "{qui} dit que vous ne tenez pas vos promesses. Moi, je dis ça, je dis rien.",
         "Au café, on ne parle que de la promesse que vous avez faite à {qui}. Et pas tenue."
       ]
+    },
+    "piano_monique_demande": {
+      "lignes": [
+        "Mon piano ! Il faut qu'il soit à la salle des fêtes pour la fête. Il est devant chez moi, il pèse un âne mort. Un âne mort qui joue faux."
+      ]
+    },
+    "piano_accorde": {
+      "lignes": [
+        "La… la… LA ! Il est juste. Enfin, presque. Comme moi."
+      ]
+    },
+    "piano_monique_merci": {
+      "lignes": [
+        "Mon piano ! À la salle des fêtes ! Et accordé ! Je vais jouer « La Marche du rond-point ». Je l'ai composée hier soir."
+      ]
     }
   }
 }

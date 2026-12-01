@@ -8,7 +8,8 @@ extends Node3D
 ##   --join=127.0.0.1           rejoint une partie (sans menu)
 ##   --screenshot=/chemin.png   capture une image puis quitte
 ##   --shot-at=1.0              moment de la capture (secondes de jeu)
-##   --autowalk=2.5             le joueur local marche tout droit pendant N secondes (comptées depuis son apparition)
+##   --autowalk=2.5             le joueur local marche tout droit pendant N secondes (comptées depuis son apparition) ;
+##                              « 3+8 » : à partir de 3 s, pendant 8 s
 ##   --spawn=x,z                position de départ du joueur local
 ##   --yaw=0.6                  angle de la caméra (radians)
 ##   --vitrine                  les 4 rôles côte à côte devant la caméra (captures des personnages)
@@ -23,6 +24,9 @@ extends Node3D
 ##   --dire=4                   (hôte) M. Calculo parle à 4 s de jeu (test de coop des bulles)
 ##   --parler=kevin@1.5         le joueur local parle à cet habitant à 1,5 s (ticket #206 ; il doit être à portée)
 ##   --repondre=0@4             et choisit cette réponse à 4 s (captures, test de coop)
+##   --saisir=1                 le joueur local saisit le bout de charge le plus proche à 1 s (ticket #207)
+##   --geste=haie_discorde:mesure@1   le joueur local commence le geste de ce poste à 1 s (captures, ticket #207)
+##   --geste-auto               les gestes se jouent tout seuls (tests)
 ##   --dormir=2                 le joueur local va se coucher à 2 s (s'il est devant une maison, la nuit)
 ##   --bavardage=1              (hôte) plusieurs habitants de la place parlent ensemble à 1 s (bulles, ticket #193)
 ##   --dialogue-en-grand=3      ouvre l'écran de dialogue sur la bulle la plus récente à 3 s (captures, ticket #193)
@@ -150,6 +154,8 @@ var _said := false
 var _chatted := false
 var _talked := false
 var _slept := false
+var _grabbed := false
+var _gestured := false
 var _answered := false
 var _focused := false
 var _kicked := false
@@ -256,7 +262,9 @@ func _ready() -> void:
 	add_child(Chantier.new())  # « Chantier » : le rond-point en phases (tickets #175, #176)
 	add_child(Relations.new())  # « Relations » : ce que chaque habitant pense de chaque joueur (ticket #124)
 	add_child(Conversations.new())
-	add_child(Sleep.new())  # « Sommeil » : la nuit, rentrer dormir devant une maison ; tous couchés : le lendemain 7h  # « Conversations » : reparler aux habitants, répondre, promettre (ticket #206)
+	add_child(Sleep.new())
+	add_child(Gestures.new())
+	add_child(HeavyLoads.new())  # « Charges » : piano, armoire, tronc… à porter à deux (ticket #207)  # « Gestes » : maintenir, marteler, alterner, suite de touches ; à deux (ticket #207)  # « Sommeil » : la nuit, rentrer dormir devant une maison ; tous couchés : le lendemain 7h  # « Conversations » : reparler aux habitants, répondre, promettre (ticket #206)
 	add_child(SideQuests.new())  # « QuetesSecondaires » : les quêtes à découvrir (ticket #127)
 	add_child(QuestSpots.new())  # « PostesDeQuete » : ce qu'on fait pour elles (ticket #128)
 	add_child(Schedules.new())  # « EmploisDuTemps » : les habitants vont et viennent selon l'heure (ticket #129)
@@ -662,6 +670,16 @@ func _physics_process(delta: float) -> void:
 		for i in village.all_npcs.size():
 			if str(village.all_npcs[i].get_meta("habitant", "")) == who:
 				Conversations.current().request_talk(i)
+	if me != null and _args.has("saisir") and not _grabbed and _sim_time >= float(_args["saisir"]):
+		_grabbed = true
+		var pr := HeavyLoads.current().prompt_for(me)
+		if not pr.is_empty():
+			HeavyLoads.current().request(str(pr["action"]))
+	if _args.has("geste-auto") and Gestures.current() != null:
+		Gestures.current().auto_play = true
+	if me != null and _args.has("geste") and not _gestured and _sim_time >= float(str(_args["geste"]).get_slice("@", 1)):
+		_gestured = true
+		QuestSpots.current().request(str(_args["geste"]).get_slice("@", 0))
 	if me != null and _args.has("dormir") and not _slept and _sim_time >= float(_args["dormir"]):
 		_slept = true
 		Sleep.current().request("dormir")
@@ -929,8 +947,11 @@ func _physics_process(delta: float) -> void:
 		for p: Player in players.get_children():
 			if not p.is_local() and p.model.expression == str(_args["expect-expression"]):
 				_face_seen = true
-	if me != null and _args.has("autowalk"):
-		me.forced_input = Vector2(0, 1) if me_time < float(_args["autowalk"]) else Vector2.ZERO
+	if me != null and _args.has("autowalk"):  # « 3 » : pendant 3 s ; « 2+6 » : à partir de 2 s, pendant 6 s
+		var aw := str(_args["autowalk"])
+		var from := float(aw.get_slice("+", 0)) if aw.contains("+") else 0.0
+		var span := float(aw.get_slice("+", 1)) if aw.contains("+") else float(aw)
+		me.forced_input = Vector2(0, 1) if me_time >= from and me_time < from + span else Vector2.ZERO
 	if _args.has("net-report") and not _reported and _sim_time >= float(_args["net-report"]) and _all_there():
 		_reported = true
 		_reported_at = _sim_time
@@ -1178,7 +1199,8 @@ func _process(_delta: float) -> void:
 		return
 	var at := float(_args.get("shot-at", 1.0))
 	if _args.has("autowalk"):
-		at = maxf(at, float(_args["autowalk"]) + 1.0)
+		var aw := str(_args["autowalk"])
+		at = maxf(at, (float(aw.get_slice("+", 0)) + float(aw.get_slice("+", 1)) if aw.contains("+") else float(aw)) + 1.0)
 	if _sim_time >= at:
 		_shooting = true
 		_take_screenshot(str(_args["screenshot"]))

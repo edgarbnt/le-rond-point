@@ -40,7 +40,16 @@
           "dire": {
             "pnj": "sylvie",
             "replique": "haie_mesure"
-          }
+          },
+          "geste": {
+            "type": "maintenir",
+            "zone": [
+              0.55,
+              0.75
+            ],
+            "duree": 2.0
+          },
+          "rate": "Le mètre ruban s'est enroulé tout seul. Sur vos doigts."
         }
       ],
       "objectifs": [
@@ -64,7 +73,7 @@
             10.0,
             -7.0
           ],
-          "texte": "Tailler la haie à 2 m (tout le monde y gagne)",
+          "texte": "Tailler la haie à 2 m, à deux (tout le monde y gagne)",
           "une_fois": true,
           "evenement": "haie_reglee",
           "dire": {
@@ -80,7 +89,14 @@
               "habitant": "bernard",
               "evenement": "aide"
             }
-          ]
+          ],
+          "geste": {
+            "type": "alterner",
+            "coups": 30,
+            "duree": 12.0
+          },
+          "rate": "Le taille-haie s'est coincé dans une branche.",
+          "a_deux": true
         },
         {
           "id": "laisser",
@@ -112,7 +128,7 @@
             11.0,
             -8.6
           ],
-          "texte": "Arracher la haie",
+          "texte": "Arracher la haie (à deux, il faut tirer fort)",
           "une_fois": true,
           "evenement": "haie_reglee",
           "dire": {
@@ -128,7 +144,17 @@
               "habitant": "bernard",
               "evenement": "bouscule"
             }
-          ]
+          ],
+          "geste": {
+            "type": "maintenir",
+            "zone": [
+              0.7,
+              0.9
+            ],
+            "duree": 2.5
+          },
+          "rate": "Vous êtes tombé sur les fesses. La haie a gagné.",
+          "a_deux": true
         }
       ],
       "objectifs": [

@@ -66,7 +66,12 @@
           "dire": {
             "pnj": "",
             "replique": "cloche_reglee"
-          }
+          },
+          "geste": {
+            "type": "sequence",
+            "touches": 5
+          },
+          "rate": "Le balancier est reparti à l'envers. Midi sonnera à 11h48."
         }
       ],
       "objectifs": [

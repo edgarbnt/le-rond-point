@@ -107,6 +107,34 @@ Le bureau de l'ordinateur de la mairie : un document posé dessus est déposé e
 fois de la partie : « Votre session a expiré » (le document reste, on le reprend et on le repose). Une délibération
 dont la mention « transmis » est vide y est transmise au Service des Carrefours (administration inventée), et reste là.
 
+## Gestes, postes à deux et charges lourdes (ticket #207)
+
+Un **poste** de quête secondaire (`"postes"`, voir `scripts/world/quest_spots.gd`) peut demander un geste au lieu d'un
+simple appui, avec le texte de son raté (une bêtise drôle ; on réessaie) :
+
+```json
+{"id": "reparer", "texte": "Réparer le tracteur", "geste": {"type": "maintenir", "zone": [0.62, 0.82], "duree": 2.2},
+ "rate": "CRAC. L'écrou a cassé.", "a_deux": false, "evenement": "tracteur_repare"}
+```
+
+- `maintenir` (`zone`, `duree`) : maintenir [E], lâcher dans le vert. `marteler` (`coups`, `tempo`) : [E] quand le
+  curseur passe au milieu. `alterner` (`coups`, `duree`) : ◀ ▶ l'un après l'autre. `sequence` (`touches`) : les
+  flèches dans l'ordre.
+- `"a_deux": true` : la jauge (celle de l'hôte) n'avance que si deux joueurs font le geste ensemble au même poste ;
+  en partie solo, on peut le faire seul, plus lentement.
+
+Une étape peut aussi avoir des **charges lourdes** (`scripts/world/heavy_loads.gd`) :
+
+```json
+"charges": [{"id": "piano", "forme": "piano", "texte": "le piano de Monique", "depart": [-12.5, 10.8], "angle": 0.0,
+             "destination": [3.0, 5.6], "rayon": 1.8, "evenement": "piano_livre"}]
+```
+
+Formes : piano, armoire, table, tronc, panneau, canape, statue. Chacun saisit un bout (poignées jaunes) : à deux, on la
+soulève et on avance ensemble (trop loin l'un de l'autre, elle tombe) ; seul, on la traîne, très lentement. Arrivée à
+destination : l'événement, et elle y reste. Une quête qui ne se découvre qu'en conversation :
+`"decouverte": {"type": "conversation"}`.
+
 ## Tester une quête
 
 - `tools/godot.sh test` : toutes les quêtes du dossier sont validées.
