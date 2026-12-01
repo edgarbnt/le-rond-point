@@ -247,6 +247,24 @@ case "$cmd" in
   journaux)
     d="$HOME/.local/share/godot/app_userdata/Le Rond-Point/logs"
     f="$(ls -t "$d"/*.log 2>/dev/null | head -1)"; [ -n "$f" ] && { echo "$f"; cat "$f"; } || echo "Aucun journal." ;;
+  export-linux)
+    # l'exécutable Linux (ticket #212) : build/linux/le-rond-point.x86_64, et l'archive à partager
+    ensure; import
+    tpl="$HOME/.local/share/godot/export_templates/${GODOT_VERSION/-/.}"
+    if [ ! -f "$tpl/linux_release.x86_64" ]; then
+      echo "Téléchargement des modèles d'export de Godot ${GODOT_VERSION} (~1,3 Go, une seule fois)…" >&2
+      tmp="$(mktemp -d)"
+      curl -sSL -o "$tmp/t.tpz" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+      mkdir -p "$tpl"
+      unzip -o -j -q "$tmp/t.tpz" templates/version.txt templates/linux_release.x86_64 templates/linux_debug.x86_64 -d "$tpl"
+      rm -rf "$tmp"
+    fi
+    mkdir -p "$ROOT/build/linux"
+    "$BIN" --headless --path "$ROOT" --export-release Linux "$ROOT/build/linux/le-rond-point.x86_64" 2>&1 | grep -E "ERROR|error" || true
+    chmod +x "$ROOT/build/linux/le-rond-point.x86_64"
+    version="$(grep -oP 'config/version="\K[^"]+' "$ROOT/project.godot")"
+    tar -czf "$ROOT/build/le-rond-point-${version}-linux.tar.gz" -C "$ROOT/build/linux" le-rond-point.x86_64
+    ls -la "$ROOT/build/linux/le-rond-point.x86_64" "$ROOT/build/le-rond-point-${version}-linux.tar.gz" ;;
   run) ensure; "$BIN" --path "$ROOT" ;;
   *) sed -n '2,6p' "$0" ;;
 esac
