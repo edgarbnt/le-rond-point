@@ -14,6 +14,19 @@
   La règle « avant » vérifie les phares des modèles par leur couleur (un véhicule monté à l'envers est vu).
 - Corrigé : « Descendre de le tracteur » → « Descendre du tracteur ».
 
+## 01/12/2026 · Kit Blender, lot 3 : le mobilier (ticket #225)
+
+**Fait** : dix objets du kit, aux places et dimensions d'avant : le banc (fonte et lattes), le lampadaire de style (sa
+lanterne s'allume la nuit), la boîte aux lettres de la place et celles des maisons (on pose toujours dessus), le
+panneau d'affichage municipal (liège, feuilles punaisées, petit toit), le panneau STOP, le panneau du projet au
+carrefour (les textes posés par le jeu restent devant), le monument aux morts (sa plaque, sa couronne), la table et les
+chaises du café. Collisions inchangées. Les modèles s'appellent « Kit_<nom> » (pas le nom de leur groupe). Le test des
+STOP vérifie le modèle : mince, face à la route, le texte devant.
+
+## 01/12/2026 · Le stagiaire retiré (ticket #216)
+
+**Retour de l'auteur** : « il sert à rien, il nous gêne plus qu'autre chose, il nous suit partout ». Supprimé : le
+personnage (`Intern`), son test, sa capture, l'option `--stagiaire`. En solo, le joueur a toujours tous les rôles.
 ## 01/12/2026 · Kit Blender, lot 1 : l'outillage, les maisons, la nature (tickets #214, #223)
 
 **Décision de l'auteur** : refaire tous les graphismes avec le kit Blender, sans exception.
