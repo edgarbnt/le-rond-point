@@ -12,6 +12,10 @@ carrefour (les textes posés par le jeu restent devant), le monument aux morts (
 chaises du café. Collisions inchangées. Les modèles s'appellent « Kit_<nom> » (pas le nom de leur groupe). Le test des
 STOP vérifie le modèle : mince, face à la route, le texte devant.
 
+## 01/12/2026 · Le stagiaire retiré (ticket #216)
+
+**Retour de l'auteur** : « il sert à rien, il nous gêne plus qu'autre chose, il nous suit partout ». Supprimé : le
+personnage (`Intern`), son test, sa capture, l'option `--stagiaire`. En solo, le joueur a toujours tous les rôles.
 ## 01/12/2026 · Kit Blender, lot 1 : l'outillage, les maisons, la nature (tickets #214, #223)
 
 **Décision de l'auteur** : refaire tous les graphismes avec le kit Blender, sans exception.
