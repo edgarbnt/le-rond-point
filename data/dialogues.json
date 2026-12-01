@@ -1,5 +1,5 @@
 {
-  "_description": "Répliques des personnages, par identifiant. « personnage » et « fonction » forment l'en-tête de la bulle. M. Calculo : fiche 02 (bureau d'études Calculo & Associés, tout est « à affiner ») ; réplique de la planche de DA. Répliques communes à tous les PNJ (sans « personnage ») : l'en-tête est celui du PNJ qui parle (rôle du village ; « conseil_2 » → « conseil »). {clés} : remplacées par le jeu. Répliques « voiture_* » : la cinématique d'ouverture (fiche 01, dialogue indicatif repris tel quel). Répliques « salut_* » et « souvenir_* » (ticket #125) : ce que dit un habitant quand on s'approche, selon sa relation avec le joueur (une ligne tirée au hasard) ; {date} : la date du souvenir. « rumeur_* » (ticket #132) : ce qu'un habitant a entendu dire du joueur ; {qui} : l'habitant concerné. « avis_projet_* » (ticket #172) : pendant la quête du rond-point, ce que dit un habitant de l'idée quand on s'approche, selon son avis (pour, hésite, contre).",
+  "_description": "Répliques des personnages, par identifiant. « personnage » et « fonction » forment l'en-tête de la bulle. M. Calculo : fiche 02 (bureau d'études Calculo & Associés, tout est « à affiner ») ; réplique de la planche de DA. Répliques communes à tous les PNJ (sans « personnage ») : l'en-tête est celui du PNJ qui parle (rôle du village ; « conseil_2 » → « conseil »). {clés} : remplacées par le jeu. Répliques « voiture_* » : la cinématique d'ouverture (fiche 01, dialogue indicatif repris tel quel). Répliques « salut_* » et « souvenir_* » (ticket #125) : ce que dit un habitant quand on s'approche, selon sa relation avec le joueur (une ligne tirée au hasard) ; {date} : la date du souvenir. « rumeur_* » (ticket #132) : ce qu'un habitant a entendu dire du joueur ; {qui} : l'habitant concerné. « avis_projet_* » (ticket #172) : pendant la quête du rond-point, ce que dit un habitant de l'idée quand on s'approche, selon son avis (pour, hésite, contre). « conseil_vote_* », « opposant_vote_* » (ticket #173) : le résultat du vote du conseil ; {pour}, {contre}, {abstention} : les voix.",
   "personnages": {
     "calculo": {
       "nom": "M. Calculo",
@@ -397,6 +397,36 @@
       "personnage": "secretaire",
       "lignes": [
         "Cinq habitants pour ! Prochaine étape : le conseil municipal. Il va falloir le convaincre aussi."
+      ]
+    },
+    "conseil_vote_adopte": {
+      "lignes": [
+        "Pour : {pour}. Contre : {contre}. Abstentions : {abstention}.",
+        "Le rond-point est adopté ! Qui a les petits gâteaux ?"
+      ]
+    },
+    "conseil_vote_rejete": {
+      "lignes": [
+        "Pour : {pour}. Contre : {contre}. Abstentions : {abstention}.",
+        "Rejeté ! Convainquez-en quelques-uns et revenez."
+      ]
+    },
+    "opposant_vote_adopte": {
+      "personnage": "opposant",
+      "lignes": [
+        "Je vote contre. Mais je viendrai à l'inauguration. Pour le buffet."
+      ]
+    },
+    "opposant_vote_rejete": {
+      "personnage": "opposant",
+      "lignes": [
+        "Ha ! Je l'avais dit : c'est une mode."
+      ]
+    },
+    "secretaire_vote": {
+      "personnage": "secretaire",
+      "lignes": [
+        "Voté ! Bon. Maintenant, il faut l'argent. Et ça, le conseil ne le vote pas tout seul."
       ]
     }
   }

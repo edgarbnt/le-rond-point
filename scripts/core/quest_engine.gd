@@ -15,7 +15,7 @@ signal hint_given(text: String)  ## (hôte) la secrétaire générale a donné u
 const DIR := "res://data/quetes"
 const HINT_DELAY := 90.0  ## secondes sans progrès avant que la secrétaire générale donne un indice
 const HINT_GIVER := "secretaire"
-const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai", "soutien"]
+const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai", "soutien", "vote"]
 const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
 const ACTIONS := ["donner_document", "poser_documents", "dire", "popularite", "budget", "evenement", "changer_date",
 	"ouvrir_scrutin", "fin_de_journee", "popularite_de_depart", "poser_objet", "relation", "liberer_objet"]
@@ -245,6 +245,8 @@ func _physics_process(delta: float) -> void:
 			_reach(o, _count_near(c))
 		elif c["type"] == "soutien":
 			_reach(o, supporters_count(int(c.get("seuil", Relations.SUPPORT))))
+		elif c["type"] == "vote":  # le conseil a voté le projet (ticket #173)
+			_reach(o, 1 if Council.current() != null and Council.current().adopted else 0)
 
 
 ## Le nombre d'habitants qui soutiennent le projet (moteur de relations, ticket #172).

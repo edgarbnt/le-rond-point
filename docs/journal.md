@@ -3,6 +3,21 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Le vote du conseil municipal (ticket #173)
+
+**Fait**
+- Étape 3 de la quête `rond_point`, « Faire voter le conseil municipal » : une convocation et un projet neufs sur le
+  comptoir ; convoquer (boîte aux lettres ou ordinateur), puis poser le projet sur la table du conseil.
+- Condition de quête **`vote`** ; `Council.tally` (pur) : un conseiller vote pour si sa jauge le dit **ou s'il soutient
+  le projet** (moteur de relations), contre si sa jauge dit contre, sinon il s'abstient ; Jean-Pierre Opposant vote
+  toujours contre ; les « sans lubie » suivent la majorité ; maire et adjoint votent pour. Adopté : plus de pour que
+  de contre. Au départ, le vote est perdu (2 pour, 6 contre) : il faut aider des conseillers.
+- Vote rejeté : le doyen annonce le score, le projet s'envole de la table ; on revote 20 s plus tard (jamais bloquant).
+  `adopted` et `last_vote` synchronisés.
+- `--seance=2` (captures) ; capture `53c-vote-conseil`. 268 tests (3 nouveaux), coop : OK.
+
+**Reste** : #174 (financer), puis #175 à #178.
+
 ## 01/12/2026 · Le soutien des habitants (ticket #172)
 
 **Fait**

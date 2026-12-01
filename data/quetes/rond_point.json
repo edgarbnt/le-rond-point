@@ -1,5 +1,5 @@
 {
-  "_description": "Chapitre 1 : le rond-point (décision de l'auteur du 01/12/2026 : améliorer sa ville, sans législation réelle). Étape 1 (ticket #171) : faire connaître le projet. Étape 2 (#172) : gagner le soutien des habitants (condition « soutien », moteur de relations). Suite : le vote du conseil (#173), le financement (#174), le chantier (#175, #176), l'inauguration (#177). Format : docs/quetes.md.",
+  "_description": "Chapitre 1 : le rond-point (décision de l'auteur du 01/12/2026 : améliorer sa ville, sans législation réelle). Étape 1 (ticket #171) : faire connaître le projet. Étape 2 (#172) : gagner le soutien des habitants (condition « soutien », moteur de relations). Étape 3 (#173) : convoquer le conseil et faire voter le projet (condition « vote »). Suite : le financement (#174), le chantier (#175, #176), l'inauguration (#177). Format : docs/quetes.md.",
   "id": "rond_point",
   "titre": "Le rond-point",
   "etapes": [
@@ -68,6 +68,60 @@
           "type": "dire",
           "pnj": "secretaire",
           "replique": "secretaire_soutien"
+        }
+      ]
+    },
+    {
+      "id": "conseil",
+      "titre": "Faire voter le conseil municipal",
+      "au_debut": [
+        {
+          "type": "poser_documents",
+          "document": "convocation",
+          "nombre": 1,
+          "position": [
+            -0.6,
+            1.05,
+            -6.85
+          ]
+        },
+        {
+          "type": "poser_documents",
+          "document": "projet_rond_point",
+          "nombre": 1,
+          "position": [
+            -0.25,
+            1.05,
+            -6.85
+          ]
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "convoquer",
+          "texte": "Convoquer le conseil municipal",
+          "condition": {
+            "type": "evenement",
+            "nom": "convocation_distribuee"
+          }
+        },
+        {
+          "id": "vote",
+          "texte": "Poser le projet sur la table du conseil : on vote",
+          "condition": {
+            "type": "vote"
+          }
+        }
+      ],
+      "indices": [
+        "Un conseil, ça se convoque. Et ça vote ce qu'on pose sur sa table.",
+        "La convocation est sur le comptoir : une boîte aux lettres, ou l'ordinateur. Puis le projet sur la table de la salle du conseil. Les conseillers qu'on a aidés votent pour."
+      ],
+      "a_la_fin": [
+        {
+          "type": "dire",
+          "pnj": "secretaire",
+          "replique": "secretaire_vote"
         }
       ]
     }
