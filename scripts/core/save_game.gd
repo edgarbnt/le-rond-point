@@ -45,6 +45,7 @@ static func snapshot(next_day: int, state: GameState, quests: QuestEngine, props
 		"statistiques": stats.table if stats != null else {},
 		"relations": Relations.current().table if Relations.current() != null else {},
 		"quetes_secondaires": SideQuests.current().snapshot() if SideQuests.current() != null else {},
+		"chantier": Chantier.current().snapshot() if Chantier.current() != null else {},  ## le rond-point reste (#176)
 		"defis_tires": challenges._used if challenges != null else {},
 		"prenoms": names,
 	}
@@ -106,6 +107,8 @@ static func restore(data: Dictionary, state: GameState, quests: QuestEngine, pro
 		roster.mode = str(data.get("mode", "libre"))
 	if SideQuests.current() != null:
 		SideQuests.current().restore(data.get("quetes_secondaires", {}))
+	if Chantier.current() != null:  # après la quête : la phase enregistrée l'emporte (ticket #176)
+		Chantier.current().restore(data.get("chantier", {}))
 	if challenges != null:
 		var used := {}
 		for k: String in data.get("defis_tires", {}):

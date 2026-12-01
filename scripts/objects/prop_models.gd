@@ -3,7 +3,7 @@ extends RefCounted
 ## Apparence des objets qu'on manipule (piste H : volumes cubiques, matière peinte, sans contour).
 ## Tailles à l'échelle des personnages à grosse tête : une chemise doit se lire à la distance de la caméra.
 
-const KINDS := ["chemise", "tampon", "stylo", "chaise", "boule", "cochonnet", "boulette", "tuyau", "echelle", "chat", "cone"]
+const KINDS := ["chemise", "tampon", "stylo", "chaise", "boule", "cochonnet", "boulette", "tuyau", "echelle", "chat", "cone", "bordure", "fleurs"]
 const VEHICLES := ["chaise"]  ## on ne les porte pas : on s'assoit dessus (ticket #35)
 const TOOLS := ["tampon", "stylo", "boule", "cochonnet", "boulette", "tuyau", "echelle"]  ## dans une main ; le reste : la pile dans les bras
 const BALLS := ["boule", "cochonnet", "boulette"]
@@ -23,9 +23,11 @@ const SIZES := {
 	"echelle": Vector3(0.42, 0.07, 2.0),  ## l'échelle de l'agent (quête du chat, ticket #128)
 	"chat": Vector3(0.36, 0.24, 0.18),  ## Pompon, le chat de Mme Clocher
 	"cone": Vector3(0.3, 0.5, 0.3),  ## un cône de chantier (ticket #175)
+	"bordure": Vector3(0.56, 0.14, 0.16),  ## une bordure de béton (ticket #176)
+	"fleurs": Vector3(0.28, 0.3, 0.28),  ## une jardinière fleurie pour l'îlot (ticket #176)
 }
 const MASSES := {"chemise": 0.4, "tampon": 0.35, "stylo": 0.05, "chaise": 8.0, "boule": 0.7, "cochonnet": 0.05,
-	"boulette": 0.02, "tuyau": 0.6, "echelle": 4.0, "chat": 3.5, "cone": 1.2}
+	"boulette": 0.02, "tuyau": 0.6, "echelle": 4.0, "chat": 3.5, "cone": 1.2, "bordure": 5.0, "fleurs": 3.0}
 const SEAT_HEIGHT := 0.48  ## dessus de l'assise, depuis le sol
 
 
@@ -76,6 +78,10 @@ static func display_name(kind: String, family := DEFAULT_FAMILY) -> String:
 			return "Pompon"
 		"cone":
 			return "le cône"
+		"bordure":
+			return "la bordure"
+		"fleurs":
+			return "la jardinière"
 	return "la chemise " + FAMILY_ADJECTIVES.get(family, "kraft")
 
 
@@ -104,6 +110,10 @@ static func build(kind: String, family := DEFAULT_FAMILY) -> Node3D:
 			_build_cat(root)
 		"cone":
 			_build_cone(root)
+		"bordure":
+			_piece(root, size("bordure"), Vector3.ZERO, Palette.STONE.lightened(0.2)).name = "Corps"
+		"fleurs":
+			_build_planter(root)
 		_:
 			_build_folder(root, family)
 	return root
@@ -138,6 +148,17 @@ static func _build_ladder(root: Node3D) -> void:
 		_piece(root, Vector3(0.05, s.y, s.z), Vector3(x, 0, 0), Palette.WOOD)
 	for i in 7:
 		_piece(root, Vector3(s.x - 0.06, 0.03, 0.04), Vector3(0, 0, -s.z / 2.0 + 0.2 + i * (s.z - 0.4) / 6.0), Palette.WOOD_DARK)
+
+
+## Une jardinière : un bac de terre cuite, du feuillage, trois fleurs (comme celles de l'îlot, Chantier).
+static func _build_planter(root: Node3D) -> void:
+	var s := size("fleurs")
+	_piece(root, Vector3(s.x, 0.16, s.z), Vector3(0, -s.y / 2.0 + 0.08, 0), Palette.ROOF).name = "Corps"
+	_piece(root, Vector3(s.x - 0.04, 0.1, s.z - 0.04), Vector3(0, -s.y / 2.0 + 0.2, 0), Palette.LEAVES[0])
+	var colors := [Palette.RED, Palette.YELLOW, Palette.WHITE]
+	for k in 3:
+		var a := TAU * k / 3.0
+		_piece(root, Vector3(0.07, 0.07, 0.07), Vector3(cos(a) * 0.07, -s.y / 2.0 + 0.27, sin(a) * 0.07), colors[k])
 
 
 ## Un cône de chantier : un socle noir, le cône orange arrondi, une bande blanche (comme ceux du carrefour).

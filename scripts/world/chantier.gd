@@ -4,7 +4,11 @@ extends Node3D
 ## Données : data/chantier.json. La quête « rond_point » commence chaque phase (action « chantier ») et attend sa fin
 ## (condition « chantier ») ; la phase s'achève quand toutes ses actions sont faites dans le monde :
 ##   baliser : poser un cône sur chaque marque orange peinte sur la route ;
-##   creuser : passer avec la pelleteuse (l'agent technique) sur chaque zone marquée, le temps de creuser.
+##   creuser : passer avec la pelleteuse (l'agent technique) sur chaque zone marquée, le temps de creuser ;
+##   bordures : porter les bordures livrées jusqu'aux emplacements autour du futur îlot ;
+##   enrobé : passer le rouleau sur tout l'anneau ;
+##   centre : poser les jardinières sur l'îlot, puis la fontaine de Monique si elle soutient le projet.
+## Le rond-point fini reste dans le monde (sauvegarde : `snapshot`, `restore`).
 ## L'hôte fait autorité : il vérifie les actions ; la phase et les actions faites sont synchronisées, et le carrefour
 ## change de forme à chaque phase sur tous les ordinateurs.
 
@@ -13,15 +17,22 @@ const ROAD_TOP := 0.051  ## le dessus de la chaussée au carrefour (les deux rou
 const CHECK_EVERY := 0.2
 const WAITING_CONES := 8  ## avant le chantier : les cônes qui attendent autour du futur giratoire
 const WAITING_RADIUS := 2.2
+const ASPHALT := Color("4a4640")  ## l'enrobé neuf, plus sombre que la vieille route (Palette.ROAD)
+const RING_RADIUS := 2.5  ## l'anneau d'enrobé du rond-point
+const ISLAND_RADIUS := 1.0  ## l'îlot central
+const KERB := Vector3(0.56, 0.14, 0.16)  ## une bordure : longueur, hauteur, épaisseur
+const KERB_RING := 12
 
 ## État synchronisé (écrit par l'hôte).
 var phase := -1  ## -1 : pas commencé ; = nombre de phases : fini
 var done: Array = []  ## les emplacements faits dans la phase en cours (indices)
+var fountain := false  ## la fontaine de Monique au centre (ticket #176)
 
 var data := {}
 var phases: Array = []
 var center := Vector2(7.0, 3.0)
 var _dig := {}  ## (hôte) emplacement -> secondes de pelleteuse dessus
+var _begun := {}  ## (hôte) phases commencées (leurs objets livrés)
 var _check := 0.0
 var _shown := ""  ## l'état dessiné (on ne redessine que s'il change)
 var _visual: Node3D
@@ -38,7 +49,7 @@ func _init() -> void:
 	else:
 		Log.error("chantier", "Fichier illisible : " + DATA_PATH)
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":phase", ":done"]:
+	for prop in [":phase", ":done", ":fountain"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
@@ -118,23 +129,38 @@ func progress_of(index: int) -> Vector2i:
 ## Hôte : la quête commence cette phase (et considère les précédentes comme faites).
 func begin(id: String) -> void:
 	var i := index_of(id)
-	if i < 0 or i <= phase:
+	if i < 0 or i < phase or _begun.has(i):
 		return
-	phase = i
-	done = []
-	_dig = {}
+	_begun[i] = true
+	if i > phase:
+		phase = i
+		done = []
+		_dig = {}
 	Log.info("chantier", "Phase : %s" % phases[i].get("titre", id))
-	if phases[i]["action"] == "cones":
-		_spawn_cones(spots(i).size())
+	if phases[i]["action"] == "poser":
+		_deliver(str(phases[i]["objet"]), phases[i].get("depart", [center.x + 2.6, 0.2, center.y - 1.8]), spots(i).size())
 
 
-func _spawn_cones(n: int) -> void:
+## Hôte : les objets d'une phase sont livrés en rang, au bord de la route.
+func _deliver(kind: String, at: Array, n: int) -> void:
 	var props := Props.current()
 	if props == null:
 		return
-	var at: Array = data.get("cones_depart", [9.6, 0.2, 1.2])
-	for k in n:  # en rang, au bord de la route, près de la cabane de l'agent
-		props.spawn_object("cone", Vector3(float(at[0]) + (k % 4) * 0.4, float(at[1]) + 0.3, float(at[2]) + (k / 4) * 0.4))
+	for k in n:
+		props.spawn_object(kind, Vector3(float(at[0]) + (k % 4) * 0.45, float(at[1]) + 0.3, float(at[2]) + (k / 4) * 0.45))
+
+
+## Le chantier fini : la fontaine si l'habitante qui la voulait soutient le projet ; les cônes sont rangés.
+func _finish() -> void:
+	var who := str((data.get("fontaine", {}) as Dictionary).get("habitant", ""))
+	var rel := Relations.current()
+	fountain = who != "" and rel != null and Relations.project_stance(rel.best_sympathy(who)) == "pour"
+	var props := Props.current()
+	if props != null:
+		for o in props.all():
+			if o.kind == "cone":
+				props.remove_prop(o.prop_id)
+	Log.info("chantier", "Le rond-point est fini%s" % (", avec la fontaine" if fountain else ""))
 
 
 ## Hôte : un emplacement de la phase en cours est fait. Quand ils le sont tous, la phase suivante attend la quête.
@@ -149,12 +175,14 @@ func mark_done(i: int) -> void:
 		phase += 1
 		done = []
 		_dig = {}
+		if finished():
+			_finish()
 		if QuestEngine.current() != null:
 			QuestEngine.current().notify("chantier_" + id)
 
 
 func _process(delta: float) -> void:
-	var sig := "%d:%s" % [phase, done]
+	var sig := "%d:%s:%s" % [phase, done, fountain]
 	if sig != _shown:
 		_shown = sig
 		_redraw()
@@ -166,7 +194,7 @@ func _process(delta: float) -> void:
 	var p := current_phase()
 	var where := spots(phase)
 	match str(p.get("action", "")):
-		"cones":
+		"poser":
 			var props := Props.current()
 			if props == null:
 				return
@@ -174,17 +202,19 @@ func _process(delta: float) -> void:
 				if done.has(i):
 					continue
 				for o in props.all():
-					if o.kind == "cone" and not o.is_carried() \
+					if o.kind == str(p["objet"]) and not o.is_carried() \
 							and Vector2(o.global_position.x, o.global_position.z).distance_to(where[i]) <= float(p.get("portee", 0.5)):
+						if p.get("integre", false):  # l'objet devient le décor (la bordure scellée, la jardinière)
+							props.remove_prop(o.prop_id)
 						mark_done(i)
 						break
-		"creuser":
-			var found: Variant = _driver_position("pelleteuse")
+		"engin":
+			var found: Variant = _driver_position(str(p.get("vehicule", "")))
 			if found == null:
 				return
-			var digger: Vector3 = found
+			var at: Vector3 = found
 			for i in where.size():
-				if not done.has(i) and Vector2(digger.x, digger.z).distance_to(where[i]) <= float(p.get("portee", 0.9)):
+				if not done.has(i) and Vector2(at.x, at.z).distance_to(where[i]) <= float(p.get("portee", 0.9)):
 					_dig[i] = float(_dig.get(i, 0.0)) + dt
 					if float(_dig[i]) >= float(p.get("duree", 1.5)):
 						mark_done(i)
@@ -207,50 +237,141 @@ func _redraw() -> void:
 	_visual = Node3D.new()
 	_visual.name = "Visuel"
 	add_child(_visual)
-	build_visual(_visual, phase, done)
+	build_visual(_visual, phase, done, fountain)
+	for sign in get_tree().get_nodes_in_group("panneaux_stop"):  # le rond-point fini remplace les STOP
+		if sign is StaticBody3D:
+			(sign as StaticBody3D).process_mode = Node.PROCESS_MODE_DISABLED if finished() else Node.PROCESS_MODE_INHERIT
+		else:
+			(sign as Node3D).visible = not finished()
 
 
-## Dessine l'état du chantier sous `root` (aussi pour le contrôle du décor) : avant le chantier, les cônes qui
-## attendent ; baliser, les marques orange ; creuser et après, la terre retournée.
-func build_visual(root: Node3D, at_phase: int, done_list: Array) -> void:
+## Dessine l'état du chantier sous `root` (aussi pour le contrôle du décor), phase par phase : les cônes qui
+## attendent, les marques orange, la terre retournée, les bordures, l'enrobé et l'îlot, les jardinières, la fontaine.
+func build_visual(root: Node3D, at_phase: int, done_list: Array, with_fountain := false) -> void:
 	var c3 := Vector3(center.x, 0, center.y)
 	if at_phase < 0:
 		for i in WAITING_CONES:
 			var a := TAU * i / WAITING_CONES
-			var cone := Node3D.new()
-			cone.name = "ConeAttente%d" % i
-			cone.position = c3 + Vector3(cos(a), 0, sin(a)) * WAITING_RADIUS + Vector3(0, ROAD_TOP, 0)
-			root.add_child(cone)
-			DecorCheck.weld(cone)
-			DecorCheck.anchor(_box(cone, Vector3(0.3, 0.04, 0.3), Vector3(0, 0.02, 0), Palette.INK))  # posé sur la route
-			Shapes.cylinder(cone, 0.03, 0.16, 0.5, Vector3(0, 0.29, 0), Palette.ORANGE, 12)
-			Shapes.cylinder(cone, 0.085, 0.1, 0.08, Vector3(0, 0.32, 0), Palette.WHITE, 12)
+			_cone(root, "ConeAttente%d" % i, c3 + Vector3(cos(a), 0, sin(a)) * WAITING_RADIUS)
 		return
-	var i_creuser := index_of("creuser")
-	var i_baliser := index_of("baliser")
-	if at_phase == i_baliser:
-		var marks := spots(i_baliser)
-		for i in marks.size():
-			if done_list.has(i):
-				continue
-			var m := _box(root, Vector3(0.34, 0.01, 0.34), Vector3(marks[i].x, ROAD_TOP + 0.005, marks[i].y), Palette.ORANGE)
-			m.name = "Marque%d" % i
-			DecorCheck.anchor(m)
-	if i_creuser >= 0 and at_phase >= i_creuser:
-		var zones := spots(i_creuser)
+	var ib := index_of("baliser")
+	var ic := index_of("creuser")
+	var ik := index_of("bordures")
+	var ie := index_of("enrobe")
+	var ix := index_of("centre")
+	if at_phase == ib:
+		_marks(root, spots(ib), done_list, 0.34)
+	if at_phase >= ic and at_phase <= ie:  # la terre retournée (jusqu'à l'enrobé)
+		var zones := spots(ic)
 		for i in zones.size():
-			var dug := at_phase > i_creuser or done_list.has(i)
 			var z := Vector3(zones[i].x, 0, zones[i].y)
-			if dug:  # la terre retournée, et un petit tas
+			if at_phase > ic or done_list.has(i):
 				var e := Shapes.cylinder(root, 0.75, 0.75, 0.02, z + Vector3(0, ROAD_TOP + 0.01, 0), Palette.TRUNK, 16)
 				e.name = "Terre%d" % i
 				DecorCheck.anchor(e)
-				var heap := Shapes.cylinder(root, 0.12, 0.3, 0.16, z + Vector3(0.35, ROAD_TOP + 0.02 + 0.08, 0.1), Palette.TRUNK.darkened(0.15), 10)
-				heap.name = "Tas%d" % i
+				if at_phase == ic:  # un petit tas, le temps de creuser
+					Shapes.cylinder(root, 0.12, 0.3, 0.16, z + Vector3(0.35, ROAD_TOP + 0.02 + 0.08, 0.1), Palette.TRUNK.darkened(0.15), 10).name = "Tas%d" % i
 			else:  # la zone à creuser : un rond orange peint
 				var m := Shapes.cylinder(root, 0.75, 0.75, 0.01, z + Vector3(0, ROAD_TOP + 0.005, 0), Palette.ORANGE.lightened(0.35), 16)
 				m.name = "Zone%d" % i
 				DecorCheck.anchor(m)
+	if at_phase == ik:  # les bordures posées une à une, les emplacements qui restent
+		var slots := spots(ik)
+		_marks(root, slots, done_list, 0.3, ROAD_TOP + 0.02)
+		for i in done_list:
+			_kerb(root, "Bordure%d" % i, slots[i], ROAD_TOP + 0.02)
+	if at_phase == ie:  # l'enrobé coulé au rouleau, morceau par morceau ; les bordures, toutes scellées
+		_kerb_ring(root, ROAD_TOP + 0.02)
+		var slots := spots(ie)
+		for i in done_list:
+			var patch := Shapes.cylinder(root, 0.45, 0.45, 0.02, Vector3(slots[i].x, ROAD_TOP + 0.03, slots[i].y), ASPHALT, 14)
+			patch.name = "Enrobe%d" % i
+			DecorCheck.anchor(patch)
+	if at_phase > ie:  # le rond-point : l'anneau d'enrobé, l'îlot fleuri et ses bordures
+		var ring := Shapes.cylinder(root, RING_RADIUS, RING_RADIUS, 0.02, c3 + Vector3(0, ROAD_TOP + 0.01, 0), ASPHALT, 32)
+		ring.name = "Anneau"
+		DecorCheck.anchor(ring)
+		var top := ROAD_TOP + 0.02
+		_kerb_ring(root, top)
+		var island := Shapes.cylinder(root, ISLAND_RADIUS, ISLAND_RADIUS, 0.12, c3 + Vector3(0, top + 0.06, 0), Palette.GROUND, 24)
+		island.name = "Ilot"
+		var slots := spots(ix)
+		for i in slots.size():
+			if at_phase > ix or done_list.has(i):
+				_planter(root, "Jardiniere%d" % i, Vector3(slots[i].x, top + 0.12, slots[i].y))
+		if at_phase > ix:
+			if with_fountain:
+				_fountain(root, c3 + Vector3(0, top + 0.12, 0))
+			else:
+				_planter(root, "Massif", c3 + Vector3(0, top + 0.12, 0))
+
+
+func _cone(root: Node3D, n: String, at: Vector3) -> void:
+	var cone := Node3D.new()
+	cone.name = n
+	cone.position = at + Vector3(0, ROAD_TOP, 0)
+	root.add_child(cone)
+	DecorCheck.weld(cone)
+	DecorCheck.anchor(_box(cone, Vector3(0.3, 0.04, 0.3), Vector3(0, 0.02, 0), Palette.INK))  # posé sur la route
+	Shapes.cylinder(cone, 0.03, 0.16, 0.5, Vector3(0, 0.29, 0), Palette.ORANGE, 12)
+	Shapes.cylinder(cone, 0.085, 0.1, 0.08, Vector3(0, 0.32, 0), Palette.WHITE, 12)
+
+
+## Les marques orange peintes sur les emplacements pas encore faits.
+func _marks(root: Node3D, where: Array, done_list: Array, s: float, y := ROAD_TOP) -> void:
+	for i in where.size():
+		if not done_list.has(i):
+			var m := _box(root, Vector3(s, 0.01, s), Vector3(where[i].x, y + 0.005, where[i].y), Palette.ORANGE)
+			m.name = "Marque%d" % i
+			DecorCheck.anchor(m)
+
+
+## Une bordure de béton, couchée le long du cercle de l'îlot.
+func _kerb(root: Node3D, n: String, at: Vector2, y: float) -> void:
+	var k := _box(root, KERB, Vector3(at.x, y + KERB.y / 2.0, at.y), Palette.STONE.lightened(0.2))
+	k.name = n
+	k.rotation.y = -atan2(at.y - center.y, at.x - center.x) + PI / 2.0
+	DecorCheck.anchor(k)
+
+
+## Toutes les bordures, scellées autour de l'îlot : un seul objet.
+func _kerb_ring(root: Node3D, y: float) -> void:
+	var ring := Node3D.new()
+	ring.name = "Bordures"
+	root.add_child(ring)
+	DecorCheck.weld(ring)
+	for i in KERB_RING:
+		var a := TAU * i / KERB_RING
+		_kerb(ring, "Bordure%d" % i, center + Vector2(cos(a), sin(a)) * (ISLAND_RADIUS + KERB.z / 2.0), y)
+
+
+## Une jardinière : un bac de terre cuite, du feuillage, trois fleurs ; un seul objet posé sur l'îlot.
+func _planter(root: Node3D, n: String, at: Vector3) -> void:
+	var p := Node3D.new()
+	p.name = n
+	p.position = at
+	root.add_child(p)
+	DecorCheck.weld(p)
+	_box(p, Vector3(0.28, 0.16, 0.28), Vector3(0, 0.08, 0), Palette.ROOF)
+	_box(p, Vector3(0.24, 0.1, 0.24), Vector3(0, 0.2, 0), Palette.LEAVES[0])
+	var colors := [Palette.RED, Palette.YELLOW, Palette.WHITE]
+	for k in 3:
+		var a := TAU * k / 3.0
+		_box(p, Vector3(0.07, 0.07, 0.07), Vector3(cos(a) * 0.07, 0.27, sin(a) * 0.07), colors[k])
+
+
+## La fontaine de Monique : un bassin, l'eau, une colonne et une vasque.
+func _fountain(root: Node3D, at: Vector3) -> void:
+	var f := Node3D.new()
+	f.name = "Fontaine"
+	f.position = at
+	root.add_child(f)
+	DecorCheck.weld(f)
+	Shapes.cylinder(f, 0.4, 0.42, 0.2, Vector3(0, 0.1, 0), Palette.STONE, 20)
+	Shapes.cylinder(f, 0.34, 0.34, 0.02, Vector3(0, 0.2, 0), Color("8fc4e8"), 20)
+	Shapes.cylinder(f, 0.07, 0.09, 0.45, Vector3(0, 0.42, 0), Palette.STONE, 12)
+	Shapes.cylinder(f, 0.2, 0.12, 0.08, Vector3(0, 0.68, 0), Palette.STONE, 16)
+	Shapes.cylinder(f, 0.15, 0.15, 0.02, Vector3(0, 0.72, 0), Color("8fc4e8"), 16)
 
 
 static func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
@@ -264,5 +385,18 @@ static func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> M
 	return m
 
 
+## Pour la sauvegarde : le chantier où il en est (le rond-point fini reste dans le monde).
+func snapshot() -> Dictionary:
+	return {"phase": phase, "fontaine": fountain}
+
+
+func restore(d: Dictionary) -> void:
+	if d.is_empty():
+		return
+	phase = int(d.get("phase", -1))
+	fountain = bool(d.get("fontaine", false))
+	done = []
+
+
 func bug_state() -> Dictionary:
-	return {"phase": phase, "faits": done}
+	return {"phase": phase, "faits": done, "fontaine": fountain}

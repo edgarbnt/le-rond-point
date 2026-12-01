@@ -447,6 +447,12 @@
       "lignes": [
         "Le chantier commence ! Les cônes et la pelleteuse sont au carrefour. Casque obligatoire. Enfin, conseillé."
       ]
+    },
+    "secretaire_rond_point_fini": {
+      "personnage": "secretaire",
+      "lignes": [
+        "Il est fini. Il est rond. Je n'y croyais pas. Il ne reste plus qu'à l'inaugurer."
+      ]
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "_description": "Chapitre 1 : le rond-point (décision de l'auteur du 01/12/2026 : améliorer sa ville, sans législation réelle). Étape 1 (ticket #171) : faire connaître le projet. Étape 2 (#172) : gagner le soutien des habitants (condition « soutien », moteur de relations). Étape 3 (#173) : convoquer le conseil et faire voter le projet (condition « vote »). Étape 4 (#174) : réunir l'argent (condition « budget » : quêtes secondaires, fête, dons des habitants qui soutiennent le projet). Étapes 5 et 6 (#175) : le chantier, baliser puis creuser (action et condition « chantier », data/chantier.json). Suite : le chantier (#176), l'inauguration (#177). Format : docs/quetes.md.",
+  "_description": "Chapitre 1 : le rond-point (décision de l'auteur du 01/12/2026 : améliorer sa ville, sans législation réelle). Étape 1 (ticket #171) : faire connaître le projet. Étape 2 (#172) : gagner le soutien des habitants (condition « soutien », moteur de relations). Étape 3 (#173) : convoquer le conseil et faire voter le projet (condition « vote »). Étape 4 (#174) : réunir l'argent (condition « budget » : quêtes secondaires, fête, dons des habitants qui soutiennent le projet). Étapes 5 et 6 (#175) : le chantier, baliser puis creuser (action et condition « chantier », data/chantier.json). Étapes 7 à 9 (#176) : bordures, enrobé, centre. Suite : l'inauguration (#177). Format : docs/quetes.md.",
   "id": "rond_point",
   "titre": "Le rond-point",
   "etapes": [
@@ -205,6 +205,87 @@
         "Avec la pelleteuse, restez un instant sur chaque rond orange : elle creuse toute seule."
       ],
       "a_la_fin": []
+    },
+    {
+      "id": "bordures",
+      "titre": "Le chantier : les bordures",
+      "au_debut": [
+        {
+          "type": "chantier",
+          "phase": "bordures"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "bordures",
+          "texte": "Porter les bordures jusqu'aux marques autour de l'îlot",
+          "condition": {
+            "type": "chantier",
+            "phase": "bordures"
+          }
+        }
+      ],
+      "indices": [
+        "Un rond-point sans bordures, c'est une flaque. Les bordures sont livrées au bord de la route.",
+        "Les bordures attendent au coin du carrefour, côté panneau du projet : une sur chaque marque orange, autour du centre. C'est lourd : à plusieurs, ça va plus vite."
+      ],
+      "a_la_fin": []
+    },
+    {
+      "id": "enrobe",
+      "titre": "Le chantier : l'enrobé",
+      "au_debut": [
+        {
+          "type": "chantier",
+          "phase": "enrobe"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "enrobe",
+          "texte": "Passer le rouleau sur tout l'anneau",
+          "condition": {
+            "type": "chantier",
+            "phase": "enrobe"
+          }
+        }
+      ],
+      "indices": [
+        "L'enrobé est coulé : il faut le rouler avant qu'il refroidisse.",
+        "Le rouleau est garé à côté de la pelleteuse (l'agent). Faites le tour de l'îlot, partout où c'est encore de la terre."
+      ],
+      "a_la_fin": []
+    },
+    {
+      "id": "centre",
+      "titre": "Le chantier : décorer le centre",
+      "au_debut": [
+        {
+          "type": "chantier",
+          "phase": "centre"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "centre",
+          "texte": "Poser les jardinières sur l'îlot",
+          "condition": {
+            "type": "chantier",
+            "phase": "centre"
+          }
+        }
+      ],
+      "indices": [
+        "Un rond-point, ça se fleurit. Les jardinières sont arrivées.",
+        "Les jardinières sont de l'autre côté du carrefour : une sur chaque marque de l'îlot. Monique voulait une fontaine… si elle est pour le projet, elle l'aura."
+      ],
+      "a_la_fin": [
+        {
+          "type": "dire",
+          "pnj": "secretaire",
+          "replique": "secretaire_rond_point_fini"
+        }
+      ]
     }
   ]
 }
