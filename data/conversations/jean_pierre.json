@@ -304,6 +304,91 @@
      }
     }
    ]
+  },
+  {
+   "id": "jp_statue",
+   "habitants": [
+    "jean_pierre"
+   ],
+   "si": {
+    "quete_pas_finie": "statue_fondateur",
+    "apres": "jp_presentation"
+   },
+   "dit": [
+    "Vous savez qu'il y a une statue du fondateur au fond du jardin de l'église ? Sous le lierre.",
+    "On l'a rangée là en 1971. Elle faisait peur aux enfants."
+   ],
+   "choix": [
+    {
+     "texte": "Ramenons-la sur la place, elle le mérite.",
+     "ton": "aide",
+     "reponse": "Sur la place ? Vous êtes plus traditionnel que moi. Ça m'inquiète.",
+     "effets": {
+      "sympathie": 3
+     },
+     "quete": "statue_fondateur"
+    },
+    {
+     "texte": "Elle faisait peur aux enfants ? Laissons-la où elle est.",
+     "ton": "esquive",
+     "reponse": "Sage décision. Mais un peu lâche.",
+     "effets": {
+      "sympathie": -1
+     }
+    },
+    {
+     "texte": "Une vieille statue ? C'est bien un truc de l'opposition.",
+     "ton": "bouler",
+     "reponse": "Le passé, ce n'est pas l'opposition. C'est tout le monde.",
+     "effets": {
+      "sympathie": -5
+     }
+    }
+   ]
+  },
+  {
+   "id": "jp_fondateur",
+   "habitants": [
+    "jean_pierre"
+   ],
+   "si": {
+    "quete_etape": "statue_fondateur:qui"
+   },
+   "priorite": 9,
+   "dit": [
+    "Qui c'était, le fondateur ? Hippolyte Dossier. Il a fondé le village en 1802, avec un seul formulaire.",
+    "Il l'a rempli lui-même, tamponné lui-même, et classé lui-même. C'est de là que vient le nom."
+   ],
+   "choix": [
+    {
+     "texte": "Un homme de dossiers. Brigitte l'aurait adoré.",
+     "ton": "blague",
+     "reponse": "Elle a sa photo dans son tiroir. Ne lui dites pas que je sais.",
+     "effets": {
+      "sympathie": 3
+     },
+     "evenement": "statue_histoire"
+    },
+    {
+     "texte": "Merci, Jean-Pierre. Vous devriez faire le discours.",
+     "ton": "flatte",
+     "reponse": "Moi ? … Non, c'est à vous. Mais je l'aurais bien fait.",
+     "effets": {
+      "sympathie": 5,
+      "popularite": 1
+     },
+     "evenement": "statue_histoire"
+    },
+    {
+     "texte": "Inventé, tout ça. Vous me faites marcher.",
+     "ton": "franchise",
+     "reponse": "Peut-être. Mais c'est une belle histoire, et c'est la seule qu'on ait.",
+     "effets": {
+      "confiance": 3
+     },
+     "evenement": "statue_histoire"
+    }
+   ]
   }
  ],
  "bavardage": [

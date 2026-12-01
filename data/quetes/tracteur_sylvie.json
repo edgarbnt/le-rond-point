@@ -1,5 +1,5 @@
 {
-  "_description": "Quête secondaire (ticket #134) : le tracteur de Sylvie Lavande est en panne au milieu de son champ ; l'agent technique le répare. On la découvre quand Sylvie apprécie l'équipe. Récompense (ticket #174) : 5 000 € au budget communal.",
+  "_description": "Quête secondaire (ticket #134, rallongée au ticket #205) : le tracteur de Sylvie Lavande est en panne au milieu de son champ. L'agent technique le répare (maintenir : serrer sans casser), on le pousse à deux pour qu'il démarre, puis on ramène Sylvie jusqu'à lui (elle nous suit). On la découvre quand Sylvie apprécie l'équipe. Récompense (ticket #174) : 5 000 € au budget communal.",
   "id": "tracteur_sylvie",
   "titre": "Le tracteur en panne",
   "secondaire": true,
@@ -67,8 +67,78 @@
             "nom": "tracteur_repare"
           }
         }
+      ]
+    },
+    {
+      "id": "pousser",
+      "titre": "Le faire démarrer",
+      "postes": [
+        {
+          "id": "pousser",
+          "position": [
+            18.6,
+            -4.2
+          ],
+          "texte": "Pousser le tracteur pour qu'il démarre (à deux)",
+          "une_fois": true,
+          "a_deux": true,
+          "geste": {
+            "type": "alterner",
+            "coups": 26,
+            "duree": 10.0
+          },
+          "rate": "Le tracteur a reculé. Sur votre pied.",
+          "evenement": "tracteur_demarre",
+          "dire": {
+            "pnj": "",
+            "replique": "tracteur_pousse"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "demarre",
+          "texte": "Pousser le tracteur à deux pour qu'il démarre",
+          "condition": {
+            "type": "evenement",
+            "nom": "tracteur_demarre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sylvie",
+      "titre": "Ramener Sylvie",
+      "objectifs": [
+        {
+          "id": "sylvie",
+          "texte": "Ramener Sylvie jusqu'à son tracteur (elle vous suit)",
+          "condition": {
+            "type": "accompagner",
+            "habitant": "sylvie",
+            "destination": [
+              16.4,
+              -3.2
+            ],
+            "rayon": 2.0
+          }
+        }
       ],
       "a_la_fin": [
+        {
+          "type": "dire",
+          "pnj": "sylvie",
+          "replique": "tracteur_sylvie_retrouve"
+        },
+        {
+          "type": "relation",
+          "habitant": "sylvie",
+          "evenement": "aide"
+        },
+        {
+          "type": "liberer_habitant",
+          "habitant": "sylvie"
+        },
         {
           "type": "popularite",
           "delta": 1

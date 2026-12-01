@@ -1,0 +1,148 @@
+{
+  "_description": "Quête secondaire (ticket #205) : Jean-Pierre se souvient d'une statue du fondateur du village, oubliée au fond du jardin de l'église. La porter à deux jusqu'à la place, la nettoyer (alterner : elle est couverte de mousse), demander à Jean-Pierre qui c'était (conversation), puis l'inaugurer (le maire). Découverte en conversation avec Jean-Pierre.",
+  "id": "statue_fondateur",
+  "titre": "La statue du fondateur",
+  "secondaire": true,
+  "decouverte": {
+    "type": "conversation"
+  },
+  "etapes": [
+    {
+      "id": "porter",
+      "titre": "Ramener la statue",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "",
+          "replique": "statue_trouvee"
+        }
+      ],
+      "charges": [
+        {
+          "id": "statue",
+          "forme": "statue",
+          "texte": "la statue du fondateur",
+          "depart": [
+            -7.6,
+            -14.6
+          ],
+          "angle": 0.0,
+          "destination": [
+            1.2,
+            -3.0
+          ],
+          "rayon": 1.6,
+          "evenement": "statue_place"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "place",
+          "texte": "Porter la statue du jardin de l'église jusqu'à la place (à deux)",
+          "condition": {
+            "type": "evenement",
+            "nom": "statue_place"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nettoyer",
+      "titre": "Nettoyer la statue",
+      "postes": [
+        {
+          "id": "frotter",
+          "position": [
+            1.2,
+            -2.2
+          ],
+          "texte": "Frotter la statue (brosse et savon noir)",
+          "une_fois": true,
+          "geste": {
+            "type": "alterner",
+            "coups": 26,
+            "duree": 10.0
+          },
+          "rate": "Vous avez frotté son nez un peu trop fort. Il est parti.",
+          "evenement": "statue_propre",
+          "decor": "statue_sale"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "propre",
+          "texte": "Nettoyer la statue",
+          "condition": {
+            "type": "evenement",
+            "nom": "statue_propre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "qui",
+      "titre": "Qui était-ce ?",
+      "objectifs": [
+        {
+          "id": "qui",
+          "texte": "Demander à Jean-Pierre qui était le fondateur",
+          "condition": {
+            "type": "evenement",
+            "nom": "statue_histoire"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inaugurer",
+      "titre": "Inaugurer la statue",
+      "postes": [
+        {
+          "id": "discours",
+          "position": [
+            1.2,
+            -1.8
+          ],
+          "texte": "Inaugurer la statue (discours)",
+          "role": "maire",
+          "une_fois": true,
+          "evenement": "statue_inauguree",
+          "dire": {
+            "pnj": "",
+            "replique": "statue_discours"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "inauguree",
+          "texte": "Inaugurer la statue (le maire)",
+          "condition": {
+            "type": "evenement",
+            "nom": "statue_inauguree"
+          }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "relation",
+          "habitant": "jean_pierre",
+          "evenement": "aide"
+        },
+        {
+          "type": "popularite",
+          "delta": 2
+        },
+        {
+          "type": "budget",
+          "delta": 5000
+        },
+        {
+          "type": "relation",
+          "habitant": "gerard",
+          "evenement": "applaudi"
+        }
+      ]
+    }
+  ]
+}

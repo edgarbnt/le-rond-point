@@ -509,6 +509,91 @@
       "lignes": [
         "Mon piano ! À la salle des fêtes ! Et accordé ! Je vais jouer « La Marche du rond-point ». Je l'ai composée hier soir."
       ]
+    },
+    "tracteur_pousse": {
+      "lignes": [
+        "Teuf… teuf… TEUF TEUF TEUF ! Il démarre ! Et il fume. Mais il démarre."
+      ]
+    },
+    "tracteur_sylvie_retrouve": {
+      "lignes": [
+        "Mon Massey ! Il tourne ! Vous l'avez poussé à deux ? Vous êtes plus costauds que vous n'en avez l'air."
+      ]
+    },
+    "poules_demande": {
+      "lignes": [
+        "Mes poules ! Le grillage a lâché, et elles sont parties visiter le village. Quatre ! Il m'en faut quatre !"
+      ]
+    },
+    "poules_merci": {
+      "lignes": [
+        "Toutes les quatre, et un grillage neuf. Elles vont pondre de joie. Enfin, j'espère."
+      ]
+    },
+    "promenade_depart": {
+      "lignes": [
+        "Allons-y. Pas trop vite, j'ai un genou qui vote contre."
+      ]
+    },
+    "promenade_klaxons": {
+      "lignes": [
+        "Sept klaxons en une minute. Sept ! … Bon. Je comprends mieux, pour le rond-point."
+      ]
+    },
+    "promenade_cafe": {
+      "lignes": [
+        "Un café offert, et une promenade. Vous savez parler aux doyens, vous. Je vais y réfléchir, à votre rond-point. Sérieusement."
+      ]
+    },
+    "tronc_demande": {
+      "lignes": [
+        "Un arbre est tombé en travers de la VC 3, cette nuit. Devant mon atelier, évidemment. Il faudrait une scie, et quatre bras."
+      ]
+    },
+    "tronc_bernard": {
+      "lignes": [
+        "Du chêne ! Je vous en fais un banc pour la place. Le plus beau du canton."
+      ]
+    },
+    "tronc_dubeton": {
+      "lignes": [
+        "Je vous le prends, ce bois. 4 000 €, et je ne discute pas. Enfin si, un peu."
+      ]
+    },
+    "serveur_demande": {
+      "lignes": [
+        "Mon serveur ! Il doit aller à la mairie. Il pèse cent kilos, mais il contient TOUT. Enfin, il contiendra."
+      ]
+    },
+    "serveur_marche": {
+      "lignes": [
+        "Il démarre ! La mairie est dans le nuage ! … Pourquoi Brigitte me regarde comme ça ?"
+      ]
+    },
+    "statue_trouvee": {
+      "lignes": [
+        "Elle est là, au fond du jardin de l'église, sous le lierre. Le fondateur. On ne sait plus trop de quoi."
+      ]
+    },
+    "statue_discours": {
+      "lignes": [
+        "Mesdames et messieurs, je vous présente… le fondateur. De Bourg-les-Dossiers. Et de son premier formulaire. Applaudissez !"
+      ]
+    },
+    "rampe_demande": {
+      "lignes": [
+        "Les planches sont à la cabane de l'agent. On les porte à deux ? Je tiens le bout léger. Non, je rigole. Enfin…"
+      ]
+    },
+    "rampe_kevin_arrive": {
+      "lignes": [
+        "C'est… c'est ma rampe ? MA rampe ? Je vais pleurer. Non. Je vais rider. Après vous."
+      ]
+    },
+    "rampe_bravo": {
+      "lignes": [
+        "Pas mal pour un élu ! Page verte dans le carnet. Deux pages, même."
+      ]
     }
   }
 }

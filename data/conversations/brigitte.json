@@ -342,6 +342,55 @@
      }
     }
    ]
+  },
+  {
+   "id": "brigitte_serveur",
+   "habitants": [
+    "brigitte"
+   ],
+   "si": {
+    "quete_etape": "serveur_nadia:brigitte"
+   },
+   "priorite": 9,
+   "dit": [
+    "Il y a une armoire qui ronronne dans MA mairie. Elle clignote. Elle me regarde.",
+    "Expliquez-moi. Lentement."
+   ],
+   "choix": [
+    {
+     "texte": "C'est pour vous simplifier la vie : moins de papier à ranger.",
+     "ton": "franchise",
+     "reponse": "Moins de papier… Et je range quoi, moi, alors ? … J'y réfléchirai.",
+     "effets": {
+      "confiance": 4,
+      "autres": {
+       "nadia": 3
+      }
+     },
+     "evenement": "serveur_explique"
+    },
+    {
+     "texte": "Ne vous inquiétez pas, vos classeurs restent là.",
+     "ton": "flatte",
+     "reponse": "Mes classeurs restent. Bien. Alors l'armoire peut rester. Dans un coin.",
+     "effets": {
+      "sympathie": 4
+     },
+     "evenement": "serveur_explique"
+    },
+    {
+     "texte": "C'est le progrès, Brigitte. Il faudra vous y faire.",
+     "ton": "bouler",
+     "reponse": "Le progrès. Il a mangé ma prise électrique.",
+     "effets": {
+      "sympathie": -6,
+      "autres": {
+       "nadia": 4
+      }
+     },
+     "evenement": "serveur_explique"
+    }
+   ]
   }
  ],
  "bavardage": [

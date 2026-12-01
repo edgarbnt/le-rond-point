@@ -1,0 +1,143 @@
+{
+  "_description": "Quête secondaire (ticket #205) : Gérard Pinçon n'a pas vu le carrefour depuis 1998. L'y accompagner (il nous suit), écouter les klaxons avec lui (maintenir : silence !), l'accompagner jusqu'au café et lui offrir un café. Il finira peut-être par aimer votre projet. Découverte en conversation avec Gérard.",
+  "id": "promenade_gerard",
+  "titre": "La promenade de Gérard",
+  "secondaire": true,
+  "decouverte": {
+    "type": "conversation"
+  },
+  "etapes": [
+    {
+      "id": "aller",
+      "titre": "Accompagner Gérard au carrefour",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "conseil_0",
+          "replique": "promenade_depart"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "carrefour",
+          "texte": "Accompagner Gérard jusqu'au carrefour (il vous suit : pas trop vite)",
+          "condition": {
+            "type": "accompagner",
+            "habitant": "gerard",
+            "destination": [
+              6.2,
+              2.2
+            ],
+            "rayon": 2.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "ecouter",
+      "titre": "Écouter le carrefour",
+      "postes": [
+        {
+          "id": "ecouter",
+          "position": [
+            6.6,
+            1.4
+          ],
+          "texte": "Écouter les klaxons avec Gérard (chut !)",
+          "une_fois": true,
+          "geste": {
+            "type": "maintenir",
+            "zone": [
+              0.75,
+              0.95
+            ],
+            "duree": 3.0
+          },
+          "rate": "Vous avez éternué. Gérard a perdu le compte.",
+          "evenement": "carrefour_ecoute",
+          "dire": {
+            "pnj": "conseil_0",
+            "replique": "promenade_klaxons"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "ecoute",
+          "texte": "Écouter le carrefour avec Gérard",
+          "condition": {
+            "type": "evenement",
+            "nom": "carrefour_ecoute"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cafe",
+      "titre": "Un café pour Gérard",
+      "postes": [
+        {
+          "id": "offrir",
+          "position": [
+            16.0,
+            4.6
+          ],
+          "texte": "Offrir un café à Gérard",
+          "une_fois": true,
+          "evenement": "gerard_cafe",
+          "dire": {
+            "pnj": "conseil_0",
+            "replique": "promenade_cafe"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "cafe",
+          "texte": "Accompagner Gérard jusqu'à la terrasse du café",
+          "condition": {
+            "type": "accompagner",
+            "habitant": "gerard",
+            "destination": [
+              15.6,
+              4.8
+            ],
+            "rayon": 2.0
+          }
+        },
+        {
+          "id": "offert",
+          "texte": "Lui offrir un café",
+          "condition": {
+            "type": "evenement",
+            "nom": "gerard_cafe"
+          }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "relation",
+          "habitant": "gerard",
+          "evenement": "aide"
+        },
+        {
+          "type": "popularite",
+          "delta": 1
+        },
+        {
+          "type": "budget",
+          "delta": 3000
+        },
+        {
+          "type": "relation",
+          "habitant": "gerard",
+          "evenement": "convaincu"
+        },
+        {
+          "type": "liberer_habitant",
+          "habitant": "gerard"
+        }
+      ]
+    }
+  ]
+}

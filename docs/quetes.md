@@ -54,6 +54,7 @@ avec les autres joueurs. Un fichier mal écrit est refusé au chargement avec un
 | `soutien` | `nombre`, `seuil` (défaut 8) | Au moins `nombre` habitants soutiennent le projet : leur sympathie pour au moins un joueur atteint `seuil` (moteur de relations, ticket #172 ; un habitant aidé une fois suffit, un habitant fâché est contre). Le pense-bête montre « 2/5 », le carnet l'avis de chacun. |
 | `vote` | — | Le conseil municipal a adopté le projet (ticket #173) : quand les autres objectifs de l'étape sont faits, un projet (`projet_rond_point`) posé sur la table du conseil est mis au vote (`Council.tally`). Rejeté, il s'envole de la table ; on peut revoter 20 s plus tard. |
 | `budget` | `montant`, `don` (facultatif) | Le budget communal atteint `montant` € (ticket #174) ; le pense-bête montre « 268 000 € / 285 000 € ». Avec `don`, chaque habitant qui soutient le projet donne cette somme, une fois, quand on le croise. |
+| `accompagner` | `habitant`, `destination` [x, z], `rayon` (défaut 1,8) | L'habitant suit le joueur le plus proche (à moins de 6 m) jusqu'à destination, puis y attend (ticket #205). L'action `liberer_habitant` {`habitant`} lui rend sa journée (à mettre à la fin de la quête). |
 | `chantier` | `phase` | Cette phase du chantier est finie (ticket #175, `data/chantier.json`) ; le pense-bête montre « 3/8 ». L'action `chantier` {`phase`} la commence. |
 
 Rôles des PNJ : `secretaire`, `maire`, `entrepreneur`, `calculo`, `conseil_0` à `conseil_3` (`scripts/world/village.gd`).
@@ -134,6 +135,20 @@ Formes : piano, armoire, table, tronc, panneau, canape, statue. Chacun saisit un
 soulève et on avance ensemble (trop loin l'un de l'autre, elle tombe) ; seul, on la traîne, très lentement. Arrivée à
 destination : l'événement, et elle y reste. Une quête qui ne se découvre qu'en conversation :
 `"decouverte": {"type": "conversation"}`.
+
+## Des quêtes variées (ticket #205)
+
+- `poser_objet` accepte `positions` (plusieurs objets du même genre : les quatre poules échappées), et `poser` compte
+  les objets avec `nombre`.
+- Une étape peut avoir son décor : `"decor": [{"forme": "enclos_troue", "position": [x, z]}]` ; un poste peut
+  rapporter ou coûter (`"budget": 4000`, `"popularite": 1`).
+- Une réponse de conversation peut faire avancer une quête (`"evenement"`), et un sujet peut attendre une étape
+  (`"si": {"quete_etape": "poules_sylvie:oeufs"}`) : voir `docs/conversations.md`.
+- Nouvelles quêtes : les poules de Sylvie (chercher, réparer à deux, décider), la promenade de Gérard (accompagner,
+  écouter, accompagner, offrir), le tronc de la VC 3 (scier à deux, porter à deux, choisir), le serveur de Nadia
+  (porter, brancher, redémarrer, expliquer à Brigitte), la statue du fondateur (porter, nettoyer, raconter, inaugurer),
+  la rampe de Kévin (porter, assembler à deux, accompagner, essayer), le piano de Monique ; le tracteur de Sylvie
+  rallongé (réparer, pousser à deux, ramener Sylvie).
 
 ## Tester une quête
 

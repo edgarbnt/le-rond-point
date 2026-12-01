@@ -1,0 +1,150 @@
+{
+  "_description": "Quête secondaire (ticket #205) : Nadia veut installer son « serveur municipal » (une armoire pleine de câbles) à la mairie. La porter à deux de chez elle jusqu'à la mairie, brancher les câbles (une suite de touches), redémarrer (maintenir, pas trop), puis expliquer la chose à Brigitte (conversation). Découverte en conversation avec Nadia.",
+  "id": "serveur_nadia",
+  "titre": "Le serveur de Nadia",
+  "secondaire": true,
+  "decouverte": {
+    "type": "conversation"
+  },
+  "etapes": [
+    {
+      "id": "porter",
+      "titre": "Porter le serveur",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "conseil_2",
+          "replique": "serveur_demande"
+        }
+      ],
+      "charges": [
+        {
+          "id": "serveur",
+          "forme": "armoire",
+          "texte": "le serveur de Nadia",
+          "depart": [
+            2.8,
+            -9.4
+          ],
+          "angle": 0.0,
+          "destination": [
+            0.0,
+            -2.8
+          ],
+          "rayon": 1.8,
+          "evenement": "serveur_livre"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "livre",
+          "texte": "Porter le serveur de chez Nadia jusqu'à la porte de la mairie (à deux)",
+          "condition": {
+            "type": "evenement",
+            "nom": "serveur_livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "brancher",
+      "titre": "Brancher les câbles",
+      "postes": [
+        {
+          "id": "cables",
+          "position": [
+            -0.9,
+            -5.9
+          ],
+          "texte": "Brancher les câbles (le bleu dans le bleu…)",
+          "une_fois": true,
+          "geste": {
+            "type": "sequence",
+            "touches": 7
+          },
+          "rate": "Vous avez branché l'imprimante sur la machine à café. Elle imprime du café.",
+          "evenement": "cables_branches",
+          "decor": "baie_serveur"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "cables",
+          "texte": "Brancher les câbles derrière l'ordinateur",
+          "condition": {
+            "type": "evenement",
+            "nom": "cables_branches"
+          }
+        }
+      ]
+    },
+    {
+      "id": "redemarrer",
+      "titre": "Redémarrer",
+      "postes": [
+        {
+          "id": "bouton",
+          "position": [
+            -0.9,
+            -5.0
+          ],
+          "texte": "Maintenir le bouton (pas trop longtemps)",
+          "une_fois": true,
+          "geste": {
+            "type": "maintenir",
+            "zone": [
+              0.55,
+              0.7
+            ],
+            "duree": 2.4
+          },
+          "rate": "Vous avez tout éteint. Même la photocopieuse. Surtout la photocopieuse.",
+          "evenement": "serveur_demarre",
+          "dire": {
+            "pnj": "conseil_2",
+            "replique": "serveur_marche"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "demarre",
+          "texte": "Redémarrer le serveur",
+          "condition": {
+            "type": "evenement",
+            "nom": "serveur_demarre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "brigitte",
+      "titre": "Expliquer à Brigitte",
+      "objectifs": [
+        {
+          "id": "explique",
+          "texte": "Expliquer le serveur à Brigitte (elle va adorer…)",
+          "condition": {
+            "type": "evenement",
+            "nom": "serveur_explique"
+          }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "relation",
+          "habitant": "nadia",
+          "evenement": "aide"
+        },
+        {
+          "type": "popularite",
+          "delta": 1
+        },
+        {
+          "type": "budget",
+          "delta": 5000
+        }
+      ]
+    }
+  ]
+}

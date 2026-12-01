@@ -15,10 +15,11 @@ signal hint_given(text: String)  ## (hôte) la secrétaire générale a donné u
 const DIR := "res://data/quetes"
 const HINT_DELAY := 90.0  ## secondes sans progrès avant que la secrétaire générale donne un indice
 const HINT_GIVER := "secretaire"
-const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai", "soutien", "vote", "budget", "chantier"]
+const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai", "soutien", "vote", "budget",
+	"chantier", "accompagner"]
 const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
 const ACTIONS := ["donner_document", "poser_documents", "dire", "popularite", "budget", "evenement", "changer_date",
-	"fin_de_journee", "poser_objet", "relation", "liberer_objet", "chantier"]
+	"fin_de_journee", "poser_objet", "relation", "liberer_objet", "chantier", "liberer_habitant"]
 
 ## État synchronisé (écrit par l'hôte).
 var quest_id := ""
@@ -122,6 +123,9 @@ static func validate(q: Dictionary) -> Array:
 					out.append("étape %s : objet inconnu « %s »" % [step["id"], cond["objet"]])
 			elif cond.get("type", "") in ["remettre", "envoyer", "document_complet", "poser"] and Documents.get_type(str(cond.get("document", ""))).is_empty():
 				out.append("étape %s : document inconnu « %s »" % [step["id"], cond.get("document", "")])
+			if cond.get("type", "") == "accompagner" and (Residents.by_id(str(cond.get("habitant", ""))).is_empty() \
+					or not (cond.get("destination") is Array and (cond["destination"] as Array).size() == 2)):
+				out.append("étape %s : « accompagner » sans « habitant » connu ou sans « destination » [x, z]" % step["id"])
 			if cond.get("type", "") == "budget" and int(cond.get("montant", 0)) <= 0:
 				out.append("étape %s : « budget » sans « montant »" % step["id"])
 			if cond.get("type", "") == "soutien" and int(cond.get("nombre", 0)) < 1:
@@ -245,6 +249,13 @@ func _physics_process(delta: float) -> void:
 			_reach(o, _count_complete(str(c["document"])))
 		elif c["type"] == "poser":
 			_reach(o, _count_near(c))
+		elif c["type"] == "accompagner":  # un habitant nous suit jusque-là (ticket #205)
+			var sch := Schedules.current()
+			if sch != null:
+				var dest: Array = c["destination"]
+				sch.escort(str(c["habitant"]), Vector2(float(dest[0]), float(dest[1])), float(c.get("rayon", 1.8)))
+				if sch.escort_arrived(str(c["habitant"])):
+					_complete(o["id"])
 		elif c["type"] == "soutien":
 			_reach(o, supporters_count(int(c.get("seuil", Relations.SUPPORT))))
 		elif c["type"] == "vote":  # le conseil a voté le projet (ticket #173)
@@ -536,10 +547,15 @@ func _act(a: Dictionary) -> void:
 			if state != null:
 				state.date = state.story_date(str(a["date"])) if a.has("date") else state.date
 				state.hour = float(a.get("heure", state.hour))
-		"poser_objet":  # un objet neuf posé là (le tuyau compteur…) : {objet, position}
+		"poser_objet":  # un objet neuf posé là (le tuyau compteur…) : {objet, position} ; ou plusieurs : {objet, positions}
 			var props := Props.current()
 			var at: Array = a.get("position", [0, 0.3, 0])
-			if props != null and Props.current().find("%s_1" % a.get("objet", "")) == null:
+			if a.has("positions") and props != null:  # (les poules échappées, ticket #205)
+				for k in (a["positions"] as Array).size():
+					var pp: Array = a["positions"][k]
+					if props.find("%s_%d" % [a["objet"], k + 1]) == null:
+						props.spawn_object(str(a["objet"]), Vector3(float(pp[0]), float(pp[1]), float(pp[2])))
+			elif props != null and Props.current().find("%s_1" % a.get("objet", "")) == null:
 				var o := props.spawn_object(str(a.get("objet", "")), Vector3(float(at[0]), float(at[1]), float(at[2])))
 				if o != null and a.get("fige", false):  # coincé là-haut (le chat sur le toit) jusqu'à « liberer_objet »
 					o.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
@@ -553,6 +569,9 @@ func _act(a: Dictionary) -> void:
 					o.global_position = Vector3(float(to[0]), float(to[1]), float(to[2]))
 				o.freeze = false
 				o.sleeping = false
+		"liberer_habitant":  # l'habitant accompagné reprend sa journée : {habitant} (ticket #205)
+			if Schedules.current() != null:
+				Schedules.current().stop_escort(str(a.get("habitant", "")))
 		"chantier":  # le chantier passe à cette phase : {phase} (ticket #175)
 			if Chantier.current() != null:
 				Chantier.current().begin(str(a.get("phase", "")))

@@ -45,7 +45,8 @@ abordé) · `quete_finie` / `quete_pas_finie` · `promesse` (en cours ; une list
 - `promesse` : `{id, jours, tenue_si: {quete | etape | sujet}}`. Tenue (quête finie, étape atteinte, ou une réponse
   `"tient": id` dans un sujet de suite) : gros bonus et souvenir « a tenu parole ». Échue : grosse perte, souvenir
   « m'avait promis », rumeur au village. Les sujets `promesse_tenue` / `promesse_rompue` permettent d'en reparler.
-- `quete` : découvre une quête secondaire. `suite` : enchaîne sur un autre sujet.
+- `quete` : découvre une quête secondaire. `evenement` : fait avancer une quête (`QuestEngine.notify`). `suite` :
+  enchaîne sur un autre sujet. Condition `quete_etape` : `"poules_sylvie:oeufs"` (la quête en est à cette étape).
 
 ## Le bavardage
 

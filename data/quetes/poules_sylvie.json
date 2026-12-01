@@ -1,0 +1,150 @@
+{
+  "_description": "Quête secondaire (ticket #205) : quatre poules de Sylvie Lavande se sont échappées dans le village. Les retrouver (cachées : parvis de l'église, derrière la boulangerie, au pied du monument, sur la terrasse du café) et les rapporter dans l'enclos ; réparer le grillage à deux (l'un tient, l'autre cloue) ; puis décider avec Sylvie de ce qu'on fait des œufs (conversation). Découverte en conversation avec Sylvie.",
+  "id": "poules_sylvie",
+  "titre": "Les poules de Sylvie",
+  "secondaire": true,
+  "decouverte": {
+    "type": "conversation"
+  },
+  "etapes": [
+    {
+      "id": "chercher",
+      "titre": "Retrouver les poules",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "sylvie",
+          "replique": "poules_demande"
+        },
+        {
+          "type": "poser_objet",
+          "objet": "poule",
+          "positions": [
+            [
+              -11.4,
+              0.3,
+              -12.6
+            ],
+            [
+              -17.2,
+              0.3,
+              9.9
+            ],
+            [
+              -3.6,
+              0.3,
+              -1.2
+            ],
+            [
+              16.6,
+              0.3,
+              4.0
+            ]
+          ]
+        }
+      ],
+      "decor": [
+        {
+          "forme": "enclos_troue",
+          "position": [
+            14.6,
+            -4.8
+          ]
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "poules",
+          "texte": "Rapporter les 4 poules dans l'enclos de Sylvie (à l'est, près de la cabane)",
+          "condition": {
+            "type": "poser",
+            "objet": "poule",
+            "pres_de": [
+              14.6,
+              -4.8
+            ],
+            "rayon": 1.9,
+            "nombre": 4
+          }
+        }
+      ],
+      "indices": [
+        "Une poule, ça se cache où il y a des miettes : la boulangerie, le café, l'église…",
+        "On peut en porter plusieurs dans les bras. Elles protestent, mais on peut."
+      ]
+    },
+    {
+      "id": "grillage",
+      "titre": "Réparer le grillage",
+      "postes": [
+        {
+          "id": "clouer",
+          "position": [
+            15.6,
+            -4.4
+          ],
+          "texte": "Réparer le grillage (l'un tient, l'autre cloue)",
+          "une_fois": true,
+          "a_deux": true,
+          "geste": {
+            "type": "marteler",
+            "coups": 6,
+            "tempo": 0.8
+          },
+          "rate": "Vous avez cloué votre manche au poteau.",
+          "evenement": "grillage_repare",
+          "decor": "enclos_troue",
+          "decor_fait": "enclos",
+          "decor_fait_position": [
+            14.6,
+            -4.8
+          ]
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "grillage",
+          "texte": "Réparer le trou du grillage, à deux",
+          "condition": {
+            "type": "evenement",
+            "nom": "grillage_repare"
+          }
+        }
+      ]
+    },
+    {
+      "id": "oeufs",
+      "titre": "Les œufs de Sylvie",
+      "objectifs": [
+        {
+          "id": "oeufs",
+          "texte": "Parler à Sylvie : que faire de tous ces œufs ?",
+          "condition": {
+            "type": "evenement",
+            "nom": "poules_oeufs"
+          }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "dire",
+          "pnj": "sylvie",
+          "replique": "poules_merci"
+        },
+        {
+          "type": "relation",
+          "habitant": "sylvie",
+          "evenement": "aide"
+        },
+        {
+          "type": "popularite",
+          "delta": 1
+        },
+        {
+          "type": "budget",
+          "delta": 5000
+        }
+      ]
+    }
+  ]
+}

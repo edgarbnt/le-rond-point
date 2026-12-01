@@ -1,0 +1,178 @@
+{
+  "_description": "Quête secondaire (ticket #205) : enfin une rampe pour Kévin, derrière la salle des fêtes. Porter les planches à deux depuis la cabane de l'agent, assembler la rampe à deux (l'un tient, l'autre cloue), accompagner Kévin jusqu'à sa rampe, puis l'essayer (maintenir : le moment de sauter). Monique, sa voisine, est moins enthousiaste. Découverte en conversation avec Kévin.",
+  "id": "rampe_kevin",
+  "titre": "La rampe de Kévin",
+  "secondaire": true,
+  "decouverte": {
+    "type": "conversation"
+  },
+  "etapes": [
+    {
+      "id": "planches",
+      "titre": "Les planches",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "kevin",
+          "replique": "rampe_demande"
+        }
+      ],
+      "charges": [
+        {
+          "id": "planches",
+          "forme": "table",
+          "texte": "les planches de la rampe",
+          "depart": [
+            10.8,
+            -0.2
+          ],
+          "angle": 0.0,
+          "destination": [
+            3.0,
+            9.6
+          ],
+          "rayon": 1.8,
+          "evenement": "planches_livrees"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "planches",
+          "texte": "Porter les planches de la cabane jusque derrière la salle des fêtes (à deux)",
+          "condition": {
+            "type": "evenement",
+            "nom": "planches_livrees"
+          }
+        }
+      ]
+    },
+    {
+      "id": "assembler",
+      "titre": "Assembler la rampe",
+      "postes": [
+        {
+          "id": "clouer",
+          "position": [
+            3.0,
+            9.0
+          ],
+          "texte": "Assembler la rampe (l'un tient, l'autre cloue)",
+          "une_fois": true,
+          "a_deux": true,
+          "geste": {
+            "type": "marteler",
+            "coups": 7,
+            "tempo": 0.75
+          },
+          "rate": "Une planche a sauté. Elle est sur le toit de la salle des fêtes.",
+          "evenement": "rampe_montee",
+          "decor": "rampe",
+          "decor_fait": "rampe_montee",
+          "decor_fait_position": [
+            3.0,
+            9.9
+          ]
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "montee",
+          "texte": "Assembler la rampe, à deux",
+          "condition": {
+            "type": "evenement",
+            "nom": "rampe_montee"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kevin",
+      "titre": "Amener Kévin",
+      "objectifs": [
+        {
+          "id": "kevin",
+          "texte": "Amener Kévin jusqu'à sa rampe (il vous suit)",
+          "condition": {
+            "type": "accompagner",
+            "habitant": "kevin",
+            "destination": [
+              3.0,
+              8.8
+            ],
+            "rayon": 1.8
+          }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "dire",
+          "pnj": "kevin",
+          "replique": "rampe_kevin_arrive"
+        }
+      ]
+    },
+    {
+      "id": "essayer",
+      "titre": "L'essayer",
+      "postes": [
+        {
+          "id": "essayer",
+          "position": [
+            3.6,
+            9.0
+          ],
+          "texte": "Essayer la rampe (sauter au bon moment)",
+          "une_fois": true,
+          "geste": {
+            "type": "maintenir",
+            "zone": [
+              0.7,
+              0.82
+            ],
+            "duree": 1.8
+          },
+          "rate": "Vous avez fait un salto. Involontaire. Kévin a filmé.",
+          "evenement": "rampe_essayee",
+          "dire": {
+            "pnj": "kevin",
+            "replique": "rampe_bravo"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "essayee",
+          "texte": "Essayer la rampe (Kévin regarde)",
+          "condition": {
+            "type": "evenement",
+            "nom": "rampe_essayee"
+          }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "relation",
+          "habitant": "kevin",
+          "evenement": "aide"
+        },
+        {
+          "type": "popularite",
+          "delta": 1
+        },
+        {
+          "type": "budget",
+          "delta": 3000
+        },
+        {
+          "type": "liberer_habitant",
+          "habitant": "kevin"
+        },
+        {
+          "type": "relation",
+          "habitant": "monique",
+          "evenement": "rale"
+        }
+      ]
+    }
+  ]
+}

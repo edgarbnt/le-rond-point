@@ -301,6 +301,49 @@
      }
     }
    ]
+  },
+  {
+   "id": "nadia_serveur",
+   "habitants": [
+    "nadia"
+   ],
+   "si": {
+    "quete_pas_finie": "serveur_nadia",
+    "apres": "nadia_presentation"
+   },
+   "dit": [
+    "J'ai un serveur à la maison. Un vrai. Il ronronne. Il chauffe ma cuisine.",
+    "Il serait tellement mieux à la mairie. Il suffit de le porter. À deux. Il pèse… un certain poids."
+   ],
+   "choix": [
+    {
+     "texte": "On vient le chercher. À deux.",
+     "ton": "aide",
+     "reponse": "Vous êtes merveilleux. Ne le penchez pas, il a le mal de mer.",
+     "effets": {
+      "autres": {
+       "brigitte": -2
+      }
+     },
+     "quete": "serveur_nadia"
+    },
+    {
+     "texte": "Brigitte va faire une crise.",
+     "ton": "franchise",
+     "reponse": "Brigitte fait une crise par semaine. Ce sera celle de cette semaine.",
+     "effets": {
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "Un serveur ? On n'a même pas de wifi.",
+     "ton": "blague",
+     "reponse": "C'est pour ça qu'il en faut un !",
+     "effets": {
+      "sympathie": 1
+     }
+    }
+   ]
   }
  ],
  "bavardage": [

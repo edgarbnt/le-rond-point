@@ -376,6 +376,66 @@
      }
     }
    ]
+  },
+  {
+   "id": "bernard_tronc",
+   "habitants": [
+    "bernard"
+   ],
+   "si": {
+    "quete_pas_finie": "tronc_vc3",
+    "apres": "bernard_presentation"
+   },
+   "dit": [
+    "Vous avez vu ? Un arbre en travers de la VC 3. Mes clients font demi-tour. Ceux qui restent sont coincés."
+   ],
+   "choix": [
+    {
+     "texte": "On le dégage, à deux, avec une scie.",
+     "ton": "aide",
+     "reponse": "Une scie passe-partout ! J'en ai une. Elle a un bout pour chacun.",
+     "quete": "tronc_vc3"
+    },
+    {
+     "texte": "Le vent, c'est la faute de personne.",
+     "ton": "esquive",
+     "reponse": "Le tronc, lui, il est à quelqu'un maintenant : à la mairie.",
+     "effets": {
+      "sympathie": -2
+     }
+    }
+   ]
+  },
+  {
+   "id": "bernard_banc_fini",
+   "habitants": [
+    "bernard"
+   ],
+   "si": {
+    "quete_finie": "tronc_vc3",
+    "sympathie_min": 10
+   },
+   "dit": [
+    "Le banc en chêne est fini. Venez l'essayer, il ne grince pas. Je vous le garantis cent ans."
+   ],
+   "choix": [
+    {
+     "texte": "Il est magnifique, Bernard.",
+     "ton": "ecoute",
+     "reponse": "Je sais. Mais ça fait plaisir de l'entendre.",
+     "effets": {
+      "sympathie": 4
+     }
+    },
+    {
+     "texte": "Et dans cent ans, on vous appelle ?",
+     "ton": "blague",
+     "reponse": "Mon arrière-petit-fils. Il s'appellera Bernard.",
+     "effets": {
+      "sympathie": 2
+     }
+    }
+   ]
   }
  ],
  "bavardage": [
