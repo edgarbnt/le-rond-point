@@ -22,3 +22,5 @@ jobs:
         run: bash tools/godot.sh partie-roles
       - name: Partie scriptée de la quête DETR (de l'estimation à l'accusé de réception)
         run: bash tools/godot.sh partie-detr
+      - name: Partie à 2 du chapitre 1 (du projet à l'inauguration ; tout le village accessible)
+        run: bash tools/godot.sh partie-chapitre1

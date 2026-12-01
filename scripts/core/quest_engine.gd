@@ -409,7 +409,11 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 	var role := village.role_of(npc_index)
 	if role == "":
 		role = "habitant"  # un électeur, un passant (ticket #78)
+	var speaker := role  # l'en-tête de sa bulle (son nom), même quand il compte comme « habitant »
 	var objective := _objective_for(doc, role)
+	if objective.is_empty() and npc.has_meta("habitant") and not _objective_for(doc, "habitant").is_empty():
+		role = "habitant"  # un habitant nommé (Kévin, Nadia…) est aussi un habitant (ticket #178)
+		objective = _objective_for(doc, role)
 	var engine: QuestEngine = self
 	if objective.is_empty():  # peut-être pour une quête secondaire (ticket #127)
 		for q: Node in get_tree().get_nodes_in_group("quetes_secondaires"):
@@ -433,15 +437,15 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 		var place := int(Roster.current().member(peer).get("place", peer)) if Roster.current() != null else peer
 		angry = Relations.mood(Relations.current().get_relation(str(npc.get_meta("habitant")), place)["sympathie"]) == "fache"
 	if result == "" and angry:
-		Dialogue.say_line(npc, "remise_fache", role)
+		Dialogue.say_line(npc, "remise_fache", speaker)
 	elif result == "deja":
-		Dialogue.say_line(npc, "remise_deja", role)
+		Dialogue.say_line(npc, "remise_deja", speaker)
 	elif result == "":
-		Dialogue.say_line(npc, str(objective.get("reponse", "remise_merci")), role)
+		Dialogue.say_line(npc, str(objective.get("reponse", "remise_merci")), speaker)
 	elif result.begins_with("incomplet:"):
-		Dialogue.say_line(npc, "remise_incomplet", role, {"manque": result.trim_prefix("incomplet:")})
+		Dialogue.say_line(npc, "remise_incomplet", speaker, {"manque": result.trim_prefix("incomplet:")})
 	else:
-		Dialogue.say_line(npc, "remise_pas_pour_moi", role)
+		Dialogue.say_line(npc, "remise_pas_pour_moi", speaker)
 	return result
 
 

@@ -3,6 +3,31 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Partie à 2 du chapitre 1 (ticket #178), palier C1 terminé
+
+**Fait**
+- `tools/godot.sh partie-chapitre1` (en CI) : un hôte et un client jouent tout le chapitre en ~30 s :
+  - projet dans les boîtes, puis remis par le client à Nadia et à Monique (vraie remise par le réseau) ;
+  - 5 quêtes secondaires (nids-de-poule, tracteur, registre, mariage, café) : les habitants aidés soutiennent ;
+  - conseil convoqué, vote adopté, dons, budget réuni ;
+  - chantier : cônes, pelleteuse et rouleau conduits par l'agent (le client se déplace, l'hôte voit) ;
+  - le client traverse le ruban : inauguration. Rapport : « Chapitre 1 : OK ».
+- **Tout le village accessible** : avant de jouer, l'hôte quadrille le village (25 cm, sonde de 30 cm) et vérifie qu'on
+  atteint toute cellule libre depuis la place : **0 inaccessible**. Pour y arriver : le comptoir laisse un passage
+  côté secrétaire, la table du conseil et le bureau du maire sont moins larges (on en fait le tour). Décor : 0 erreur.
+- Bugs trouvés par la partie et corrigés :
+  - **coop** : la table des relations dépassait la taille d'un paquet et n'arrivait plus chez le client (« bigger
+    than MTU ») : elle est envoyée de façon fiable, quand elle change ;
+  - remettre le projet à un habitant **nommé** (Kévin, Nadia…) répondait « pas pour moi » : il compte comme habitant ;
+  - « descendre » en retard (réseau) faisait descendre du véhicule suivant : `descendre:<engin>` ;
+  - réglage : le financement passe à 285 000 € (dons 2 500 €), sinon il fallait 8 quêtes secondaires.
+- 277 tests, coop, parties à deux, rôles, DETR, chapitre 1 : OK.
+- **Palier C1 terminé.**
+
+**À noter** : l'affiche « ÉLECTIONS MUNICIPALES » est encore sur un panneau de la place (vestige, sans règle réelle).
+
+**Reste** : jouer une vraie partie à 2 avant dimanche ; ensuite #180 (répliques par Claude Haiku), #184 à #186.
+
 ## 01/12/2026 · Inauguration et fin du chapitre 1 (ticket #177)
 
 **Fait**

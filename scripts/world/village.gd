@@ -201,7 +201,7 @@ func npc(role: String, pos: Vector3, rot_y: float, body: Color, hair := Color("5
 	add_child(p)
 	all_npcs.append(p)
 	if not extra.get("marche", false):  # un habitant qui se déplace (ticket #129) n'a pas d'obstacle fixe
-		_solid(Vector3(0.45, PersonModel.HEIGHT, 0.45), pos + Vector3(0, PersonModel.HEIGHT / 2.0, 0))
+		_solid(Vector3(0.45, PersonModel.HEIGHT, 0.45), pos + Vector3(0, PersonModel.HEIGHT / 2.0, 0)).add_to_group("obstacle_pnj")
 	if role != "":
 		npcs[role] = p
 	return p
@@ -347,9 +347,10 @@ func set_inside(inside: bool) -> void:
 func _build_interior() -> void:
 	# secrétariat
 	var gap := 0.004  # chaque meuble est posé, sans traverser son voisin (ticket #167)
-	box(Vector3(2.1, 0.95, 0.42), Vector3(0, 0.475, -6.85), Palette.WOOD, true)
-	box(Vector3(2.2, 0.05, 0.5), Vector3(0, 0.975 + gap, -6.85), Color("e3cda5"))
-	prop_floor(Vector3(2.2, 0.05, 0.5), Vector3(0, 0.975 + gap, -6.85))  # les chemises (data/objets.json) se posent sur le comptoir
+	# le comptoir laisse un passage à gauche (77 cm) : on peut passer derrière, côté secrétaire (ticket #178)
+	box(Vector3(1.5, 0.95, 0.42), Vector3(0.3, 0.475, -6.85), Palette.WOOD, true)
+	box(Vector3(1.6, 0.05, 0.5), Vector3(0.3, 0.975 + gap, -6.85), Color("e3cda5"))
+	prop_floor(Vector3(1.6, 0.05, 0.5), Vector3(0.3, 0.975 + gap, -6.85))  # les chemises (data/objets.json) se posent sur le comptoir
 	box(Vector3(0.4, 0.3, 0.3), Vector3(0.62, 1.15 + 2.0 * gap, -6.95), Palette.METAL)
 	_build_mail_trays()
 	# ordinateur (plateforme de la préfecture)
@@ -359,7 +360,7 @@ func _build_interior() -> void:
 	box(Vector3(0.06, 0.34, 0.5), Vector3(-1.1, screen_y, -5.2), Color("2a2f3a"))
 	computer = box(Vector3(0.03, 0.28, 0.44), Vector3(-1.07 + 0.015 + gap, screen_y, -5.2), Color("8fc4e8"))
 	# salle du conseil
-	box(Vector3(0.95, 0.72, 2.0), Vector3(-2.4, 0.36, -7.25), Palette.WOOD, true)
+	box(Vector3(0.8, 0.72, 1.8), Vector3(-2.4, 0.36, -7.25), Palette.WOOD, true)  # on en fait le tour (ticket #178)
 	# les conseillers assis autour de la table : data/habitants.json (Gérard, Monique, Nadia, un conseiller)
 	var marianne := Node3D.new()  # Marianne sur son socle : un objet
 	marianne.name = "Marianne"
@@ -370,7 +371,7 @@ func _build_interior() -> void:
 	box(Vector3(0.2, 0.24, 0.2), Vector3(-3.05, 1.32, -8.6), Palette.WHITE, false, marianne)
 	box(Vector3(0.26, 0.06, 0.22), Vector3(-3.05, 1.455, -8.61), Palette.ROOF, false, marianne)
 	# bureau du maire
-	box(Vector3(1.3, 0.75, 0.6), Vector3(2.4, 0.375, -7.45), Palette.WOOD_DARK, true)
+	box(Vector3(0.95, 0.75, 0.6), Vector3(2.4, 0.375, -7.45), Palette.WOOD_DARK, true)  # on passe derrière (#178)
 	npc("maire", Vector3(2.4, 0, -8.15), 0.0, Color("2f3a5c"), Color("c9c2b8"), {"sash": true, "pants": Color("2f3a5c"), "hair_style": "sides"})
 	var flag_node := Node3D.new()  # le drapeau du bureau, sur sa hampe, loin du mur : un objet
 	flag_node.name = "Drapeau du maire"

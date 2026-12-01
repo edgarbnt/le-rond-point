@@ -52,7 +52,7 @@ avec les autres joueurs. Un fichier mal écrit est refusé au chargement avec un
 | `delai` | `secondes` | Ce temps est écoulé depuis le début de l'étape. |
 | `soutien` | `nombre`, `seuil` (défaut 8) | Au moins `nombre` habitants soutiennent le projet : leur sympathie pour au moins un joueur atteint `seuil` (moteur de relations, ticket #172 ; un habitant aidé une fois suffit, un habitant fâché est contre). Le pense-bête montre « 2/5 », le carnet l'avis de chacun. |
 | `vote` | — | Le conseil municipal a adopté le projet (ticket #173) : quand les autres objectifs de l'étape sont faits, un projet (`projet_rond_point`) posé sur la table du conseil est mis au vote (`Council.tally`). Rejeté, il s'envole de la table ; on peut revoter 20 s plus tard. |
-| `budget` | `montant`, `don` (facultatif) | Le budget communal atteint `montant` € (ticket #174) ; le pense-bête montre « 268 000 € / 300 000 € ». Avec `don`, chaque habitant qui soutient le projet donne cette somme, une fois, quand on le croise. |
+| `budget` | `montant`, `don` (facultatif) | Le budget communal atteint `montant` € (ticket #174) ; le pense-bête montre « 268 000 € / 285 000 € ». Avec `don`, chaque habitant qui soutient le projet donne cette somme, une fois, quand on le croise. |
 | `chantier` | `phase` | Cette phase du chantier est finie (ticket #175, `data/chantier.json`) ; le pense-bête montre « 3/8 ». L'action `chantier` {`phase`} la commence. |
 
 Rôles des PNJ : `secretaire`, `maire`, `entrepreneur`, `calculo`, `conseil_0` à `conseil_3` (`scripts/world/village.gd`).

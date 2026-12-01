@@ -13,10 +13,10 @@
 | | |
 |---|---|
 | **Dernière mise à jour** | 01/12/2026 |
-| **Palier en cours** | C1 · Chapitre 1 : le rond-point (échéance dimanche 06/12/2026) |
-| **Prochaine action** | Ticket #178 · Partie à 2 du chapitre 1 de bout en bout |
+| **Palier en cours** | C1 · Chapitre 1 : le rond-point, terminé (échéance dimanche 06/12/2026) |
+| **Prochaine action** | Palier C1 terminé : jouer une vraie partie à 2 et corriger ; après dimanche, #180, #184 à #186 |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 276 tests automatiques + test de coop + parties scriptées (P4, DETR, à 1-2-3-4 joueurs) : tout passe |
+| **État des tests** | 277 tests automatiques + test de coop + parties scriptées (P4, DETR, à 1-2-3-4 joueurs, **chapitre 1 à 2**) : tout passe |
 
 ## Vue d'ensemble
 
@@ -34,7 +34,7 @@
 | R2 | Monde ouvert : relations, quêtes à découvrir, village vivant, liberté | ✅ |
 | R3 | Graphismes B « formes et courbes » : maisons, bâtiments, véhicules, nature et mobilier | ✅ |
 | R4 | Décor robuste : contrôle géométrique automatique, règles par type, construction par accroche | ✅ |
-| **C1** | **Chapitre 1 : le rond-point**, jouable à 2 de bout en bout (décision du 01/12/2026) | 🔄 |
+| **C1** | **Chapitre 1 : le rond-point**, jouable à 2 de bout en bout (décision du 01/12/2026) | ✅ |
 | P8 | Acte « Le projet » (journées 2 – 3) : remplacé par C1 | ⏸ |
 | P9 | Acte « Le budget » (journée 4) | ⏸ |
 | P10 | Acte « Le marché public » (journées 5 – 6) | ⏸ |
@@ -215,7 +215,7 @@ flotte ou ne scintille, sans juger des captures à l'œil. Tickets #160 à #164.
 - [x] Mairie et lieux visitables : zéro erreur (#167)
 - [x] Comparaison automatique des captures (#164)
 
-## C1 · Chapitre 1 : le rond-point 🔄
+## C1 · Chapitre 1 : le rond-point ✅
 
 Décision de l'auteur (01/12/2026, `docs/cadrage.md`) : le but est de construire et d'améliorer sa ville, en monde
 ouvert ; le rond-point est le chapitre 1. Plus de législation réelle. Échéance : **dimanche 06/12/2026**.
@@ -231,7 +231,7 @@ secondaires faites en route et tout le village explorable (partie scriptée à 2
 - [x] Le chantier : baliser et creuser (#175)
 - [x] Le chantier : bordures, enrobé, centre (#176)
 - [x] Inauguration et fin du chapitre 1 (#177)
-- [ ] Partie à 2 du chapitre 1 de bout en bout (#178)
+- [x] Partie à 2 du chapitre 1 de bout en bout (#178)
 
 ## P8 à P13 · Les actes ⏸ (remplacés par C1 le 01/12/2026)
 

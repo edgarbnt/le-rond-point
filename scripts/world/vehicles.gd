@@ -158,15 +158,15 @@ func _rpc_act(action: String) -> void:
 ## Hôte : monter (« monter:velo ») ou descendre. Renvoie true si c'est fait.
 func act(peer: int, action: String) -> bool:
 	var copy := state.duplicate(true)
-	if action == "descendre":
+	if action.begins_with("descendre"):  # « descendre:rouleau » : seulement s'il conduit encore celui-là (réseau)
 		var id := driven_by(peer)
-		if id == "":
+		if id == "" or (action.contains(":") and action.get_slice(":", 1) != id):
 			return false
 		var p := _player(peer)
 		copy[id] = {"conducteur": 0, "position": p.global_position if p != null else state[id]["position"],
 			"angle": p.model.rotation.y if p != null else state[id]["angle"]}
 		state = copy
-		Log.info("vehicules", "Joueur %d descend de %s" % [peer, DEFS[id]["nom"]])
+		Log.info("vehicules", "Joueur %d descend : %s" % [peer, DEFS[id]["nom"]])
 		return true
 	var want := action.trim_prefix("monter:")
 	if not DEFS.has(want) or int(state[want]["conducteur"]) != 0 or driven_by(peer) != "" or not available(want):

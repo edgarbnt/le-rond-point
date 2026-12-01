@@ -54,7 +54,8 @@ func _init() -> void:
 	var cfg := SceneReplicationConfig.new()
 	var path := NodePath(".:table")
 	cfg.add_property(path)
-	cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
+	# envoyée quand elle change, de façon fiable : la table dépasse vite la taille d'un paquet (ticket #178)
+	cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
 	cfg.property_set_spawn(path, true)
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = "Sync"
