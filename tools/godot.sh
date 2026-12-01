@@ -11,6 +11,8 @@
 #   tools/godot.sh partie-detr                  la quête DETR de bout en bout à 2 (dossier refusé, corrigé, accusé ;
 #                                               SERIE=/dossier : captures)
 #   tools/godot.sh captures [dossier]           série de captures de référence (liste : tools/captures.json)
+#   tools/godot.sh comparer [--noms N1,N2]      compare les captures à celles de main, pixel par pixel (ticket #164) :
+#                                               rapport et images de différence dans .tools/captures/differences/
 #   tools/godot.sh journaux                     affiche le dernier journal de partie
 #   tools/godot.sh import                       importe les ressources
 set -euo pipefail
@@ -269,6 +271,8 @@ case "$cmd" in
     dir="$(realpath -m "${1:-$ROOT/.tools/captures}")"
     python3 "$ROOT/tools/captures.py" prendre "$dir"
     ls "$dir" ;;
+  comparer) ensure; import; python3 "$ROOT/tools/captures.py" comparer "$@" ;;
+  compare) "$BIN" --headless --path "$ROOT" -s res://tools/compare.gd -- "$@" ;;  # (appelé par captures.py)
   journaux)
     d="$HOME/.local/share/godot/app_userdata/Le Rond-Point/logs"
     f="$(ls -t "$d"/*.log 2>/dev/null | head -1)"; [ -n "$f" ] && { echo "$f"; cat "$f"; } || echo "Aucun journal." ;;

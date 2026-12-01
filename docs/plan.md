@@ -13,10 +13,10 @@
 | | |
 |---|---|
 | **Dernière mise à jour** | 01/12/2026 |
-| **Palier en cours** | R4 · Décor robuste (demande de l'auteur) |
-| **Prochaine action** | Ticket #164 · Comparaison automatique des captures |
+| **Palier en cours** | P8 · Le projet |
+| **Prochaine action** | Ticket #104 · Le Département : Mme Bitumier et la convention |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 269 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
+| **État des tests** | 273 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
 
 ## Vue d'ensemble
 
@@ -202,7 +202,7 @@ personnages. Tickets #152 à #155.
 - [x] Les véhicules (#154)
 - [x] Nature et mobilier (#155)
 
-## R4 · Décor robuste 🔄
+## R4 · Décor robuste ✅
 
 Demande de l'auteur (30/11/2026) : s'assurer **par le calcul** qu'aucune pièce du décor ne traverse une autre, ne
 flotte ou ne scintille, sans juger des captures à l'œil. Tickets #160 à #164.
@@ -212,7 +212,7 @@ flotte ou ne scintille, sans juger des captures à l'œil. Tickets #160 à #164.
 - [x] Véhicules par accroche, zéro erreur (#162)
 - [x] Maisons et mobilier : zéro erreur (#163)
 - [x] Mairie et lieux visitables : zéro erreur (#167)
-- [ ] Comparaison automatique des captures (#164)
+- [x] Comparaison automatique des captures (#164)
 
 ## P8 à P13 · Les actes 🔄
 
