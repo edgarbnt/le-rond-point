@@ -52,6 +52,13 @@ var _chair_speed := 0.0  ## (hôte) vitesse de la chaise à l'image d'avant (ava
 signal chair_crashed(chair: Prop, hit: Node, speed: float)  ## (hôte) choc rapide d'une chaise  ## état de collision appliqué (porté ou non)
 
 
+
+## Le nom de l'objet pour l'étiquette d'action : celui de son document (« le projet du rond-point », ticket #204),
+## sinon celui de son modèle (« la chemise verte »).
+func display_name() -> String:
+	var n := str(Documents.get_type(doc_type).get("nom", "")) if doc_type != "" else ""
+	return n if n != "" else PropModels.display_name(kind, family)
+
 func _init() -> void:
 	_add_sync()
 

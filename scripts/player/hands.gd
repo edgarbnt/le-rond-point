@@ -27,6 +27,7 @@ var _topple_cooldown := 0.0
 var _panic_time := 0.0
 var _expression_before := ""
 var _label := ""  ## texte de l'étiquette affichée par ces mains (pour ne cacher que la nôtre)
+var _readable := false
 var _colors: Array = []
 
 
@@ -55,9 +56,11 @@ func _physics_process(delta: float) -> void:
 	var colors := []
 	for p in stack:
 		colors.append(PropModels.family_color(p.family))
-	if colors != _colors:
+	var readable := not stack.is_empty() and (stack.back() as Prop).is_document()  # ticket #204 : « [V] lire »
+	if colors != _colors or readable != _readable:
 		_colors = colors
-		Interface.set_arms(colors)
+		_readable = readable
+		Interface.set_arms(colors, readable)
 	if player.is_down():  # au sol : on ne prend, ne pose et ne lance rien (ticket #30)
 		aiming = false
 		preview.hide_arc()
@@ -74,17 +77,17 @@ func _physics_process(delta: float) -> void:
 	elif target != null and target.kind == "chaise" and not aiming:
 		_show("S'asseoir", "interact")
 	elif (aiming or forced_power >= 0.0) and top != null:
-		_show("Lancer " + PropModels.display_name(top.kind, top.family), "throw")
+		_show("Lancer " + top.display_name(), "throw")
 	elif not _station().is_empty() and not aiming:  # le bureau de vote (ticket #79)
 		_show(str(_station()["texte"]), "interact")
 	elif give_to >= 0 and not aiming:
-		_show("Remettre " + PropModels.display_name(top.kind, top.family), "interact")
+		_show("Remettre " + top.display_name(), "interact")
 	elif target != null:
-		_show("Prendre " + PropModels.display_name(target.kind, target.family), "interact")
+		_show("Prendre " + target.display_name(), "interact")
 	elif top != null and top.kind == "tampon":  # seul en main, le tampon : on peut tamponner (le reste se pose avec F)
 		_show("Tamponner", "use")
 	elif top != null:
-		_show("Poser " + PropModels.display_name(top.kind, top.family), "drop")
+		_show("Poser " + top.display_name(), "drop")
 	else:
 		_show("", "")
 

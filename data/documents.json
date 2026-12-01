@@ -284,8 +284,14 @@
     {
       "id": "projet_rond_point",
       "titre": "Un rond-point au carrefour ? Venez en parler à la mairie !",
+      "nom": "le projet du rond-point",
       "famille": "jaune",
-      "cases": []
+      "cases": [],
+      "tract": {
+        "corps": "Le carrefour de la RD 12, vous le connaissez : on y attend, on y klaxonne, on y prie un peu. Vingt minutes chaque matin, chronométrées par notre agent technique.\nVotre nouvelle équipe municipale propose d'y construire un rond-point. Un vrai, avec des fleurs au milieu.\nRien n'est décidé sans vous : dites-nous ce que vous en pensez !",
+        "a_faire": "À glisser dans les boîtes aux lettres jaunes du village, ou à remettre en main propre à un habitant.",
+        "signature": "L'équipe municipale de Bourg-les-Dossiers"
+      }
     }
   ]
 }

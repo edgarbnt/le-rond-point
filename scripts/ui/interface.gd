@@ -25,10 +25,12 @@ static func show_action(text: String, input_action := "interact") -> void:
 
 
 ## Indicateur « Dans les bras » : couleurs des chemises portées, du bas vers le haut (vide : caché).
-static func set_arms(colors: Array) -> void:
+## `readable` : le document du dessus se lit avec [V] (ticket #204).
+static func set_arms(colors: Array, readable := false) -> void:
 	var ui := _current()
 	if ui != null:
-		ui.arms_indicator.set_colors(colors)
+		ui.arms_indicator.readable = readable
+		ui.arms_indicator.set_colors(colors, true)
 
 
 static func hide_action() -> void:

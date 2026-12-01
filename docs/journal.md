@@ -3,6 +3,20 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Lire la feuille du projet (ticket #204)
+
+**Recul demandé par l'auteur** : regarder le jeu en joueur. Constats partagés (premières minutes peu claires,
+quêtes courtes et répétitives, relations peu sensibles, touches sans geste, coop peu nécessaire) ; tickets ouverts :
+#204 (lire la feuille), #205 (quêtes variées), #206 (reparler aux habitants, choix), #207 (actions à deux, gestes).
+
+**Fait (#204)**
+- La feuille du projet était vide (un titre seul) : c'est maintenant un tract (`"tract"` dans `data/documents.json`) :
+  le texte, un croquis du carrefour devenu rond-point, l'encadré « ce qu'on en fait », la signature.
+- Un document porte son nom (`"nom"`) : « Poser le projet du rond-point » au lieu de « la chemise jaune ».
+- Quand on porte un document, l'indicateur « Dans les bras » affiche « [V] lire » ; l'aide « [T] remplir » n'apparaît
+  plus sur une feuille sans case.
+- Capture 77.
+
 ## 01/12/2026 · Les bulles qui se chevauchent, et l'écran de dialogue (ticket #193)
 
 **Choix de l'auteur** : le moteur évite les chevauchements ; survol = premier plan ; au clic, un écran de dialogue
