@@ -91,7 +91,7 @@ func _process(delta: float) -> void:
 	_timer = 0.0
 	var peers := []
 	for p in players_root.get_children():
-		if p is Player and not p is Intern:  # le stagiaire n'a pas de défi secret
+		if p is Player:
 			peers.append((p as Player).peer_id)
 	for peer: int in peers:
 		if not _current.has(peer):

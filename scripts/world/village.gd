@@ -445,9 +445,10 @@ func _build_salle_des_fetes() -> void:
 func _build_notice_boards() -> void:
 	for x: float in [3.7, 4.9]:
 		var at := Vector3(x, 0, -3.5)
-		for dx: float in [-0.45, 0.45]:
-			box(Vector3(0.06, 1.8, 0.06), at + Vector3(dx * 1.15, 0.9, 0), Palette.METAL)
-		box(Vector3(1.15, 0.9, 0.04), at + Vector3(0, 1.3, 0), Palette.WHITE, true)
+		var board := Models.instance("panneau_affichage")  # (kit Blender, ticket #214)
+		board.position = at
+		add_child(board)
+		_solid(Vector3(1.15, 0.9, 0.06), at + Vector3(0, 1.3, 0))
 		label("AFFICHAGE MUNICIPAL", at + Vector3(0, 1.82, 0.03), 15, Palette.BLUE, null, Fonts.text_bold())
 		notice_boards.append(at)
 
@@ -474,10 +475,11 @@ func _build_mail_trays() -> void:
 # ---------------------------------------------------------------- place et décor
 
 func _build_place() -> void:
-	box(Vector3(1.1, 0.25, 1.1), Vector3(-3.6, 0.125, -2.2), Color("cfc6b6"), true)  # monument aux morts
-	box(Vector3(0.7, 0.5, 0.7), Vector3(-3.6, 0.5, -2.2), Color("d9d1c2"))
-	var obelisk := cylinder(0.16, 0.28, 2.2, 4, Vector3(-3.6, 1.85, -2.2), Color("e3dccf"))
-	obelisk.rotation.y = PI / 4.0
+	var monument := Models.instance("monument")  # le monument aux morts (kit Blender, ticket #214)
+	monument.position = Vector3(-3.6, 0, -2.2)
+	add_child(monument)
+	_solid(Vector3(1.2, 0.3, 1.2), Vector3(-3.6, 0.15, -2.2))
+	_solid(Vector3(0.7, 3.0, 0.7), Vector3(-3.6, 1.5, -2.2))
 	_bench(Vector3(3.4, 0, -1.2), 0.0)
 	_bench(Vector3(-1.7, 0, 0.6), PI)
 	_build_calculo()
@@ -488,8 +490,10 @@ func _build_place() -> void:
 	_build_residents()  # les habitants nommés (data/habitants.json, ticket #123)
 	_build_notice_boards()
 	_build_salle_des_fetes()
-	box(Vector3(0.4, 0.7, 0.32), Vector3(-5.6, 0.35, 1.5), Palette.YELLOW, true)  # boîte aux lettres (on pose dessus)
-	box(Vector3(0.22, 0.03, 0.02), Vector3(-5.6, 0.52, 1.67), Palette.INK)  # la fente
+	var post := Models.instance("boite_poste")  # la boîte aux lettres de la place (kit Blender) : on pose dessus
+	post.position = Vector3(-5.6, 0, 1.5)
+	add_child(post)
+	_solid(Vector3(0.4, 0.7, 0.32), Vector3(-5.6, 0.35, 1.5))
 	prop_floor(Vector3(0.4, 0.02, 0.32), Vector3(-5.6, 0.69, 1.5))  # une chemise posée dessus part au courrier
 	for lx: Array in [[-13.0, 1.8], [-8.0, 4.2], [-3.0, 1.8], [2.0, 4.2], [12.0, 1.8], [5.7, -4.0], [8.3, 9.0]]:
 		_lamp(Vector3(lx[0], 0, lx[1]))
@@ -540,40 +544,19 @@ func _tree_shape(pos: Vector3, s: float, _c: Color, _shade: float, rot: float) -
 
 
 func _bench(pos: Vector3, rot_y: float) -> void:
-	var g := Node3D.new()
-	g.position = pos
-	g.rotation.y = rot_y
-	add_child(g)
+	var g := Models.instance("banc")  # le kit Blender (ticket #214)
 	g.name = "Banc"
-	DecorCheck.weld(g)  # un banc : un seul objet ; rien ne doit flotter
-	for a: float in [-0.46, 0.46]:  # les traverses sous l'assise, sur les pieds
-		Shapes.cbox(g, Vector3(0.06, 0.04, 0.34), Vector3(a, 0.315, 0), Palette.METAL, 0.01)
-	for k in 3:  # visuel B (ticket #155) : l'assise et le dossier en lattes, les pieds en fonte
-		Shapes.cbox(g, Vector3(1.1, 0.05, 0.09), Vector3(0, 0.36, -0.1 + k * 0.1), Palette.WOOD, 0.015)
-	for k in 2:
-		Shapes.cbox(g, Vector3(1.1, 0.08, 0.04), Vector3(0, 0.53 + k * 0.13, -0.18 - k * 0.03), Palette.WOOD, 0.015).rotation.x = -0.2
-	for a: float in [-0.46, 0.46]:
-		for z: float in [-1.0, 1.0]:
-			Shapes.cbox(g, Vector3(0.05, 0.4, 0.05), Vector3(a, 0.18, z * 0.1), Palette.METAL, 0.015).rotation.x = z * 0.35
-		Shapes.cbox(g, Vector3(0.05, 0.4, 0.05), Vector3(a, 0.53, -0.18), Palette.METAL, 0.015).rotation.x = -0.2
-		Shapes.cylinder(g, 0.03, 0.03, 0.34, Vector3(a, 0.58, 0.0), Palette.METAL, 10, Vector3(PI / 2.0, 0, 0))
+	g.position = pos
+	g.rotation.y = rot_y + PI  # (le modèle regarde +z ; le banc d'avant : le dossier vers -z)
+	add_child(g)
 	_solid(Vector3(1.1, 0.7, 0.4), pos + Vector3(0, 0.35, 0), rot_y)
 
 
 func _lamp(pos: Vector3) -> void:
-	var g := Node3D.new()  # un lampadaire : un seul objet ; rien ne doit flotter (DecorCheck)
+	var g := Models.instance("lampadaire")  # le kit Blender (ticket #214) : la lanterne s'allume la nuit
 	g.name = "Lampadaire"
+	g.position = pos
 	add_child(g)
-	DecorCheck.weld(g)
-	# visuel B (ticket #155) : un socle, un fût rond avec ses anneaux, une lanterne coiffée
-	Shapes.cylinder(g, 0.12, 0.14, 0.3, pos + Vector3(0, 0.15, 0), Palette.METAL, 12)
-	Shapes.cylinder(g, 0.04, 0.06, LAMP_H, pos + Vector3(0, LAMP_H / 2.0 + 0.1, 0), Palette.METAL, 12)
-	for k in 3:
-		Shapes.cylinder(g, 0.07, 0.07, 0.04, pos + Vector3(0, 0.5 + k * 0.7, 0), Palette.METAL.lightened(0.15), 12)
-	Shapes.cylinder(g, 0.16, 0.08, 0.32, pos + Vector3(0, LAMP_H + 0.3, 0), Palette.METAL, 6)
-	Shapes.cylinder(g, 0.12, 0.12, 0.2, pos + Vector3(0, LAMP_H + 0.12, 0), Color("ffe6a3"), 6)
-	Shapes.cylinder(g, 0.0, 0.2, 0.16, pos + Vector3(0, LAMP_H + 0.54, 0), Palette.METAL, 6)
-	Shapes.sphere(g, 0.05, pos + Vector3(0, LAMP_H + 0.66, 0), Palette.METAL)
 	_solid(Vector3(0.15, LAMP_H, 0.15), pos + Vector3(0, LAMP_H / 2.0, 0))
 	var light := OmniLight3D.new()  # allumé la nuit par l'ambiance (ticket #199)
 	light.name = "Lumiere"
@@ -616,8 +599,10 @@ func _build_houses() -> void:
 		_solid(Vector3(w, HOUSE_H, d), pos + Vector3(0, HOUSE_H / 2.0, 0))
 		# boîte aux lettres devant la maison, à côté de la porte (ticket #78) : un tract posé dessus est distribué
 		var mb := pos + Vector3(0.75, 0, d / 2.0 + 0.45)
-		box(Vector3(0.05, 0.6, 0.05), mb + Vector3(0, 0.3, 0), Palette.WOOD_DARK)
-		box(Vector3(0.34, 0.22, 0.26), mb + Vector3(0, 0.71, 0), Palette.YELLOW, true)
+		var mbox := Models.instance("boite_maison")  # (kit Blender, ticket #214)
+		mbox.position = mb
+		add_child(mbox)
+		_solid(Vector3(0.34, 0.22, 0.26), mb + Vector3(0, 0.71, 0))
 		prop_floor(Vector3(0.34, 0.02, 0.26), mb + Vector3(0, 0.81, 0))
 		house_mailboxes.append(mb + Vector3(0, 0.82, 0))
 
@@ -628,10 +613,7 @@ func _build_crossroads() -> void:
 	sign.position = Vector3(10.6, 0, 7.4)
 	sign.rotation.y = -0.5
 	add_child(sign)
-	for x: float in [-0.5, 0.5]:
-		cylinder(0.035, 0.035, 2.1, 4, Vector3(x, 1.05, 0), Color("a07e58"), sign)
-	box(Vector3(1.2, 0.7, 0.05), Vector3(0, 1.75, 0), Palette.PAPER, false, sign)
-	box(Vector3(1.2, 0.12, 0.052), Vector3(0, 2.04, 0), Palette.BLUE, false, sign)
+	sign.add_child(Models.instance("panneau_projet"))  # (kit Blender, ticket #214) : les textes devant
 	label("COMMUNE DE BOURG-LES-DOSSIERS", Vector3(0, 2.04, 0.03), 13, Color.WHITE, sign)
 	label("PROJET DE GIRATOIRE", Vector3(0, 1.91, 0.03), 22, Palette.BLUE, sign)
 	label("Carrefour RD 12 / VC 3\nCoût : 285 000 €\nFinancement : à trouver !\nOuverture : un jour, promis",
@@ -644,11 +626,7 @@ func _build_crossroads() -> void:
 		g.rotation.y = s[2]
 		g.add_to_group("panneaux_stop")  # le rond-point fini les remplace (Chantier, ticket #176)
 		add_child(g)
-		cylinder(0.03, 0.03, 1.7, 4, Vector3(0, 0.85, 0), Color("c9c2b8"), g)
-		var plate := cylinder(0.25, 0.25, 0.03, 8, Vector3(0, 1.8, 0.04), Color("c8372d"), g)
-		plate.name = "PlaqueStop"
-		# d'abord tourner l'octogone sur son axe, ensuite le redresser face à la route
-		plate.basis = Basis(Vector3.RIGHT, PI / 2.0) * Basis(Vector3.UP, PI / 8.0)
+		g.add_child(Models.instance("panneau_stop"))  # (kit Blender, ticket #214)
 		label("STOP", Vector3(0, 1.8, 0.07), 30, Color.WHITE, g, Fonts.title()).name = "TexteStop"
 		_solid(Vector3(0.12, 1.8, 0.12), Vector3(s[0], 0.9, s[1])).add_to_group("panneaux_stop")
 
@@ -789,10 +767,14 @@ func _cafe_table(at: Vector3, parent: Node3D) -> void:
 	t.name = "Table"
 	parent.add_child(t)
 	DecorCheck.weld(t)
-	cylinder(0.04, 0.06, 0.72, 6, at + Vector3(0, 0.36, 0), Palette.METAL, t)
-	cylinder(0.38, 0.38, 0.04, 10, at + Vector3(0, 0.74, 0), Palette.WHITE, t)
-	for s: float in [-1.0, 1.0]:  # deux chaises, de part et d'autre (le long de la route, en terrasse)
-		box(Vector3(0.36, 0.42, 0.36), at + Vector3(s * 0.62, 0.21, 0), Palette.BLUE, false, parent)
+	var tm := Models.instance("table_cafe")  # (kit Blender, ticket #214)
+	tm.position = at
+	t.add_child(tm)
+	for s: float in [-1.0, 1.0]:  # deux chaises, de part et d'autre (le long de la route, en terrasse), tournées vers la table
+		var ch := Models.instance("chaise_cafe")
+		ch.position = at + Vector3(s * 0.62, 0, 0)
+		ch.rotation.y = -s * PI / 2.0
+		parent.add_child(ch)
 
 
 func _extra_tree(pos: Vector3) -> void:
