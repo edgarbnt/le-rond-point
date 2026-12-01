@@ -3,6 +3,10 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Le stagiaire retiré (ticket #216)
+
+**Retour de l'auteur** : « il sert à rien, il nous gêne plus qu'autre chose, il nous suit partout ». Supprimé : le
+personnage (`Intern`), son test, sa capture, l'option `--stagiaire`. En solo, le joueur a toujours tous les rôles.
 ## 01/12/2026 · Kit Blender, lot 1 : l'outillage, les maisons, la nature (tickets #214, #223)
 
 **Décision de l'auteur** : refaire tous les graphismes avec le kit Blender, sans exception.

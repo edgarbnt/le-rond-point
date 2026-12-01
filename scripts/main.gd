@@ -80,7 +80,6 @@ extends Node3D
 ##   --faux-joueur=Camille      (hôte) un deuxième joueur fictif dans le lobby (captures)
 ##   --equipe=Camille:2:3       le joueur local demande ce prénom, cette couleur et cette coiffure (test de coop)
 ##   --expect-equipe            avec --net-report : EQUIPE_TEST (l'équipe vue d'ici), comparée par coop-test
-##   --stagiaire                en solo : le stagiaire (sans passer par le menu)
 ##   --sauvegarde=/chemin.json  le fichier de sauvegarde (sinon user://partie.json)
 ##   --reprendre                (hôte) reprend la partie enregistrée (test de coop)
 ##   --sans-cinematique         (hôte) pas de cinématique d'ouverture à la journée 1
@@ -368,21 +367,10 @@ func _close_menu() -> void:
 func _start_solo() -> void:
 	Log.info("reseau", "Partie solo")
 	Net.leave()
-	var with_intern := menu != null or _args.has("stagiaire")  # depuis le menu (ou pour un test) : le stagiaire
 	_close_menu()
 	_spawn_for(1)
 	objects.spawn_all()
 	roster.start()
-	if with_intern:
-		_add_intern()
-
-
-## Le stagiaire (ticket #93), en solo : il suit le joueur et porte des documents sur demande.
-func _add_intern() -> void:
-	var intern := Intern.new()
-	intern.leader = players.get_node_or_null("1") as Player
-	intern.position = (intern.leader.position if intern.leader != null else Vector3.ZERO) + Vector3(-1.0, 0, 0.8)
-	players.add_child(intern)
 
 
 func _start_host() -> void:
@@ -977,7 +965,7 @@ func _physics_process(delta: float) -> void:
 func _all_there() -> bool:
 	if not _args.has("expect-players"):
 		return true
-	var n := players.get_children().filter(func(p: Node) -> bool: return p is Player and not p is Intern).size()
+	var n := players.get_children().filter(func(p: Node) -> bool: return p is Player).size()
 	var team_ok := not _args.has("expect-equipe") or roster.members.size() >= int(_args["expect-players"])
 	return (n >= int(_args["expect-players"]) and team_ok and _fall_settled()) or _sim_time >= float(_args["net-report"]) + 30.0
 
