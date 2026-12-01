@@ -453,6 +453,23 @@
       "lignes": [
         "Il est fini. Il est rond. Je n'y croyais pas. Il ne reste plus qu'à l'inaugurer."
       ]
+    },
+    "discours_inauguration": {
+      "lignes": [
+        "Mesdames, messieurs, chers automobilistes…",
+        "Il est rond. Vive le rond-point !"
+      ]
+    },
+    "secretaire_inauguration": {
+      "personnage": "secretaire",
+      "lignes": [
+        "Tout le village est là. Le ruban est tendu à l'entrée sud. Coupez-le, faites un discours court, et surtout : court."
+      ]
+    },
+    "fete_rond_point": {
+      "lignes": [
+        "Le rond-point est inauguré ! La fête est ouverte. Et on tourne autour, en chantant !"
+      ]
     }
   }
 }

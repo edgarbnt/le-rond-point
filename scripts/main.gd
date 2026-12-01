@@ -100,6 +100,7 @@ extends Node3D
 ##   --poste=fete_du_village:tables   (hôte) à 1 s, l'hôte utilise ces postes de quête (captures)
 ##   --chantier=creuser@3       (hôte) à 3 s, le chantier passe à cette phase (--chantier-faits=1 : emplacements faits)
 ##   --expect-chantier=1:1      avec --net-report : CHANTIER_TEST (phase, emplacements faits), comparé à ces valeurs
+##   --ruban=3                  (hôte) à 3 s, le joueur local coupe le ruban du rond-point fini (inauguration, captures)
 ##   --seance=2                 (hôte) à 2 s : le conseil est convoqué et le projet posé sur sa table (vote, captures)
 ##   --carnet=1.5               le carnet (J) s'ouvre à 1,5 s (captures)
 ##   --relation=kevin:-50:bouscule   (hôte) ce que pense cet habitant du joueur local : sympathie, souvenir (captures) ;
@@ -813,6 +814,9 @@ func _physics_process(delta: float) -> void:
 		if _args.has("chantier-faits"):
 			for k in int(_args["chantier-faits"]):
 				ch.mark_done(k)
+	if me != null and _args.has("ruban") and me_time >= float(_args["ruban"]) and multiplayer.is_server() \
+			and Chantier.current().finished() and not Chantier.current().inaugurated:
+		Chantier.current().cut_ribbon(me.peer_id)  # captures : le joueur local coupe le ruban (ticket #177)
 	if me != null and _args.has("seance") and not _session_held and me_time >= float(_args["seance"]) and multiplayer.is_server():
 		_session_held = true  # captures : le conseil est convoqué, le projet posé sur la table du conseil (ticket #173)
 		quests.notify("convocation_distribuee", me.peer_id)

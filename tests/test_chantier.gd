@@ -155,3 +155,33 @@ func test_sans_monique_pas_de_fontaine() -> String:
 	w["world"].queue_free()
 	await tree.process_frame
 	return msg
+
+
+# ---------------------------------------------------------------- l'inauguration (ticket #177)
+
+func test_couper_le_ruban_inaugure_et_finit_le_chapitre() -> String:
+	var w := _world()
+	var c: Node3D = w["c"]
+	var quests: Node = QuestsForChantier.new()
+	w["world"].add_child(quests)
+	var q := {"id": "t", "titre": "T", "etapes": [{"id": "i", "objectifs": [
+		{"id": "ruban", "texte": "Couper", "condition": {"type": "evenement", "nom": "ruban_coupe"}}]}]}
+	quests.start_data("t", q)
+	c.cut_ribbon(1)
+	var msg := ""
+	if c.inaugurated:
+		msg = "pas d'inauguration avant la fin du chantier"
+	c.restore({"phase": c.phases.size()})
+	c.cut_ribbon(1)
+	if msg == "" and (not c.inaugurated or not quests.is_finished()):
+		msg = "le ruban coupé : inauguré, quête finie (%s, %s)" % [c.inaugurated, quests.is_finished()]
+	if msg == "" and not str(c.report).begins_with("Fin du chapitre 1 !"):
+		msg = "le bilan du chapitre s'affiche : « %s »" % c.report
+	c.report_time = 0.0
+	c._report_left = 0.0
+	c._process(0.1)
+	if msg == "" and c.report != "":
+		msg = "le bilan se range : le monde reste ouvert"
+	w["world"].queue_free()
+	await tree.process_frame
+	return msg

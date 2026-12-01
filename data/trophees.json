@@ -2,6 +2,12 @@
   "_doc": "Trophées individuels de docs/fiches/11-trophees-et-bilan.md qui reposent sur les statistiques de chaos (ticket #32). compteur : un des compteurs de scripts/core/stats.gd ; seuil : à partir de combien. pnj : trophée gagné en tamponnant ce PNJ (le sous-préfet arrivera avec l'inauguration, P13). Les autres trophées de la fiche viendront avec leurs mécaniques.",
   "trophees": [
     {
+      "nom": "Les ciseaux d'or",
+      "condition": "A coupé le ruban du rond-point",
+      "compteur": "rubans_coupes",
+      "seuil": 1
+    },
+    {
       "nom": "Tamponneur fou",
       "condition": "A tamponné au moins 4 collègues",
       "compteur": "tampon_collegues",

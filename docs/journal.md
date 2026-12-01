@@ -3,6 +3,23 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Inauguration et fin du chapitre 1 (ticket #177)
+
+**Fait**
+- Dernière étape de la quête `rond_point`, « L'inauguration » : un ruban tricolore barre l'entrée sud du rond-point
+  fini ; le premier joueur qui le traverse le coupe (même en courant), dit son discours ; la fête est ouverte
+  (Monique), popularité +5.
+- Le bilan du chapitre s'affiche chez tout le monde (carton kraft agrandi) : rond-point inauguré (avec ou sans
+  fontaine), budget, popularité, et les trophées de chacun ; nouveau trophée « Les ciseaux d'or ». Puis le monde
+  reste ouvert (quêtes secondaires, exploration).
+- L'inauguration est enregistrée avec le chantier. La jauge ne dit plus « Réélection sous 50 % ».
+- `--ruban=2.5` (captures) ; captures `03g-inauguration-ruban`, `03h-fin-du-chapitre`. Décor : 0 erreur (assemblage
+  `chantier_ruban`). 276 tests, coop : OK.
+
+**À relire par l'auteur** : le discours (« Il est rond. Vive le rond-point ! ») et les répliques de la fin.
+
+**Reste** : #178 (partie à 2 du chapitre de bout en bout).
+
 ## 01/12/2026 · Le chantier : bordures, enrobé, centre (ticket #176)
 
 **Fait**

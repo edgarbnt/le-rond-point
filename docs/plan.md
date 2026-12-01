@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 01/12/2026 |
 | **Palier en cours** | C1 · Chapitre 1 : le rond-point (échéance dimanche 06/12/2026) |
-| **Prochaine action** | Ticket #177 · Inauguration et fin du chapitre 1 |
+| **Prochaine action** | Ticket #178 · Partie à 2 du chapitre 1 de bout en bout |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 275 tests automatiques + test de coop + parties scriptées (P4, DETR, à 1-2-3-4 joueurs) : tout passe |
+| **État des tests** | 276 tests automatiques + test de coop + parties scriptées (P4, DETR, à 1-2-3-4 joueurs) : tout passe |
 
 ## Vue d'ensemble
 
@@ -230,7 +230,7 @@ secondaires faites en route et tout le village explorable (partie scriptée à 2
 - [x] Financer le rond-point (#174)
 - [x] Le chantier : baliser et creuser (#175)
 - [x] Le chantier : bordures, enrobé, centre (#176)
-- [ ] Inauguration et fin du chapitre 1 (#177)
+- [x] Inauguration et fin du chapitre 1 (#177)
 - [ ] Partie à 2 du chapitre 1 de bout en bout (#178)
 
 ## P8 à P13 · Les actes ⏸ (remplacés par C1 le 01/12/2026)

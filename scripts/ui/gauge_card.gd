@@ -102,9 +102,7 @@ func _draw() -> void:
 	var bar := Rect2(Vector2(x, y), Vector2(size.x - PAD.x * 2.0, 15))
 	draw_rect(bar, EMPTY)
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * popularity / 100.0, bar.size.y)), GREEN if popularity >= threshold else RED)
-	var tx := bar.position.x + bar.size.x * threshold / 100.0
-	draw_dashed_line(Vector2(tx, bar.position.y - 5), Vector2(tx, bar.end.y + 5), RED, 2.5, 3.0)
-	_text(Fonts.text_bold(), "Réélection sous %d %%" % roundi(threshold), 11, Vector2(x, bar.end.y + 16), RED)
+	# plus de « Réélection sous 50 % » : l'élection est sortie du jeu (décision du 01/12/2026, ticket #177)
 
 
 func _text(font: Font, text: String, font_size: int, pos: Vector2, color: Color) -> void:

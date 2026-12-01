@@ -9,6 +9,8 @@ extends Node3D
 ##   enrobé : passer le rouleau sur tout l'anneau ;
 ##   centre : poser les jardinières sur l'îlot, puis la fontaine de Monique si elle soutient le projet.
 ## Le rond-point fini reste dans le monde (sauvegarde : `snapshot`, `restore`).
+## L'inauguration (ticket #177) : un ruban barre l'entrée sud du rond-point fini ; le premier joueur qui le traverse
+## le coupe (même en courant : c'est une inauguration réussie), fait son discours, et le bilan du chapitre s'affiche.
 ## L'hôte fait autorité : il vérifie les actions ; la phase et les actions faites sont synchronisées, et le carrefour
 ## change de forme à chaque phase sur tous les ordinateurs.
 
@@ -22,11 +24,19 @@ const RING_RADIUS := 2.5  ## l'anneau d'enrobé du rond-point
 const ISLAND_RADIUS := 1.0  ## l'îlot central
 const KERB := Vector3(0.56, 0.14, 0.16)  ## une bordure : longueur, hauteur, épaisseur
 const KERB_RING := 12
+const RIBBON_Z := 2.75  ## le ruban, en travers de la VC 3, au sud de l'anneau (z = centre + 2,75)
+const RIBBON_HALF := 1.1
+const REPORT_TIME := 9.0  ## secondes de bilan à l'écran
 
 ## État synchronisé (écrit par l'hôte).
 var phase := -1  ## -1 : pas commencé ; = nombre de phases : fini
 var done: Array = []  ## les emplacements faits dans la phase en cours (indices)
 var fountain := false  ## la fontaine de Monique au centre (ticket #176)
+var inaugurated := false  ## le ruban est coupé (ticket #177)
+var report := ""  ## le bilan du chapitre affiché chez tout le monde ("" : rien)
+var report_time := REPORT_TIME
+var _report_left := 0.0
+var _shown_report := ""
 
 var data := {}
 var phases: Array = []
@@ -49,7 +59,7 @@ func _init() -> void:
 	else:
 		Log.error("chantier", "Fichier illisible : " + DATA_PATH)
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":phase", ":done", ":fountain"]:
+	for prop in [":phase", ":done", ":fountain", ":inaugurated", ":report"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
@@ -182,7 +192,16 @@ func mark_done(i: int) -> void:
 
 
 func _process(delta: float) -> void:
-	var sig := "%d:%s:%s" % [phase, done, fountain]
+	if report != _shown_report:  # sur tous les ordinateurs : le bilan du chapitre (ticket #177)
+		_shown_report = report
+		Interface.show_ellipse(report)
+	if report != "" and is_multiplayer_authority():
+		_report_left -= delta
+		if _report_left <= 0.0:
+			report = ""
+	if finished() and not inaugurated and is_multiplayer_authority():
+		_check_ribbon()
+	var sig := "%d:%s:%s:%s" % [phase, done, fountain, inaugurated]
 	if sig != _shown:
 		_shown = sig
 		_redraw()
@@ -237,7 +256,7 @@ func _redraw() -> void:
 	_visual = Node3D.new()
 	_visual.name = "Visuel"
 	add_child(_visual)
-	build_visual(_visual, phase, done, fountain)
+	build_visual(_visual, phase, done, fountain, finished() and not inaugurated)
 	for sign in get_tree().get_nodes_in_group("panneaux_stop"):  # le rond-point fini remplace les STOP
 		if sign is StaticBody3D:
 			(sign as StaticBody3D).process_mode = Node.PROCESS_MODE_DISABLED if finished() else Node.PROCESS_MODE_INHERIT
@@ -247,7 +266,7 @@ func _redraw() -> void:
 
 ## Dessine l'état du chantier sous `root` (aussi pour le contrôle du décor), phase par phase : les cônes qui
 ## attendent, les marques orange, la terre retournée, les bordures, l'enrobé et l'îlot, les jardinières, la fontaine.
-func build_visual(root: Node3D, at_phase: int, done_list: Array, with_fountain := false) -> void:
+func build_visual(root: Node3D, at_phase: int, done_list: Array, with_fountain := false, with_ribbon := false) -> void:
 	var c3 := Vector3(center.x, 0, center.y)
 	if at_phase < 0:
 		for i in WAITING_CONES:
@@ -304,6 +323,71 @@ func build_visual(root: Node3D, at_phase: int, done_list: Array, with_fountain :
 				_fountain(root, c3 + Vector3(0, top + 0.12, 0))
 			else:
 				_planter(root, "Massif", c3 + Vector3(0, top + 0.12, 0))
+		if with_ribbon:
+			_ribbon(root, c3 + Vector3(0, 0, RIBBON_Z))
+
+
+## Le ruban de l'inauguration : deux potelets et un ruban tricolore tendu entre eux, avec un nœud au milieu.
+func _ribbon(root: Node3D, at: Vector3) -> void:
+	var r := Node3D.new()
+	r.name = "Ruban"
+	r.position = at + Vector3(0, ROAD_TOP, 0)
+	root.add_child(r)
+	DecorCheck.weld(r)
+	for x: float in [-RIBBON_HALF, RIBBON_HALF]:
+		DecorCheck.anchor(Shapes.cylinder(r, 0.04, 0.05, 0.9, Vector3(x, 0.45, 0), Palette.WHITE, 10))
+	var colors := [Palette.BLUE, Palette.WHITE, Palette.RED]
+	var w := 2.0 * RIBBON_HALF / 3.0
+	for k in 3:
+		_box(r, Vector3(w, 0.08, 0.02), Vector3(-RIBBON_HALF + w * (k + 0.5), 0.75, 0), colors[k])
+	_box(r, Vector3(0.16, 0.14, 0.05), Vector3(0, 0.75, 0), Palette.RED)
+
+
+## Hôte : un joueur traverse le ruban : il le coupe.
+func _check_ribbon() -> void:
+	for p in get_tree().get_nodes_in_group("player"):
+		var pos := (p as Node3D).global_position
+		if absf(pos.z - (center.y + RIBBON_Z)) < 0.35 and absf(pos.x - center.x) < RIBBON_HALF:
+			cut_ribbon((p as Player).peer_id)
+			return
+
+
+## Hôte : le ruban est coupé par ce joueur : son discours, la fête, le bilan du chapitre.
+func cut_ribbon(peer: int) -> void:
+	if inaugurated or not finished():
+		return
+	inaugurated = true
+	Log.info("chantier", "Inauguration : le ruban est coupé par le joueur %d" % peer)
+	var props := Props.current()
+	var player := props._player(peer) if props != null else null
+	if player != null:
+		Dialogue.say_line(player, "discours_inauguration", "discours")
+	var stats := Stats.current()
+	if stats != null:
+		stats.add(peer, "rubans_coupes")
+	if QuestEngine.current() != null:
+		QuestEngine.current().notify("ruban_coupe", peer)
+	report = chapter_report()
+	_report_left = report_time
+
+
+## Le bilan du chapitre : le titre, budget et popularité, et pour chacun ses trophées (drôles) déjà mérités.
+func chapter_report() -> String:
+	var lines := ["Fin du chapitre 1 !"]
+	var state := get_tree().get_first_node_in_group("etat_partie") as GameState if is_inside_tree() else null
+	if state != null:
+		lines.append("Le rond-point est inauguré%s" % (", avec la fontaine de Monique" if fountain else ""))
+		lines.append("Budget %s · Popularité %d %%" % [GameState.format_euros(state.budget), roundi(state.popularity)])
+	var roster := Roster.current()
+	var stats := Stats.current()
+	if roster != null and stats != null:
+		var people := []
+		for k: String in roster.members:
+			var won: Array = stats.earned(int(k))
+			people.append("%s : %s" % [roster.members[k].get("prenom", "?"), ", ".join(won) if not won.is_empty() else "a survécu au chantier"])
+		lines.append_array(people)
+	lines.append("Le village continue : d'autres chantiers attendent.")
+	return "\n".join(lines)
 
 
 func _cone(root: Node3D, n: String, at: Vector3) -> void:
@@ -387,7 +471,7 @@ static func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> M
 
 ## Pour la sauvegarde : le chantier où il en est (le rond-point fini reste dans le monde).
 func snapshot() -> Dictionary:
-	return {"phase": phase, "fontaine": fountain}
+	return {"phase": phase, "fontaine": fountain, "inaugure": inaugurated}
 
 
 func restore(d: Dictionary) -> void:
@@ -395,8 +479,9 @@ func restore(d: Dictionary) -> void:
 		return
 	phase = int(d.get("phase", -1))
 	fountain = bool(d.get("fontaine", false))
+	inaugurated = bool(d.get("inaugure", false))
 	done = []
 
 
 func bug_state() -> Dictionary:
-	return {"phase": phase, "faits": done, "fontaine": fountain}
+	return {"phase": phase, "faits": done, "fontaine": fountain, "inaugure": inaugurated}
