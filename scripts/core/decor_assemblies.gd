@@ -4,7 +4,8 @@ extends RefCounted
 ## `strict` : ceux qui doivent être sans erreur (le test le garantit) ; les autres sont dans le rapport seulement.
 
 ## Ceux qui doivent être sans erreur (le test le garantit) : au fil des corrections (#162, #163), ils passent ici.
-const STRICT: Array[String] = ["voiture_bleue", "camionnette", "tracteur", "camion", "velo", "voiture_sans_permis"]
+const STRICT: Array[String] = ["voiture_bleue", "camionnette", "tracteur", "camion", "velo", "voiture_sans_permis", "maison",
+	"lampadaire", "banc", "arbre"]
 
 ## Les règles de chaque type d'objet (ticket #161) : pièces obligatoires, et où est l'avant (les phares y sont).
 const RULES := {
@@ -17,6 +18,7 @@ const RULES := {
 	"velo": {"requis": {"Roue": 2, "Selle": 1, "Guidon": 1}},
 	"voiture_sans_permis": {"requis": {"Roue": 4, "Phare": 2, "PareChocsAvant": 1, "PareChocsArriere": 1, "Montant": 4, "Toit": 1,
 		"PareBrise": 1}, "avant": Vector3(0, 0, 1)},
+	"maison": {"requis": {"Fenetre": 2, "Porte": 1, "Volet": 4, "Cheminee": 1, "Toit": 1, "Pignons": 1, "Corniche": 1}},
 }
 
 
@@ -29,7 +31,23 @@ static func all() -> Dictionary:
 		"velo": func(r: Node3D) -> void: VehicleStyle.bike(r),
 		"voiture_sans_permis": func(r: Node3D) -> void: VehicleStyle.microcar(r),
 		"maison": func(r: Node3D) -> void: HouseStyle.build(r, 3.5, 2.7, Color("f3e2c4"), 0),
+		# le village, morceau par morceau (construits par un village « vide », hors de l'arbre)
+		"mairie": func(r: Node3D) -> void: _in_village(r, func(v: Village) -> void: v._build_mairie(); v._build_interior()),
+		"lieux_visitables": func(r: Node3D) -> void: _in_village(r, func(v: Village) -> void: v._build_new_places()),
+		"lampadaire": func(r: Node3D) -> void: _in_village(r, func(v: Village) -> void: v._lamp(Vector3.ZERO)),
+		"banc": func(r: Node3D) -> void: _in_village(r, func(v: Village) -> void: v._bench(Vector3.ZERO, 0.0)),
+		"arbre": func(r: Node3D) -> void: _in_village(r, func(v: Village) -> void: v._tree_shape(Vector3.ZERO, 1.4, Palette.LEAVES[0], 0.0, 0.3)),
 	}
+
+
+## Un village vide (sans _ready : rien n'est construit), avec les groupes de la mairie, où l'on construit un morceau.
+static func _in_village(root: Node3D, build_part: Callable) -> void:
+	var v := Village.new()
+	v.cutaway = v._group("Murs de la mairie")
+	v.roof = v._group("Toit de la mairie")
+	v.facade = v._group("Façade de la mairie")
+	root.add_child(v)
+	build_part.call(v)
 
 
 ## Toutes les erreurs d'un assemblage : la géométrie, puis les règles de son type.

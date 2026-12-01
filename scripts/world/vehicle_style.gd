@@ -236,7 +236,7 @@ static func bike(root: Node3D) -> void:
 	_cyl(frame, "TubeDirection", 0.025, 0.62, Vector3(0, 0.6, 0.42), Palette.RED, Vector3(0.25, 0, 0), 8)
 	_block(frame, "Selle", Vector3(0.16, 0.05, 0.26), Vector3(0, 0.81, -0.19), Palette.INK, 0.02)
 	_cyl(frame, "Guidon", 0.02, 0.52, Vector3(0, 0.91, 0.49), Palette.METAL, Vector3(0, 0, PI / 2.0), 8)
-	_block(frame, "Panier", Vector3(0.3, 0.14, 0.22), Vector3(0, 0.78, 0.62), Palette.WOOD, 0.03)
+	_block(frame, "Panier", Vector3(0.3, 0.14, 0.22), Vector3(0, 0.82, 0.58), Palette.WOOD, 0.03)  # accroché sous le guidon
 	DecorCheck.embed(frame.get_node("TubeBas"), "Roue", 0.06)  # le tube va d'un moyeu à l'autre, entre les rayons
 	DecorCheck.embed(frame.get_node("TubeDirection"), "RoueAvant", 0.06)
 

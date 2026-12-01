@@ -261,7 +261,7 @@ func _build_mairie() -> void:
 	_wall(-1.3, z0, -1.3, -6.3, Palette.WALL_INNER)
 	_wall(1.3, z0, 1.3, -6.3, Palette.WALL_INNER)
 	for wx: float in [-2.7, -1.8, 1.8, 2.7]:  # fenêtres en arche (visuel B, ticket #153)
-		HouseStyle.arched_window(facade, wx, 1.15, z1 - 0.04)
+		HouseStyle.arched_window(facade, wx, 1.15, z1 + 0.08)  # contre la face du mur (0,16 m d'épaisseur)
 	for s: float in [-1.0, 1.0]:  # l'encadrement de pierre de la porte, et l'imposte en demi-cercle
 		Shapes.cbox(facade, Vector3(0.22, WALL_H - 0.2, 0.3), Vector3(s * 0.86, (WALL_H - 0.2) / 2.0, z1), Palette.STONE, 0.04)
 	Shapes.node(Shapes.half_disc(0.75, 0.06, 18), Vector3(0, 1.62, z1), Palette.WINDOW, facade)
@@ -472,15 +472,19 @@ func _build_residents() -> void:
 ## Un arbre du visuel B (ticket #155) : un tronc qui s'affine, une branche, un houppier en volumes ronds (le
 ## feuillage suit les saisons : groupe Ambiance.GROUP_LEAVES, nuance gardée).
 func _tree_shape(pos: Vector3, s: float, c: Color, shade: float, rot: float) -> void:
-	Shapes.cylinder(self, 0.1, 0.17, 1.4, pos + Vector3(0, 0.7, 0), Palette.TRUNK, 8)
-	var branch := Shapes.cbox(self, Vector3(0.5, 0.1, 0.1), pos + Vector3(sin(rot) * 0.15, 1.15, cos(rot) * 0.15), Palette.TRUNK, 0.03)
+	var g := Node3D.new()  # un arbre : un seul objet (le feuillage se chevauche), rien ne doit flotter (DecorCheck)
+	g.name = "Arbre"
+	add_child(g)
+	DecorCheck.weld(g)
+	Shapes.cylinder(g, 0.1, 0.17, 1.4, pos + Vector3(0, 0.7, 0), Palette.TRUNK, 8)
+	var branch := Shapes.cbox(g, Vector3(0.5, 0.1, 0.1), pos + Vector3(sin(rot) * 0.15, 1.15, cos(rot) * 0.15), Palette.TRUNK, 0.03)
 	branch.rotation = Vector3(0, rot, 0.5)
 	var blobs := [[Vector3(0, 0.95 + 0.5 * s, 0), 0.6], [Vector3(0.4, 0.95 + 0.32 * s, 0.15), 0.42],
 		[Vector3(-0.36, 0.95 + 0.38 * s, -0.12), 0.44], [Vector3(0.05, 0.95 + 0.9 * s, -0.08), 0.4],
 		[Vector3(-0.15, 0.95 + 0.25 * s, 0.38), 0.36]]
 	for i in blobs.size():
 		var off: Vector3 = (blobs[i][0] as Vector3).rotated(Vector3.UP, rot)
-		var leaf := Shapes.sphere(self, float(blobs[i][1]) * s, pos + Vector3(off.x * s, off.y, off.z * s), c, Vector3(1, 0.85, 1))
+		var leaf := Shapes.sphere(g, float(blobs[i][1]) * s, pos + Vector3(off.x * s, off.y, off.z * s), c, Vector3(1, 0.85, 1))
 		leaf.set_meta("nuance", shade + (0.06 if i % 2 else 0.0))
 		leaf.add_to_group(Ambiance.GROUP_LEAVES)
 
@@ -490,6 +494,10 @@ func _bench(pos: Vector3, rot_y: float) -> void:
 	g.position = pos
 	g.rotation.y = rot_y
 	add_child(g)
+	g.name = "Banc"
+	DecorCheck.weld(g)  # un banc : un seul objet ; rien ne doit flotter
+	for a: float in [-0.46, 0.46]:  # les traverses sous l'assise, sur les pieds
+		Shapes.cbox(g, Vector3(0.06, 0.04, 0.34), Vector3(a, 0.315, 0), Palette.METAL, 0.01)
 	for k in 3:  # visuel B (ticket #155) : l'assise et le dossier en lattes, les pieds en fonte
 		Shapes.cbox(g, Vector3(1.1, 0.05, 0.09), Vector3(0, 0.36, -0.1 + k * 0.1), Palette.WOOD, 0.015)
 	for k in 2:
@@ -503,15 +511,19 @@ func _bench(pos: Vector3, rot_y: float) -> void:
 
 
 func _lamp(pos: Vector3) -> void:
+	var g := Node3D.new()  # un lampadaire : un seul objet ; rien ne doit flotter (DecorCheck)
+	g.name = "Lampadaire"
+	add_child(g)
+	DecorCheck.weld(g)
 	# visuel B (ticket #155) : un socle, un fût rond avec ses anneaux, une lanterne coiffée
-	Shapes.cylinder(self, 0.12, 0.14, 0.3, pos + Vector3(0, 0.15, 0), Palette.METAL, 12)
-	Shapes.cylinder(self, 0.04, 0.06, LAMP_H, pos + Vector3(0, LAMP_H / 2.0 + 0.1, 0), Palette.METAL, 12)
+	Shapes.cylinder(g, 0.12, 0.14, 0.3, pos + Vector3(0, 0.15, 0), Palette.METAL, 12)
+	Shapes.cylinder(g, 0.04, 0.06, LAMP_H, pos + Vector3(0, LAMP_H / 2.0 + 0.1, 0), Palette.METAL, 12)
 	for k in 3:
-		Shapes.cylinder(self, 0.07, 0.07, 0.04, pos + Vector3(0, 0.5 + k * 0.7, 0), Palette.METAL.lightened(0.15), 12)
-	Shapes.cylinder(self, 0.16, 0.08, 0.32, pos + Vector3(0, LAMP_H + 0.3, 0), Palette.METAL, 6)
-	Shapes.cylinder(self, 0.12, 0.12, 0.2, pos + Vector3(0, LAMP_H + 0.12, 0), Color("ffe6a3"), 6)
-	Shapes.cylinder(self, 0.0, 0.2, 0.16, pos + Vector3(0, LAMP_H + 0.54, 0), Palette.METAL, 6)
-	Shapes.sphere(self, 0.05, pos + Vector3(0, LAMP_H + 0.66, 0), Palette.METAL)
+		Shapes.cylinder(g, 0.07, 0.07, 0.04, pos + Vector3(0, 0.5 + k * 0.7, 0), Palette.METAL.lightened(0.15), 12)
+	Shapes.cylinder(g, 0.16, 0.08, 0.32, pos + Vector3(0, LAMP_H + 0.3, 0), Palette.METAL, 6)
+	Shapes.cylinder(g, 0.12, 0.12, 0.2, pos + Vector3(0, LAMP_H + 0.12, 0), Color("ffe6a3"), 6)
+	Shapes.cylinder(g, 0.0, 0.2, 0.16, pos + Vector3(0, LAMP_H + 0.54, 0), Palette.METAL, 6)
+	Shapes.sphere(g, 0.05, pos + Vector3(0, LAMP_H + 0.66, 0), Palette.METAL)
 	_solid(Vector3(0.15, LAMP_H, 0.15), pos + Vector3(0, LAMP_H / 2.0, 0))
 
 
@@ -694,7 +706,7 @@ func _building(n: String, at: Vector3, yaw: float, footprint: Vector2, h: float,
 
 ## Une collision dans le repère d'un bâtiment.
 func _solid_local(b: Building, size: Vector3, local: Vector3) -> void:
-	_solid(size, b.global_transform * local, b.rotation.y)
+	_solid(size, b.transform * local, b.rotation.y)
 
 
 func _cafe_table(at: Vector3, parent: Node3D) -> void:

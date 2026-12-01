@@ -62,7 +62,7 @@ func build() -> void:
 		Shapes.cbox(roof, Vector3(maxf(1.4, sign_text.length() * 0.16), 0.38, 0.06), Vector3(0, height - 0.45, hd + 0.1), Palette.PAPER, 0.03)
 		village.label(sign_text, Vector3(0, height - 0.45, hd + 0.14), 34, Palette.INK, roof, Fonts.title())
 	for s: float in [-1.0, 1.0]:  # deux fenêtres en arche en façade
-		HouseStyle.arched_window(roof, s * (hw * 0.55 + 0.2), 1.3, hd + 0.05, shutters, false)
+		HouseStyle.arched_window(roof, s * (hw * 0.55 + 0.2), 1.3, hd + WALL_T / 2.0, shutters, false)
 	var area := Area3D.new()
 	area.name = "Dedans"
 	var shape := CollisionShape3D.new()
@@ -88,7 +88,7 @@ func _wall(a: Vector2, b: Vector2) -> void:
 	var s := Vector3(maxf(absf(b.x - a.x), WALL_T), height, maxf(absf(b.y - a.y), WALL_T))
 	var p := Vector3((a.x + b.x) / 2.0, height / 2.0, (a.y + b.y) / 2.0)
 	Shapes.cbox(walls, s, p, wall_color, 0.05)  # visuel B : arêtes biseautées
-	village._solid(s, global_transform * p, rotation.y)
+	village._solid(s, transform * p, rotation.y)  # (le village est à l'origine : marche aussi hors de l'arbre)
 
 
 ## Vue en coupe : murs abaissés, toit caché, caméra plus haute (joueur local seulement).

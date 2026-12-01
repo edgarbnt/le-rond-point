@@ -3,6 +3,22 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Maisons et mobilier robustes (ticket #163)
+
+**Fait**
+- `HouseStyle` reconstruit par accroche : fenêtres, porte, volets et toit (pans et faîtage) sont des objets soudés posés
+  contre la face du mur ; les tuiles reposent sur les pans et s'arrêtent avant le faîtage ; soubassement et corniche
+  deviennent des plaques posées contre le mur et sur son sommet ; la jardinière est contre le mur, 10 cm sous l'appui ;
+  encastrements déclarés (cheminée qui traverse le toit, sommet des pignons sous le toit, fleurs dans la terre,
+  marquise dans le mur). La maison : **0 erreur** (137 avant).
+- Objets soudés plus exigeants : leurs pièces peuvent se chevaucher, mais **aucune ne doit flotter**. Ça a trouvé le
+  panier du vélo, qui flottait devant le guidon (accroché dessous maintenant).
+- Lampadaire, banc (traverses sous l'assise) et arbre : objets soudés, **0 erreur**.
+- Le contrôle couvre maintenant la mairie et les lieux visitables (rapport : 114 et 218 erreurs, surtout des murs qui
+  se chevauchent aux angles) : ticket #167. Les personnages sont exclus du contrôle (ce n'est pas du décor).
+- `tools/godot.sh decor` charge les scripts du jeu après la première image (les autoloads, dont Log, existent alors).
+- Liste stricte : 6 véhicules, la maison, le lampadaire, le banc, l'arbre (269 tests). Coop, journée 1 : OK.
+
 ## 30/11/2026 · Véhicules par accroche, règles par type (tickets #161 et #162)
 
 **Fait**
