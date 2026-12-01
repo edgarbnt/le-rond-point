@@ -13,6 +13,7 @@ const GIVE_REACH := 1.8  ## distance pour remettre un document à un PNJ (par-de
 
 var player: Player
 var target: Prop  ## objet que le joueur local prendrait en appuyant sur la touche d'action
+var talk_to := -1  ## PNJ à qui le joueur local parlerait (ticket #206), ou -1
 var give_to := -1  ## PNJ (Village.all_npcs) à qui le joueur local remettrait son document (ticket #61), ou -1
 var aiming := false  ## touche « lancer » maintenue : on charge et on vise
 var charge := 0.0  ## durée d'appui (secondes)
@@ -71,7 +72,10 @@ func _physics_process(delta: float) -> void:
 	target = props.best_target(player)
 	var top: Prop = stack.back() if not stack.is_empty() else held["outil"]
 	var seated := props.chair_of(player.peer_id) != null
-	give_to = _npc_in_front() if not stack.is_empty() and stack.back().is_document() and not seated else -1
+	var front := _npc_in_front() if not seated else -1
+	give_to = front if not stack.is_empty() and stack.back().is_document() else -1
+	talk_to = front if give_to < 0 and target == null and Conversations.current() != null \
+		and Conversations.can_talk(_village_npc(front)) else -1
 	if seated and not aiming:
 		_show("Se lever", "interact")
 	elif target != null and target.kind == "chaise" and not aiming:
@@ -82,6 +86,8 @@ func _physics_process(delta: float) -> void:
 		_show(str(_station()["texte"]), "interact")
 	elif give_to >= 0 and not aiming:
 		_show("Remettre " + top.display_name(), "interact")
+	elif talk_to >= 0 and not aiming:
+		_show(Conversations.talk_label(_village_npc(talk_to)), "interact")
 	elif target != null:
 		_show("Prendre " + target.display_name(), "interact")
 	elif top != null and top.kind == "tampon":  # seul en main, le tampon : on peut tamponner (le reste se pose avec F)
@@ -137,6 +143,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact") and give_to >= 0 and QuestEngine.current() != null:
 		QuestEngine.current().request_give(_top(props).prop_id, give_to)
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact") and talk_to >= 0:
+		Conversations.current().request_talk(talk_to)
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact") and target != null and target.kind == "chaise":
 		props.request_sit(target.prop_id)
 		get_viewport().set_input_as_handled()
@@ -161,6 +170,11 @@ func _station() -> Dictionary:
 
 
 # ---------------------------------------------------------------- remettre un document (ticket #61)
+
+func _village_npc(i: int) -> PersonModel:
+	var village := get_tree().get_first_node_in_group("village") as Village
+	return village.all_npcs[i] if village != null and i >= 0 and i < village.all_npcs.size() else null
+
 
 ## Le PNJ le plus proche devant le joueur (indice dans Village.all_npcs), ou -1.
 func _npc_in_front() -> int:

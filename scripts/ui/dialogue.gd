@@ -76,6 +76,29 @@ static func lines_of(line_id: String) -> Array:
 	return (d._data.get("repliques", {}).get(line_id, {}) as Dictionary).get("lignes", []) if d != null else []
 
 
+## Hôte : ce personnage s'interrompt (chez tout le monde) : sa bulle et ses répliques en attente disparaissent
+## (une conversation commence, ticket #206).
+static func interrupt(speaker: Node3D) -> void:
+	var d := current()
+	if d == null or speaker == null:
+		return
+	if d.multiplayer.has_multiplayer_peer() and not d.multiplayer.is_server():
+		return
+	d._interrupt.rpc(d.get_path_to(speaker))
+
+
+@rpc("authority", "call_local", "reliable")
+func _interrupt(speaker_path: NodePath) -> void:
+	var speaker := get_node_or_null(speaker_path) as Node3D
+	if speaker == null:
+		return
+	_queues.erase(speaker)
+	if _bubbles.has(speaker):
+		(_bubbles[speaker] as SpeechBubble).queue_free()
+		_bubbles.erase(speaker)
+		_linger.erase(speaker)
+
+
 ## Range toutes les bulles (fin d'une cinématique).
 static func clear() -> void:
 	var d := current()
@@ -215,6 +238,17 @@ func can_hear(speaker: Node3D) -> bool:
 	return me == null or me.global_position.distance_to(speaker.global_position) <= HEARING_DISTANCE
 
 
+## Les répliques qui attendent derrière la bulle de ce personnage.
+func queued(speaker: Node3D) -> int:
+	return (_queues.get(speaker, []) as Array).size()
+
+
+## Passe à la réplique suivante de ce personnage (ici seulement : l'écran de dialogue, ticket #206).
+func skip(speaker: Node3D) -> void:
+	if _bubbles.has(speaker):
+		_next(speaker)
+
+
 ## Bulle affichée pour ce personnage (null s'il ne parle pas).
 func bubble_of(speaker: Node3D) -> SpeechBubble:
 	return _bubbles.get(speaker) as SpeechBubble
@@ -243,11 +277,14 @@ func _next(speaker: Node3D) -> void:
 
 
 func _process(delta: float) -> void:
-	for speaker: Node3D in _bubbles.keys():
-		if not is_instance_valid(speaker):
-			(_bubbles[speaker] as SpeechBubble).queue_free()
-			_bubbles.erase(speaker)
+	for key: Variant in _bubbles.keys():  # (pas typé : un joueur qui part laisse une clé libérée)
+		if not is_instance_valid(key):
+			(_bubbles[key] as SpeechBubble).queue_free()
+			_bubbles.erase(key)
+			_linger.erase(key)
+			_queues.erase(key)
 			continue
+		var speaker: Node3D = key
 		var b: SpeechBubble = _bubbles[speaker]
 		if b.is_typing():
 			continue

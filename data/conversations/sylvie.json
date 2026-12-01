@@ -1,0 +1,438 @@
+{
+ "_description": "Sylvie Lavande (ticket #206) : les tracteurs, la largeur du rond-point, la haie de Bernard, un petit marché.",
+ "sujets": [
+  {
+   "id": "sylvie_presentation",
+   "habitants": [
+    "sylvie"
+   ],
+   "priorite": 5,
+   "dit": [
+    "Sylvie Lavande. Agricultrice. J'ai trois tracteurs et une route large comme un sentier.",
+    "Votre rond-point, il sera assez large pour un tracteur avec sa remorque ? Parce que sinon, c'est un obstacle, pas un rond-point."
+   ],
+   "choix": [
+    {
+     "texte": "On le dessinera pour vos tracteurs, c'est promis.",
+     "ton": "promet",
+     "reponse": "Avec la remorque ? Je viendrai vérifier avec le mètre.",
+     "promesse": {
+      "id": "sylvie_large",
+      "jours": 10,
+      "tenue_si": {
+       "etape": "bordures"
+      }
+     }
+    },
+    {
+     "texte": "Il faut voir avec M. Calculo pour les dimensions.",
+     "ton": "esquive",
+     "reponse": "Le bureau d'études ? Il va me dire « à affiner ».",
+     "effets": {
+      "confiance": -1
+     }
+    },
+    {
+     "texte": "Quel est le rayon de braquage de votre tracteur ?",
+     "ton": "ecoute",
+     "reponse": "Enfin une bonne question ! Douze mètres. Avec la remorque, quatorze.",
+     "effets": {
+      "sympathie": 5,
+      "confiance": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "sylvie_large_tenu",
+   "habitants": [
+    "sylvie"
+   ],
+   "si": {
+    "promesse_tenue": "sylvie_large"
+   },
+   "priorite": 9,
+   "dit": [
+    "J'ai fait le tour du rond-point avec la remorque. Pas une bordure touchée. Bon travail."
+   ],
+   "choix": [
+    {
+     "texte": "On avait promis.",
+     "ton": "ecoute",
+     "reponse": "Promis et tenu. Je vous apporterai des œufs.",
+     "effets": {
+      "sympathie": 3,
+      "dette": 1
+     }
+    },
+    {
+     "texte": "Même en marche arrière ?",
+     "ton": "blague",
+     "reponse": "N'exagérons pas.",
+     "effets": {
+      "sympathie": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "sylvie_large_rompu",
+   "habitants": [
+    "sylvie"
+   ],
+   "si": {
+    "promesse_rompue": "sylvie_large"
+   },
+   "priorite": 9,
+   "dit": [
+    "Votre rond-point. Ma remorque. La bordure. Vous voyez le tableau ?"
+   ],
+   "choix": [
+    {
+     "texte": "Pardon, Sylvie. On va retailler la bordure.",
+     "ton": "franchise",
+     "reponse": "Retailler. Bon. Faites vite, j'ai des betteraves qui attendent.",
+     "effets": {
+      "sympathie": 5,
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "On vous rembourse la réparation de la remorque : 1 200 €.",
+     "ton": "paye",
+     "reponse": "C'est la moindre des choses. Merci quand même.",
+     "effets": {
+      "sympathie": 7,
+      "budget": -1200
+     }
+    },
+    {
+     "texte": "Il fallait prendre plus large.",
+     "ton": "bouler",
+     "reponse": "Plus large ? Je vais prendre plus large. Par le champ de Bernard.",
+     "effets": {
+      "sympathie": -6,
+      "autres": {
+       "bernard": -3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "sylvie_haie",
+   "habitants": [
+    "sylvie"
+   ],
+   "si": {
+    "quete_pas_finie": "haie_discorde"
+   },
+   "dit": [
+    "La haie de Bernard. Deux mètres soixante. Mes tracteurs ne passent plus sans y laisser un rétroviseur.",
+    "Vous êtes la mairie : faites quelque chose."
+   ],
+   "choix": [
+    {
+     "texte": "On va trouver une solution avec lui.",
+     "ton": "aide",
+     "reponse": "Une solution. Qui passe par un taille-haie, j'espère.",
+     "quete": "haie_discorde"
+    },
+    {
+     "texte": "Vous avez raison, elle est trop haute.",
+     "ton": "flatte",
+     "reponse": "Merci ! Allez le lui dire.",
+     "effets": {
+      "sympathie": 6,
+      "autres": {
+       "bernard": -5
+      }
+     }
+    },
+    {
+     "texte": "C'est une affaire entre voisins.",
+     "ton": "esquive",
+     "reponse": "Entre voisins, ça finit au tribunal. Je préfère la mairie.",
+     "effets": {
+      "sympathie": -3
+     }
+    }
+   ]
+  },
+  {
+   "id": "sylvie_tracteur",
+   "habitants": [
+    "sylvie"
+   ],
+   "si": {
+    "quete_pas_finie": "tracteur_sylvie"
+   },
+   "dit": [
+    "Le vieux Massey a encore toussé ce matin. Il fume. Il cale. Comme mon oncle."
+   ],
+   "choix": [
+    {
+     "texte": "Je passe jeter un œil.",
+     "ton": "aide",
+     "reponse": "Vous savez réparer un tracteur ? … Vous en êtes sûr ?",
+     "quete": "tracteur_sylvie"
+    },
+    {
+     "texte": "Vous devriez en changer.",
+     "ton": "franchise",
+     "reponse": "Un tracteur neuf, c'est le prix d'un rond-point. Vous me le payez ?",
+     "effets": {
+      "confiance": 2
+     }
+    },
+    {
+     "texte": "Votre oncle cale aussi ?",
+     "ton": "blague",
+     "reponse": "Tous les dimanches, après le repas.",
+     "effets": {
+      "sympathie": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "sylvie_matin",
+   "habitants": [
+    "sylvie"
+   ],
+   "si": {
+    "heure_min": 6.5,
+    "heure_max": 10.0
+   },
+   "dit": [
+    "Je reviens des champs. Debout depuis cinq heures. Vous, vous vous levez à quelle heure ?"
+   ],
+   "choix": [
+    {
+     "texte": "À l'aube, comme vous.",
+     "ton": "flatte",
+     "reponse": "Menteur. Vous avez des cernes de quelqu'un qui se couche tard, pas qui se lève tôt.",
+     "effets": {
+      "sympathie": 1,
+      "confiance": -2
+     }
+    },
+    {
+     "texte": "Plus tard que vous, honnêtement.",
+     "ton": "franchise",
+     "reponse": "Au moins vous êtes franc. Ça compte.",
+     "effets": {
+      "confiance": 5
+     }
+    },
+    {
+     "texte": "On a du travail à la mairie aussi, vous savez.",
+     "ton": "esquive",
+     "reponse": "Bien sûr. Les dossiers ne se tamponnent pas tout seuls."
+    }
+   ]
+  },
+  {
+   "id": "sylvie_marche",
+   "habitants": [
+    "sylvie"
+   ],
+   "si": {
+    "humeur": [
+     "neutre",
+     "ami"
+    ],
+    "apres": "sylvie_presentation"
+   },
+   "dit": [
+    "J'aimerais vendre mes légumes sur la place, le samedi. Un petit marché. Pas besoin de grand-chose.",
+    "Trois tréteaux, une autorisation de la mairie. Inventée par vous, si vous voulez, du moment que c'est oui."
+   ],
+   "choix": [
+    {
+     "texte": "C'est oui. On vous fait un joli papier.",
+     "ton": "aide",
+     "reponse": "Un joli papier ! Je l'encadrerai.",
+     "effets": {
+      "sympathie": 6,
+      "popularite": 2,
+      "autres": {
+       "bernard": 2
+      }
+     }
+    },
+    {
+     "texte": "Et si on en faisait un vrai marché, avec d'autres producteurs ?",
+     "ton": "promet",
+     "reponse": "Un vrai marché ? Vous voyez grand. J'aime ça.",
+     "promesse": {
+      "id": "sylvie_marche",
+      "jours": 6,
+      "tenue_si": {
+       "sujet": "sylvie_marche_suite"
+      }
+     }
+    },
+    {
+     "texte": "Il faudrait d'abord un dossier en trois exemplaires.",
+     "ton": "blague",
+     "reponse": "Vous plaisantez ? … Vous ne plaisantez pas.",
+     "effets": {
+      "sympathie": -3,
+      "autres": {
+       "nadia": -1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "sylvie_marche_suite",
+   "habitants": [
+    "sylvie"
+   ],
+   "si": {
+    "promesse": "sylvie_marche"
+   },
+   "priorite": 8,
+   "dit": [
+    "Alors, ce vrai marché ? J'ai déjà prévenu le maraîcher d'à côté et la dame aux fromages."
+   ],
+   "choix": [
+    {
+     "texte": "Tréteaux, auvents, panneaux : 1 800 €. Premier marché samedi.",
+     "ton": "paye",
+     "reponse": "Samedi ! Je vais rameuter tout le canton !",
+     "effets": {
+      "sympathie": 8,
+      "popularite": 3,
+      "budget": -1800
+     },
+     "tient": "sylvie_marche"
+    },
+    {
+     "texte": "C'est plus compliqué que prévu…",
+     "ton": "esquive",
+     "reponse": "Tout est toujours plus compliqué, avec une mairie.",
+     "effets": {
+      "sympathie": -3
+     }
+    }
+   ]
+  },
+  {
+   "id": "sylvie_fache",
+   "habitants": [
+    "sylvie"
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ]
+   },
+   "priorite": 6,
+   "repetable": true,
+   "pause_jours": 1,
+   "dit": [
+    "Je n'ai pas le temps de discuter. J'ai des vaches qui, elles, me respectent."
+   ],
+   "choix": [
+    {
+     "texte": "Sylvie, je me suis mal comporté. Je m'en excuse.",
+     "ton": "franchise",
+     "reponse": "Hm. Les vaches ne s'excusent jamais. C'est nouveau, pour moi.",
+     "effets": {
+      "sympathie": 6,
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "On vous paie le plein de gazole, pour se réconcilier ?",
+     "ton": "paye",
+     "reponse": "Le plein ? D'un tracteur ? Vous ne savez pas ce que ça coûte. … Bon, d'accord.",
+     "effets": {
+      "sympathie": 5,
+      "budget": -400
+     }
+    },
+    {
+     "texte": "Allez donc voir vos vaches.",
+     "ton": "bouler",
+     "reponse": "J'y vais. Elles sont de meilleure compagnie.",
+     "effets": {
+      "sympathie": -4
+     }
+    }
+   ]
+  }
+ ],
+ "bavardage": [
+  {
+   "habitants": [
+    "sylvie"
+   ],
+   "lignes": [
+    "Un tracteur, ça pardonne tout, sauf les routes étroites.",
+    "Les betteraves cette année : énormes. Comme les nids-de-poule de la VC 3.",
+    "Bernard est un bon voisin. À part sa haie. Et son caractère. Et sa haie.",
+    "J'ai croisé M. Calculo. Il m'a demandé la surface de mon champ « au centimètre près ».",
+    "Si vous avez besoin d'œufs pour la fête, j'en ai. Des gros.",
+    "Le Massey a quarante ans. Il est plus vieux que l'ancien maire. Enfin, presque."
+   ]
+  },
+  {
+   "habitants": [
+    "sylvie"
+   ],
+   "lignes": [
+    "Aux champs depuis l'aube. Ne me parlez pas trop longtemps, je m'endors debout."
+   ],
+   "si": {
+    "heure_max": 11.0
+   }
+  },
+  {
+   "habitants": [
+    "sylvie"
+   ],
+   "lignes": [
+    "Je suis venue voir le chantier. Il faudra que ce soit large, hein. LARGE."
+   ],
+   "si": {
+    "etapes": [
+     "baliser",
+     "creuser",
+     "bordures"
+    ]
+   }
+  },
+  {
+   "habitants": [
+    "sylvie"
+   ],
+   "lignes": [
+    "Ah, vous ! Venez, je vous montre mes tomates.",
+    "Mes tracteurs vous saluent."
+   ],
+   "si": {
+    "humeur": [
+     "ami"
+    ]
+   }
+  },
+  {
+   "habitants": [
+    "sylvie"
+   ],
+   "lignes": [
+    "Mm.",
+    "Pas maintenant."
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ]
+   }
+  }
+ ]
+}

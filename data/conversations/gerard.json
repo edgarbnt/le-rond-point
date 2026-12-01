@@ -1,0 +1,641 @@
+{
+ "_description": "Gérard Pinçon (ticket #206) : le doyen économe, l'ami de Jean-Pierre, le tilleul et son registre.",
+ "sujets": [
+  {
+   "id": "gerard_presentation",
+   "habitants": [
+    "gerard"
+   ],
+   "priorite": 5,
+   "dit": [
+    "Gérard Pinçon, doyen du conseil. Quarante-deux ans de séances, dont trente-huit éveillé.",
+    "Je vous préviens tout de suite : je vote contre tout ce qui coûte plus cher que la salle des fêtes de 1987."
+   ],
+   "choix": [
+    {
+     "texte": "Et elle a coûté combien, cette salle des fêtes ?",
+     "ton": "ecoute",
+     "reponse": "Trop. C'est pour ça qu'elle sert d'étalon.",
+     "effets": {
+      "sympathie": 2
+     }
+    },
+    {
+     "texte": "On fera attention à chaque centime, promis.",
+     "ton": "flatte",
+     "reponse": "Les centimes, tout le monde y fait attention. C'est les euros qui filent.",
+     "effets": {
+      "confiance": 2
+     }
+    },
+    {
+     "texte": "Avec un état d'esprit pareil, le village n'avancera jamais.",
+     "ton": "franchise",
+     "reponse": "Il n'avance pas, mais il ne recule pas non plus. C'est déjà ça.",
+     "effets": {
+      "sympathie": -3
+     }
+    }
+   ]
+  },
+  {
+   "id": "gerard_sieste",
+   "habitants": [
+    "gerard"
+   ],
+   "si": {
+    "heure_min": 13.0,
+    "heure_max": 16.0,
+    "nuit": false
+   },
+   "dit": [
+    "Il est quelle heure ? … Ah. Je me suis assoupi sur le banc. C'est la digestion, c'est pas l'âge."
+   ],
+   "choix": [
+    {
+     "texte": "Reposez-vous, Gérard, vous l'avez bien mérité.",
+     "ton": "ecoute",
+     "reponse": "Voilà quelqu'un de raisonnable. Je m'en souviendrai au moment de voter.",
+     "effets": {
+      "sympathie": 4
+     }
+    },
+    {
+     "texte": "Ça tombe bien, j'ai un dossier de trente pages à vous faire lire.",
+     "ton": "blague",
+     "reponse": "Trente pages ? Réveillez-moi à la page vingt-neuf.",
+     "effets": {
+      "sympathie": 1
+     }
+    },
+    {
+     "texte": "Debout ! Le conseil a besoin de ses doyens.",
+     "ton": "esquive",
+     "reponse": "Le conseil a besoin de calme. Moi aussi.",
+     "effets": {
+      "confiance": -1
+     }
+    }
+   ]
+  },
+  {
+   "id": "gerard_bruit",
+   "habitants": [
+    "gerard"
+   ],
+   "si": {
+    "etape_max": "financer"
+   },
+   "dit": [
+    "Vous entendez ça ? Le klaxon, au carrefour. Toute la sainte journée.",
+    "Si votre rond-point fait taire les klaxons, je veux bien y réfléchir. Mais si c'est pour des marteaux-piqueurs…"
+   ],
+   "choix": [
+    {
+     "texte": "Le rond-point, c'est justement moins de bruit : plus personne n'attend.",
+     "ton": "franchise",
+     "reponse": "Hm. Présenté comme ça… Je n'ai pas dit oui.",
+     "effets": {
+      "sympathie": 4,
+      "confiance": 4
+     }
+    },
+    {
+     "texte": "Les travaux seront faits en silence. Promis.",
+     "ton": "promet",
+     "reponse": "En silence. Des travaux. Je note la promesse. Je note tout.",
+     "promesse": {
+      "id": "gerard_silence",
+      "jours": 6,
+      "tenue_si": {
+       "etape": "enrobe"
+      }
+     }
+    },
+    {
+     "texte": "Achetez des bouchons d'oreille, Gérard.",
+     "ton": "bouler",
+     "reponse": "Des bouchons. Pour un doyen. On aura tout vu.",
+     "effets": {
+      "sympathie": -4
+     }
+    }
+   ]
+  },
+  {
+   "id": "gerard_silence_tenu",
+   "habitants": [
+    "gerard"
+   ],
+   "si": {
+    "promesse_tenue": "gerard_silence"
+   },
+   "priorite": 9,
+   "dit": [
+    "Les engins sont passés et je n'ai presque rien entendu. Je dormais, remarquez."
+   ],
+   "choix": [
+    {
+     "texte": "On avait dit en silence : c'était en silence.",
+     "ton": "ecoute",
+     "reponse": "Je l'admets. Ne le répétez pas à Jean-Pierre.",
+     "effets": {
+      "sympathie": 3
+     }
+    },
+    {
+     "texte": "Vous voyez qu'on peut nous faire confiance.",
+     "ton": "flatte",
+     "reponse": "Confiance… N'allons pas trop vite."
+    }
+   ]
+  },
+  {
+   "id": "gerard_silence_rompu",
+   "habitants": [
+    "gerard"
+   ],
+   "si": {
+    "promesse_rompue": "gerard_silence"
+   },
+   "priorite": 9,
+   "dit": [
+    "« En silence », vous aviez dit. J'ai encore la pelleteuse dans les oreilles."
+   ],
+   "choix": [
+    {
+     "texte": "Vous avez raison. Je vous dois des excuses.",
+     "ton": "franchise",
+     "reponse": "Des excuses. C'est gratuit, au moins. J'accepte.",
+     "effets": {
+      "sympathie": 6,
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "Pour me faire pardonner : une boîte de bouchons premium, aux frais de la commune.",
+     "ton": "paye",
+     "reponse": "Premium… Bon. C'est un geste.",
+     "effets": {
+      "sympathie": 4,
+      "budget": -300
+     }
+    },
+    {
+     "texte": "Une pelleteuse, ça fait du bruit, c'est comme ça.",
+     "ton": "bouler",
+     "reponse": "Alors il ne fallait pas promettre.",
+     "effets": {
+      "sympathie": -5
+     }
+    }
+   ]
+  },
+  {
+   "id": "gerard_budget",
+   "habitants": [
+    "gerard"
+   ],
+   "si": {
+    "etapes": [
+     "financer",
+     "baliser",
+     "creuser"
+    ]
+   },
+   "dit": [
+    "Alors, ce budget ? Vous en êtes à combien ?",
+    "Moi, à votre place, je rognerais sur les fleurs du milieu. Des fleurs ! Sur une route !"
+   ],
+   "choix": [
+    {
+     "texte": "On a {budget} en caisse. On fait les comptes chaque soir.",
+     "ton": "franchise",
+     "reponse": "Chaque soir ? Bien. Très bien. Vous me plaisez de plus en plus.",
+     "effets": {
+      "sympathie": 5,
+      "confiance": 5
+     }
+    },
+    {
+     "texte": "Les fleurs restent. Un rond-point sans fleurs, c'est un parking.",
+     "ton": "franchise",
+     "reponse": "Un parking, au moins, ça rapporte.",
+     "effets": {
+      "sympathie": -2,
+      "confiance": 3,
+      "autres": {
+       "monique": 3
+      }
+     }
+    },
+    {
+     "texte": "D'accord : pas de fleurs. Du gravier.",
+     "ton": "promet",
+     "reponse": "Du gravier. Enfin quelqu'un de sensé.",
+     "effets": {
+      "sympathie": 6,
+      "autres": {
+       "monique": -6
+      }
+     },
+     "promesse": {
+      "id": "gerard_gravier",
+      "jours": 8,
+      "tenue_si": {
+       "sujet": "gerard_gravier_suite"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "gerard_gravier_suite",
+   "habitants": [
+    "gerard"
+   ],
+   "si": {
+    "promesse": "gerard_gravier"
+   },
+   "priorite": 8,
+   "dit": [
+    "Alors, ce gravier ? Monique m'a dit que vous lui aviez parlé de bégonias."
+   ],
+   "choix": [
+    {
+     "texte": "Gravier, Gérard. Juré. Les bégonias, c'est dans le pot à côté.",
+     "ton": "franchise",
+     "reponse": "Dans un pot. Bon. Le pot, c'est elle qui l'achète.",
+     "effets": {
+      "sympathie": 3
+     },
+     "tient": "gerard_gravier"
+    },
+    {
+     "texte": "J'ai changé d'avis : ce sera des fleurs.",
+     "ton": "franchise",
+     "reponse": "Changer d'avis, c'est le début de la dépense.",
+     "effets": {
+      "sympathie": -6
+     }
+    }
+   ]
+  },
+  {
+   "id": "gerard_jean_pierre",
+   "habitants": [
+    "gerard"
+   ],
+   "si": {
+    "jour_min": 0
+   },
+   "dit": [
+    "Jean-Pierre et moi, on a siégé ensemble vingt-six ans. Il dit que votre rond-point est une mode.",
+    "Moi je dis que les modes, ça passe. Mais le béton, ça reste."
+   ],
+   "choix": [
+    {
+     "texte": "Jean-Pierre a fait du bon travail en son temps.",
+     "ton": "ecoute",
+     "reponse": "Ça, c'est gentil. Je lui répéterai. Il sera furieux.",
+     "effets": {
+      "sympathie": 4,
+      "autres": {
+       "jean_pierre": 3
+      }
+     }
+    },
+    {
+     "texte": "Jean-Pierre a laissé ce carrefour en l'état pendant vingt ans.",
+     "ton": "franchise",
+     "reponse": "Il dit que c'était exprès. Pour ralentir les gens.",
+     "effets": {
+      "confiance": 3,
+      "autres": {
+       "jean_pierre": -5
+      }
+     }
+    },
+    {
+     "texte": "Et vous, Gérard, vous en pensez quoi, vraiment ?",
+     "ton": "ecoute",
+     "reponse": "Moi ? Je pense que je perds vingt minutes à ce carrefour, comme tout le monde. Mais ne le répétez pas.",
+     "effets": {
+      "sympathie": 3,
+      "confiance": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "gerard_registre",
+   "habitants": [
+    "gerard"
+   ],
+   "si": {
+    "quete_pas_finie": "registre_perdu"
+   },
+   "dit": [
+    "Le tilleul de la place, c'est mon père qui l'a planté. On ne me croit plus.",
+    "Il y a un registre de 1952 quelque part, mais allez savoir où."
+   ],
+   "choix": [
+    {
+     "texte": "Je vais le chercher, ce registre.",
+     "ton": "aide",
+     "reponse": "Vous feriez ça ? Pour un vieux tilleul ? … Vous êtes une bonne personne.",
+     "quete": "registre_perdu"
+    },
+    {
+     "texte": "Un tilleul, c'est un tilleul, qu'importe qui l'a planté.",
+     "ton": "bouler",
+     "reponse": "Qu'importe ? QU'IMPORTE ?",
+     "effets": {
+      "sympathie": -3
+     }
+    }
+   ]
+  },
+  {
+   "id": "gerard_economie",
+   "habitants": [
+    "gerard"
+   ],
+   "si": {
+    "heure_min": 17.0,
+    "heure_max": 23.5
+   },
+   "dit": [
+    "J'ai une idée d'économie : on éteint les lampadaires à 22h. Qui se promène la nuit, de toute façon ?"
+   ],
+   "choix": [
+    {
+     "texte": "Bonne idée. On en parle au prochain conseil.",
+     "ton": "ecoute",
+     "reponse": "Enfin ! Une mairie qui écoute ses doyens.",
+     "effets": {
+      "sympathie": 5,
+      "autres": {
+       "jean_pierre": -2
+      }
+     }
+    },
+    {
+     "texte": "Jean-Pierre, par exemple. Il ne dort jamais.",
+     "ton": "blague",
+     "reponse": "Justement. Ça le fera dormir.",
+     "effets": {
+      "sympathie": 2
+     }
+    },
+    {
+     "texte": "Les lampadaires, c'est la sécurité. On ne touche pas.",
+     "ton": "franchise",
+     "reponse": "La sécurité. Et la facture d'électricité, elle est en sécurité ?",
+     "effets": {
+      "sympathie": -2,
+      "confiance": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "gerard_nuit",
+   "habitants": [
+    "gerard"
+   ],
+   "si": {
+    "nuit": true
+   },
+   "dit": [
+    "Vous ne dormez pas, vous non plus ? À mon âge, on dort dans la journée. Il faut bien rattraper."
+   ],
+   "choix": [
+    {
+     "texte": "Une petite marche avant de dormir, Gérard ?",
+     "ton": "ecoute",
+     "reponse": "Pourquoi pas. Jusqu'au banc. Après, je m'assois.",
+     "effets": {
+      "sympathie": 3
+     }
+    },
+    {
+     "texte": "Rentrez vous coucher, il est tard.",
+     "ton": "esquive",
+     "reponse": "Vous parlez comme ma fille."
+    }
+   ]
+  },
+  {
+   "id": "gerard_ami",
+   "habitants": [
+    "gerard"
+   ],
+   "si": {
+    "humeur": [
+     "ami"
+    ]
+   },
+   "priorite": 3,
+   "dit": [
+    "Vous savez quoi ? Je vous aime bien. Ne le dites à personne, j'ai une réputation."
+   ],
+   "choix": [
+    {
+     "texte": "Votre secret est bien gardé.",
+     "ton": "ecoute",
+     "reponse": "Bon. Si on vote le rond-point, je lèverai la main. Doucement.",
+     "effets": {
+      "sympathie": 3,
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "Je vais le dire à tout le monde.",
+     "ton": "blague",
+     "reponse": "Vous n'oseriez pas. … Si ? … Vous n'oseriez pas.",
+     "effets": {
+      "sympathie": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "gerard_fache",
+   "habitants": [
+    "gerard"
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ]
+   },
+   "priorite": 6,
+   "repetable": true,
+   "pause_jours": 1,
+   "dit": [
+    "Ah. C'est vous. Je n'ai rien à vous dire. Enfin, si : vous m'avez déçu."
+   ],
+   "choix": [
+    {
+     "texte": "Je suis désolé, Gérard. Qu'est-ce que je peux faire ?",
+     "ton": "franchise",
+     "reponse": "Commencer par ne plus rien dépenser. Après, on verra.",
+     "effets": {
+      "sympathie": 6,
+      "confiance": 4
+     }
+    },
+    {
+     "texte": "On vous offre le café, pour repartir du bon pied ?",
+     "ton": "paye",
+     "reponse": "Un café gratuit. … Bon. Un café, c'est un café.",
+     "effets": {
+      "sympathie": 4,
+      "budget": -50
+     }
+    },
+    {
+     "texte": "Vous êtes déçu de tout, Gérard.",
+     "ton": "bouler",
+     "reponse": "Et j'ai souvent raison.",
+     "effets": {
+      "sympathie": -4
+     }
+    }
+   ]
+  },
+  {
+   "id": "gerard_fin",
+   "habitants": [
+    "gerard"
+   ],
+   "si": {
+    "etapes": [
+     "fini"
+    ]
+   },
+   "priorite": 4,
+   "dit": [
+    "Votre rond-point… Je suis passé dessus ce matin. J'ai tourné trois fois. Pour vérifier."
+   ],
+   "choix": [
+    {
+     "texte": "Et alors, ce verdict ?",
+     "ton": "ecoute",
+     "reponse": "Pas une minute d'attente. … C'est bien. Mais ça a coûté cher.",
+     "effets": {
+      "sympathie": 5
+     }
+    },
+    {
+     "texte": "Plus cher que la salle des fêtes de 1987 ?",
+     "ton": "blague",
+     "reponse": "Ne me lancez pas sur la salle des fêtes.",
+     "effets": {
+      "sympathie": 3
+     }
+    }
+   ]
+  }
+ ],
+ "bavardage": [
+  {
+   "habitants": [
+    "gerard"
+   ],
+   "lignes": [
+    "Quarante-deux ans de conseil municipal. J'en ai vu passer, des projets.",
+    "Le tilleul a l'air en forme, cette année.",
+    "Ne marchez pas sur la pelouse, elle a coûté une fortune. En 1994.",
+    "Un centime économisé, c'est un centime pour la salle des fêtes.",
+    "Vous savez ce qui ne coûte rien ? La sieste.",
+    "Jean-Pierre dit bonjour. Enfin, il ne l'a pas dit, mais il le pense.",
+    "J'ai fait mes comptes : la mairie dépense trop en trombones.",
+    "Ma femme dit que je parle trop de budget. Elle ne sait pas tout ce que je ne dis pas."
+   ]
+  },
+  {
+   "habitants": [
+    "gerard"
+   ],
+   "lignes": [
+    "Il est tard pour un adjoint. Ou pour un maire. Je ne sais plus qui vous êtes.",
+    "La nuit, le carrefour est vide. C'est le seul moment où il marche."
+   ],
+   "si": {
+    "nuit": true
+   }
+  },
+  {
+   "habitants": [
+    "gerard"
+   ],
+   "lignes": [
+    "Ce matin, le klaxon a commencé à 7h12. Je chronomètre, maintenant.",
+    "Le café du matin, c'est sacré. Le deuxième aussi."
+   ],
+   "si": {
+    "heure_max": 11.0
+   }
+  },
+  {
+   "habitants": [
+    "gerard"
+   ],
+   "lignes": [
+    "Ce chantier fait un boucan… Mais bon, je dois reconnaître, ça avance."
+   ],
+   "si": {
+    "etapes": [
+     "baliser",
+     "creuser",
+     "bordures",
+     "enrobe",
+     "centre"
+    ]
+   }
+  },
+  {
+   "habitants": [
+    "gerard"
+   ],
+   "lignes": [
+    "Bon. Je n'ai rien contre vous. Personnellement."
+   ],
+   "si": {
+    "humeur": [
+     "neutre"
+    ]
+   }
+  },
+  {
+   "habitants": [
+    "gerard"
+   ],
+   "lignes": [
+    "Bonjour, l'ami ! Asseyez-vous, le banc est grand.",
+    "Vous êtes le seul à qui je parle avant ma sieste."
+   ],
+   "si": {
+    "humeur": [
+     "ami"
+    ]
+   }
+  },
+  {
+   "habitants": [
+    "gerard"
+   ],
+   "lignes": [
+    "Hm.",
+    "Je suis occupé. À ne rien faire. C'est très prenant."
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ]
+   }
+  }
+ ]
+}

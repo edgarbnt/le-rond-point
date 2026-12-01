@@ -446,6 +446,54 @@
       "lignes": [
         "Le rond-point est inauguré ! La fête est ouverte. Et on tourne autour, en chantant !"
       ]
+    },
+    "souvenir_envoye_bouler": {
+      "lignes": [
+        "Le {date}, vous m'avez envoyé bouler. J'ai bonne mémoire, et mauvais caractère.",
+        "Tiens. Celui qui m'a envoyé promener le {date}. Bonjour quand même."
+      ]
+    },
+    "souvenir_paye": {
+      "lignes": [
+        "Le {date}, vous avez sorti le carnet de chèques de la mairie pour moi. Je ne l'oublierai pas.",
+        "Grâce à vous, le {date}… Bon, je vous dois une fière chandelle."
+      ]
+    },
+    "souvenir_promesse_tenue": {
+      "lignes": [
+        "Vous aviez promis, et vous l'avez fait. Ça ne m'était jamais arrivé avec une mairie.",
+        "Parole tenue, le {date}. Je l'ai noté dans mon agenda. En vert."
+      ]
+    },
+    "souvenir_promesse_non_tenue": {
+      "lignes": [
+        "Vous m'aviez promis. Je me souviens de la date : le {date}. Vous, visiblement, non.",
+        "Ah, la promesse du {date}… Elle est où, la promesse du {date} ?"
+      ]
+    },
+    "rumeur_envoye_bouler": {
+      "lignes": [
+        "Il paraît que vous avez envoyé bouler {qui}. Ça se dit au café.",
+        "On raconte que vous avez été désagréable avec {qui}. Je ne juge pas. Enfin, un peu."
+      ]
+    },
+    "rumeur_paye": {
+      "lignes": [
+        "On dit que vous avez payé de la poche de la commune pour {qui}. Et moi, alors ?",
+        "Paraît que {qui} a eu droit à un coup de pouce de la mairie. Je note."
+      ]
+    },
+    "rumeur_promesse_tenue": {
+      "lignes": [
+        "{qui} raconte partout que vous tenez vos promesses. C'est rare, ici.",
+        "Paraît que vous avez tenu parole avec {qui}. On commence à vous faire confiance, au village."
+      ]
+    },
+    "rumeur_promesse_non_tenue": {
+      "lignes": [
+        "{qui} dit que vous ne tenez pas vos promesses. Moi, je dis ça, je dis rien.",
+        "Au café, on ne parle que de la promesse que vous avez faite à {qui}. Et pas tenue."
+      ]
     }
   }
 }

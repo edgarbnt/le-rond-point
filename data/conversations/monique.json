@@ -1,0 +1,485 @@
+{
+ "_description": "Monique Clocher (ticket #206) : la fontaine, la fête, Pompon, et son voisin Kévin.",
+ "sujets": [
+  {
+   "id": "monique_presentation",
+   "habitants": [
+    "monique"
+   ],
+   "priorite": 5,
+   "dit": [
+    "Monique Clocher, présidente du comité des fêtes depuis 1998. Réélue à l'unanimité. J'étais seule candidate, mais quand même.",
+    "J'ai une idée pour le milieu de votre rond-point. Vous êtes prêt ? … Une fontaine."
+   ],
+   "choix": [
+    {
+     "texte": "Une fontaine ! Quelle belle idée.",
+     "ton": "flatte",
+     "reponse": "N'est-ce pas ? Avec des jets. Et des lumières. Et un petit dauphin.",
+     "effets": {
+      "sympathie": 5,
+      "autres": {
+       "gerard": -2
+      }
+     }
+    },
+    {
+     "texte": "Une fontaine… sur un rond-point… avec des voitures autour ?",
+     "ton": "franchise",
+     "reponse": "Les voitures tourneront autour. C'est le principe.",
+     "effets": {
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "Pourquoi pas une statue de vous, tant qu'on y est ?",
+     "ton": "blague",
+     "reponse": "… Je ne trouve pas ça drôle. Pas du tout.",
+     "effets": {
+      "sympathie": -6
+     }
+    }
+   ]
+  },
+  {
+   "id": "monique_fontaine_devis",
+   "habitants": [
+    "monique"
+   ],
+   "si": {
+    "apres": "monique_presentation",
+    "etape_min": "conseil"
+   },
+   "dit": [
+    "J'ai demandé un devis pour la fontaine. 12 000 €. Avec le dauphin.",
+    "Le comité des fêtes peut en mettre 500. Le reste, c'est la commune."
+   ],
+   "choix": [
+    {
+     "texte": "On met 2 000 € de côté pour la fontaine. C'est un début.",
+     "ton": "paye",
+     "reponse": "Un début ! Je le savais, que vous aviez du goût.",
+     "effets": {
+      "sympathie": 8,
+      "budget": -2000,
+      "autres": {
+       "gerard": -6
+      }
+     }
+    },
+    {
+     "texte": "On regarde ça quand le rond-point sera fini.",
+     "ton": "promet",
+     "reponse": "Je vous prends au mot. Le comité des fêtes a une très bonne mémoire.",
+     "promesse": {
+      "id": "monique_fontaine",
+      "jours": 12,
+      "tenue_si": {
+       "sujet": "monique_fontaine_bilan"
+      }
+     }
+    },
+    {
+     "texte": "12 000 € pour un dauphin ? Non, Monique.",
+     "ton": "franchise",
+     "reponse": "Un dauphin, ça n'a pas de prix. Enfin si : 12 000 €.",
+     "effets": {
+      "sympathie": -5,
+      "confiance": 4,
+      "autres": {
+       "gerard": 4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "monique_fontaine_bilan",
+   "habitants": [
+    "monique"
+   ],
+   "si": {
+    "promesse": "monique_fontaine",
+    "etapes": [
+     "centre",
+     "inauguration",
+     "fini"
+    ]
+   },
+   "priorite": 8,
+   "dit": [
+    "Le rond-point est fini. Il est beau. Il est sec. Où est ma fontaine ?"
+   ],
+   "choix": [
+    {
+     "texte": "La voici : 4 000 € pour une petite fontaine. Sans dauphin.",
+     "ton": "paye",
+     "reponse": "Sans dauphin… Mais avec de l'eau ! Je vais pleurer. De joie.",
+     "effets": {
+      "sympathie": 10,
+      "budget": -4000
+     },
+     "tient": "monique_fontaine"
+    },
+    {
+     "texte": "Le budget est épuisé, Monique. Je suis désolé.",
+     "ton": "franchise",
+     "reponse": "Épuisé. Comme ma patience.",
+     "effets": {
+      "sympathie": -4,
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "Un arrosoir, ça compte ?",
+     "ton": "blague",
+     "reponse": "Vous vous moquez. Encore.",
+     "effets": {
+      "sympathie": -8
+     }
+    }
+   ]
+  },
+  {
+   "id": "monique_fete",
+   "habitants": [
+    "monique"
+   ],
+   "si": {
+    "quete_pas_finie": "fete_du_village",
+    "etape_min": "soutien"
+   },
+   "dit": [
+    "La fête du village approche et il me manque des tables, des chaises, et un sonorisateur qui ne joue pas que de l'accordéon.",
+    "Vous pourriez m'aider ? Ce serait bon pour le budget du rond-point, en plus."
+   ],
+   "choix": [
+    {
+     "texte": "Comptez sur nous, on s'en occupe.",
+     "ton": "aide",
+     "reponse": "Merveilleux ! Je savais que la nouvelle équipe avait le sens de la fête.",
+     "quete": "fete_du_village"
+    },
+    {
+     "texte": "On a un rond-point à construire, Monique.",
+     "ton": "esquive",
+     "reponse": "Et un rond-point sans fête, c'est triste.",
+     "effets": {
+      "sympathie": -2
+     }
+    }
+   ]
+  },
+  {
+   "id": "monique_pompon",
+   "habitants": [
+    "monique"
+   ],
+   "si": {
+    "quete_pas_finie": "chat_monique"
+   },
+   "dit": [
+    "Avez-vous vu Pompon ? Mon chat. Il monte sur les toits et il ne sait pas redescendre. Comme les élus."
+   ],
+   "choix": [
+    {
+     "texte": "Je le cherche tout de suite.",
+     "ton": "aide",
+     "reponse": "Oh merci ! Il répond à « Pompon » et à « croquettes ».",
+     "quete": "chat_monique"
+    },
+    {
+     "texte": "« Comme les élus » ? Merci bien.",
+     "ton": "blague",
+     "reponse": "Je ne visais personne. Enfin, si, un peu.",
+     "effets": {
+      "sympathie": 1
+     }
+    },
+    {
+     "texte": "Un chat, ça redescend toujours.",
+     "ton": "esquive",
+     "reponse": "Pas Pompon. Pompon est spécial.",
+     "effets": {
+      "sympathie": -2
+     }
+    }
+   ]
+  },
+  {
+   "id": "monique_kevin",
+   "habitants": [
+    "monique"
+   ],
+   "si": {
+    "jour_min": 0,
+    "apres": "monique_presentation"
+   },
+   "dit": [
+    "Mon voisin Kévin fait du skate devant chez moi. À 22h. Sur mes pavés.",
+    "Vous ne pourriez pas lui trouver un endroit à lui ?"
+   ],
+   "choix": [
+    {
+     "texte": "On va lui trouver un coin, promis.",
+     "ton": "promet",
+     "reponse": "Loin de mes pavés, surtout.",
+     "effets": {
+      "autres": {
+       "kevin": 3
+      }
+     },
+     "promesse": {
+      "id": "monique_kevin_skate",
+      "jours": 5,
+      "tenue_si": {
+       "sujet": "kevin_skate_terrain"
+      }
+     }
+    },
+    {
+     "texte": "Il a 24 ans, il a le droit de s'amuser.",
+     "ton": "franchise",
+     "reponse": "À 22h ? Sur MES pavés ?",
+     "effets": {
+      "sympathie": -4,
+      "confiance": 2,
+      "autres": {
+       "kevin": 5
+      }
+     }
+    },
+    {
+     "texte": "Je vais lui dire d'arrêter tout de suite.",
+     "ton": "aide",
+     "reponse": "Enfin quelqu'un qui me comprend.",
+     "effets": {
+      "sympathie": 5,
+      "autres": {
+       "kevin": -6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "monique_affiche",
+   "habitants": [
+    "monique"
+   ],
+   "si": {
+    "apres": "monique_fete"
+   },
+   "dit": [
+    "J'ai dessiné l'affiche de la fête. Vous en pensez quoi ? Soyez honnête."
+   ],
+   "choix": [
+    {
+     "texte": "C'est magnifique. Le dauphin est très réussi.",
+     "ton": "flatte",
+     "reponse": "C'est un chat. Mais merci.",
+     "effets": {
+      "sympathie": 3
+     }
+    },
+    {
+     "texte": "Les couleurs sont un peu… vives.",
+     "ton": "franchise",
+     "reponse": "Vives ? C'est une fête, pas un enterrement !",
+     "effets": {
+      "sympathie": -2,
+      "confiance": 4
+     }
+    },
+    {
+     "texte": "On dirait un dessin d'enfant.",
+     "ton": "bouler",
+     "reponse": "C'est le dessin de ma petite-fille. Elle a six ans. Elle sera ravie de l'apprendre.",
+     "effets": {
+      "sympathie": -8
+     }
+    }
+   ]
+  },
+  {
+   "id": "monique_soir",
+   "habitants": [
+    "monique"
+   ],
+   "si": {
+    "heure_min": 20.0,
+    "heure_max": 1.5
+   },
+   "dit": [
+    "Le soir, je viens au café préparer la prochaine fête. Il faut bien que quelqu'un pense à s'amuser, dans ce village."
+   ],
+   "choix": [
+    {
+     "texte": "On trinque à la prochaine fête ?",
+     "ton": "ecoute",
+     "reponse": "Une grenadine pour moi. Le comité des fêtes reste digne.",
+     "effets": {
+      "sympathie": 4
+     }
+    },
+    {
+     "texte": "Une fête par mois, ça ne fait pas un peu beaucoup ?",
+     "ton": "franchise",
+     "reponse": "Une fête par mois, c'est le minimum syndical.",
+     "effets": {
+      "confiance": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "monique_ami",
+   "habitants": [
+    "monique"
+   ],
+   "si": {
+    "humeur": [
+     "ami"
+    ]
+   },
+   "priorite": 3,
+   "dit": [
+    "Vous savez, vous êtes la première équipe municipale qui m'écoute. Je vous réserve une place au premier rang à la fête."
+   ],
+   "choix": [
+    {
+     "texte": "Au premier rang ? Je suis touché.",
+     "ton": "ecoute",
+     "reponse": "Juste devant l'accordéon. Vous verrez, c'est une expérience.",
+     "effets": {
+      "sympathie": 2
+     }
+    },
+    {
+     "texte": "Pas devant l'accordéon, par pitié.",
+     "ton": "blague",
+     "reponse": "Trop tard, c'est écrit sur le plan de table.",
+     "effets": {
+      "sympathie": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "monique_boude",
+   "habitants": [
+    "monique"
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ]
+   },
+   "priorite": 6,
+   "repetable": true,
+   "pause_jours": 1,
+   "dit": [
+    "Je boude. Ça se voit, non ?"
+   ],
+   "choix": [
+    {
+     "texte": "Pardon, Monique. On s'est mal compris.",
+     "ton": "franchise",
+     "reponse": "Mal compris… Bon. Je boude un peu moins.",
+     "effets": {
+      "sympathie": 7
+     }
+    },
+    {
+     "texte": "Et si on parlait de la fontaine ?",
+     "ton": "flatte",
+     "reponse": "… Vous savez parler aux femmes du comité des fêtes, vous.",
+     "effets": {
+      "sympathie": 5,
+      "confiance": -2
+     }
+    },
+    {
+     "texte": "Boudez, ça vous va bien.",
+     "ton": "bouler",
+     "reponse": "Hmpf !",
+     "effets": {
+      "sympathie": -5
+     }
+    }
+   ]
+  }
+ ],
+ "bavardage": [
+  {
+   "habitants": [
+    "monique"
+   ],
+   "lignes": [
+    "Une fête, c'est trois choses : des tables, des guirlandes, et quelqu'un pour ranger.",
+    "Le comité des fêtes compte quatorze membres. Dont moi, treize fois.",
+    "Vous aimez la tombola ? Moi j'adore. Je gagne toujours le jambon.",
+    "Pompon a encore dormi sur le toit de la boulangerie. Le boulanger n'est pas content.",
+    "Une fontaine, ça rafraîchit. Un rond-point, ça chauffe. Je dis ça…",
+    "J'ai commandé trois cents mètres de guirlandes. On verra où on les met."
+   ]
+  },
+  {
+   "habitants": [
+    "monique"
+   ],
+   "lignes": [
+    "Le soir, le café est le vrai conseil municipal, vous savez.",
+    "Jean-Pierre ne dort jamais. Il est là tous les soirs. C'est presque rassurant."
+   ],
+   "si": {
+    "nuit": true
+   }
+  },
+  {
+   "habitants": [
+    "monique"
+   ],
+   "lignes": [
+    "Vous avez des guirlandes sur le chantier ? Non ? Dommage."
+   ],
+   "si": {
+    "etapes": [
+     "baliser",
+     "creuser",
+     "bordures",
+     "enrobe",
+     "centre"
+    ]
+   }
+  },
+  {
+   "habitants": [
+    "monique"
+   ],
+   "lignes": [
+    "Ah, mon élu préféré !",
+    "On fera une fête pour l'inauguration. Une grande."
+   ],
+   "si": {
+    "humeur": [
+     "ami"
+    ]
+   }
+  },
+  {
+   "habitants": [
+    "monique"
+   ],
+   "lignes": [
+    "Je ne vous parle pas.",
+    "…"
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ]
+   }
+  }
+ ]
+}

@@ -143,13 +143,17 @@ static func sympathy_delta(event: Dictionary, resident: Dictionary) -> int:
 
 ## Hôte : le joueur `peer` a fait `event_name` à l'habitant `resident` (son identifiant).
 func record(peer: int, resident: String, event_name: String) -> void:
+	record_place(_place_of(peer), resident, event_name)
+
+
+## Hôte : comme `record`, pour le joueur à cette place (une promesse qui échoit, ticket #206).
+func record_place(place: int, resident: String, event_name: String) -> void:
 	if not is_multiplayer_authority() or not events.has(event_name):
 		return
 	var h := Residents.by_id(resident)
 	if h.is_empty():
 		return
 	var e: Dictionary = events[event_name]
-	var place := _place_of(peer)
 	var key := "%s:%d" % [resident, place]
 	if e.get("une_fois_par_jour", false):
 		var once := "%s:%s:%s" % [key, event_name, _day()]
@@ -167,17 +171,34 @@ func record(peer: int, resident: String, event_name: String) -> void:
 			m.pop_front()
 		r["m"] = m
 	_set_entry(key, r)
-	Log.info("relations", "%s : %s (joueur %d) → sympathie %d, confiance %d" % [h["nom"], event_name, peer, r["s"], r["c"]])
+	Log.info("relations", "%s : %s (place %d) → sympathie %d, confiance %d" % [h["nom"], event_name, place, r["s"], r["c"]])
 	if e.get("rumeur", false):
-		_witness(peer, resident, event_name)
+		_witness_place(place, resident, event_name)
+
+
+## Hôte : un petit coup de pouce (ou de griffe) à une relation, sans souvenir ni rumeur : la nuance d'une réponse
+## (ticket #206), ou ce qu'en pense un voisin rival.
+func adjust(resident: String, place: int, sympathy: int, trust := 0, debt := 0) -> void:
+	if Residents.by_id(resident).is_empty() or (sympathy == 0 and trust == 0 and debt == 0):
+		return
+	var key := "%s:%d" % [resident, place]
+	var r: Dictionary = (table.get(key, {}) as Dictionary).duplicate(true)
+	r["s"] = clampi(int(r.get("s", start["sympathie"])) + sympathy, -100, 100)
+	r["c"] = clampi(int(r.get("c", start["confiance"])) + trust, 0, 100)
+	r["d"] = maxi(int(r.get("d", start["dette"])) + debt, 0)
+	_set_entry(key, r)
+
+
+## La place (stable) d'un joueur.
+func place_of(peer: int) -> int:
+	return _place_of(peer)
 
 
 # ---------------------------------------------------------------- rumeurs (ticket #132)
 
 ## Hôte : les habitants qui ont vu la scène (à moins de WITNESS_REACH) en tiennent un peu compte tout de suite ; la
 ## rumeur part au café et fera le tour du village au début de la journée suivante (_spread_rumors).
-func _witness(peer: int, about: String, event_name: String) -> void:
-	var place := _place_of(peer)
+func _witness_place(place: int, about: String, event_name: String) -> void:
 	var rumor := {"evenement": event_name, "qui": about, "place": place, "date": _date(), "temoins": [], "repandue": false}
 	var village := get_tree().get_first_node_in_group("village") as Village
 	var victim: PersonModel = village.npcs.get(str(Residents.by_id(about).get("pnj", "")), null) if village != null else null

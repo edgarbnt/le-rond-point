@@ -3,6 +3,32 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Reparler aux habitants (ticket #206)
+
+**Demande de l'auteur** : pouvoir reparler aux habitants et qu'ils aient toujours du neuf ; proposer, aider ou
+envoyer bouler ; de la matière pour le moteur de relations et la popularité, « énormément de données, très bien
+travaillé ». Et, la nuit, un bouton pour rentrer dormir.
+
+**Fait**
+- Moteur `Conversations` (hôte) : touche d'action devant un habitant, il aborde un sujet choisi selon son humeur, l'heure,
+  la nuit, l'étape du rond-point, les quêtes, ce qui a déjà été dit, les promesses en cours ; le joueur répond.
+  Chaque réponse a un ton (écouter, aider, promettre, esquiver, envoyer bouler, payer, plaisanter, flatter, être
+  franc) qui passe par le moteur de relations (souvenirs, rumeurs, goûts), plus des effets : sympathie, confiance,
+  dette, popularité, budget, voisins et rivaux. Les promesses ont une échéance : tenues, gros bonus ; oubliées, grosse
+  perte et rumeur, et l'habitant en reparle. Certaines réponses font découvrir les quêtes secondaires.
+- Données : 103 sujets, 275 réponses, ~130 lignes de bavardage (`data/conversations/`, format dans
+  `docs/conversations.md`) : chaque habitant a sa présentation, ses sujets du quotidien, ses sujets de nuit, de
+  chantier, de fin de chapitre, ses rivalités (Bernard et Sylvie, Brigitte et Nadia, Monique et Kévin), ses promesses
+  (la piste de skate, la fontaine, le silence des travaux, la largeur pour les tracteurs, le paiement à trente jours…)
+  et un sujet pour se réconcilier quand il est fâché. Les passants ont leurs petites demandes (lampadaire, colis,
+  facture d'eau, pétition…).
+- Écran : l'écran de dialogue en grand (#193) avec des cartes de réponse (1-4, clic, flèches ; Échap : partir) ; le
+  coût en euros est affiché ; les cartes viennent quand l'habitant a fini de parler ; un clic passe à la suite.
+  Tout le monde entend l'habitant et la réponse du joueur (bulles) ; seul celui qui parle voit les choix.
+- Rentrer dormir : la nuit (21h – 6h), devant une maison ; tous couchés : le lendemain, 7h.
+- Corrigé : une bulle dont le personnage disparaît (joueur qui quitte) faisait une erreur de script.
+- Captures 78 à 80. 7 tests de plus (dont la validation de toutes les données).
+
 ## 01/12/2026 · Lire la feuille du projet (ticket #204)
 
 **Recul demandé par l'auteur** : regarder le jeu en joueur. Constats partagés (premières minutes peu claires,

@@ -1,0 +1,165 @@
+{
+ "_description": "M. Calculo (ticket #206) : le bureau d'études ; tout est « à affiner ».",
+ "sujets": [
+  {
+   "id": "calculo_presentation",
+   "habitants": [
+    "calculo"
+   ],
+   "priorite": 5,
+   "dit": [
+    "Thibault Calculo, bureau d'études « Calculo & Associés ». Les associés, c'est ma calculatrice et moi.",
+    "Votre carrefour, je l'ai mesuré : 14,372 mètres de large. À affiner."
+   ],
+   "choix": [
+    {
+     "texte": "14,372 ? Pourquoi pas 14,37 ?",
+     "ton": "ecoute",
+     "reponse": "Parce que le 2 compte. Le 2 compte toujours. Vous me plaisez, vous posez les bonnes questions.",
+     "effets": {
+      "sympathie": 5,
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "Votre estimation, c'est combien, au total ?",
+     "ton": "franchise",
+     "reponse": "285 000 €. Environ. À trois décimales près. À affiner.",
+     "effets": {
+      "confiance": 4
+     }
+    },
+    {
+     "texte": "Arrondissez, on n'est pas à la NASA.",
+     "ton": "bouler",
+     "reponse": "Arrondir. Arrondir ! Les ponts s'écroulent quand on arrondit.",
+     "effets": {
+      "sympathie": -6
+     }
+    }
+   ]
+  },
+  {
+   "id": "calculo_affiner",
+   "habitants": [
+    "calculo"
+   ],
+   "si": {
+    "apres": "calculo_presentation",
+    "etape_min": "conseil"
+   },
+   "dit": [
+    "J'ai affiné mon estimation. Elle est passée de 285 000 € à 285 000,004 €.",
+    "La différence ? Un boulon. Un petit boulon. Mais un boulon quand même."
+   ],
+   "choix": [
+    {
+     "texte": "Gardez le boulon, je vous l'offre.",
+     "ton": "blague",
+     "reponse": "Vous ne comprenez pas l'importance du boulon. Mais c'est gentil.",
+     "effets": {
+      "sympathie": 2
+     }
+    },
+    {
+     "texte": "Bravo pour votre rigueur.",
+     "ton": "flatte",
+     "reponse": "Merci. Personne ne me félicite jamais. Ils disent « encore lui ».",
+     "effets": {
+      "sympathie": 5
+     }
+    },
+    {
+     "texte": "Vous pourriez affiner vers le bas ?",
+     "ton": "franchise",
+     "reponse": "Vers le bas… Je peux retirer les fleurs. 284 200,004 €.",
+     "effets": {
+      "confiance": 2,
+      "autres": {
+       "monique": -2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "calculo_tracteur",
+   "habitants": [
+    "calculo"
+   ],
+   "si": {
+    "apres": "sylvie_presentation",
+    "etape_max": "bordures"
+   },
+   "dit": [
+    "Mme Lavande veut un rayon de quatorze mètres. Ça change tout mon plan. Tout. Même le boulon."
+   ],
+   "choix": [
+    {
+     "texte": "Faites-le pour ses tracteurs, c'est important.",
+     "ton": "aide",
+     "reponse": "Bien. Je recalcule. Toute la nuit. Avec plaisir, en fait.",
+     "effets": {
+      "sympathie": 3,
+      "autres": {
+       "sylvie": 5
+      }
+     }
+    },
+    {
+     "texte": "Douze mètres, c'est bien assez.",
+     "ton": "franchise",
+     "reponse": "Douze… Elle ne va pas être contente. Mais mon plan, si.",
+     "effets": {
+      "sympathie": 3,
+      "autres": {
+       "sylvie": -5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "calculo_soir",
+   "habitants": [
+    "calculo"
+   ],
+   "si": {
+    "heure_min": 16.5,
+    "heure_max": 18.5
+   },
+   "dit": [
+    "Je ne rentre pas encore : je compte les voitures. Il en passe une toutes les 4 minutes et 12 secondes. Environ."
+   ],
+   "choix": [
+    {
+     "texte": "Je vous tiens compagnie et je compte avec vous.",
+     "ton": "ecoute",
+     "reponse": "Vraiment ? Prenez ce crayon. On note tout. Même les vélos.",
+     "effets": {
+      "sympathie": 5
+     }
+    },
+    {
+     "texte": "Vous devriez rentrer vous reposer.",
+     "ton": "esquive",
+     "reponse": "Le repos, c'est à affiner."
+    }
+   ]
+  }
+ ],
+ "bavardage": [
+  {
+   "habitants": [
+    "calculo"
+   ],
+   "lignes": [
+    "À affiner.",
+    "C'est une première estimation.",
+    "J'ai mesuré le banc : 1,812 mètre. Rien d'inhabituel.",
+    "Ma calculatrice a 22 ans. Elle n'a jamais fait d'erreur. Moi, deux.",
+    "Le tilleul de la place penche de 2,3 degrés vers le café. C'est sûrement symbolique."
+   ]
+  }
+ ]
+}

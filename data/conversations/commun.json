@@ -1,0 +1,278 @@
+{
+ "_description": "Sujets communs à tous les habitants nommés (ticket #206), en dernier recours : avis sur le projet, dons, réconciliation, matin et soir.",
+ "sujets": [
+  {
+   "id": "commun_avis_contre",
+   "habitants": [
+    "tous"
+   ],
+   "si": {
+    "avis": [
+     "contre",
+     "hesite"
+    ],
+    "etape_min": "idee",
+    "etape_max": "conseil"
+   },
+   "priorite": -1,
+   "repetable": true,
+   "pause_jours": 2,
+   "dit": [
+    "Votre rond-point, honnêtement… je ne suis pas convaincu.",
+    "Ça va coûter cher, ça va faire du bruit, et à la fin on tournera en rond."
+   ],
+   "choix": [
+    {
+     "texte": "Et si on en parlait ? Qu'est-ce qui vous inquiète le plus ?",
+     "ton": "ecoute",
+     "reponse": "Qu'on ne m'écoute pas. … Bon, là, vous m'écoutez. C'est un début.",
+     "effets": {
+      "sympathie": 5,
+      "confiance": 4
+     }
+    },
+    {
+     "texte": "Vingt minutes de gagnées chaque matin. Faites le calcul.",
+     "ton": "franchise",
+     "reponse": "Vingt minutes… C'est vrai que c'est long, vingt minutes.",
+     "effets": {
+      "sympathie": 2,
+      "confiance": 5
+     }
+    },
+    {
+     "texte": "Vous changerez d'avis quand ce sera fait.",
+     "ton": "esquive",
+     "reponse": "Peut-être. Ou peut-être pas.",
+     "effets": {
+      "confiance": -2
+     }
+    }
+   ]
+  },
+  {
+   "id": "commun_don",
+   "habitants": [
+    "tous"
+   ],
+   "si": {
+    "avis": [
+     "pour"
+    ],
+    "etapes": [
+     "financer"
+    ]
+   },
+   "priorite": -1,
+   "dit": [
+    "Je soutiens votre projet, vous savez. Si je peux faire quelque chose…"
+   ],
+   "choix": [
+    {
+     "texte": "Merci ! Un petit don pour le rond-point, ça aiderait.",
+     "ton": "ecoute",
+     "reponse": "C'est pour la bonne cause. Tenez, 1 000 €. Mettez mon nom sur une bordure.",
+     "effets": {
+      "sympathie": -1,
+      "budget": 1000
+     }
+    },
+    {
+     "texte": "Parlez-en autour de vous, ça suffit.",
+     "ton": "franchise",
+     "reponse": "Ça, je sais faire. Je parle beaucoup.",
+     "effets": {
+      "sympathie": 2,
+      "popularite": 2
+     }
+    },
+    {
+     "texte": "Votre soutien, c'est déjà beaucoup.",
+     "ton": "flatte",
+     "reponse": "Oh, c'est gentil.",
+     "effets": {
+      "sympathie": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "commun_reconciliation",
+   "habitants": [
+    "tous"
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ],
+    "jour_min": 1
+   },
+   "priorite": -1,
+   "repetable": true,
+   "pause_jours": 3,
+   "dit": [
+    "Vous savez quoi ? On est partis du mauvais pied, vous et moi."
+   ],
+   "choix": [
+    {
+     "texte": "C'est vrai. Je repars de zéro, si vous voulez bien.",
+     "ton": "franchise",
+     "reponse": "De zéro… D'accord. Mais zéro, c'est déjà mieux que là où on était.",
+     "effets": {
+      "sympathie": 8,
+      "confiance": 4
+     }
+    },
+    {
+     "texte": "C'est vous qui êtes parti du mauvais pied.",
+     "ton": "bouler",
+     "reponse": "Voilà. Comme d'habitude.",
+     "effets": {
+      "sympathie": -4
+     }
+    }
+   ]
+  },
+  {
+   "id": "commun_matin",
+   "habitants": [
+    "tous"
+   ],
+   "si": {
+    "heure_min": 6.5,
+    "heure_max": 9.0
+   },
+   "priorite": -2,
+   "repetable": true,
+   "pause_jours": 3,
+   "dit": [
+    "Déjà au travail ? La mairie se lève tôt, maintenant."
+   ],
+   "choix": [
+    {
+     "texte": "Le carrefour n'attend pas.",
+     "ton": "franchise",
+     "reponse": "Ah ça, lui, il fait attendre tout le monde.",
+     "effets": {
+      "sympathie": 2
+     }
+    },
+    {
+     "texte": "Je n'ai pas encore pris mon café.",
+     "ton": "blague",
+     "reponse": "Alors ne prenez pas de décision avant.",
+     "effets": {
+      "sympathie": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "commun_soir",
+   "habitants": [
+    "tous"
+   ],
+   "si": {
+    "heure_min": 18.0,
+    "heure_max": 21.0
+   },
+   "priorite": -2,
+   "repetable": true,
+   "pause_jours": 3,
+   "dit": [
+    "La journée est finie, pour vous ? Pour moi, elle commence : c'est l'heure de l'apéritif."
+   ],
+   "choix": [
+    {
+     "texte": "Santé ! Et à demain.",
+     "ton": "ecoute",
+     "reponse": "À demain ! Et ne travaillez pas trop.",
+     "effets": {
+      "sympathie": 2
+     }
+    },
+    {
+     "texte": "Pour un élu, la journée n'est jamais finie.",
+     "ton": "flatte",
+     "reponse": "C'est ce que disait l'ancien maire. Il dormait au bureau.",
+     "effets": {
+      "sympathie": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "commun_fini",
+   "habitants": [
+    "tous"
+   ],
+   "si": {
+    "etapes": [
+     "inauguration",
+     "fini"
+    ]
+   },
+   "priorite": -1,
+   "dit": [
+    "Votre rond-point… je dois dire que je suis passé dessus ce matin. C'était… agréable."
+   ],
+   "choix": [
+    {
+     "texte": "Agréable ? C'est le plus beau compliment.",
+     "ton": "ecoute",
+     "reponse": "N'exagérons rien. Mais oui, agréable.",
+     "effets": {
+      "sympathie": 3
+     }
+    },
+    {
+     "texte": "Vous verrez, demain ce sera encore mieux.",
+     "ton": "flatte",
+     "reponse": "Pourquoi, il pousse ?",
+     "effets": {
+      "sympathie": 2
+     }
+    }
+   ]
+  }
+ ],
+ "bavardage": [
+  {
+   "habitants": [
+    "tous"
+   ],
+   "lignes": [
+    "Belle journée, n'est-ce pas ?",
+    "Le village change. Je ne sais pas si c'est bien, mais ça change.",
+    "Vous avez vu le tilleul ? Il a pris un coup de vert.",
+    "On dit que la cloche va enfin sonner midi à midi. On verra.",
+    "Vous travaillez trop. Prenez un café."
+   ]
+  },
+  {
+   "habitants": [
+    "tous"
+   ],
+   "lignes": [
+    "Il se fait tard. Rentrez bien."
+   ],
+   "si": {
+    "heure_min": 20.0,
+    "heure_max": 2.0
+   }
+  },
+  {
+   "habitants": [
+    "tous"
+   ],
+   "lignes": [
+    "Ça a de l'allure, ce rond-point. Je ne l'aurais pas cru."
+   ],
+   "si": {
+    "etapes": [
+     "fini"
+    ]
+   }
+  }
+ ]
+}

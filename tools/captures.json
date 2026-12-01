@@ -78,6 +78,9 @@
     {"nom": "74-mairie-nuit", "titre": "La mairie la nuit", "description": "Ticket #199 : la mairie reste ouverte, mais la secrétaire est rentrée et le guichet affiche « FERMÉ ».", "args": ["--heure=23:00", "--spawn=2.2,-4.6", "--shot-at=2.5"]},
     {"nom": "75-bulles", "titre": "Plusieurs habitants parlent", "description": "Ticket #193 : quatre personnes parlent ensemble ; les bulles s'écartent et s'empilent (fil pointillé jusqu'à la tête), la plus récente devant.", "args": ["--bavardage=0.5", "--shot-at=4"]},
     {"nom": "76-dialogue-en-grand", "titre": "L'écran de dialogue", "description": "Ticket #193 : au clic sur une bulle, le fond s'assombrit, le personnage apparaît en grand (son vrai modèle) et sa bulle passe au-dessus de tout.", "args": ["--bavardage=0.5", "--dialogue-en-grand=1.5", "--shot-at=4"]},
-    {"nom": "77-lire-le-projet", "titre": "Lire le projet", "description": "Ticket #204 : la feuille du projet examinée avec [V] : le tract, le croquis du rond-point, ce qu'on en fait.", "args": ["--quete=rond_point", "--examiner=projet_rond_point_1", "--shot-at=2"]}
+    {"nom": "77-lire-le-projet", "titre": "Lire le projet", "description": "Ticket #204 : la feuille du projet examinée avec [V] : le tract, le croquis du rond-point, ce qu'on en fait.", "args": ["--quete=rond_point", "--examiner=projet_rond_point_1", "--shot-at=2"]},
+    {"nom": "78-parler", "titre": "Parler à un habitant", "description": "Ticket #206 : Kévin se présente ; trois réponses au choix (1-3, clic, Échap pour partir).", "args": ["--spawn=0.6,2.6", "--yaw=3.14", "--parler=kevin@1", "--shot-at=9"]},
+    {"nom": "79-reponse", "titre": "Sa réaction", "description": "Ticket #206 : après la réponse du joueur (sa bulle, derrière), Kévin réagit.", "args": ["--spawn=0.6,2.6", "--yaw=3.14", "--parler=kevin@1", "--repondre=1@9", "--shot-at=11.5"]},
+    {"nom": "80-dormir", "titre": "Rentrer dormir", "description": "La nuit, devant une maison : « Rentrer dormir ». Tous couchés : le lendemain, 7h.", "args": ["--heure=23:00", "--spawn=-9.25,-4.5", "--dormir=1", "--shot-at=2.5"]}
   ]
 }

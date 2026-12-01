@@ -14,8 +14,22 @@ const BUBBLE_SCALE := 1.45
 const FRAME := Color("fbf7ee")
 const INK := Color("2a2118")
 
+const CARD_W := 640.0
+const CARD_GAP := 10.0
+const CARD_TEXT := 17
+const CARD := Color("fffdf6")
+const CARD_HOVER := Color("fff1b8")
+const BLUE := Color("2d55a5")
+
 var speaker: Node3D
 var bubble: SpeechBubble
+## Les réponses proposées (ticket #206) : textes, coûts affichés (« −2 000 € » ou ""), et à qui dire le choix.
+var choices: Array = []
+var costs: Array = []
+var selected := 0
+var _on_choose: Callable
+var _cards: Control
+var _card_rects: Array[Rect2] = []
 var _dim: ColorRect
 var _frame: Control
 var _view: SubViewport
@@ -66,6 +80,11 @@ func _ready() -> void:
 	bubble.scale = Vector2.ONE * BUBBLE_SCALE
 	bubble.position = BUBBLE_AT
 	add_child(bubble)
+	_cards = Control.new()  # les cartes de réponse, sous la bulle
+	_cards.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cards.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cards.draw.connect(_draw_cards)
+	add_child(_cards)
 	visible = false
 
 
@@ -86,8 +105,54 @@ func open(who: Node3D, source: SpeechBubble) -> void:
 	Log.info("dialogues", "Dialogue en grand : %s" % source.header)
 
 
+## Ouvre l'écran avec des réponses à choisir (ticket #206) ; `on_choose(k)` reçoit l'indice (-1 : on part).
+func open_choices(who: Node3D, labels: Array, cost_labels: Array, on_choose: Callable) -> void:
+	var src := Dialogue.current().bubble_of(who) if Dialogue.current() != null else null
+	if not visible or speaker != who:
+		if src != null:
+			open(who, src)
+		else:
+			speaker = who
+			_view.world_3d = get_viewport().world_3d
+			bubble.setup(who, Conversations.header_of(who), "…", 40.0)
+			bubble.header = Conversations.header_of(who).to_upper()
+			bubble.point_at(BUBBLE_AT + Vector2(-20, bubble.size.y * BUBBLE_SCALE + 60))
+			visible = true
+			_follow()
+	choices = labels
+	costs = cost_labels
+	selected = 0
+	_on_choose = on_choose
+	_cards.queue_redraw()
+
+
+func has_choices() -> bool:
+	return visible and not choices.is_empty()
+
+
+## Les réponses s'affichent quand l'habitant a fini de parler (sa dernière réplique).
+func choices_ready() -> bool:
+	var d := Dialogue.current()
+	return not choices.is_empty() and (d == null or not is_instance_valid(speaker) or d.queued(speaker) == 0)
+
+
+## Répondre (k = -1 : partir sans répondre).
+func pick(k: int) -> void:
+	if choices.is_empty():
+		return
+	choices = []
+	_cards.queue_redraw()
+	if _on_choose.is_valid():
+		_on_choose.call(k)
+	if k < 0:
+		close()
+
+
 func close() -> void:
 	if not visible:
+		return
+	if not choices.is_empty():  # fermé avant de répondre : on est parti
+		pick(-1)
 		return
 	visible = false
 	speaker = null
@@ -107,6 +172,8 @@ func _process(_delta: float) -> void:
 			bubble.header = src.header
 			bubble.point_at(BUBBLE_AT + Vector2(-20, bubble.size.y * BUBBLE_SCALE + 60))
 		bubble.visible_chars = maxf(bubble.visible_chars, src.visible_chars)
+	if not choices.is_empty():
+		_cards.queue_redraw()  # la bulle grandit pendant la frappe : les cartes suivent
 	_follow()
 
 
@@ -126,8 +193,11 @@ func _input(event: InputEvent) -> void:
 		return
 	var click := event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
 		and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+	if choices_ready() and _choice_input(event, click):
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel"):
-		close()
+		close()  # (avec des réponses en attente : on part sans répondre)
 	elif click or event.is_action_pressed("interact"):
 		press()
 	else:
@@ -135,13 +205,92 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## Les réponses : 1 à 4, flèches (ou Z/S) et action, clic sur une carte, survol. Échap : partir.
+func _choice_input(event: InputEvent, click: bool) -> bool:
+	if event is InputEventMouseMotion:
+		var hover := _card_at((event as InputEventMouseMotion).position)
+		if hover >= 0 and hover != selected:
+			selected = hover
+			_cards.queue_redraw()
+		return false
+	if click:
+		var k := _card_at((event as InputEventMouseButton).position)
+		if k >= 0:
+			pick(k)
+		elif bubble.is_typing():
+			press()
+		return true
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.physical_keycode >= KEY_1 \
+			and key.physical_keycode < KEY_1 + choices.size():
+		pick(key.physical_keycode - KEY_1)
+		return true
+	if event.is_action_pressed("move_forward") or event.is_action_pressed("ui_up"):
+		selected = posmod(selected - 1, choices.size())
+		_cards.queue_redraw()
+		return true
+	if event.is_action_pressed("move_back") or event.is_action_pressed("ui_down"):
+		selected = posmod(selected + 1, choices.size())
+		_cards.queue_redraw()
+		return true
+	if event.is_action_pressed("interact"):
+		if bubble.is_typing():
+			press()
+		else:
+			pick(selected)
+		return true
+	if event.is_action_pressed("ui_cancel"):
+		pick(-1)
+		return true
+	return false
+
+
+func _card_at(pos: Vector2) -> int:
+	var local: Vector2 = _cards.get_global_transform_with_canvas().affine_inverse() * pos
+	for i in _card_rects.size():
+		if _card_rects[i].has_point(local):
+			return i
+	return -1
+
+
+## Les cartes de réponse, sous la bulle : un numéro, le texte, et ce que ça coûte au budget s'il y a lieu.
+func _draw_cards() -> void:
+	_card_rects.clear()
+	if not choices_ready():
+		return
+	var font := Fonts.typewriter()
+	var y := BUBBLE_AT.y + bubble.size.y * BUBBLE_SCALE + 26.0
+	var x := BUBBLE_AT.x + 10.0
+	for i in choices.size():
+		var text := str(choices[i])
+		var h := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 110.0, CARD_TEXT).y + 22.0
+		var r := Rect2(x, y, CARD_W, h)
+		_card_rects.append(r)
+		_cards.draw_rect(Rect2(r.position + Vector2(4, 5), r.size), Color(0, 0, 0, 0.4))
+		_cards.draw_rect(r, CARD_HOVER if i == selected else CARD)
+		_cards.draw_rect(r, INK, false, 2.0)
+		_cards.draw_string(Fonts.mono_bold(), r.position + Vector2(14, 29), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, BLUE)
+		_cards.draw_multiline_string(font, r.position + Vector2(46, 26), text, HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 110.0,
+			CARD_TEXT, -1, INK)
+		var cost := str(costs[i]) if i < costs.size() else ""
+		if cost != "":
+			_cards.draw_string(Fonts.mono_bold(), r.position + Vector2(CARD_W - 12, 26), cost, HORIZONTAL_ALIGNMENT_RIGHT,
+				-1, 14, Palette.RED if cost.begins_with("-") else Color("3f8a4f"))
+		y += h + CARD_GAP
+	_cards.draw_string(Fonts.mono(), Vector2(x, y + 18), "[1-%d] ou clic : répondre   ·   [Échap] partir sans répondre" % choices.size(),
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
+
+
 func press() -> void:
+	var d := Dialogue.current()
 	if bubble.is_typing():
 		bubble.finish()
-		var src := Dialogue.current().bubble_of(speaker) if Dialogue.current() != null and is_instance_valid(speaker) else null
+		var src := d.bubble_of(speaker) if d != null and is_instance_valid(speaker) else null
 		if src != null:
 			src.finish()
-	else:
+	elif d != null and is_instance_valid(speaker) and d.queued(speaker) > 0:
+		d.skip(speaker)  # la réplique suivante
+	elif choices.is_empty():
 		close()
 
 

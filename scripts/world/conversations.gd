@@ -1,0 +1,529 @@
+class_name Conversations
+extends Node
+## Reparler aux habitants (ticket #206), nœud « Conversations ». Touche d'action devant un habitant (les mains vides
+## ou sans document à remettre) : il aborde un sujet, et le joueur répond en choisissant (écran de dialogue en grand).
+## Chaque réponse a des conséquences : sympathie et confiance de l'habitant (moteur de relations), celles de ses voisins
+## ou rivaux, la popularité, le budget, une dette ; une promesse qui devra être tenue avant une date ; une quête à
+## découvrir. Quand un habitant n'a plus de sujet, il bavarde (selon l'heure, son humeur, l'avancée du rond-point).
+##
+## Données : data/conversations/*.json (un fichier par habitant, plus « passants » et « commun »). Format :
+##   {"sujets": [ {id, habitants, si, priorite, repetable, pause_jours, dit: [lignes], choix: [...]}, … ],
+##    "bavardage": [ {habitants, si, lignes: [...]}, … ]}
+## habitants : ["gerard"], ["tous"] (les habitants nommés) ou ["passants"] (les anonymes). Un choix :
+##   {texte, ton, reponse, effets: {sympathie, confiance, dette, popularite, budget, autres: {habitant: n}},
+##    promesse: {id, jours, tenue_si: {quete | etape | sujet}}, tient: id (ou [ids]) de promesse, quete: id, suite: id}
+## ton : l'événement du moteur de relations joué d'abord (TONS) ; il porte les souvenirs, les rumeurs et les goûts.
+## si : conditions (toutes vraies) : voir `matches`.
+##
+## Réseau : l'hôte choisit le sujet et applique les effets ; tout le monde entend l'habitant et la réponse du joueur
+## (bulles) ; seul le joueur qui parle voit les choix, chez lui.
+
+const DATA_DIR := "res://data/conversations/"
+const REACH := 2.4  ## distance pour parler
+const TONS := {"ecoute": "ecoute", "aide": "aide", "promet": "promet", "esquive": "esquive", "bouler": "envoye_bouler",
+	"paye": "paye", "blague": "blague", "flatte": "flatte", "franchise": "franchise"}  ## ton -> événement de relations
+const PROMISE_KEPT := "promesse_tenue"
+const PROMISE_BROKEN := "promesse_non_tenue"
+const LEAVE := "plante_la"  ## partir sans répondre
+const PASSANTS := "passants"
+
+var topics := {}  ## id -> sujet
+var chatter: Array = []  ## [{habitants, si, lignes}]
+## (hôte) « habitant:place » -> {id_sujet: jour où il a été abordé}
+var seen := {}
+## (hôte) promesses en cours : [{id, habitant, place, echeance (jour), tenue_si, texte}]
+var promises: Array = []
+var kept := {}  ## (hôte) « id:place » -> true : promesses tenues (ou échues)
+var pending := {}  ## (hôte) joueur -> {pnj (indice), sujet}
+var talks := 0  ## (hôte) conversations entamées (tests)
+var _said := {}  ## (hôte) « habitant:place » -> lignes de bavardage déjà dites
+var _check := 0.0
+
+
+func _init() -> void:
+	name = "Conversations"
+	_load()
+
+
+func _enter_tree() -> void:
+	set_multiplayer_authority(1)
+
+
+func _ready() -> void:
+	add_to_group("conversations")
+	add_to_group("bug_state")
+
+
+static func current() -> Conversations:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.get_first_node_in_group("conversations") as Conversations if tree != null else null
+
+
+func _load() -> void:
+	for f in DirAccess.get_files_at(DATA_DIR):
+		if not f.ends_with(".json"):
+			continue
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_DIR + f))
+		if not d is Dictionary:
+			Log.error("conversations", "Fichier illisible : " + DATA_DIR + f)
+			continue
+		for t: Dictionary in d.get("sujets", []):
+			if topics.has(t["id"]):
+				Log.error("conversations", "Sujet en double : " + str(t["id"]))
+			topics[t["id"]] = t
+		chatter.append_array(d.get("bavardage", []))
+
+
+# ---------------------------------------------------------------- choisir un sujet (pur)
+
+## Ce sujet (ou ce bavardage) concerne-t-il cet habitant ? (pur) "" : un passant anonyme.
+static func concerns(entry: Dictionary, resident: String) -> bool:
+	var who: Array = entry.get("habitants", ["tous"])
+	if resident == "":
+		return who.has(PASSANTS)
+	return who.has(resident) or who.has("tous")
+
+
+## Les conditions d'un sujet sont-elles réunies ? (pur) `ctx` : voir `context`.
+##   humeur: ["ami", "neutre", "fache"]   sympathie_min / sympathie_max   confiance_min / confiance_max   dette_min
+##   heure_min / heure_max (heure_min > heure_max : à cheval sur minuit)   nuit: true/false   jour_min
+##   etapes: ["financer", …] (étape en cours du rond-point, « fini » après l'inauguration)   etape_min: "baliser"
+##   avis: ["pour", "hesite", "contre"]   apres: id (sujet déjà abordé)   pas_apres: id
+##   quete_finie / quete_pas_finie: id   promesse: id (en cours)   promesse_tenue / promesse_rompue: id
+##   week_end: true/false   saison: ["projet", …]
+static func matches(cond: Dictionary, ctx: Dictionary) -> bool:
+	for k: String in cond:
+		var v: Variant = cond[k]
+		match k:
+			"humeur":
+				if not (v as Array).has(ctx.get("humeur", "neutre")):
+					return false
+			"sympathie_min":
+				if int(ctx.get("sympathie", 0)) < int(v):
+					return false
+			"sympathie_max":
+				if int(ctx.get("sympathie", 0)) > int(v):
+					return false
+			"confiance_min":
+				if int(ctx.get("confiance", 30)) < int(v):
+					return false
+			"confiance_max":
+				if int(ctx.get("confiance", 30)) > int(v):
+					return false
+			"dette_min":
+				if int(ctx.get("dette", 0)) < int(v):
+					return false
+			"heure_min", "heure_max":
+				pass  # ensemble, plus bas
+			"nuit":
+				if bool(ctx.get("nuit", false)) != bool(v):
+					return false
+			"jour_min":
+				if int(ctx.get("jour", 0)) < int(v):
+					return false
+			"etapes":
+				if not (v as Array).has(ctx.get("etape", "")):
+					return false
+			"etape_min":
+				if int(ctx.get("etape_index", -1)) < STEPS.find(str(v)):
+					return false
+			"etape_max":
+				if int(ctx.get("etape_index", -1)) > STEPS.find(str(v)):
+					return false
+			"avis":
+				if not (v as Array).has(ctx.get("avis", "hesite")):
+					return false
+			"apres":
+				if not (ctx.get("vus", {}) as Dictionary).has(str(v)):
+					return false
+			"pas_apres":
+				if (ctx.get("vus", {}) as Dictionary).has(str(v)):
+					return false
+			"quete_finie":
+				if not (ctx.get("quetes_finies", []) as Array).has(str(v)):
+					return false
+			"quete_pas_finie":
+				if (ctx.get("quetes_finies", []) as Array).has(str(v)):
+					return false
+			"promesse":  # une promesse en cours (ou l'une de celles de la liste)
+				var any := false
+				for id: Variant in (v if v is Array else [v]):
+					any = any or (ctx.get("promesses", []) as Array).has(str(id))
+				if not any:
+					return false
+			"promesse_tenue":
+				if not (ctx.get("tenues", []) as Array).has(str(v)):
+					return false
+			"promesse_rompue":
+				if not (ctx.get("rompues", []) as Array).has(str(v)):
+					return false
+			"week_end":
+				if bool(ctx.get("week_end", false)) != bool(v):
+					return false
+			"saison":
+				if not (v as Array).has(ctx.get("saison", "")):
+					return false
+	if cond.has("heure_min") or cond.has("heure_max"):
+		var h := float(ctx.get("heure", 12.0))
+		var lo := float(cond.get("heure_min", 0.0))
+		var hi := float(cond.get("heure_max", 24.0))
+		if lo <= hi and (h < lo or h >= hi):
+			return false
+		if lo > hi and h < lo and h >= hi:  # à cheval sur minuit (22h – 2h)
+			return false
+	return true
+
+
+## Les étapes du rond-point, dans l'ordre (data/quetes/rond_point.json), puis « fini ».
+const STEPS := ["idee", "soutien", "conseil", "financer", "baliser", "creuser", "bordures", "enrobe", "centre",
+	"inauguration", "fini"]
+
+
+## Le sujet à aborder (pur) : parmi ceux qui concernent l'habitant et dont les conditions sont réunies, pas encore
+## abordés (ou répétables après leur pause), la plus haute priorité, puis au hasard (`roll` dans [0, 1[). {} : aucun.
+static func pick(all: Dictionary, resident: String, ctx: Dictionary, roll: float) -> Dictionary:
+	var best: Array = []
+	var best_p := -INF
+	var seen_topics: Dictionary = ctx.get("vus", {})
+	for t: Dictionary in all.values():
+		if t.get("seulement_suite", false) or not concerns(t, resident) or not matches(t.get("si", {}), ctx):
+			continue
+		if seen_topics.has(t["id"]):
+			if not t.get("repetable", false):
+				continue
+			if int(ctx.get("jour", 0)) - int(seen_topics[t["id"]]) < int(t.get("pause_jours", 1)):
+				continue
+		var p := float(t.get("priorite", 0))
+		if p > best_p:
+			best_p = p
+			best = [t]
+		elif p == best_p:
+			best.append(t)
+	if best.is_empty():
+		return {}
+	best.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["id"]) < str(b["id"]))  # même tirage partout
+	return best[mini(int(roll * best.size()), best.size() - 1)]
+
+
+## Une ligne de bavardage (pur) : les lignes qui conviennent, pas encore dites (sinon on recommence le tour).
+## Renvoie {ligne, dites (la liste mise à jour)}.
+static func chatter_line(pool: Array, resident: String, ctx: Dictionary, said: Array, roll: float) -> Dictionary:
+	var lines: Array = []
+	for b: Dictionary in pool:
+		if concerns(b, resident) and matches(b.get("si", {}), ctx):
+			lines.append_array(b.get("lignes", []))
+	if lines.is_empty():
+		return {"ligne": "", "dites": said}
+	var fresh := lines.filter(func(l: String) -> bool: return not said.has(l))
+	var next := said.duplicate()
+	if fresh.is_empty():
+		fresh = lines
+		next = []
+	var line: String = fresh[mini(int(roll * fresh.size()), fresh.size() - 1)]
+	next.append(line)
+	return {"ligne": line, "dites": next}
+
+
+# ---------------------------------------------------------------- contexte
+
+## Ce qu'il faut savoir pour choisir un sujet : la relation, l'heure, l'avancée du rond-point, les quêtes…
+func context(resident: String, place: int) -> Dictionary:
+	var ctx := {"humeur": "neutre", "sympathie": 0, "confiance": 30, "dette": 0, "avis": "hesite"}
+	var rel := Relations.current()
+	if rel != null and resident != "":
+		var r := rel.get_relation(resident, place)
+		ctx["sympathie"] = r["sympathie"]
+		ctx["confiance"] = r["confiance"]
+		ctx["dette"] = r["dette"]
+		ctx["humeur"] = Relations.mood(int(r["sympathie"]))
+		ctx["avis"] = Relations.project_stance(rel.best_sympathy(resident))
+	var state := get_tree().get_first_node_in_group("etat_partie") as GameState if is_inside_tree() else null
+	if state != null:
+		ctx["heure"] = state.hour
+		ctx["nuit"] = Ambiance.is_night(state.hour)
+		ctx["week_end"] = Schedules.WEEKEND.has(state.weekday_name())
+	var days := Days.current()
+	ctx["jour"] = days.calendar if days != null else 0
+	if days != null and days.ambiance != null:
+		ctx["saison"] = str(days.ambiance.season.get("id", ""))
+	var q := QuestEngine.current()
+	var step := ""
+	if q != null and q.quest_id == Relations.PROJECT_QUEST:
+		step = "fini" if q.is_finished() else str(q.current_step().get("id", ""))
+	ctx["etape"] = step
+	ctx["etape_index"] = STEPS.find(step)
+	var finished := []
+	var sq := SideQuests.current()
+	if sq != null:
+		for id: String in sq.states:
+			if (sq.states[id] as Dictionary).get("finie", false):
+				finished.append(id)
+	ctx["quetes_finies"] = finished
+	ctx["vus"] = seen.get("%s:%d" % [resident, place], {})
+	var open := []
+	for p: Dictionary in promises:
+		if int(p["place"]) == place:
+			open.append(p["id"])
+	ctx["promesses"] = open
+	var held := []
+	var broken := []
+	for k: String in kept:
+		if k.ends_with(":%d" % place):
+			(held if kept[k] else broken).append(k.rsplit(":", true, 1)[0])
+	ctx["tenues"] = held
+	ctx["rompues"] = broken
+	return ctx
+
+
+# ---------------------------------------------------------------- parler (réseau)
+
+## Joueur local : il parle à ce PNJ (indice dans Village.all_npcs).
+func request_talk(npc_index: int) -> void:
+	if is_multiplayer_authority():
+		talk(multiplayer.get_unique_id(), npc_index)
+	else:
+		_rpc_talk.rpc_id(1, npc_index)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_talk(npc_index: int) -> void:
+	if is_multiplayer_authority():
+		talk(multiplayer.get_remote_sender_id(), npc_index)
+
+
+## Joueur local : sa réponse (indice du choix ; -1 : il part sans répondre).
+func request_choose(topic_id: String, choice: int) -> void:
+	if is_multiplayer_authority():
+		choose(multiplayer.get_unique_id(), topic_id, choice)
+	else:
+		_rpc_choose.rpc_id(1, topic_id, choice)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_choose(topic_id: String, choice: int) -> void:
+	if is_multiplayer_authority():
+		choose(multiplayer.get_remote_sender_id(), topic_id, choice)
+
+
+## Hôte : le joueur `peer` parle à ce PNJ. Renvoie l'identifiant du sujet abordé ("" : bavardage, ou impossible).
+func talk(peer: int, npc_index: int) -> String:
+	var npc := _npc(npc_index)
+	var player := _player(peer)
+	if npc == null or player == null or player.global_position.distance_to(npc.global_position) > REACH + 0.5:
+		return ""
+	var resident := str(npc.get_meta("habitant", ""))
+	var rel := Relations.current()
+	var place := rel.place_of(peer) if rel != null else peer
+	if rel != null and resident != "" and not rel.table.has("%s:%d" % [resident, place]):
+		rel.record(peer, resident, "rencontre")  # dans le carnet
+	var ctx := context(resident, place)
+	var t := pick(topics, resident, ctx, randf())
+	talks += 1
+	if t.is_empty():
+		var key := "%s:%d" % [resident, place]
+		var c := chatter_line(chatter, resident, ctx, _said.get(key, []), randf())
+		_said[key] = c["dites"]
+		Dialogue.say(npc, _fill(str(c["ligne"]) if c["ligne"] != "" else "…", resident), header_of(npc))
+		return ""
+	_open(peer, npc_index, t)
+	return str(t["id"])
+
+
+func _open(peer: int, npc_index: int, t: Dictionary) -> void:
+	var npc := _npc(npc_index)
+	var resident := str(npc.get_meta("habitant", ""))
+	var rel := Relations.current()
+	var place := rel.place_of(peer) if rel != null else peer
+	var key := "%s:%d" % [resident, place]
+	var vus: Dictionary = (seen.get(key, {}) as Dictionary).duplicate()
+	var days := Days.current()
+	vus[t["id"]] = days.calendar if days != null else 0
+	seen[key] = vus
+	var lines: Array = t.get("dit", [])
+	if not pending.has(peer):  # une nouvelle conversation : il arrête de saluer pour vous parler
+		Dialogue.interrupt(npc)
+	for l: String in lines:
+		Dialogue.say(npc, _fill(l, resident), header_of(npc))
+	var choices: Array = t.get("choix", [])
+	if choices.is_empty():
+		pending.erase(peer)
+		return
+	pending[peer] = {"pnj": npc_index, "sujet": t["id"]}
+	var labels := PackedStringArray()
+	var costs := PackedStringArray()
+	for c: Dictionary in choices:
+		labels.append(_fill(str(c["texte"]), resident))
+		var b := int((c.get("effets", {}) as Dictionary).get("budget", 0))
+		costs.append(GameState.format_euros(b) if b != 0 else "")
+	Log.info("conversations", "%s aborde « %s » avec le joueur %d" % [header_of(npc), t["id"], peer])
+	if peer == multiplayer.get_unique_id():
+		_show_choices(npc_index, str(t["id"]), labels, costs)
+	else:
+		_show_choices.rpc_id(peer, npc_index, str(t["id"]), labels, costs)
+
+
+## Chez le joueur qui parle : l'écran de dialogue en grand, avec les réponses.
+@rpc("authority", "call_remote", "reliable")
+func _show_choices(npc_index: int, topic_id: String, labels: PackedStringArray, costs: PackedStringArray) -> void:
+	var npc := _npc(npc_index)
+	var focus := DialogueFocus.current()
+	if npc == null or focus == null:
+		return
+	focus.open_choices(npc, Array(labels), Array(costs), func(k: int) -> void: request_choose(topic_id, k))
+
+
+## Hôte : le joueur `peer` répond `choice` (-1 : il part sans répondre). Renvoie vrai si la réponse est jouée.
+func choose(peer: int, topic_id: String, choice: int) -> bool:
+	var p: Dictionary = pending.get(peer, {})
+	if p.is_empty() or p["sujet"] != topic_id or not topics.has(topic_id):
+		return false
+	pending.erase(peer)
+	var npc := _npc(int(p["pnj"]))
+	if npc == null:
+		return false
+	var resident := str(npc.get_meta("habitant", ""))
+	var rel := Relations.current()
+	var place := rel.place_of(peer) if rel != null else peer
+	var choices: Array = topics[topic_id].get("choix", [])
+	if choice < 0 or choice >= choices.size():
+		if rel != null and resident != "":
+			rel.record_place(place, resident, LEAVE)
+		Log.info("conversations", "Le joueur %d plante là %s" % [peer, header_of(npc)])
+		return true
+	var c: Dictionary = choices[choice]
+	var player := _player(peer)
+	if player != null:
+		Dialogue.say(player, _fill(str(c["texte"]), resident), player_header(peer))
+	apply(c, resident, place)
+	Dialogue.interrupt(npc)  # il a fini sa phrase : il réagit tout de suite
+	var reply: Variant = c.get("reponse", "")
+	for l: String in (reply if reply is Array else [reply]):
+		if l != "":
+			Dialogue.say(npc, _fill(l, resident), header_of(npc))
+	Log.info("conversations", "Le joueur %d répond « %s » (%s)" % [peer, c["texte"], c.get("ton", "")])
+	if c.has("suite") and topics.has(str(c["suite"])):
+		_open(peer, int(p["pnj"]), topics[str(c["suite"])])
+	return true
+
+
+## Hôte : les conséquences d'une réponse.
+func apply(c: Dictionary, resident: String, place: int) -> void:
+	var rel := Relations.current()
+	var e: Dictionary = c.get("effets", {})
+	var ton := str(c.get("ton", ""))
+	if rel != null and resident != "":
+		if TONS.has(ton):
+			rel.record_place(place, resident, TONS[ton])
+		rel.adjust(resident, place, int(e.get("sympathie", 0)), int(e.get("confiance", 0)), int(e.get("dette", 0)))
+	if rel != null:
+		var others: Dictionary = e.get("autres", {})
+		for o: String in others:
+			rel.adjust(o, place, int(others[o]))
+	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+	if state != null:
+		state.popularity = clampf(state.popularity + float(e.get("popularite", 0)), 0.0, 100.0)
+		state.budget += int(e.get("budget", 0))
+	if c.has("promesse"):
+		var pr: Dictionary = c["promesse"]
+		var days := Days.current()
+		var today := days.calendar if days != null else 0
+		promises.append({"id": pr["id"], "habitant": resident, "place": place, "echeance": today + int(pr.get("jours", 2)),
+			"tenue_si": pr.get("tenue_si", {}), "texte": c["texte"]})
+		Log.info("conversations", "Promesse « %s » à %s (avant le jour %d)" % [pr["id"], resident, today + int(pr.get("jours", 2))])
+	if c.has("tient"):  # une promesse (ou plusieurs) tenue par cette réponse
+		for id: Variant in (c["tient"] if c["tient"] is Array else [c["tient"]]):
+			_settle(str(id), place, true)
+	if c.has("quete") and SideQuests.current() != null:
+		SideQuests.current().discover(str(c["quete"]))
+
+
+## Hôte : une promesse est tenue (ou rompue) : l'habitant s'en souvient.
+func _settle(id: String, place: int, held: bool) -> void:
+	for p: Dictionary in promises.duplicate():
+		if p["id"] == id and int(p["place"]) == place:
+			promises.erase(p)
+			kept["%s:%d" % [id, place]] = held
+			var rel := Relations.current()
+			if rel != null:
+				rel.record_place(place, str(p["habitant"]), PROMISE_KEPT if held else PROMISE_BROKEN)
+			Log.info("conversations", "Promesse « %s » %s" % [id, "tenue" if held else "rompue"])
+
+
+## Hôte : les promesses tenues par les faits (quête finie, étape du rond-point atteinte), ou échues.
+func _process(delta: float) -> void:
+	_check += delta
+	if _check < 1.0 or not is_multiplayer_authority() or promises.is_empty():
+		return
+	_check = 0.0
+	var days := Days.current()
+	var today := days.calendar if days != null else 0
+	for p: Dictionary in promises.duplicate():
+		var ctx := context(str(p["habitant"]), int(p["place"]))
+		var cond: Dictionary = p.get("tenue_si", {})
+		var done := (cond.has("quete") and (ctx["quetes_finies"] as Array).has(str(cond["quete"]))) \
+			or (cond.has("etape") and int(ctx["etape_index"]) >= STEPS.find(str(cond["etape"])))
+		if done:
+			_settle(str(p["id"]), int(p["place"]), true)
+		elif today > int(p["echeance"]):
+			_settle(str(p["id"]), int(p["place"]), false)
+
+
+# ---------------------------------------------------------------- outils
+
+## Peut-on parler à ce PNJ ? Les habitants nommés et les passants ; pas les figurants à rôle (le maire sortant…).
+static func can_talk(npc: Node3D) -> bool:
+	if npc == null or not npc.visible:
+		return false
+	if npc.has_meta("habitant"):
+		return true
+	var village := npc.get_tree().get_first_node_in_group("village") as Village if npc.is_inside_tree() else null
+	return village != null and not village.npcs.values().has(npc)
+
+
+## « Parler à Gérard » ; « Parler au passant ».
+static func talk_label(npc: Node3D) -> String:
+	var h := Residents.by_id(str(npc.get_meta("habitant", "")))
+	if h.is_empty():
+		return "Parler au passant"
+	var n := str(h["nom"])
+	return "Parler à " + (n if n.begins_with("M. ") or n.begins_with("Un") else n.split(" ")[0])
+
+
+func _npc(i: int) -> PersonModel:
+	var village := get_tree().get_first_node_in_group("village") as Village
+	return village.all_npcs[i] if village != null and i >= 0 and i < village.all_npcs.size() else null
+
+
+func _player(peer: int) -> Player:
+	for p in get_tree().get_nodes_in_group("player"):
+		if p is Player and (p as Player).peer_id == peer:
+			return p
+	return null
+
+
+## « Gérard Pinçon · retraité… » ; un passant : « Un habitant ».
+static func header_of(npc: Node3D) -> String:
+	var h := Residents.by_id(str(npc.get_meta("habitant", "")))
+	return "%s · %s" % [h["nom"], h.get("metier", "")] if not h.is_empty() else "Un habitant"
+
+
+## L'en-tête de bulle d'un joueur : « Dominique · Futur maire ».
+static func player_header(peer: int) -> String:
+	var roster := Roster.current()
+	var m := roster.member(peer) if roster != null else {}
+	if m.is_empty():
+		return "Vous"
+	return "%s · %s" % [m.get("prenom", "?"), Roster.ROLE_NAMES.get(str(m.get("role", "")), "")]
+
+
+## Remplace {prenom} (le prénom de l'habitant), {budget}… dans une ligne.
+func _fill(line: String, resident: String) -> String:
+	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+	var h := Residents.by_id(resident)
+	return line.format({"prenom": str(h.get("nom", "")).split(" ")[0], "budget": GameState.format_euros(state.budget) if state != null else "",
+		"popularite": "%d %%" % roundi(state.popularity) if state != null else ""})
+
+
+## Pour les rapports de bug (F8).
+func bug_state() -> Dictionary:
+	return {"promesses": promises, "conversations": talks}
