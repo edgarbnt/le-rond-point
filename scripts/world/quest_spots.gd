@@ -13,6 +13,15 @@ const REACH := 1.4
 const DECORS := ["nid_de_poule", "haie", "echelle_posee", "podium", "guirlande", "tables", "arche", "tracteur_panne", "lettre"]
 
 var _built := {}  ## « quête:poste » ou « quête:decor:i » -> Node3D
+## Gestes à deux (ticket #207). (hôte) action -> {joueur: moment du dernier effort} ; action -> jauge (0 → 1)
+var efforts := {}
+var together := {}
+var _clock := 0.0
+var _send := 0.0
+var _gesture_action := ""  ## (local) le poste dont le joueur fait le geste
+const EFFORT_WINDOW := 0.45  ## un effort compte pendant 0,45 s
+const TOGETHER_RATE := 0.14  ## jauge par seconde quand on force à deux (solo : un peu moins)
+const TOGETHER_DECAY := 0.05
 
 
 func _init() -> void:
@@ -47,7 +56,10 @@ static func open_spots(defs: Dictionary, discovered: Array, states: Dictionary, 
 	return out
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_update_together(delta)
+	if _gesture_action != "" and spot_def(_gesture_action).is_empty() and Gestures.current() != null:
+		Gestures.current().stop(true)  # le poste a servi (à deux : l'hôte l'a fait), ou il a disparu
 	var side := SideQuests.current()
 	if side == null:
 		return
@@ -162,6 +174,22 @@ func _near(player: Player) -> Dictionary:
 
 
 func request(action: String) -> void:
+	var spot := spot_def(action)
+	var g := Gestures.current()
+	if spot.has("geste") and g != null and not g.active():  # un geste d'abord (ticket #207)
+		var gesture: Dictionary = (spot["geste"] as Dictionary).duplicate()
+		gesture["a_deux"] = spot.get("a_deux", false)
+		_gesture_action = action
+		g.start(gesture, str(spot["texte"]), str(spot.get("rate", "")), func(ok: bool) -> void:
+			_gesture_action = ""
+			if ok and not gesture["a_deux"]:
+				_send_act(action),
+			func() -> void: _send_effort(action))
+		return
+	_send_act(action)
+
+
+func _send_act(action: String) -> void:
 	if is_multiplayer_authority():
 		act(multiplayer.get_unique_id(), action)
 	else:
@@ -172,6 +200,87 @@ func request(action: String) -> void:
 func _rpc_act(action: String) -> void:
 	if is_multiplayer_authority():
 		act(multiplayer.get_remote_sender_id(), action)
+
+
+## Le poste « quête:poste » ouvert en ce moment ({} : aucun).
+func spot_def(action: String) -> Dictionary:
+	var side := SideQuests.current()
+	if side == null:
+		return {}
+	for o: Dictionary in open_spots(side.defs, side.discovered, side.states, side.used_spots):
+		if "%s:%s" % [o["quete"], o["poste"]["id"]] == action:
+			return o["poste"]
+	return {}
+
+
+# ---------------------------------------------------------------- à deux (ticket #207)
+
+func _send_effort(action: String) -> void:
+	if is_multiplayer_authority():
+		effort(multiplayer.get_unique_id(), action)
+	else:
+		_rpc_effort.rpc_id(1, action)
+
+
+@rpc("any_peer", "call_remote", "unreliable_ordered")
+func _rpc_effort(action: String) -> void:
+	if is_multiplayer_authority():
+		effort(multiplayer.get_remote_sender_id(), action)
+
+
+## Hôte : ce joueur force sur ce poste.
+func effort(peer: int, action: String) -> void:
+	if spot_def(action).is_empty():
+		return
+	if not efforts.has(action):
+		efforts[action] = {}
+	efforts[action][peer] = _clock
+
+
+## Combien forcent en ce moment (pur) ; il en faut deux (un seul si on joue seul).
+static func helpers_now(by_peer: Dictionary, now: float, window: float) -> int:
+	var n := 0
+	for p: int in by_peer:
+		if now - float(by_peer[p]) <= window:
+			n += 1
+	return n
+
+
+## Hôte : la jauge des postes « à deux » avance quand assez de joueurs forcent ensemble ; pleine, le poste sert.
+func _update_together(delta: float) -> void:
+	_clock += delta
+	if not is_multiplayer_authority() or efforts.is_empty():
+		return
+	var players := get_tree().get_nodes_in_group("player").size()
+	var need := mini(2, maxi(players, 1))
+	_send += delta
+	var send := _send >= 0.1
+	if send:
+		_send = 0.0
+	for action: String in efforts.keys():
+		var n := helpers_now(efforts[action], _clock, EFFORT_WINDOW)
+		var v := float(together.get(action, 0.0))
+		if n >= need:
+			v += delta * TOGETHER_RATE * (1.0 if need >= 2 else 0.7)
+		else:
+			v = maxf(v - delta * TOGETHER_DECAY, 0.0)
+		together[action] = v
+		if v >= 1.0:
+			var first: int = (efforts[action] as Dictionary).keys()[0]
+			efforts.erase(action)
+			together.erase(action)
+			act(first, action)
+			_progress.rpc(action, 1.0, n)
+		elif send:
+			_progress.rpc(action, v, n)
+		if n == 0 and v <= 0.0:
+			efforts.erase(action)
+
+
+@rpc("authority", "call_local", "unreliable_ordered")
+func _progress(action: String, value: float, n: int) -> void:
+	if action == _gesture_action and Gestures.current() != null:
+		Gestures.current().set_shared(value, n)
 
 
 ## Hôte : le joueur `peer` utilise le poste « quête:poste ». Renvoie true si l'action a eu lieu.

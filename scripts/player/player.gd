@@ -28,6 +28,7 @@ var _paddle_timer := 0.0
 var net_pos := Vector3.ZERO
 var net_facing := 0.0
 var net_speed := 0.0
+var speed_factor := 1.0  ## (local) une charge lourde ralentit (ticket #207)
 var net_expression := FaceArt.DEFAULT
 var net_tilt := Vector2.ZERO  ## inclinaison de la pile portée (ticket #29), calculée par le joueur qui la porte
 var net_emote := 0  ## compteur d'émotes (ticket #36) : quand il change, les autres la jouent
@@ -440,7 +441,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var running := forced_run or Input.is_action_pressed("run")
 	var drive := Vehicles.current().speed_of(peer_id) if Vehicles.current() != null else 0.0  # au volant (ticket #131)
-	var target := MoveMath.camera_relative(input, yaw) * (drive if drive > 0.0 else (Bump.RUN_SPEED if running else SPEED))
+	var target := MoveMath.camera_relative(input, yaw) * (drive if drive > 0.0 else (Bump.RUN_SPEED if running else SPEED) * speed_factor)
 	if down_time > 0.0:  # au sol : on ne se commande plus, on glisse sur son élan
 		down_time -= delta
 		target = Vector3.ZERO

@@ -1,0 +1,109 @@
+{
+  "_description": "Quête secondaire (ticket #207) : le piano de Monique Clocher, à porter à deux de chez elle jusqu'à la salle des fêtes (une charge lourde : chacun un bout), puis à accorder (une suite de touches). Découverte en conversation avec Monique. Récompense : 5 000 € au budget communal.",
+  "id": "piano_monique",
+  "titre": "Le piano de Mme Clocher",
+  "secondaire": true,
+  "decouverte": {
+    "type": "conversation"
+  },
+  "etapes": [
+    {
+      "id": "porter",
+      "titre": "Porter le piano à la salle des fêtes",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "conseil_1",
+          "replique": "piano_monique_demande"
+        }
+      ],
+      "charges": [
+        {
+          "id": "piano",
+          "forme": "piano",
+          "texte": "le piano de Monique",
+          "depart": [
+            -12.5,
+            10.8
+          ],
+          "angle": 0.0,
+          "destination": [
+            3.0,
+            5.6
+          ],
+          "rayon": 1.8,
+          "evenement": "piano_livre"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "piano_livre",
+          "texte": "Porter le piano de chez Monique jusqu'à l'entrée de la salle des fêtes (à deux, c'est mieux)",
+          "condition": {
+            "type": "evenement",
+            "nom": "piano_livre"
+          }
+        }
+      ],
+      "indices": [
+        "Un piano, ça se porte à deux : chacun un bout (les poignées jaunes).",
+        "Seul, on le traîne. Ça marche, mais il fait un bruit affreux et ça prend des heures."
+      ]
+    },
+    {
+      "id": "accorder",
+      "titre": "Accorder le piano",
+      "postes": [
+        {
+          "id": "accorder",
+          "position": [
+            3.0,
+            4.6
+          ],
+          "texte": "Accorder le piano (la, la, LA !)",
+          "une_fois": true,
+          "geste": {
+            "type": "sequence",
+            "touches": 6
+          },
+          "rate": "Une corde a sauté. Le do fait maintenant « bloïng ».",
+          "evenement": "piano_accorde",
+          "dire": {
+            "pnj": "",
+            "replique": "piano_accorde"
+          }
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "piano_accorde",
+          "texte": "Accorder le piano",
+          "condition": {
+            "type": "evenement",
+            "nom": "piano_accorde"
+          }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "dire",
+          "pnj": "conseil_1",
+          "replique": "piano_monique_merci"
+        },
+        {
+          "type": "relation",
+          "habitant": "monique",
+          "evenement": "aide"
+        },
+        {
+          "type": "popularite",
+          "delta": 1
+        },
+        {
+          "type": "budget",
+          "delta": 5000
+        }
+      ]
+    }
+  ]
+}

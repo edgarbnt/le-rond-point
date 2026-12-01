@@ -3,6 +3,25 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Des gestes, et des choses à faire à deux (ticket #207)
+
+**Demande de l'auteur** : varier les actions sur les touches, et des actions qui demandent deux joueurs.
+
+**Fait**
+- Gestes (`Gestures`, local) : maintenir et lâcher dans le vert, marteler en rythme, alterner ◀ ▶ vite, taper une suite
+  de flèches. Un raté a sa bêtise (« CRAC. L'écrou a cassé. ») et on réessaie ; Échap pour laisser. 13 postes en ont
+  un : nids-de-poule (pelle, dame), tracteur (serrer sans casser), haie (mesurer, tailler, arracher), fête (tables,
+  guirlandes, podium au marteau), cloche (le mécanisme), archives, arche du mariage.
+- Postes à deux (`"a_deux"`) : la jauge de l'hôte n'avance que si deux joueurs font le geste ensemble ; en solo, on
+  peut seul, plus lentement. Tables du banquet, guirlandes (l'un tient l'échelle), tailler et arracher la haie, arche.
+- Charges lourdes (`HeavyLoads`) : chacun saisit un bout ; à deux, on soulève et on avance ensemble, ralentis ; trop
+  loin l'un de l'autre, ça tombe ; seul, on traîne, très lentement (jamais bloquant). Première charge : la nouvelle
+  quête « Le piano de Mme Clocher » (à porter jusqu'à la salle des fêtes, puis à accorder), découverte en conversation
+  avec Monique (découverte `"conversation"`).
+- Essais réseau à deux processus : deux joueurs portent le piano jusqu'à la salle des fêtes (l'étape suit), et
+  installent les tables à deux. Options de test : `--saisir`, `--geste`, `--geste-auto`, `--autowalk=3+8`.
+- Captures 81 à 83. 6 tests de plus. Format : `docs/quetes.md`.
+
 ## 01/12/2026 · Reparler aux habitants (ticket #206)
 
 **Demande de l'auteur** : pouvoir reparler aux habitants et qu'ils aient toujours du neuf ; proposer, aider ou

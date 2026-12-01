@@ -26,14 +26,24 @@
             -2.4,
             -5.4
           ],
-          "texte": "Installer l'arche fleurie",
+          "texte": "Dresser l'arche fleurie (à deux)",
           "une_fois": true,
           "evenement": "salle_prete",
           "decor_fait": "arche",
           "decor_fait_position": [
             -2.4,
             -4.6
-          ]
+          ],
+          "geste": {
+            "type": "maintenir",
+            "zone": [
+              0.6,
+              0.85
+            ],
+            "duree": 2.2
+          },
+          "rate": "L'arche fleurie s'est penchée. Kévin regarde ailleurs, poliment.",
+          "a_deux": true
         }
       ],
       "objectifs": [

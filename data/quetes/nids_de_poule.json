@@ -29,7 +29,13 @@
           "role": "agent",
           "une_fois": true,
           "decor": "nid_de_poule",
-          "evenement": "nid_rebouche"
+          "evenement": "nid_rebouche",
+          "geste": {
+            "type": "alterner",
+            "coups": 18,
+            "duree": 7.0
+          },
+          "rate": "La pelle a glissé : l'enrobé est sur vos chaussures. On recommence."
         },
         {
           "id": "nid_2",
@@ -41,7 +47,13 @@
           "role": "agent",
           "une_fois": true,
           "decor": "nid_de_poule",
-          "evenement": "nid_rebouche"
+          "evenement": "nid_rebouche",
+          "geste": {
+            "type": "alterner",
+            "coups": 18,
+            "duree": 7.0
+          },
+          "rate": "Trop lent : l'enrobé a refroidi. Il faut en reprendre."
         },
         {
           "id": "nid_3",
@@ -53,7 +65,13 @@
           "role": "agent",
           "une_fois": true,
           "decor": "nid_de_poule",
-          "evenement": "nid_rebouche"
+          "evenement": "nid_rebouche",
+          "geste": {
+            "type": "marteler",
+            "coups": 5,
+            "tempo": 0.8
+          },
+          "rate": "Vous avez tassé à côté. Le trou vous regarde."
         }
       ],
       "objectifs": [

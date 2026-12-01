@@ -31,7 +31,13 @@
           "dire": {
             "pnj": "",
             "replique": "registre_trouve"
-          }
+          },
+          "geste": {
+            "type": "alterner",
+            "coups": 22,
+            "duree": 9.0
+          },
+          "rate": "Une pile de dossiers de 1974 vous est tombée dessus. On recommence."
         }
       ],
       "objectifs": [
