@@ -6,6 +6,8 @@ const PropsScript := preload("res://scripts/objects/props.gd")
 const QuestScript := preload("res://scripts/core/quest_engine.gd")
 const RosterScript := preload("res://scripts/core/roster.gd")
 
+const Essai := preload("res://tests/quetes_essai.gd")
+
 var tree: SceneTree
 
 
@@ -32,14 +34,14 @@ func test_le_tuyau_se_decroche_au_premier_tracteur_et_l_agent_compte() -> String
 	world.add_child(props)
 	var quests: Node = QuestScript.new()
 	world.add_child(quests)
-	quests.start("detr")
+	quests.start_data("comptage", Essai.charger("comptage"))
 	var traffic: Node3D = TrafficScript.new()
 	world.add_child(traffic)
 	await tree.process_frame
 	var hose: Prop = props.find("tuyau_1")
 	var msg := ""
 	if hose == null:
-		msg = "la quête DETR pose le tuyau compteur"
+		msg = "la quête pose le tuyau compteur"
 	else:
 		hose.hold_by(2, -1)  # l'agent le porte…
 		hose.release_at(Transform3D(Basis(Vector3.UP, 0.0), Vector3(0.0, 0.06, 3.0)))  # … et le pose en travers de la RD 12

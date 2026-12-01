@@ -258,25 +258,6 @@
       "cases": []
     },
     {
-      "id": "affiche",
-      "titre": "Affiche",
-      "famille": "jaune",
-      "cases": []
-    },
-    {
-      "id": "carte_electorale",
-      "titre": "Carte d'habitant en attente",
-      "famille": "violet",
-      "cases": [
-        {
-          "id": "tampon",
-          "type": "tampon",
-          "attendu": "recu",
-          "libelle": "Tampon de la mairie"
-        }
-      ]
-    },
-    {
       "id": "brochure",
       "titre": "« Bourg-les-Dossiers, 20 ans de réussite » (brochure du maire sortant, imprimée en janvier)",
       "famille": "vert",

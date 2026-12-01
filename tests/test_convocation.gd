@@ -6,17 +6,9 @@ const CopierScript := preload("res://scripts/world/photocopier.gd")
 const MailScript := preload("res://scripts/objects/mail.gd")
 const QuestScript := preload("res://scripts/core/quest_engine.gd")
 
+const Essai := preload("res://tests/quetes_essai.gd")
+
 var tree: SceneTree
-
-
-func test_trois_jours_francs() -> String:
-	if GameState.clear_days("2026-09-14", "2026-09-18") != 3:
-		return "lundi 14 → vendredi 18 : 3 jours francs (15, 16, 17)"
-	if not GameState.regular_convocation("2026-09-14", "2026-09-18"):
-		return "envoyée le lundi, la séance du vendredi est régulière"
-	if GameState.regular_convocation("2026-09-15", "2026-09-18"):
-		return "envoyée le mardi, la séance du vendredi n'est plus régulière (2 jours francs)"
-	return "" if not GameState.regular_convocation("", "2026-09-18") else "pas envoyée : pas régulière"
 
 
 func test_photocopier_puis_distribuer_ou_envoyer_par_courriel() -> String:
@@ -31,7 +23,7 @@ func test_photocopier_puis_distribuer_ou_envoyer_par_courriel() -> String:
 		"position": [0, 0.03, 0]}))
 	var quests: Node = QuestScript.new()
 	world.add_child(quests)
-	quests.start("detr")
+	quests.start_data("comptage", Essai.charger("comptage"))
 	var mail: Node = MailScript.new()
 	world.add_child(mail)
 	var copier: Node3D = CopierScript.new()

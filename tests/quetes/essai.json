@@ -1,7 +1,7 @@
 {
-  "_description": "Quête d'exemple (ticket #61) : petite boucle de la fiche 02, pour tester le moteur. Format : docs/quetes.md.",
-  "id": "exemple",
-  "titre": "Une première estimation",
+  "_description": "Quête d'essai des tests (remettre, faire tamponner, envoyer) : pas dans le jeu.",
+  "id": "essai",
+  "titre": "Quête d'essai",
   "etapes": [
     {
       "id": "plan",

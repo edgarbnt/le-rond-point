@@ -23,7 +23,7 @@ var roof: Node3D
 var facade: Node3D
 var room_labels: Array[Label3D] = []
 var house_mailboxes: Array[Vector3] = []  ## dessus des boîtes aux lettres des maisons (tracts, ticket #78)
-var election_boards: Array[Vector3] = []  ## pied des panneaux électoraux devant la mairie (affiches, ticket #78)
+var notice_boards: Array[Vector3] = []  ## pied des panneaux d'affichage devant la mairie
 var computer: Node3D  ## l'écran de l'ordinateur de la mairie (la plateforme en ligne « parle » par là)
 var npcs := {}  ## rôle -> PersonModel (secretaire, maire, entrepreneur, conseil_0..3)
 var all_npcs: Array[PersonModel] = []  ## tous les PNJ, dans l'ordre de création (le même sur tous les ordinateurs)
@@ -394,8 +394,7 @@ func _build_interior() -> void:
 
 ## La salle des fêtes, au bord de la RD 12 : un préau ouvert vers la route (murs bas, pas de toit : on voit dedans
 ## d'en haut), une grande table et un tableau d'affichage. (L'urne et les isoloirs de l'élection sont retirés.)
-const VOTE_TABLE := Vector3(3.0, 0, 6.1)
-const BALLOT_BOX := Vector3(3.6, 0.78, 6.1)
+const HALL_TABLE := Vector3(3.0, 0, 6.1)  ## la grande table de la salle des fêtes
 
 
 func _build_salle_des_fetes() -> void:
@@ -413,19 +412,19 @@ func _build_salle_des_fetes() -> void:
 	box(Vector3(1.3, 0.8, 0.04), Vector3(1.55, 1.05, 5.6), Palette.WHITE)  # un tableau d'affichage, sur un chevalet
 	for x: float in [1.0, 2.1]:
 		box(Vector3(0.05, 1.45, 0.05), Vector3(x, 0.72, 5.63), Palette.WOOD_DARK)
-	box(Vector3(1.6, 0.74, 0.6), VOTE_TABLE + Vector3(0, 0.37, 0), Palette.WOOD, true)  # la grande table
-	prop_floor(Vector3(1.6, 0.02, 0.6), VOTE_TABLE + Vector3(0, 0.75, 0))
+	box(Vector3(1.6, 0.74, 0.6), HALL_TABLE + Vector3(0, 0.37, 0), Palette.WOOD, true)  # la grande table
+	prop_floor(Vector3(1.6, 0.02, 0.6), HALL_TABLE + Vector3(0, 0.75, 0))
 
 
 ## Les panneaux d'affichage devant la mairie : on y colle des affiches (le projet, la fête…).
-func _build_election_boards() -> void:
+func _build_notice_boards() -> void:
 	for x: float in [3.7, 4.9]:
 		var at := Vector3(x, 0, -3.5)
 		for dx: float in [-0.45, 0.45]:
 			box(Vector3(0.06, 1.8, 0.06), at + Vector3(dx * 1.15, 0.9, 0), Palette.METAL)
 		box(Vector3(1.15, 0.9, 0.04), at + Vector3(0, 1.3, 0), Palette.WHITE, true)
 		label("AFFICHAGE MUNICIPAL", at + Vector3(0, 1.82, 0.03), 15, Palette.BLUE, null, Fonts.text_bold())
-		election_boards.append(at)
+		notice_boards.append(at)
 
 
 ## Le meuble du courrier, au bout du comptoir (ticket #62) : bannette « départ » (devant) et « arrivée » (derrière).
@@ -462,7 +461,7 @@ func _build_place() -> void:
 	npc("", Vector3(-8.6, 0, 4.6), 0.6, Color("d9a441"), Color("8a6a4c"), {"hair_style": "bob"})  # électeurs (fiche 01)
 	npc("", Vector3(4.6, 0, 9.0), -2.0, Color("9b6fa8"), Color("2f2a26"))
 	_build_residents()  # les habitants nommés (data/habitants.json, ticket #123)
-	_build_election_boards()
+	_build_notice_boards()
 	_build_salle_des_fetes()
 	box(Vector3(0.4, 0.7, 0.32), Vector3(-5.6, 0.35, 1.5), Palette.YELLOW, true)  # boîte aux lettres (on pose dessus)
 	box(Vector3(0.22, 0.03, 0.02), Vector3(-5.6, 0.52, 1.67), Palette.INK)  # la fente

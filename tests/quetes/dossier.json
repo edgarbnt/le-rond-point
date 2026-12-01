@@ -1,0 +1,58 @@
+{
+  "_description": "Quête d'essai des tests (dossier de pièces déposé sur la plateforme) : pas dans le jeu.",
+  "id": "dossier",
+  "titre": "Dossier",
+  "etapes": [
+    {
+      "id": "dossier",
+      "titre": "Le dossier",
+      "objectifs": [
+        {
+          "id": "dossier",
+          "texte": "Déposer les 7 pièces du dossier sur la plateforme",
+          "condition": {
+            "type": "dossier",
+            "reponse": "accuse_reception",
+            "pieces": [
+              {
+                "document": "note_explicative"
+              },
+              {
+                "document": "deliberation",
+                "cases": [
+                  "signature",
+                  "transmission"
+                ]
+              },
+              {
+                "document": "plan_financement"
+              },
+              {
+                "document": "estimation"
+              },
+              {
+                "document": "plan_situation"
+              },
+              {
+                "document": "echeancier"
+              },
+              {
+                "document": "attestation_non_commencement"
+              }
+            ]
+          }
+        }
+      ],
+      "indices": [
+        "Un dossier complet : sept pièces, toutes remplies, signées et tamponnées.",
+        "Posez les pièces une à une sur le bureau de l'ordinateur."
+      ],
+      "a_la_fin": [
+        {
+          "type": "popularite",
+          "delta": 2
+        }
+      ]
+    }
+  ]
+}

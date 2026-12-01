@@ -3,6 +3,29 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · L'élection supprimée pour de bon (ticket #200)
+
+**Décision de l'auteur** : supprimer définitivement le code de l'élection et les anciennes quêtes de test.
+
+**Fait**
+- Supprimés :
+  - le bureau de vote (`Scrutin`) et ses tests ;
+  - les quêtes `campagne`, `detr` et `exemple` ;
+  - la partie scriptée DETR et son étape de CI ;
+  - la popularité de campagne et son barème ;
+  - les « jours francs » de la convocation ;
+  - la saison « élections » (devenue « printemps ») ;
+  - l'affiche et la carte électorales, et 4 répliques que plus rien n'utilisait.
+- Les mécaniques restent (remettre, envoyer, dossier, plateforme, comptage du trafic) : leurs tests tournent sur de
+  petites quêtes d'essai, dans `tests/quetes/` (hors du jeu).
+- **Bug corrigé** : glisser la feuille du projet dans une boîte aux lettres ne comptait pas (seuls les « tracts » de
+  l'ancienne campagne étaient reconnus) ; la première étape du chapitre était donc impossible en vrai. La partie
+  scriptée du chapitre glisse maintenant de vraies feuilles dans de vraies boîtes.
+- Test de coop : il part de la quête du rond-point (25 objets).
+- Ticket #199 ouvert : un vrai cycle jour et nuit, accéléré (aujourd'hui : 8h30 à 17h en ~5 min, puis saut au
+  lendemain).
+- 272 tests, coop, parties à deux, rôles, chapitre 1 : OK ; décor : 0 erreur.
+
 ## 01/12/2026 · Les derniers vestiges de l'ancien cadrage (ticket #197)
 
 **Décisions de l'auteur**

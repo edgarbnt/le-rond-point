@@ -81,13 +81,6 @@
         "Secrétaire GÉNÉRALE de mairie. Générale. J'y tiens. Bon. Un indice :"
       ]
     },
-    "calculo_estimation_finie": {
-      "personnage": "calculo",
-      "lignes": [
-        "Voilà : 1 030 000 € HT. À affiner.",
-        "Et l'échéancier qui va avec. À affiner aussi."
-      ]
-    },
     "voiture_1": {
       "personnage": "futur_maire",
       "lignes": [
@@ -136,26 +129,9 @@
         "Un rond-point ? C'est une mode. Bonne journée."
       ]
     },
-    "habitant_convaincu": {
-      "lignes": [
-        "Un rond-point ? Au carrefour ? Vous avez ma voix."
-      ]
-    },
     "remise_deja": {
       "lignes": [
         "Vous m'en avez déjà donné un."
-      ]
-    },
-    "a_vote": {
-      "personnage": "bureau_de_vote",
-      "lignes": [
-        "A voté !"
-      ]
-    },
-    "opposant_verra_bien": {
-      "personnage": "opposant",
-      "lignes": [
-        "Un rond-point. On verra bien."
       ]
     },
     "pause_finie": {

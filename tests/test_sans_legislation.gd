@@ -6,8 +6,7 @@ extends RefCounted
 
 const SHOWN := ["documents.json", "lettres.json", "dialogues.json", "journees.json", "objets.json", "habitants.json",
 	"relations.json", "conseillers.json", "defis.json", "trophees.json", "depart.json"]
-## Quêtes gardées pour tester des mécaniques (scénarios), hors du parcours du chapitre 1.
-const OFF_PATH := ["detr.json", "campagne.json", "exemple.json"]
+const OFF_PATH := []  ## (les anciennes quêtes de test sont supprimées, ticket #200)
 const FORBIDDEN := ["préfecture", "prefecture", "code électoral", "code général", "legifrance", "légifrance", "detr",
 	"contrôle de légalité", "jours francs", "quorum", "c'est vrai", "décret", "législation", "article l", "article r",
 	"loi du", "réglementation", "élection", "électora", "sous-préfet", "maître d'ouvrage"]

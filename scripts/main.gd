@@ -54,7 +54,6 @@ extends Node3D
 ##   --vitrine=emotes           les 4 émotes côte à côte (captures)
 ##   --scenario=partie-a-deux   partie scriptée à 2 (passe, tampon, bousculade), voir scripts/core/scenario.gd
 ##   --scenario=chapitre1       tout le chapitre 1 à 2 (voir scripts/core/scenario_chapitre1.gd)
-##   --scenario=detr            la quête DETR de bout en bout, à 2 (voir scripts/core/scenario_detr.gd)
 ##   --serie=/dossier           avec --scenario (hôte, avec écran) : une capture à chaque étape
 ##   --remplir=maire_rose:signature   (hôte) remplit cette case de ce document au départ (test de coop) ;
 ##                              plusieurs : « id:case=valeur;id:case2~travers » (~travers, ~faux : l'état)
@@ -65,7 +64,6 @@ extends Node3D
 ##   --jour=3                   (hôte) commence à cette journée (data/journees.json) : date, saison, quête
 ##   --cinematique              avec --jour=1 et une capture : joue quand même la cinématique d'ouverture
 ##   --cinematique-depuis=titre avec --cinematique : commence au carton titre, ou à une réplique (« voiture_4 ») (captures)
-##   --scrutin=5,9              (hôte) à 1 s : 5 électeurs ont voté, 9 bulletins sont sortis de l'urne (captures)
 ##   --petanque=5               (hôte) à 5 s, la caisse de boules sort et l'hôte lance les 6 boules (test de coop, captures)
 ##   --expect-petanque          avec --net-report : PETANQUE_TEST (position d'une boule, ardoise), comparée par coop-test
 ##   --lobby                    (hôte) le lobby avant la partie, même sans passer par le menu (captures)
@@ -78,7 +76,7 @@ extends Node3D
 ##   --sans-cinematique         (hôte) pas de cinématique d'ouverture à la journée 1
 ##   --horloge-arretee          (hôte) l'heure ne tourne pas (elle est toujours arrêtée pendant une capture)
 ##   --fin-de-journee=2         (hôte) il est 17h à 2 s : carton d'ellipse, puis journée suivante (captures, tests)
-##   --quete=exemple            (hôte) commence cette quête (data/quetes/exemple.json) au départ (par défaut : celle
+##   --quete=rond_point         (hôte) commence cette quête (data/quetes/rond_point.json) au départ (par défaut : celle
 ##                              de la journée ; « aucune » : pas de quête)
 ##   --indice-delai=2           secondes sans progrès avant un indice de la secrétaire générale (captures)
 ##   --quete-etape=2            avec --quete : commence à cette étape (0 : la première)
@@ -176,7 +174,6 @@ var _drive_started := false
 var _rumor_set := false
 var _spots_done := false
 var _reported_at := 0.0
-var _scrutin_done := false
 var _cinematic_played := false
 var _clock_after_cinematic := false
 var cinematic: Cinematic
@@ -252,8 +249,6 @@ func _ready() -> void:
 	add_child(QuestSpots.new())  # « PostesDeQuete » : ce qu'on fait pour elles (ticket #128)
 	add_child(Schedules.new())  # « EmploisDuTemps » : les habitants vont et viennent selon l'heure (ticket #129)
 	add_child(Vehicles.new())  # « Vehicules » : vélo, voiture sans permis, tracteur de l'agent (ticket #131)
-	var scrutin := Scrutin.new()  # « Scrutin » : le bureau de vote du dimanche (ticket #79)
-	add_child(scrutin)
 	lunch = LunchBreak.new()  # « PauseDejeuner » : pétanque et boulettes (ticket #38)
 	lunch.stats = stats
 	lunch.players_root = players
@@ -288,14 +283,6 @@ func _ready() -> void:
 		s1.quests = quests
 		s1.serie = str(_args.get("serie", ""))
 		add_child(s1)
-	elif _args.get("scenario", "") == "detr":
-		var sd := DetrScenario.new()
-		sd.players = players
-		sd.objects = objects
-		sd.quests = quests
-		sd.mail = mail
-		sd.serie = str(_args.get("serie", ""))
-		add_child(sd)
 	spawner = MultiplayerSpawner.new()
 	spawner.name = "PlayerSpawner"
 	add_child(spawner)
@@ -769,14 +756,6 @@ func _physics_process(delta: float) -> void:
 	if me != null and days.cinematic and not _cinematic_played:
 		_cinematic_played = true
 		_play_cinematic(me)
-	if me != null and _args.has("scrutin") and not _scrutin_done and me_time >= 1.0 and multiplayer.is_server() \
-			and Scrutin.current() != null and Scrutin.current().open:
-		_scrutin_done = true
-		var n := str(_args["scrutin"]).split(",")
-		for i in int(n[0]):
-			Scrutin.current().act(me.peer_id, "voter")
-		for i in (int(n[1]) if n.size() > 1 else 0):
-			Scrutin.current().act(me.peer_id, "depouiller")
 	if me != null and _args.has("petanque") and multiplayer.is_server() and _boules_thrown < LunchBreak.BOULES \
 			and me_time >= float(_args["petanque"]):
 		if _boule_next < 0.0:

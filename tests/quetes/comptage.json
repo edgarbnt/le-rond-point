@@ -1,0 +1,68 @@
+{
+  "_description": "Quête d'essai des tests (tuyau compteur, comptage, convocations) : pas dans le jeu.",
+  "id": "comptage",
+  "titre": "Comptage",
+  "etapes": [
+    {
+      "id": "estimer",
+      "titre": "Faire estimer le projet",
+      "objectifs": [
+        {
+          "id": "tuyau",
+          "texte": "Poser le tuyau compteur en travers de la route",
+          "condition": {
+            "type": "evenement",
+            "nom": "tuyau_decroche"
+          }
+        },
+        {
+          "id": "comptage_a_calculo",
+          "texte": "Apporter le comptage du trafic à M. Calculo",
+          "condition": {
+            "type": "remettre",
+            "document": "comptage_trafic",
+            "pnj": "calculo"
+          },
+          "reponse": "calculo_comptage"
+        },
+        {
+          "id": "plan_a_calculo",
+          "texte": "Montrer le plan de situation à M. Calculo",
+          "condition": {
+            "type": "remettre",
+            "document": "plan_situation",
+            "pnj": "calculo",
+            "garde": false
+          },
+          "reponse": "calculo_estimation"
+        },
+        {
+          "id": "convocations",
+          "texte": "Convoquer le conseil municipal (signée, photocopiée, distribuée)",
+          "condition": {
+            "type": "evenement",
+            "nom": "convocation_distribuee",
+            "nombre": 6
+          }
+        }
+      ],
+      "indices": [
+        "M. Calculo veut savoir combien de véhicules passent au carrefour, et où il est exactement.",
+        "L'agent pose le tuyau compteur en travers de la RD 12, puis compte au clicker sur la chaise pliante. Le plan de situation s'imprime à l'ordinateur (ou traîne près du carrefour).",
+        "La convocation du conseil est au secrétariat : l'ordre du jour, la signature du maire, la photocopieuse, puis une dans chaque boîte aux lettres. Ou un courriel, depuis l'ordinateur."
+      ],
+      "a_la_fin": [],
+      "au_debut": [
+        {
+          "type": "poser_objet",
+          "objet": "tuyau",
+          "position": [
+            1.8,
+            0.06,
+            -3.3
+          ]
+        }
+      ]
+    }
+  ]
+}
