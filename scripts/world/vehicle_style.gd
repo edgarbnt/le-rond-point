@@ -308,3 +308,32 @@ static func excavator(root: Node3D, color: Color) -> void:
 	_block(arm, "Godet", Vector3(0.36, 0.22, 0.24), Vector3(0.18, 0.11 + GAP, 1.32), Palette.METAL, 0.04)
 	_cyl(t, "Phare0", 0.05, 0.04, Vector3(-0.35, top + 0.15, 0.2 + 0.02 + GAP), Color("fff3c4"), Vector3(PI / 2.0, 0, 0))
 	_cyl(t, "Phare1", 0.05, 0.04, Vector3(0.05, top + 0.15, 0.2 + 0.02 + GAP), Color("fff3c4"), Vector3(PI / 2.0, 0, 0))
+
+
+## Le rouleau compresseur du chantier (ticket #176) : le gros cylindre à l'avant, la caisse, deux roues arrière,
+## le siège sous un toit. L'avant vers +z.
+static func roller(root: Node3D, color: Color) -> void:
+	var t := Node3D.new()
+	t.name = "Rouleau"
+	root.add_child(t)
+	var drum := Node3D.new()  # le cylindre et ses deux flasques : un seul objet
+	drum.name = "Cylindre"
+	drum.position = Vector3(0, 0.3, 0.55)
+	t.add_child(drum)
+	DecorCheck.weld(drum)
+	_cyl(drum, "Bille", 0.3, 0.9, Vector3.ZERO, Palette.METAL.lightened(0.25), Vector3(0, 0, PI / 2.0), 20)
+	for side: float in [-1.0, 1.0]:
+		_block(drum, "Flasque" + ("Gauche" if side < 0 else "Droite"), Vector3(0.06, 0.34, 0.5), Vector3(side * 0.48, 0.17, 0), color, 0.02)
+	_block(drum, "Traverse", Vector3(1.02, 0.08, 0.2), Vector3(0, 0.38, 0), color, 0.02)
+	for side: float in [-1.0, 1.0]:
+		wheel(t, "Roue" + ("Gauche" if side < 0 else "Droite"), Vector2(side * (0.32 + 0.08 + GAP), -0.35), 0.25, 0.16, true, side)
+	var body := _body(t, "Caisse", Vector3(0.64, 0.42, 0.7), 0.25, -0.3, color, 0.08)
+	_lights(t, body.back_z(), 1.0, body.flat_y().y - 0.08, 0.2, 0.05)
+	_block(t, "Siege", Vector3(0.34, 0.08, 0.3), Vector3(0, body.top() + 0.04 + GAP, -0.4), Palette.INK, 0.02)
+	var top := body.top() + GAP
+	var i := 0
+	for x: float in [-0.2, 0.2]:  # sur le dessus plat de la caisse (hors biseau)
+		for z: float in [-0.54, -0.06]:
+			_cyl(t, "Montant%d" % i, 0.025, 0.6, Vector3(x, top + 0.3, z), Palette.INK, Vector3.ZERO, 8)
+			i += 1
+	_block(t, "Toit", Vector3(0.56, 0.06, 0.62), Vector3(0, top + 0.6 + 0.03 + GAP, -0.3), color, 0.03)

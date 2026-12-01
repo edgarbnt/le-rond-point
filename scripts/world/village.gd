@@ -104,7 +104,7 @@ func _mesh(mesh: Mesh, pos: Vector3, color: Color, parent: Node3D, rot_y := 0.0)
 	return mi
 
 
-func _solid(size: Vector3, pos: Vector3, rot_y := 0.0) -> void:
+func _solid(size: Vector3, pos: Vector3, rot_y := 0.0) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.position = pos
 	body.rotation.y = rot_y
@@ -114,6 +114,7 @@ func _solid(size: Vector3, pos: Vector3, rot_y := 0.0) -> void:
 	col.shape = shape
 	body.add_child(col)
 	add_child(body)
+	return body
 
 
 ## Le rôle d'un PNJ (« calculo », « maire »…), ou "" pour un habitant sans rôle.
@@ -632,8 +633,10 @@ func _build_crossroads() -> void:
 	_solid(Vector3(1.2, 2.1, 0.3), Vector3(10.6, 1.05, 7.4), -0.5)
 	for s: Array in [[ROAD_X - ROAD_W / 2.0 - 0.2, ROAD_Z - ROAD_W / 2.0 - 0.2, PI], [ROAD_X + ROAD_W / 2.0 + 0.2, ROAD_Z + ROAD_W / 2.0 + 0.2, 0.0]]:
 		var g := Node3D.new()
+		g.name = "PanneauStop"
 		g.position = Vector3(s[0], 0, s[1])
 		g.rotation.y = s[2]
+		g.add_to_group("panneaux_stop")  # le rond-point fini les remplace (Chantier, ticket #176)
 		add_child(g)
 		cylinder(0.03, 0.03, 1.7, 4, Vector3(0, 0.85, 0), Color("c9c2b8"), g)
 		var plate := cylinder(0.25, 0.25, 0.03, 8, Vector3(0, 1.8, 0.04), Color("c8372d"), g)
@@ -641,7 +644,7 @@ func _build_crossroads() -> void:
 		# d'abord tourner l'octogone sur son axe, ensuite le redresser face à la route
 		plate.basis = Basis(Vector3.RIGHT, PI / 2.0) * Basis(Vector3.UP, PI / 8.0)
 		label("STOP", Vector3(0, 1.8, 0.07), 30, Color.WHITE, g, Fonts.title()).name = "TexteStop"
-		_solid(Vector3(0.12, 1.8, 0.12), Vector3(s[0], 0.9, s[1]))
+		_solid(Vector3(0.12, 1.8, 0.12), Vector3(s[0], 0.9, s[1])).add_to_group("panneaux_stop")
 
 
 func _build_cabane() -> void:

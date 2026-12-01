@@ -1,12 +1,13 @@
 {
-  "_description": "Le chantier du rond-point (tickets #175, #176), en phases jouables au carrefour RD 12 / VC 3. centre : [x, z] du carrefour. Chaque phase a ses emplacements (« points » [x, z] relatifs au centre, ou un cercle : « nombre » et « rayon ») et sa façon de s'accomplir : « cones » (un cône posé à moins de « portee » m d'une marque), « creuser » (le conducteur de la pelleteuse reste « duree » s à moins de « portee » m de la zone). Le carrefour change de forme à chaque phase (scripts/world/chantier.gd).",
+  "_description": "Le chantier du rond-point (tickets #175, #176), en phases jouables au carrefour RD 12 / VC 3. centre : [x, z] du carrefour. Chaque phase a ses emplacements (« points » [x, z] relatifs au centre, ou un cercle : « nombre », « rayon », « decalage » en radians) et sa façon de s'accomplir : « poser » (un objet « objet » posé à moins de « portee » m d'un emplacement ; ces objets sont livrés en « depart » [x, y, z] au début de la phase ; avec « integre », l'objet posé disparaît et devient le décor) ; « engin » (le conducteur du véhicule « vehicule » reste « duree » s à moins de « portee » m de l'emplacement). Le carrefour change de forme à chaque phase (scripts/world/chantier.gd). fontaine : la décoration du centre se termine par la fontaine de Monique Clocher si elle soutient le projet (sinon un massif de fleurs).",
   "centre": [7.0, 3.0],
-  "cones_depart": [9.6, 0.2, 1.2],
   "phases": [
     {
       "id": "baliser",
       "titre": "Baliser le chantier",
-      "action": "cones",
+      "action": "poser",
+      "objet": "cone",
+      "depart": [9.6, 0.2, 1.2],
       "nombre": 8,
       "rayon": 2.9,
       "portee": 0.5
@@ -14,12 +15,49 @@
     {
       "id": "creuser",
       "titre": "Creuser l'anneau",
-      "action": "creuser",
+      "action": "engin",
+      "vehicule": "pelleteuse",
       "nombre": 4,
       "rayon": 1.7,
       "decalage": 0.0,
       "portee": 0.9,
       "duree": 1.5
+    },
+    {
+      "id": "bordures",
+      "titre": "Poser les bordures",
+      "action": "poser",
+      "objet": "bordure",
+      "integre": true,
+      "depart": [10.2, 0.2, 5.0],
+      "nombre": 6,
+      "rayon": 1.1,
+      "decalage": 0.52,
+      "portee": 0.55
+    },
+    {
+      "id": "enrobe",
+      "titre": "Couler l'enrobé",
+      "action": "engin",
+      "vehicule": "rouleau",
+      "nombre": 8,
+      "rayon": 1.8,
+      "decalage": 0.39,
+      "portee": 0.7,
+      "duree": 0.4
+    },
+    {
+      "id": "centre",
+      "titre": "Décorer le centre",
+      "action": "poser",
+      "objet": "fleurs",
+      "integre": true,
+      "depart": [3.2, 0.2, 5.0],
+      "nombre": 4,
+      "rayon": 0.65,
+      "decalage": 0.785,
+      "portee": 0.5
     }
-  ]
+  ],
+  "fontaine": {"habitant": "monique"}
 }

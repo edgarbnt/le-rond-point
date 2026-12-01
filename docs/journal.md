@@ -3,6 +3,24 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Le chantier : bordures, enrobé, centre (ticket #176)
+
+**Fait**
+- Le chantier est généralisé (`data/chantier.json`) : actions « poser » (un objet livré à poser sur chaque
+  emplacement ; `integre` : il devient le décor) et « engin » (rester sur chaque emplacement avec un véhicule).
+- Trois phases de plus, chacune une étape de la quête `rond_point` :
+  - bordures : 6 bordures (nouvel objet) à porter autour du futur îlot ;
+  - enrobé : le **rouleau** (nouveau véhicule, l'agent) passe sur les 8 morceaux de l'anneau ;
+  - centre : 4 jardinières (nouvel objet) sur l'îlot ; la **fontaine de Monique** si elle soutient le projet, sinon
+    un massif.
+- Le rond-point fini : anneau d'enrobé, îlot, bordures scellées ; les cônes sont rangés et les STOP disparaissent
+  (collision comprise). Il est **enregistré** avec la partie (`chantier` dans la sauvegarde).
+- Corrigé : une phase passée toute seule ne livrait plus ses objets au début de l'étape suivante.
+- Contrôle du décor : rouleau et 5 assemblages de plus, **0 erreur**. Captures `03d`, `03e`, `03f`.
+- 275 tests (2 nouveaux), coop : OK.
+
+**Reste** : #177 (inauguration), #178 (partie à 2 du chapitre).
+
 ## 01/12/2026 · Le chantier : baliser et creuser (ticket #175)
 
 **Fait**

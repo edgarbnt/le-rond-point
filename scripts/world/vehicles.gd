@@ -17,6 +17,8 @@ const DEFS := {
 		"role": "agent", "position": Vector3(9.2, 0, -3.6), "angle": 1.57},
 	"pelleteuse": {"nom": "la pelleteuse", "monter": "Conduire la pelleteuse", "vitesse": 3.2, "assise": 0.45,
 		"role": "agent", "position": Vector3(11.4, 0, 1.0), "angle": PI, "chantier": true},  ## arrive avec le chantier (#175)
+	"rouleau": {"nom": "le rouleau", "monter": "Conduire le rouleau", "vitesse": 2.6, "assise": 0.6,
+		"role": "agent", "position": Vector3(12.9, 0, 1.0), "angle": PI, "chantier": true},  ## l'enrobé (#176)
 }
 
 ## État synchronisé (écrit par l'hôte) : identifiant -> {conducteur (0 : garé), position, angle}.
@@ -206,4 +208,9 @@ static func build_model(id: String) -> Node3D:
 			e.position.z = 0.1  # le siège sous le conducteur (la cabine est 10 cm derrière le centre)
 			root.add_child(e)
 			VehicleStyle.excavator(e, Palette.YELLOW)
+		"rouleau":
+			var r := Node3D.new()
+			r.position.z = 0.4  # le siège sous le conducteur
+			root.add_child(r)
+			VehicleStyle.roller(r, Palette.YELLOW)
 	return root

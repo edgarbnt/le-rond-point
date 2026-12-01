@@ -54,8 +54,8 @@ func test_poser_les_cones_acheve_le_balisage() -> String:
 	for i in c.spots(1).size():
 		c.mark_done(i)
 	quests._physics_process(0.1)
-	if msg == "" and (not c.finished() or not quests.is_finished()):
-		msg = "zones creusées : le chantier de #175 est fini (phase %d)" % c.phase
+	if msg == "" and (c.phase != c.index_of("bordures") or not quests.is_finished()):
+		msg = "zones creusées : les bordures attendent (phase %d)" % c.phase
 	world.queue_free()
 	await tree.process_frame
 	return msg
@@ -78,5 +78,80 @@ func test_un_cone_porte_ne_compte_pas() -> String:
 	c._process(0.0)
 	var msg := "" if c.done.is_empty() else "un cône porté au-dessus de la marque ne la fait pas"
 	world.queue_free()
+	await tree.process_frame
+	return msg
+
+
+# ---------------------------------------------------------------- de la phase 3 au rond-point fini (ticket #176)
+
+const RelationsForChantier := preload("res://scripts/world/relations.gd")
+
+
+func _world() -> Dictionary:
+	var world := Node3D.new()
+	tree.root.add_child(world)
+	var props: Node3D = PropsForChantier.new()
+	world.add_child(props)
+	var rel: Node = RelationsForChantier.new()
+	world.add_child(rel)
+	var c: Node3D = ChantierScript.new()
+	world.add_child(c)
+	return {"world": world, "props": props, "rel": rel, "c": c}
+
+
+## Pose chaque objet livré de la phase en cours sur son emplacement, et laisse le chantier vérifier.
+func _place_all(c: Node3D, props: Node3D, kind: String) -> void:
+	var slots: Array = c.spots(c.phase)
+	var k := 0
+	for p in props.all():
+		if p.kind == kind and k < slots.size():
+			p.freeze = true
+			p.global_position = Vector3(slots[k].x, 0.3, slots[k].y)
+			k += 1
+	c._check = 1.0
+	c._process(0.0)
+
+
+func test_des_bordures_au_rond_point_fini_avec_la_fontaine() -> String:
+	var w := _world()
+	var c: Node3D = w["c"]
+	var props: Node3D = w["props"]
+	w["rel"].record(1, "monique", "aide")  # Monique soutient le projet : elle aura sa fontaine
+	c.begin("bordures")
+	var msg := ""
+	var kerbs: int = props.all().filter(func(p: Prop) -> bool: return p.kind == "bordure").size()
+	if kerbs != c.spots(c.phase).size():
+		msg = "les bordures sont livrées (%d)" % kerbs
+	_place_all(c, props, "bordure")
+	var left: int = props.all().filter(func(p: Prop) -> bool: return p.kind == "bordure").size()
+	if msg == "" and (c.phase != c.index_of("enrobe") or left != 0):
+		msg = "bordures posées : elles sont scellées (reste %d) et l'enrobé commence (phase %d)" % [left, c.phase]
+	for i in c.spots(c.phase).size():  # le rouleau passe partout
+		c.mark_done(i)
+	if msg == "" and c.phase != c.index_of("centre"):
+		msg = "enrobé roulé : le centre (phase %d)" % c.phase
+	c.begin("centre")  # la quête commence la phase : les jardinières sont livrées
+	_place_all(c, props, "fleurs")
+	if msg == "" and (not c.finished() or not c.fountain):
+		msg = "jardinières posées : le rond-point est fini, avec la fontaine (phase %d, fontaine %s)" % [c.phase, c.fountain]
+	var saved: Dictionary = c.snapshot()
+	w["world"].queue_free()
+	await tree.process_frame
+	if msg == "":
+		var again: Node3D = ChantierScript.new()
+		again.restore(saved)
+		if not again.finished() or not again.fountain:
+			msg = "repris d'une sauvegarde, le rond-point est toujours là (%s)" % saved
+		again.free()
+	return msg
+
+
+func test_sans_monique_pas_de_fontaine() -> String:
+	var w := _world()
+	var c: Node3D = w["c"]
+	c.begin("centre")
+	_place_all(c, w["props"], "fleurs")
+	var msg := "" if c.finished() and not c.fountain else "Monique n'est pas convaincue : un massif, pas de fontaine"
+	w["world"].queue_free()
 	await tree.process_frame
 	return msg
