@@ -1,0 +1,228 @@
+extends SceneTree
+## Planche d'essai de DA : 3 objets × 3 façons de les faire, sous la même lumière, deux angles chacun.
+## godot --path <projet> -s planche.gd -- <dossier des .glb du kit> <dossier des packs> <dossier de sortie>
+
+const PACK_COLORS = ["efe2c8", "f5ead4", "d8ccb5", "c8553d", "b84a35", "9c6b45", "7a5236", "4a5b78", "3a3f4a",
+	"f7f5ef", "2d55a5", "d8453a", "f08a24", "f2c230", "8c6a4a", "6fb36a", "8fc56f", "58a07a", "a79e90", "9cc27e", "5f8fb0"]
+
+var Ambiance_: GDScript
+var Painted_: GDScript
+var Palette_: GDScript
+var Village_: GDScript
+var VehicleStyle_: GDScript
+var HouseStyle_: GDScript
+var Shapes_: GDScript
+var kit_dir = ""
+var pack_dir = ""
+var out_dir = ""
+var stage: Node3D
+var cam: Camera3D
+
+
+func _initialize() -> void:
+	var a = OS.get_cmdline_user_args()
+	kit_dir = a[0]
+	pack_dir = a[1]
+	out_dir = a[2]
+	_run.call_deferred()
+
+
+func _run() -> void:
+	Ambiance_ = load("res://scripts/world/ambiance.gd")
+	Painted_ = load("res://scripts/core/painted.gd")
+	Palette_ = load("res://scripts/core/palette.gd")
+	Village_ = load("res://scripts/world/village.gd")
+	VehicleStyle_ = load("res://scripts/world/vehicle_style.gd")
+	HouseStyle_ = load("res://scripts/world/house_style.gd")
+	Shapes_ = load("res://scripts/core/shapes.gd")
+	var amb = Ambiance_.new()
+	root.add_child(amb)
+	amb.set_season("projet")
+	amb.set_hour(11.0, false)
+	var ground = MeshInstance3D.new()
+	var pm = PlaneMesh.new()
+	pm.size = Vector2(40, 40)
+	ground.mesh = pm
+	ground.material_override = Painted_.material(Palette_.GROUND)
+	root.add_child(ground)
+	cam = Camera3D.new()
+	cam.fov = 32.0
+	root.add_child(cam)
+	stage = Node3D.new()
+	root.add_child(stage)
+	var rows = {
+		"camionnette": [_van_now(), _kit("camionnette"), _pack("Starter-Kit-Racing/models/vehicle-truck-yellow.glb", 3.4, "x")],
+		"maison": [_house_now(), _kit("maison"), _pack("Starter-Kit-City-Builder/models/building-small-a.glb", 3.7, "x")],
+		"arbre": [_tree_now(), _kit("arbre"), _pack("Starter-Kit-Basic-Scene/sample/Mini Arena/Models/GLB format/tree.glb", 3.0, "y")],
+	}
+	print("modeles prets")
+	var cols = ["actuel", "kit", "pack"]
+	for row: String in rows:
+		for i in 3:
+			var n: Node3D = rows[row][i]
+			stage.add_child(n)
+			print(row, " ", i)
+			var box = _aabb(n)
+			for view: String in ["avant", "arriere"]:
+				_aim(box, view)
+				await process_frame
+				await process_frame
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_png("%s/%s_%s_%s.png" % [out_dir, row, cols[i], view])
+			stage.remove_child(n)
+			n.queue_free()
+	quit()
+
+
+func _aim(box: AABB, view: String) -> void:
+	var c = box.get_center()
+	var r = box.size.length() * 0.5
+	var dir = Vector3(0.75, 0.45, 1.0).normalized() if view == "avant" else Vector3(-0.8, 0.45, -1.0).normalized()
+	cam.position = c + dir * r / tan(deg_to_rad(cam.fov / 2.0)) * 1.05
+	cam.look_at(c, Vector3.UP)
+
+
+func _aabb(n: Node3D) -> AABB:
+	var out = AABB()
+	var first = true
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		var mi = m as MeshInstance3D
+		var t = Transform3D.IDENTITY
+		var x: Node = mi
+		while x != null and x != n:
+			t = (x as Node3D).transform * t
+			x = x.get_parent()
+		var b = n.transform * t * mi.get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	return out
+
+
+# ---------------------------------------------------------------- ce qui existe aujourd'hui
+
+func _van_now() -> Node3D:
+	var g = Node3D.new()
+	var van = Node3D.new()
+	van.scale = Vector3.ONE * Village_.VAN_SCALE
+	g.add_child(van)
+	VehicleStyle_.van(van)
+	Shapes_.cbox(van, Vector3(1.4, 0.1, 0.02), Vector3(-0.2, 0.42, 0.495), Palette_.BLUE, 0.005)
+	return g
+
+
+func _house_now() -> Node3D:
+	var g = Node3D.new()
+	HouseStyle_.build(g, 2.6 * Village_.HOUSE_SCALE, 2.0 * Village_.HOUSE_SCALE, Color("f3e2c4"), 0)
+	return g
+
+
+func _tree_now() -> Node3D:
+	var v = Village_.new()
+	v._tree_shape(Vector3.ZERO, 1.0, Palette_.LEAVES[0], 0.0, 0.3)
+	var g = Node3D.new()
+	for c in v.get_children():
+		v.remove_child(c)
+		g.add_child(c)
+	v.free()
+	return g
+
+
+# ---------------------------------------------------------------- le kit Blender : « c_<hex> » → matière peinte
+
+func _load(path: String) -> Node3D:
+	var doc = GLTFDocument.new()
+	var st = GLTFState.new()
+	if doc.append_from_file(path, st) != OK:
+		push_error("illisible : " + path)
+		return Node3D.new()
+	return doc.generate_scene(st) as Node3D
+
+
+func _kit(name: String) -> Node3D:
+	var n = _load(kit_dir + "/" + name + ".glb")
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		var mi = m as MeshInstance3D
+		for s in mi.mesh.get_surface_count():
+			var mat = mi.mesh.surface_get_material(s)
+			var nm = mat.resource_name if mat != null else ""
+			if nm.begins_with("c_"):
+				mi.set_surface_override_material(s, Painted_.material(Color(nm.substr(2)), false))
+	return n
+
+
+# ---------------------------------------------------------------- un pack libre (Kenney), repeint à la palette
+
+func _pack(rel: String, target: float, axis: String) -> Node3D:
+	var n = _load(pack_dir + "/" + rel)
+	var cm = Image.load_from_file((pack_dir + "/" + rel).get_base_dir() + "/Textures/colormap.png")
+	if cm == null:
+		cm = Image.load_from_file((pack_dir + "/" + rel).get_base_dir() + "/colormap.png")
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		var mi = m as MeshInstance3D
+		mi.mesh = _recolor(mi.mesh, cm)
+	var holder = Node3D.new()
+	holder.add_child(n)
+	var box = _aabb(holder)
+	var size = box.size.y if axis == "y" else maxf(box.size.x, box.size.z)
+	holder.scale = Vector3.ONE * (target / maxf(size, 0.001))
+	return holder
+
+
+## Repeint sommet par sommet : la couleur de la palette de Kenney sous chaque sommet, ramenée à la nôtre ; la matière
+## peinte (texture de pinceau) par-dessus.
+func _recolor(mesh: Mesh, cm: Image) -> Mesh:
+	var out = ArrayMesh.new()
+	if cm != null and cm.is_compressed():
+		cm.decompress()
+	for s in mesh.get_surface_count():
+		var arr: Array = mesh.surface_get_arrays(s)
+		var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+		var n: int = (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		var cols = PackedColorArray()
+		cols.resize(n)
+		for i in n:
+			var c = Color.WHITE
+			if cm != null and uvs.size() == n:
+				c = cm.get_pixel(clampi(int(fposmod(uvs[i].x, 1.0) * cm.get_width()), 0, cm.get_width() - 1),
+					clampi(int(fposmod(uvs[i].y, 1.0) * cm.get_height()), 0, cm.get_height() - 1))
+			cols[i] = _nearest(c)
+		arr[Mesh.ARRAY_COLOR] = cols
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var mat = (Painted_.material(Color.WHITE, false) as StandardMaterial3D).duplicate()
+		mat.vertex_color_use_as_albedo = true
+		out.surface_set_material(s, mat)
+	return out
+
+
+## La couleur moyenne d'une surface : sa texture (palette de Kenney) aux UV de ses sommets, ou sa couleur.
+func _mean_color(mesh: Mesh, s: int, cm: Image) -> Color:
+	var mat = mesh.surface_get_material(s) as BaseMaterial3D
+	if mat == null:
+		return Color.WHITE
+	var img: Image = mat.albedo_texture.get_image() if mat.albedo_texture != null else cm
+	if img == null:
+		return mat.albedo_color
+	if img.is_compressed():
+		img.decompress()
+	var uvs: PackedVector2Array = mesh.surface_get_arrays(s)[Mesh.ARRAY_TEX_UV]
+	var sum = Color(0, 0, 0)
+	var k = 0
+	for i in range(0, uvs.size(), maxi(1, uvs.size() / 200)):
+		var uv = uvs[i]
+		var px = img.get_pixel(clampi(int(fposmod(uv.x, 1.0) * img.get_width()), 0, img.get_width() - 1),
+			clampi(int(fposmod(uv.y, 1.0) * img.get_height()), 0, img.get_height() - 1))
+		sum += px
+		k += 1
+	return Color(sum.r / k, sum.g / k, sum.b / k) * mat.albedo_color if k > 0 else mat.albedo_color
+
+
+func _nearest(c: Color) -> Color:
+	var best = Color.WHITE
+	var bd = INF
+	for h: String in PACK_COLORS:
+		var p = Color(h)
+		var d = Vector3(p.r - c.r, p.g - c.g, p.b - c.b).length()
+		if d < bd:
+			bd = d
+			best = p
+	return best
