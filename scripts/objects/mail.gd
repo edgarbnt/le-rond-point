@@ -309,6 +309,18 @@ static func letter_for(doc_type: String, boxes: Dictionary, verdict: Dictionary,
 		"corps": "\n".join(body), "demande": str(best.get("demande", "")).format(params), "regles": best.get("regles", [])}
 
 
+## Les cases d'un document qui revient (pur) : une case fausse qui porte « si_faux_vider » vide ces cases-là (la
+## convention signée sans habilitation revient à refaire parapher et signer).
+static func to_redo(doc_type: String, boxes: Dictionary) -> Dictionary:
+	var out := boxes.duplicate(true)
+	for c: Dictionary in Documents.get_type(doc_type).get("cases", []):
+		if (boxes.get(c["id"], {}) as Dictionary).get("etat", "vide") != "faux":
+			continue
+		for id: String in c.get("si_faux_vider", []):
+			out[id] = {"etat": "vide"}
+	return out
+
+
 static func _labels(doc_type: String, ids: Array) -> String:
 	var names := []
 	for c: Dictionary in Documents.get_type(doc_type).get("cases", []):
@@ -346,8 +358,8 @@ func _deliver(item: Dictionary) -> void:
 		return
 	var faulty: Dictionary = items[int(verdict.get("piece", 0))]
 	var letter := letter_for(faulty["doc_type"], faulty["boxes"], verdict, _letters)
-	for it: Dictionary in items:  # tout revient, la lettre par-dessus
-		props.spawn_document(it["doc_type"], at, {}, it["family"], {"etat_cases": it["boxes"]})
+	for it: Dictionary in items:  # tout revient, la lettre par-dessus (les cases à refaire, vidées : ticket #104)
+		props.spawn_document(it["doc_type"], at, {}, it["family"], {"etat_cases": to_redo(it["doc_type"], it["boxes"])})
 		at += Vector3.UP * 0.05
 	props.spawn_document("lettre_retour", at, {}, "rouge", {"lettre": letter})
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState

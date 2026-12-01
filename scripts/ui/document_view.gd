@@ -189,6 +189,8 @@ func _hint() -> String:
 			return "Maintenir [T] : la plume trace… relâcher au bon moment"
 		"tampon":
 			return "[T] : tamponner quand le curseur est sur la case"
+		"paraphes":
+			return "[T] : parapher la page avant qu'elle ne tourne (sans en sauter)"
 		"champ":
 			return "◀ ▶ choisir · [T] écrire"
 	return "[T] avec le stylo ou le tampon : remplir · [V] ranger la feuille"
@@ -223,6 +225,37 @@ func _draw_game() -> void:
 			draw_line(r.position + Vector2(10, r.size.y * 0.6), r.position + Vector2(10 + (r.size.x - 20) * k, r.size.y * 0.6 + sin(k * 20.0) * 6.0), BLUE, 2.5)
 			var tick := bar.position.x + bar.size.x * k  # où en est la plume : relâcher dans le vert
 			draw_line(Vector2(tick, bar.position.y - 5), Vector2(tick, bar.end.y + 5), BLUE, 3.0)
+		"paraphes":  # la pile des pages : la page ouverte, les paraphes posés, les pages sautées (ticket #104)
+			var box: String = game["box"]
+			if _bottom_rects.has(box):
+				draw_rect(_bottom_rects[box], Palette.MARKER, false, 3.0)
+			var pages := int(game["pages"])
+			var page := int(game["page"])
+			var w := 28.0
+			var gap := 5.0
+			var x0 := (SIZE.x - pages * w - (pages - 1) * gap) / 2.0
+			var y0 := SIZE.y * 0.42
+			var card := Rect2(Vector2(x0 - 16, y0 - 34), Vector2(pages * (w + gap) - gap + 32, w * 1.4 + 58))
+			draw_rect(Rect2(card.position + Vector2(3, 4), card.size), Color(0, 0, 0, 0.15))
+			draw_rect(card, PAPER)
+			draw_rect(card, INK, false, 1.5)
+			draw_string(Fonts.typewriter(), card.position + Vector2(12, 20), "Page %d / %d" % [mini(page + 1, pages), pages],
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 14, INK)
+			var marks: Array = game.get("marques", [])
+			for i in pages:
+				var r := Rect2(Vector2(x0 + i * (w + gap), y0), Vector2(w, w * 1.4))
+				var turned := i < page
+				draw_rect(r, Color("fbf8f0") if not turned else Color("efe7d6"))
+				draw_rect(r, Palette.MARKER if i == page else Color(INK, 0.5), false, 3.0 if i == page else 1.0)
+				if turned and i < marks.size() and bool(marks[i]):  # le paraphe, à l'encre bleue
+					draw_polyline(PackedVector2Array([r.position + Vector2(5, 28), r.position + Vector2(10, 18),
+						r.position + Vector2(15, 30), r.position + Vector2(23, 16)]), BLUE, 2.5)
+				elif turned:  # sautée : hachurée en rouge
+					_hatch(r)
+			if page < pages:  # le temps qui reste avant que la page tourne
+				var k := 1.0 - clampf(float(game["t"]) / DocGames.PARAPH_PAGE_TIME, 0.0, 1.0)
+				var bar := Rect2(Vector2(x0 + page * (w + gap), y0 + w * 1.4 + 6), Vector2(w * k, 5))
+				draw_rect(bar, Color(Palette.PLAYER_COLORS[2], 0.8))
 		"champ":
 			var box: String = game["box"]
 			if not _field_rects.has(box):

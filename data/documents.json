@@ -1,5 +1,5 @@
 {
-  "_doc": "Types de documents (ticket #58), repris de docs/fiches/02-le-projet.md. famille : chemise du code couleur (docs/direction-artistique.md). cases : type champ (texte à remplir), signature (qui signe), tampon (quel tampon : recu, vu, officiel), date, agrafe, mention (ex. « transmise en préfecture »). regles : identifiants de data/regles.json (la règle réelle derrière le document). propositions (champ) : les trois choix du mini-jeu « remplir un champ » ; valables : ceux qui sont justes (par défaut : tous). lettre (facultatif) : un document qui est une lettre (expediteur, objet, corps, demande, tampon), affiché comme une lettre de retour.",
+  "_doc": "Types de documents (ticket #58), repris de docs/fiches/02-le-projet.md. famille : chemise du code couleur (docs/direction-artistique.md). cases : type champ (texte à remplir), signature (qui signe), tampon (quel tampon : recu, vu, officiel), date, agrafe, mention (ex. « transmise en préfecture »). regles : identifiants de data/regles.json (la règle réelle derrière le document). propositions (champ) : les trois choix du mini-jeu « remplir un champ » ; valables : ceux qui sont justes (par défaut : tous). lettre (facultatif) : un document qui est une lettre (expediteur, objet, corps, demande, tampon), affiché comme une lettre de retour. pages (signature) : des paraphes, un par page (mini-jeu des paraphes, ticket #104). auto (mention) : remplie par le jeu quand le document est signé (vote_conseil : la délibération du conseil, s'il a voté). si_faux_vider : quand le document revient parce que cette case est fausse, ces cases sont à refaire (vidées).",
   "documents": [
     {
       "id": "estimation",
@@ -335,6 +335,59 @@
         }
       ],
       "regles": []
+    },
+    {
+      "id": "convention",
+      "titre": "Convention avec le Département : giratoire RD 12 / VC 3",
+      "famille": "jaune",
+      "cases": [
+        {
+          "id": "paraphes",
+          "type": "signature",
+          "attendu": "maire",
+          "pages": 12,
+          "libelle": "Paraphes (12 pages)",
+          "si_faux_vider": [
+            "paraphes"
+          ]
+        },
+        {
+          "id": "signature",
+          "type": "signature",
+          "attendu": "maire",
+          "libelle": "Signature du maire"
+        },
+        {
+          "id": "habilitation",
+          "type": "mention",
+          "auto": "vote_conseil",
+          "libelle": "Vu la délibération du conseil municipal du",
+          "si_faux_vider": [
+            "paraphes",
+            "signature",
+            "habilitation"
+          ]
+        }
+      ],
+      "regles": [
+        "convention-departement"
+      ]
+    },
+    {
+      "id": "convention_recue",
+      "titre": "Accusé de réception de la convention",
+      "famille": "jaune",
+      "cases": [],
+      "regles": [
+        "convention-departement"
+      ],
+      "lettre": {
+        "expediteur": "Département",
+        "objet": "Convention giratoire RD 12 / VC 3 : bien reçue",
+        "corps": "Madame, Monsieur le Maire,\nJ'accuse réception de la convention signée et paraphée, douze pages sur douze. Le Département en prend bonne note.\nLes travaux sur la RD 12 devront respecter notre règlement de voirie, que je vous invite à relire d'ici là. Il ne fait que 400 pages.\nO. Bitumier, responsable des routes",
+        "demande": "",
+        "tampon": "REÇU"
+      }
     }
   ]
 }

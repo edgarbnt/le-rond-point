@@ -354,6 +354,10 @@ func start_game(props: Props) -> bool:
 	elif tool.kind == "stylo":
 		for c: Dictionary in t.get("cases", []):
 			var empty: bool = (doc.boxes.get(c["id"], {}) as Dictionary).get("etat", "vide") == "vide"
+			if empty and c["type"] == "signature" and c.has("pages"):  # les paraphes : une page après l'autre (#104)
+				game = {"kind": "paraphes", "doc": doc, "box": c["id"], "pages": int(c["pages"]), "page": 0, "paraphees": 0,
+					"sautees": 0, "t": 0.0}
+				break
 			if empty and c["type"] == "signature":
 				game = {"kind": "signature", "doc": doc, "box": c["id"], "t": 0.0, "hold": 0.0, "holding": true}
 				break
@@ -396,6 +400,10 @@ func _game_input(event: InputEvent, props: Props) -> void:
 		"tampon":
 			if event.is_action_pressed("use"):
 				_resolve_stamp(props)
+		"paraphes":
+			if event.is_action_pressed("use"):
+				game.merge(DocGames.paraph_press(game, int(game["pages"])), true)
+				_end_paraphs(props)
 		"champ":
 			var options: Array = (game["case"] as Dictionary)["propositions"]
 			if event.is_action_pressed("move_left") or event.is_action_pressed("ui_left"):
@@ -423,7 +431,22 @@ func _update_game(props: Props, delta: float) -> void:
 			_finish(props, "travers", _signer())
 	elif game["kind"] == "tampon" and float(game["t"]) >= DocGames.STAMP_TIMEOUT:
 		_resolve_stamp(props)  # le tampon s'abat tout seul
+	elif game["kind"] == "paraphes":
+		game["t"] = float(game["t"]) - delta  # (« t » est ici le temps passé sur la page ouverte : paraph_tick l'avance)
+		game.merge(DocGames.paraph_tick(game, delta, int(game["pages"])), true)
+		_end_paraphs(props)
+		if not in_game():
+			return
 	_share_game()
+
+
+## Les paraphes : à la dernière page, la case est remplie (une page sautée : la convention reviendra).
+func _end_paraphs(props: Props) -> void:
+	var pages := int(game["pages"])
+	if int(game["page"]) < pages:
+		return
+	var skipped := int(game["sautees"])
+	_finish(props, DocGames.paraph_result(skipped), DocGames.paraph_value(skipped, pages, _signer()))
 
 
 func _resolve_stamp(props: Props) -> void:

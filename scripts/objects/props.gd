@@ -451,8 +451,42 @@ func fill(peer: int, id: String, box: String, state: String, value: String) -> b
 		state = "travers"  # seul le maire signe (ticket #92) : les autres imitent sa signature, de travers
 		Log.info("documents", "Joueur %d imite la signature du maire" % peer)
 	doc.fill_box(box, state, peer, value)
+	fill_auto(doc)
 	Log.info("documents", "Joueur %d remplit « %s » de %s : %s (%s)" % [peer, box, id, value.replace("\n", " "), state])
 	return true
+
+
+## Hôte : les cases que le jeu remplit lui-même (« auto »), dès qu'une signature est posée (ticket #104) :
+## « vote_conseil » cite la délibération du conseil, s'il a voté ; sinon elle est fausse (signée sans habilitation).
+func fill_auto(doc: Prop) -> void:
+	var signed := false
+	for c: Dictionary in Documents.get_type(doc.doc_type).get("cases", []):
+		if c["type"] == "signature" and (doc.boxes.get(c["id"], {}) as Dictionary).get("etat", "vide") != "vide":
+			signed = true
+	if not signed:
+		return
+	for c: Dictionary in Documents.get_type(doc.doc_type).get("cases", []):
+		if str(c.get("auto", "")) != "vote_conseil" or (doc.boxes.get(c["id"], {}) as Dictionary).get("etat", "vide") != "vide":
+			continue
+		var vote := council_vote()
+		if vote != "":
+			doc.fill_box(c["id"], "ok", 0, vote)
+		else:
+			doc.fill_box(c["id"], "faux", 0, "(aucune)")
+		Log.info("documents", "%s : %s" % [doc.prop_id, "vise la délibération du " + vote if vote != "" else "signée avant le vote du conseil"])
+
+
+## Hôte : la date de la délibération votée par le conseil (« 18/09/2026 »), ou "" s'il n'a pas encore voté.
+## En attendant la séance du conseil (ticket #105) : une délibération dont la case « vote » est remplie et juste.
+func council_vote() -> String:
+	for p in all():
+		if p.is_document() and p.doc_type == "deliberation":
+			var v: Dictionary = p.boxes.get("vote", {})
+			if v.get("etat", "vide") in ["ok", "travers"]:
+				var state := get_tree().get_first_node_in_group("etat_partie") as GameState if is_inside_tree() else null
+				var d := (state.date if state != null else "2026-09-18").split("-")
+				return "%s/%s/%s" % [d[2], d[1], d[0]]
+	return ""
 
 
 ## Ce joueur a-t-il ce pouvoir exclusif ? (son rôle, ou un rôle qu'il cumule ; sans équipe, par exemple en test : oui)

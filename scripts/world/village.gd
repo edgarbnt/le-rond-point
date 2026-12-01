@@ -719,9 +719,40 @@ func _build_new_places() -> void:
 	for t: Vector2 in [Vector2(15.4, 4.5), Vector2(18.6, 4.5)]:  # la terrasse, au bord de la route
 		_cafe_table(Vector3(t.x, 0, t.y), self)
 	_path(Vector3(17.0, 0, cafe_face), 4.4)
+	_build_departement()
 	for tr: Array in [[-20.5, -10.0], [-17.0, -19.0], [-2.5, -21.0], [20.0, -6.0], [12.0, -19.0], [-21.0, 15.0], [20.5, 14.0],
 			[2.0, 21.5], [-9.0, 21.0], [14.0, 19.5]]:  # quelques arbres de plus autour
 		_extra_tree(Vector3(tr[0], 0, tr[1]))
+
+
+## La Maison du Département, tout au bout de la RD 12 vers l'ouest (ticket #104, fiche 02) : le bureau de Mme Bitumier,
+## son règlement de voirie de 400 pages, et un panneau de giratoire au mur (elle adore les ronds-points).
+const DEPARTEMENT := Vector3(-22.0, 0, -1.6)
+
+
+func _build_departement() -> void:
+	var gap := HouseStyle.GAP
+	var b := _building("MaisonDuDepartement", DEPARTEMENT, 0.0, Vector2(5.0, 3.6), 2.8, Color("d8e2ec"), Palette.ROOF_DARK,
+		"MAISON DU DÉPARTEMENT")
+	var desk := box(Vector3(1.6, 0.75, 0.6), Vector3(0, 0.375, -0.4), Palette.WOOD_DARK, false, b.inside)  # le bureau
+	desk.name = "Bureau"
+	_solid_local(b, Vector3(1.6, 0.75, 0.6), Vector3(0, 0.375, -0.4))
+	var rules := box(Vector3(0.14, 0.34, 0.3), Vector3(0.5, 0.75 + gap + 0.17, -0.45), Palette.BLUE, false, b.inside)
+	rules.name = "Reglement de voirie"  # 400 pages
+	box(Vector3(0.3, 0.02, 0.22), Vector3(-0.3, 0.75 + gap + 0.01, -0.35), Palette.PAPER, false, b.inside)  # un formulaire
+	var back := -1.8 + Building.WALL_T / 2.0  # la face intérieure du mur du fond
+	var sign_node := Node3D.new()  # le panneau de giratoire, accroché au mur du fond : un objet
+	sign_node.name = "Panneau giratoire"
+	sign_node.position = Vector3(0, 1.75, back + gap)
+	b.inside.add_child(sign_node)
+	DecorCheck.weld(sign_node)
+	var disc := cylinder(0.32, 0.32, 0.03, 20, Vector3(0, 0, 0.015), Palette.BLUE, sign_node)
+	disc.rotation.x = PI / 2.0
+	for i in 3:  # les trois flèches blanches du giratoire, peintes sur le disque
+		var arrow := box(Vector3(0.05, 0.16, 0.012), Vector3(sin(i * TAU / 3.0) * 0.15, cos(i * TAU / 3.0) * 0.15, 0.036), Palette.WHITE, false, sign_node)
+		arrow.rotation.z = -i * TAU / 3.0 + PI / 2.0
+	npc("bitumier", DEPARTEMENT + Vector3(0, 0, -1.15), 0.0, Color("6d5f8a"), Color("b8b0a6"), {"hair_style": "bun", "glasses": true})
+	_path(Vector3(DEPARTEMENT.x, 0, DEPARTEMENT.z + 1.8 + Building.WALL_T / 2.0), 1.6)  # jusqu'à la RD 12
 
 
 func _building(n: String, at: Vector3, yaw: float, footprint: Vector2, h: float, wall: Color, roof_c: Color, sign: String) -> Building:

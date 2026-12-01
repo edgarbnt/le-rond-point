@@ -240,6 +240,7 @@ func _ready() -> void:
 		roster.mode = str(_args["mode"])
 	add_child(TrafficCount.new())
 	add_child(Photocopier.new())
+	add_child(Departement.new())  # « Departement » : le guichet de Mme Bitumier (ticket #104)
 	add_child(Council.new())  # « Conseil » : les conseillers municipaux et leurs jauges (ticket #103)
 	add_child(Relations.new())  # « Relations » : ce que chaque habitant pense de chaque joueur (ticket #124)
 	add_child(SideQuests.new())  # « QuetesSecondaires » : les quêtes à découvrir (ticket #127)

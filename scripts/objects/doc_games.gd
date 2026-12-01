@@ -35,3 +35,48 @@ static func stamp_result(cursor: float, start: float, end: float) -> String:
 static func field_result(case_def: Dictionary, choice: String) -> String:
 	var valid: Array = case_def.get("valables", case_def.get("propositions", []))
 	return "ok" if valid.has(choice) else "faux"
+
+
+# ---------------------------------------------------------------- les paraphes (ticket #104, fiche 02)
+
+const PARAPH_PAGE_TIME := 0.45  ## chaque page tourne toute seule au bout de ce temps : on paraphe avant (12 pages ≈ 5 s)
+
+
+## Parapher : chaque appui paraphe la page ouverte et tourne la page ; une page qui tourne toute seule est sautée.
+## L'état de la partie (pur) après `delta` secondes : {page, paraphees, sautees, t (temps sur la page),
+## marques (pour chaque page tournée : paraphée ou non)}.
+static func paraph_tick(state: Dictionary, delta: float, pages: int) -> Dictionary:
+	var s := state.duplicate(true)
+	if int(s.get("page", 0)) >= pages:
+		return s
+	s["t"] = float(s.get("t", 0.0)) + delta
+	if float(s["t"]) >= PARAPH_PAGE_TIME:  # la page tourne sans paraphe
+		s["sautees"] = int(s.get("sautees", 0)) + 1
+		s["marques"] = (s.get("marques", []) as Array) + [false]
+		s["page"] = int(s.get("page", 0)) + 1
+		s["t"] = 0.0
+	return s
+
+
+## Un appui : la page ouverte est paraphée, on passe à la suivante.
+static func paraph_press(state: Dictionary, pages: int) -> Dictionary:
+	var s := state.duplicate(true)
+	if int(s.get("page", 0)) >= pages:
+		return s
+	s["paraphees"] = int(s.get("paraphees", 0)) + 1
+	s["marques"] = (s.get("marques", []) as Array) + [true]
+	s["page"] = int(s.get("page", 0)) + 1
+	s["t"] = 0.0
+	return s
+
+
+## Le résultat : « ok » sans page sautée ; sinon « faux » (le Département la renverra : « sans en sauter »).
+static func paraph_result(skipped: int) -> String:
+	return "ok" if skipped == 0 else "faux"
+
+
+## Ce qui est écrit dans la case : les initiales du signataire, ou ce qui manque (cité par la lettre de retour).
+static func paraph_value(skipped: int, pages: int, signer: String) -> String:
+	if skipped == 0:
+		return signer
+	return "%d page%s sur %d sans paraphe" % [skipped, "s" if skipped > 1 else "", pages]

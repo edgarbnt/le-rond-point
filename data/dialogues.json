@@ -45,6 +45,10 @@
     },
     "bureau_de_vote": {
       "nom": "Le bureau de vote"
+    },
+    "bitumier": {
+      "nom": "Mme Bitumier",
+      "fonction": "routes du Département"
     }
   },
   "repliques": {
@@ -362,6 +366,25 @@
     "cafe_jean_pierre_merci": {
       "lignes": [
         "Merci pour le café. Je voterai contre quand même. Mais avec le sourire."
+      ]
+    },
+    "bitumier_rendez_vous": {
+      "personnage": "bitumier",
+      "lignes": [
+        "Un giratoire sur la RD 12 ? Ah. J'adore les ronds-points. Je déteste les ronds-points mal faits.",
+        "La RD 12 est au Département : il nous faut une convention. La voici, douze pages. Le maire la paraphe et la signe, mais APRÈS le vote du conseil."
+      ]
+    },
+    "bitumier_remise": {
+      "personnage": "bitumier",
+      "lignes": [
+        "Je la fais enregistrer. Vous aurez notre réponse au courrier."
+      ]
+    },
+    "bitumier_deja": {
+      "personnage": "bitumier",
+      "lignes": [
+        "Vous avez déjà la convention. Douze pages, un paraphe par page. Et le règlement de voirie, vous l'avez lu ?"
       ]
     }
   }

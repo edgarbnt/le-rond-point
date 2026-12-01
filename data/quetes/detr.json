@@ -1,5 +1,5 @@
 {
-  "_description": "La quête DETR (ticket #65), portée du prototype et fidèle à la fiche 02 (étapes 1 et 8 : faire estimer le projet, constituer et déposer le dossier DETR). Simplifications tant que le conseil municipal n'existe pas (P9) : la délibération est un document à faire signer, puis à transmettre par la plateforme. Format : docs/quetes.md.",
+  "_description": "La quête DETR (ticket #65), portée du prototype et fidèle à la fiche 02 (étapes 1 et 8 : faire estimer le projet, constituer et déposer le dossier DETR). Simplifications tant que le conseil municipal n'existe pas (P9) : la délibération est un document à faire signer, puis à transmettre par la plateforme. Format : docs/quetes.md. Ticket #104 : le rendez-vous au Département (Mme Bitumier remet la convention) et la convention signée après le vote, renvoyée au Département.",
   "id": "detr",
   "titre": "La demande de subvention (DETR)",
   "etapes": [
@@ -44,16 +44,26 @@
             "nom": "convocation_distribuee",
             "nombre": 6
           }
+        },
+        {
+          "id": "rendez_vous_departement",
+          "texte": "Prendre rendez-vous au Département (au bout de la RD 12)",
+          "condition": {
+            "type": "evenement",
+            "nom": "rendez_vous_departement"
+          }
         }
       ],
       "regles": [
         "detr-pieces",
-        "convocation-3-jours-francs"
+        "convocation-3-jours-francs",
+        "convention-departement"
       ],
       "indices": [
         "M. Calculo veut savoir combien de véhicules passent au carrefour, et où il est exactement.",
         "L'agent pose le tuyau compteur en travers de la RD 12, puis compte au clicker sur la chaise pliante. Le plan de situation s'imprime à l'ordinateur (ou traîne près du carrefour).",
-        "La convocation du conseil est au secrétariat : l'ordre du jour, la signature du maire, la photocopieuse, puis une dans chaque boîte aux lettres. Ou un courriel, depuis l'ordinateur."
+        "La convocation du conseil est au secrétariat : l'ordre du jour, la signature du maire, la photocopieuse, puis une dans chaque boîte aux lettres. Ou un courriel, depuis l'ordinateur.",
+        "Mme Bitumier, du Département, attend la commune à la Maison du Département, tout au bout de la RD 12, à l'ouest. C'est loin : c'est le but."
       ],
       "a_la_fin": [],
       "au_debut": [
@@ -142,6 +152,15 @@
               }
             ]
           }
+        },
+        {
+          "id": "convention",
+          "texte": "Faire signer la convention et la renvoyer au Département",
+          "condition": {
+            "type": "envoyer",
+            "document": "convention",
+            "reponse": "convention_recue"
+          }
         }
       ],
       "regles": [
@@ -149,12 +168,14 @@
         "participation-20",
         "non-commencement",
         "deliberation-executoire",
-        "arrete-attributif"
+        "arrete-attributif",
+        "convention-departement"
       ],
       "indices": [
         "Une demande de subvention, c'est un dossier complet : sept pièces, toutes remplies, signées et tamponnées.",
         "Une délibération n'a d'effet qu'une fois transmise au contrôle de légalité : posez-la d'abord sur l'ordinateur.",
-        "Posez les pièces une à une sur le bureau de l'ordinateur. Et si la plateforme fait des siennes, reposez."
+        "Posez les pièces une à une sur le bureau de l'ordinateur. Et si la plateforme fait des siennes, reposez.",
+        "La convention du Département se paraphe page par page et se signe une fois que le conseil a voté. Puis elle repart : bannette « départ », ou en main propre à Mme Bitumier."
       ],
       "a_la_fin": [
         {

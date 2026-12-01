@@ -84,6 +84,61 @@
       ],
       "demande": "Vérifier à qui l'envoyer, et quand.",
       "regles": []
+    },
+    {
+      "id": "signature_sans_habilitation",
+      "expediteur": "Département",
+      "quand": {
+        "probleme": "faux",
+        "document": "convention",
+        "case": "habilitation"
+      },
+      "objet": "Convention : signature sans habilitation",
+      "corps": [
+        "Madame, Monsieur le Maire,",
+        "La convention nous revient signée, ce dont je vous remercie. Hélas, elle a été signée avant que le conseil municipal n'autorise le maire à le faire : elle ne vise aucune délibération.",
+        "Je vous la retourne. Merci de la faire signer de nouveau, une fois la délibération votée. Toutes les pages, naturellement.",
+        "O. Bitumier, responsable des routes"
+      ],
+      "demande": "Faire voter le conseil, puis refaire parapher et signer la convention.",
+      "regles": [
+        "convention-departement"
+      ]
+    },
+    {
+      "id": "paraphes_manquants",
+      "expediteur": "Département",
+      "quand": {
+        "probleme": "faux",
+        "document": "convention",
+        "case": "paraphes"
+      },
+      "objet": "Convention : paraphes manquants",
+      "corps": [
+        "Madame, Monsieur le Maire,",
+        "Votre convention nous est parvenue incomplète ({faux}). Je ne signe pas une convention dont une page n'est pas paraphée : qui sait ce qu'on aurait pu glisser dedans.",
+        "Je vous la retourne pour que le maire paraphe toutes les pages, sans en sauter.",
+        "O. Bitumier, responsable des routes"
+      ],
+      "demande": "Parapher les 12 pages, puis renvoyer la convention.",
+      "regles": []
+    },
+    {
+      "id": "convention_incomplete",
+      "expediteur": "Département",
+      "quand": {
+        "probleme": "manque",
+        "document": "convention"
+      },
+      "objet": "Convention incomplète",
+      "corps": [
+        "Madame, Monsieur le Maire,",
+        "La convention qui nous est parvenue n'est pas complète. Il manque : {manque}.",
+        "Je vous la retourne. Le règlement de voirie compte 400 pages ; votre convention n'en compte que 12, elles peuvent bien être remplies.",
+        "O. Bitumier, responsable des routes"
+      ],
+      "demande": "Compléter : {manque}, puis renvoyer la convention.",
+      "regles": []
     }
   ]
 }
