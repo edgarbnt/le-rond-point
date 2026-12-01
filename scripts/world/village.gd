@@ -471,7 +471,6 @@ func _build_calculo() -> void:
 	van.scale = Vector3.ONE * VAN_SCALE  # à l'échelle des personnages (ticket #116)
 	add_child(van)
 	VehicleStyle.van(van)  # visuel B : caisse arrondie, capot, phares, pare-chocs, roues à jante (ticket #154)
-	Shapes.cbox(van, Vector3(1.4, 0.1, 0.02), Vector3(-0.2, 0.42, 0.495), Palette.BLUE, 0.005)  # bande bleue
 	label("CALCULO & ASSOCIÉS", Vector3(-0.2, 0.8, 0.5), 26, Palette.BLUE, van)
 	label("bureau d'études", Vector3(-0.2, 0.68, 0.5), 18, Palette.INK, van, Fonts.text())
 	_solid(Vector3(2.1, 1.0, 1.0) * VAN_SCALE, van.position + Vector3(0.1 * VAN_SCALE, 0.5 * VAN_SCALE, 0))

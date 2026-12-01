@@ -104,10 +104,33 @@ func test_tous_les_assemblages_se_controlent() -> String:
 
 
 func test_les_regles_voient_ce_qui_manque() -> String:
-	var root: Node3D = DA.build("voiture_bleue")
-	root.find_child("PareChocsAvant", true, false).free()  # on enlève le pare-chocs avant…
-	var lamp: Node3D = root.find_child("Phare0", true, false)
-	lamp.position.z += 0.6  # … et on recule un phare
-	var e: Array = DC.check_rules(root, DA.RULES["voiture_bleue"])
+	var root := Node3D.new()  # un petit assemblage : une caisse, un phare reculé, et pas de pare-chocs
+	var body := MeshInstance3D.new()
+	body.name = "Caisse"
+	var bm := BoxMesh.new()
+	bm.size = Vector3(1, 0.5, 2)
+	body.mesh = bm
+	root.add_child(body)
+	var lamp := MeshInstance3D.new()
+	lamp.name = "Phare0"
+	var lm := BoxMesh.new()
+	lm.size = Vector3(0.1, 0.1, 0.05)
+	lamp.mesh = lm
+	lamp.position = Vector3(0.3, 0, -0.4)  # 60 cm derrière l'avant (-1)
+	root.add_child(lamp)
+	var e: Array = DC.check_rules(root, {"requis": {"PareChocsAvant": 1, "Phare": 2}, "avant": Vector3(0, 0, -1)})
 	root.free()
 	return "" if _types(e).has("manque") and _types(e).has("phares") else "pare-chocs manquant, phare reculé : %s" % [e]
+
+
+func test_les_phares_d_un_vehicule_du_kit_sont_devant() -> String:
+	for name: String in ["voiture_bleue", "camionnette", "tracteur", "camion", "voiture_sans_permis"]:
+		var root: Node3D = DA.build(name)
+		var e: Array = DC.check_rules(root, DA.RULES[name])
+		var depths: Array = DC.lamp_depths(root, DA.RULES[name]["avant"], 0.0)
+		root.free()
+		if depths.is_empty():
+			return "%s : ses phares (couleur fff3c4) sont introuvables" % name
+		if _types(e).has("phares"):
+			return "%s : monté à l'envers ? %s" % [name, e]
+	return ""
