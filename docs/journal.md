@@ -3,6 +3,12 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Plein écran (ticket #215)
+
+**Retour de l'auteur** : « la fenêtre est toute petite ». Le jeu démarre en plein écran (sans bordure) ; F11 bascule
+plein écran / fenêtre, et le choix est retenu (`user://reglages.cfg`). Les tests et captures gardent leur taille de
+fenêtre. Rappel dans le menu.
+
 ## 01/12/2026 · Export Linux (ticket #212)
 
 **Décision de l'auteur** : il joue sous Windows et sous Linux ; d'abord le plus simple, Linux (vérifiable ici).

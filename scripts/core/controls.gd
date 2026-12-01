@@ -24,9 +24,48 @@ const KEYS := {
 	"debug_hour": [KEY_F5],
 	"debug_season": [KEY_F6],
 	"debug_objective": [KEY_F7],
+	"fullscreen": [KEY_F11],  ## plein écran ou fenêtre (ticket #215), retenu dans user://reglages.cfg
 	"camera_left": [],
 	"camera_right": [],
 }
+
+
+const SETTINGS := "user://reglages.cfg"
+
+
+func _ready() -> void:
+	if _automated():
+		return  # tests et captures : la fenêtre garde la taille demandée
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)
+	set_fullscreen(bool(cfg.get_value("affichage", "plein_ecran", true)), false)  # plein écran par défaut
+
+
+## Plein écran (sans bordure) ou fenêtre ; `remember` : le réglage est retenu pour la prochaine fois.
+func set_fullscreen(on: bool, remember := true) -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
+	if remember:
+		var cfg := ConfigFile.new()
+		cfg.load(SETTINGS)
+		cfg.set_value("affichage", "plein_ecran", on)
+		cfg.save(SETTINGS)
+
+
+func is_fullscreen() -> bool:
+	return DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("fullscreen") and not _automated():
+		set_fullscreen(not is_fullscreen())
+		get_viewport().set_input_as_handled()
+
+
+static func _automated() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return true
+	var args := " ".join(OS.get_cmdline_user_args()) + " ".join(OS.get_cmdline_args())
+	return args.contains("--screenshot") or args.contains("--serie") or args.contains("--quit-at") or args.contains("--resolution")
 
 
 func _enter_tree() -> void:

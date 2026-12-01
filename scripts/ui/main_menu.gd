@@ -68,6 +68,7 @@ func _ready() -> void:
 	_status = _small(Net.last_message, RED, Fonts.typewriter(), 15)
 	col.add_child(_status)
 	col.add_child(_small("Réseau local : tout le monde sur le même Wi-Fi. L'hôte donne son adresse : elle s'affiche au lancement de la partie, puis avec F3.", MUTED, Fonts.text(), 12))
+	col.add_child(_small("F11 : plein écran ou fenêtre.", MUTED, Fonts.text(), 12))
 	# navigation au clavier et à la manette : de haut en bas, puis de gauche à droite sur la ligne d'adresse
 	_chain([solo, host, resume, _address] if resume != null else [solo, host, _address])
 	_address.focus_neighbor_right = _address.get_path_to(join)
