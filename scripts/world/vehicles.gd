@@ -1,7 +1,8 @@
 class_name Vehicles
 extends Node3D
 ## Les véhicules conduisibles (ticket #131, fiche 12), nœud « Vehicules » : le vélo, la voiture sans permis et le
-## tracteur de l'agent technique (un engin : l'agent seulement, docs/roles-et-mecaniques.md).
+## tracteur de l'agent technique (un engin : l'agent seulement, docs/roles-et-mecaniques.md), et la pelleteuse du
+## chantier (ticket #175), qui n'apparaît qu'une fois le chantier commencé.
 ## On monte et on descend au poste (touche d'action). Le conducteur pilote son personnage (il en a l'autorité),
 ## plus vite, assis ; le véhicule le suit sur tous les ordinateurs. Foncer dans quelqu'un le renverse (bousculade).
 ## L'hôte fait autorité sur qui conduit quoi et sur l'endroit où chaque véhicule est garé.
@@ -14,6 +15,8 @@ const DEFS := {
 		"assise": 0.02, "position": Vector3(21.2, 0, 4.9), "angle": -1.57},
 	"tracteur": {"nom": "le tracteur", "monter": "Conduire le tracteur", "vitesse": 5.0, "assise": 0.4,
 		"role": "agent", "position": Vector3(9.2, 0, -3.6), "angle": 1.57},
+	"pelleteuse": {"nom": "la pelleteuse", "monter": "Conduire la pelleteuse", "vitesse": 3.2, "assise": 0.45,
+		"role": "agent", "position": Vector3(11.4, 0, 1.0), "angle": PI, "chantier": true},  ## arrive avec le chantier (#175)
 }
 
 ## État synchronisé (écrit par l'hôte) : identifiant -> {conducteur (0 : garé), position, angle}.
@@ -83,6 +86,7 @@ func _process(_delta: float) -> void:
 		var m: Node3D = _models.get(id, null)
 		if m == null:
 			continue
+		m.visible = available(id)
 		var driver := _player(int(state[id]["conducteur"]))
 		if driver != null:
 			m.global_position = driver.global_position
@@ -113,12 +117,20 @@ func prompt_for(player: Player) -> Dictionary:
 	return {"texte": str(DEFS[id]["monter"]), "action": "monter:" + id}
 
 
+## Le véhicule est-il là ? (La pelleteuse arrive avec le chantier.)
+func available(id: String) -> bool:
+	if not DEFS[id].get("chantier", false):
+		return true
+	var c := Chantier.current()
+	return c != null and c.started()
+
+
 ## Le véhicule garé le plus proche, à portée (pur sur l'état), ou "".
 func nearest_free(at: Vector3) -> String:
 	var best := ""
 	var best_d := REACH
 	for id: String in state:
-		if int(state[id]["conducteur"]) != 0:
+		if int(state[id]["conducteur"]) != 0 or not available(id):
 			continue
 		var p: Vector3 = state[id]["position"]
 		var d := Vector2(at.x - p.x, at.z - p.z).length()
@@ -155,12 +167,13 @@ func act(peer: int, action: String) -> bool:
 		Log.info("vehicules", "Joueur %d descend de %s" % [peer, DEFS[id]["nom"]])
 		return true
 	var want := action.trim_prefix("monter:")
-	if not DEFS.has(want) or int(state[want]["conducteur"]) != 0 or driven_by(peer) != "":
+	if not DEFS.has(want) or int(state[want]["conducteur"]) != 0 or driven_by(peer) != "" or not available(want):
 		return false
 	if DEFS[want].has("role") and not Props.may(peer, str(DEFS[want]["role"])):
 		var p := _player(peer)
 		if p != null:
-			Dialogue.say(p, "Le tracteur, c'est un engin : c'est l'agent technique qui conduit.")
+			var n := str(DEFS[want]["nom"])
+			Dialogue.say(p, "%s, c'est un engin : c'est l'agent technique qui conduit." % (n.left(1).to_upper() + n.substr(1)))
 		Log.info("vehicules", "Joueur %d : %s, c'est pour l'agent" % [peer, DEFS[want]["nom"]])
 		return false
 	copy[want]["conducteur"] = peer
@@ -188,4 +201,9 @@ static func build_model(id: String) -> Node3D:
 			t.position.z = 0.7  # le siège sous le conducteur (VehicleStyle.tractor : 0,75 m derrière le centre du capot)
 			root.add_child(t)
 			VehicleStyle.tractor(t, Color("6aa36f"))
+		"pelleteuse":
+			var e := Node3D.new()
+			e.position.z = 0.1  # le siège sous le conducteur (la cabine est 10 cm derrière le centre)
+			root.add_child(e)
+			VehicleStyle.excavator(e, Palette.YELLOW)
 	return root

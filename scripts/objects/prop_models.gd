@@ -3,7 +3,7 @@ extends RefCounted
 ## Apparence des objets qu'on manipule (piste H : volumes cubiques, matière peinte, sans contour).
 ## Tailles à l'échelle des personnages à grosse tête : une chemise doit se lire à la distance de la caméra.
 
-const KINDS := ["chemise", "tampon", "stylo", "chaise", "boule", "cochonnet", "boulette", "tuyau", "echelle", "chat"]
+const KINDS := ["chemise", "tampon", "stylo", "chaise", "boule", "cochonnet", "boulette", "tuyau", "echelle", "chat", "cone"]
 const VEHICLES := ["chaise"]  ## on ne les porte pas : on s'assoit dessus (ticket #35)
 const TOOLS := ["tampon", "stylo", "boule", "cochonnet", "boulette", "tuyau", "echelle"]  ## dans une main ; le reste : la pile dans les bras
 const BALLS := ["boule", "cochonnet", "boulette"]
@@ -22,9 +22,10 @@ const SIZES := {
 	"tuyau": Vector3(0.06, 0.05, 1.7),  ## le tuyau compteur de trafic, roulé… déroulé (ticket #106)
 	"echelle": Vector3(0.42, 0.07, 2.0),  ## l'échelle de l'agent (quête du chat, ticket #128)
 	"chat": Vector3(0.36, 0.24, 0.18),  ## Pompon, le chat de Mme Clocher
+	"cone": Vector3(0.3, 0.5, 0.3),  ## un cône de chantier (ticket #175)
 }
 const MASSES := {"chemise": 0.4, "tampon": 0.35, "stylo": 0.05, "chaise": 8.0, "boule": 0.7, "cochonnet": 0.05,
-	"boulette": 0.02, "tuyau": 0.6, "echelle": 4.0, "chat": 3.5}
+	"boulette": 0.02, "tuyau": 0.6, "echelle": 4.0, "chat": 3.5, "cone": 1.2}
 const SEAT_HEIGHT := 0.48  ## dessus de l'assise, depuis le sol
 
 
@@ -73,6 +74,8 @@ static func display_name(kind: String, family := DEFAULT_FAMILY) -> String:
 			return "l'échelle"
 		"chat":
 			return "Pompon"
+		"cone":
+			return "le cône"
 	return "la chemise " + FAMILY_ADJECTIVES.get(family, "kraft")
 
 
@@ -99,6 +102,8 @@ static func build(kind: String, family := DEFAULT_FAMILY) -> Node3D:
 			_build_ladder(root)
 		"chat":
 			_build_cat(root)
+		"cone":
+			_build_cone(root)
 		_:
 			_build_folder(root, family)
 	return root
@@ -133,6 +138,33 @@ static func _build_ladder(root: Node3D) -> void:
 		_piece(root, Vector3(0.05, s.y, s.z), Vector3(x, 0, 0), Palette.WOOD)
 	for i in 7:
 		_piece(root, Vector3(s.x - 0.06, 0.03, 0.04), Vector3(0, 0, -s.z / 2.0 + 0.2 + i * (s.z - 0.4) / 6.0), Palette.WOOD_DARK)
+
+
+## Un cône de chantier : un socle noir, le cône orange arrondi, une bande blanche (comme ceux du carrefour).
+static func _build_cone(root: Node3D) -> void:
+	var s := size("cone")
+	var base := _piece(root, Vector3(s.x, 0.04, s.z), Vector3(0, -s.y / 2.0 + 0.02, 0), Color("2a2118"))
+	base.name = "Corps"
+	var cone := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.03
+	mesh.bottom_radius = 0.13
+	mesh.height = s.y - 0.04
+	mesh.radial_segments = 12
+	cone.mesh = mesh
+	cone.material_override = Painted.material(Palette.ORANGE)
+	cone.position = Vector3(0, 0.02, 0)
+	root.add_child(cone)
+	var band := MeshInstance3D.new()
+	var bm := CylinderMesh.new()
+	bm.top_radius = 0.075
+	bm.bottom_radius = 0.09
+	bm.height = 0.07
+	bm.radial_segments = 12
+	band.mesh = bm
+	band.material_override = Painted.material(Palette.WHITE)
+	band.position = Vector3(0, 0.06, 0)
+	root.add_child(band)
 
 
 ## Pompon, le chat de Mme Clocher : un corps, une tête, deux oreilles, une queue (cubes peints).

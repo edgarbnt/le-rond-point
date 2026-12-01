@@ -1,0 +1,25 @@
+{
+  "_description": "Le chantier du rond-point (tickets #175, #176), en phases jouables au carrefour RD 12 / VC 3. centre : [x, z] du carrefour. Chaque phase a ses emplacements (« points » [x, z] relatifs au centre, ou un cercle : « nombre » et « rayon ») et sa façon de s'accomplir : « cones » (un cône posé à moins de « portee » m d'une marque), « creuser » (le conducteur de la pelleteuse reste « duree » s à moins de « portee » m de la zone). Le carrefour change de forme à chaque phase (scripts/world/chantier.gd).",
+  "centre": [7.0, 3.0],
+  "cones_depart": [9.6, 0.2, 1.2],
+  "phases": [
+    {
+      "id": "baliser",
+      "titre": "Baliser le chantier",
+      "action": "cones",
+      "nombre": 8,
+      "rayon": 2.9,
+      "portee": 0.5
+    },
+    {
+      "id": "creuser",
+      "titre": "Creuser l'anneau",
+      "action": "creuser",
+      "nombre": 4,
+      "rayon": 1.7,
+      "decalage": 0.0,
+      "portee": 0.9,
+      "duree": 1.5
+    }
+  ]
+}

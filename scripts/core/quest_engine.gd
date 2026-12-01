@@ -15,10 +15,10 @@ signal hint_given(text: String)  ## (hôte) la secrétaire générale a donné u
 const DIR := "res://data/quetes"
 const HINT_DELAY := 90.0  ## secondes sans progrès avant que la secrétaire générale donne un indice
 const HINT_GIVER := "secretaire"
-const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai", "soutien", "vote", "budget"]
+const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai", "soutien", "vote", "budget", "chantier"]
 const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
 const ACTIONS := ["donner_document", "poser_documents", "dire", "popularite", "budget", "evenement", "changer_date",
-	"ouvrir_scrutin", "fin_de_journee", "popularite_de_depart", "poser_objet", "relation", "liberer_objet"]
+	"ouvrir_scrutin", "fin_de_journee", "popularite_de_depart", "poser_objet", "relation", "liberer_objet", "chantier"]
 
 ## État synchronisé (écrit par l'hôte).
 var quest_id := ""
@@ -249,6 +249,15 @@ func _physics_process(delta: float) -> void:
 			_reach(o, supporters_count(int(c.get("seuil", Relations.SUPPORT))))
 		elif c["type"] == "vote":  # le conseil a voté le projet (ticket #173)
 			_reach(o, 1 if Council.current() != null and Council.current().adopted else 0)
+		elif c["type"] == "chantier":  # une phase du chantier est finie (ticket #175)
+			var ch := Chantier.current()
+			var i := ch.index_of(str(c["phase"])) if ch != null else -1
+			if i >= 0:
+				var pr := ch.progress_of(i)
+				if progress.get(o["id"], "") != "%d/%d" % [pr.x, pr.y]:
+					set_progress(o["id"], "%d/%d" % [pr.x, pr.y])
+				if ch.phase > i:
+					_complete(o["id"])
 		elif c["type"] == "budget":  # le budget communal atteint le montant (ticket #174)
 			var state := get_tree().get_first_node_in_group("etat_partie") as GameState
 			var have := state.budget if state != null else 0
@@ -546,6 +555,9 @@ func _act(a: Dictionary) -> void:
 					o.global_position = Vector3(float(to[0]), float(to[1]), float(to[2]))
 				o.freeze = false
 				o.sleeping = false
+		"chantier":  # le chantier passe à cette phase : {phase} (ticket #175)
+			if Chantier.current() != null:
+				Chantier.current().begin(str(a.get("phase", "")))
 		"ouvrir_scrutin":
 			var sc := Scrutin.current()
 			if sc != null:

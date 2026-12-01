@@ -1,5 +1,5 @@
 {
-  "_description": "Chapitre 1 : le rond-point (décision de l'auteur du 01/12/2026 : améliorer sa ville, sans législation réelle). Étape 1 (ticket #171) : faire connaître le projet. Étape 2 (#172) : gagner le soutien des habitants (condition « soutien », moteur de relations). Étape 3 (#173) : convoquer le conseil et faire voter le projet (condition « vote »). Étape 4 (#174) : réunir l'argent (condition « budget » : quêtes secondaires, fête, dons des habitants qui soutiennent le projet). Suite : le chantier (#175, #176), l'inauguration (#177). Format : docs/quetes.md.",
+  "_description": "Chapitre 1 : le rond-point (décision de l'auteur du 01/12/2026 : améliorer sa ville, sans législation réelle). Étape 1 (ticket #171) : faire connaître le projet. Étape 2 (#172) : gagner le soutien des habitants (condition « soutien », moteur de relations). Étape 3 (#173) : convoquer le conseil et faire voter le projet (condition « vote »). Étape 4 (#174) : réunir l'argent (condition « budget » : quêtes secondaires, fête, dons des habitants qui soutiennent le projet). Étapes 5 et 6 (#175) : le chantier, baliser puis creuser (action et condition « chantier », data/chantier.json). Suite : le chantier (#176), l'inauguration (#177). Format : docs/quetes.md.",
   "id": "rond_point",
   "titre": "Le rond-point",
   "etapes": [
@@ -150,6 +150,61 @@
           "replique": "secretaire_finance"
         }
       ]
+    },
+    {
+      "id": "baliser",
+      "titre": "Le chantier : baliser",
+      "au_debut": [
+        {
+          "type": "chantier",
+          "phase": "baliser"
+        },
+        {
+          "type": "dire",
+          "pnj": "secretaire",
+          "replique": "secretaire_chantier"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "baliser",
+          "texte": "Poser les cônes sur les marques orange du carrefour",
+          "condition": {
+            "type": "chantier",
+            "phase": "baliser"
+          }
+        }
+      ],
+      "indices": [
+        "Un chantier, ça se balise. Les cônes sont arrivés au carrefour.",
+        "Les cônes sont au bord de la route, près de la cabane de l'agent : un sur chaque marque orange peinte autour du carrefour."
+      ],
+      "a_la_fin": []
+    },
+    {
+      "id": "creuser",
+      "titre": "Le chantier : creuser",
+      "au_debut": [
+        {
+          "type": "chantier",
+          "phase": "creuser"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "creuser",
+          "texte": "Creuser les ronds orange à la pelleteuse (l'agent)",
+          "condition": {
+            "type": "chantier",
+            "phase": "creuser"
+          }
+        }
+      ],
+      "indices": [
+        "La pelleteuse attend à côté du carrefour. C'est un engin : c'est l'agent technique qui conduit.",
+        "Avec la pelleteuse, restez un instant sur chaque rond orange : elle creuse toute seule."
+      ],
+      "a_la_fin": []
     }
   ]
 }

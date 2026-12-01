@@ -3,6 +3,25 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Le chantier : baliser et creuser (ticket #175)
+
+**Fait**
+- Nœud **`Chantier`** (`scripts/world/chantier.gd`, données `data/chantier.json`) : phases du chantier au carrefour,
+  hôte qui fait autorité, phase et emplacements faits synchronisés ; le carrefour se redessine à chaque phase
+  (cônes qui attendent, marques orange, ronds à creuser, terre retournée).
+- Quête `rond_point`, étapes 5 et 6 : action et condition **`chantier`** (avancement « 3/8 » sur le pense-bête).
+  - Baliser : 8 cônes livrés près de la cabane de l'agent (nouvel objet `cone`), un sur chaque marque.
+  - Creuser : la **pelleteuse** (nouveau véhicule, l'agent seulement, visible une fois le chantier commencé) reste
+    1,5 s sur chacun des 4 ronds orange.
+- Pelleteuse dans le contrôle du décor (règles : chenilles, phares, cabine, godet) et quatre assemblages
+  `chantier_*` : **0 erreur**. Les cônes du carrefour passent du village au chantier.
+- Test de coop : `--chantier=creuser@3 --chantier-faits=1`, le client voit la même phase (`CHANTIER_TEST`).
+- Captures `03b-chantier-baliser`, `03c-chantier-creuser`. 273 tests (3 nouveaux), coop : OK.
+- Idées de l'auteur pour après dimanche : tickets #184 (micro-quêtes), #185 (maintenir, marteler, à deux), #186
+  (village plus organique).
+
+**Reste** : #176 (bordures, enrobé, centre), #177, #178.
+
 ## 01/12/2026 · Financer le rond-point (ticket #174)
 
 **Fait**
