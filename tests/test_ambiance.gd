@@ -29,8 +29,10 @@ func test_toutes_les_saisons_se_chargent() -> String:
 
 func test_moments_dans_l_ordre() -> String:
 	var moments: Array = AmbianceScript.load_data().get("moments", [])
-	if moments.size() != 3:
-		return "3 moments attendus (matin, midi, fin d'après-midi)"
+	var ids := moments.map(func(m: Dictionary) -> String: return str(m["id"]))
+	for want: String in ["nuit", "aube", "matin", "midi", "fin_apres_midi", "crepuscule"]:  # ticket #199 : 24 h
+		if not ids.has(want):
+			return "moment « %s » attendu" % want
 	for i in moments.size() - 1:
 		if float(moments[i]["heure"]) >= float(moments[i + 1]["heure"]):
 			return "moments pas dans l'ordre des heures"
@@ -112,3 +114,26 @@ func test_novembre_arbres_nus() -> String:
 	if not bare:
 		return "en novembre, les arbres doivent être nus"
 	return "" if orange else "en automne, le feuillage doit prendre la couleur de la saison"
+
+
+## Ticket #199 : le jour et la nuit s'enchaînent sans saut, la nuit n'est jamais noire.
+func test_cycle_de_24_heures() -> String:
+	if AmbianceScript.daylight(12.0) < 0.99 or AmbianceScript.daylight(2.0) > 0.01 or AmbianceScript.daylight(23.0) > 0.01:
+		return "midi : jour ; 2h et 23h : nuit"
+	if not AmbianceScript.is_night(23.0) or AmbianceScript.is_night(12.0) or AmbianceScript.is_night(19.0):
+		return "is_night faux"
+	var a: Node = AmbianceScript.new()
+	var prev: float = a.moment_clarity(0.0)
+	for k in 24 * 12:  # tous les 5 minutes : pas d'à-coup de clarté
+		var c: float = a.moment_clarity(k / 12.0)
+		if absf(c - prev) > 0.05:
+			a.free()
+			return "à-coup de clarté à %.2fh" % (k / 12.0)
+		if c < 0.35:
+			a.free()
+			return "trop sombre à %.2fh (%.2f)" % [k / 12.0, c]
+		prev = c
+	var wrap: bool = (a.moment_tint(23.99) as Color).is_equal_approx(a.moment_tint(0.0)) or \
+		(a.moment_tint(23.99) as Color).r - (a.moment_tint(0.0) as Color).r < 0.01
+	a.free()
+	return "" if wrap else "la teinte saute à minuit"

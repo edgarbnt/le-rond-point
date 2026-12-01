@@ -4,7 +4,8 @@ extends Node
 ## 5 minutes ; une dizaine de journées par partie ; les délais légaux sont sautés par des ellipses ».
 ## Données : data/journees.json (calendrier de la fiche 00).
 ##
-## L'hôte fait tourner l'horloge (GameState.hour) ; à 17h, le carton d'ellipse (« Six mois plus tard… », avec le petit
+## Partie libre (ticket #199) : un vrai cycle de 24 h accéléré (secondes_par_heure_libre), sans carton ; la date avance
+## à minuit. Partie d'une heure : l'hôte fait tourner l'horloge (GameState.hour) ; à 17h, le carton d'ellipse (« Six mois plus tard… », avec le petit
 ## bilan de la journée) s'affiche chez tout le monde, puis la journée suivante commence : date, saison, 8h30.
 ## La journée en cours et le carton sont synchronisés ; chaque ordinateur applique la saison de la journée.
 ## Une quête pas finie continue le lendemain : rien n'est jamais bloquant.
@@ -24,7 +25,9 @@ var cinematic := false  ## la cinématique d'ouverture se joue (ticket #77) : ch
 var days: Array = []
 var running := false  ## (hôte) l'horloge tourne
 var ellipse_time := ELLIPSE_TIME
-var seconds_per_hour := 35.0
+var seconds_per_hour := 35.0  ## partie d'une heure : la journée de mairie (8h30 – 17h)
+var seconds_per_hour_free := 60.0  ## partie libre (ticket #199) : 24 h en 24 min, le temps coule sans saut
+var calendar := 0  ## (hôte) jours de calendrier écoulés depuis le début (pour le courrier : Days.now)
 var start_hour := 8.5
 var end_hour := 17.0
 var mail_rounds: Array = [8.5, 13.5]
@@ -43,6 +46,7 @@ func _init() -> void:
 	if d is Dictionary:
 		days = d.get("journees", [])
 		seconds_per_hour = float(d.get("secondes_par_heure", seconds_per_hour))
+		seconds_per_hour_free = float(d.get("secondes_par_heure_libre", seconds_per_hour_free))
 		start_hour = float(d.get("debut", start_hour))
 		end_hour = float(d.get("fin", end_hour))
 		mail_rounds = d.get("facteur", mail_rounds)
@@ -98,11 +102,20 @@ func current_day() -> Dictionary:
 func start_day(index: int) -> void:
 	if index < 0 or index >= days.size():
 		return
+	start_day_at(index, start_hour)
+
+
+## Hôte : commence cette journée à cette heure (minuit en partie libre, ticket #199).
+func start_day_at(index: int, hour: float) -> void:
+	if index < 0 or index >= days.size():
+		return
+	if day >= 0:
+		calendar += 1
 	day = index
 	ellipse = ""
 	if state != null:
 		state.date = state.story_date(str(days[index]["date"]))  # décalée à la date réelle (ticket #117)
-		state.hour = start_hour
+		state.hour = hour
 	Log.info("journees", "Journée %d : %s (%s)" % [days[index]["numero"], days[index]["date"], days[index]["etape"]])
 
 
@@ -128,9 +141,43 @@ func _physics_process(delta: float) -> void:
 				ellipse = ""
 				running = false
 		return
+	if free_mode():  # ticket #199 : le temps coule, la date avance à minuit, sans carton
+		var h := state.hour + delta / seconds_per_hour_free
+		if h >= 24.0:
+			midnight(h - 24.0)
+		else:
+			state.hour = h
+		return
 	state.hour = minf(state.hour + delta / seconds_per_hour, end_hour)
 	if state.hour >= end_hour:
 		end_day()
+
+
+## Le temps de jeu d'une heure, en secondes réelles, selon le mode (marche des habitants, comptage).
+func hour_seconds() -> float:
+	return seconds_per_hour_free if free_mode() else seconds_per_hour
+
+
+## Une heure de jeu en secondes réelles, même sans nœud « Journees » (tests).
+static func current_hour_seconds() -> float:
+	var d := current()
+	return d.hour_seconds() if d != null else 35.0
+
+
+## Hôte, partie libre : minuit. La date avance ; l'histoire passe à la journée suivante si sa quête est finie.
+func midnight(hour := 0.0) -> void:
+	if day < 0 or state == null:
+		return
+	day_ended.emit(day)  # la sauvegarde
+	if not stays(true, _quest_done(), day + 1 >= days.size()):
+		start_day_at(day + 1, hour)
+		return
+	calendar += 1
+	state.date_offset += 1
+	state.date = state.story_date(str(days[day]["date"]))
+	state.hour = hour
+	Log.info("journees", "Minuit : %s (toujours « %s »)" % [state.date, days[day]["etape"]])
+	day_started.emit(day)
 
 
 ## Hôte : 17h, fermeture : le carton d'ellipse avec le petit bilan de la journée.
@@ -165,6 +212,7 @@ func _quest_done() -> bool:
 func next_calendar_day() -> void:
 	ellipse = ""
 	_stay = false
+	calendar += 1
 	if state != null:
 		state.date_offset += 1
 		state.date = state.story_date(str(days[day]["date"]))
@@ -182,13 +230,13 @@ func summary() -> String:
 
 ## Le temps de la partie en heures, d'une journée à l'autre (pour le courrier).
 func now() -> float:
-	return day * 24.0 + (state.hour if state != null else start_hour)
+	return calendar * 24.0 + (state.hour if state != null else start_hour)
 
 
 ## Le prochain passage du facteur (même unité que `now`).
 func next_round() -> float:
 	var t := now()
-	for d: int in [day, day + 1]:
+	for d: int in [calendar, calendar + 1]:
 		for r: Variant in mail_rounds:
 			var at := d * 24.0 + float(r)
 			if at > t + 0.01:

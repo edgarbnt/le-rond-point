@@ -1,6 +1,7 @@
 {
-  "_description": "Les journées du chapitre 1 « Le rond-point » (décision de l'auteur du 01/12/2026 : améliorer sa ville, sans législation réelle). date : AAAA-MM-JJ, décalée à la date réelle (ticket #117) ; saison : identifiant de data/ambiances.json (la saison réelle l'emporte) ; quete : quête commencée ce jour-là si aucune n'est en cours (data/quetes/) ; ellipse : carton de fin de journée. En partie libre on reste sur la même journée (« Le lendemain… ») ; en partie d'une heure, on enchaîne les journées. Une journée de mairie (8h30 – 17h) dure environ 5 minutes : secondes_par_heure. Le facteur passe aux heures de « facteur ».",
+  "_description": "Les journées du chapitre 1 « Le rond-point » (décision de l'auteur du 01/12/2026 : améliorer sa ville, sans législation réelle). date : AAAA-MM-JJ, décalée à la date réelle (ticket #117) ; saison : identifiant de data/ambiances.json (la saison réelle l'emporte) ; quete : quête commencée ce jour-là si aucune n'est en cours (data/quetes/) ; ellipse : carton de fin de journée. En partie libre on reste sur la même journée (« Le lendemain… ») ; en partie d'une heure, on enchaîne les journées. Partie d'une heure : une journée de mairie (8h30 – 17h) dure environ 5 minutes (secondes_par_heure). Partie libre (ticket #199) : un cycle complet de 24 h, sans saut, la date avance à minuit ; secondes_par_heure_libre = 60 : 24 minutes par jour. Le facteur passe aux heures de « facteur ».",
   "secondes_par_heure": 35,
+  "secondes_par_heure_libre": 60,
   "debut": 8.5,
   "fin": 17.0,
   "facteur": [

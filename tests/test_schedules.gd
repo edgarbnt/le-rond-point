@@ -46,3 +46,43 @@ func test_les_plannings_sont_bien_ecrits() -> String:
 					return "%s : %s mal écrit (heures croissantes, lieu)" % [h["id"], key]
 				last = float(s["de"])
 	return ""
+
+
+## Ticket #199 : le soir, l'habitant rentre chez lui (caché), revient le matin ; un noctambule passe au café.
+func test_la_nuit_on_rentre_chez_soi() -> String:
+	var h := {"lieu": {"position": [0.0, 0.0], "angle": 0.0}, "emploi_du_temps": [],
+		"nuit": {"part": 20.0, "revient": 7.0, "maison": [10.0, 0.0]}}
+	if SchedulesScript.where_full(h, "lundi", 12.0, 0.01)["cache"]:
+		return "à midi, il est dehors"
+	var w: Dictionary = SchedulesScript.where_full(h, "lundi", 23.0, 0.01)
+	if not w["cache"] or not (w["position"] as Vector2).is_equal_approx(Vector2(10, 0)):
+		return "à 23h, il est chez lui"
+	if not SchedulesScript.where_full(h, "lundi", 3.0, 0.01)["cache"]:
+		return "à 3h, il dort"
+	var m: Dictionary = SchedulesScript.where_full(h, "lundi", 7.05, 0.01)  # 5 m sur 10 : il sort de chez lui
+	if m["cache"] or not m["marche"]:
+		return "à 7h03, il est en chemin"
+	h["nuit"]["cafe"] = [5.0, 5.0]
+	h["nuit"]["cafe_jusqu_a"] = 1.0
+	var c: Dictionary = SchedulesScript.where_full(h, "lundi", 23.0, 0.01)
+	if c["cache"] or not (c["position"] as Vector2).is_equal_approx(Vector2(5, 5)):
+		return "à 23h, le noctambule est au café"
+	return "" if SchedulesScript.where_full(h, "lundi", 4.0, 0.01)["cache"] else "à 4h, le noctambule est rentré"
+
+
+## Les vrais habitants : la nuit, ils sont presque tous chez eux, quelques-uns au café ; la secrétaire est partie.
+func test_les_habitants_la_nuit() -> String:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/habitants.json"))
+	var out := 0
+	var home := 0
+	for h: Dictionary in d["habitants"]:
+		var w: Dictionary = SchedulesScript.where_full(h, "lundi", 23.0, 1.0 / 1.1 / 60.0)
+		if w["cache"]:
+			home += 1
+		else:
+			out += 1
+		if h["id"] == "brigitte" and not w["cache"]:
+			return "la secrétaire est encore là à 23h"
+		if SchedulesScript.where_full(h, "lundi", 10.0, 1.0 / 1.1 / 60.0)["cache"]:
+			return "%s est caché à 10h" % h["id"]
+	return "" if out >= 1 and out <= 3 and home >= 8 else "à 23h : %d dehors, %d chez eux" % [out, home]

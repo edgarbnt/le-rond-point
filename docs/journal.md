@@ -3,6 +3,29 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Un vrai cycle jour et nuit (ticket #199)
+
+**Choix de l'auteur** : 24 h en ~24 min, réglable ; pas de saut en partie libre ; nuit bleutée, jamais noire ;
+lampadaires et fenêtres allumés ; habitants rentrés, quelques-uns au café ; mairie ouverte mais secrétaire absente et
+guichet « fermé » ; l'hôte fait autorité sur l'heure ; la partie d'une heure ne change pas.
+
+**Fait**
+- Horloge (`Days`) : en partie libre, le temps coule (`secondes_par_heure_libre` : 60 dans `data/journees.json`) ; à
+  minuit, la date avance sans carton (et l'histoire passe à la journée suivante si sa quête est finie). Partie d'une
+  heure : inchangée (8h30 – 17h, carton). `Days.calendar` compte les jours de calendrier (courrier, pause déjeuner :
+  la caisse de boules ressort chaque jour, ce qui ne marchait pas en partie libre).
+- Lumière (`Ambiance`) : 9 moments sur 24 h (`data/ambiances.json`, avec une « clarté »), soleil de 6h30 à 20h, puis
+  une lune bleutée ; passage de minuit sans retour en arrière. La nuit, vitres et lanternes s'allument (émission), et
+  chaque lampadaire a sa lumière.
+- Habitants (`data/habitants.json`, « nuit ») : chacun rentre chez lui le soir (porte de sa maison, ou hors du village
+  pour Sylvie et M. Dubéton) et revient le matin ; Jean-Pierre et Monique passent la soirée au café jusqu'à 1h – 1h30.
+  La secrétaire part à 17h30, revient à 8h. Un chevalet « FERMÉ » sur le comptoir hors des horaires du guichet.
+- Captures 70 à 74 (6h, 12h, 19h, 23h, la mairie la nuit). 4 tests de plus. `HEURE=22:00 tools/godot.sh
+  partie-chapitre1` : le chapitre joué de nuit, OK.
+- Rien du chapitre 1 n'est bloqué la nuit : vote (le projet sur la table), chantier, budget ; les dons se font auprès
+  des habitants croisés (au café la nuit, ou au matin).
+- 276 tests, coop, chapitre 1 (de jour et de nuit) : OK ; décor : 0 erreur.
+
 ## 01/12/2026 · L'élection supprimée pour de bon (ticket #200)
 
 **Décision de l'auteur** : supprimer définitivement le code de l'élection et les anciennes quêtes de test.

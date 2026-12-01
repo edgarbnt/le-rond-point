@@ -568,13 +568,15 @@ func _setup_ambiance() -> void:
 		game_state.popularity = float(_args["popularite"])
 	ambiance.set_hour(game_state.hour, false)
 	# la lumière suit l'heure de la partie (reçue de l'hôte chez les clients), en douceur
-	game_state.changed.connect(func() -> void: ambiance.set_hour(game_state.hour))
+	game_state.changed.connect(func() -> void:
+		ambiance.set_hour(game_state.hour)
+		village.set_counter_closed(game_state.counter_state() == GameState.Counter.CLOSED))  # la nuit (ticket #199)
+	village.set_counter_closed(game_state.counter_state() == GameState.Counter.CLOSED)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_hour") and game_state.is_authority():  # F5 : une heure plus tard (hôte, débogage)
-		var next := game_state.hour + 1.0
-		game_state.hour = next if next <= Ambiance.MAX_HOUR else Ambiance.MIN_HOUR + 1.5
+		game_state.hour = fposmod(game_state.hour + 1.0, 24.0)
 	elif event.is_action_pressed("debug_season"):  # F6 : saison suivante (débogage)
 		ambiance.next_season()
 

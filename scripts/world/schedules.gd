@@ -10,6 +10,7 @@ extends Node
 
 const SPEED := 1.1  ## m/s, la marche d'un habitant pressé de rien
 const WEEKEND := ["samedi", "dimanche"]
+const HIDDEN_Y := -30.0  ## un habitant rentré chez lui (ticket #199)
 
 var _phase := {}  ## PNJ -> phase de la marche
 
@@ -50,9 +51,47 @@ static func where(home: Dictionary, schedule: Array, hour: float, hours_per_mete
 	return {"position": path.back(), "angle": float(slot.get("angle", 0.0)), "marche": false, "creneau": i}
 
 
+## Cet habitant bouge-t-il au fil de la journée (planning ou nuit) ?
+static func moves(h: Dictionary) -> bool:
+	return h.has("emploi_du_temps") or h.has("week_end") or h.has("nuit")
+
+
 static func _v(a: Variant) -> Vector2:
 	var arr: Array = a
 	return Vector2(float(arr[0]), float(arr[1]))
+
+
+## La journée complète d'un habitant (pur, ticket #199) : {depart, planning, heure, cache_apres}. Avec « nuit », il
+## revient de chez lui le matin, suit son planning, puis rentre (ou passe au café, puis rentre) ; l'heure va alors de
+## « revient » à « revient » + 24 (après minuit : heure + 24). `cache_apres` : le créneau après lequel il est chez lui
+## (-1 : jamais caché).
+static func full_day(h: Dictionary, weekday: String, hour: float) -> Dictionary:
+	var base := schedule_for(h, weekday)
+	if not h.has("nuit"):
+		return {"depart": h["lieu"], "planning": base, "heure": hour, "cache_apres": -1}
+	var n: Dictionary = h["nuit"]
+	var back := float(n.get("revient", 7.5))
+	var door: Array = n["maison"]
+	var par: Array = n.get("par", [])
+	var rev := par.duplicate()
+	rev.reverse()
+	var plan: Array = [{"de": back, "lieu": h["lieu"]["position"], "angle": float(h["lieu"].get("angle", 0.0)), "par": rev}]
+	plan.append_array(base)
+	if n.has("cafe"):
+		plan.append({"de": float(n["part"]), "lieu": n["cafe"], "angle": float(n.get("cafe_angle", 0.0)), "par": par})
+		plan.append({"de": float(n.get("cafe_jusqu_a", 1.0)) + 24.0, "lieu": door, "angle": 0.0})
+	else:
+		plan.append({"de": float(n["part"]), "lieu": door, "angle": 0.0, "par": par})
+	return {"depart": {"position": door, "angle": 0.0}, "planning": plan, "heure": hour + 24.0 if hour < back else hour,
+		"cache_apres": plan.size() - 1}
+
+
+## Où est un habitant à cette heure, nuit comprise (pur) : comme `where`, plus « cache » (rentré chez lui).
+static func where_full(h: Dictionary, weekday: String, hour: float, hours_per_meter: float) -> Dictionary:
+	var f := full_day(h, weekday, hour)
+	var w := where(f["depart"], f["planning"], f["heure"], hours_per_meter)
+	w["cache"] = int(f["cache_apres"]) >= 0 and int(w["creneau"]) == int(f["cache_apres"]) and not w["marche"]
+	return w
 
 
 ## Le planning du jour : celui du week-end le samedi et le dimanche, s'il y en a un.
@@ -67,16 +106,19 @@ func _process(delta: float) -> void:
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
 	if village == null or state == null:
 		return
-	var days := Days.current()
-	var sph := days.seconds_per_hour if days != null else 35.0
+	var sph := Days.current_hour_seconds()
 	var per_meter := 1.0 / SPEED / sph
 	var weekday := state.weekday_name()
 	for npc: PersonModel in village.all_npcs:
 		var h := Residents.by_id(str(npc.get_meta("habitant", "")))
-		if h.is_empty() or not (h.has("emploi_du_temps") or h.has("week_end")) or npc.is_tumbling():
+		if h.is_empty() or not moves(h) or npc.is_tumbling():
 			continue
-		var w := where(h["lieu"], schedule_for(h, weekday), state.hour, per_meter)
+		var w := where_full(h, weekday, state.hour, per_meter)
 		var p: Vector2 = w["position"]
+		npc.visible = not w["cache"]  # rentré chez lui (ticket #199) : caché, et sous le sol (ni parole ni remise)
+		if w["cache"]:
+			npc.position = Vector3(p.x, HIDDEN_Y, p.y)
+			continue
 		var moved := Vector2(npc.position.x, npc.position.z).distance_to(p)
 		npc.position = Vector3(p.x, 0, p.y)
 		npc.rotation.y = lerp_angle(npc.rotation.y, float(w["angle"]), minf(1.0, delta * 8.0))
@@ -87,12 +129,12 @@ func _process(delta: float) -> void:
 ## Pour le test de coop : le créneau de chaque habitant qui a un emploi du temps (« kevin=1 »…).
 func describe() -> String:
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
-	var days := Days.current()
 	if state == null:
 		return ""
-	var per_meter := 1.0 / SPEED / (days.seconds_per_hour if days != null else 35.0)
+	var per_meter := 1.0 / SPEED / (Days.current_hour_seconds())
 	var out := []
 	for h: Dictionary in Residents.all():
-		if h.has("emploi_du_temps"):
-			out.append("%s=%d" % [h["id"], where(h["lieu"], schedule_for(h, state.weekday_name()), state.hour, per_meter)["creneau"]])
+		if moves(h):
+			var w := where_full(h, state.weekday_name(), state.hour, per_meter)
+			out.append("%s=%d%s" % [h["id"], w["creneau"], "z" if w["cache"] else ""])
 	return " ".join(out)

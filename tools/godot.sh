@@ -7,7 +7,8 @@
 #   tools/godot.sh coop-test                    lance un hôte + un client en local et vérifie la coop
 #   tools/godot.sh partie-a-deux                partie scriptée à 2 : passe, tampon, bousculade (SERIE=/dossier : captures)
 #   tools/godot.sh partie-roles                 la partie démarre à 1, 2, 3 et 4 joueurs avec les bons rôles
-#   tools/godot.sh partie-chapitre1             tout le chapitre 1 à 2, jusqu'à l'inauguration (SERIE=/dossier : captures)
+#   tools/godot.sh partie-chapitre1             tout le chapitre 1 à 2, jusqu'à l'inauguration (SERIE=/dossier : captures ;
+#                                               HEURE=22:00 : de nuit)
 #   tools/godot.sh captures [dossier]           série de captures de référence (liste : tools/captures.json)
 #   tools/godot.sh comparer [--noms N1,N2]      compare les captures à celles de main, pixel par pixel (ticket #164) :
 #                                               rapport et images de différence dans .tools/captures/differences/
@@ -215,6 +216,7 @@ case "$cmd" in
     ensure; import
     logs="$(mktemp -d)"
     args=(--host --scenario=chapitre1 --jour=1 --quete=rond_point --indice-delai=9999)
+    [ -n "${HEURE:-}" ] && args+=(--heure="$HEURE")  # HEURE=22:00 : le chapitre joué de nuit (ticket #199)
     if [ -n "${SERIE:-}" ]; then
       mkdir -p "$SERIE"
       xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" --rendering-driver opengl3 --resolution 1280x720 --path "$ROOT" -- \

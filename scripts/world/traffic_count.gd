@@ -64,10 +64,9 @@ static func tractor_at(t: float) -> Dictionary:
 
 func _process(_delta: float) -> void:
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
-	var days := Days.current()
 	if state == null:
 		return
-	var t := game_seconds(state.hour, days.seconds_per_hour if days != null else 35.0)
+	var t := game_seconds(state.hour, Days.current_hour_seconds())
 	var at := tractor_at(t)
 	tractor.visible = at["visible"]
 	tractor.position = Vector3(at["x"], 0, ROAD_Z)
