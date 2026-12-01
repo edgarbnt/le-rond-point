@@ -50,6 +50,7 @@ avec les autres joueurs. Un fichier mal écrit est refusé au chargement avec un
 | `poser` | `document`, `pres_de` [x, z], `rayon` (défaut 1 m) | Un document de ce type est posé (pas porté) à cet endroit. |
 | `evenement` | `nom` | Le jeu signale cet événement (`QuestEngine.notify(nom)`) : courrier posté (#62), réplique dite, etc. |
 | `delai` | `secondes` | Ce temps est écoulé depuis le début de l'étape. |
+| `soutien` | `nombre`, `seuil` (défaut 8) | Au moins `nombre` habitants soutiennent le projet : leur sympathie pour au moins un joueur atteint `seuil` (moteur de relations, ticket #172 ; un habitant aidé une fois suffit, un habitant fâché est contre). Le pense-bête montre « 2/5 », le carnet l'avis de chacun. |
 
 Rôles des PNJ : `secretaire`, `maire`, `entrepreneur`, `calculo`, `conseil_0` à `conseil_3` (`scripts/world/village.gd`).
 

@@ -14,6 +14,7 @@ const BLUE := Color("2d55a5")
 const MUTED := Color("6d5f4d")
 const DONE := Color("3f8a4f")
 const MOODS := {"ami": "vous apprécie", "neutre": "vous connaît", "fache": "vous en veut"}
+const STANCES := {"pour": "pour le rond-point", "hesite": "hésite", "contre": "contre le rond-point"}
 
 var quests: Array = []  ## [{titre, objectifs: [{texte, fait}], finie, principale}]
 var residents: Array = []  ## [{nom, metier, humeur}]
@@ -69,7 +70,8 @@ func refresh() -> void:
 	queue_redraw()
 
 
-## Les habitants que ce joueur a rencontrés (ils ont une relation avec lui) : [{nom, metier, humeur}].
+## Les habitants que ce joueur a rencontrés (ils ont une relation avec lui) : [{nom, metier, humeur, projet}] ;
+## « projet » : leur avis sur le rond-point pendant la quête (« pour », « hesite », « contre » ; "" sinon, ticket #172).
 static func known_residents(peer: int) -> Array:
 	var rel := Relations.current()
 	if rel == null:
@@ -80,7 +82,9 @@ static func known_residents(peer: int) -> Array:
 	for h: Dictionary in Residents.all():
 		if rel.table.has("%s:%d" % [h["id"], place]):
 			var r := rel.get_relation(str(h["id"]), place)
-			out.append({"nom": h["nom"], "metier": h.get("metier", ""), "humeur": Relations.mood(r["sympathie"])})
+			var stance := Relations.project_stance(rel.best_sympathy(str(h["id"]))) if Relations.project_in_progress() else ""
+			out.append({"nom": h["nom"], "metier": h.get("metier", ""), "humeur": Relations.mood(r["sympathie"]),
+				"projet": stance})
 	return out
 
 
@@ -149,5 +153,8 @@ func _draw_residents(at: Vector2) -> void:
 		y += _text(Fonts.text_bold(), Vector2(at.x, y), str(r["nom"]), PAGE.x - 44, 15, INK)
 		var mood := str(r["humeur"])
 		var color := DONE if mood == "ami" else (Palette.RED if mood == "fache" else MUTED)
-		y += _text(Fonts.hand(), Vector2(at.x + 10, y), "%s · %s" % [r["metier"], MOODS.get(mood, "")], PAGE.x - 54, 17, color)
+		var line := "%s · %s" % [r["metier"], MOODS.get(mood, "")]
+		if str(r.get("projet", "")) != "":
+			line += " · " + str(STANCES.get(r["projet"], ""))
+		y += _text(Fonts.hand(), Vector2(at.x + 10, y), line, PAGE.x - 54, 17, color)
 		y += 6.0

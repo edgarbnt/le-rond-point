@@ -245,3 +245,58 @@ func test_popularite_de_depart_selon_la_campagne() -> String:
 	gs.queue_free()
 	await _free(s)
 	return msg
+
+
+# ---------------------------------------------------------------- soutien des habitants (ticket #172)
+
+const RelationsForQuests := preload("res://scripts/world/relations.gd")
+
+
+func test_soutien_se_remplit_quand_les_relations_montent() -> String:
+	var s := _scene()
+	var rel: Node = RelationsForQuests.new()
+	s["world"].add_child(rel)
+	var q := {"id": "t", "titre": "T", "etapes": [{"id": "s", "objectifs": [
+		{"id": "soutien", "texte": "Rallier", "condition": {"type": "soutien", "nombre": 3}}]}]}
+	s["quests"].start_data("t", q)
+	s["quests"]._physics_process(0.1)
+	var msg := ""
+	if s["quests"].progress.get("soutien", "") != "0/3":
+		msg = "au départ : %s (attendu 0/3)" % s["quests"].progress
+	rel.record(1, "kevin", "aide")  # un joueur aide Kévin
+	rel.record(2, "monique", "aide")  # l'autre aide Monique : un seul joueur suffit par habitant
+	rel.record(1, "gerard", "applaudi")  # applaudir ne suffit pas à le convaincre
+	s["quests"]._physics_process(0.1)
+	if msg == "" and s["quests"].progress.get("soutien", "") != "2/3":
+		msg = "après deux aides : %s (attendu 2/3)" % s["quests"].progress
+	rel.record(1, "sylvie", "aide")
+	s["quests"]._physics_process(0.1)
+	if msg == "" and not s["quests"].is_finished():
+		msg = "trois habitants pour : l'étape devrait être finie (%s)" % s["quests"].progress
+	await _free(s)
+	return msg
+
+
+func test_un_habitant_fache_est_contre_le_projet() -> String:
+	var rel: Node = RelationsForQuests.new()
+	tree.root.add_child(rel)
+	rel.record(1, "kevin", "aide")
+	rel.record(1, "gerard", "bouscule")
+	rel.record(1, "gerard", "bouscule")
+	var kevin: String = RelationsForQuests.project_stance(rel.best_sympathy("kevin"))
+	var gerard: String = RelationsForQuests.project_stance(rel.best_sympathy("gerard"))
+	var nadia: String = RelationsForQuests.project_stance(rel.best_sympathy("nadia"))
+	var supporters: Array = rel.supporters()
+	rel.free()
+	if kevin != "pour" or gerard != "contre" or nadia != "hesite":
+		return "Kévin %s, Gérard %s, Nadia %s (attendu pour, contre, hésite)" % [kevin, gerard, nadia]
+	return "" if supporters == ["kevin"] else "soutiens : %s" % [supporters]
+
+
+func test_la_quete_du_rond_point_demande_le_soutien() -> String:
+	var q: Dictionary = QuestScript.load_quest("rond_point")
+	for step: Dictionary in q.get("etapes", []):
+		for o: Dictionary in step["objectifs"]:
+			if o["condition"]["type"] == "soutien" and int(o["condition"]["nombre"]) >= 3:
+				return ""
+	return "la quête rond_point n'a pas d'étape « soutien »"

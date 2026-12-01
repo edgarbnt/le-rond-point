@@ -1,5 +1,5 @@
 {
-  "_description": "Chapitre 1 : le rond-point (décision de l'auteur du 01/12/2026 : améliorer sa ville, sans législation réelle). Étape 1 (ticket #171) : faire connaître le projet. Suite : le soutien des habitants (#172), le vote du conseil (#173), le financement (#174), le chantier (#175, #176), l'inauguration (#177). Format : docs/quetes.md.",
+  "_description": "Chapitre 1 : le rond-point (décision de l'auteur du 01/12/2026 : améliorer sa ville, sans législation réelle). Étape 1 (ticket #171) : faire connaître le projet. Étape 2 (#172) : gagner le soutien des habitants (condition « soutien », moteur de relations). Suite : le vote du conseil (#173), le financement (#174), le chantier (#175, #176), l'inauguration (#177). Format : docs/quetes.md.",
   "id": "rond_point",
   "titre": "Le rond-point",
   "etapes": [
@@ -45,6 +45,31 @@
         "Les feuilles du projet sont sur le banc de la place : une dans chaque boîte aux lettres jaune, et une à remettre en main propre à un habitant."
       ],
       "a_la_fin": []
+    },
+    {
+      "id": "soutien",
+      "titre": "Gagner le soutien des habitants",
+      "objectifs": [
+        {
+          "id": "soutien",
+          "texte": "Rallier des habitants au projet",
+          "condition": {
+            "type": "soutien",
+            "nombre": 5
+          }
+        }
+      ],
+      "indices": [
+        "Les gens soutiennent ceux qui les aident. Le carnet (J) dit qui est pour, qui hésite.",
+        "Rendez service : le café de Jean-Pierre, le chat de Monique, le tracteur de Sylvie… Un habitant aidé est un habitant pour."
+      ],
+      "a_la_fin": [
+        {
+          "type": "dire",
+          "pnj": "secretaire",
+          "replique": "secretaire_soutien"
+        }
+      ]
     }
   ]
 }

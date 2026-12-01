@@ -15,7 +15,7 @@ signal hint_given(text: String)  ## (hôte) la secrétaire générale a donné u
 const DIR := "res://data/quetes"
 const HINT_DELAY := 90.0  ## secondes sans progrès avant que la secrétaire générale donne un indice
 const HINT_GIVER := "secretaire"
-const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai"]
+const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai", "soutien"]
 const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
 const ACTIONS := ["donner_document", "poser_documents", "dire", "popularite", "budget", "evenement", "changer_date",
 	"ouvrir_scrutin", "fin_de_journee", "popularite_de_depart", "poser_objet", "relation", "liberer_objet"]
@@ -122,6 +122,8 @@ static func validate(q: Dictionary) -> Array:
 					out.append("étape %s : objet inconnu « %s »" % [step["id"], cond["objet"]])
 			elif cond.get("type", "") in ["remettre", "envoyer", "document_complet", "poser"] and Documents.get_type(str(cond.get("document", ""))).is_empty():
 				out.append("étape %s : document inconnu « %s »" % [step["id"], cond.get("document", "")])
+			if cond.get("type", "") == "soutien" and int(cond.get("nombre", 0)) < 1:
+				out.append("étape %s : « soutien » sans « nombre » d'habitants" % step["id"])
 			if cond.get("type", "") == "remettre" and str(cond.get("pnj", "")) == "":
 				out.append("étape %s : « remettre » sans « pnj »" % step["id"])
 			if cond.get("type", "") == "poser" and not (cond.get("pres_de") is Array and (cond["pres_de"] as Array).size() == 2):
@@ -241,6 +243,14 @@ func _physics_process(delta: float) -> void:
 			_reach(o, _count_complete(str(c["document"])))
 		elif c["type"] == "poser":
 			_reach(o, _count_near(c))
+		elif c["type"] == "soutien":
+			_reach(o, supporters_count(int(c.get("seuil", Relations.SUPPORT))))
+
+
+## Le nombre d'habitants qui soutiennent le projet (moteur de relations, ticket #172).
+func supporters_count(threshold := Relations.SUPPORT) -> int:
+	var rel := Relations.current()
+	return rel.supporters(threshold).size() if rel != null else 0
 
 
 ## Conditions d'état (document complet, posé) : `n` documents conviennent maintenant ; avec « nombre », l'avancement.

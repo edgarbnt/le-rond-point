@@ -99,7 +99,8 @@ extends Node3D
 ##   --mode=une_heure           (hôte) le mode de partie : libre (par défaut) ou une_heure (ticket #135)
 ##   --poste=fete_du_village:tables   (hôte) à 1 s, l'hôte utilise ces postes de quête (captures)
 ##   --carnet=1.5               le carnet (J) s'ouvre à 1,5 s (captures)
-##   --relation=kevin:-50:bouscule   (hôte) ce que pense cet habitant du joueur local : sympathie, souvenir (captures)
+##   --relation=kevin:-50:bouscule   (hôte) ce que pense cet habitant du joueur local : sympathie, souvenir (captures) ;
+##                              plusieurs habitants séparés par des virgules (kevin:20,gerard:-30)
 ##   --expect-conseil           avec --net-report : CONSEIL_TEST (les jauges des conseillers), comparé par coop-test
 ##   --date=2026-11-30          (hôte) une nouvelle partie commence à cette date (sinon : aujourd'hui ; captures et
 ##                              tests : les dates de l'histoire)
@@ -799,10 +800,11 @@ func _physics_process(delta: float) -> void:
 		Relations.current().record(me.peer_id, ru[0], ru[1])
 		Relations.current()._spread_rumors()
 	if me != null and _args.has("relation") and not _relation_set and multiplayer.is_server():
-		_relation_set = true  # captures : ce que pense un habitant du joueur local (habitant:sympathie[:souvenir])
-		var rr := str(_args["relation"]).split(":")
-		Relations.current().set_sympathy(rr[0], int(roster.member(me.peer_id).get("place", 0)), int(rr[1]),
-			rr[2] if rr.size() > 2 else "")
+		_relation_set = true  # captures : ce que pensent des habitants du joueur local (habitant:sympathie[:souvenir],…)
+		for one in str(_args["relation"]).split(","):
+			var rr := one.split(":")
+			Relations.current().set_sympathy(rr[0], int(roster.member(me.peer_id).get("place", 0)), int(rr[1]),
+				rr[2] if rr.size() > 2 else "")
 	if me != null and _args.has("montrer") and not _shown_council and me_time >= 3.0 and multiplayer.is_server():
 		_shown_council = true  # test de coop : l'hôte montre un document à un conseiller (rôle:document)
 		var mm := str(_args["montrer"]).split(":")

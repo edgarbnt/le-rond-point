@@ -3,6 +3,24 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Le soutien des habitants (ticket #172)
+
+**Fait**
+- Condition de quête **`soutien`** (`nombre`, `seuil`) : un habitant soutient le projet quand sa sympathie pour au
+  moins un joueur atteint le seuil (8 : une aide suffit) ; fâché, il est contre. Le moteur de relations donne
+  `best_sympathy`, `project_stance` et `supporters`.
+- Quête `rond_point`, étape 2 « Gagner le soutien des habitants » : 5 habitants pour (les 2 à qui on a remis le projet
+  comptent déjà), deux indices, puis la secrétaire annonce le conseil municipal.
+- Pendant la quête, un habitant qu'on croise donne son avis sur le rond-point (`avis_projet_pour/hesite/contre`) ;
+  le carnet (J) affiche l'avis de chacun.
+- `--relation=` accepte plusieurs habitants (`kevin:20,gerard:-30`). Capture `53b-carnet-soutien`.
+- 265 tests (3 nouveaux), coop : OK.
+
+**À noter** : `test_un_objet_lance_sur_un_toit_y_reste` a échoué une fois sur quatre (physique, sans lien) ; la jauge
+de popularité affiche encore « Réélection sous 50 % » (vestige de l'élection, à revoir avec la fin du chapitre).
+
+**Reste** : #173 (le vote du conseil), puis #174 à #178.
+
 ## 01/12/2026 · Changement de cap : améliorer sa ville, chapitre 1 le rond-point
 
 **Décision de l'auteur**
