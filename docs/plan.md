@@ -16,7 +16,7 @@
 | **Palier en cours** | C1 · Chapitre 1 : le rond-point (échéance dimanche 06/12/2026) : le parcours est fait, reste la vraie partie et l'export |
 | **Prochaine action** | À discuter avec l'auteur : la vraie partie à 2, puis l'export Windows (#196) au dernier moment |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 276 tests automatiques + test de coop + parties scriptées (à deux, à 1-2-3-4 joueurs, **chapitre 1 à 2**) : tout passe |
+| **État des tests** | 279 tests automatiques + test de coop + parties scriptées (à deux, à 1-2-3-4 joueurs, **chapitre 1 à 2**) : tout passe |
 
 ## Vue d'ensemble
 
@@ -238,11 +238,12 @@ secondaires faites en route et tout le village explorable (partie scriptée à 2
   une boîte aux lettres ne comptait pas
 - [x] Un vrai cycle jour et nuit, accéléré (#199) : 24 h en 24 min en partie libre, nuit bleutée, lampadaires et
   fenêtres allumés, habitants rentrés (quelques-uns au café), guichet « FERMÉ » la nuit
+- [x] Les bulles ne se chevauchent plus ; au clic, l'écran de dialogue en grand (#193)
 - [ ] Une vraie partie à 2 jouée par l'auteur, et ses corrections
 - [ ] Export Windows et partie en réseau local (#196), au dernier moment
 
 Après dimanche (tickets « idée ») : #180 (répliques par un modèle local), #184 (micro-quêtes), #185 (maintenir,
-marteler, à deux), #186 (village organique), #193 (bulles), #194 (habitants à verbes), #195 (objets du village).
+marteler, à deux), #186 (village organique), #194 (habitants à verbes), #195 (objets du village).
 
 ## P8 à P13 · Les actes ⏸ (remplacés par C1 le 01/12/2026)
 

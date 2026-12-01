@@ -3,6 +3,22 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Les bulles qui se chevauchent, et l'écran de dialogue (ticket #193)
+
+**Choix de l'auteur** : le moteur évite les chevauchements ; survol = premier plan ; au clic, un écran de dialogue
+« fait exprès » (fond assombri, le personnage en grand, la bulle au-dessus de tout), fermé par un clic, Échap ou la
+touche d'action ; le jeu continue derrière ; local à chaque joueur.
+
+**Fait**
+- `Dialogue.resolve` (pur, testé) : la bulle la plus récente garde sa place, devant ; les autres prennent la place
+  libre la plus proche (empilées au-dessus, en dessous ou sur le côté, dans l'écran) et y glissent en douceur. Une
+  bulle décalée garde un fil pointillé jusqu'à la tête de son personnage. Survolée : au premier plan.
+- `DialogueFocus` (nœud « DialogueEnGrand ») : au clic sur une bulle, le vrai modèle du personnage filmé par une petite
+  caméra (il bouge, elle suit), dans un cadre papier ; la bulle en grand. Le texte s'écrit toujours lettre à lettre ;
+  un clic l'affiche d'un coup, le suivant ferme. Suit les répliques suivantes du même personnage.
+- Captures 75 (quatre bulles à la fois) et 76 (l'écran de dialogue) ; options `--bavardage` et `--dialogue-en-grand`.
+- 279 tests, coop, chapitre 1 : OK.
+
 ## 01/12/2026 · Un vrai cycle jour et nuit (ticket #199)
 
 **Choix de l'auteur** : 24 h en ~24 min, réglable ; pas de saut en partie libre ; nuit bleutée, jamais noire ;

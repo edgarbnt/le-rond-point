@@ -21,6 +21,8 @@ extends Node3D
 ##   --cocher=1                 coche les N premiers objectifs du pense-bête (captures)
 ##   --action="Texte"           affiche l'étiquette d'action (captures)
 ##   --dire=4                   (hôte) M. Calculo parle à 4 s de jeu (test de coop des bulles)
+##   --bavardage=1              (hôte) plusieurs habitants de la place parlent ensemble à 1 s (bulles, ticket #193)
+##   --dialogue-en-grand=3      ouvre l'écran de dialogue sur la bulle la plus récente à 3 s (captures, ticket #193)
 ##   --expect-dialogue          avec --net-report : vérifie qu'une réplique est arrivée
 ##   --sans-interface           cache l'éphéméride et la fiche (captures du décor)
 ##   --expression=fier          expression du joueur local au départ
@@ -142,6 +144,8 @@ var _shooting := false
 var _reported := false
 var _expression_set := false
 var _said := false
+var _chatted := false
+var _focused := false
 var _kicked := false
 var _given := false
 var _picks := 0
@@ -574,6 +578,17 @@ func _setup_ambiance() -> void:
 	village.set_counter_closed(game_state.counter_state() == GameState.Counter.CLOSED)
 
 
+## Le n-ième passant sans nom du village (pas un habitant de data/habitants.json).
+func _anonymous_npc(n: int) -> Node3D:
+	var k := 0
+	for p: PersonModel in village.all_npcs:
+		if not p.has_meta("habitant") and not village.npcs.values().has(p):
+			if k == n:
+				return p
+			k += 1
+	return null
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_hour") and game_state.is_authority():  # F5 : une heure plus tard (hôte, débogage)
 		game_state.hour = fposmod(game_state.hour + 1.0, 24.0)
@@ -626,6 +641,22 @@ func _physics_process(delta: float) -> void:
 	if _args.has("dire") and not _said and _sim_time >= float(_args["dire"]) and multiplayer.is_server():
 		_said = true  # test de coop : l'hôte fait parler M. Calculo
 		Dialogue.say_line(village.npcs["calculo"], "calculo_estimation")
+	if _args.has("bavardage") and not _chatted and _sim_time >= float(_args["bavardage"]) and multiplayer.is_server():
+		_chatted = true  # captures : quatre personnes de la place parlent en même temps, les bulles s'écartent
+		var chat := [["calculo", "calculo_estimation"], [0, "avis_projet_pour"], [1, "avis_projet_hesite"], ["kevin", "habitant_projet"]]
+		for c: Array in chat:
+			var who: Node3D = village.npcs.get(c[0]) if c[0] is String else _anonymous_npc(int(c[0]))
+			if who != null:
+				Dialogue.say_line(who, str(c[1]), "habitant")
+	if _args.has("dialogue-en-grand") and not _focused and _sim_time >= float(_args["dialogue-en-grand"]):
+		_focused = true  # captures : comme un clic sur la bulle la plus récente
+		var d := Dialogue.current()
+		var newest: SpeechBubble = null
+		for b in d.get_children():
+			if b is SpeechBubble and (newest == null or (b as SpeechBubble).born > newest.born):
+				newest = b
+		if newest != null:
+			d.focus(newest.speaker)
 	if _args.has("pousser") and not _kicked and _sim_time >= float(_args["pousser"]) and multiplayer.is_server():
 		_kicked = true  # test de coop : l'hôte pousse une chemise de la place
 		objects.kick(TEST_PROP, Vector3(2.2, 1.2, 0.5))
