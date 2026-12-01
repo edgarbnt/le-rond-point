@@ -1,5 +1,5 @@
 {
-  "_description": "Répliques des personnages, par identifiant. « personnage » et « fonction » forment l'en-tête de la bulle. M. Calculo : fiche 02 (bureau d'études Calculo & Associés, tout est « à affiner ») ; réplique de la planche de DA. Répliques communes à tous les PNJ (sans « personnage ») : l'en-tête est celui du PNJ qui parle (rôle du village ; « conseil_2 » → « conseil »). {clés} : remplacées par le jeu. Répliques « voiture_* » : la cinématique d'ouverture (fiche 01, dialogue indicatif repris tel quel). Répliques « salut_* » et « souvenir_* » (ticket #125) : ce que dit un habitant quand on s'approche, selon sa relation avec le joueur (une ligne tirée au hasard) ; {date} : la date du souvenir. « rumeur_* » (ticket #132) : ce qu'un habitant a entendu dire du joueur ; {qui} : l'habitant concerné.",
+  "_description": "Répliques des personnages, par identifiant. « personnage » et « fonction » forment l'en-tête de la bulle. M. Calculo : fiche 02 (bureau d'études Calculo & Associés, tout est « à affiner ») ; réplique de la planche de DA. Répliques communes à tous les PNJ (sans « personnage ») : l'en-tête est celui du PNJ qui parle (rôle du village ; « conseil_2 » → « conseil »). {clés} : remplacées par le jeu. Répliques « voiture_* » : la cinématique d'ouverture (fiche 01, dialogue indicatif repris tel quel). Répliques « salut_* » et « souvenir_* » (ticket #125) : ce que dit un habitant quand on s'approche, selon sa relation avec le joueur (une ligne tirée au hasard) ; {date} : la date du souvenir. « rumeur_* » (ticket #132) : ce qu'un habitant a entendu dire du joueur ; {qui} : l'habitant concerné. « avis_projet_* » (ticket #172) : pendant la quête du rond-point, ce que dit un habitant de l'idée quand on s'approche, selon son avis (pour, hésite, contre).",
   "personnages": {
     "calculo": {
       "nom": "M. Calculo",
@@ -370,6 +370,33 @@
         "Ah, enfin quelqu'un qui s'en occupe !",
         "Tant que ça ne coûte pas un bras…",
         "Un rond-point ? Avec des fleurs au milieu, j'espère."
+      ]
+    },
+    "avis_projet_pour": {
+      "lignes": [
+        "Le rond-point ? Je suis pour ! J'en ai parlé à ma sœur, elle aussi.",
+        "Comptez sur moi. Vingt minutes au carrefour, ça suffit.",
+        "Un rond-point ! Je mettrai une affiche à ma fenêtre."
+      ]
+    },
+    "avis_projet_hesite": {
+      "lignes": [
+        "Un rond-point… Pourquoi pas. Faut voir.",
+        "J'hésite. Vous m'aideriez un peu, je dirais peut-être oui.",
+        "Je vais y réfléchir. Longtemps."
+      ]
+    },
+    "avis_projet_contre": {
+      "lignes": [
+        "Votre rond-point, vous pouvez tourner autour tout seul.",
+        "Ah, le rond-point. Non.",
+        "Demandez-moi plutôt pardon, et on en reparle."
+      ]
+    },
+    "secretaire_soutien": {
+      "personnage": "secretaire",
+      "lignes": [
+        "Cinq habitants pour ! Prochaine étape : le conseil municipal. Il va falloir le convaincre aussi."
       ]
     }
   }

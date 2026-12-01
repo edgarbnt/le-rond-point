@@ -18,6 +18,8 @@ const FRIEND := 30  ## sympathie à partir de laquelle on est ami
 const ANGRY := -20  ## sympathie en dessous de laquelle on est fâché
 const WITNESS_REACH := 6.0  ## un habitant à moins de 6 m voit la scène (ticket #132)
 const RUMORS_MAX := 20
+const SUPPORT := 8  ## sympathie (avec au moins un joueur) à partir de laquelle un habitant soutient le projet (#172)
+const PROJECT_QUEST := "rond_point"  ## la quête principale du chapitre 1 : les habitants en parlent (ticket #172)
 
 ## État synchronisé (écrit par l'hôte) : « habitant:place » -> {s, c, d, m: [souvenirs]}.
 var table := {}
@@ -90,6 +92,38 @@ func team_sympathy(resident: String) -> float:
 			total += float((table[k] as Dictionary).get("s", 0))
 			n += 1
 	return total / n if n > 0 else float(start["sympathie"])
+
+
+## La meilleure sympathie d'un habitant pour un des joueurs (ou celle de départ) : il suffit qu'un joueur l'ait
+## convaincu pour qu'il soutienne le projet (ticket #172).
+func best_sympathy(resident: String) -> int:
+	var best := -INF
+	for k: String in table:
+		if k.begins_with(resident + ":"):
+			best = maxf(best, float((table[k] as Dictionary).get("s", 0)))
+	return int(best) if best > -INF else int(start["sympathie"])
+
+
+## Son avis sur le projet (pur) : « pour » (soutien), « contre » (fâché) ou « hesite ».
+static func project_stance(sympathy: int, threshold := SUPPORT) -> String:
+	if sympathy >= threshold:
+		return "pour"
+	return "contre" if sympathy <= ANGRY else "hesite"
+
+
+## Les habitants qui soutiennent le projet (leurs identifiants) : condition de quête « soutien » (ticket #172).
+func supporters(threshold := SUPPORT) -> Array:
+	var out := []
+	for h: Dictionary in Residents.all():
+		if project_stance(best_sympathy(str(h["id"])), threshold) == "pour":
+			out.append(str(h["id"]))
+	return out
+
+
+## La quête du rond-point est-elle en cours ? (Les habitants en parlent.)
+static func project_in_progress() -> bool:
+	var q := QuestEngine.current()
+	return q != null and q.quest_id == PROJECT_QUEST and not q.is_finished()
 
 
 ## La variation de sympathie d'un événement pour cet habitant, selon ses goûts (pur).
@@ -300,6 +334,8 @@ func _greet(npc: PersonModel, id: String, peer: int) -> void:
 		if not rumor.is_empty() and Dialogue.lines_of("rumeur_" + str(rumor["evenement"])).size() > 0:
 			g = {"replique": "rumeur_" + str(rumor["evenement"]), "date": rumor["date"], "souvenir": rumor["cle"]}
 			about = str(Residents.by_id(str(rumor["qui"])).get("nom", ""))
+	if g["souvenir"] == "" and project_in_progress():  # sinon, son avis sur le rond-point (ticket #172)
+		g = {"replique": "avis_projet_" + project_stance(best_sympathy(id)), "date": "", "souvenir": ""}
 	var lines := Dialogue.lines_of(str(g["replique"]))
 	if lines.is_empty():
 		return
