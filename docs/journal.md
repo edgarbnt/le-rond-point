@@ -3,6 +3,26 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Mairie et lieux visitables robustes (ticket #167)
+
+**Fait**
+- Mairie : **0 erreur** (114 avant). Les murs forment un objet soudé ; le plancher affleure le sol (dessus à 2 mm) ;
+  piliers de la porte, linteau, plaque « MAIRIE », soubassement (de part et d'autre de la porte) posés contre la face
+  du mur ; corniche sur les murs, toit et pignons sur la corniche ; fronton, horloge et mât plantés dans le toit
+  (déclarés) ; chaque meuble est posé sur son support (dessus du comptoir, caisse, écran sur le bureau) ; Marianne,
+  le drapeau du bureau (écarté du mur qu'il traversait) et chaque bannette du courrier sont des objets soudés ; la
+  cloison du bureau du maire s'arrête avant le meuble du courrier.
+- Lieux visitables (église, boulangerie, café-tabac) : **0 erreur** (218 avant). `Building` est construit par accroche
+  comme les maisons (`HouseStyle` : soubassement, corniche, pignons, toit, à l'emprise extérieure des murs) ; piédroits
+  et linteau devant la porte, enseigne sur le linteau. Le clocher (tour, cordons, flèche) est un objet, écarté de
+  l'avancée du toit de l'église ; sa porte et son abat-son sont des arches soudées. Chemins de pierre posés sur le sol,
+  de la porte vers la route ; tables de terrasse écartées de la façade ; la carotte du tabac contre la façade, au-dessus
+  d'une fenêtre ; les baguettes debout plantées dans la panière de l'étagère.
+- Liste stricte : 12 assemblages, dont la mairie et les lieux visitables. Le test des objets posés suit le plancher
+  de la mairie, qui affleure maintenant (0,002 au lieu de 0,06). 269 tests, coop OK, captures regardées.
+
+**Reste** : #164 (comparaison automatique des captures), puis retour au palier P8 (#104, #105, #107).
+
 ## 01/12/2026 · Maisons et mobilier robustes (ticket #163)
 
 **Fait**
