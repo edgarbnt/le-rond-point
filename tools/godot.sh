@@ -9,6 +9,7 @@
 #   tools/godot.sh partie-roles                 la partie démarre à 1, 2, 3 et 4 joueurs avec les bons rôles
 #   tools/godot.sh partie-detr                  la quête DETR de bout en bout à 2 (dossier refusé, corrigé, accusé ;
 #                                               SERIE=/dossier : captures)
+#   tools/godot.sh partie-chapitre1             tout le chapitre 1 à 2, jusqu'à l'inauguration (SERIE=/dossier : captures)
 #   tools/godot.sh captures [dossier]           série de captures de référence (liste : tools/captures.json)
 #   tools/godot.sh comparer [--noms N1,N2]      compare les captures à celles de main, pixel par pixel (ticket #164) :
 #                                               rapport et images de différence dans .tools/captures/differences/
@@ -235,6 +236,32 @@ case "$cmd" in
     echo "--- dossier revenu avec une lettre qui cite le tampon manquant : $lettre"
     grep -q "DETR OK" "$logs/hote.txt" && grep -q "DETR OK" "$logs/client.txt" && [ "$same" = "oui" ] && [ "$lettre" = "oui" ] \
       && echo "Partie DETR : OK" || { echo "Partie DETR : ÉCHEC"; exit 1; } ;;
+  partie-chapitre1)
+    # tout le chapitre 1 à 2 (ticket #178) : quête du rond-point, quêtes secondaires, chantier, inauguration ; et tout le
+    # village accessible à pied. SERIE=/dossier : l'hôte joue avec un écran virtuel et capture chaque étape.
+    ensure; import
+    logs="$(mktemp -d)"
+    args=(--host --scenario=chapitre1 --jour=1 --quete=rond_point --indice-delai=9999)
+    if [ -n "${SERIE:-}" ]; then
+      mkdir -p "$SERIE"
+      xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" --rendering-driver opengl3 --resolution 1280x720 --path "$ROOT" -- \
+        "${args[@]}" --serie="$(realpath "$SERIE")" >"$logs/hote.txt" 2>&1 &
+    else
+      "$BIN" --headless --path "$ROOT" -- "${args[@]}" >"$logs/hote.txt" 2>&1 &
+    fi
+    host_pid=$!
+    sleep 2
+    "$BIN" --headless --path "$ROOT" -- --join=127.0.0.1 --scenario=chapitre1 >"$logs/client.txt" 2>&1 || true
+    wait "$host_pid" || true
+    echo "--- hôte";   grep -E "\[scenario\]|\[quetes\]|\[chantier\]|\[conseil\]|QUETE_TEST|CHANTIER_TEST|EXPLORATION_TEST|ERROR" "$logs/hote.txt" || true
+    echo "--- client"; grep -E "\[scenario\]|QUETE_TEST|CHANTIER_TEST|ERROR" "$logs/client.txt" || true
+    q() { grep -o "QUETE_TEST .*" "$1" | head -1; }
+    c() { grep -o "CHANTIER_TEST .*" "$1" | head -1; }
+    same="$([ -n "$(q "$logs/hote.txt")" ] && [ "$(q "$logs/hote.txt")" = "$(q "$logs/client.txt")" ] \
+      && [ "$(c "$logs/hote.txt")" = "$(c "$logs/client.txt")" ] && echo oui || echo non)"
+    echo "--- quête et chantier identiques des deux côtés : $same"
+    grep -q "CHAPITRE1 OK" "$logs/hote.txt" && grep -q "CHAPITRE1 OK" "$logs/client.txt" && [ "$same" = "oui" ] \
+      && echo "Chapitre 1 : OK" || { echo "Chapitre 1 : ÉCHEC"; exit 1; } ;;
   captures)
     ensure; import
     dir="$(realpath -m "${1:-$ROOT/.tools/captures}")"

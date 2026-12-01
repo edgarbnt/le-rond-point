@@ -53,6 +53,7 @@ extends Node3D
 ##   --expect-emote             avec --net-report : EMOTE_TEST (l'émote du client et son repère, vus d'ici), comparée par coop-test
 ##   --vitrine=emotes           les 4 émotes côte à côte (captures)
 ##   --scenario=partie-a-deux   partie scriptée à 2 (passe, tampon, bousculade), voir scripts/core/scenario.gd
+##   --scenario=chapitre1       tout le chapitre 1 à 2 (voir scripts/core/scenario_chapitre1.gd)
 ##   --scenario=detr            la quête DETR de bout en bout, à 2 (voir scripts/core/scenario_detr.gd)
 ##   --serie=/dossier           avec --scenario (hôte, avec écran) : une capture à chaque étape
 ##   --remplir=maire_rose:signature   (hôte) remplit cette case de ce document au départ (test de coop) ;
@@ -280,6 +281,13 @@ func _ready() -> void:
 		sc.stats = stats
 		sc.serie = str(_args.get("serie", ""))
 		add_child(sc)
+	elif _args.get("scenario", "") == "chapitre1":
+		var s1 := Chapter1Scenario.new()
+		s1.players = players
+		s1.objects = objects
+		s1.quests = quests
+		s1.serie = str(_args.get("serie", ""))
+		add_child(s1)
 	elif _args.get("scenario", "") == "detr":
 		var sd := DetrScenario.new()
 		sd.players = players

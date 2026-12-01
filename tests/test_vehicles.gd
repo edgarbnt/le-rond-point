@@ -50,3 +50,13 @@ func test_les_modeles_se_construisent() -> String:
 		if n < 4:
 			return "%s : modèle vide" % id
 	return ""
+
+
+func test_descendre_d_un_engin_precis() -> String:
+	var v := _make()  # (ticket #178) une demande « descendre:velo » en retard ne fait pas descendre de la voiturette
+	v.act(1, "monter:velo")
+	var late: bool = v.act(1, "descendre:voiturette")
+	var ok: bool = v.act(1, "descendre:velo")
+	var msg := "" if not late and ok and v.driven_by(1) == "" else "descendre:<engin> : %s / %s" % [late, ok]
+	v.free()
+	return msg
