@@ -441,6 +441,12 @@
       "lignes": [
         "300 000 € ! Le rond-point est financé. Plus qu'à le construire. Je vous laisse, j'ai horreur du bruit des pelleteuses."
       ]
+    },
+    "secretaire_chantier": {
+      "personnage": "secretaire",
+      "lignes": [
+        "Le chantier commence ! Les cônes et la pelleteuse sont au carrefour. Casque obligatoire. Enfin, conseillé."
+      ]
     }
   }
 }

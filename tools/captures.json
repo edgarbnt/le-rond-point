@@ -4,6 +4,8 @@
     {"nom": "01-place", "titre": "La place", "description": "Vue de départ : la mairie, la place, la camionnette de M. Calculo, l'interface papeterie.", "args": ["--shot-at=1.5"]},
     {"nom": "02-mairie", "titre": "Dans la mairie", "description": "Le joueur entre : vue en coupe, murs abaissés, noms des pièces.", "args": ["--spawn=0,1", "--autowalk=3"]},
     {"nom": "03-carrefour", "titre": "Le carrefour", "description": "Le carrefour du futur rond-point, ses cônes et ses panneaux STOP.", "args": ["--spawn=5,6", "--yaw=0.8", "--shot-at=1.5"]},
+    {"nom": "03b-chantier-baliser", "titre": "Le chantier : baliser", "description": "Phase 1 du chantier : les marques orange autour du carrefour, les cônes livrés près de la cabane de l'agent.", "args": ["--jour=2", "--quete=rond_point", "--quete-etape=4", "--spawn=7.0,8.2", "--yaw=0", "--shot-at=2.5"]},
+    {"nom": "03c-chantier-creuser", "titre": "Le chantier : creuser", "description": "Phase 2 : la pelleteuse (l'agent) a creusé deux des quatre ronds orange ; la terre retournée.", "args": ["--jour=2", "--quete=rond_point", "--quete-etape=5", "--chantier=creuser@1", "--chantier-faits=2", "--spawn=7.0,8.2", "--yaw=0", "--shot-at=2.5"]},
     {"nom": "04-menu", "titre": "Le menu", "description": "Écran titre : chemise cartonnée, logo panneau, boutons étiquettes.", "args": ["--menu", "--shot-at=1"]},
     {"nom": "05-roles", "titre": "Les 4 rôles", "description": "Maire (écharpe), adjoint·e (badge), secrétaire générale (chemise verte), agent (gilet orange).", "args": ["--vitrine", "--spawn=-6,6", "--shot-at=1"]},
     {"nom": "06-expressions", "titre": "Les 5 expressions", "description": "Content, énervé, endormi, paniqué, fier.", "args": ["--vitrine=expressions", "--spawn=-6,6", "--shot-at=1"]},

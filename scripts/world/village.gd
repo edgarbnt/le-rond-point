@@ -616,12 +616,7 @@ func _build_houses() -> void:
 
 
 func _build_crossroads() -> void:
-	for i in 8:  # cônes autour du futur giratoire
-		var a := TAU * i / 8.0
-		var p := Vector3(ROAD_X + cos(a) * 2.2, 0, ROAD_Z + sin(a) * 2.2)
-		box(Vector3(0.3, 0.04, 0.3), p + Vector3(0, 0.07, 0), Color("2a2118"))
-		cylinder(0.03, 0.16, 0.5, 12, p + Vector3(0, 0.33, 0), Palette.ORANGE)  # cône arrondi, bande blanche (visuel B)
-		cylinder(0.085, 0.1, 0.08, 12, p + Vector3(0, 0.36, 0), Palette.WHITE)
+	# les cônes autour du futur giratoire : dessinés par le chantier (scripts/world/chantier.gd, ticket #175)
 	var sign := Node3D.new()
 	sign.position = Vector3(10.6, 0, 7.4)
 	sign.rotation.y = -0.5

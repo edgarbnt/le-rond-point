@@ -98,6 +98,8 @@ extends Node3D
 ##   --rumeur=kevin:bouscule    (hôte) dès le début, le joueur local a renversé Kévin, et tout le village le sait (captures)
 ##   --mode=une_heure           (hôte) le mode de partie : libre (par défaut) ou une_heure (ticket #135)
 ##   --poste=fete_du_village:tables   (hôte) à 1 s, l'hôte utilise ces postes de quête (captures)
+##   --chantier=creuser@3       (hôte) à 3 s, le chantier passe à cette phase (--chantier-faits=1 : emplacements faits)
+##   --expect-chantier=1:1      avec --net-report : CHANTIER_TEST (phase, emplacements faits), comparé à ces valeurs
 ##   --seance=2                 (hôte) à 2 s : le conseil est convoqué et le projet posé sur sa table (vote, captures)
 ##   --carnet=1.5               le carnet (J) s'ouvre à 1,5 s (captures)
 ##   --relation=kevin:-50:bouscule   (hôte) ce que pense cet habitant du joueur local : sympathie, souvenir (captures) ;
@@ -165,6 +167,7 @@ var _team_set := false
 var _shown_council := false
 var _relation_set := false
 var _session_held := false
+var _chantier_set := false
 var _discovered := false
 var _notebook_open := false
 var _drive_started := false
@@ -241,6 +244,7 @@ func _ready() -> void:
 	add_child(TrafficCount.new())
 	add_child(Photocopier.new())
 	add_child(Council.new())  # « Conseil » : les conseillers municipaux et leurs jauges (ticket #103)
+	add_child(Chantier.new())  # « Chantier » : le rond-point en phases (tickets #175, #176)
 	add_child(Relations.new())  # « Relations » : ce que chaque habitant pense de chaque joueur (ticket #124)
 	add_child(SideQuests.new())  # « QuetesSecondaires » : les quêtes à découvrir (ticket #127)
 	add_child(QuestSpots.new())  # « PostesDeQuete » : ce qu'on fait pour elles (ticket #128)
@@ -801,6 +805,14 @@ func _physics_process(delta: float) -> void:
 		var ru := str(_args["rumeur"]).split(":")
 		Relations.current().record(me.peer_id, ru[0], ru[1])
 		Relations.current()._spread_rumors()
+	if me != null and _args.has("chantier") and not _chantier_set and multiplayer.is_server() \
+			and me_time >= float(str(_args["chantier"]).get_slice("@", 1)):
+		_chantier_set = true  # test de coop, captures : le chantier passe à cette phase, et un premier emplacement est fait
+		var ch := Chantier.current()
+		ch.begin(str(_args["chantier"]).get_slice("@", 0))
+		if _args.has("chantier-faits"):
+			for k in int(_args["chantier-faits"]):
+				ch.mark_done(k)
 	if me != null and _args.has("seance") and not _session_held and me_time >= float(_args["seance"]) and multiplayer.is_server():
 		_session_held = true  # captures : le conseil est convoqué, le projet posé sur la table du conseil (ticket #173)
 		quests.notify("convocation_distribuee", me.peer_id)
@@ -1033,6 +1045,10 @@ func _net_report() -> void:
 		if _args.has("expect-quete"):  # l'étape de la quête en cours, vue d'ici
 			Log.info("test", "QUETE_TEST %s %d %s" % [quests.quest_id, quests.step_index, ",".join(quests.done)])
 			quest_ok = quests.step_index == int(_args["expect-quete"])
+		if _args.has("expect-chantier"):  # la phase du chantier et ses emplacements faits, vus d'ici (ticket #175)
+			var ch := Chantier.current()
+			Log.info("test", "CHANTIER_TEST %d %s" % [ch.phase, ch.done])
+			quest_ok = quest_ok and "%d:%d" % [ch.phase, ch.done.size()] == str(_args["expect-chantier"])
 		var state_ok := true
 		if _args.has("expect-budget"):  # l'état de la partie est arrivé de l'hôte
 			state_ok = game_state.budget == int(_args["expect-budget"])

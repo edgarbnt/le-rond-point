@@ -269,3 +269,42 @@ static func microcar(root: Node3D) -> void:
 	_lights(t, body.front_z(), -1.0, fy.y - 0.06, 0.38, 0.05)
 	_block(t, "PareChocsAvant", Vector3(2.0 * flat.x, 0.08, 0.06), Vector3(0, fy.x + 0.04, body.front_z() - 0.03 - GAP), Palette.METAL, 0.02)
 	_block(t, "PareChocsArriere", Vector3(2.0 * flat.x, 0.08, 0.06), Vector3(0, fy.x + 0.04, body.back_z() + 0.03 + GAP), Palette.METAL, 0.02)
+
+
+## La pelleteuse du chantier (ticket #175) : deux chenilles, une plateforme, la cabine, le bras et le godet.
+## L'avant vers +z (le sens du conducteur, comme le vélo).
+static func excavator(root: Node3D, color: Color) -> void:
+	var t := Node3D.new()
+	t.name = "Pelleteuse"
+	root.add_child(t)
+	var track := Vector3(0.24, 0.3, 1.3)
+	for side: float in [-1.0, 1.0]:
+		var c := Node3D.new()  # une chenille : le patin, et les galets dessus, soudés
+		c.name = "Chenille" + ("Gauche" if side < 0 else "Droite")
+		c.position = Vector3(side * 0.4, 0, 0)
+		t.add_child(c)
+		DecorCheck.weld(c)
+		_block(c, "Patin", track, Vector3(0, track.y / 2.0, 0), Palette.INK, 0.08)
+		for z: float in [-0.42, 0.0, 0.42]:
+			_cyl(c, "Galet%.1f" % z, 0.09, track.x + 0.02, Vector3(0, 0.15, z), Palette.METAL, Vector3(0, 0, PI / 2.0), 10)
+	var deck_w := 0.8 + track.x
+	_block(t, "Plateforme", Vector3(deck_w, 0.1, 1.0), Vector3(0, track.y + 0.05 + GAP, 0), Palette.METAL, 0.02)
+	var top := track.y + 0.1 + 2.0 * GAP
+	var cab_h := 0.7
+	_block(t, "Cabine", Vector3(0.6, cab_h, 0.6), Vector3(-0.15, top + cab_h / 2.0, -0.1), color, 0.08)
+	_block(t, "Moteur", Vector3(0.34, 0.4, 0.8), Vector3(0.15 + 0.17 + GAP, top + 0.2, -0.05), color.darkened(0.12), 0.06)
+	_block(t, "Vitre", Vector3(0.44, 0.34, 0.03), Vector3(-0.15, top + cab_h - 0.26, 0.2 + 0.015 + GAP), Color("cfe3f2"), 0.01)
+	_block(t, "Toit", Vector3(0.64, 0.06, 0.64), Vector3(-0.15, top + cab_h + 0.03 + GAP, -0.1), Palette.INK, 0.02)
+	var arm := Node3D.new()  # le bras, articulé au pied de la cabine, et le godet posé au sol : un seul objet
+	arm.name = "Bras"
+	t.add_child(arm)
+	DecorCheck.weld(arm)
+	var foot := Vector3(0.18, top + 0.12, 0.5)
+	_block(arm, "Pied", Vector3(0.16, 0.24, 0.2), foot, color.darkened(0.12), 0.03)
+	var boom := _block(arm, "Fleche", Vector3(0.12, 0.12, 0.95), foot + Vector3(0, 0.3, 0.4), color, 0.03)
+	boom.rotation.x = -0.55
+	var stick := _block(arm, "Balancier", Vector3(0.1, 0.1, 0.7), foot + Vector3(0, 0.25, 0.98), color, 0.03)
+	stick.rotation.x = 0.9
+	_block(arm, "Godet", Vector3(0.36, 0.22, 0.24), Vector3(0.18, 0.11 + GAP, 1.32), Palette.METAL, 0.04)
+	_cyl(t, "Phare0", 0.05, 0.04, Vector3(-0.35, top + 0.15, 0.2 + 0.02 + GAP), Color("fff3c4"), Vector3(PI / 2.0, 0, 0))
+	_cyl(t, "Phare1", 0.05, 0.04, Vector3(0.05, top + 0.15, 0.2 + 0.02 + GAP), Color("fff3c4"), Vector3(PI / 2.0, 0, 0))
