@@ -28,7 +28,7 @@ static func instance(model: String, world := true) -> Node3D:
 			return Node3D.new()
 		_cache[model] = scene
 	var root := scene.instantiate() as Node3D
-	root.name = model.to_pascal_case()
+	root.name = "Kit_" + model  # (pas le nom de son groupe : « PanneauStop », « Maison0 »…)
 	paint(root, world)
 	DecorCheck.weld(root)
 	root.set_meta("kit", model)  ## (les tests reconnaissent un modèle du kit)

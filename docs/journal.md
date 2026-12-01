@@ -3,13 +3,22 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
-## 01/12/2026 : Kit Blender, lot 4 : les bâtiments visitables (ticket #226)
+## 01/12/2026 · Kit Blender, lot 4 : les bâtiments visitables (ticket #226)
 
 - Mairie (murs découpés par côté, façade, toit avec fronton et horloge), église, boulangerie, café, clocher,
   salle des fêtes et cabane de chantier refaits dans le kit Blender ; les collisions restent dans le code.
 - Les enseignes (« CAFÉ · TABAC », boulangerie) sont posées devant le panneau de fond du modèle.
 - Vérifications : 295 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK ; Décor : 0 erreur.
 - Suite : lot 5 (#227) : chantier, objets portés, décors de quêtes, charges, intérieurs.
+## 01/12/2026 · Kit Blender, lot 3 : le mobilier (ticket #225)
+
+**Fait** : dix objets du kit, aux places et dimensions d'avant : le banc (fonte et lattes), le lampadaire de style (sa
+lanterne s'allume la nuit), la boîte aux lettres de la place et celles des maisons (on pose toujours dessus), le
+panneau d'affichage municipal (liège, feuilles punaisées, petit toit), le panneau STOP, le panneau du projet au
+carrefour (les textes posés par le jeu restent devant), le monument aux morts (sa plaque, sa couronne), la table et les
+chaises du café. Collisions inchangées. Les modèles s'appellent « Kit_<nom> » (pas le nom de leur groupe). Le test des
+STOP vérifie le modèle : mince, face à la route, le texte devant.
+
 ## 01/12/2026 · Le stagiaire retiré (ticket #216)
 
 **Retour de l'auteur** : « il sert à rien, il nous gêne plus qu'autre chose, il nous suit partout ». Supprimé : le
