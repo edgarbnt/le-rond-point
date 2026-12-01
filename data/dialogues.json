@@ -121,7 +121,7 @@
     "voiture_6": {
       "personnage": "secretaire_voiture",
       "lignes": [
-        "Moi je ne peux pas, je suis employée de la commune. Article L231 du Code électoral."
+        "Moi je ne peux pas, je suis employée de la commune. Mais je m'occuperai des papiers."
       ]
     },
     "voiture_7": {
@@ -362,6 +362,14 @@
     "cafe_jean_pierre_merci": {
       "lignes": [
         "Merci pour le café. Je voterai contre quand même. Mais avec le sourire."
+      ]
+    },
+    "habitant_projet": {
+      "lignes": [
+        "Un rond-point au carrefour ? Ça, ce serait pas du luxe.",
+        "Ah, enfin quelqu'un qui s'en occupe !",
+        "Tant que ça ne coûte pas un bras…",
+        "Un rond-point ? Avec des fleurs au milieu, j'espère."
       ]
     }
   }

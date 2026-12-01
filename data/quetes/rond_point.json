@@ -1,0 +1,50 @@
+{
+  "_description": "Chapitre 1 : le rond-point (décision de l'auteur du 01/12/2026 : améliorer sa ville, sans législation réelle). Étape 1 (ticket #171) : faire connaître le projet. Suite : le soutien des habitants (#172), le vote du conseil (#173), le financement (#174), le chantier (#175, #176), l'inauguration (#177). Format : docs/quetes.md.",
+  "id": "rond_point",
+  "titre": "Le rond-point",
+  "etapes": [
+    {
+      "id": "idee",
+      "titre": "Faire connaître le projet",
+      "au_debut": [
+        {
+          "type": "poser_documents",
+          "document": "projet_rond_point",
+          "nombre": 6,
+          "position": [
+            -1.7,
+            0.55,
+            0.95
+          ]
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "boites",
+          "texte": "Glisser le projet dans les boîtes aux lettres",
+          "condition": {
+            "type": "evenement",
+            "nom": "tract_distribue",
+            "nombre": 3
+          }
+        },
+        {
+          "id": "en_parler",
+          "texte": "En parler aux habitants",
+          "condition": {
+            "type": "remettre",
+            "document": "projet_rond_point",
+            "pnj": "habitant",
+            "nombre": 2
+          },
+          "reponse": "habitant_projet"
+        }
+      ],
+      "indices": [
+        "Le carrefour, tout le monde le connaît : il suffit de leur en parler.",
+        "Les feuilles du projet sont sur le banc de la place : une dans chaque boîte aux lettres jaune, et une à remettre en main propre à un habitant."
+      ],
+      "a_la_fin": []
+    }
+  ]
+}

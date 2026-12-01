@@ -1,5 +1,8 @@
 # Vidéos de développement
 
+> **01/12/2026 : la législation réelle est retirée du jeu** (décision de l'auteur, `cadrage.md`). Tout ce qui parle ici
+> de « C'est vrai ? », de règles sourcées ou de procédures réelles est caduc.
+
 > Une vidéo par jour sur ce qui a été ajouté au jeu. Elle est montée **par la tâche planifiée de minuit** (heure de Paris),
 > avec les outils de `tools/video/`. Ce document est la procédure à suivre, que ce soit la tâche ou une personne qui monte.
 

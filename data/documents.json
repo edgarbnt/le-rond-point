@@ -1,5 +1,5 @@
 {
-  "_doc": "Types de documents (ticket #58), repris de docs/fiches/02-le-projet.md. famille : chemise du code couleur (docs/direction-artistique.md). cases : type champ (texte à remplir), signature (qui signe), tampon (quel tampon : recu, vu, officiel), date, agrafe, mention (ex. « transmise en préfecture »). regles : identifiants de data/regles.json (la règle réelle derrière le document). propositions (champ) : les trois choix du mini-jeu « remplir un champ » ; valables : ceux qui sont justes (par défaut : tous). lettre (facultatif) : un document qui est une lettre (expediteur, objet, corps, demande, tampon), affiché comme une lettre de retour.",
+  "_doc": "Types de documents (ticket #58), repris de docs/fiches/02-le-projet.md. famille : chemise du code couleur (docs/direction-artistique.md). cases : type champ (texte à remplir), signature (qui signe), tampon (quel tampon : recu, vu, officiel), date, agrafe, mention (ex. « transmise au Service des Carrefours »). propositions (champ) : les trois choix du mini-jeu « remplir un champ » ; valables : ceux qui sont justes (par défaut : tous). lettre (facultatif) : un document qui est une lettre (expediteur, objet, corps, demande, tampon), affiché comme une lettre de retour.",
   "documents": [
     {
       "id": "estimation",
@@ -17,8 +17,7 @@
           "type": "date",
           "libelle": "Date de réception"
         }
-      ],
-      "regles": []
+      ]
     },
     {
       "id": "convocation",
@@ -49,9 +48,6 @@
           "type": "date",
           "libelle": "Date d'envoi"
         }
-      ],
-      "regles": [
-        "convocation-3-jours-francs"
       ]
     },
     {
@@ -101,12 +97,8 @@
         {
           "id": "transmission",
           "type": "mention",
-          "libelle": "Transmis en préfecture le"
+          "libelle": "Transmis au Service des Carrefours le"
         }
-      ],
-      "regles": [
-        "deliberation-executoire",
-        "controle-legalite"
       ]
     },
     {
@@ -117,7 +109,7 @@
         {
           "id": "part_etat",
           "type": "champ",
-          "libelle": "État (DETR)",
+          "libelle": "État",
           "propositions": [
             "40 %",
             "50 %",
@@ -162,20 +154,13 @@
           "attendu": "maire",
           "libelle": "Signature du maire"
         }
-      ],
-      "regles": [
-        "participation-20",
-        "detr-pieces"
       ]
     },
     {
       "id": "plan_situation",
       "titre": "Plan de situation du carrefour",
       "famille": "orange",
-      "cases": [],
-      "regles": [
-        "detr-pieces"
-      ]
+      "cases": []
     },
     {
       "id": "echeancier",
@@ -195,9 +180,6 @@
             "Travaux : octobre 2027"
           ]
         }
-      ],
-      "regles": [
-        "detr-pieces"
       ]
     },
     {
@@ -224,9 +206,6 @@
           "attendu": "maire",
           "libelle": "Signature du maire"
         }
-      ],
-      "regles": [
-        "detr-pieces"
       ]
     },
     {
@@ -251,9 +230,6 @@
           "attendu": "officiel",
           "libelle": "Tampon de la mairie"
         }
-      ],
-      "regles": [
-        "non-commencement"
       ]
     },
     {
@@ -261,13 +237,10 @@
       "titre": "Accusé de réception de la demande de subvention",
       "famille": "bleu",
       "cases": [],
-      "regles": [
-        "arrete-attributif"
-      ],
       "lettre": {
-        "expediteur": "Préfecture",
-        "objet": "Accusé de réception de votre demande de subvention (DETR)",
-        "corps": "Madame, Monsieur le Maire,\nJ'accuse réception de votre demande de subvention au titre de la dotation d'équipement des territoires ruraux. Votre dossier est complet.\nLe présent accusé de réception ne vaut pas promesse de subvention : seul l'arrêté attributif engagera l'État. Les travaux peuvent toutefois commencer à compter de ce jour sans perdre le bénéfice de la subvention.",
+        "expediteur": "Service des Carrefours",
+        "objet": "Accusé de réception de votre demande de subvention",
+        "corps": "Madame, Monsieur le Maire,\nJ'accuse réception de votre demande de subvention pour le giratoire du carrefour RD 12 / VC 3. Votre dossier est complet, ce qui nous a beaucoup surpris.\nLe présent accusé ne vaut pas promesse de subvention, mais il vous autorise à espérer. Les travaux peuvent commencer.",
         "demande": "",
         "tampon": "REÇU"
       }
@@ -276,22 +249,19 @@
       "id": "lettre_retour",
       "titre": "Lettre de retour",
       "famille": "rouge",
-      "cases": [],
-      "regles": []
+      "cases": []
     },
     {
       "id": "tract",
       "titre": "Tract de campagne : un rond-point pour Bourg-les-Dossiers",
       "famille": "jaune",
-      "cases": [],
-      "regles": []
+      "cases": []
     },
     {
       "id": "affiche",
       "titre": "Affiche électorale",
       "famille": "jaune",
-      "cases": [],
-      "regles": []
+      "cases": []
     },
     {
       "id": "carte_electorale",
@@ -304,24 +274,19 @@
           "attendu": "recu",
           "libelle": "Tampon de la mairie"
         }
-      ],
-      "regles": []
+      ]
     },
     {
       "id": "brochure",
       "titre": "« Bourg-les-Dossiers, 20 ans de réussite » (brochure du maire sortant, imprimée en janvier)",
       "famille": "vert",
-      "cases": [],
-      "regles": [
-        "promotion-6-mois"
-      ]
+      "cases": []
     },
     {
       "id": "liste_emargement",
       "titre": "Liste d'émargement, bureau de vote n° 1",
       "famille": "violet",
-      "cases": [],
-      "regles": []
+      "cases": []
     },
     {
       "id": "comptage_trafic",
@@ -333,8 +298,13 @@
           "type": "mention",
           "libelle": "Résultat"
         }
-      ],
-      "regles": []
+      ]
+    },
+    {
+      "id": "projet_rond_point",
+      "titre": "Un rond-point au carrefour ? Venez en parler à la mairie !",
+      "famille": "jaune",
+      "cases": []
     }
   ]
 }

@@ -50,7 +50,7 @@ func test_une_quete_mal_ecrite_avertit_sans_planter() -> String:
 			"regles": ["article-invente"], "a_la_fin": [{"type": "dire", "replique": "inconnue"}]},
 		{"titre": "sans id"}]}
 	var problems: Array = QuestScript.validate(bad)
-	if problems.size() < 5:
+	if problems.size() < 4:
 		return "il manque des avertissements : %s" % [problems]
 	if not QuestScript.validate({}).size() > 0:
 		return "une quête vide doit être refusée"
@@ -167,25 +167,6 @@ func test_sans_progres_la_secretaire_donne_les_indices_du_vague_au_precis() -> S
 			msg = "nouvelle étape : on repart de l'indice le plus vague"
 	await _free(s)
 	return msg
-
-
-func test_detr_regles_citees_existent_et_seules_les_verifiees_s_affichent() -> String:
-	var q: Dictionary = QuestScript.load_quest("detr")
-	if q.is_empty():
-		return "la quête DETR doit se charger"
-	var all: Dictionary = TruthCard.all_rules()
-	for step: Dictionary in q["etapes"]:
-		for r: String in step.get("regles", []):
-			if not all.has(r):
-				return "étape %s : règle « %s » absente de data/regles.json" % [step["id"], r]
-		for shown: Dictionary in TruthCard.rules_for(step.get("regles", []))["montrees"]:
-			if shown["statut"] == "a_verifier":
-				return "étape %s : la règle « %s » n'est pas vérifiée, elle ne doit pas s'afficher" % [step["id"], shown["id"]]
-	var last: Dictionary = q["etapes"].back()
-	var pieces: Array = last["objectifs"][0]["condition"]["pieces"]
-	if pieces.size() != 7 or last["objectifs"][0]["condition"].get("reponse", "") != "accuse_reception":
-		return "la dernière étape : les 7 pièces du dossier (fiche 02), et l'accusé de réception"
-	return ""
 
 
 func test_la_campagne_se_termine_par_un_chemin_scripte() -> String:

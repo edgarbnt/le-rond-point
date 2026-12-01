@@ -70,10 +70,9 @@ func test_on_peut_la_passer() -> String:
 	return "" if ok else "maintenir la touche d'action passe la cinématique"
 
 
-func test_les_repliques_existent_et_la_regle_est_sourcee() -> String:
+func test_les_repliques_existent() -> String:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogues.json"))
 	for id: String in CineScript.LINES:
 		if not d["repliques"].has(id):
 			return "réplique absente : " + id
-	var rule: Dictionary = TruthCard.all_rules().get("ineligibilite-agents", {})
-	return "" if TruthCard.displayable(rule) else "la règle ineligibilite-agents doit être affichable (sourcée)"
+	return ""

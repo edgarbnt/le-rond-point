@@ -3,7 +3,7 @@
   "lettres": [
     {
       "id": "pieces_complementaires",
-      "expediteur": "Préfecture",
+      "expediteur": "Service des Carrefours",
       "quand": {
         "probleme": "manque"
       },
@@ -13,12 +13,11 @@
         "J'accuse réception de votre {document}, qui a retenu toute mon attention. Il ne peut toutefois pas être instruit en l'état. Il manque : {manque}.",
         "Je vous saurais gré de bien vouloir me le retransmettre complet. Il vous est retourné dans un second envoi, pour ne pas surcharger le facteur."
       ],
-      "demande": "Compléter et renvoyer : {manque}.",
-      "regles": []
+      "demande": "Compléter et renvoyer : {manque}."
     },
     {
       "id": "non_executoire",
-      "expediteur": "Préfecture",
+      "expediteur": "Service des Carrefours",
       "quand": {
         "probleme": "manque",
         "document": "deliberation",
@@ -27,18 +26,14 @@
       "objet": "Pièce non exécutoire",
       "corps": [
         "Madame, Monsieur le Maire,",
-        "La délibération jointe à votre envoi n'a pas été transmise au contrôle de légalité. Elle est donc, en l'état, aussi juridiquement efficace qu'une liste de courses.",
-        "Je vous invite à procéder à sa transmission."
+        "La délibération jointe à votre envoi ne nous a jamais été transmise. Elle est donc, en l'état, aussi efficace qu'une liste de courses.",
+        "Je vous invite à nous la transmettre (l'ordinateur de la mairie sait le faire)."
       ],
-      "demande": "Transmettre la délibération au contrôle de légalité, puis la renvoyer.",
-      "regles": [
-        "deliberation-executoire",
-        "controle-legalite"
-      ]
+      "demande": "Transmettre la délibération depuis l'ordinateur de la mairie, puis la renvoyer."
     },
     {
       "id": "participation_minimale",
-      "expediteur": "Préfecture",
+      "expediteur": "Service des Carrefours",
       "quand": {
         "probleme": "faux",
         "document": "plan_financement",
@@ -50,14 +45,11 @@
         "Votre plan de financement prévoit une participation de la commune de 0 %. Si nous saluons l'optimisme de votre conseil municipal, la réglementation impose une participation minimale du maître d'ouvrage de 20 % des financements publics.",
         "Je vous invite à revoir votre copie."
       ],
-      "demande": "Corriger la part de la commune (au moins 20 %).",
-      "regles": [
-        "participation-20"
-      ]
+      "demande": "Corriger la part de la commune (au moins 20 %)."
     },
     {
       "id": "mention_erronee",
-      "expediteur": "Préfecture",
+      "expediteur": "Service des Carrefours",
       "quand": {
         "probleme": "faux"
       },
@@ -67,8 +59,7 @@
         "J'ai bien reçu votre {document}. Je relève toutefois une mention erronée ({faux}), que je vous retourne entourée au crayon rouge, avec délicatesse.",
         "Je vous invite à revoir votre copie."
       ],
-      "demande": "Corriger : {faux}.",
-      "regles": []
+      "demande": "Corriger : {faux}."
     },
     {
       "id": "destinataire_inconnu",
@@ -82,8 +73,7 @@
         "Le pli ci-joint ({document}) ne semble attendu par aucune administration à ce jour. Plusieurs services l'ont lu avec intérêt, aucun ne l'a réclamé.",
         "Nous vous le retournons, avec nos encouragements."
       ],
-      "demande": "Vérifier à qui l'envoyer, et quand.",
-      "regles": []
+      "demande": "Vérifier à qui l'envoyer, et quand."
     }
   ]
 }

@@ -53,7 +53,6 @@ extends Node3D
 ##   --expect-emote             avec --net-report : EMOTE_TEST (l'émote du client et son repère, vus d'ici), comparée par coop-test
 ##   --vitrine=emotes           les 4 émotes côte à côte (captures)
 ##   --scenario=partie-a-deux   partie scriptée à 2 (passe, tampon, bousculade), voir scripts/core/scenario.gd
-##   --scenario=journee1        la journée 1 de bout en bout, à 2 (voir scripts/core/scenario_day1.gd)
 ##   --scenario=detr            la quête DETR de bout en bout, à 2 (voir scripts/core/scenario_detr.gd)
 ##   --serie=/dossier           avec --scenario (hôte, avec écran) : une capture à chaque étape
 ##   --remplir=maire_rose:signature   (hôte) remplit cette case de ce document au départ (test de coop) ;
@@ -89,7 +88,6 @@ extends Node3D
 ##   --envoyer=secretariat_bleu (hôte) envoie ce document au courrier à 0,2 s (captures : une lettre de retour)
 ##   --plateforme=maire_note    (hôte) pose ce document sur le bureau de l'ordinateur à 0,3 s (captures : la plateforme)
 ##   --nouveau=accuse_reception (hôte) un document neuf de ce type apparaît (id « accuse_reception_1 ») (captures)
-##   --cest-vrai=1.2            le joueur local ouvre « C'est vrai ? » à 1,2 s (captures)
 ##   --expect-jour=2            avec --net-report : JOUR_TEST (journée et date), comparée par coop-test
 ##   --expect-defi              avec --net-report : DEFI_TEST (le défi secret du client, vu par l'hôte et par lui)
 ##   --quitter-avec-hote        (client, tests) quitte quand l'hôte part (au lieu de revenir au menu)
@@ -159,7 +157,6 @@ var _examined := false
 var _quest_started := false
 var _quest_advanced := false
 var _mail_sent := false
-var _truth_opened := false
 var _platform_done := false
 var _day_ended := false
 var _team_set := false
@@ -275,15 +272,6 @@ func _ready() -> void:
 		sc.stats = stats
 		sc.serie = str(_args.get("serie", ""))
 		add_child(sc)
-	elif _args.get("scenario", "") == "journee1":
-		var s1 := Day1Scenario.new()
-		s1.players = players
-		s1.objects = objects
-		s1.quests = quests
-		s1.days = days
-		s1.serie = str(_args.get("serie", ""))
-		s1.solo = _args.has("solo")
-		add_child(s1)
 	elif _args.get("scenario", "") == "detr":
 		var sd := DetrScenario.new()
 		sd.players = players
@@ -861,9 +849,6 @@ func _physics_process(delta: float) -> void:
 			elif mg == "champ":
 				hands.game["choice"] = 1
 			_args.erase("minijeu")
-	if me != null and _args.has("cest-vrai") and not _truth_opened and me_time >= float(_args["cest-vrai"]):
-		_truth_opened = true
-		(me.get_node("Mains") as Hands).open_truth(objects)
 	if me != null and _args.has("tomber") and not _fell and me_time >= float(_args["tomber"]):
 		_fell = true  # captures : le joueur local est renversé
 		me.knock_down(me.forward())

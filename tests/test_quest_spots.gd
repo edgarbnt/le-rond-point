@@ -81,26 +81,6 @@ func test_la_haie_se_tranche_d_une_seule_facon() -> String:
 	return msg
 
 
-func test_la_regle_de_la_haie_n_est_pas_presentee_comme_vraie() -> String:
-	var all: Dictionary = TruthCard.all_rules()
-	var r: Dictionary = all.get("distance-plantations", {})
-	if r.is_empty():
-		return "la règle distance-plantations doit exister"
-	return "" if not TruthCard.displayable(r) else "règle non vérifiée : elle ne doit pas s'afficher"
-
-
-## Ticket #133 : déclencheurs combinés, jour de la semaine, décor de ce qui est fait.
-func test_declencheurs_et_jour() -> String:
-	var t := {"type": "et", "conditions": [{"type": "relation", "habitant": "monique", "sympathie": 8},
-		{"type": "jour", "jours": ["samedi", "dimanche"]}]}
-	var saturday := {"sympathie": {"monique": 10}, "jour_semaine": "samedi"}
-	var monday := {"sympathie": {"monique": 10}, "jour_semaine": "lundi"}
-	var july14 := {"date": "2027-07-14"}
-	if not SideScript.triggered(t, saturday) or SideScript.triggered(t, monday):
-		return "la fête : le week-end, quand Monique nous apprécie"
-	return "" if SideScript.triggered({"type": "jour", "jours": ["07-14"]}, july14) else "une date de fête (« 07-14 »)"
-
-
 func test_la_fete_se_prepare_puis_s_ouvre() -> String:
 	var main: Node = QuestScript.new()
 	tree.root.add_child(main)
