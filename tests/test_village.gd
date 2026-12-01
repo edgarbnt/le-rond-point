@@ -62,19 +62,32 @@ func test_personnages_cles_presents() -> String:
 
 
 func test_panneaux_stop_face_a_la_route() -> String:
-	# Ticket #1 : la plaque était inclinée et coupait le texte « STOP ».
+	# Ticket #1 : la plaque était inclinée et coupait le texte « STOP ». Kit Blender (ticket #214) : le panneau est un
+	# modèle ; il reste mince (droit, face à la route) et le texte est devant sa face avant.
 	var v: Node3D = await _build()
-	var plates := v.find_children("PlaqueStop", "", true, false)
+	var signs := v.find_children("TexteStop", "", true, false).map(func(t: Node) -> Node: return t.get_parent())
 	var msg := ""
-	if plates.size() != 2:
-		msg = "%d plaques STOP trouvées au lieu de 2" % plates.size()
-	for p: Node3D in plates:
-		var axis := p.global_basis.y.normalized()  # axe du cylindre = normale de la plaque
-		var forward := (p.get_parent() as Node3D).global_basis.z.normalized()
-		if absf(axis.dot(forward)) < 0.99:
-			msg = "plaque inclinée (alignement %.2f)" % axis.dot(forward)
-		var text := p.get_parent().get_node_or_null("TexteStop") as Node3D
-		if text == null or text.position.z <= p.position.z + 0.016:
+	if signs.size() != 2:
+		msg = "%d panneaux STOP trouvés au lieu de 2" % signs.size()
+	for g: Node in signs:
+		var text := g.get_node_or_null("TexteStop") as Node3D
+		var model: Node3D = null
+		for c in g.get_children():
+			if c.has_meta("kit"):
+				model = c
+		if text == null or model == null:
+			msg = "le panneau STOP doit avoir son modèle et son texte"
+			continue
+		var box := AABB()
+		var first := true
+		for m in model.find_children("*", "MeshInstance3D", true, false):
+			var b := (m as MeshInstance3D).transform * (m as MeshInstance3D).get_aabb()
+			if b.position.y + b.size.y > 1.5:  # la plaque (pas le poteau)
+				box = b if first else box.merge(b)
+				first = false
+		if box.size.z > 0.2:
+			msg = "plaque inclinée (épaisseur %.2f m)" % box.size.z
+		if text.position.z <= box.end.z + 0.002:
 			msg = "le texte n'est pas devant la plaque"
 	v.queue_free()
 	return msg
