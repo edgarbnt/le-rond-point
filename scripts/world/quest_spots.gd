@@ -110,11 +110,8 @@ func _build(shape: String, at: Array) -> Node3D:
 			_box(n, Vector3(0.7, 0.02, 0.5), Vector3(0, 0.055, 0), Palette.INK.lightened(0.1))
 			for c: Array in [[Vector3(0.42, 0, 0.1), 0.3], [Vector3(-0.38, 0, -0.18), 1.1], [Vector3(0.1, 0, 0.34), 2.0]]:
 				_box(n, Vector3(0.1, 0.03, 0.08), (c[0] as Vector3) + Vector3(0, 0.05, 0), Palette.ROAD.darkened(0.25), c[1])
-		"haie":  # une haie bien trop haute (2,6 m), en cubes de feuillage
-			for i in 5:  # visuel B (ticket #155) : un pied, et des boules de feuillage
-				_box(n, Vector3(0.82, 1.2, 0.6), Vector3(i * 0.85 - 1.7, 0.6, 0), Palette.LEAVES[i % 3].darkened(0.1), 0.05 * (i % 2))
-				for k in 3:
-					Shapes.sphere(n, 0.5, Vector3(i * 0.85 - 1.7 + (k - 1) * 0.12, 1.3 + k * 0.5, (k % 2) * 0.1), Palette.LEAVES[(i + k) % 3])
+		"haie":  # une haie bien trop haute (2,6 m) : le kit Blender (ticket #214)
+			n.add_child(Models.instance("haie"))
 		"podium":  # le podium de la fête : une estrade, deux marches
 			_box(n, Vector3(2.4, 0.4, 1.6), Vector3(0, 0.2, 0), Palette.WOOD)
 			_box(n, Vector3(0.8, 0.2, 0.4), Vector3(0, 0.1, 1.0), Palette.WOOD_DARK)
@@ -154,11 +151,8 @@ func _build(shape: String, at: Array) -> Node3D:
 				_box(n, Vector3(1.22, 0.6, 0.02), Vector3(cos(a) * 1.48, 0.42, sin(a) * 1.48), Palette.METAL.lightened(0.45), -a + PI / 2.0)
 			_box(n, Vector3(0.5, 0.4, 0.4), Vector3(0.4, 0.2, -0.5), Palette.WOOD)  # le poulailler
 			_box(n, Vector3(0.56, 0.08, 0.46), Vector3(0.4, 0.44, -0.5), Palette.ROOF)
-		"tronc_couche":  # un arbre tombé en travers de la route
-			var tr := Shapes.cylinder(n, 0.26, 0.32, 3.2, Vector3(0, 0.3, 0), Color("6b4a33"), 10)
-			tr.rotation.z = PI / 2.0  # en travers de la route (axe x)
-			for k in 3:
-				Shapes.sphere(n, 0.45, Vector3(1.9 + k * 0.1, 0.6, (k - 1) * 0.4), Palette.LEAVES[k % 3])
+		"tronc_couche":  # un arbre tombé en travers de la route (kit Blender, ticket #214)
+			n.add_child(Models.instance("tronc_couche"))
 		"rampe", "rampe_montee":  # la rampe de skate de Kévin : des planches en tas, puis montée
 			if shape == "rampe":
 				for k in 4:

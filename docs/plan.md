@@ -246,6 +246,7 @@ secondaires faites en route et tout le village explorable (partie scriptée à 2
 - [x] Des actions à deux et des gestes variés sur les touches (#207) : maintenir, marteler, alterner, suite de touches ;
   postes à deux ; charges lourdes à porter à deux (le piano de Monique)
 - [x] La cinématique : voir le bouchon (#218) ; la file au carrefour, leur arrivée, le STOP, les klaxons
+- [x] Un tutoriel progressif : le mode d'emploi, la distribution des prospectus guidée (#217)
 - [ ] Une vraie partie à 2 jouée par l'auteur, et ses corrections
 - [x] Export Linux (#212) : `tools/godot.sh export-linux`, vérifié ici (lancement, données, partie à deux en réseau)
 - [ ] Export Windows et partie en réseau local (#196), au dernier moment

@@ -90,6 +90,8 @@
     {"nom": "88-cinematique-file", "titre": "Cinématique : le bouchon", "description": "Ticket #218 : plan large, la file de voitures arrêtées jusqu'au STOP ; un klaxon.", "args": ["--jour=1", "--cinematique", "--cinematique-depuis=large", "--shot-at=3.4"]},
     {"nom": "89-cinematique-arrivee", "titre": "Cinématique : ils arrivent", "description": "Ticket #218 : la voiture des quatre amis arrive et freine au bout de la file.", "args": ["--jour=1", "--cinematique", "--cinematique-depuis=arrivee", "--shot-at=3.4"]},
     {"nom": "90-cinematique-stop", "titre": "Cinématique : au STOP", "description": "Ticket #218 : au STOP, rien ne passe ; la voiture de tête klaxonne, un camion passe.", "args": ["--jour=1", "--cinematique", "--cinematique-depuis=stop", "--shot-at=3.4"]},
-    {"nom": "91-cinematique-attente", "titre": "Cinématique : on avance d'un mètre", "description": "Ticket #218 : de derrière, la file avance d'un mètre, et s'arrête.", "args": ["--jour=1", "--cinematique", "--cinematique-depuis=file", "--shot-at=3.4"]}
+    {"nom": "91-cinematique-attente", "titre": "Cinématique : on avance d'un mètre", "description": "Ticket #218 : de derrière, la file avance d'un mètre, et s'arrête.", "args": ["--jour=1", "--cinematique", "--cinematique-depuis=file", "--shot-at=3.4"]},
+    {"nom": "86-tutoriel-fiche", "titre": "Tutoriel : l'interface", "description": "Ticket #217 : le mode d'emploi présente la fiche budget et popularité (flèche).", "args": ["--tutoriel", "--tutoriel-etape=3", "--quete=rond_point", "--shot-at=3"]},
+    {"nom": "87-tutoriel-prospectus", "titre": "Tutoriel : les prospectus", "description": "Ticket #217 : prendre une feuille du projet sur le banc (repère ▼ dans le village).", "args": ["--tutoriel", "--tutoriel-etape=5", "--quete=rond_point", "--shot-at=3"]}
   ]
 }

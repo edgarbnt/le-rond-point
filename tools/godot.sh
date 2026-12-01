@@ -247,6 +247,24 @@ case "$cmd" in
   journaux)
     d="$HOME/.local/share/godot/app_userdata/Le Rond-Point/logs"
     f="$(ls -t "$d"/*.log 2>/dev/null | head -1)"; [ -n "$f" ] && { echo "$f"; cat "$f"; } || echo "Aucun journal." ;;
+  kit)
+    # les modèles du kit Blender (ticket #214) : tools/kit/*.py → assets/modeles/*.glb (Blender en module Python)
+    if [ ! -x "$ROOT/.tools/bpy/bin/python" ]; then
+      python3 -m venv "$ROOT/.tools/bpy" && "$ROOT/.tools/bpy/bin/pip" install -q bpy==5.3.0
+    fi
+    for f in "$ROOT"/tools/kit/*.py; do
+      [ "$(basename "$f")" = kit.py ] && continue
+      [ -n "${1:-}" ] && [ "$(basename "$f" .py)" != "$1" ] && continue
+      echo "--- $(basename "$f")"
+      "$ROOT/.tools/bpy/bin/python" "$f" 2>&1 | grep -E "faces|Error|error" || true
+    done
+    ensure; import ;;
+  planche)
+    # la planche catalogue : chaque modèle sous 4 angles (.tools/planche/<modèle>.png), à regarder avant de l'utiliser
+    ensure; import
+    out="$ROOT/.tools/planche"; mkdir -p "$out"
+    xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" --rendering-driver opengl3 --resolution 960x720 --path "$ROOT" \
+      -s res://tools/planche.gd -- "$out" "$@" 2>&1 | grep -E "planche :|SCRIPT ERROR" || true ;;
   export-linux)
     # l'exécutable Linux (ticket #212) : build/linux/le-rond-point.x86_64, et l'archive à partager
     ensure; import
