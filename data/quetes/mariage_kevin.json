@@ -1,5 +1,5 @@
 {
-  "_description": "Quête secondaire (ticket #133) : Kévin Dumoulin va se marier, et il veut que ce soit vous qui célébriez. On la découvre quand Kévin apprécie l'équipe. L'arche dans la salle du conseil, puis la cérémonie (le maire).",
+  "_description": "Quête secondaire (ticket #133) : Kévin Dumoulin va se marier, et il veut que ce soit vous qui célébriez. On la découvre quand Kévin apprécie l'équipe. L'arche dans la salle du conseil, puis la cérémonie (le maire). Récompense (ticket #174) : 5 000 € au budget communal.",
   "id": "mariage_kevin",
   "titre": "Le mariage de Kévin",
   "secondaire": true,
@@ -90,6 +90,10 @@
         {
           "type": "popularite",
           "delta": 2
+        },
+        {
+          "type": "budget",
+          "delta": 5000
         }
       ]
     }

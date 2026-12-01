@@ -1,5 +1,5 @@
 {
-  "_description": "Quête secondaire (ticket #128, fiche 12) : Pompon, le chat de Monique Clocher, est coincé sur le toit de la maison à l'ouest de la mairie. On l'aide avec l'échelle de l'agent, puis on le lui rapporte.",
+  "_description": "Quête secondaire (ticket #128, fiche 12) : Pompon, le chat de Monique Clocher, est coincé sur le toit de la maison à l'ouest de la mairie. On l'aide avec l'échelle de l'agent, puis on le lui rapporte. Récompense (ticket #174) : 5 000 € au budget communal.",
   "id": "chat_monique",
   "titre": "Le chat de Mme Clocher",
   "secondaire": true,
@@ -96,6 +96,10 @@
         {
           "type": "popularite",
           "delta": 1
+        },
+        {
+          "type": "budget",
+          "delta": 5000
         }
       ]
     }

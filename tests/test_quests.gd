@@ -300,3 +300,50 @@ func test_la_quete_du_rond_point_demande_le_soutien() -> String:
 			if o["condition"]["type"] == "soutien" and int(o["condition"]["nombre"]) >= 3:
 				return ""
 	return "la quête rond_point n'a pas d'étape « soutien »"
+
+
+# ---------------------------------------------------------------- financer le rond-point (ticket #174)
+
+const StateForQuests := preload("res://scripts/core/game_state.gd")
+
+
+func test_le_budget_termine_l_etape_au_seuil() -> String:
+	var s := _scene()
+	var state: Node = StateForQuests.new()
+	s["world"].add_child(state)
+	var rel: Node = RelationsForQuests.new()
+	s["world"].add_child(rel)
+	state.budget = 290000
+	var q := {"id": "t", "titre": "T", "etapes": [{"id": "f", "objectifs": [
+		{"id": "budget", "texte": "Financer", "condition": {"type": "budget", "montant": 300000, "don": 2000}}]}]}
+	s["quests"].start_data("t", q)
+	s["quests"]._physics_process(0.1)
+	var msg := ""
+	if s["quests"].is_finished() or not str(s["quests"].progress.get("budget", "")).begins_with("290"):
+		msg = "à 290 000 € : pas fini, avancement affiché (%s)" % s["quests"].progress
+	rel.record(1, "kevin", "aide")  # Kévin soutient le projet : il donne, une fois
+	var first: int = rel.donate("kevin")
+	var again: int = rel.donate("kevin")
+	var nadia: int = rel.donate("nadia")  # Nadia hésite : elle ne donne pas
+	if msg == "" and (first != 2000 or again != 0 or nadia != 0 or state.budget != 292000):
+		msg = "dons : Kévin %d puis %d, Nadia %d, budget %d" % [first, again, nadia, state.budget]
+	s["quests"]._act({"type": "budget", "delta": 8000})  # une quête secondaire finie
+	s["quests"]._physics_process(0.1)
+	if msg == "" and not s["quests"].is_finished():
+		msg = "300 000 € atteints : l'étape devrait être finie (budget %d)" % state.budget
+	await _free(s)
+	return msg
+
+
+func test_les_quetes_secondaires_rapportent() -> String:
+	var dir := DirAccess.open(QuestScript.DIR)
+	for f in dir.get_files():
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(QuestScript.DIR.path_join(f)))
+		if not d is Dictionary or not (d as Dictionary).get("secondaire", false):
+			continue
+		var rewarded := false
+		for a: Dictionary in (d["etapes"] as Array).back().get("a_la_fin", []):
+			rewarded = rewarded or (a["type"] == "budget" and int(a["delta"]) > 0)
+		if not rewarded:
+			return "%s ne rapporte rien au budget" % f
+	return ""

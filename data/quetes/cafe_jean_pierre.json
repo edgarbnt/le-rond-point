@@ -1,5 +1,5 @@
 {
-  "_description": "Quête secondaire (ticket #134) : Jean-Pierre Opposant, l'après-midi, accepterait bien un café. On le lui offre en terrasse du café-tabac. Il votera contre quand même, mais il s'en souviendra.",
+  "_description": "Quête secondaire (ticket #134) : Jean-Pierre Opposant, l'après-midi, accepterait bien un café. On le lui offre en terrasse du café-tabac. Il votera contre quand même, mais il s'en souviendra. Récompense (ticket #174) : 5 000 € au budget communal.",
   "id": "cafe_jean_pierre",
   "titre": "Un café pour Jean-Pierre",
   "secondaire": true,
@@ -62,6 +62,10 @@
           "type": "dire",
           "pnj": "opposant",
           "replique": "cafe_jean_pierre_merci"
+        },
+        {
+          "type": "budget",
+          "delta": 5000
         }
       ]
     }

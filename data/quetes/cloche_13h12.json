@@ -1,5 +1,5 @@
 {
-  "_description": "Quête secondaire (ticket #133, fiche 12) : la cloche de l'église sonne midi… à 13h12. On la découvre en étant près du clocher à ce moment-là ; l'agent technique remet l'horloge à l'heure.",
+  "_description": "Quête secondaire (ticket #133, fiche 12) : la cloche de l'église sonne midi… à 13h12. On la découvre en étant près du clocher à ce moment-là ; l'agent technique remet l'horloge à l'heure. Récompense (ticket #174) : 5 000 € au budget communal.",
   "id": "cloche_13h12",
   "titre": "La cloche de 13h12",
   "secondaire": true,
@@ -83,6 +83,10 @@
         {
           "type": "popularite",
           "delta": 1
+        },
+        {
+          "type": "budget",
+          "delta": 5000
         }
       ]
     }

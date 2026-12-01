@@ -1,5 +1,5 @@
 {
-  "_description": "Quête secondaire (ticket #128) : la haie trop haute qui gêne les tracteurs de Sylvie Lavande. On la mesure, puis on tranche : la tailler (tout le monde y gagne), la laisser ou l'arracher (on se fâche avec l'un des deux). La règle de distance des plantations (data/regles.json, distance-plantations) est encore à vérifier : personne ne la présente comme vraie.",
+  "_description": "Quête secondaire (ticket #128) : la haie trop haute qui gêne les tracteurs de Sylvie Lavande. On la mesure, puis on tranche : la tailler (tout le monde y gagne), la laisser ou l'arracher (on se fâche avec l'un des deux). La règle de distance des plantations (data/regles.json, distance-plantations) est encore à vérifier : personne ne la présente comme vraie. Récompense (ticket #174) : 5 000 € au budget communal.",
   "id": "haie_discorde",
   "titre": "La haie de la discorde",
   "secondaire": true,
@@ -139,6 +139,12 @@
             "type": "evenement",
             "nom": "haie_reglee"
           }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "budget",
+          "delta": 5000
         }
       ]
     }

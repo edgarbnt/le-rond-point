@@ -15,7 +15,7 @@ signal hint_given(text: String)  ## (hôte) la secrétaire générale a donné u
 const DIR := "res://data/quetes"
 const HINT_DELAY := 90.0  ## secondes sans progrès avant que la secrétaire générale donne un indice
 const HINT_GIVER := "secretaire"
-const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai", "soutien", "vote"]
+const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai", "soutien", "vote", "budget"]
 const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
 const ACTIONS := ["donner_document", "poser_documents", "dire", "popularite", "budget", "evenement", "changer_date",
 	"ouvrir_scrutin", "fin_de_journee", "popularite_de_depart", "poser_objet", "relation", "liberer_objet"]
@@ -122,6 +122,8 @@ static func validate(q: Dictionary) -> Array:
 					out.append("étape %s : objet inconnu « %s »" % [step["id"], cond["objet"]])
 			elif cond.get("type", "") in ["remettre", "envoyer", "document_complet", "poser"] and Documents.get_type(str(cond.get("document", ""))).is_empty():
 				out.append("étape %s : document inconnu « %s »" % [step["id"], cond.get("document", "")])
+			if cond.get("type", "") == "budget" and int(cond.get("montant", 0)) <= 0:
+				out.append("étape %s : « budget » sans « montant »" % step["id"])
 			if cond.get("type", "") == "soutien" and int(cond.get("nombre", 0)) < 1:
 				out.append("étape %s : « soutien » sans « nombre » d'habitants" % step["id"])
 			if cond.get("type", "") == "remettre" and str(cond.get("pnj", "")) == "":
@@ -247,6 +249,25 @@ func _physics_process(delta: float) -> void:
 			_reach(o, supporters_count(int(c.get("seuil", Relations.SUPPORT))))
 		elif c["type"] == "vote":  # le conseil a voté le projet (ticket #173)
 			_reach(o, 1 if Council.current() != null and Council.current().adopted else 0)
+		elif c["type"] == "budget":  # le budget communal atteint le montant (ticket #174)
+			var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+			var have := state.budget if state != null else 0
+			var shown := "%s / %s" % [GameState.format_euros(have), GameState.format_euros(int(c["montant"]))]
+			if progress.get(o["id"], "") != shown:
+				set_progress(o["id"], shown)
+			if have >= int(c["montant"]):
+				_complete(o["id"])
+
+
+## Ce que donne un habitant qui soutient le projet quand on le croise, pendant une étape « budget » qui prévoit des
+## dons (« don » : euros par habitant ; 0 sinon, ticket #174).
+func donation() -> int:
+	if quest.is_empty() or is_finished():
+		return 0
+	for o: Dictionary in current_step().get("objectifs", []):
+		if o["condition"]["type"] == "budget" and not done.has(o["id"]):
+			return int(o["condition"].get("don", 0))
+	return 0
 
 
 ## Le nombre d'habitants qui soutiennent le projet (moteur de relations, ticket #172).
