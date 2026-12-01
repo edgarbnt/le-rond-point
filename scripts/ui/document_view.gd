@@ -105,6 +105,10 @@ func _draw() -> void:
 	draw_line(Vector2(PAD, 52), Vector2(SIZE.x - PAD, 52), INK, 2.0)
 	draw_multiline_string(typer, Vector2(PAD, 84), str(t.get("titre", "?")).to_upper(), HORIZONTAL_ALIGNMENT_CENTER,
 		SIZE.x - PAD * 2, 17, 3, INK)
+	if t.has("tract"):  # un tract à lire (ticket #204) : le texte, un croquis, ce qu'on en fait
+		_draw_tract(t["tract"])
+		draw_string(mono, Vector2(PAD, SIZE.y - 14), "[V] ranger la feuille", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(INK, 0.5))
+		return
 	var y := 150.0
 	var bottom: Array = []
 	for c: Dictionary in t.get("cases", []):
@@ -191,6 +195,8 @@ func _hint() -> String:
 			return "[T] : tamponner quand le curseur est sur la case"
 		"champ":
 			return "◀ ▶ choisir · [T] écrire"
+	if Documents.get_type(document.doc_type).get("cases", []).is_empty():
+		return "[V] ranger la feuille"  # rien à remplir (ticket #204)
 	return "[T] avec le stylo ou le tampon : remplir · [V] ranger la feuille"
 
 
@@ -261,6 +267,39 @@ func _signature(r: Rect2, who: String, messy: bool) -> void:
 		var k := float(i) / (n - 1)
 		pts.append(r.position + Vector2(r.size.x * (0.08 + 0.84 * k), r.size.y * (0.55 + rng.randf_range(-0.45, 0.45))))
 	draw_polyline(pts, BLUE, 2.0, true)
+
+
+## Un tract (ticket #204) : le texte tapé à la machine, le croquis du carrefour devenu rond-point, l'encadré « ce qu'on
+## en fait » et la signature.
+func _draw_tract(tr: Dictionary) -> void:
+	var typer := Fonts.typewriter()
+	var w := SIZE.x - PAD * 2
+	var y := 150.0
+	for para: String in str(tr.get("corps", "")).split("\n"):
+		draw_multiline_string(typer, Vector2(PAD, y), para, HORIZONTAL_ALIGNMENT_LEFT, w, 13, -1, INK)
+		y += typer.get_multiline_string_size(para, HORIZONTAL_ALIGNMENT_LEFT, w, 13).y + 10.0
+	# le croquis : la croix du carrefour, et le rond-point dessiné au feutre par-dessus
+	var c := Vector2(SIZE.x / 2.0, y + 62.0)
+	draw_line(c + Vector2(-110, 0), c + Vector2(110, 0), Color(INK, 0.35), 14.0)
+	draw_line(c + Vector2(0, -50), c + Vector2(0, 50), Color(INK, 0.35), 14.0)
+	draw_arc(c, 30.0, 0.0, TAU, 40, Palette.RED, 3.0)
+	draw_circle(c, 14.0, Color("7fae5a"))
+	for k in 4:  # les flèches du sens giratoire
+		var a := k * PI / 2.0 + 0.5
+		var p := c + Vector2(cos(a), sin(a)) * 30.0
+		var tangent := Vector2(-sin(a), cos(a))
+		draw_line(p, p - tangent.rotated(0.5) * 8.0, Palette.RED, 3.0)
+		draw_line(p, p - tangent.rotated(-0.5) * 8.0, Palette.RED, 3.0)
+	draw_string(Fonts.hand(), c + Vector2(48, -30), "ici !", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Palette.RED)
+	y += 140.0
+	var todo := str(tr.get("a_faire", ""))
+	if todo != "":
+		var h := typer.get_multiline_string_size(todo, HORIZONTAL_ALIGNMENT_LEFT, w - 20, 12).y + 18.0
+		draw_rect(Rect2(PAD, y, w, h), Color(Palette.YELLOW, 0.35))
+		draw_rect(Rect2(PAD, y, w, h), INK, false, 1.0)
+		draw_multiline_string(typer, Vector2(PAD + 10, y + 20), todo, HORIZONTAL_ALIGNMENT_LEFT, w - 20, 12, -1, INK)
+		y += h + 14.0
+	draw_string(Fonts.hand(), Vector2(PAD, y + 16), str(tr.get("signature", "")), HORIZONTAL_ALIGNMENT_RIGHT, w, 18, INK)
 
 
 ## Une lettre de retour (ticket #62) : en-tête de l'expéditeur, objet, corps tapé à la machine, ce qu'il faut renvoyer,

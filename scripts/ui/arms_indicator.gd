@@ -14,6 +14,7 @@ const FONT_SIZE := 15
 const BOTTOM := 96.0  ## distance au bas de l'écran (au-dessus de l'étiquette Dymo)
 
 var colors: Array = []
+var readable := false  ## le document du dessus se lit : « [V] lire » (ticket #204)
 
 
 func _init() -> void:
@@ -26,8 +27,8 @@ func _init() -> void:
 	visible = false
 
 
-func set_colors(new_colors: Array) -> void:
-	if new_colors == colors:
+func set_colors(new_colors: Array, force := false) -> void:
+	if new_colors == colors and not force:
 		return
 	colors = new_colors.duplicate()
 	visible = not colors.is_empty()
@@ -39,7 +40,7 @@ func label_text() -> String:
 
 
 func count_text() -> String:
-	return "%d/%d" % [colors.size(), COMFORT]
+	return "%d/%d" % [colors.size(), COMFORT] + ("   [V] lire" if readable else "")
 
 
 func _relayout() -> void:

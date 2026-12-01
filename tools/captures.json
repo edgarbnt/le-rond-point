@@ -77,6 +77,7 @@
     {"nom": "73-heure-23h", "titre": "23h, la nuit", "description": "Cycle jour et nuit (ticket #199) : nuit bleutée mais lisible, lampadaires et fenêtres allumés, les habitants sont rentrés.", "args": ["--heure=23:00", "--shot-at=2"]},
     {"nom": "74-mairie-nuit", "titre": "La mairie la nuit", "description": "Ticket #199 : la mairie reste ouverte, mais la secrétaire est rentrée et le guichet affiche « FERMÉ ».", "args": ["--heure=23:00", "--spawn=2.2,-4.6", "--shot-at=2.5"]},
     {"nom": "75-bulles", "titre": "Plusieurs habitants parlent", "description": "Ticket #193 : quatre personnes parlent ensemble ; les bulles s'écartent et s'empilent (fil pointillé jusqu'à la tête), la plus récente devant.", "args": ["--bavardage=0.5", "--shot-at=4"]},
-    {"nom": "76-dialogue-en-grand", "titre": "L'écran de dialogue", "description": "Ticket #193 : au clic sur une bulle, le fond s'assombrit, le personnage apparaît en grand (son vrai modèle) et sa bulle passe au-dessus de tout.", "args": ["--bavardage=0.5", "--dialogue-en-grand=1.5", "--shot-at=4"]}
+    {"nom": "76-dialogue-en-grand", "titre": "L'écran de dialogue", "description": "Ticket #193 : au clic sur une bulle, le fond s'assombrit, le personnage apparaît en grand (son vrai modèle) et sa bulle passe au-dessus de tout.", "args": ["--bavardage=0.5", "--dialogue-en-grand=1.5", "--shot-at=4"]},
+    {"nom": "77-lire-le-projet", "titre": "Lire le projet", "description": "Ticket #204 : la feuille du projet examinée avec [V] : le tract, le croquis du rond-point, ce qu'on en fait.", "args": ["--quete=rond_point", "--examiner=projet_rond_point_1", "--shot-at=2"]}
   ]
 }
