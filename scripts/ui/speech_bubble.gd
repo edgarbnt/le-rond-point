@@ -5,6 +5,7 @@ extends Control
 ## pointe vers le personnage qui parle. Suit la tête du personnage à l'écran (caméra qui tourne comprise).
 
 signal letter_typed(character: String)
+signal clicked(bubble: SpeechBubble)  ## un clic sur la bulle (ticket #193 : l'écran de dialogue)
 
 const WIDTH := 307.0  ## 24 % de 1280
 const PAD := Vector2(14, 11)
@@ -25,11 +26,35 @@ var visible_chars := 0.0
 var _para: TextParagraph
 var _box_size := Vector2(WIDTH, 60)
 var _anchor := Vector2.ZERO  ## point visé à l'écran (au-dessus de la tête)
+var desired := Vector2.ZERO  ## où la bulle voudrait être (au-dessus de la tête) ; Dialogue la décale si elle en gêne une autre
+var managed := false  ## (ticket #193) la position est fixée par Dialogue (anti-chevauchement), pas ici
+var fixed := false  ## (ticket #193) bulle de l'écran de dialogue : ne suit personne
+var on_screen := true  ## le personnage est devant la caméra
+var hovered := false
+var born := 0  ## ordre d'apparition (la plus récente devant)
+static var _born_count := 0
 
 
 func _init() -> void:
 	name = "Bulle"
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_PASS  # survol et clic (ticket #193) ; le reste passe au jeu
+	_born_count += 1
+	born = _born_count
+	mouse_entered.connect(func() -> void: hovered = true)
+	mouse_exited.connect(func() -> void: hovered = false)
+
+
+func _gui_input(event: InputEvent) -> void:
+	var mb := event as InputEventMouseButton
+	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and not fixed:
+		clicked.emit(self)
+		accept_event()
+
+
+## Bulle fixe : la pointe vise ce point de l'écran.
+func point_at(screen_point: Vector2) -> void:
+	_anchor = (screen_point - position) / scale + position
+	queue_redraw()
 
 
 func setup(who: Node3D, header_text: String, line: String, speed: float) -> void:
@@ -71,7 +96,8 @@ func type_step(delta: float) -> String:
 
 func _process(delta: float) -> void:
 	type_step(delta)
-	_follow_speaker()
+	if not fixed:
+		_follow_speaker()
 
 
 ## Place la bulle au-dessus de la tête du personnage, à l'écran ; cachée s'il est derrière la caméra.
@@ -80,7 +106,8 @@ func _follow_speaker() -> void:
 	if cam == null or not is_instance_valid(speaker):
 		return
 	var head := speaker.global_position + Vector3(0, PersonModel.HEIGHT + HEAD_ABOVE, 0)
-	if cam.is_position_behind(head):
+	on_screen = not cam.is_position_behind(head)
+	if not on_screen:
 		modulate.a = 0.0
 		return
 	modulate.a = 1.0
@@ -91,7 +118,9 @@ func _follow_speaker() -> void:
 	var pos := _anchor - Vector2(tail_x, _box_size.y + TAIL.y)
 	pos.x = clampf(pos.x, 8.0, screen.x - size.x - 8.0)
 	pos.y = clampf(pos.y, 8.0, screen.y - size.y - 8.0)
-	position = pos
+	desired = pos
+	if not managed:
+		position = pos
 	queue_redraw()
 
 
@@ -108,6 +137,9 @@ func _draw() -> void:
 	_rounded(box.grow(-2.0), Color.WHITE, Vector2.ZERO)
 	var inner := PackedVector2Array([tail[0] + Vector2(3, -1), tail[1] + Vector2(-3, -1), tip + (box.get_center() - tip).normalized() * 4.0])
 	draw_colored_polygon(inner, Color.WHITE)
+	var target := _anchor - position
+	if not fixed and target.y > tip.y + 8.0:  # bulle décalée (ticket #193) : un fil pointillé jusqu'à la tête
+		draw_dashed_line(tip, target, INK, 2.0, 5.0)
 	draw_string(Fonts.mono_bold(), PAD + Vector2(0, 11), header, HORIZONTAL_ALIGNMENT_LEFT, WIDTH - PAD.x * 2.0, HEADER_SIZE, BLUE)
 	if _para == null:
 		return

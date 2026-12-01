@@ -17,6 +17,9 @@ const DATA_PATH := "res://data/dialogues.json"
 const HEARING_DISTANCE := 8.0  ## mètres
 const READ_TIME := 1.6  ## temps de lecture minimum après la frappe (secondes) ...
 const READ_TIME_PER_CHAR := 0.045  ## ... plus un peu par lettre, avant que la bulle se ferme seule
+const GAP := 6.0  ## (ticket #193) écart minimal entre deux bulles
+const MARGIN := 8.0  ## bord de l'écran
+const GLIDE := 14.0  ## vitesse à laquelle une bulle glisse vers sa place
 
 var chars_per_second := 40.0  ## vitesse de frappe (réglable)
 var received_count := 0  ## répliques reçues (même hors de portée de voix) : sert au test de coop
@@ -124,6 +127,63 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_to_group("dialogues")
+	add_child(DialogueFocus.new())  # l'écran de dialogue (ticket #193), au clic sur une bulle
+
+
+## Ouvre l'écran de dialogue sur la bulle de ce personnage (ticket #193). Local à ce joueur.
+func focus(speaker: Node3D) -> void:
+	var b := bubble_of(speaker)
+	var f := get_node_or_null("DialogueEnGrand") as DialogueFocus
+	if b != null and f != null:
+		f.open(speaker, b)
+
+
+## Placement sans chevauchement (pur, ticket #193). `rects` : la place voulue de chaque bulle, de la plus ancienne à
+## la plus récente. La plus récente garde sa place ; les autres s'empilent au-dessus de celles qu'elles gênent, ou en
+## dessous, ou sur le côté : la place libre la plus proche, dans l'écran. Renvoie les positions.
+static func resolve(rects: Array, screen: Vector2) -> Array:
+	var placed: Array[Rect2] = []
+	var out := []
+	out.resize(rects.size())
+	for i in range(rects.size() - 1, -1, -1):
+		var r := _place(rects[i], placed, screen)
+		out[i] = r.position
+		placed.append(r)
+	return out
+
+
+## La première place libre : voulue, empilée au-dessus, en dessous, puis à droite ou à gauche ; sinon la moins gênante.
+static func _place(want: Rect2, placed: Array[Rect2], screen: Vector2) -> Rect2:
+	var best := want
+	var best_cost := INF
+	for dir: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.RIGHT, Vector2.LEFT]:
+		var r := want
+		for _n in placed.size() + 1:
+			var k := _overlap(r, placed)
+			if k < 0:
+				break
+			var p := placed[k]
+			match dir:
+				Vector2.UP: r.position.y = p.position.y - r.size.y - GAP
+				Vector2.DOWN: r.position.y = p.end.y + GAP
+				Vector2.RIGHT: r.position.x = p.end.x + GAP
+				_: r.position.x = p.position.x - r.size.x - GAP
+		var inside := Rect2(Vector2.ONE * MARGIN, screen - Vector2.ONE * MARGIN * 2.0).encloses(r)
+		var cost := r.position.distance_to(want.position) + (0.0 if _overlap(r, placed) < 0 else 10000.0) \
+			+ (0.0 if inside else 5000.0)
+		if cost < best_cost:
+			best_cost = cost
+			best = r
+	if best_cost >= 5000.0:  # l'écran est plein : on reste à sa place, la plus récente passe devant
+		best.position = best.position.clamp(Vector2.ONE * MARGIN, screen - best.size - Vector2.ONE * MARGIN)
+	return best
+
+
+static func _overlap(r: Rect2, placed: Array[Rect2]) -> int:
+	for k in placed.size():
+		if r.grow(GAP / 2.0 - 0.01).intersects(placed[k].grow(GAP / 2.0 - 0.01)):
+			return k
+	return -1
 
 
 @rpc("authority", "call_local", "reliable")
@@ -172,9 +232,12 @@ func _next(speaker: Node3D) -> void:
 		return
 	var line: Dictionary = queue.pop_front()
 	var b := SpeechBubble.new()
+	b.managed = true
 	b.setup(speaker, line["header"], line["text"], chars_per_second)
 	b.letter_typed.connect(func(ch: String) -> void: letter_typed.emit(speaker, ch))
+	b.clicked.connect(func(_b: SpeechBubble) -> void: focus(speaker))
 	add_child(b)
+	move_child(b, get_child_count() - 1)
 	_bubbles[speaker] = b
 	_linger[speaker] = READ_TIME + READ_TIME_PER_CHAR * String(line["text"]).length()
 
@@ -191,6 +254,27 @@ func _process(delta: float) -> void:
 		_linger[speaker] = float(_linger[speaker]) - delta
 		if float(_linger[speaker]) <= 0.0:
 			_next(speaker)
+	_arrange(delta)
+
+
+## Les bulles ne se chevauchent pas (ticket #193) : la plus récente devant et à sa place, celle qu'on survole au
+## premier plan. Elles glissent vers leur place (pas de saut).
+func _arrange(delta: float) -> void:
+	var shown: Array[SpeechBubble] = []
+	for b: SpeechBubble in _bubbles.values():
+		if is_instance_valid(b) and b.is_inside_tree() and b.on_screen and b.desired != Vector2.ZERO:
+			shown.append(b)
+	shown.sort_custom(func(a: SpeechBubble, b: SpeechBubble) -> bool: return a.born < b.born)
+	var rects := []
+	for b in shown:
+		rects.append(Rect2(b.desired, b.size))
+	var at := resolve(rects, get_viewport().get_visible_rect().size)
+	var k := minf(1.0, delta * GLIDE)
+	for i in shown.size():
+		var b := shown[i]
+		var target: Vector2 = at[i]
+		b.position = target if b.position == Vector2.ZERO or b.position.distance_to(target) > 400.0 else b.position.lerp(target, k)
+		b.z_index = 100 if b.hovered else i  # la plus récente devant ; survolée : au premier plan
 
 
 ## Touche d'action : termine la frappe des bulles, sinon passe à la réplique suivante.
