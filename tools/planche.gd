@@ -39,7 +39,9 @@ func _run() -> void:
 	cam.fov = 30.0
 	root.add_child(cam)
 	for n: String in names:
-		var model: Node3D = models.call("instance", n)
+		var model := Node3D.new()  # « eglise_murs+eglise_toit » : plusieurs modèles ensemble (un bâtiment entier)
+		for part in n.split("+"):
+			model.add_child(models.call("instance", part))
 		root.add_child(model)
 		var box := _aabb(model)
 		var sheet := Image.create(CELL.x * 2, CELL.y * 2, false, Image.FORMAT_RGB8)
@@ -55,7 +57,7 @@ func _run() -> void:
 			img.convert(Image.FORMAT_RGB8)
 			img.resize(CELL.x, CELL.y)
 			sheet.blit_rect(img, Rect2i(Vector2i.ZERO, CELL), Vector2i((i % 2) * CELL.x, (i / 2) * CELL.y))
-		sheet.save_png("%s/%s.png" % [out_dir, n])
+		sheet.save_png("%s/%s.png" % [out_dir, n.replace("+", "_et_")])
 		print("planche : ", n)
 		model.queue_free()
 		await process_frame
