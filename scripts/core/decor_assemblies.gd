@@ -22,7 +22,6 @@ const RULES := {
 	"pelleteuse": {"requis": {"Chenille": 2, "Phare": 2, "Cabine": 1, "Godet": 1}},  ## pas de règle « avant » : le bras tendu dépasse des phares
 	"voiture_sans_permis": {"requis": {"Roue": 4, "Phare": 2, "PareChocsAvant": 1, "PareChocsArriere": 1, "Montant": 4, "Toit": 1,
 		"PareBrise": 1}, "avant": Vector3(0, 0, 1)},
-	"maison": {"requis": {"Fenetre": 2, "Porte": 1, "Volet": 4, "Cheminee": 1, "Toit": 1, "Pignons": 1, "Corniche": 1}},
 }
 
 
@@ -36,7 +35,7 @@ static func all() -> Dictionary:
 		"pelleteuse": func(r: Node3D) -> void: VehicleStyle.excavator(r, Palette.YELLOW),
 		"rouleau": func(r: Node3D) -> void: VehicleStyle.roller(r, Palette.YELLOW),
 		"voiture_sans_permis": func(r: Node3D) -> void: VehicleStyle.microcar(r),
-		"maison": func(r: Node3D) -> void: HouseStyle.build(r, 3.5, 2.7, Color("f3e2c4"), 0),
+		"maison": func(r: Node3D) -> void: r.add_child(Models.instance("maison_0")),  # le kit Blender (ticket #214)
 		# le village, morceau par morceau (construits par un village « vide », hors de l'arbre)
 		"mairie": func(r: Node3D) -> void: _in_village(r, func(v: Village) -> void: v._build_mairie(); v._build_interior()),
 		"lieux_visitables": func(r: Node3D) -> void: _in_village(r, func(v: Village) -> void: v._build_new_places()),
