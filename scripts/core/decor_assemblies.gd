@@ -5,7 +5,7 @@ extends RefCounted
 
 ## Ceux qui doivent être sans erreur (le test le garantit) : au fil des corrections (#162, #163), ils passent ici.
 const STRICT: Array[String] = ["voiture_bleue", "camionnette", "tracteur", "camion", "velo", "voiture_sans_permis", "maison",
-	"lampadaire", "banc", "arbre"]
+	"lampadaire", "banc", "arbre", "mairie", "lieux_visitables"]
 
 ## Les règles de chaque type d'objet (ticket #161) : pièces obligatoires, et où est l'avant (les phares y sont).
 const RULES := {

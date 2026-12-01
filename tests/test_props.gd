@@ -128,11 +128,11 @@ func test_le_joueur_traverse_les_objets_qui_ne_le_bloquent_pas() -> String:
 
 
 func test_les_objets_se_posent_sur_les_surfaces_du_village() -> String:
-	# Les surfaces visibles (place, plancher, routes) dépassent un peu du sol : les objets doivent se poser dessus.
+	# Les surfaces visibles (place, routes) dépassent un peu du sol, le plancher de la mairie affleure (ticket #167) : les objets se posent dessus.
 	var v: Node3D = (load("res://scripts/world/village.gd") as GDScript).new()
 	tree.root.add_child(v)
 	await tree.process_frame
-	var spots := {"place": [Vector3(2.76, 0.6, -0.85), 0.04], "plancher": [Vector3(1.3, 0.6, -4.7), 0.06],
+	var spots := {"place": [Vector3(2.76, 0.6, -0.85), 0.04], "plancher": [Vector3(1.3, 0.6, -4.7), 0.002],
 		"route": [Vector3(-3.0, 0.6, 3.0), 0.05]}
 	var props := {}
 	for where: String in spots:
