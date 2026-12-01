@@ -3,6 +3,16 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · La voiture de la cinématique ne traverse plus ses passagers (ticket #191)
+
+**Fait**
+- Signalé par l'auteur : la carrosserie était un bloc plein, les quatre amis assis dedans, la main levée du maire
+  traversait le toit. La voiture devient une vraie décapotable : plancher, flancs bas, capot, coffre, quatre sièges
+  (dossiers à l'avant, banquette à l'arrière), pare-brise en cadre fin, sans toit. Les passagers sont posés sur les
+  sièges (`VehicleStyle.CAR_SEATS`). Décor `voiture_bleue` : 0 erreur (nouvelles règles : sièges, flancs).
+- Idées de l'auteur notées en tickets pour après dimanche : bulles qui se chevauchent, habitants « à verbes »,
+  objets du village interactifs.
+
 ## 01/12/2026 · Partie à 2 du chapitre 1 (ticket #178), palier C1 terminé
 
 **Fait**

@@ -85,42 +85,62 @@ static func _lights(root: Node3D, face_z: float, dir: float, y: float, half_x: f
 
 # ---------------------------------------------------------------- les véhicules (avant vers -z ou +x)
 
-## La voiture de la cinématique (décapotée, quatre montants et un toit), l'avant vers -z.
+## La voiture de la cinématique, décapotée, l'avant vers -z (ticket #191) : un vrai habitacle ouvert (plancher, flancs
+## bas, tableau de bord, quatre sièges, banquette), le capot et le coffre, un pare-brise ; pas de toit : les quatre
+## amis y sont assis sans que rien ne les traverse, et le maire peut lever le bras.
+## Les places (repère de la voiture, avant mise à l'échelle) : `CAR_SEATS`, le dessus des sièges : `CAR_SEAT_TOP`.
+const CAR_SEATS := [Vector2(-0.29, -0.17), Vector2(0.29, -0.17), Vector2(-0.29, 0.59), Vector2(0.29, 0.59)]
+const CAR_SEAT_TOP := 0.34
+
 static func car(root: Node3D, color: Color) -> void:
 	var r := 0.2
-	var body := _body(root, "Caisse", Vector3(1.3, 0.5, 2.3), 0.16, 0.0, color, 0.12)
-	var flat := body.flat_half()
-	for side: float in [-1.0, 1.0]:  # roues à l'extérieur de la caisse, garde-boue posé dessus et contre la caisse
-		for zz: float in [-0.75, 0.75]:
-			var wx := side * (body.side_x() + 0.08 + GAP)
-			wheel(root, "Roue%s%s" % ["Avant" if zz < 0 else "Arriere", "Gauche" if side < 0 else "Droite"], Vector2(wx, zz), r, 0.16, true, side)
-			_block(root, "GardeBoue%s%s" % ["Avant" if zz < 0 else "Arriere", "Gauche" if side < 0 else "Droite"],
-				Vector3(0.18, 0.05, 0.5), Vector3(side * (body.side_x() + 0.09), 2.0 * r + 0.025 + GAP, zz), color.darkened(0.1), 0.02)
-	var hood_l := 0.7
-	var hood := Vector3(2.0 * flat.x - 0.02, 0.14, hood_l)
-	var hood_z := body.front_z() + body.bevel + hood_l / 2.0 + 0.01
-	_block(root, "Capot", hood, Vector3(0, body.top() + hood.y / 2.0 + GAP, hood_z), color, 0.05)
-	var trunk_l := 0.5
-	var trunk_z := body.back_z() - body.bevel - trunk_l / 2.0 - 0.01
-	_block(root, "Coffre", Vector3(hood.x, 0.14, trunk_l), Vector3(0, body.top() + 0.07 + GAP, trunk_z), color, 0.05)
-	var px := flat.x - 0.05
-	var pz_front := hood_z + hood_l / 2.0 + 0.06
-	var pz_back := trunk_z - trunk_l / 2.0 - 0.06
-	var ph := 0.5
-	var p_base := body.top() + GAP
+	var w := 1.3
+	var floor_top := 0.2
+	var dash_z := -0.42  # le tableau de bord (fin du capot)
+	var trunk_z := 0.82  # le début du coffre
+	_block(root, "Plancher", Vector3(w, 0.08, 2.3), Vector3(0, floor_top - 0.04, 0), color.darkened(0.25), 0.02)
+	var top := floor_top + GAP
+	var nose_h := 0.4
+	_block(root, "Capot", Vector3(w, nose_h, dash_z + 1.15), Vector3(0, top + nose_h / 2.0, (-1.15 + dash_z) / 2.0), color, 0.08)
+	_block(root, "Coffre", Vector3(w, 0.36, 1.15 - trunk_z), Vector3(0, top + 0.18, (trunk_z + 1.15) / 2.0), color, 0.08)
+	var side_h := 0.32
+	for side: float in [-1.0, 1.0]:  # les flancs, bas : les bras des passagers passent au-dessus
+		_block(root, "Flanc" + ("Gauche" if side < 0 else "Droite"), Vector3(0.07, side_h, trunk_z - dash_z - 2.0 * GAP),
+			Vector3(side * (w / 2.0 - 0.035), top + side_h / 2.0, (dash_z + trunk_z) / 2.0), color, 0.02)
+	var inner := w / 2.0 - 0.07 - GAP
+	var cushion_top := CAR_SEAT_TOP
 	var i := 0
-	for x: float in [-px, px]:
-		for z: float in [pz_front, pz_back]:
-			_cyl(root, "Montant%d" % i, 0.03, ph, Vector3(x, p_base + ph / 2.0, z), color.darkened(0.15), Vector3.ZERO, 8)
-			i += 1
-	_block(root, "Toit", Vector3(2.0 * px + 0.12, 0.08, pz_back - pz_front + 0.12), Vector3(0, p_base + ph + 0.04 + GAP,
-		(pz_front + pz_back) / 2.0), color, 0.03)
-	_block(root, "PareBrise", Vector3(2.0 * (px - 0.03) - 2.0 * GAP, ph - 0.04, 0.03), Vector3(0, p_base + ph / 2.0, pz_front),
-		Color("cfe3f2"), 0.01)
-	var fy := body.flat_y()
-	_lights(root, body.front_z(), -1.0, fy.y - 0.08, 0.42)
-	_block(root, "PareChocsAvant", Vector3(2.0 * flat.x, 0.1, 0.06), Vector3(0, fy.x + 0.06, body.front_z() - 0.03 - GAP), Palette.METAL, 0.02)
-	_block(root, "PareChocsArriere", Vector3(2.0 * flat.x, 0.1, 0.06), Vector3(0, fy.x + 0.06, body.back_z() + 0.03 + GAP), Palette.METAL, 0.02)
+	for seat: Vector2 in CAR_SEATS:  # l'assise sous les cuisses, le dossier derrière le dos
+		var front := seat.y < 0.0
+		var sx := seat.x
+		_block(root, "Siege%d" % i, Vector3(0.36, cushion_top - top, 0.26), Vector3(sx, top + (cushion_top - top) / 2.0, seat.y - 0.03),
+			Palette.INK.lightened(0.15), 0.02)
+		if front:
+			var back_h := cushion_top + 0.3 - top  # posé sur le plancher, juste derrière l'assise
+			_block(root, "Dossier%d" % i, Vector3(0.36, back_h, 0.07), Vector3(sx, top + back_h / 2.0, seat.y + 0.1 + 0.035 + GAP),
+				Palette.INK.lightened(0.15), 0.02)
+		i += 1
+	_block(root, "Banquette", Vector3(2.0 * inner, 0.3, 0.07), Vector3(0, cushion_top + 0.15 + GAP, trunk_z - 0.035 - GAP),
+		Palette.INK.lightened(0.15), 0.02)
+	var frame := Node3D.new()  # le pare-brise : un cadre fin, on voit les passagers au travers
+	frame.name = "PareBrise"
+	root.add_child(frame)
+	DecorCheck.weld(frame)
+	var fh := 0.32
+	for side: float in [-1.0, 1.0]:
+		_cyl(frame, "Montant" + ("Gauche" if side < 0 else "Droit"), 0.02, fh, Vector3(side * (w / 2.0 - 0.18), top + nose_h + fh / 2.0 + GAP,
+			dash_z - 0.13), Palette.METAL, Vector3.ZERO, 8)
+	_block(frame, "Traverse", Vector3(w - 0.32, 0.04, 0.04), Vector3(0, top + nose_h + fh + GAP, dash_z - 0.13), Palette.METAL, 0.01)
+	for side: float in [-1.0, 1.0]:  # roues à l'extérieur, garde-boue posé dessus, contre la caisse
+		for zz: float in [-0.75, 0.75]:
+			var wx := side * (w / 2.0 + 0.08 + GAP)
+			var tag := "%s%s" % ["Avant" if zz < 0 else "Arriere", "Gauche" if side < 0 else "Droite"]
+			wheel(root, "Roue" + tag, Vector2(wx, zz), r, 0.16, true, side)
+			_block(root, "GardeBoue" + tag, Vector3(0.18, 0.05, 0.5), Vector3(side * (w / 2.0 + 0.09 + GAP), 2.0 * r + 0.025 + GAP, zz),
+				color.darkened(0.1), 0.02)
+	_lights(root, -1.15, -1.0, top + nose_h - 0.14, 0.42)
+	_block(root, "PareChocsAvant", Vector3(w - 0.1, 0.1, 0.06), Vector3(0, top + 0.08, -1.15 - 0.03 - GAP), Palette.METAL, 0.02)
+	_block(root, "PareChocsArriere", Vector3(w - 0.1, 0.1, 0.06), Vector3(0, top + 0.08, 1.15 + 0.03 + GAP), Palette.METAL, 0.02)
 
 
 ## La camionnette blanche de M. Calculo (caisse, cabine, capot), sans ses inscriptions (le village les pose).

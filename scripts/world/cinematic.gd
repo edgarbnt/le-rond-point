@@ -231,12 +231,11 @@ func _build_car() -> void:
 	body.scale = Vector3.ONE * VEHICLE_SCALE
 	car.add_child(body)
 	VehicleStyle.car(body, Palette.BLUE)  # visuel B : carrosserie arrondie, capot, coffre, phares (ticket #154)
-	var looks := [  # maire, adjoint, secrétaire, agent (comme dans le lobby)
-		{"role": "maire", "seat": Vector3(-0.42, 0.02, -0.25)},
-		{"role": "adjoint", "seat": Vector3(0.42, 0.02, -0.25)},
-		{"role": "secretaire", "seat": Vector3(-0.42, 0.02, 0.85)},
-		{"role": "agent", "seat": Vector3(0.42, 0.02, 0.85)},
-	]
+	var looks := []  # maire, adjoint, secrétaire, agent (comme dans le lobby), chacun sur son siège (ticket #191)
+	var hip := PersonDetails.HIP * PersonModel.SCALE  # les hanches posées sur l'assise
+	for k in 4:
+		var seat: Vector2 = VehicleStyle.CAR_SEATS[k] * VEHICLE_SCALE
+		looks.append({"role": PersonModel.ROLES[k], "seat": Vector3(seat.x, VehicleStyle.CAR_SEAT_TOP * VEHICLE_SCALE - hip, seat.y)})
 	for l: Dictionary in looks:
 		var p := PersonModel.new()
 		p.apply_role(l["role"])
