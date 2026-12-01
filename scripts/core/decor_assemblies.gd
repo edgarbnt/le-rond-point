@@ -7,7 +7,7 @@ extends RefCounted
 const STRICT: Array[String] = ["voiture_bleue", "camionnette", "tracteur", "camion", "velo", "voiture_sans_permis", "pelleteuse", "rouleau", "maison",
 	"lampadaire", "banc", "arbre", "mairie", "lieux_visitables", "chantier_attente", "chantier_baliser",
 	"chantier_creuser", "chantier_creuse", "chantier_bordures", "chantier_enrobe", "chantier_centre", "chantier_fini",
-	"chantier_fini_sans_fontaine"]
+	"chantier_fini_sans_fontaine", "chantier_ruban"]
 
 ## Les règles de chaque type d'objet (ticket #161) : pièces obligatoires, et où est l'avant (les phares y sont).
 const RULES := {
@@ -51,14 +51,15 @@ static func all() -> Dictionary:
 		"chantier_centre": func(r: Node3D) -> void: _chantier(r, 4, [0, 2]),
 		"chantier_fini": func(r: Node3D) -> void: _chantier(r, 5, [], true),
 		"chantier_fini_sans_fontaine": func(r: Node3D) -> void: _chantier(r, 5, []),
+		"chantier_ruban": func(r: Node3D) -> void: _chantier(r, 5, [], true, true),
 		"arbre": func(r: Node3D) -> void: _in_village(r, func(v: Village) -> void: v._tree_shape(Vector3.ZERO, 1.4, Palette.LEAVES[0], 0.0, 0.3)),
 	}
 
 
 ## Le carrefour du chantier à une phase donnée (emplacements `faits` de cette phase).
-static func _chantier(root: Node3D, phase: int, faits: Array, fountain := false) -> void:
+static func _chantier(root: Node3D, phase: int, faits: Array, fountain := false, ribbon := false) -> void:
 	var c := Chantier.new()
-	c.build_visual(root, phase, faits, fountain)
+	c.build_visual(root, phase, faits, fountain, ribbon)
 	c.free()
 
 

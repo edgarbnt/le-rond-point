@@ -1,5 +1,5 @@
 {
-  "_description": "Chapitre 1 : le rond-point (décision de l'auteur du 01/12/2026 : améliorer sa ville, sans législation réelle). Étape 1 (ticket #171) : faire connaître le projet. Étape 2 (#172) : gagner le soutien des habitants (condition « soutien », moteur de relations). Étape 3 (#173) : convoquer le conseil et faire voter le projet (condition « vote »). Étape 4 (#174) : réunir l'argent (condition « budget » : quêtes secondaires, fête, dons des habitants qui soutiennent le projet). Étapes 5 et 6 (#175) : le chantier, baliser puis creuser (action et condition « chantier », data/chantier.json). Étapes 7 à 9 (#176) : bordures, enrobé, centre. Suite : l'inauguration (#177). Format : docs/quetes.md.",
+  "_description": "Chapitre 1 : le rond-point (décision de l'auteur du 01/12/2026 : améliorer sa ville, sans législation réelle). Étape 1 (ticket #171) : faire connaître le projet. Étape 2 (#172) : gagner le soutien des habitants (condition « soutien », moteur de relations). Étape 3 (#173) : convoquer le conseil et faire voter le projet (condition « vote »). Étape 4 (#174) : réunir l'argent (condition « budget » : quêtes secondaires, fête, dons des habitants qui soutiennent le projet). Étapes 5 et 6 (#175) : le chantier, baliser puis creuser (action et condition « chantier », data/chantier.json). Étapes 7 à 9 (#176) : bordures, enrobé, centre. Étape 10 (#177) : l'inauguration, couper le ruban (événement « ruban_coupe »), puis le bilan du chapitre ; le monde reste ouvert. Format : docs/quetes.md.",
   "id": "rond_point",
   "titre": "Le rond-point",
   "etapes": [
@@ -284,6 +284,42 @@
           "type": "dire",
           "pnj": "secretaire",
           "replique": "secretaire_rond_point_fini"
+        }
+      ]
+    },
+    {
+      "id": "inauguration",
+      "titre": "L'inauguration",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "secretaire",
+          "replique": "secretaire_inauguration"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "ruban",
+          "texte": "Couper le ruban à l'entrée du rond-point",
+          "condition": {
+            "type": "evenement",
+            "nom": "ruban_coupe"
+          }
+        }
+      ],
+      "indices": [
+        "Un rond-point neuf, ça s'inaugure. Il y a un ruban quelque part.",
+        "Le ruban tricolore barre l'entrée sud du rond-point : il suffit de passer au travers."
+      ],
+      "a_la_fin": [
+        {
+          "type": "popularite",
+          "delta": 5
+        },
+        {
+          "type": "dire",
+          "pnj": "conseil_1",
+          "replique": "fete_rond_point"
         }
       ]
     }

@@ -57,12 +57,16 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.06, 0.04, 0.45 * _alpha))
 	var center := size / 2.0
 	draw_set_transform(center, deg_to_rad(-1.5), Vector2.ONE)
-	var r := Rect2(-SIZE / 2.0, SIZE)
+	var lines := text.split("\n")
+	var extra := maxi(0, lines.size() - 2) * 24.0  # le bilan du chapitre a plus de lignes (ticket #177)
+	var r := Rect2(-SIZE / 2.0 - Vector2(0, extra / 2.0), SIZE + Vector2(0, extra))
 	draw_rect(Rect2(r.position + Vector2(6, 8), r.size), Color(0, 0, 0, 0.25 * _alpha))
 	draw_rect(r, Color(KRAFT, _alpha))
-	var lines := text.split("\n")
-	draw_string(Fonts.hand(), Vector2(r.position.x, -10), lines[0], HORIZONTAL_ALIGNMENT_CENTER, SIZE.x, 52, Color(INK, _alpha))
+	var top := r.position.y + SIZE.y / 2.0
+	draw_string(Fonts.hand(), Vector2(r.position.x, top - 10), lines[0], HORIZONTAL_ALIGNMENT_CENTER, SIZE.x, 52, Color(INK, _alpha))
 	if lines.size() > 1:
-		draw_line(Vector2(r.position.x + 60, 22), Vector2(r.end.x - 60, 22), Color(INK, 0.3 * _alpha), 1.5)
-		draw_string(Fonts.mono(), Vector2(r.position.x, 58), lines[1], HORIZONTAL_ALIGNMENT_CENTER, SIZE.x, 15, Color(INK, 0.8 * _alpha))
+		draw_line(Vector2(r.position.x + 60, top + 22), Vector2(r.end.x - 60, top + 22), Color(INK, 0.3 * _alpha), 1.5)
+	for k in range(1, lines.size()):
+		draw_string(Fonts.mono(), Vector2(r.position.x + 16, top + 58 + (k - 1) * 24), lines[k], HORIZONTAL_ALIGNMENT_CENTER,
+			SIZE.x - 32, 15, Color(INK, 0.8 * _alpha))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
