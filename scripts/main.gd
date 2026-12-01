@@ -27,6 +27,7 @@ extends Node3D
 ##   --saisir=1                 le joueur local saisit le bout de charge le plus proche à 1 s (ticket #207)
 ##   --geste=haie_discorde:mesure@1   le joueur local commence le geste de ce poste à 1 s (captures, ticket #207)
 ##   --geste-auto               les gestes se jouent tout seuls (tests)
+##   --tutoriel                 le tutoriel, même s'il a déjà été fait (captures) ; --tutoriel-etape=5 : à cette étape
 ##   --dormir=2                 le joueur local va se coucher à 2 s (s'il est devant une maison, la nuit)
 ##   --bavardage=1              (hôte) plusieurs habitants de la place parlent ensemble à 1 s (bulles, ticket #193)
 ##   --dialogue-en-grand=3      ouvre l'écran de dialogue sur la bulle la plus récente à 3 s (captures, ticket #193)
@@ -190,6 +191,7 @@ var _rumor_set := false
 var _spots_done := false
 var _reported_at := 0.0
 var _cinematic_played := false
+var _tutorial_started := false
 var _clock_after_cinematic := false
 var cinematic: Cinematic
 var _new_doc_done := false
@@ -221,6 +223,7 @@ func _ready() -> void:
 	interface = Interface.new()
 	interface.visible = false  # affichée une fois la partie lancée
 	add_child(interface)
+	add_child(Tutorial.new())  # « Tutoriel » : la première fois, le guide pas à pas (ticket #217)
 	interface.bind(game_state)
 	add_child(DebugOverlay.new())
 	village = Village.new()
@@ -816,6 +819,12 @@ func _physics_process(delta: float) -> void:
 	if me != null and days.cinematic and not _cinematic_played:
 		_cinematic_played = true
 		_play_cinematic(me)
+	if me != null and not days.cinematic and not _tutorial_started and me_time >= 1.0 and not me.frozen \
+			and (_args.has("tutoriel") or not Controls._automated()):
+		_tutorial_started = true  # après la cinématique : le tutoriel, la première fois (ticket #217)
+		Tutorial.current().start(_args.has("tutoriel"))
+		if _args.has("tutoriel-etape"):  # captures : directement à cette étape
+			Tutorial.current()._go(int(_args["tutoriel-etape"]))
 	if me != null and _args.has("petanque") and multiplayer.is_server() and _boules_thrown < LunchBreak.BOULES \
 			and me_time >= float(_args["petanque"]):
 		if _boule_next < 0.0:

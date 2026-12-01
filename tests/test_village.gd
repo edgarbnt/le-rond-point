@@ -130,12 +130,23 @@ func test_maisons_visuel_b() -> String:
 	var house: Node3D = v.get_node_or_null("Maison0")
 	if house == null:
 		msg = "la première maison doit exister"
-	elif house.find_children("*", "MeshInstance3D", true, false).size() < 40:
-		msg = "une maison du visuel B a des tuiles, des volets, des jardinières… (%d pièces)" % house.find_children("*", "MeshInstance3D", true, false).size()
+	elif _colors_of(house) < 8:  # le kit Blender (ticket #214) : murs, pierre, tuiles, vitres, volets, bois, fleurs…
+		msg = "une maison du kit a ses murs, son toit, ses vitres, ses volets, ses fleurs… (%d couleurs)" % _colors_of(house)
 	elif v.house_mailboxes.size() != 6:
 		msg = "six boîtes aux lettres (une par maison)"
 	v.free()
 	return msg
+
+
+func _colors_of(n: Node) -> int:
+	var seen := {}
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		for k in mi.mesh.get_surface_count():
+			var mat := mi.get_surface_override_material(k)
+			if mat != null:
+				seen[mat] = true
+	return seen.size()
 
 
 func test_demi_disque_des_arches() -> String:

@@ -311,9 +311,10 @@ func _build(form: String) -> Node3D:
 			for x: float in [-1.0, 1.0]:
 				for z: float in [-1.0, 1.0]:
 					Shapes.cbox(g, Vector3(0.07, 0.7, 0.07), Vector3(x * (L / 2.0 - 0.12), 0.35, z * 0.36), Palette.WOOD_DARK, 0.01)
-		"tronc":
-			var c := Shapes.cylinder(g, 0.26, 0.3, L, Vector3(0, 0.28, 0), Color("6b4a33"), 10)
-			c.rotation.z = PI / 2.0
+		"tronc":  # le tronc scié (kit Blender, ticket #214)
+			var t := Models.instance("tronc_scie", false)
+			t.position.y = -0.02
+			g.add_child(t)
 		"panneau":
 			Shapes.cbox(g, Vector3(L, 0.9, 0.06), Vector3(0, 0.75, 0), Palette.WHITE, 0.02)
 			Shapes.cbox(g, Vector3(L * 0.9, 0.1, 0.07), Vector3(0, 1.1, 0), Palette.BLUE, 0.01)

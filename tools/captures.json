@@ -85,6 +85,8 @@
     {"nom": "82-geste-a-deux", "titre": "Un geste à deux", "description": "Ticket #207 : porter les tables du banquet, à deux (seul : plus lent).", "args": ["--decouvrir=fete_du_village", "--spawn=1.6,-0.1", "--geste=fete_du_village:tables@1.5", "--shot-at=3"]},
     {"nom": "83-piano", "titre": "Le piano de Monique", "description": "Ticket #207 : une charge lourde. Seul, on la traîne ; à deux, on la soulève (chacun un bout).", "args": ["--decouvrir=piano_monique", "--spawn=-11.2,11.5", "--yaw=0", "--saisir=2.5", "--shot-at=4"]},
     {"nom": "84-poules", "titre": "Les poules de Sylvie", "description": "Ticket #205 : deux poules échappées dans les bras (on en porte plusieurs ; elles protestent).", "args": ["--decouvrir=poules_sylvie", "--porter=poule_1,poule_2", "--shot-at=3.5"]},
-    {"nom": "85-tronc", "titre": "Le tronc de la VC 3", "description": "Ticket #205 : un arbre tombé en travers de la VC 3 ; à scier à deux, puis à porter à deux.", "args": ["--decouvrir=tronc_vc3", "--spawn=5.0,11.8", "--yaw=-0.4", "--shot-at=3"]}
+    {"nom": "85-tronc", "titre": "Le tronc de la VC 3", "description": "Ticket #205 : un arbre tombé en travers de la VC 3 ; à scier à deux, puis à porter à deux.", "args": ["--decouvrir=tronc_vc3", "--spawn=5.0,11.8", "--yaw=-0.4", "--shot-at=3"]},
+    {"nom": "86-tutoriel-fiche", "titre": "Tutoriel : l'interface", "description": "Ticket #217 : le mode d'emploi présente la fiche budget et popularité (flèche).", "args": ["--tutoriel", "--tutoriel-etape=3", "--quete=rond_point", "--shot-at=3"]},
+    {"nom": "87-tutoriel-prospectus", "titre": "Tutoriel : les prospectus", "description": "Ticket #217 : prendre une feuille du projet sur le banc (repère ▼ dans le village).", "args": ["--tutoriel", "--tutoriel-etape=5", "--quete=rond_point", "--shot-at=3"]}
   ]
 }

@@ -94,8 +94,9 @@ func test_tous_les_assemblages_se_controlent() -> String:
 		var root: Node3D = DA.build(name)
 		var e: Array = DA.errors_of(name, root)
 		var n: int = DC.pieces(root).size()
+		var kit := not root.find_children("*", "Node3D", true, false).filter(func(x: Node) -> bool: return x.has_meta("kit")).is_empty()
 		root.free()
-		if n < 5:
+		if n < 5 and not kit:  # (un modèle du kit Blender est un seul objet : sa planche à 4 angles le vérifie)
 			return "%s : trop peu de pièces (%d)" % [name, n]
 		if DA.STRICT.has(name) and not e.is_empty():
 			return DC.report(name, e)

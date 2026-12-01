@@ -1,0 +1,86 @@
+{
+  "_description": "Le tutoriel (ticket #217) : la première fois, un guide pas à pas présente l'interface et fait faire la première étape du rond-point (distribuer les prospectus). Chaque étape : un texte ; « ui » : l'élément de l'interface désigné par une flèche (ephemeride, pense_bete, fiche, defi, carnet) ; « monde » : un repère au-dessus d'un endroit (banc, boite, habitant) ; « fin » : ce qui fait passer à la suite (bouger, suite : touche Entrée/E, prendre_projet, lire, boite, parler, remettre, carnet). Échap passe le tutoriel ; il ne revient pas (user://reglages.cfg).",
+  "etapes": [
+    {
+      "id": "bienvenue",
+      "titre": "Bienvenue à Bourg-les-Dossiers",
+      "texte": "Vous voilà à la mairie. Pour avancer : ZQSD (ou les flèches). Glisser avec la souris : la caméra tourne.",
+      "fin": "bouger"
+    },
+    {
+      "id": "ephemeride",
+      "titre": "L'éphéméride",
+      "texte": "La date et l'heure qui passe. Dessous : le guichet de la mairie, ouvert ou fermé. Les journées défilent : la nuit, les habitants rentrent chez eux.",
+      "ui": "ephemeride",
+      "fin": "suite"
+    },
+    {
+      "id": "pense_bete",
+      "titre": "Le pense-bête",
+      "texte": "Ce qu'il y a à faire aujourd'hui. Les cases se cochent toutes seules quand c'est fait.",
+      "ui": "pense_bete",
+      "fin": "suite"
+    },
+    {
+      "id": "fiche",
+      "titre": "Budget et popularité",
+      "texte": "L'argent de la commune (le rond-point en coûte beaucoup) et ce que les habitants pensent de vous. Tout ce que vous faites les fait bouger.",
+      "ui": "fiche",
+      "fin": "suite"
+    },
+    {
+      "id": "defi",
+      "titre": "Le défi secret",
+      "texte": "Un petit défi rien que pour vous. Les autres joueurs ne le voient pas. Rien d'obligatoire.",
+      "ui": "defi",
+      "fin": "suite"
+    },
+    {
+      "id": "prendre",
+      "titre": "Les prospectus",
+      "texte": "Les feuilles du projet sont sur le banc de la place (la flèche). Approchez-vous et prenez-en une : [E].",
+      "monde": "banc",
+      "fin": "prendre_projet"
+    },
+    {
+      "id": "lire",
+      "titre": "Lire un document",
+      "texte": "Vous la tenez. Pour la lire : [V]. (Et [V] encore pour la ranger.)",
+      "fin": "lire"
+    },
+    {
+      "id": "boite",
+      "titre": "La boîte aux lettres",
+      "texte": "Glissez-la dans une boîte aux lettres jaune, devant une maison (la flèche) : face à la boîte, [F] pour la poser dessus.",
+      "monde": "boite",
+      "fin": "boite"
+    },
+    {
+      "id": "parler",
+      "titre": "Les habitants",
+      "texte": "Parlez à un habitant : [E] devant lui, les mains vides. Il vous répond, et vous choisissez quoi dire. Ce que vous répondez compte !",
+      "monde": "habitant",
+      "fin": "parler"
+    },
+    {
+      "id": "remettre",
+      "titre": "Remettre en main propre",
+      "texte": "Reprenez une feuille sur le banc et donnez-la à un habitant : [E] face à lui, la feuille en main.",
+      "monde": "banc",
+      "fin": "remettre"
+    },
+    {
+      "id": "carnet",
+      "titre": "Le carnet",
+      "texte": "Le carnet : vos quêtes, et ce que chaque habitant pense de vous. Ouvrez-le : [J].",
+      "ui": "carnet",
+      "fin": "carnet"
+    },
+    {
+      "id": "fin",
+      "titre": "À vous de jouer",
+      "texte": "Le reste, c'est vous : le pense-bête dit la suite, les habitants ont plein de choses à demander. Et la nuit, devant une maison, on peut rentrer dormir.",
+      "fin": "suite"
+    }
+  ]
+}

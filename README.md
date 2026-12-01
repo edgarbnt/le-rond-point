@@ -53,6 +53,7 @@ L'export Windows viendra avec le ticket #196.
 | Agir | E, Espace, Entrée | A |
 | Rapport de bug | F8 | |
 | Débogage | F3 | |
+| Plein écran / fenêtre | F11 | |
 
 ## Structure
 

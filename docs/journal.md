@@ -7,6 +7,40 @@
 
 **Retour de l'auteur** : « il sert à rien, il nous gêne plus qu'autre chose, il nous suit partout ». Supprimé : le
 personnage (`Intern`), son test, sa capture, l'option `--stagiaire`. En solo, le joueur a toujours tous les rôles.
+## 01/12/2026 · Kit Blender, lot 1 : l'outillage, les maisons, la nature (tickets #214, #223)
+
+**Décision de l'auteur** : refaire tous les graphismes avec le kit Blender, sans exception.
+
+**Fait**
+- L'outillage : `tools/kit/` (Blender 5.3 en module Python), `tools/godot.sh kit` et `tools/godot.sh planche`
+  (chaque modèle sous 4 angles), `scripts/core/models.gd` (la matière peinte, les rôles : feuillage de saison, branches
+  nues, fleurs de saison). Voir `docs/kit.md`.
+- Les six maisons du village : complètes de tous les côtés (fenêtres et volets sur les quatre faces, chaînes d'angle,
+  rangs de tuiles, pignons pleins, cheminée), chacune ses détails (appentis, banc, pots, œil-de-bœuf, porte colorée).
+- La nature : trois arbres (rond, élancé, fruitier) avec branches d'hiver et fleurs de saison, la haie trop haute et
+  la haie taillée, un buisson, le tronc tombé sur la VC 3 et le tronc scié qu'on porte à deux.
+- Les tests qui comptaient les pièces d'une maison vérifient maintenant son modèle (ses couleurs).
+- Découpage : lot 2 véhicules (#224), lot 3 mobilier (#225), lot 4 bâtiments visitables (#226), lot 5 chantier et
+  objets (#227).
+
+## 01/12/2026 · Le tutoriel (ticket #217)
+
+**Retour de l'auteur** : « on est lâché dans le jeu, on n'a aucune idée de l'interface ; un mini tuto, la quête des
+prospectus serait parfaite ».
+
+**Fait**
+- `Tutorial` (local, `data/tutoriel.json`, 12 étapes) : un « mode d'emploi » (carte papeterie en bas à gauche) présente
+  l'éphéméride, le pense-bête, la fiche budget et popularité, le défi secret (une flèche vers chacun), puis fait faire
+  la première étape du rond-point : prendre une feuille sur le banc (repère ▼ dans le village), la lire (V), la poser
+  sur une boîte aux lettres, parler à un habitant, lui remettre une feuille, ouvrir le carnet. Chaque étape passe
+  quand c'est fait (ou Entrée pour les explications). Échap le passe ; fait, il ne revient pas.
+- Il démarre après la cinématique, la première fois. Captures 86 et 87, un test des données.
+
+## 01/12/2026 · Plein écran (ticket #215)
+
+**Retour de l'auteur** : « la fenêtre est toute petite ». Le jeu démarre en plein écran (sans bordure) ; F11 bascule
+plein écran / fenêtre, et le choix est retenu (`user://reglages.cfg`). Les tests et captures gardent leur taille de
+fenêtre. Rappel dans le menu.
 
 ## 01/12/2026 · Export Linux (ticket #212)
 
