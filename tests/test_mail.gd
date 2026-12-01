@@ -193,7 +193,9 @@ func test_le_projet_dans_une_boite_aux_lettres_est_distribue() -> String:
 		msg = "la quête du rond-point pose les feuilles du projet"
 	if msg == "":
 		var id := tract.prop_id
-		tract.teleport(Transform3D(Basis.IDENTITY, village.house_mailboxes[0] + Vector3.UP * 0.03))
+		props.pick(1, id, false)  # ticket #234 : on la prend, puis [E] près de la boîte : on la glisse dedans
+		if props.post(1, 0) != tract:
+			msg = "la feuille tenue est glissée dans la boîte aux lettres"
 		for i in 30:
 			await tree.physics_frame
 			if props.find(id) == null:

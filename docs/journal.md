@@ -3,6 +3,12 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Glisser le projet dans les boîtes aux lettres (ticket #234)
+
+- Près d'une boîte aux lettres, le projet en main : [E] « Glisser dans la boîte aux lettres » (avant : seul [F], qui le posait devant, sans compter).
+- L'objectif « En parler aux habitants » devient « Donner le projet en main propre à des habitants » ; [E] « Donner … à Kévin Dumoulin ».
+- Tutoriel mis à jour. 296 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
+
 ## 01/12/2026 · Kit Blender, lot 5 : chantier, objets, quêtes, charges, mairie (ticket #227)
 
 - Dans le kit : le chantier (cônes, bordures, jardinières, massif, fontaine, tas de terre, ruban), les objets portés

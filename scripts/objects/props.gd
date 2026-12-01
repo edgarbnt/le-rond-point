@@ -209,6 +209,32 @@ func request_drop() -> void:
 		_rpc_drop.rpc_id(1)
 
 
+## Le joueur local glisse le document du dessus de sa pile dans la boîte aux lettres `index` (ticket #234).
+func request_post(index: int) -> void:
+	if is_multiplayer_authority():
+		post(multiplayer.get_unique_id(), index)
+	else:
+		_rpc_post.rpc_id(1, index)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_post(index: int) -> void:
+	if is_multiplayer_authority():
+		post(multiplayer.get_remote_sender_id(), index)
+
+
+## Hôte : le document est posé sur le dessus de la boîte aux lettres ; le courrier (Mail) le glisse dedans et le compte.
+func post(peer: int, index: int) -> Prop:
+	var village := get_tree().get_first_node_in_group("village") as Village
+	var stack: Array[Prop] = carried_by(peer)["pile"]
+	if village == null or index < 0 or index >= village.house_mailboxes.size() or stack.is_empty():
+		return null
+	var p := drop(peer)
+	p.teleport(Transform3D(Basis.IDENTITY, village.house_mailboxes[index] + Vector3.UP * 0.03))
+	Log.info("objets", "Joueur %d glisse %s dans la boîte aux lettres %d" % [peer, p.prop_id, index])
+	return p
+
+
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_pick(id: String) -> void:
 	if is_multiplayer_authority():
