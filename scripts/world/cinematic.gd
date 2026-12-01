@@ -2,8 +2,8 @@ class_name Cinematic
 extends Node3D
 ## La cinématique d'ouverture (ticket #77, fiche 01) : lundi 2 février 2026, 7h52. Quatre amis en covoiturage, bloqués
 ## au STOP du carrefour RD 12 / VC 3, dans le brouillard. Un tracteur, un camion, un autre tracteur. Le dialogue
-## (data/dialogues.json, repris de la fiche) mène au choix des deux candidats et à la vraie règle d'inéligibilité des
-## agents (Code électoral, art. L231) ; puis le carton titre et « Six semaines plus tard… ».
+## (data/dialogues.json) mène à l'idée : s'occuper soi-même de la mairie (deux élus, la secrétaire qui y travaille déjà,
+## l'agent qui conduira les engins), sans aucune règle réelle ; puis le carton titre et « Six semaines plus tard… ».
 ##
 ## Construite par le code, jouée localement sur chaque ordinateur (l'hôte la lance chez tout le monde au début d'une
 ## partie qui commence à la journée 1), une seule fois. Maintenir la touche d'action la passe ; l'appuyer accélère

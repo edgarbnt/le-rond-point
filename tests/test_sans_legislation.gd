@@ -9,7 +9,8 @@ const SHOWN := ["documents.json", "lettres.json", "dialogues.json", "journees.js
 ## Quêtes gardées pour tester des mécaniques (scénarios), hors du parcours du chapitre 1.
 const OFF_PATH := ["detr.json", "campagne.json", "exemple.json"]
 const FORBIDDEN := ["préfecture", "prefecture", "code électoral", "code général", "legifrance", "légifrance", "detr",
-	"contrôle de légalité", "jours francs", "quorum", "c'est vrai", "décret", "législation", "article l", "article r"]
+	"contrôle de légalité", "jours francs", "quorum", "c'est vrai", "décret", "législation", "article l", "article r",
+	"loi du", "réglementation", "élection", "électora", "sous-préfet", "maître d'ouvrage"]
 
 
 func _scan(v: Variant, where: String, out: Array) -> void:

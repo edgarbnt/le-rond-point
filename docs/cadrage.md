@@ -69,6 +69,9 @@ ci-dessus et dans les fiches 01 à 11 (qui restent comme réserve d'idées).
 | Chantier | **En phases jouables**, dans le monde, en coop : baliser (cônes), creuser (pelleteuse), poser les bordures, couler l'enrobé (rouleau), décorer le centre ; puis l'inauguration. | Le carrefour change de forme à chaque phase. |
 | Piliers | **Monde ouvert à quêtes**, **moteur de relations solide**, **moteur de quêtes solide**, avec toujours une quête principale. | Les quêtes secondaires et l'exploration restent libres pendant tout le chapitre. |
 | Échéance | **Dimanche 06/12/2026** : jouable à 2 jusqu'à la fin de la construction du rond-point, avec quelques quêtes secondaires, tout le village explorable. | Palier C1 ; une partie scriptée à 2 du chapitre complet le vérifie en CI. |
+| Aucune règle réelle (précisé le 01/12) | **Rien de la législation française**, même en clin d'œil : pas d'élection jouée, pas d'inéligibilité, pas de « loi du… ». Les quatre amis « s'occupent eux-mêmes de la mairie » ; l'administration du jeu est inventée (Service des Carrefours). | Cinématique réécrite, vestiges retirés (#197) ; un test refuse ces mots dans tout ce qui s'affiche. |
+| Répliques générées (#180) | **Modèle de langage local** (sur l'ordinateur de l'hôte), plus en ligne. Repli sur les répliques écrites. | Après le chapitre 1. |
+| Plateforme de dimanche | **Windows, même réseau local.** | Export Windows au dernier moment (#196). |
 
 ## Proposition : les rôles (à valider)
 

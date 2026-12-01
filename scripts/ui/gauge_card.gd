@@ -1,7 +1,7 @@
 class_name GaugeCard
 extends Control
 ## Fiche cartonnée à droite (planche de DA, section 3) : budget communal (montant + cubes, 1 cube = 10 000 €,
-## comme sur la table du budget de la fiche 03) et popularité (barre, trait du seuil de réélection).
+## comme sur la table du budget de la fiche 03) et popularité (barre).
 ## Papier ligné, légèrement penché. Dessinée par le code, cotes pour 1280 × 720.
 
 const WIDTH := 256.0

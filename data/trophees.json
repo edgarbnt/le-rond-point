@@ -1,5 +1,5 @@
 {
-  "_doc": "Trophées individuels de docs/fiches/11-trophees-et-bilan.md qui reposent sur les statistiques de chaos (ticket #32). compteur : un des compteurs de scripts/core/stats.gd ; seuil : à partir de combien. pnj : trophée gagné en tamponnant ce PNJ (le sous-préfet arrivera avec l'inauguration, P13). Les autres trophées de la fiche viendront avec leurs mécaniques.",
+  "_doc": "Trophées individuels de docs/fiches/11-trophees-et-bilan.md qui reposent sur les statistiques de chaos (ticket #32). compteur : un des compteurs de scripts/core/stats.gd ; seuil : à partir de combien. pnj : trophée gagné en tamponnant ce PNJ. Les autres trophées de la fiche viendront avec leurs mécaniques.",
   "trophees": [
     {
       "nom": "Les ciseaux d'or",
@@ -12,12 +12,6 @@
       "condition": "A tamponné au moins 4 collègues",
       "compteur": "tampon_collegues",
       "seuil": 4
-    },
-    {
-      "nom": "Lèse-majesté républicaine",
-      "condition": "A tamponné le sous-préfet",
-      "pnj": "sous_prefet",
-      "secret": true
     },
     {
       "nom": "Bermudes de l'administration",

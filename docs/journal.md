@@ -3,6 +3,27 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Les derniers vestiges de l'ancien cadrage (ticket #197)
+
+**Décisions de l'auteur**
+- Plus aucune règle réelle, même en clin d'œil : la cinématique est réécrite (les quatre amis « s'occupent eux-mêmes
+  de la mairie » ; la secrétaire y est déjà, l'agent conduira les engins).
+- Répliques générées (#180) : **modèle local**, plus en ligne (commentaire sur le ticket).
+- Dimanche : **Windows, même réseau local** ; l'export se fera au dernier moment (ticket #196).
+
+**Fait**
+- Retiré ou réécrit : affiche « ÉLECTIONS MUNICIPALES » (→ « AFFICHAGE MUNICIPAL »), urne et isoloirs de la salle des
+  fêtes, panneau du projet (285 000 €, « Financement : à trouver ! »), « depuis la loi du 30 décembre 2023 »,
+  « la réglementation impose… » (→ Service des Carrefours), trophée du sous-préfet, affiche et carte « électorales »,
+  « je vais peut-être voter pour vous », cartons de fin de journée qui annonçaient l'inauguration trop tôt.
+- Le test qui balaie ce qui s'affiche refuse aussi « loi du », « réglementation », « élection », « sous-préfet »,
+  « maître d'ouvrage ».
+- 277 tests, coop, décor (0 erreur) : OK ; captures de la cinématique, de la place et de la salle des fêtes regardées.
+
+**À noter** : le code de l'élection (Scrutin) et les quêtes `campagne`, `detr`, `exemple` restent dans le dépôt pour
+tester des mécaniques, hors du parcours. La branche distante « captures » n'a pas pu être supprimée d'ici
+(à supprimer sur GitHub).
+
 ## 01/12/2026 · La voiture de la cinématique ne traverse plus ses passagers (ticket #191)
 
 **Fait**

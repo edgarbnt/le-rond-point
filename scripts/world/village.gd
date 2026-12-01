@@ -24,7 +24,7 @@ var facade: Node3D
 var room_labels: Array[Label3D] = []
 var house_mailboxes: Array[Vector3] = []  ## dessus des boîtes aux lettres des maisons (tracts, ticket #78)
 var election_boards: Array[Vector3] = []  ## pied des panneaux électoraux devant la mairie (affiches, ticket #78)
-var computer: Node3D  ## l'écran de l'ordinateur de la mairie (la plateforme de la préfecture « parle » par là)
+var computer: Node3D  ## l'écran de l'ordinateur de la mairie (la plateforme en ligne « parle » par là)
 var npcs := {}  ## rôle -> PersonModel (secretaire, maire, entrepreneur, conseil_0..3)
 var all_npcs: Array[PersonModel] = []  ## tous les PNJ, dans l'ordre de création (le même sur tous les ordinateurs)
 var _rng := RandomNumberGenerator.new()
@@ -353,7 +353,7 @@ func _build_interior() -> void:
 	prop_floor(Vector3(1.6, 0.05, 0.5), Vector3(0.3, 0.975 + gap, -6.85))  # les chemises (data/objets.json) se posent sur le comptoir
 	box(Vector3(0.4, 0.3, 0.3), Vector3(0.62, 1.15 + 2.0 * gap, -6.95), Palette.METAL)
 	_build_mail_trays()
-	# ordinateur (plateforme de la préfecture)
+	# ordinateur (la plateforme en ligne)
 	box(Vector3(0.55, 0.75, 0.85), Vector3(-0.97, 0.375, -5.2), Palette.WOOD, true)
 	prop_floor(Vector3(0.55, 0.02, 0.85), Vector3(-0.97, 0.74, -5.2))  # un document posé ici est déposé en ligne (Mail)
 	var screen_y := 0.75 + 0.17 + gap  # l'écran posé sur le bureau, la dalle contre sa face avant
@@ -392,8 +392,8 @@ func _build_interior() -> void:
 		room_labels.append(l)
 
 
-## La salle des fêtes, au bord de la RD 12 (fiche 01) : le bureau de vote du dimanche. Un préau ouvert vers la route
-## (murs bas, pas de toit : on voit dedans d'en haut). La table, l'urne et les isoloirs ; positions lues par le Scrutin.
+## La salle des fêtes, au bord de la RD 12 : un préau ouvert vers la route (murs bas, pas de toit : on voit dedans
+## d'en haut), une grande table et un tableau d'affichage. (L'urne et les isoloirs de l'élection sont retirés.)
 const VOTE_TABLE := Vector3(3.0, 0, 6.1)
 const BALLOT_BOX := Vector3(3.6, 0.78, 6.1)
 
@@ -410,26 +410,21 @@ func _build_salle_des_fetes() -> void:
 		_solid(Vector3(0.18, 2.5, 0.18), c + Vector3(x, 1.25, -1.35))
 	box(Vector3(4.2, 0.36, 0.08), c + Vector3(0, 2.55, -1.35), Palette.WOOD_DARK)
 	label("SALLE DES FÊTES", c + Vector3(0, 2.55, -1.4), 30, Palette.PAPER).rotation.y = PI  # lisible depuis la route
-	box(Vector3(1.3, 0.8, 0.04), Vector3(1.55, 1.05, 5.6), Palette.WHITE)  # le tableau du dépouillement, sur un chevalet
+	box(Vector3(1.3, 0.8, 0.04), Vector3(1.55, 1.05, 5.6), Palette.WHITE)  # un tableau d'affichage, sur un chevalet
 	for x: float in [1.0, 2.1]:
 		box(Vector3(0.05, 1.45, 0.05), Vector3(x, 0.72, 5.63), Palette.WOOD_DARK)
-	box(Vector3(1.6, 0.74, 0.6), VOTE_TABLE + Vector3(0, 0.37, 0), Palette.WOOD, true)  # la table du bureau de vote
+	box(Vector3(1.6, 0.74, 0.6), VOTE_TABLE + Vector3(0, 0.37, 0), Palette.WOOD, true)  # la grande table
 	prop_floor(Vector3(1.6, 0.02, 0.6), VOTE_TABLE + Vector3(0, 0.75, 0))
-	box(Vector3(0.36, 0.42, 0.36), BALLOT_BOX + Vector3(0, 0.21, 0), Color("cfe3f2"))  # l'urne transparente
-	box(Vector3(0.38, 0.03, 0.38), BALLOT_BOX + Vector3(0, 0.43, 0), Palette.METAL)
-	for x: float in [1.6, 2.4]:  # isoloirs : un cadre et un rideau
-		box(Vector3(0.7, 1.9, 0.05), Vector3(x, 0.95, 7.75), Palette.METAL)
-		box(Vector3(0.68, 1.45, 0.03), Vector3(x, 1.02, 7.3), Palette.RED)
 
 
-## Les panneaux électoraux officiels devant la mairie (fiche 01) : on y colle les affiches de campagne.
+## Les panneaux d'affichage devant la mairie : on y colle des affiches (le projet, la fête…).
 func _build_election_boards() -> void:
 	for x: float in [3.7, 4.9]:
 		var at := Vector3(x, 0, -3.5)
 		for dx: float in [-0.45, 0.45]:
 			box(Vector3(0.06, 1.8, 0.06), at + Vector3(dx * 1.15, 0.9, 0), Palette.METAL)
 		box(Vector3(1.15, 0.9, 0.04), at + Vector3(0, 1.3, 0), Palette.WHITE, true)
-		label("ÉLECTIONS MUNICIPALES", at + Vector3(0, 1.82, 0.03), 15, Palette.BLUE, null, Fonts.text_bold())
+		label("AFFICHAGE MUNICIPAL", at + Vector3(0, 1.82, 0.03), 15, Palette.BLUE, null, Fonts.text_bold())
 		election_boards.append(at)
 
 
@@ -629,7 +624,7 @@ func _build_crossroads() -> void:
 	box(Vector3(1.2, 0.12, 0.052), Vector3(0, 2.04, 0), Palette.BLUE, false, sign)
 	label("COMMUNE DE BOURG-LES-DOSSIERS", Vector3(0, 2.04, 0.03), 13, Color.WHITE, sign)
 	label("PROJET DE GIRATOIRE", Vector3(0, 1.91, 0.03), 22, Palette.BLUE, sign)
-	label("Maître d'ouvrage : la Commune\nCarrefour RD 12 / VC 3\nMontant estimé : 1 240 000 € TTC\nFinancement : en attente",
+	label("Carrefour RD 12 / VC 3\nCoût : 285 000 €\nFinancement : à trouver !\nOuverture : un jour, promis",
 		Vector3(0, 1.68, 0.03), 13, Color("2a2118"), sign, Fonts.text())
 	_solid(Vector3(1.2, 2.1, 0.3), Vector3(10.6, 1.05, 7.4), -0.5)
 	for s: Array in [[ROAD_X - ROAD_W / 2.0 - 0.2, ROAD_Z - ROAD_W / 2.0 - 0.2, PI], [ROAD_X + ROAD_W / 2.0 + 0.2, ROAD_Z + ROAD_W / 2.0 + 0.2, 0.0]]:
