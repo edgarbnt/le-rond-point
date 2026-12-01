@@ -53,6 +53,23 @@ secrets » ci-dessus.
 | Personnages | **Grands et détaillés** (1,4 m, membres articulés) ; tout le décor à leur échelle (tickets #115, #116). | — |
 | Date | **La date réelle** : la partie commence aujourd'hui ; en reprenant une partie, l'éphéméride saute au jour réel. | Tickets #117 et suivant. |
 
+## Décisions (01/12/2026) : améliorer sa ville, pour tout le monde
+
+Demande de l'auteur : « le but est de construire / améliorer sa ville, pas que de construire un rond-point : ça, c'est
+le point de départ » ; « jouable par à peu près tout le monde, pas que les Français qui connaissent les règles de la
+législation : on oublie la partie législation française ». Ces décisions **remplacent** tout ce qui les contredit
+ci-dessus et dans les fiches 01 à 11 (qui restent comme réserve d'idées).
+
+| Sujet | Décision | Ce que ça implique |
+|---|---|---|
+| Principe | **Construire et améliorer sa ville**, en monde ouvert. Le rond-point est le point de départ. | Le contenu se découpe en **chapitres** ; un chapitre = une grande quête principale. |
+| Chapitre 1 | **Le rond-point**, et seulement lui pour l'instant. | On reste concentré : de nouveaux chantiers viendront dans des chapitres suivants. |
+| Législation | **Retirée du parcours** : plus de « C'est vrai ? », de règles sourcées, d'élection, de DETR, de lettres de la préfecture. | Les documents, tampons et signatures restent des mécaniques de jeu, avec une administration inventée et drôle. Le code retiré reste dans l'historique git. |
+| Quête principale | **Convaincre et financer** : gagner le soutien des habitants (moteur de relations), faire voter un conseil municipal simplifié, réunir l'argent (quêtes, fête du village, dons), puis le chantier. | Conditions de quête sur les relations, le vote, le budget. |
+| Chantier | **En phases jouables**, dans le monde, en coop : baliser (cônes), creuser (pelleteuse), poser les bordures, couler l'enrobé (rouleau), décorer le centre ; puis l'inauguration. | Le carrefour change de forme à chaque phase. |
+| Piliers | **Monde ouvert à quêtes**, **moteur de relations solide**, **moteur de quêtes solide**, avec toujours une quête principale. | Les quêtes secondaires et l'exploration restent libres pendant tout le chapitre. |
+| Échéance | **Dimanche 06/12/2026** : jouable à 2 jusqu'à la fin de la construction du rond-point, avec quelques quêtes secondaires, tout le village explorable. | Palier C1 ; une partie scriptée à 2 du chapitre complet le vérifie en CI. |
+
 ## Proposition : les rôles (à valider)
 
 | Rôle | Pouvoirs exclusifs | Idée drôle |

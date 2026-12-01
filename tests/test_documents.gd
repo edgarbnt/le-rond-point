@@ -7,19 +7,10 @@ const PropsScript := preload("res://scripts/objects/props.gd")
 var tree: SceneTree
 
 
-func _rule_ids() -> Dictionary:
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/regles.json"))
-	var out := {}
-	for r: Dictionary in d["regles"]:
-		out[r["id"]] = r
-	return out
-
-
 func test_chaque_type_de_document_est_bien_forme() -> String:
 	var types: Dictionary = DocsScript.types()
 	if types.size() < 8:
 		return "seulement %d types de documents" % types.size()
-	var rules := _rule_ids()
 	for id: String in types:
 		var t: Dictionary = types[id]
 		if not Palette.FOLDER_FAMILIES.has(t.get("famille", "")):
@@ -35,9 +26,6 @@ func test_chaque_type_de_document_est_bien_forme() -> String:
 			seen[c["id"]] = true
 			if c["type"] == "tampon" and not DocsScript.STAMPS_ACCEPTED.has(c.get("attendu", "")):
 				return "%s : tampon attendu inconnu « %s »" % [id, c.get("attendu", "")]
-		for r: String in t.get("regles", []):
-			if not rules.has(r):
-				return "%s : règle « %s » absente de data/regles.json (jamais de règle inventée)" % [id, r]
 	return ""
 
 

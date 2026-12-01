@@ -29,7 +29,7 @@
 | Réglages fins dans l'esprit des docs (vitesses, tailles, timings) | Ton de l'humour, textes importants (cinématiques, dialogues clés) |
 | Découpage des paliers en tickets | Ajout ou suppression d'un palier, changement d'ordre |
 | Détails d'implémentation des fiches d'étape | Tout ce qui contredit `docs/cadrage.md` ou une fiche |
-| Sourcer une règle (avec sa source) | Présenter comme vraie une règle non sourcée (interdit) |
+| Inventer l'administration du jeu (formulaires, lettres absurdes) | Réintroduire de la législation réelle ; ouvrir un nouveau chapitre |
 
 En cas de doute sur une question de design : écrire la question dans le ticket, ajouter `à décider`,
 et passer au ticket suivant plutôt que d'inventer.
@@ -38,12 +38,10 @@ et passer au ticket suivant plutôt que d'inventer.
 
 1. **Le fun d'abord.** Ne jamais empêcher une bêtise des joueurs (tamponner un copain, jeter un dossier,
    monter sur le bureau du maire). Une erreur doit avoir une conséquence drôle, pas un écran « Game over ».
-2. **Tout ce qui est présenté comme vrai doit l'être.** Chaque règle administrative utilisée dans le jeu
-   est stockée avec sa source (texte de loi, site officiel). Si une règle n'est pas vérifiée,
-   la marquer `a_verifier` et ne pas l'afficher dans le bouton « C'est vrai ? ».
-   Ne jamais inventer un numéro d'article. Aucune vraie personne politique ni vrai parti dans le jeu.
-   Les règles sont dans `data/regles.json` (statuts `verifie`, `source_officielle`, `a_verifier`), détaillées dans `docs/procedures.md`.
-   Un test vérifie que toute règle affichable a au moins une source.
+2. **Pas de législation réelle** (décision de l'auteur, 01/12/2026, `docs/cadrage.md`) : le jeu doit se jouer sans
+   rien connaître des lois françaises. L'administration du jeu est inventée et drôle ; aucune règle n'est présentée
+   comme vraie. Aucune vraie personne politique ni vrai parti dans le jeu. Le but : construire et améliorer sa ville,
+   un chapitre par grand chantier (chapitre 1 : le rond-point).
 3. **Tout est pilotable par le code.** Les scènes se construisent en GDScript ; les fichiers `.tscn` restent minimaux.
    Les contenus (quêtes, dialogues, procédures) vont dans des fichiers de données, pas en dur dans le code.
 4. **Style visuel (piste H)** : volumes cubiques, couleurs et matière peinte de la piste B, ombre douce, sans contour.

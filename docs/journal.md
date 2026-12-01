@@ -3,6 +3,38 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Changement de cap : améliorer sa ville, chapitre 1 le rond-point
+
+**Décision de l'auteur**
+- Le but devient : construire et améliorer sa ville, en monde ouvert ; le rond-point est le point de départ et le
+  **chapitre 1**. On reste concentré dessus ; d'autres chantiers seront d'autres chapitres.
+- Le jeu doit être jouable par tout le monde : **la législation française sort du parcours** (« C'est vrai ? »,
+  règles sourcées, élection, DETR, préfecture). Documents, tampons et signatures restent, avec une administration
+  inventée.
+- Choix faits avec l'auteur : la quête avance en **convainquant et en finançant** (relations, conseil simplifié,
+  argent), le chantier se joue **en phases** (baliser, creuser, bordures, enrobé, centre), l'existant législatif est
+  **retiré du parcours** (gardé dans l'historique git).
+- Échéance : **dimanche 06/12/2026**, jouable à 2 jusqu'au rond-point fini.
+
+**Fait**
+- `docs/cadrage.md` (décisions du 01/12), `CLAUDE.md` (règle 2 et droits de décision), plan : palier **C1**, jalon et
+  tickets #171 à #178. Tickets #104, #105, #107 fermés (remplacés) ; le travail de #104 reste sur la branche
+  `t104-departement`.
+- **#171, la législation sort du parcours** :
+  - « C'est vrai ? » est retiré (touche, fiche bristol, statistique), ainsi que `data/regles.json` et les champs
+    `regles` des données ;
+  - la préfecture devient le « Service des Carrefours », une administration inventée ;
+  - la secrétaire ne cite plus le Code électoral dans la cinématique ;
+  - le calendrier devient celui du chapitre 1 (quatre journées, quête `rond_point`). Première étape : glisser le
+    projet dans les boîtes aux lettres et en parler aux habitants ;
+  - un test balaie tout ce qui s'affiche (aucune loi, préfecture ni procédure réelle) ;
+  - la partie scriptée de la journée 1 (élections) est retirée avec l'élection. Les quêtes `campagne`, `detr` et
+    `exemple` restent pour tester des mécaniques, hors parcours ;
+  - captures de l'élection et de « C'est vrai ? » retirées (60 captures) ;
+  - 262 tests, coop, partie à deux, partie DETR, parties à 1-2-3-4 : OK.
+
+**Reste** : #172 (le soutien des habitants), puis #173 à #178.
+
 ## 01/12/2026 · Comparaison automatique des captures (ticket #164), clôture de R4
 
 **Fait**

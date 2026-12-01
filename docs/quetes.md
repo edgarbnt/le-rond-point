@@ -31,7 +31,6 @@ avec les autres joueurs. Un fichier mal écrit est refusé au chargement avec un
           "reponse": "calculo_estimation"                // réplique du PNJ qui accepte (facultatif)
         }
       ],
-      "regles": ["detr-pieces"],             // règles citées (identifiants de data/regles.json), pour « C'est vrai ? »
       "indices": ["Un bureau d'études chiffre les travaux…", "Le plan de situation traîne près du carrefour…"],
                                              // indices de la secrétaire générale, du plus vague au plus précis
       "a_la_fin": [{"type": "donner_document", "document": "estimation", "pnj": "calculo", "famille": "orange"}]

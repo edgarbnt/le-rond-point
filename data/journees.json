@@ -1,5 +1,5 @@
 {
-  "_description": "Les journées de la partie (ticket #76), reprises du calendrier de docs/fiches/00-vue-d-ensemble.md. date : AAAA-MM-JJ (jours de la semaine vérifiés dans la fiche) ; saison : identifiant de data/ambiances.json ; quete : quête commencée ce jour-là si aucune n'est en cours (data/quetes/), \"\" : aucune pour l'instant ; ellipse : carton de fin de journée. Une journée de mairie (8h30 – 17h) dure environ 5 minutes (cadrage) : secondes_par_heure. Le facteur passe aux heures de « facteur » (le courrier arrive à 8h30, fiche 00). regles (facultatif) : règles de la journée, montrées par « C'est vrai ? » (en plus de celles du document et de la quête).",
+  "_description": "Les journées du chapitre 1 « Le rond-point » (décision de l'auteur du 01/12/2026 : améliorer sa ville, sans législation réelle). date : AAAA-MM-JJ, décalée à la date réelle (ticket #117) ; saison : identifiant de data/ambiances.json (la saison réelle l'emporte) ; quete : quête commencée ce jour-là si aucune n'est en cours (data/quetes/) ; ellipse : carton de fin de journée. En partie libre on reste sur la même journée (« Le lendemain… ») ; en partie d'une heure, on enchaîne les journées. Une journée de mairie (8h30 – 17h) dure environ 5 minutes : secondes_par_heure. Le facteur passe aux heures de « facteur ».",
   "secondes_par_heure": 35,
   "debut": 8.5,
   "fin": 17.0,
@@ -11,87 +11,35 @@
   "journees": [
     {
       "numero": 1,
-      "date": "2026-03-14",
-      "saison": "elections",
-      "quete": "campagne",
-      "ellipse": "Six mois plus tard…",
-      "etape": "Prologue et élections (tutoriel)",
-      "regles": [
-        "ineligibilite-agents",
-        "mandat-6-ans"
-      ]
+      "date": "2026-09-14",
+      "saison": "projet",
+      "quete": "rond_point",
+      "ellipse": "Le lendemain…",
+      "etape": "Chapitre 1 : le rond-point"
     },
     {
       "numero": 2,
-      "date": "2026-09-14",
+      "date": "2026-09-15",
       "saison": "projet",
-      "quete": "detr",
-      "ellipse": "3 jours francs plus tard…",
-      "etape": "Le projet (1/2)"
+      "quete": "rond_point",
+      "ellipse": "Quelques jours plus tard…",
+      "etape": "Chapitre 1 : le rond-point"
     },
     {
       "numero": 3,
-      "date": "2026-09-18",
+      "date": "2026-09-21",
       "saison": "projet",
-      "quete": "detr",
-      "ellipse": "Sept mois plus tard…",
-      "etape": "Le projet (2/2)"
+      "quete": "rond_point",
+      "ellipse": "Une semaine plus tard…",
+      "etape": "Chapitre 1 : le rond-point"
     },
     {
       "numero": 4,
-      "date": "2027-04-13",
-      "saison": "budget",
-      "quete": "",
-      "ellipse": "Deux mois plus tard…",
-      "etape": "Le budget"
-    },
-    {
-      "numero": 5,
-      "date": "2027-06-28",
-      "saison": "marche",
-      "quete": "",
-      "ellipse": "Trois semaines plus tard…",
-      "etape": "Le marché public (1/2)"
-    },
-    {
-      "numero": 6,
-      "date": "2027-07-19",
-      "saison": "marche",
-      "quete": "",
-      "ellipse": "Après les vacances…",
-      "etape": "Le marché public (2/2)"
-    },
-    {
-      "numero": 7,
-      "date": "2027-09-06",
+      "date": "2026-09-28",
       "saison": "projet",
-      "quete": "",
-      "ellipse": "Un mois plus tard…",
-      "etape": "Les autorisations"
-    },
-    {
-      "numero": 8,
-      "date": "2027-10-04",
-      "saison": "travaux",
-      "quete": "",
-      "ellipse": "Six semaines de chantier plus tard…",
-      "etape": "Les travaux (1/2)"
-    },
-    {
-      "numero": 9,
-      "date": "2027-11-15",
-      "saison": "reception",
-      "quete": "",
-      "ellipse": "Au printemps…",
-      "etape": "Les travaux (2/2), réception"
-    },
-    {
-      "numero": 10,
-      "date": "2028-04-01",
-      "saison": "inauguration",
-      "quete": "",
-      "ellipse": "Quatre ans plus tard…",
-      "etape": "L'inauguration"
+      "quete": "rond_point",
+      "ellipse": "Le jour de l'inauguration…",
+      "etape": "Chapitre 1 : le rond-point"
     }
   ]
 }

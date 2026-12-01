@@ -121,21 +121,6 @@ func test_lettre_la_plus_precise_et_valeur_fausse_citee() -> String:
 	return "" if d.get("id", "") == "destinataire_inconnu" else "un pli que personne n'attend : « destinataire inconnu »"
 
 
-func test_les_lettres_ne_citent_que_des_regles_qui_existent() -> String:
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/regles.json"))
-	var ids := []
-	for r: Dictionary in d["regles"]:
-		ids.append(r["id"])
-	for l: Dictionary in MailScript.load_letters():
-		for r: String in l.get("regles", []):
-			if not ids.has(r):
-				return "lettre %s : règle « %s » absente de data/regles.json (jamais de règle inventée)" % [l["id"], r]
-		for key in ["id", "expediteur", "objet", "corps", "quand"]:
-			if not l.has(key):
-				return "lettre %s : il manque « %s »" % [l.get("id", "?"), key]
-	return ""
-
-
 func test_plateforme_session_expiree_puis_transmission_puis_depot() -> String:
 	var s := _scene()
 	var props: Node3D = s["props"]

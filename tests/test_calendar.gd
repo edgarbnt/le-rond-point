@@ -40,17 +40,17 @@ func test_journee_a_la_date_reelle() -> String:
 	days.state = state
 	tree.root.add_child(days)
 	var msg := ""
-	state.date_offset = GS.days_between("2026-03-14", "2026-11-30")  # la partie commence le 30 novembre
+	state.date_offset = GS.days_between(str(days.days[0]["date"]), "2026-11-30")  # la partie commence le 30 novembre
 	days.start_day(0)
 	if state.date != "2026-11-30":
 		msg = "journée 1 : %s (attendu : le jour réel)" % state.date
-	days.start_day(1)  # « Six mois plus tard » : l'écart de l'histoire est gardé
-	if msg == "" and state.date != GS.shift_date("2026-09-14", state.date_offset):
+	days.start_day(1)  # l'écart de l'histoire est gardé
+	if msg == "" and state.date != GS.shift_date(str(days.days[1]["date"]), state.date_offset):
 		msg = "journée 2 : %s" % state.date
 	if msg == "" and days.season_of(0) != "reception":
 		msg = "fin novembre, ambiance %s (attendu : arbres nus)" % days.season_of(0)
 	state.date_offset = 0
-	if msg == "" and days.season_of(0) != "elections":
+	if msg == "" and days.season_of(0) != str(days.days[0]["saison"]):
 		msg = "sans décalage, l'ambiance de l'histoire"
 	days.free()
 	state.free()

@@ -105,10 +105,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	var props := Props.current()
 	if props == null:
 		return
-	if event.is_action_pressed("cest_vrai"):
-		open_truth(props)
-		get_viewport().set_input_as_handled()
-		return
 	if in_game():
 		_game_input(event, props)
 		get_viewport().set_input_as_handled()
@@ -147,21 +143,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("drop"):
 		props.request_drop()
 		get_viewport().set_input_as_handled()
-
-
-# ---------------------------------------------------------------- « C'est vrai ? » (ticket #63)
-
-## La fiche des règles : celles du document regardé (ou du dessus de la pile), puis de l'étape de quête en cours.
-## Le jeu continue pendant ce temps.
-func open_truth(props: Props) -> void:
-	var doc := Interface.shown_document()
-	if doc == null:
-		var stack: Array[Prop] = props.carried_by(player.peer_id)["pile"]
-		doc = stack.back() if not stack.is_empty() else null
-	if Interface.toggle_truth(TruthCard.context_ids(doc, QuestEngine.current())):
-		var stats := Stats.current()
-		if stats != null:
-			stats.report_truth()
 
 
 ## Ce que le joueur peut faire à un poste du décor (bureau de vote #79, ramette #38) : {texte, action, noeud} ou {}.

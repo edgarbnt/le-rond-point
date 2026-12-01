@@ -46,10 +46,6 @@
           }
         }
       ],
-      "regles": [
-        "detr-pieces",
-        "convocation-3-jours-francs"
-      ],
       "indices": [
         "M. Calculo veut savoir combien de véhicules passent au carrefour, et où il est exactement.",
         "L'agent pose le tuyau compteur en travers de la RD 12, puis compte au clicker sur la chaise pliante. Le plan de situation s'imprime à l'ordinateur (ou traîne près du carrefour).",
@@ -81,7 +77,6 @@
           }
         }
       ],
-      "regles": [],
       "indices": [
         "Il affine. Ça peut prendre un moment.",
         "Revenez le voir sur la place : il a presque fini d'affiner."
@@ -143,13 +138,6 @@
             ]
           }
         }
-      ],
-      "regles": [
-        "detr-pieces",
-        "participation-20",
-        "non-commencement",
-        "deliberation-executoire",
-        "arrete-attributif"
       ],
       "indices": [
         "Une demande de subvention, c'est un dossier complet : sept pièces, toutes remplies, signées et tamponnées.",

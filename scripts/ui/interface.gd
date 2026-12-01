@@ -10,7 +10,6 @@ var ephemeride: Ephemeride
 var notebook: Notebook  ## le carnet (J), ticket #127
 var gauge_card: GaugeCard
 var post_it: PostIt
-var truth_card: TruthCard
 var ellipse_card: EllipseCard
 var secret_post_it: SecretPostIt
 var action_label: ActionLabel
@@ -66,19 +65,6 @@ static func shown_document() -> Prop:
 	return ui.document_view.document if ui != null and ui.document_view.visible else null
 
 
-## « C'est vrai ? » (ticket #63) : ouvre la fiche avec les règles de ce contexte, ou passe à la suivante, ou la range.
-## Renvoie true si la fiche vient de s'ouvrir.
-static func toggle_truth(ids: Array) -> bool:
-	var ui := _current()
-	if ui == null:
-		return false
-	if ui.truth_card.visible:
-		ui.truth_card.next()
-		return false
-	ui.truth_card.open(ids)
-	return true
-
-
 ## Le carton d'ellipse de fin de journée (ticket #76) ; "" le range.
 static func show_ellipse(text: String) -> void:
 	var ui := _current()
@@ -91,11 +77,6 @@ static func show_secret(text: String, done: bool) -> void:
 	var ui := _current()
 	if ui != null:
 		ui.secret_post_it.show_challenge(text, done)
-
-
-static func truth_card_node() -> TruthCard:
-	var ui := _current()
-	return ui.truth_card if ui != null else null
 
 
 static func _current() -> Interface:
@@ -118,8 +99,6 @@ func _init() -> void:
 	add_child(arms_indicator)
 	document_view = DocumentView.new()
 	add_child(document_view)
-	truth_card = TruthCard.new()
-	add_child(truth_card)
 	ellipse_card = EllipseCard.new()
 	add_child(ellipse_card)
 	secret_post_it = SecretPostIt.new()

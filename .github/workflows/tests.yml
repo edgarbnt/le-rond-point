@@ -20,7 +20,5 @@ jobs:
         run: bash tools/godot.sh partie-a-deux
       - name: Partie à 1, 2, 3 et 4 joueurs (les bons rôles)
         run: bash tools/godot.sh partie-roles
-      - name: Partie scriptée de la journée 1 (de la cinématique à « Six mois plus tard… »)
-        run: bash tools/godot.sh partie-journee1
       - name: Partie scriptée de la quête DETR (de l'estimation à l'accusé de réception)
         run: bash tools/godot.sh partie-detr

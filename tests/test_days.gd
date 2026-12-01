@@ -20,8 +20,8 @@ func _months(saison: String) -> int:
 func test_chaque_journee_a_une_date_qui_correspond_a_sa_saison() -> String:
 	var days: Node = DaysScript.new()
 	var msg := ""
-	if days.days.size() != 10:
-		msg = "dix journées (fiche 00)"
+	if days.days.is_empty():
+		msg = "au moins une journée"
 	for d: Dictionary in days.days:
 		var month := int(str(d["date"]).split("-")[1])
 		var season_month := _months(str(d["saison"]))
@@ -35,17 +35,16 @@ func test_chaque_journee_a_une_date_qui_correspond_a_sa_saison() -> String:
 	return msg
 
 
-func test_jours_de_la_semaine_de_la_fiche() -> String:
+## Chapitre 1 (décision du 01/12/2026) : chaque journée mène la quête du rond-point, sans législation réelle.
+func test_chaque_journee_mene_le_rond_point() -> String:
 	var days: Node = DaysScript.new()
-	var state: Node = StateScript.new()
-	var expected := {1: "samedi", 2: "lundi", 3: "vendredi", 4: "mardi", 10: "samedi"}
 	var msg := ""
-	for n: int in expected:
-		state.date = days.days[days.index_of(n)]["date"]
-		if state.weekday_name() != expected[n]:
-			msg = "journée %d : %s, pas %s" % [n, state.weekday_name(), expected[n]]
+	for d: Dictionary in days.days:
+		if str(d.get("quete", "")) != "rond_point":
+			msg = "journée %d : quête « %s » (attendu : rond_point)" % [d["numero"], d.get("quete", "")]
+		if d.has("regles"):
+			msg = "journée %d : plus de règles réelles" % d["numero"]
 	days.free()
-	state.free()
 	return msg
 
 
@@ -60,17 +59,17 @@ func test_l_horloge_tourne_puis_ellipse_puis_journee_suivante() -> String:
 	days.start_day(1)
 	days.running = true
 	var msg := ""
-	if state.date != "2026-09-14" or not is_equal_approx(state.hour, 8.5):
-		msg = "la journée 2 commence le lundi 14 septembre 2026 à 8h30"
+	if state.date != "2026-09-15" or not is_equal_approx(state.hour, 8.5):
+		msg = "la journée 2 commence le 15 septembre 2026 à 8h30"
 	await tree.create_timer(0.1).timeout
 	if msg == "" and not (state.hour > 8.5 and state.hour < 17.0):
 		msg = "l'heure avance (%.2f)" % state.hour
 	await tree.create_timer(0.15).timeout
-	if msg == "" and not days.ellipse.begins_with("3 jours francs plus tard…"):
+	if msg == "" and not days.ellipse.begins_with("Quelques jours plus tard…"):
 		msg = "à 17h, le carton d'ellipse (« %s »)" % days.ellipse
 	await tree.create_timer(0.25).timeout
-	if msg == "" and (days.day != 2 or state.date != "2026-09-18" or days.ellipse != ""):
-		msg = "après l'ellipse, la journée 3 (vendredi 18 septembre)"
+	if msg == "" and (days.day != 2 or state.date != "2026-09-21" or days.ellipse != ""):
+		msg = "après l'ellipse, la journée 3 (21 septembre)"
 	days.queue_free()
 	state.queue_free()
 	await tree.process_frame
@@ -92,12 +91,3 @@ func test_le_facteur_passe_a_8h30_et_13h30() -> String:
 		return "à 9h, le prochain passage est à 13h30 (%.2f)" % a
 	return "" if is_equal_approx(b, 48.0 + 8.5) else "à 14h, le prochain passage est le lendemain à 8h30 (%.2f)" % b
 
-
-func test_c_est_vrai_montre_les_regles_de_la_journee_1() -> String:
-	var days: Node = DaysScript.new()
-	tree.root.add_child(days)
-	days.day = 0
-	var ids: Array = TruthCard.context_ids(null, null)
-	days.queue_free()
-	await tree.process_frame
-	return "" if ids.has("ineligibilite-agents") else "journée 1 : « C'est vrai ? » montre l'inéligibilité des agents"

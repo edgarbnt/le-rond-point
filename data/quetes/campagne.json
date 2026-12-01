@@ -96,11 +96,6 @@
           }
         }
       ],
-      "regles": [
-        "ineligibilite-agents",
-        "promotion-6-mois",
-        "mandat-6-ans"
-      ],
       "indices": [
         "Une campagne, ça se fait dans les boîtes aux lettres et sur la place : les tracts sont sur le banc.",
         "Les habitants de la place écoutent qui leur tend un tract. Les affiches vont sur les panneaux à droite de la mairie, et les cartes électorales attendent un coup de tampon au secrétariat."
@@ -157,10 +152,6 @@
           }
         }
       ],
-      "regles": [
-        "mandat-6-ans",
-        "ineligibilite-agents"
-      ],
       "indices": [
         "Dimanche, on vote à la salle des fêtes, au bord de la route. La liste d'émargement est restée au secrétariat.",
         "Derrière la table du bureau de vote, face à la file : la touche d'action fait voter l'électeur suivant."
@@ -179,9 +170,6 @@
             "nom": "depouillement_fini"
           }
         }
-      ],
-      "regles": [
-        "mandat-6-ans"
       ],
       "indices": [
         "L'urne est sur la table : approchez-vous et sortez les bulletins un par un.",
@@ -209,7 +197,6 @@
           }
         }
       ],
-      "regles": [],
       "indices": [],
       "a_la_fin": [
         {

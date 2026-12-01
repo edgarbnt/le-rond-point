@@ -138,9 +138,6 @@ static func validate(q: Dictionary) -> Array:
 				out.append("étape %s : document de réponse inconnu « %s »" % [step["id"], cond["reponse"]])
 			if obj.has("reponse") and not Dialogue.has_line(str(obj["reponse"])):
 				out.append("étape %s : réplique inconnue « %s »" % [step["id"], obj["reponse"]])
-		for r: Variant in step.get("regles", []):
-			if not _rule_ids().has(str(r)):
-				out.append("étape %s : règle inconnue « %s » (data/regles.json)" % [step["id"], r])
 		for p: Variant in step.get("postes", []):  # les postes des quêtes secondaires (ticket #128)
 			var post: Dictionary = p if p is Dictionary else {}
 			if not post.has("id") or not post.has("position") or str(post.get("texte", "")) == "":
@@ -155,15 +152,6 @@ static func validate(q: Dictionary) -> Array:
 			elif (a as Dictionary)["type"] in ["donner_document", "poser_documents"] and Documents.get_type(str((a as Dictionary).get("document", ""))).is_empty():
 				out.append("étape %s : document inconnu « %s »" % [step["id"], (a as Dictionary).get("document", "")])
 	return out
-
-
-static func _rule_ids() -> Array:
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/regles.json"))
-	var ids := []
-	if d is Dictionary:
-		for r: Dictionary in (d as Dictionary).get("regles", []):
-			ids.append(str(r.get("id", "")))
-	return ids
 
 
 # ---------------------------------------------------------------- déroulement (hôte)

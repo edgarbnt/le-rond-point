@@ -24,7 +24,7 @@ const LETTERS_PATH := "res://data/lettres.json"
 const TRAYS := {"depart": Vector3(1.35, 0.81, -6.67), "arrivee": Vector3(1.35, 0.81, -7.13)}
 const MAILBOX := Vector3(-5.6, 0.7, 1.5)  ## dessus de la boîte aux lettres de la place
 const PLATFORM := Vector3(-0.85, 0.75, -5.2)  ## bureau de l'ordinateur de la mairie (dépôt en ligne)
-const PLATFORM_HEADER := "Plateforme en ligne · préfecture"
+const PLATFORM_HEADER := "Plateforme en ligne · Service des Carrefours"
 const DROP_RADIUS := 0.22  ## distance (à plat) au centre de la bannette pour qu'un document parte
 const SETTLE_SPEED := 0.15  ## un document qui bouge encore (il tombe dans la bannette) ne part pas tout de suite
 const DEFAULT_DELAY := 30.0
@@ -171,9 +171,9 @@ func platform(doc: Prop) -> void:
 	if (doc.boxes.get("transmission", {}) as Dictionary).get("etat", "") == "vide":
 		var state := get_tree().get_first_node_in_group("etat_partie") as GameState
 		var d := (state.date if state != null else "2026-03-14").split("-")
-		doc.fill_box("transmission", "ok", 0, "Transmis en préfecture le %s/%s/%s" % [d[2], d[1], d[0]])
-		_platform_says("Acte transmis au contrôle de légalité. Accusé de transmission enregistré.")
-		Log.info("courrier", "Plateforme : %s transmise au contrôle de légalité" % doc.prop_id)
+		doc.fill_box("transmission", "ok", 0, "Transmis au Service des Carrefours le %s/%s/%s" % [d[2], d[1], d[0]])
+		_platform_says("Acte transmis au Service des Carrefours. Accusé de transmission enregistré.")
+		Log.info("courrier", "Plateforme : %s transmise au Service des Carrefours" % doc.prop_id)
 		return
 	send(doc, true)
 
@@ -276,7 +276,7 @@ static func problems_of(item: Dictionary, cases: Variant) -> Dictionary:
 
 
 ## La lettre de retour (pure) : la plus précise de data/lettres.json qui convient, remplie avec les détails de la partie.
-## Renvoie {id, expediteur, objet, corps, demande, regles}.
+## Renvoie {id, expediteur, objet, corps, demande}.
 static func letter_for(doc_type: String, boxes: Dictionary, verdict: Dictionary, letters: Array) -> Dictionary:
 	var problem := "destinataire"
 	var box := ""
@@ -306,7 +306,7 @@ static func letter_for(doc_type: String, boxes: Dictionary, verdict: Dictionary,
 	for line: String in best.get("corps", []):
 		body.append(line.format(params))
 	return {"id": best["id"], "expediteur": best.get("expediteur", ""), "objet": str(best.get("objet", "")).format(params),
-		"corps": "\n".join(body), "demande": str(best.get("demande", "")).format(params), "regles": best.get("regles", [])}
+		"corps": "\n".join(body), "demande": str(best.get("demande", "")).format(params)}
 
 
 static func _labels(doc_type: String, ids: Array) -> String:

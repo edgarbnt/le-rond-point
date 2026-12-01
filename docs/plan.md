@@ -13,10 +13,10 @@
 | | |
 |---|---|
 | **Dernière mise à jour** | 01/12/2026 |
-| **Palier en cours** | P8 · Le projet |
-| **Prochaine action** | Ticket #104 · Le Département : Mme Bitumier et la convention |
+| **Palier en cours** | C1 · Chapitre 1 : le rond-point (échéance dimanche 06/12/2026) |
+| **Prochaine action** | Ticket #172 · Quête « Le rond-point » : le soutien des habitants |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 273 tests automatiques + test de coop + parties scriptées (P4, journée 1 à 2 et seul, DETR, à 1-2-3-4 joueurs) : tout passe |
+| **État des tests** | 262 tests automatiques + test de coop + parties scriptées (P4, DETR, à 1-2-3-4 joueurs) : tout passe |
 
 ## Vue d'ensemble
 
@@ -33,17 +33,18 @@
 | R1 | Grands personnages : corps détaillé, village à l'échelle, éphéméride à la date réelle | ✅ |
 | R2 | Monde ouvert : relations, quêtes à découvrir, village vivant, liberté | ✅ |
 | R3 | Graphismes B « formes et courbes » : maisons, bâtiments, véhicules, nature et mobilier | ✅ |
-| R4 | Décor robuste : contrôle géométrique automatique, règles par type, construction par accroche | 🔄 |
-| P8 | Acte « Le projet » (journées 2 – 3) | 🔄 |
-| P9 | Acte « Le budget » (journée 4) | ⏳ |
-| P10 | Acte « Le marché public » (journées 5 – 6) | ⏳ |
-| P11 | Acte « Les autorisations » (journée 7) | ⏳ |
-| P12 | Acte « Les travaux » (journées 8 – 9) | ⏳ |
-| P13 | Inauguration, épilogue, bilan et trophées | ⏳ |
+| R4 | Décor robuste : contrôle géométrique automatique, règles par type, construction par accroche | ✅ |
+| **C1** | **Chapitre 1 : le rond-point**, jouable à 2 de bout en bout (décision du 01/12/2026) | 🔄 |
+| P8 | Acte « Le projet » (journées 2 – 3) : remplacé par C1 | ⏸ |
+| P9 | Acte « Le budget » (journée 4) | ⏸ |
+| P10 | Acte « Le marché public » (journées 5 – 6) | ⏸ |
+| P11 | Acte « Les autorisations » (journée 7) | ⏸ |
+| P12 | Acte « Les travaux » (journées 8 – 9) | ⏸ |
+| P13 | Inauguration, épilogue, bilan et trophées | ⏸ |
 | P14 | Systèmes transverses : demandes courantes, imprévus, lettres de retour | ⏳ |
 | P15 | Audio : musique, charabia, bruitages | ⏳ |
 | P16 | Steam : lobbies, invitations, succès | ⏳ |
-| P17 | Vérification juridique complète (toutes les règles sur Légifrance) | ⏳ |
+| P17 | Vérification juridique complète (toutes les règles sur Légifrance) | ⏸ |
 | P18 | Finitions : options, accessibilité, performances, traduction anglaise | ⏳ |
 | P19 | Démo Steam et tests avec de vrais joueurs | ⏳ |
 | P20 | Sortie | ⏳ |
@@ -214,7 +215,25 @@ flotte ou ne scintille, sans juger des captures à l'œil. Tickets #160 à #164.
 - [x] Mairie et lieux visitables : zéro erreur (#167)
 - [x] Comparaison automatique des captures (#164)
 
-## P8 à P13 · Les actes 🔄
+## C1 · Chapitre 1 : le rond-point 🔄
+
+Décision de l'auteur (01/12/2026, `docs/cadrage.md`) : le but est de construire et d'améliorer sa ville, en monde
+ouvert ; le rond-point est le chapitre 1. Plus de législation réelle. Échéance : **dimanche 06/12/2026**.
+Jalon « C1 · Chapitre 1 : le rond-point », tickets #171 à #178.
+
+**Terminé quand** : une partie à 2 se joue de la cinématique jusqu'au rond-point fini et inauguré, avec des quêtes
+secondaires faites en route et tout le village explorable (partie scriptée à 2 en CI : « Chapitre 1 : OK »).
+
+- [x] Retirer la législation du parcours (#171)
+- [ ] Quête « Le rond-point » : l'idée et le soutien des habitants (#172)
+- [ ] Le conseil municipal simplifié : le vote du projet (#173)
+- [ ] Financer le rond-point (#174)
+- [ ] Le chantier : baliser et creuser (#175)
+- [ ] Le chantier : bordures, enrobé, centre (#176)
+- [ ] Inauguration et fin du chapitre 1 (#177)
+- [ ] Partie à 2 du chapitre 1 de bout en bout (#178)
+
+## P8 à P13 · Les actes ⏸ (remplacés par C1 le 01/12/2026)
 
 P8 (« Le projet ») : tickets #102 à #107. Fait : #106 (comptage du trafic, plan de situation), #102 (convocation du conseil), #103 (conseillers et lubies).
 

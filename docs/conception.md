@@ -1,5 +1,8 @@
 # Le Rond-Point : document de conception
 
+> **01/12/2026 : la législation réelle est retirée du jeu** (décision de l'auteur, `cadrage.md`). Tout ce qui parle ici
+> de « C'est vrai ? », de règles sourcées ou de procédures réelles est caduc.
+
 > Document vivant. On y note toutes les idées, même les plus bêtes : surtout les plus bêtes.
 
 ## Le pitch
