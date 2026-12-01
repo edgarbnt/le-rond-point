@@ -25,6 +25,7 @@ var room_labels: Array[Label3D] = []
 var house_mailboxes: Array[Vector3] = []  ## dessus des boîtes aux lettres des maisons (tracts, ticket #78)
 var notice_boards: Array[Vector3] = []  ## pied des panneaux d'affichage devant la mairie
 var computer: Node3D  ## l'écran de l'ordinateur de la mairie (la plateforme en ligne « parle » par là)
+var closed_sign: Node3D  ## le chevalet « FERMÉ » du guichet (ticket #199)
 var npcs := {}  ## rôle -> PersonModel (secretaire, maire, entrepreneur, conseil_0..3)
 var all_npcs: Array[PersonModel] = []  ## tous les PNJ, dans l'ordre de création (le même sur tous les ordinateurs)
 var _rng := RandomNumberGenerator.new()
@@ -344,6 +345,28 @@ func set_inside(inside: bool) -> void:
 	get_tree().call_group("camera_rig", "set_indoor", inside)
 
 
+## Le chevalet « FERMÉ » posé sur le comptoir, hors des horaires du guichet (ticket #199) : la mairie reste ouverte,
+## mais il n'y a personne au secrétariat. set_counter_closed() l'affiche.
+func _closed_sign(gap: float) -> void:
+	closed_sign = Node3D.new()
+	closed_sign.name = "ChevaletFerme"
+	closed_sign.position = Vector3(-0.05, 1.0 + 2.0 * gap, -6.78)
+	closed_sign.visible = false
+	add_child(closed_sign)
+	var board := box(Vector3(0.5, 0.26, 0.03), Vector3(0, 0.14, 0), Palette.WHITE, false, closed_sign)
+	board.rotation.x = -0.18
+	box(Vector3(0.5, 0.05, 0.03), Vector3(0, 0.255, -0.02), Palette.RED, false, closed_sign).rotation.x = -0.18
+	var l := label("FERMÉ", Vector3(0, 0.12, 0.03), 56, Palette.RED, closed_sign)
+	l.rotation.x = -0.18
+	var l2 := label("Revenez demain, 8h30", Vector3(0, 0.05, 0.035), 16, Palette.INK, closed_sign, Fonts.text())
+	l2.rotation.x = -0.18
+
+
+func set_counter_closed(closed: bool) -> void:
+	if closed_sign != null:
+		closed_sign.visible = closed
+
+
 func _build_interior() -> void:
 	# secrétariat
 	var gap := 0.004  # chaque meuble est posé, sans traverser son voisin (ticket #167)
@@ -352,6 +375,7 @@ func _build_interior() -> void:
 	box(Vector3(1.6, 0.05, 0.5), Vector3(0.3, 0.975 + gap, -6.85), Color("e3cda5"))
 	prop_floor(Vector3(1.6, 0.05, 0.5), Vector3(0.3, 0.975 + gap, -6.85))  # les chemises (data/objets.json) se posent sur le comptoir
 	box(Vector3(0.4, 0.3, 0.3), Vector3(0.62, 1.15 + 2.0 * gap, -6.95), Palette.METAL)
+	_closed_sign(gap)
 	_build_mail_trays()
 	# ordinateur (la plateforme en ligne)
 	box(Vector3(0.55, 0.75, 0.85), Vector3(-0.97, 0.375, -5.2), Palette.WOOD, true)
@@ -492,7 +516,7 @@ func _build_residents() -> void:
 		var a: Dictionary = h.get("apparence", {})
 		var at: Array = h["lieu"]["position"]
 		var options := Residents.look_options(h)
-		options["marche"] = h.has("emploi_du_temps") or h.has("week_end")
+		options["marche"] = Schedules.moves(h)
 		var p := npc(str(h["pnj"]), Vector3(float(at[0]), 0, float(at[1])), float(h["lieu"].get("angle", 0.0)),
 			Color(str(a.get("corps", "2d55a5"))), Color(str(a.get("cheveux", "5a3f2c"))), options)
 		p.set_meta("habitant", h["id"])
@@ -556,6 +580,16 @@ func _lamp(pos: Vector3) -> void:
 	Shapes.cylinder(g, 0.0, 0.2, 0.16, pos + Vector3(0, LAMP_H + 0.54, 0), Palette.METAL, 6)
 	Shapes.sphere(g, 0.05, pos + Vector3(0, LAMP_H + 0.66, 0), Palette.METAL)
 	_solid(Vector3(0.15, LAMP_H, 0.15), pos + Vector3(0, LAMP_H / 2.0, 0))
+	var light := OmniLight3D.new()  # allumé la nuit par l'ambiance (ticket #199)
+	light.name = "Lumiere"
+	light.position = pos + Vector3(0, LAMP_H + 0.05, 0)
+	light.light_color = Ambiance.LAMP_GLOW
+	light.omni_range = 6.0
+	light.omni_attenuation = 1.2
+	light.set_meta("energie", 2.5)
+	light.visible = false
+	light.add_to_group(Ambiance.GROUP_NIGHT_LIGHT)
+	add_child(light)
 
 
 func _build_nature() -> void:

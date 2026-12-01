@@ -104,7 +104,7 @@ func _process(delta: float) -> void:
 		return
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
 	var days := Days.current()
-	var day := days.day if days != null else 0
+	var day := days.calendar if days != null else 0  # le jour de calendrier : en partie libre, la journée de l'histoire reste
 	if is_lunch(state) and not open and _opened_day != day:
 		open_lunch(day)
 	elif open and state != null and not is_lunch(state):

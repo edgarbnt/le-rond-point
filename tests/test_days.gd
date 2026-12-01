@@ -81,6 +81,7 @@ func test_le_facteur_passe_a_8h30_et_13h30() -> String:
 	var state: Node = StateScript.new()
 	days.state = state
 	days.day = 1
+	days.calendar = 1
 	state.hour = 9.0
 	var a: float = days.next_round()
 	state.hour = 14.0
@@ -91,3 +92,26 @@ func test_le_facteur_passe_a_8h30_et_13h30() -> String:
 		return "à 9h, le prochain passage est à 13h30 (%.2f)" % a
 	return "" if is_equal_approx(b, 48.0 + 8.5) else "à 14h, le prochain passage est le lendemain à 8h30 (%.2f)" % b
 
+
+
+## Ticket #199 : en partie libre, minuit fait avancer la date sans carton ni retour à 8h30.
+func test_minuit_avance_la_date() -> String:
+	var days: Node = DaysScript.new()
+	var state: Node = StateScript.new()
+	days.state = state
+	days.start_day(0)
+	var before: String = state.date
+	state.hour = 23.9
+	days.midnight(0.05)
+	var msg := ""
+	if state.date == before:
+		msg = "la date n'a pas avancé"
+	elif not is_equal_approx(state.hour, 0.05):
+		msg = "l'heure doit continuer après minuit (%.2f)" % state.hour
+	elif days.ellipse != "":
+		msg = "pas de carton à minuit"
+	elif days.calendar != 1:
+		msg = "un jour de calendrier de plus"
+	days.free()
+	state.free()
+	return msg

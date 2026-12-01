@@ -1,5 +1,5 @@
 {
-  "_description": "Les habitants de Bourg-les-Dossiers (ticket #123, fiche 12) : qui ils sont, à quoi ils ressemblent, où ils sont, et leurs relations entre eux. pnj : identifiant du PNJ dans le village (Village.npcs, data/conseillers.json, data/dialogues.json). metier et traits : d'après les fiches 01 et 02. aime / deteste : ce qui fera bouger leur relation avec les joueurs (moteur de relations, #124). apparence : corps, cheveux, pantalon (couleurs), coiffure (PersonModel.HAIR_STYLES), lunettes, expression, casque, gilet. lieu : position [x, z] et angle (radians) au début de la journée. parle : réplique de leur zone de parole (data/dialogues.json) et rayon. relations : avec les autres habitants (réciproques) ; amis, famille, voisins, rivaux, collegues. emploi_du_temps (ticket #129) : [{de (heure), lieu [x, z], angle, par (points de passage)}] : où l'habitant va dans la journée ; week_end : le samedi et le dimanche (scripts/world/schedules.gd).",
+  "_description": "Les habitants de Bourg-les-Dossiers (ticket #123, fiche 12) : qui ils sont, à quoi ils ressemblent, où ils sont, et leurs relations entre eux. pnj : identifiant du PNJ dans le village (Village.npcs, data/conseillers.json, data/dialogues.json). metier et traits : d'après les fiches 01 et 02. aime / deteste : ce qui fera bouger leur relation avec les joueurs (moteur de relations, #124). apparence : corps, cheveux, pantalon (couleurs), coiffure (PersonModel.HAIR_STYLES), lunettes, expression, casque, gilet. nuit (ticket #199) : le soir, à « part », l'habitant rentre chez lui (« maison » [x, z], par les points « par ») et disparaît ; il revient à « revient » ; avec « cafe », il passe d'abord la soirée au café jusqu'à « cafe_jusqu_a » (heure après minuit). lieu : position [x, z] et angle (radians) au début de la journée. parle : réplique de leur zone de parole (data/dialogues.json) et rayon. relations : avec les autres habitants (réciproques) ; amis, famille, voisins, rivaux, collegues. emploi_du_temps (ticket #129) : [{de (heure), lieu [x, z], angle, par (points de passage)}] : où l'habitant va dans la journée ; week_end : le samedi et le dimanche (scripts/world/schedules.gd).",
   "habitants": [
     {
       "id": "brigitte",
@@ -10,7 +10,8 @@
       "aime": ["dossiers_complets", "politesse"],
       "deteste": ["dossiers_jetes", "papier_froisse"],
       "apparence": {"corps": "7a9cc6", "cheveux": "2f2a26", "coiffure": "bun"},
-      "lieu": {"position": [0.0, -8.0], "angle": 0.0}
+      "lieu": {"position": [0.0, -8.0], "angle": 0.0},
+      "nuit": {"part": 17.5, "revient": 8.0, "maison": [-10.0, -5.15], "par": [[-0.9, -7.6], [-0.9, -6.0], [0.0, -4.6], [0.0, -3.4], [-6.0, -3.4]]}
     },
     {
       "id": "calculo",
@@ -22,6 +23,7 @@
       "deteste": ["approximations"],
       "apparence": {"corps": "f7f5ef", "cheveux": "8a6a4c", "pantalon": "4a5b78", "coiffure": "short", "lunettes": true},
       "lieu": {"position": [-3.2, 1.25], "angle": 0.0},
+      "nuit": {"part": 18.5, "revient": 7.5, "maison": [-5.4, 0.6]},
       "parle": {"replique": "calculo_estimation", "rayon": 2.0}
     },
     {
@@ -34,6 +36,7 @@
       "deteste": ["bruit", "depenses"],
       "apparence": {"corps": "9b6fa8", "cheveux": "c9c2b8", "coiffure": "sides", "expression": "endormi"},
       "lieu": {"position": [-3.05, -7.8], "angle": 1.5708},
+      "nuit": {"part": 19.0, "revient": 7.5, "maison": [-6.5, -9.15], "par": [[-2.4, -5.4], [0.0, -4.6], [0.0, -3.4], [-5.0, -3.4], [-5.0, -9.15]]},
       "relations": {"jean_pierre": "collegues"}
     },
     {
@@ -46,6 +49,7 @@
       "deteste": ["moqueries"],
       "apparence": {"corps": "6aa36f", "cheveux": "5a3f2c", "coiffure": "short"},
       "lieu": {"position": [-3.05, -6.7], "angle": 1.5708},
+      "nuit": {"part": 19.5, "revient": 7.5, "maison": [-12.5, 9.35], "cafe": [18.0, 4.0], "cafe_angle": 3.1, "cafe_jusqu_a": 1.0, "par": [[-2.4, -5.4], [0.0, -4.6], [0.0, -3.4], [2.0, -2.5]]},
       "relations": {"kevin": "voisins"}
     },
     {
@@ -57,7 +61,8 @@
       "aime": ["courriels", "demarches_en_ligne"],
       "deteste": ["papier", "fautes"],
       "apparence": {"corps": "d9a441", "cheveux": "2f2a26", "coiffure": "bob"},
-      "lieu": {"position": [-1.72, -7.8], "angle": -1.5708}
+      "lieu": {"position": [-1.72, -7.8], "angle": -1.5708},
+      "nuit": {"part": 20.0, "revient": 7.5, "maison": [1.5, -10.15], "par": [[-2.4, -5.4], [0.0, -4.6], [0.0, -3.4], [4.2, -3.4], [4.2, -10.15]]}
     },
     {
       "id": "conseiller_a",
@@ -68,7 +73,8 @@
       "aime": [],
       "deteste": [],
       "apparence": {"corps": "5b8a72", "cheveux": "8a6a4c", "coiffure": "short"},
-      "lieu": {"position": [-1.72, -6.7], "angle": -1.5708}
+      "lieu": {"position": [-1.72, -6.7], "angle": -1.5708},
+      "nuit": {"part": 19.25, "revient": 7.5, "maison": [-12.5, 9.35], "par": [[-2.4, -5.4], [0.0, -4.6], [0.0, -3.4], [-7.0, -3.0], [-10.0, 9.35]]}
     },
     {
       "id": "jean_pierre",
@@ -80,6 +86,7 @@
       "deteste": ["ronds_points", "nouveautes"],
       "apparence": {"corps": "6d5f4d", "cheveux": "c9c2b8", "coiffure": "sides"},
       "lieu": {"position": [-1.6, -3.2], "angle": 0.3},
+      "nuit": {"part": 19.75, "revient": 7.25, "maison": [-10.0, -5.15], "cafe": [16.2, 4.3], "cafe_angle": 2.6, "cafe_jusqu_a": 1.5, "par": [[-2.4, -5.4], [0.0, -4.6], [0.0, -3.4], [2.0, -2.5]]},
       "parle": {"replique": "opposant_mode", "rayon": 1.8},
       "relations": {"gerard": "collegues"},
       "emploi_du_temps": [
@@ -96,6 +103,7 @@
       "deteste": ["routes_etroites"],
       "apparence": {"corps": "6aa36f", "cheveux": "8a6a4c", "coiffure": "bob"},
       "lieu": {"position": [13.2, -2.6], "angle": -1.2},
+      "nuit": {"part": 20.25, "revient": 6.75, "maison": [24.0, -2.6], "par": []},
       "relations": {"bernard": "voisins"},
       "emploi_du_temps": [
         {"de": 12.5, "lieu": [3.4, -0.6], "angle": -1.0, "par": [[12.6, -3.0], [9.0, -3.0]]},
@@ -112,6 +120,7 @@
       "deteste": ["promesses_oubliees"],
       "apparence": {"corps": "d9a441", "cheveux": "2f2a26", "coiffure": "cap"},
       "lieu": {"position": [0.6, 1.4], "angle": 2.6},
+      "nuit": {"part": 20.5, "revient": 7.75, "maison": [-3.0, 12.45], "par": [[-5.4, 9.0], [-5.4, 12.45]]},
       "relations": {"monique": "voisins"},
       "emploi_du_temps": [
         {"de": 10.5, "lieu": [15.9, 4.2], "angle": 0.0},
@@ -129,6 +138,7 @@
       "deteste": ["travaux_devant_chez_lui"],
       "apparence": {"corps": "5b6b7a", "cheveux": "c9c2b8", "coiffure": "short"},
       "lieu": {"position": [11.8, 11.4], "angle": 3.0},
+      "nuit": {"part": 19.5, "revient": 7.0, "maison": [12.5, 11.65], "par": []},
       "relations": {"sylvie": "voisins"},
       "emploi_du_temps": [
         {"de": 12.0, "lieu": [3.6, -1.6], "angle": 3.14, "par": [[9.4, 5.2]]},
@@ -148,7 +158,8 @@
       "aime": [],
       "deteste": [],
       "apparence": {"corps": "9b6fa8", "cheveux": "5a3f2c", "coiffure": "bun"},
-      "lieu": {"position": [-6.0, -9.4], "angle": 0.4}
+      "lieu": {"position": [-6.0, -9.4], "angle": 0.4},
+      "nuit": {"part": 18.75, "revient": 7.5, "maison": [-10.0, -5.15], "par": [[-6.8, -5.2]]}
     },
     {
       "id": "dubeton",
@@ -160,6 +171,7 @@
       "deteste": ["retards_de_paiement"],
       "apparence": {"corps": "5b6b7a", "cheveux": "5a3f2c", "coiffure": "short", "casque": true, "gilet": true},
       "lieu": {"position": [10.8, -0.55], "angle": 0.0},
+      "nuit": {"part": 18.25, "revient": 7.25, "maison": [24.0, 1.0], "par": []},
       "emploi_du_temps": [
         {"de": 12.0, "lieu": [2.0, -0.2], "angle": 0.5},
         {"de": 13.5, "lieu": [10.8, -0.55], "angle": 0.0}

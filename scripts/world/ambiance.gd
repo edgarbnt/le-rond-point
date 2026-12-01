@@ -11,8 +11,11 @@ extends Node
 ## Pour l'instant chaque ordinateur règle sa propre ambiance ; l'horloge de partie (P6) la pilotera depuis l'hôte.
 
 const DATA_PATH := "res://data/ambiances.json"
-const MIN_HOUR := 7.0
-const MAX_HOUR := 19.0
+const SUNRISE := 6.5  ## lever et coucher du soleil (ticket #199) ; la nuit, la lune éclaire (bleutée, jamais noir)
+const SUNSET := 20.0
+const MOON_COLOR := Color("8ea2f0")
+const GROUP_NIGHT_LIGHT := "ambiance_lumiere_nuit"  ## OmniLight3D des lampadaires (allumés la nuit)
+const LAMP_GLOW := Color("ffe6a3")  ## la lanterne des lampadaires (village.gd)
 const HOURS_PER_SECOND := 1.5  ## vitesse maximale du passage de l'heure (en heures de jeu par seconde)
 const SUN_BASE := Color("fff0da")
 
@@ -60,14 +63,20 @@ static func format_hour(h: float) -> String:
 	return "%dh%02d" % [minutes / 60, minutes % 60]
 
 
-## Hauteur du soleil en degrés : bas le matin et en fin d'après-midi, haut à midi.
+## Hauteur du soleil en degrés : bas le matin et en fin d'après-midi, haut à midi (0 avant le lever, après le coucher).
 static func sun_elevation(h: float) -> float:
-	return 8.0 + 54.0 * sin(PI * clampf((h - 7.0) / 11.5, 0.0, 1.0))
+	return 62.0 * sin(PI * clampf((h - SUNRISE) / (SUNSET - SUNRISE), 0.0, 1.0))
 
 
 ## Direction du soleil (degrés autour de l'axe vertical) : de l'est le matin vers l'ouest le soir.
 static func sun_azimuth(h: float) -> float:
-	return 40.0 + (12.5 - h) * 18.0
+	return 40.0 + (12.5 - clampf(h, SUNRISE, SUNSET)) * 18.0
+
+
+## La part de jour (pur, 0 la nuit, 1 le jour) : une transition douce d'une heure autour du lever et du coucher.
+static func daylight(h: float) -> float:
+	var x := fposmod(h, 24.0)
+	return smoothstep(SUNRISE - 0.5, SUNRISE + 0.75, x) * (1.0 - smoothstep(SUNSET - 1.0, SUNSET + 0.5, x))
 
 
 func _init() -> void:
@@ -141,7 +150,7 @@ func next_season() -> void:
 
 ## smooth = true : l'heure glisse vers la cible (jamais de saut de lumière en jeu).
 func set_hour(h: float, smooth := true) -> void:
-	target_hour = clampf(h, MIN_HOUR, MAX_HOUR)
+	target_hour = fposmod(h, 24.0)
 	if not smooth:
 		hour = target_hour
 		if is_inside_tree():
@@ -151,54 +160,102 @@ func set_hour(h: float, smooth := true) -> void:
 func _process(delta: float) -> void:
 	if is_equal_approx(hour, target_hour):
 		return
-	var step := (target_hour - hour) * (1.0 - exp(-2.5 * delta))
+	var gap := wrapf(target_hour - hour, -12.0, 12.0)  # minuit : 23h59 → 0h00 sans repartir en arrière
+	var step := gap * (1.0 - exp(-2.5 * delta))
 	var max_step := HOURS_PER_SECOND * delta
-	hour += clampf(step, -max_step, max_step)
-	if absf(target_hour - hour) < 0.002:
+	hour = fposmod(hour + clampf(step, -max_step, max_step), 24.0)
+	if absf(wrapf(target_hour - hour, -12.0, 12.0)) < 0.002:
 		hour = target_hour
 	_apply_light()
 
 
-## Teinte du moment de la journée : interpolée entre matin, midi et fin d'après-midi.
+## Teinte du moment de la journée : interpolée entre les moments (nuit, aube, matin, midi, fin d'après-midi, crépuscule).
 func moment_tint(h: float) -> Color:
+	return _moment(h)["teinte"]
+
+
+## Clarté du moment (1 le jour, moins la nuit) : ciel et lumière ambiante.
+func moment_clarity(h: float) -> float:
+	return _moment(h)["clarte"]
+
+
+func _moment(h: float) -> Dictionary:
 	var moments: Array = _data.get("moments", [])
 	if moments.is_empty():
-		return Color.WHITE
-	var tints := []
+		return {"teinte": Color.WHITE, "clarte": 1.0}
+	var pts := []
 	for m: Dictionary in moments:
-		tints.append(Color.WHITE.lerp(Color(m["teinte"]), float(m["force"])))
-	if h <= float(moments[0]["heure"]):
-		return tints[0]
-	for i in moments.size() - 1:
-		var a: float = moments[i]["heure"]
-		var b: float = moments[i + 1]["heure"]
-		if h <= b:
-			return (tints[i] as Color).lerp(tints[i + 1], (h - a) / (b - a))
-	return tints[tints.size() - 1]
+		pts.append({"h": float(m["heure"]), "teinte": Color.WHITE.lerp(Color(m["teinte"]), float(m["force"])),
+			"clarte": float(m.get("clarte", 1.0))})
+	var x := fposmod(h, 24.0)
+	var first: Dictionary = pts[0]
+	var last: Dictionary = pts[pts.size() - 1]
+	pts.push_front({"h": last["h"] - 24.0, "teinte": last["teinte"], "clarte": last["clarte"]})  # le cycle se referme
+	pts.append({"h": first["h"] + 24.0, "teinte": first["teinte"], "clarte": first["clarte"]})
+	for i in pts.size() - 1:
+		var a: Dictionary = pts[i]
+		var b: Dictionary = pts[i + 1]
+		if x <= float(b["h"]):
+			var t := (x - float(a["h"])) / maxf(float(b["h"]) - float(a["h"]), 0.001)
+			return {"teinte": (a["teinte"] as Color).lerp(b["teinte"], t), "clarte": lerpf(a["clarte"], b["clarte"], t)}
+	return last
 
 
 func _apply_light() -> void:
 	if sun == null or season.is_empty():
 		return
-	var tint := moment_tint(hour)
+	var m := _moment(hour)
+	var tint: Color = m["teinte"]
+	var clarity: float = m["clarte"]
+	var day := daylight(hour)
 	var overcast: bool = season.get("couvert", false)
-	sun.rotation_degrees = Vector3(-sun_elevation(hour), sun_azimuth(hour), 0)
-	# plus le soleil est bas, plus il est chaud et doux
-	var height := clampf(sun_elevation(hour) / 62.0, 0.0, 1.0)
-	sun.light_color = SUN_BASE * tint * tint
-	sun.light_energy = (0.6 + 0.1 * height) * (0.55 if overcast else 1.0)
-	sun.shadow_opacity = 0.55 if overcast else 1.0
-	var top := Color(season["ciel_haut"]) * tint
-	var horizon := Color(season["ciel_horizon"]) * tint
+	# le jour, le soleil ; la nuit, la lune (haute, au sud) ; l'éclairage s'efface au moment où l'un remplace l'autre
+	var fade := absf(day - 0.5) * 2.0
+	if day >= 0.5:
+		sun.rotation_degrees = Vector3(-maxf(sun_elevation(hour), 8.0), sun_azimuth(hour), 0)
+		var height := clampf(sun_elevation(hour) / 62.0, 0.0, 1.0)  # plus le soleil est bas, plus il est chaud et doux
+		sun.light_color = SUN_BASE * tint * tint
+		sun.light_energy = (0.6 + 0.1 * height) * (0.55 if overcast else 1.0) * fade
+	else:
+		sun.rotation_degrees = Vector3(-38.0, 160.0, 0)
+		sun.light_color = MOON_COLOR
+		sun.light_energy = 0.2 * fade
+	sun.shadow_opacity = (0.55 if overcast else 1.0) * (1.0 if day >= 0.5 else 0.6)
+	var top := Color(season["ciel_haut"]) * tint * clarity
+	var horizon := Color(season["ciel_horizon"]) * tint * clarity
 	_sky.sky_top_color = top
 	_sky.sky_horizon_color = horizon
 	_sky.ground_horizon_color = horizon
-	_sky.ground_bottom_color = Color(season["sol"]) * tint
-	_sky.sun_angle_max = 0.0 if overcast else 8.0  # pas de disque de soleil par temps couvert
+	_sky.ground_bottom_color = Color(season["sol"]) * tint * clarity
+	_sky.sun_angle_max = 0.0 if overcast or day < 0.5 else 8.0  # pas de disque de soleil par temps couvert ni la nuit
 	environment.ambient_light_color = Color("fff6e8") * tint
-	environment.ambient_light_energy = 0.4 if overcast else 0.32
+	# la nuit, une lumière ambiante bleutée, assez forte : on doit toujours voir et jouer
+	environment.ambient_light_energy = (0.4 if overcast else 0.32) * lerpf(0.85, 1.0, day)
+	_apply_night(1.0 - day)
 	environment.fog_light_color = horizon
 	environment.fog_density = (0.008 if overcast else 0.006) + extra_fog
+
+
+## Lampadaires et fenêtres : allumés la nuit (ticket #199). Les matériaux peints sont partagés par couleur : la vitre
+## et la lanterne s'éclairent partout d'un coup.
+func _apply_night(night: float) -> void:
+	var lit := night > 0.05
+	for c: Color in [Palette.WINDOW, LAMP_GLOW]:
+		var mat := Painted.material(c)
+		mat.emission_enabled = lit
+		mat.emission = Color("ffc864") if c == Palette.WINDOW else LAMP_GLOW
+		mat.emission_energy_multiplier = night * (0.9 if c == Palette.WINDOW else 0.7)
+	if not is_inside_tree():
+		return
+	for n in get_tree().get_nodes_in_group(GROUP_NIGHT_LIGHT):
+		var l := n as Light3D
+		l.visible = lit
+		l.light_energy = night * float(l.get_meta("energie", 1.0))
+
+
+## La nuit (pur pour les autres systèmes) : vrai entre le coucher et le lever du soleil.
+static func is_night(h: float) -> bool:
+	return daylight(h) < 0.5
 
 
 ## Recolore le village selon la saison (les matériaux peints sont partagés par couleur).
