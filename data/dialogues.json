@@ -1,5 +1,5 @@
 {
-  "_description": "Répliques des personnages, par identifiant. « personnage » et « fonction » forment l'en-tête de la bulle. M. Calculo : fiche 02 (bureau d'études Calculo & Associés, tout est « à affiner ») ; réplique de la planche de DA. Répliques communes à tous les PNJ (sans « personnage ») : l'en-tête est celui du PNJ qui parle (rôle du village ; « conseil_2 » → « conseil »). {clés} : remplacées par le jeu. Répliques « voiture_* » : la cinématique d'ouverture (fiche 01, dialogue indicatif repris tel quel). Répliques « salut_* » et « souvenir_* » (ticket #125) : ce que dit un habitant quand on s'approche, selon sa relation avec le joueur (une ligne tirée au hasard) ; {date} : la date du souvenir. « rumeur_* » (ticket #132) : ce qu'un habitant a entendu dire du joueur ; {qui} : l'habitant concerné. « avis_projet_* » (ticket #172) : pendant la quête du rond-point, ce que dit un habitant de l'idée quand on s'approche, selon son avis (pour, hésite, contre). « conseil_vote_* », « opposant_vote_* » (ticket #173) : le résultat du vote du conseil ; {pour}, {contre}, {abstention} : les voix. « don_projet » (ticket #174) : un habitant qui soutient le projet donne pour le rond-point ; {montant}.",
+  "_description": "Répliques des personnages, par identifiant. « personnage » et « fonction » forment l'en-tête de la bulle. M. Calculo : fiche 02 (bureau d'études Calculo & Associés, tout est « à affiner ») ; réplique de la planche de DA. Répliques communes à tous les PNJ (sans « personnage ») : l'en-tête est celui du PNJ qui parle (rôle du village ; « conseil_2 » → « conseil »). {clés} : remplacées par le jeu. Répliques « voiture_* » : la cinématique d'ouverture (réécrites le 01/12/2026 : sans règle réelle). Répliques « salut_* » et « souvenir_* » (ticket #125) : ce que dit un habitant quand on s'approche, selon sa relation avec le joueur (une ligne tirée au hasard) ; {date} : la date du souvenir. « rumeur_* » (ticket #132) : ce qu'un habitant a entendu dire du joueur ; {qui} : l'habitant concerné. « avis_projet_* » (ticket #172) : pendant la quête du rond-point, ce que dit un habitant de l'idée quand on s'approche, selon son avis (pour, hésite, contre). « conseil_vote_* », « opposant_vote_* » (ticket #173) : le résultat du vote du conseil ; {pour}, {contre}, {abstention} : les voix. « don_projet » (ticket #174) : un habitant qui soutient le projet donne pour le rond-point ; {montant}.",
   "personnages": {
     "calculo": {
       "nom": "M. Calculo",
@@ -78,7 +78,7 @@
     "secretaire_rappel_titre": {
       "personnage": "secretaire",
       "lignes": [
-        "Secrétaire GÉNÉRALE de mairie, depuis la loi du 30 décembre 2023. Bon. Un indice :"
+        "Secrétaire GÉNÉRALE de mairie. Générale. J'y tiens. Bon. Un indice :"
       ]
     },
     "calculo_estimation_finie": {
@@ -115,19 +115,19 @@
     "voiture_5": {
       "personnage": "futur_maire",
       "lignes": [
-        "Alors on n'a qu'à se présenter aux élections."
+        "Alors on n'a qu'à s'en occuper nous-mêmes. On se présente à la mairie."
       ]
     },
     "voiture_6": {
       "personnage": "secretaire_voiture",
       "lignes": [
-        "Moi je ne peux pas, je suis employée de la commune. Mais je m'occuperai des papiers."
+        "Moi, j'y suis déjà, à la mairie. Je m'occuperai des papiers. Et des tampons. Surtout des tampons."
       ]
     },
     "voiture_7": {
       "personnage": "agent",
       "lignes": [
-        "Moi non plus. Mais je peux coller les affiches."
+        "Et moi, je conduirai les engins. Enfin… j'apprendrai."
       ]
     },
     "opposant_mode": {
@@ -239,7 +239,7 @@
     },
     "nids_bernard_merci": {
       "lignes": [
-        "Plus un seul trou. Vous savez quoi ? Je vais peut-être voter pour vous."
+        "Plus un seul trou. Vous savez quoi ? Je vais peut-être vous offrir un café."
       ]
     },
     "haie_sylvie_plainte": {

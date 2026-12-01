@@ -11,9 +11,9 @@ extends Node
 ##     ce qui ne va pas ; popularité −1 ;
 ##   - attendu par personne : il revient avec une lettre « destinataire inconnu ».
 ##
-## La plateforme de la préfecture (ticket #65) : un document posé sur le bureau de l'ordinateur de la mairie est déposé
+## La plateforme en ligne (ticket #65) : un document posé sur le bureau de l'ordinateur de la mairie est déposé
 ## en ligne (comme au courrier). La première fois : « Votre session a expiré » (le seul gag systématique, fiche 02) ;
-## on le reprend, on le repose. Une délibération pas encore transmise y est transmise au contrôle de légalité.
+## on le reprend, on le repose. Une délibération pas encore transmise y est transmise au Service des Carrefours (administration inventée).
 ## Un dossier (condition « dossier ») se dépose pièce par pièce ; il part quand toutes les pièces sont là, et revient
 ## en entier (avec la lettre de la première pièce qui ne va pas) s'il est incomplet.
 
@@ -148,7 +148,7 @@ static func on_platform(p: Prop) -> bool:
 
 
 ## Hôte : un document posé sur le bureau de l'ordinateur : déposé en ligne (sauf la première fois, et sauf une
-## délibération pas encore transmise, qui est transmise au contrôle de légalité et reste là).
+## délibération pas encore transmise, qui est transmise au Service des Carrefours et reste là).
 func platform(doc: Prop) -> void:
 	_ignored[doc.prop_id] = true
 	if doc.last_carrier != 0 and not Props.may(doc.last_carrier, "secretaire"):

@@ -259,13 +259,13 @@
     },
     {
       "id": "affiche",
-      "titre": "Affiche électorale",
+      "titre": "Affiche",
       "famille": "jaune",
       "cases": []
     },
     {
       "id": "carte_electorale",
-      "titre": "Carte électorale en attente",
+      "titre": "Carte d'habitant en attente",
       "famille": "violet",
       "cases": [
         {
