@@ -241,12 +241,11 @@ func _build_roads() -> void:
 
 # ---------------------------------------------------------------- mairie
 
-func _wall(x0: float, z0: float, x1: float, z1: float, color := Palette.WALL) -> void:
+func _wall(x0: float, z0: float, x1: float, z1: float, _color := Palette.WALL) -> void:
 	var t := 0.16
 	var size := Vector3(maxf(absf(x1 - x0), t), WALL_H, maxf(absf(z1 - z0), t))
 	var pos := Vector3((x0 + x1) / 2.0, WALL_H / 2.0, (z0 + z1) / 2.0)
-	Shapes.cbox(cutaway, size, pos, color, 0.05)  # visuel B : arêtes biseautées (ticket #153)
-	_solid(size, pos)
+	_solid(size, pos)  # (le visuel : le kit Blender, mairie_murs, ticket #214)
 
 
 func _build_mairie() -> void:
@@ -267,54 +266,22 @@ func _build_mairie() -> void:
 	_wall(x1, z0, x1, z1)
 	_wall(-1.3, z0, -1.3, -6.3, Palette.WALL_INNER)
 	_wall(1.3, z0, 1.3, -7.45, Palette.WALL_INNER)  # (s'arrête avant le meuble du courrier, ticket #167)
-	for wx: float in [-2.7, -1.8, 1.8, 2.7]:  # fenêtres en arche (visuel B, ticket #153)
-		HouseStyle.arched_window(facade, wx, 1.15, z1 + 0.08)  # contre la face du mur (0,16 m d'épaisseur)
-	var face := z1 + 0.08  # la face avant du mur (0,16 m d'épaisseur) : tout s'y accroche (ticket #167)
+	# le kit Blender (ticket #214) : les murs (abaissés quand on entre), la façade et le toit (cachés)
+	cutaway.add_child(Models.instance("mairie_murs"))
+	var front := Models.instance("mairie_facade")
+	for m in front.find_children("*", "MeshInstance3D", true, false):
+		DecorCheck.embed(m, "", 0.03)  # (fenêtres, piliers, linteau : collés contre le mur et sous le toit)
+	facade.add_child(front)
+	roof.add_child(Models.instance("mairie_toit"))
 	var gap := 0.004
-	for s: float in [-1.0, 1.0]:  # l'encadrement de pierre de la porte, devant le mur, et l'imposte en demi-cercle
-		Shapes.cbox(facade, Vector3(0.22, WALL_H - 0.2, 0.12), Vector3(s * 0.86, (WALL_H - 0.2) / 2.0, face + 0.06 + gap), Palette.STONE, 0.03).name = "Pilier%d" % (s + 1)
-	Shapes.node(Shapes.half_disc(0.75, 0.06, 18), Vector3(0, WALL_H - 0.2 - 0.75, z1), Palette.WINDOW, facade).name = "Imposte"
-	for s: float in [-1.0, 1.0]:  # le soubassement, de part et d'autre de la porte
-		var from := 0.97 + gap
-		var plinth_w := 3.5 - from
-		Shapes.cbox(facade, Vector3(plinth_w, 0.35, 0.06), Vector3(s * (from + plinth_w / 2.0), 0.175, face + 0.03 + gap), Palette.STONE, 0.015).name = "Soubassement%d" % (s + 1)
-	Shapes.cbox(roof, Vector3(7.16, 0.12, 5.16), Vector3(0, WALL_H + 0.06 + gap, -6.5), Palette.WALL_INNER, 0.04).name = "Corniche"
-	# le linteau de pierre, posé sur les piliers, et la plaque « MAIRIE » dessus
-	var lintel_z := face + 0.06 + gap
-	Shapes.cbox(facade, Vector3(1.94, 0.2, 0.12), Vector3(0, WALL_H - 0.2 + gap + 0.1, lintel_z), Palette.STONE, 0.03).name = "Linteau"
-	var plaque_z := lintel_z + 0.06 + gap + 0.015
-	Shapes.cbox(facade, Vector3(1.3, 0.16, 0.03), Vector3(0, WALL_H - 0.1 + gap, plaque_z), Palette.WALL_INNER, 0.01).name = "Plaque"
+	var plaque_z := (z1 + 0.08) + 0.06 + gap + 0.06 + gap + 0.015  # « M A I R I E », devant la plaque du modèle
 	label("M A I R I E", Vector3(0, WALL_H - 0.1 + gap, plaque_z + 0.02), 34, Color("3b2a20"), facade)
-	box(Vector3(1.49, 0.1, 0.5), Vector3(0, 0.05, -3.65), Palette.STONE).name = "Seuil"  # entre les piliers
-	var tiles := Node3D.new()  # le toit à tuiles rondes (visuel B, ticket #153)
-	tiles.position = Vector3(0, 0, -6.5)
-	roof.add_child(tiles)
-	var roof_base := WALL_H + 0.12 + 2.0 * gap  # le toit sur la corniche
-	HouseStyle.gables(tiles, 7.0, 5.0, roof_base, 1.5, Palette.WALL)
-	HouseStyle.roof(tiles, 7.0, 5.0, roof_base, 1.5)
-	var pediment := prism(Vector3(2.3, 0.75, 0.35), Vector3(0, roof_base + 0.01, -3.9), Palette.ROOF_DARK, roof)  # le fronton, sur le toit
-	pediment.name = "Fronton"
-	DecorCheck.embed(pediment, "Toit", 0.4)
-	var clock := cylinder(0.18, 0.18, 0.04, 16, Vector3(0, roof_base + 0.29, -3.9 + 0.175 + 0.02 + gap), Palette.PAPER, roof)
-	clock.rotation.x = PI / 2.0
-	clock.name = "Horloge"
-	var mast := Node3D.new()  # le mât et le drapeau, plantés dans le faîtage : un objet
-	mast.name = "Drapeau"
-	roof.add_child(mast)
-	DecorCheck.weld(mast)
-	DecorCheck.embed(mast, "Toit", 0.3)
-	var pole := cylinder(0.025, 0.025, 1.1, 6, Vector3(0, roof_base + 1.5 + 0.5, -5.6), Color("e9e4da"), mast)
-	DecorCheck.embed(pole, "Toit", 0.3)
-	var flag := [Palette.BLUE, Palette.WHITE, Palette.RED]
-	for i in 3:
-		box(Vector3(0.16, 0.3, 0.02), Vector3(0.1 + i * 0.16, roof_base + 1.5 + 0.85, -5.6), flag[i], false, mast)
-	for px: float in [-1.6, 1.6]:  # jardinières fleuries (les fleurs à moitié dans la terre)
-		var planter := Shapes.cbox(self, Vector3(0.8, 0.35, 0.35), Vector3(px, 0.175 + gap, -3.55), Palette.WOOD, 0.05)
+	for px: float in [-1.6, 1.6]:  # les jardinières fleuries de l'entrée
+		var planter := Models.instance("jardiniere_mairie")
 		planter.name = "Jardiniere%d" % int(px > 0)
+		planter.position = Vector3(px, 0.004, -3.55)
+		add_child(planter)
 		_solid(Vector3(0.8, 0.35, 0.35), Vector3(px, 0.18, -3.55))
-		for i in 4:
-			var fl := Shapes.sphere(self, 0.08, Vector3(px - 0.27 + i * 0.18, 0.35 + gap, -3.55), Palette.RED if i % 2 else Palette.YELLOW)
-			DecorCheck.embed(fl, "Jardiniere", 0.09)
 	# zone intérieure : vue en coupe quand le joueur entre
 	var area := Area3D.new()
 	var shape := BoxShape3D.new()
@@ -424,15 +391,15 @@ const HALL_TABLE := Vector3(3.0, 0, 6.1)  ## la grande table de la salle des fê
 
 func _build_salle_des_fetes() -> void:
 	var c := Vector3(3.0, 0, 6.6)
-	box(Vector3(4.2, 0.04, 2.8), c + Vector3(0, 0.02, 0), Palette.STONE)
+	var hall := Models.instance("salle_des_fetes")  # le préau (kit Blender, ticket #214)
+	hall.position = c
+	add_child(hall)
 	prop_floor(Vector3(4.2, 0.04, 2.8), c + Vector3(0, 0.02, 0))
 	for w: Array in [[Vector3(4.2, 1.1, 0.16), Vector3(0, 0.55, 1.4)], [Vector3(0.16, 1.1, 2.8), Vector3(-2.1, 0.55, 0)],
 			[Vector3(0.16, 1.1, 2.8), Vector3(2.1, 0.55, 0)]]:
-		box(w[0], c + w[1], Palette.WALL, true)
-	for x: float in [-2.0, 2.0]:  # le fronton : « SALLE DES FÊTES » au-dessus de l'entrée
-		cylinder(0.08, 0.1, 2.5, 10, c + Vector3(x, 1.25, -1.35), Palette.WOOD_DARK)  # poteaux ronds (visuel B)
+		_solid(w[0], c + w[1])
+	for x: float in [-2.0, 2.0]:
 		_solid(Vector3(0.18, 2.5, 0.18), c + Vector3(x, 1.25, -1.35))
-	box(Vector3(4.2, 0.36, 0.08), c + Vector3(0, 2.55, -1.35), Palette.WOOD_DARK)
 	label("SALLE DES FÊTES", c + Vector3(0, 2.55, -1.4), 30, Palette.PAPER).rotation.y = PI  # lisible depuis la route
 	box(Vector3(1.3, 0.8, 0.04), Vector3(1.55, 1.05, 5.6), Palette.WHITE)  # un tableau d'affichage, sur un chevalet
 	for x: float in [1.0, 2.1]:
@@ -654,19 +621,13 @@ func _build_crossroads() -> void:
 
 
 func _build_cabane() -> void:
-	box(Vector3(2.6, 2.1, 1.3), Vector3(10.8, 1.05, -1.6), Color("ece6da"), true)
-	box(Vector3(2.62, 0.18, 1.32), Vector3(10.8, 1.9, -1.6), Palette.BLUE)
-	var shed := Node3D.new()  # un petit toit de tuiles (visuel B)
+	var shed := Models.instance("cabane")  # la cabane, son sable, ses palettes (kit Blender, ticket #214)
 	shed.position = Vector3(10.8, 0, -1.6)
 	add_child(shed)
-	HouseStyle.roof(shed, 2.6, 1.3, 2.1, 0.5)
-	box(Vector3(0.5, 0.45, 0.04), Vector3(11.6, 1.3, -0.94), Palette.WINDOW)
-	box(Vector3(1.5, 0.28, 0.02), Vector3(10.3, 1.3, -0.94), Palette.BLUE)
+	_solid(Vector3(2.6, 2.1, 1.3), Vector3(10.8, 1.05, -1.6))
 	label("TP DUBÉTON & FILS", Vector3(10.3, 1.3, -0.92), 30, Color.WHITE)
-	cylinder(0.0, 0.7, 0.6, 6, Vector3(13.1, 0.3, -1.4), Color("d9c08a"))  # tas de sable
 	_solid(Vector3(1, 0.6, 1), Vector3(13.1, 0.3, -1.4))
-	box(Vector3(0.9, 0.15, 0.9), Vector3(12.8, 0.08, 0.2), Color("b98856"), true)
-	box(Vector3(0.9, 0.15, 0.9), Vector3(12.8, 0.24, 0.2), Color("b98856"), false, null, 0.2)
+	_solid(Vector3(0.9, 0.3, 0.9), Vector3(12.8, 0.15, 0.2))
 
 
 # ---------------------------------------------------------------- nouveaux lieux (ticket #130, fiche 12)
@@ -755,33 +716,11 @@ func _path(door: Vector3, to_z: float) -> void:
 
 ## Le clocher (un objet : la tour, ses cordons et sa flèche), sa porte et son abat-son en arche, son horloge.
 func _church_tower(at: Vector3) -> void:
-	var gap := HouseStyle.GAP
-	var tw := Node3D.new()
+	var tw := Models.instance("clocher")  # le clocher, sa porte, son abat-son, son horloge (kit Blender, ticket #214)
 	tw.name = "Clocher"
 	tw.position = at
 	add_child(tw)
-	DecorCheck.weld(tw)
-	box(Vector3(2.2, 7.0, 2.2), Vector3(0, 3.5, 0), Color("e6dccb"), false, tw)
 	_solid(Vector3(2.2, 7.0, 2.2), at + Vector3(0, 3.5, 0))
-	for y: float in [3.0, 6.6]:  # les cordons de pierre
-		box(Vector3(2.36, 0.14, 2.36), Vector3(0, y, 0), Palette.STONE, false, tw)
-	cylinder(0.0, 1.7, 2.4, 4, Vector3(0, 7.0 + gap + 1.2, 0), Palette.ROOF_DARK, tw).rotation.y = PI / 4.0  # la flèche
-	var face := at.z + 1.1 + gap
-	for part: Array in [["Porte du clocher", 0.0, Vector3(1.0, 1.5, 0.06), 0.5, Palette.WOOD_DARK],
-			["Abat-son", 4.75, Vector3(0.7, 0.7, 0.06), 0.35, Palette.INK]]:
-		var g := Node3D.new()  # une ouverture en arche (un objet : le vantail, son arche et l'arc de pierre)
-		g.name = str(part[0])
-		g.position = Vector3(at.x, float(part[1]), face)
-		add_child(g)
-		DecorCheck.weld(g)
-		var sz: Vector3 = part[2]
-		var r: float = part[3]
-		box(sz, Vector3(0, sz.y / 2.0, 0.03), part[4], false, g)
-		Shapes.node(Shapes.half_disc(r, 0.06, 14), Vector3(0, sz.y, 0.03), part[4], g)
-		Shapes.node(Shapes.half_disc(r + 0.12, 0.04, 14), Vector3(0, sz.y, 0.02), Palette.STONE, g)
-	var clock := cylinder(0.18, 0.18, 0.04, 16, Vector3(at.x, 4.4, face + 0.02), Palette.PAPER)  # l'horloge
-	clock.rotation.x = PI / 2.0
-	clock.name = "Horloge du clocher"
 
 
 func _cafe_table(at: Vector3, parent: Node3D) -> void:
