@@ -1,0 +1,126 @@
+{
+ "_description": "Les deux conseillers sans lubie (ticket #206) : ils suivent la majorité.",
+ "sujets": [
+  {
+   "id": "conseiller_suit",
+   "habitants": [
+    "conseiller_a",
+    "conseiller_b"
+   ],
+   "priorite": 5,
+   "dit": [
+    "Moi, vous savez, je suis la majorité. Quelle qu'elle soit.",
+    "Vous pensez qu'elle va dans quel sens, la majorité, en ce moment ?"
+   ],
+   "choix": [
+    {
+     "texte": "Vers le rond-point, évidemment.",
+     "ton": "franchise",
+     "reponse": "Ah. Alors je suis pour le rond-point. Évidemment.",
+     "effets": {
+      "sympathie": 3,
+      "confiance": 2
+     }
+    },
+    {
+     "texte": "Je ne sais pas. Et vous ?",
+     "ton": "ecoute",
+     "reponse": "Moi ? Je ne sais jamais. C'est reposant.",
+     "effets": {
+      "sympathie": 2
+     }
+    },
+    {
+     "texte": "Vous n'avez donc aucune opinion ?",
+     "ton": "bouler",
+     "reponse": "J'en ai eu une, en 2014. Ça s'est mal passé.",
+     "effets": {
+      "sympathie": -3
+     }
+    }
+   ]
+  },
+  {
+   "id": "conseiller_avis",
+   "habitants": [
+    "conseiller_a",
+    "conseiller_b"
+   ],
+   "si": {
+    "etapes": [
+     "conseil",
+     "financer"
+    ]
+   },
+   "dit": [
+    "J'ai entendu Gérard dire non, et Nadia dire oui. Je suis… perplexe."
+   ],
+   "choix": [
+    {
+     "texte": "Faites-vous votre propre avis, c'est le moment.",
+     "ton": "franchise",
+     "reponse": "Mon propre avis ? … Je peux en emprunter un ?",
+     "effets": {
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "Faites comme moi : votez pour.",
+     "ton": "flatte",
+     "reponse": "Vous êtes l'élu, donc vous êtes un peu la majorité. Logique.",
+     "effets": {
+      "sympathie": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "conseiller_lubie",
+   "habitants": [
+    "conseiller_a",
+    "conseiller_b"
+   ],
+   "si": {
+    "humeur": [
+     "ami",
+     "neutre"
+    ],
+    "apres": "conseiller_suit"
+   },
+   "dit": [
+    "On dit que je n'ai pas de lubie. C'est faux. J'aime les ronds-points. En secret."
+   ],
+   "choix": [
+    {
+     "texte": "C'est votre secret, et je le garde.",
+     "ton": "ecoute",
+     "reponse": "Merci. J'en ai visité quarante-trois. Avec photos.",
+     "effets": {
+      "sympathie": 6
+     }
+    },
+    {
+     "texte": "Montrez-moi les photos !",
+     "ton": "ecoute",
+     "reponse": "Celui de Saint-Machin a un moulin au milieu. Un MOULIN.",
+     "effets": {
+      "sympathie": 5
+     }
+    }
+   ]
+  }
+ ],
+ "bavardage": [
+  {
+   "habitants": [
+    "conseiller_a",
+    "conseiller_b"
+   ],
+   "lignes": [
+    "Je suis d'accord. Avec quoi ? Avec ce que vous voulez.",
+    "Je vote comme le voisin. Le voisin vote comme moi. On se tient chaud.",
+    "La majorité, c'est un peu comme la météo : on la suit sans trop savoir pourquoi."
+   ]
+  }
+ ]
+}

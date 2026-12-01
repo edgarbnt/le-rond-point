@@ -1,0 +1,377 @@
+{
+ "_description": "Nadia Fibre (ticket #206) : l'informaticienne qui veut tout dématérialiser et corrige l'orthographe ; rivale amicale de Brigitte.",
+ "sujets": [
+  {
+   "id": "nadia_presentation",
+   "habitants": [
+    "nadia"
+   ],
+   "priorite": 5,
+   "dit": [
+    "Nadia Fibre. Informaticienne, conseillère municipale, et correctrice bénévole des délibérations.",
+    "Vous savez combien de fautes il y avait dans le dernier compte rendu ? Quarante-sept. J'ai compté. Deux fois."
+   ],
+   "choix": [
+    {
+     "texte": "Vous voulez bien relire les nôtres ?",
+     "ton": "ecoute",
+     "reponse": "Avec plaisir. Je vous préviens, je souligne en rouge. Beaucoup.",
+     "effets": {
+      "sympathie": 5,
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "Quarante-sept ? Il n'y en avait que quarante-six.",
+     "ton": "blague",
+     "reponse": "… Vous avez raison, l'une était un accent mal placé, pas une faute. Je vous respecte.",
+     "effets": {
+      "sympathie": 4
+     }
+    },
+    {
+     "texte": "Les fautes, ça n'empêche pas de comprendre.",
+     "ton": "franchise",
+     "reponse": "Si. Ça empêche de prendre au sérieux.",
+     "effets": {
+      "sympathie": -3,
+      "confiance": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "nadia_dematerialiser",
+   "habitants": [
+    "nadia"
+   ],
+   "dit": [
+    "Pourquoi la mairie utilise encore du papier ? On pourrait tout faire en ligne. Les convocations, le courrier, les votes.",
+    "Il suffit d'un ordinateur. Et d'une connexion. Et de quelqu'un qui connaît le mot de passe."
+   ],
+   "choix": [
+    {
+     "texte": "D'accord : on passe à l'écran pour les convocations.",
+     "ton": "promet",
+     "reponse": "Vraiment ? Je prépare un tutoriel. En quatorze étapes.",
+     "effets": {
+      "autres": {
+       "brigitte": -3
+      }
+     },
+     "promesse": {
+      "id": "nadia_ecran",
+      "jours": 5,
+      "tenue_si": {
+       "sujet": "nadia_ecran_suite"
+      }
+     }
+    },
+    {
+     "texte": "Le papier, c'est rassurant pour nos aînés.",
+     "ton": "franchise",
+     "reponse": "Rassurant… Gérard imprime ses courriels pour les lire. Puis il les jette.",
+     "effets": {
+      "confiance": 3,
+      "autres": {
+       "gerard": 2
+      }
+     }
+    },
+    {
+     "texte": "Le papier, c'est la tradition de la maison.",
+     "ton": "esquive",
+     "reponse": "La tradition, c'est la peur du changement avec un chapeau.",
+     "effets": {
+      "sympathie": -3,
+      "autres": {
+       "brigitte": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "nadia_ecran_suite",
+   "habitants": [
+    "nadia"
+   ],
+   "si": {
+    "promesse": "nadia_ecran"
+   },
+   "priorite": 8,
+   "dit": [
+    "Alors, cette convocation par écran ? Brigitte m'a dit « par-dessus mon cadavre ». J'ai pris ça pour un non."
+   ],
+   "choix": [
+    {
+     "texte": "On commence en douceur : une version écran ET une version papier.",
+     "ton": "franchise",
+     "reponse": "Les deux ? C'est le pire des mondes. Mais c'est un début.",
+     "effets": {
+      "sympathie": 3,
+      "autres": {
+       "brigitte": 1
+      }
+     },
+     "tient": "nadia_ecran"
+    },
+    {
+     "texte": "On installe une tablette au secrétariat : 600 €.",
+     "ton": "paye",
+     "reponse": "Une tablette ! Je la configure ce soir.",
+     "effets": {
+      "sympathie": 7,
+      "budget": -600,
+      "autres": {
+       "brigitte": -4
+      }
+     },
+     "tient": "nadia_ecran"
+    },
+    {
+     "texte": "Brigitte a gagné, désolé.",
+     "ton": "esquive",
+     "reponse": "Brigitte gagne toujours.",
+     "effets": {
+      "sympathie": -3
+     }
+    }
+   ]
+  },
+  {
+   "id": "nadia_wifi",
+   "habitants": [
+    "nadia"
+   ],
+   "si": {
+    "apres": "nadia_presentation"
+   },
+   "dit": [
+    "Kévin et moi, on voudrait le wifi sur la place. Pour les jeunes. Et pour moi."
+   ],
+   "choix": [
+    {
+     "texte": "Bonne idée, ça rendrait la place plus vivante.",
+     "ton": "ecoute",
+     "reponse": "Exactement ! Et je pourrais travailler sur le banc.",
+     "effets": {
+      "sympathie": 4,
+      "autres": {
+       "kevin": 3,
+       "gerard": -2
+      }
+     }
+    },
+    {
+     "texte": "Une borne wifi : 1 200 €. Allez, on le fait.",
+     "ton": "paye",
+     "reponse": "Je choisis le nom du réseau. « Bourg-les-Données ».",
+     "effets": {
+      "sympathie": 7,
+      "popularite": 1,
+      "budget": -1200,
+      "autres": {
+       "kevin": 5
+      }
+     }
+    },
+    {
+     "texte": "Les gens se parlaient très bien sans wifi.",
+     "ton": "bouler",
+     "reponse": "Les gens se parlaient aussi sans téléphone. Vous en avez un, non ?",
+     "effets": {
+      "sympathie": -4,
+      "autres": {
+       "kevin": -2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "nadia_orthographe",
+   "habitants": [
+    "nadia"
+   ],
+   "si": {
+    "etapes": [
+     "baliser",
+     "creuser",
+     "bordures",
+     "enrobe",
+     "centre"
+    ]
+   },
+   "dit": [
+    "J'ai relu le panneau du chantier. « Travaux en court ». En COURT. Comme un court de tennis ?"
+   ],
+   "choix": [
+    {
+     "texte": "On le refait tout de suite.",
+     "ton": "aide",
+     "reponse": "Merci. Je dormirai mieux cette nuit.",
+     "effets": {
+      "sympathie": 5,
+      "budget": -80
+     }
+    },
+    {
+     "texte": "Personne ne le remarquera.",
+     "ton": "esquive",
+     "reponse": "Moi, je le remarque. Tous les matins. En passant.",
+     "effets": {
+      "sympathie": -2
+     }
+    },
+    {
+     "texte": "C'est un jeu de mots, voyons.",
+     "ton": "blague",
+     "reponse": "… Non. Ce n'en est pas un.",
+     "effets": {
+      "sympathie": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "nadia_soir",
+   "habitants": [
+    "nadia"
+   ],
+   "si": {
+    "heure_min": 17.0,
+    "heure_max": 20.5
+   },
+   "dit": [
+    "Je reste tard : je migre les archives de 1974 sur un disque dur. Page par page. À la main."
+   ],
+   "choix": [
+    {
+     "texte": "Je peux vous aider à scanner ?",
+     "ton": "aide",
+     "reponse": "Vraiment ? Vous tenez le registre, je photographie. Ça ira deux fois plus vite.",
+     "effets": {
+      "sympathie": 6,
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "Vous ne pensez pas que ça peut attendre ?",
+     "ton": "franchise",
+     "reponse": "Rien n'attend, avec le papier. Ça jaunit.",
+     "effets": {
+      "confiance": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "nadia_fache",
+   "habitants": [
+    "nadia"
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ]
+   },
+   "priorite": 6,
+   "repetable": true,
+   "pause_jours": 1,
+   "dit": [
+    "Je n'ai rien à vous dire. Je vous enverrai un courriel. Avec des pièces jointes."
+   ],
+   "choix": [
+    {
+     "texte": "Nadia, on peut se parler en vrai ? J'aimerais comprendre.",
+     "ton": "franchise",
+     "reponse": "En vrai… D'accord. Mais je prends des notes.",
+     "effets": {
+      "sympathie": 6,
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "Un courriel, très bien. Je l'imprimerai.",
+     "ton": "blague",
+     "reponse": "Vous faites exprès.",
+     "effets": {
+      "sympathie": -3
+     }
+    }
+   ]
+  }
+ ],
+ "bavardage": [
+  {
+   "habitants": [
+    "nadia"
+   ],
+   "lignes": [
+    "Le mot de passe de l'ordinateur, c'était « mairie123 ». Je l'ai changé. Ne me remerciez pas.",
+    "Il y a une faute sur la plaque de la rue. Depuis 1962. Personne n'a rien dit.",
+    "Je rêve d'une mairie sans papier. Brigitte rêve d'une mairie sans moi.",
+    "J'ai mis à jour le site de la commune. Il compte maintenant trois visiteurs. Dont moi deux fois.",
+    "« Dématérialiser » : c'est mon mot préféré. Après « sauvegarde ».",
+    "Kévin m'a demandé de lui faire un site pour son skate. J'ai dit oui. J'aime les causes perdues."
+   ]
+  },
+  {
+   "habitants": [
+    "nadia"
+   ],
+   "lignes": [
+    "Encore là ? Moi aussi. Le serveur ne se surveille pas tout seul."
+   ],
+   "si": {
+    "heure_min": 18.0
+   }
+  },
+  {
+   "habitants": [
+    "nadia"
+   ],
+   "lignes": [
+    "Le chantier, je le suis en direct : j'ai mis une caméra sur le clocher. Elle filme surtout des pigeons."
+   ],
+   "si": {
+    "etapes": [
+     "baliser",
+     "creuser",
+     "bordures",
+     "enrobe",
+     "centre"
+    ]
+   }
+  },
+  {
+   "habitants": [
+    "nadia"
+   ],
+   "lignes": [
+    "Bonjour ! Je vous ai envoyé un lien. Vous l'avez ouvert ?",
+    "Vous êtes ma personne préférée du conseil. Ne le dites pas à mon ordinateur."
+   ],
+   "si": {
+    "humeur": [
+     "ami"
+    ]
+   }
+  },
+  {
+   "habitants": [
+    "nadia"
+   ],
+   "lignes": [
+    "Pas maintenant, je compile.",
+    "…"
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,454 @@
+{
+ "_description": "Bernard Maillet (ticket #206) : l'atelier, les nids-de-poule, la haie de son grand-père, les promesses pendant les travaux.",
+ "sujets": [
+  {
+   "id": "bernard_presentation",
+   "habitants": [
+    "bernard"
+   ],
+   "priorite": 5,
+   "dit": [
+    "Bernard Maillet, menuisier-ébéniste-réparateur-de-tout. L'atelier, c'est juste là, au bord de la VC 3.",
+    "Votre rond-point, je n'ai rien contre. Ce que je crains, c'est les travaux devant ma porte."
+   ],
+   "choix": [
+    {
+     "texte": "On fera tout pour que vos clients passent.",
+     "ton": "promet",
+     "reponse": "« Tout ». Vous savez que je retiens les promesses ?",
+     "promesse": {
+      "id": "bernard_deviation",
+      "jours": 10,
+      "tenue_si": {
+       "etape": "inauguration"
+      }
+     }
+    },
+    {
+     "texte": "Pendant les travaux, on mettra une déviation bien signalée.",
+     "ton": "franchise",
+     "reponse": "Bien signalée. Avec des panneaux. Lisibles.",
+     "effets": {
+      "sympathie": 4,
+      "confiance": 5
+     }
+    },
+    {
+     "texte": "Les travaux, ça ne dure qu'un temps.",
+     "ton": "esquive",
+     "reponse": "Mon loyer, lui, il dure tout le temps.",
+     "effets": {
+      "confiance": -2
+     }
+    }
+   ]
+  },
+  {
+   "id": "bernard_trous",
+   "habitants": [
+    "bernard"
+   ],
+   "si": {
+    "quete_pas_finie": "nids_de_poule"
+   },
+   "dit": [
+    "La VC 3 devant l'atelier : trois nids-de-poule. Mes clients y laissent leurs enjoliveurs. Et leur bonne humeur."
+   ],
+   "choix": [
+    {
+     "texte": "On les rebouche cette semaine.",
+     "ton": "aide",
+     "reponse": "Cette semaine ? Je mets un enjoliveur de côté pour fêter ça.",
+     "quete": "nids_de_poule"
+    },
+    {
+     "texte": "Les enjoliveurs, c'est passé de mode.",
+     "ton": "blague",
+     "reponse": "Dites ça à ma clientèle. Moyenne d'âge : soixante-douze ans.",
+     "effets": {
+      "sympathie": 1
+     }
+    },
+    {
+     "texte": "Ce n'est pas notre priorité.",
+     "ton": "bouler",
+     "reponse": "Ce n'est jamais la priorité, les petits trous. Jusqu'au jour où c'est un grand trou.",
+     "effets": {
+      "sympathie": -5
+     }
+    }
+   ]
+  },
+  {
+   "id": "bernard_haie",
+   "habitants": [
+    "bernard"
+   ],
+   "si": {
+    "quete_pas_finie": "haie_discorde"
+   },
+   "dit": [
+    "Sylvie veut que je taille ma haie. Ma haie ! Plantée par mon grand-père.",
+    "Elle dit que ses tracteurs ne passent plus. Ses tracteurs n'ont qu'à maigrir."
+   ],
+   "choix": [
+    {
+     "texte": "Vous avez raison, une haie, c'est un patrimoine.",
+     "ton": "flatte",
+     "reponse": "Exactement. Le patrimoine du village.",
+     "effets": {
+      "sympathie": 6,
+      "autres": {
+       "sylvie": -6
+      }
+     }
+    },
+    {
+     "texte": "On pourrait la tailler à deux mètres, et tout le monde est content.",
+     "ton": "franchise",
+     "reponse": "Deux mètres… Mon grand-père se retourne dans sa tombe. Mais bon, deux mètres.",
+     "effets": {
+      "sympathie": 1,
+      "confiance": 4,
+      "autres": {
+       "sylvie": 2
+      }
+     }
+    },
+    {
+     "texte": "Sylvie a raison, la route est trop étroite.",
+     "ton": "franchise",
+     "reponse": "Voilà. Tout le monde contre Bernard.",
+     "effets": {
+      "sympathie": -6,
+      "autres": {
+       "sylvie": 6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "bernard_chantier",
+   "habitants": [
+    "bernard"
+   ],
+   "si": {
+    "etapes": [
+     "baliser",
+     "creuser",
+     "bordures",
+     "enrobe",
+     "centre"
+    ]
+   },
+   "priorite": 4,
+   "dit": [
+    "Depuis que le chantier a commencé, j'ai perdu la moitié de mes clients.",
+    "Ils croient que l'atelier est fermé. Il n'est pas fermé. Je suis là. Tout seul."
+   ],
+   "choix": [
+    {
+     "texte": "On met un panneau « Atelier ouvert pendant les travaux ».",
+     "ton": "aide",
+     "reponse": "Un panneau ! Avec une flèche ? … Merci. Vraiment.",
+     "effets": {
+      "sympathie": 5,
+      "budget": -150
+     }
+    },
+    {
+     "texte": "On vous dédommage : 1 500 € pour le manque à gagner.",
+     "ton": "paye",
+     "reponse": "Je ne demandais pas l'aumône. Mais je ne refuse pas.",
+     "effets": {
+      "sympathie": 8,
+      "budget": -1500,
+      "autres": {
+       "gerard": -3
+      }
+     }
+    },
+    {
+     "texte": "C'est pour le bien du village, Bernard.",
+     "ton": "esquive",
+     "reponse": "Le village, c'est aussi mon atelier.",
+     "effets": {
+      "sympathie": -3
+     }
+    },
+    {
+     "texte": "Vous n'aviez qu'à mieux vous signaler.",
+     "ton": "bouler",
+     "reponse": "Je m'en souviendrai, de celle-là.",
+     "effets": {
+      "sympathie": -8
+     }
+    }
+   ]
+  },
+  {
+   "id": "bernard_deviation_tenue",
+   "habitants": [
+    "bernard"
+   ],
+   "si": {
+    "promesse_tenue": "bernard_deviation"
+   },
+   "priorite": 9,
+   "dit": [
+    "Le chantier est fini et mes clients sont revenus. Vous aviez promis. Vous l'avez fait."
+   ],
+   "choix": [
+    {
+     "texte": "Une promesse, c'est une promesse.",
+     "ton": "ecoute",
+     "reponse": "Je vous ferai un banc. En chêne. Pour la place.",
+     "effets": {
+      "sympathie": 4,
+      "dette": 1
+     }
+    },
+    {
+     "texte": "On ne pouvait pas faire moins.",
+     "ton": "flatte",
+     "reponse": "On pouvait. L'ancienne mairie, par exemple.",
+     "effets": {
+      "sympathie": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "bernard_deviation_rompue",
+   "habitants": [
+    "bernard"
+   ],
+   "si": {
+    "promesse_rompue": "bernard_deviation"
+   },
+   "priorite": 9,
+   "dit": [
+    "« Tout pour que vos clients passent. » J'ai fermé trois jours. Trois."
+   ],
+   "choix": [
+    {
+     "texte": "J'ai eu tort. Qu'est-ce que je peux faire pour réparer ?",
+     "ton": "franchise",
+     "reponse": "Commander les chaises de la salle des fêtes chez moi, par exemple.",
+     "effets": {
+      "sympathie": 5,
+      "confiance": 4
+     }
+    },
+    {
+     "texte": "On vous commande les chaises de la salle des fêtes : 2 500 €.",
+     "ton": "paye",
+     "reponse": "Ça, c'est réparer. Avec du bois.",
+     "effets": {
+      "sympathie": 10,
+      "budget": -2500
+     }
+    },
+    {
+     "texte": "On ne peut pas plaire à tout le monde.",
+     "ton": "bouler",
+     "reponse": "Non. Mais on peut tenir parole.",
+     "effets": {
+      "sympathie": -6
+     }
+    }
+   ]
+  },
+  {
+   "id": "bernard_banc",
+   "habitants": [
+    "bernard"
+   ],
+   "si": {
+    "humeur": [
+     "ami"
+    ],
+    "apres": "bernard_presentation"
+   },
+   "dit": [
+    "J'ai du chêne en trop. Je pourrais faire un banc pour la place. Pour la commune. Au prix coûtant."
+   ],
+   "choix": [
+    {
+     "texte": "Avec plaisir. Combien ?",
+     "ton": "paye",
+     "reponse": "800 €. Le bois, la cire, et ma sueur offerte.",
+     "effets": {
+      "sympathie": 6,
+      "popularite": 1,
+      "budget": -800
+     }
+    },
+    {
+     "texte": "Offert, ce serait encore mieux.",
+     "ton": "flatte",
+     "reponse": "Offert ? … Bon. Pour vous. Mais c'est la dernière fois.",
+     "effets": {
+      "sympathie": -1,
+      "dette": -1
+     }
+    },
+    {
+     "texte": "On a déjà des bancs.",
+     "ton": "esquive",
+     "reponse": "Des bancs en plastique. Une honte.",
+     "effets": {
+      "sympathie": -2
+     }
+    }
+   ]
+  },
+  {
+   "id": "bernard_soir",
+   "habitants": [
+    "bernard"
+   ],
+   "si": {
+    "heure_min": 18.0,
+    "heure_max": 20.5
+   },
+   "dit": [
+    "Le soir, je ponce. Ça m'apaise. Vous voulez essayer ?"
+   ],
+   "choix": [
+    {
+     "texte": "Volontiers. Montrez-moi.",
+     "ton": "ecoute",
+     "reponse": "Dans le sens du bois. Toujours dans le sens du bois. Comme la politique.",
+     "effets": {
+      "sympathie": 5
+     }
+    },
+    {
+     "texte": "Je suis allergique à la sciure.",
+     "ton": "esquive",
+     "reponse": "Alors ne devenez pas menuisier."
+    }
+   ]
+  },
+  {
+   "id": "bernard_fache",
+   "habitants": [
+    "bernard"
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ]
+   },
+   "priorite": 6,
+   "repetable": true,
+   "pause_jours": 1,
+   "dit": [
+    "Je n'ai pas le temps. J'ai du travail. Enfin, j'en avais, avant votre chantier."
+   ],
+   "choix": [
+    {
+     "texte": "Bernard, on peut en parler calmement ?",
+     "ton": "franchise",
+     "reponse": "Calmement… Allez-y. Je vous écoute. Je rabote en même temps.",
+     "effets": {
+      "sympathie": 5,
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "Tenez, une commande : six chaises pour la mairie. 900 €.",
+     "ton": "paye",
+     "reponse": "… Six chaises. Bon. Je les fais en hêtre.",
+     "effets": {
+      "sympathie": 7,
+      "budget": -900
+     }
+    },
+    {
+     "texte": "Comme vous voulez.",
+     "ton": "esquive",
+     "reponse": "Voilà.",
+     "effets": {
+      "sympathie": -1
+     }
+    }
+   ]
+  }
+ ],
+ "bavardage": [
+  {
+   "habitants": [
+    "bernard"
+   ],
+   "lignes": [
+    "Le chêne, ça ne ment pas. Les gens, si.",
+    "J'ai réparé la porte de l'église. Le curé n'a toujours pas payé. Il dit que c'est pour la bonne cause.",
+    "Une bonne déviation, c'est une déviation qu'on n'a pas besoin de deviner.",
+    "Sylvie est passée avec son tracteur. Ma haie a perdu trois branches. Elle dit que c'est le vent.",
+    "Je retiens tout : les promesses, les factures, et le prénom de vos enfants.",
+    "Vous avez une chaise qui grince ? Apportez-la. Je ne fais pas de devis, je fais des chaises."
+   ]
+  },
+  {
+   "habitants": [
+    "bernard"
+   ],
+   "lignes": [
+    "Encore ouvert. Les artisans ne dorment pas, ils récupèrent."
+   ],
+   "si": {
+    "heure_min": 18.0,
+    "heure_max": 21.0
+   }
+  },
+  {
+   "habitants": [
+    "bernard"
+   ],
+   "lignes": [
+    "Le chantier fait un nuage de poussière qui se pose pile sur mes vernis.",
+    "Vous pourriez mettre un panneau « ATELIER OUVERT » ? Pour voir."
+   ],
+   "si": {
+    "etapes": [
+     "baliser",
+     "creuser",
+     "bordures",
+     "enrobe",
+     "centre"
+    ]
+   }
+  },
+  {
+   "habitants": [
+    "bernard"
+   ],
+   "lignes": [
+    "Ah, l'élu qui tient parole !",
+    "Entrez, entrez, je vous montre ma nouvelle commode."
+   ],
+   "si": {
+    "humeur": [
+     "ami"
+    ]
+   }
+  },
+  {
+   "habitants": [
+    "bernard"
+   ],
+   "lignes": [
+    "Je suis occupé.",
+    "Revenez quand vous aurez tenu une promesse."
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,403 @@
+{
+ "_description": "Brigitte Fourneau (ticket #206) : la secrétaire générale qui a toujours raison ; la politesse, les piles de dossiers, la rivalité avec Nadia.",
+ "sujets": [
+  {
+   "id": "brigitte_presentation",
+   "habitants": [
+    "brigitte"
+   ],
+   "priorite": 5,
+   "dit": [
+    "Brigitte Fourneau. Secrétaire GÉNÉRALE de mairie. Vingt-trois ans de maison. J'ai vu passer quatre maires, deux inondations et une photocopieuse.",
+    "Une règle : on dit bonjour avant de demander quelque chose. Ça vaut pour vous aussi."
+   ],
+   "choix": [
+    {
+     "texte": "Bonjour, Brigitte. Et merci pour tout ce que vous faites.",
+     "ton": "flatte",
+     "reponse": "Bonjour. … Merci ? On ne me l'avait jamais dit. Je vais devoir m'asseoir.",
+     "effets": {
+      "sympathie": 6
+     }
+    },
+    {
+     "texte": "Bonjour. Où est la clé de l'armoire ?",
+     "ton": "esquive",
+     "reponse": "Bonjour. Elle est où elle doit être. C'est-à-dire là où je sais.",
+     "effets": {
+      "confiance": 1
+     }
+    },
+    {
+     "texte": "Je suis l'élu, c'est moi qui décide des règles.",
+     "ton": "bouler",
+     "reponse": "Vous décidez. Moi, je sais. On verra qui gagne.",
+     "effets": {
+      "sympathie": -8,
+      "confiance": -4
+     }
+    }
+   ]
+  },
+  {
+   "id": "brigitte_dossiers",
+   "habitants": [
+    "brigitte"
+   ],
+   "si": {
+    "apres": "brigitte_presentation",
+    "nuit": false
+   },
+   "dit": [
+    "Je vous ai préparé une pile de dossiers à signer. Elle est à gauche. Celle de droite, c'est pour demain. Celle du milieu, n'y touchez pas."
+   ],
+   "choix": [
+    {
+     "texte": "Je signe tout ce soir, promis.",
+     "ton": "promet",
+     "reponse": "Ce soir. Je laisse la lampe allumée.",
+     "promesse": {
+      "id": "brigitte_signatures",
+      "jours": 1,
+      "tenue_si": {
+       "sujet": "brigitte_signatures_suite"
+      }
+     }
+    },
+    {
+     "texte": "Pourquoi je ne dois pas toucher celle du milieu ?",
+     "ton": "ecoute",
+     "reponse": "C'est la pile de l'ancien maire. Je la garde. Pour l'histoire. Et pour le chantage.",
+     "effets": {
+      "sympathie": 3,
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "Vous ne pourriez pas les signer, vous ?",
+     "ton": "blague",
+     "reponse": "Je pourrais. Mais je ne le ferai pas. C'est toute la différence entre nous.",
+     "effets": {
+      "sympathie": -1
+     }
+    }
+   ]
+  },
+  {
+   "id": "brigitte_signatures_suite",
+   "habitants": [
+    "brigitte"
+   ],
+   "si": {
+    "promesse": "brigitte_signatures"
+   },
+   "priorite": 8,
+   "dit": [
+    "La pile de gauche. Toujours là. Comme moi."
+   ],
+   "choix": [
+    {
+     "texte": "Je les signe maintenant, devant vous.",
+     "ton": "aide",
+     "reponse": "Devant moi. Enfin. Prenez le bon stylo, pas celui qui bave.",
+     "effets": {
+      "sympathie": 4
+     },
+     "tient": "brigitte_signatures"
+    },
+    {
+     "texte": "Demain. Sans faute.",
+     "ton": "esquive",
+     "reponse": "Demain, c'est ce qu'on a dit hier.",
+     "effets": {
+      "sympathie": -3
+     }
+    }
+   ]
+  },
+  {
+   "id": "brigitte_nadia",
+   "habitants": [
+    "brigitte"
+   ],
+   "si": {
+    "apres": "brigitte_presentation"
+   },
+   "dit": [
+    "Nadia veut mettre mes dossiers « dans le nuage ». Mes dossiers. Dans un nuage. Il pleut, dans les nuages."
+   ],
+   "choix": [
+    {
+     "texte": "Vos dossiers restent sur papier, Brigitte.",
+     "ton": "flatte",
+     "reponse": "Merci. Le papier, au moins, on peut le ranger.",
+     "effets": {
+      "sympathie": 6,
+      "autres": {
+       "nadia": -5
+      }
+     }
+    },
+    {
+     "texte": "On pourrait faire les deux : papier et écran.",
+     "ton": "franchise",
+     "reponse": "Les deux. Donc deux fois plus de travail. Pour moi.",
+     "effets": {
+      "sympathie": -2,
+      "confiance": 4,
+      "autres": {
+       "nadia": 2
+      }
+     }
+    },
+    {
+     "texte": "Nadia a raison, il faut vivre avec son temps.",
+     "ton": "franchise",
+     "reponse": "Mon temps, c'est le classeur à levier. Il a fait ses preuves.",
+     "effets": {
+      "sympathie": -5,
+      "autres": {
+       "nadia": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "brigitte_conseil",
+   "habitants": [
+    "brigitte"
+   ],
+   "si": {
+    "etapes": [
+     "conseil"
+    ]
+   },
+   "priorite": 4,
+   "dit": [
+    "Pour le conseil, la convocation doit partir. Je l'ai posée sur le comptoir.",
+    "Dans une boîte aux lettres, ou à l'ordinateur si vous connaissez le mot de passe. Vous ne le connaissez pas. Nadia l'a changé."
+   ],
+   "choix": [
+    {
+     "texte": "Merci, Brigitte. Sans vous, on serait perdus.",
+     "ton": "flatte",
+     "reponse": "Vous l'êtes déjà un peu. Mais c'est mignon.",
+     "effets": {
+      "sympathie": 4
+     }
+    },
+    {
+     "texte": "Quel est le nouveau mot de passe ?",
+     "ton": "ecoute",
+     "reponse": "Je ne le connais pas. Et ça m'énerve beaucoup.",
+     "effets": {
+      "sympathie": 2,
+      "autres": {
+       "nadia": -1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "brigitte_budget",
+   "habitants": [
+    "brigitte"
+   ],
+   "si": {
+    "etapes": [
+     "financer",
+     "baliser",
+     "creuser",
+     "bordures",
+     "enrobe",
+     "centre"
+    ]
+   },
+   "dit": [
+    "Le budget. {budget} en caisse. J'ai tout recompté. Trois fois.",
+    "Si vous continuez à dépenser comme ça, je vous retire le chéquier."
+   ],
+   "choix": [
+    {
+     "texte": "Vous avez raison, on va se serrer la ceinture.",
+     "ton": "franchise",
+     "reponse": "La ceinture, ce n'est pas assez. Il faut les bretelles aussi.",
+     "effets": {
+      "sympathie": 4,
+      "confiance": 4,
+      "autres": {
+       "gerard": 2
+      }
+     }
+    },
+    {
+     "texte": "L'argent, c'est fait pour être dépensé.",
+     "ton": "bouler",
+     "reponse": "L'argent public, c'est fait pour être justifié.",
+     "effets": {
+      "sympathie": -6,
+      "autres": {
+       "gerard": -3
+      }
+     }
+    },
+    {
+     "texte": "Vous pouvez me faire un petit tableau des dépenses ?",
+     "ton": "ecoute",
+     "reponse": "Un tableau ? J'en ai sept. Avec des couleurs.",
+     "effets": {
+      "sympathie": 5,
+      "confiance": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "brigitte_conge",
+   "habitants": [
+    "brigitte"
+   ],
+   "si": {
+    "humeur": [
+     "neutre",
+     "ami"
+    ],
+    "apres": "brigitte_dossiers"
+   },
+   "dit": [
+    "Je n'ai pas pris de congé depuis 2011. Ma sœur me dit que ce n'est pas normal. Ma sœur ne travaille pas en mairie."
+   ],
+   "choix": [
+    {
+     "texte": "Prenez votre vendredi, Brigitte. On se débrouillera.",
+     "ton": "aide",
+     "reponse": "Vous débrouiller ? … Bon. Je laisse des instructions. Quarante pages.",
+     "effets": {
+      "sympathie": 8,
+      "confiance": 4
+     }
+    },
+    {
+     "texte": "Sans vous, la mairie s'effondre. Restez.",
+     "ton": "flatte",
+     "reponse": "C'est vrai. Je reste.",
+     "effets": {
+      "sympathie": 3,
+      "confiance": -2
+     }
+    },
+    {
+     "texte": "En 2011 ? Vous étiez déjà là ?",
+     "ton": "blague",
+     "reponse": "J'étais là avant le carrelage.",
+     "effets": {
+      "sympathie": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "brigitte_fache",
+   "habitants": [
+    "brigitte"
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ]
+   },
+   "priorite": 6,
+   "repetable": true,
+   "pause_jours": 1,
+   "dit": [
+    "Monsieur. Madame. Je suis occupée."
+   ],
+   "choix": [
+    {
+     "texte": "Bonjour, Brigitte. Pardon pour l'autre fois.",
+     "ton": "franchise",
+     "reponse": "« Bonjour ». Enfin. … Excuses acceptées, à l'essai.",
+     "effets": {
+      "sympathie": 7,
+      "confiance": 2
+     }
+    },
+    {
+     "texte": "Je vous apporte des croissants.",
+     "ton": "paye",
+     "reponse": "Des croissants. Au beurre ? … Au beurre. Bon.",
+     "effets": {
+      "sympathie": 5,
+      "budget": -20
+     }
+    },
+    {
+     "texte": "Vous êtes toujours occupée.",
+     "ton": "bouler",
+     "reponse": "Exactement. Quelqu'un doit l'être.",
+     "effets": {
+      "sympathie": -4
+     }
+    }
+   ]
+  }
+ ],
+ "bavardage": [
+  {
+   "habitants": [
+    "brigitte"
+   ],
+   "lignes": [
+    "Bonjour. On commence par bonjour.",
+    "La clé de l'armoire ? Je sais où elle est. C'est tout ce que vous saurez.",
+    "La photocopieuse fait un bruit bizarre. C'est normal, elle a mon âge.",
+    "Un dossier complet, c'est un dossier heureux.",
+    "Le tampon est dans le deuxième tiroir. Pas le premier. Jamais le premier.",
+    "J'ai toujours raison. C'est fatigant, mais c'est comme ça.",
+    "Je range les trombones par taille. Personne ne le remarque. Moi, si."
+   ]
+  },
+  {
+   "habitants": [
+    "brigitte"
+   ],
+   "lignes": [
+    "Le secrétariat ferme à 17h. Il est 16h58. Je vous écoute, rapidement."
+   ],
+   "si": {
+    "heure_min": 16.5,
+    "heure_max": 17.0
+   }
+  },
+  {
+   "habitants": [
+    "brigitte"
+   ],
+   "lignes": [
+    "Bonjour, mon élu préféré. Ne le dites pas aux autres.",
+    "Café ? Je vous en ai mis un de côté."
+   ],
+   "si": {
+    "humeur": [
+     "ami"
+    ]
+   }
+  },
+  {
+   "habitants": [
+    "brigitte"
+   ],
+   "lignes": [
+    "Hm.",
+    "Bonjour. C'est tout."
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ]
+   }
+  }
+ ]
+}

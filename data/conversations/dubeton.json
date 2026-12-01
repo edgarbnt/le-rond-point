@@ -1,0 +1,250 @@
+{
+ "_description": "M. Dubéton (ticket #206) : l'entrepreneur de travaux publics ; les paiements, le chantier, son casque.",
+ "sujets": [
+  {
+   "id": "dubeton_presentation",
+   "habitants": [
+    "dubeton"
+   ],
+   "priorite": 5,
+   "dit": [
+    "Dubéton. TP Dubéton & Fils. Les fils, c'est pour faire sérieux, je n'en ai qu'un. Il est en Australie.",
+    "Votre rond-point, je peux vous le faire. Bon, pas cher, rapide. Choisissez-en deux."
+   ],
+   "choix": [
+    {
+     "texte": "Bon et rapide.",
+     "ton": "franchise",
+     "reponse": "Donc cher. Vous apprenez vite.",
+     "effets": {
+      "sympathie": 3,
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "Bon et pas cher.",
+     "ton": "franchise",
+     "reponse": "Donc lent. Prévoyez du café pour les habitants.",
+     "effets": {
+      "sympathie": 2,
+      "confiance": 3,
+      "autres": {
+       "bernard": -2
+      }
+     }
+    },
+    {
+     "texte": "Les trois, sinon je prends quelqu'un d'autre.",
+     "ton": "bouler",
+     "reponse": "Quelqu'un d'autre ? Il n'y a personne d'autre dans le canton. Bonne chance.",
+     "effets": {
+      "sympathie": -5
+     }
+    }
+   ]
+  },
+  {
+   "id": "dubeton_paiement",
+   "habitants": [
+    "dubeton"
+   ],
+   "si": {
+    "apres": "dubeton_presentation",
+    "etape_min": "financer"
+   },
+   "dit": [
+    "Petite question, entre nous : vous payez à combien de jours ?",
+    "L'ancien maire, c'était 90 jours. Et parfois 900."
+   ],
+   "choix": [
+    {
+     "texte": "À trente jours, rubis sur l'ongle.",
+     "ton": "promet",
+     "reponse": "Trente jours ? Je le mets dans mon agenda. En rouge.",
+     "promesse": {
+      "id": "dubeton_paiement",
+      "jours": 8,
+      "tenue_si": {
+       "etape": "bordures"
+      }
+     }
+    },
+    {
+     "texte": "Dès que le chantier est fini.",
+     "ton": "franchise",
+     "reponse": "Fini comment ? Fini fini ? Ou fini à la mairie ?",
+     "effets": {
+      "confiance": 2
+     }
+    },
+    {
+     "texte": "On verra.",
+     "ton": "esquive",
+     "reponse": "« On verra ». C'est exactement ce que disait l'ancien.",
+     "effets": {
+      "sympathie": -3,
+      "confiance": -3
+     }
+    }
+   ]
+  },
+  {
+   "id": "dubeton_paiement_rompu",
+   "habitants": [
+    "dubeton"
+   ],
+   "si": {
+    "promesse_rompue": "dubeton_paiement"
+   },
+   "priorite": 9,
+   "dit": [
+    "Le paiement. Vous vous souvenez ? Moi, oui. Mon banquier aussi."
+   ],
+   "choix": [
+    {
+     "texte": "Pardon, on règle tout de suite, avec un petit geste : 1 000 € de pénalités.",
+     "ton": "paye",
+     "reponse": "Un geste ! On vous fera un beau rond-point.",
+     "effets": {
+      "sympathie": 8,
+      "budget": -1000
+     }
+    },
+    {
+     "texte": "La trésorerie est serrée. Encore un peu de patience.",
+     "ton": "franchise",
+     "reponse": "La patience, ça ne paie pas les ouvriers.",
+     "effets": {
+      "sympathie": -2,
+      "confiance": 2
+     }
+    },
+    {
+     "texte": "Vous serez payé quand on aura le temps.",
+     "ton": "bouler",
+     "reponse": "Le chantier aussi avancera quand j'aurai le temps.",
+     "effets": {
+      "sympathie": -8
+     }
+    }
+   ]
+  },
+  {
+   "id": "dubeton_chantier",
+   "habitants": [
+    "dubeton"
+   ],
+   "si": {
+    "etapes": [
+     "baliser",
+     "creuser",
+     "bordures",
+     "enrobe",
+     "centre"
+    ]
+   },
+   "dit": [
+    "Ça avance. On a trouvé un vieux tuyau, une pièce de 1952 et un nid de taupes. Je vous facture les taupes ?"
+   ],
+   "choix": [
+    {
+     "texte": "La pièce de 1952 ! Gérard va adorer.",
+     "ton": "ecoute",
+     "reponse": "Je la lui donne ? Il va la mettre dans le budget.",
+     "effets": {
+      "sympathie": 3,
+      "autres": {
+       "gerard": 4
+      }
+     }
+    },
+    {
+     "texte": "Les taupes, c'est offert, j'espère.",
+     "ton": "blague",
+     "reponse": "Les taupes, oui. Le déménagement des taupes, non.",
+     "effets": {
+      "sympathie": 3
+     }
+    },
+    {
+     "texte": "Concentrez-vous sur le chantier, s'il vous plaît.",
+     "ton": "franchise",
+     "reponse": "Toujours concentré. Même quand je parle de taupes.",
+     "effets": {
+      "confiance": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "dubeton_casque",
+   "habitants": [
+    "dubeton"
+   ],
+   "si": {
+    "humeur": [
+     "neutre",
+     "ami"
+    ],
+    "apres": "dubeton_presentation"
+   },
+   "dit": [
+    "Vous voulez essayer mon casque ? Il est porte-bonheur. Je ne l'ai pas enlevé depuis 2009."
+   ],
+   "choix": [
+    {
+     "texte": "Avec plaisir !",
+     "ton": "ecoute",
+     "reponse": "Attention, il est un peu… intime. Mais il vous va bien.",
+     "effets": {
+      "sympathie": 5
+     }
+    },
+    {
+     "texte": "Depuis 2009 ? Même pour dormir ?",
+     "ton": "blague",
+     "reponse": "Surtout pour dormir. On ne sait jamais.",
+     "effets": {
+      "sympathie": 3
+     }
+    },
+    {
+     "texte": "Non merci, sans façon.",
+     "ton": "esquive",
+     "reponse": "Tant pis. Il ne propose pas deux fois."
+    }
+   ]
+  }
+ ],
+ "bavardage": [
+  {
+   "habitants": [
+    "dubeton"
+   ],
+   "lignes": [
+    "Chantier propre, chantier heureux. Enfin, propre…",
+    "On ne dit pas « trou », on dit « excavation ». Ça coûte plus cher.",
+    "Le gilet, c'est la sécurité. Et ça va avec tout.",
+    "Mon fils m'a envoyé une photo d'un rond-point australien. Il y a des kangourous au milieu.",
+    "Le bitume, c'est comme la pâte à crêpes. Faut que ça repose."
+   ]
+  },
+  {
+   "habitants": [
+    "dubeton"
+   ],
+   "lignes": [
+    "On attaque à 7h. Les voisins vont adorer."
+   ],
+   "si": {
+    "etapes": [
+     "baliser",
+     "creuser",
+     "bordures",
+     "enrobe",
+     "centre"
+    ]
+   }
+  }
+ ]
+}

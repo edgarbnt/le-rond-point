@@ -1,0 +1,385 @@
+{
+ "_description": "Les passants anonymes (ticket #206) : petites demandes du quotidien, absurdes et inventées ; leurs réponses font bouger la popularité.",
+ "sujets": [
+  {
+   "id": "passant_lampadaire",
+   "habitants": [
+    "passants"
+   ],
+   "repetable": true,
+   "pause_jours": 3,
+   "dit": [
+    "Le lampadaire devant chez moi clignote. Toute la nuit. On se croirait en boîte de nuit. À mon âge."
+   ],
+   "choix": [
+    {
+     "texte": "On envoie l'agent technique dès demain.",
+     "ton": "promet",
+     "reponse": "Demain ? Je laisse la lumière… enfin, elle clignote déjà.",
+     "effets": {
+      "popularite": 1
+     }
+    },
+    {
+     "texte": "C'est festif, non ?",
+     "ton": "blague",
+     "reponse": "Festif. Vous direz ça à mon chien. Il fait des crises.",
+     "effets": {
+      "popularite": -1
+     }
+    },
+    {
+     "texte": "Mettez un masque pour dormir.",
+     "ton": "bouler",
+     "reponse": "Un masque ! Elle est belle, la nouvelle mairie.",
+     "effets": {
+      "popularite": -2
+     }
+    }
+   ]
+  },
+  {
+   "id": "passant_colis",
+   "habitants": [
+    "passants"
+   ],
+   "repetable": true,
+   "pause_jours": 4,
+   "dit": [
+    "Un livreur m'a laissé un colis pour la mairie. C'est un carton de… trombones ? Quatre mille trombones."
+   ],
+   "choix": [
+    {
+     "texte": "Merci ! Je le rapporte au secrétariat.",
+     "ton": "aide",
+     "reponse": "Brigitte va être ravie. Elle les range par taille, il paraît.",
+     "effets": {
+      "popularite": 1
+     }
+    },
+    {
+     "texte": "Gardez-les, on en a assez.",
+     "ton": "esquive",
+     "reponse": "Quatre mille trombones. Chez moi. Bon.",
+     "effets": {
+      "popularite": -1
+     }
+    }
+   ]
+  },
+  {
+   "id": "passant_facture",
+   "habitants": [
+    "passants"
+   ],
+   "repetable": true,
+   "pause_jours": 4,
+   "dit": [
+    "Ma facture d'eau a doublé ! C'est la mairie, ça !",
+    "Je veux parler au responsable."
+   ],
+   "choix": [
+    {
+     "texte": "L'eau, c'est le syndicat des eaux, pas la mairie. Mais je vous donne leur adresse.",
+     "ton": "franchise",
+     "reponse": "Le syndicat… Encore un truc inventé pour ne pas payer. Bon. Merci quand même.",
+     "effets": {
+      "popularite": 1
+     }
+    },
+    {
+     "texte": "Je regarde ça personnellement.",
+     "ton": "promet",
+     "reponse": "Personnellement ? Vous êtes bien la première mairie à me dire ça.",
+     "effets": {
+      "popularite": 2
+     }
+    },
+    {
+     "texte": "Vous avez peut-être une fuite. Ou vous buvez trop.",
+     "ton": "bouler",
+     "reponse": "Je bois trop ? Je bois TROP ?",
+     "effets": {
+      "popularite": -2
+     }
+    }
+   ]
+  },
+  {
+   "id": "passant_petition",
+   "habitants": [
+    "passants"
+   ],
+   "si": {
+    "etape_min": "idee",
+    "etape_max": "financer"
+   },
+   "dit": [
+    "J'ai fait signer une pétition. Pour le rond-point. Enfin, contre. Enfin, je ne sais plus, il y avait deux feuilles.",
+    "Vous la prenez ?"
+   ],
+   "choix": [
+    {
+     "texte": "Bien sûr. Toutes les opinions comptent.",
+     "ton": "ecoute",
+     "reponse": "Même celles qui changent d'avis ? Ah, parfait. Alors je signe aussi l'autre feuille.",
+     "effets": {
+      "popularite": 2
+     }
+    },
+    {
+     "texte": "Une pétition qui ne sait pas ce qu'elle veut, non merci.",
+     "ton": "bouler",
+     "reponse": "Elle sait très bien ce qu'elle veut. C'est moi qui ne sais pas.",
+     "effets": {
+      "popularite": -2
+     }
+    }
+   ]
+  },
+  {
+   "id": "passant_objet",
+   "habitants": [
+    "passants"
+   ],
+   "repetable": true,
+   "pause_jours": 5,
+   "dit": [
+    "J'ai trouvé un parapluie près de la fontaine. Ah non, il n'y a pas de fontaine. Près du banc."
+   ],
+   "choix": [
+    {
+     "texte": "Je le dépose aux objets trouvés de la mairie.",
+     "ton": "aide",
+     "reponse": "Il y a des objets trouvés, à la mairie ? Il y a tout, à la mairie.",
+     "effets": {
+      "popularite": 1
+     }
+    },
+    {
+     "texte": "Gardez-le, il va pleuvoir.",
+     "ton": "blague",
+     "reponse": "C'est vrai. Merci, la mairie !",
+     "effets": {
+      "popularite": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "passant_stagiaire",
+   "habitants": [
+    "passants"
+   ],
+   "dit": [
+    "Mon fils doit faire son stage de troisième. Vous le prendriez à la mairie ? Il est calme. Enfin, il dort beaucoup."
+   ],
+   "choix": [
+    {
+     "texte": "Avec plaisir, on lui trouvera une occupation.",
+     "ton": "aide",
+     "reponse": "Une occupation ! Ne lui confiez pas la photocopieuse.",
+     "effets": {
+      "popularite": 2
+     }
+    },
+    {
+     "texte": "On manque de place, désolé.",
+     "ton": "esquive",
+     "reponse": "De place ? Il fait un mètre soixante.",
+     "effets": {
+      "popularite": -1
+     }
+    }
+   ]
+  },
+  {
+   "id": "passant_avis_projet",
+   "habitants": [
+    "passants"
+   ],
+   "si": {
+    "etape_min": "soutien",
+    "etape_max": "centre"
+   },
+   "repetable": true,
+   "pause_jours": 3,
+   "dit": [
+    "Alors c'est vous, le rond-point ? Bon courage. Moi, je suis pour. Enfin, sauf si ça me coûte quelque chose."
+   ],
+   "choix": [
+    {
+     "texte": "Ça ne vous coûtera rien, ce sera fait avec le budget de la commune.",
+     "ton": "franchise",
+     "reponse": "Le budget de la commune, c'est mes impôts. Donc ça me coûte. Mais bon, je suis pour.",
+     "effets": {
+      "popularite": 1
+     }
+    },
+    {
+     "texte": "Et si vous donniez un petit coup de main ?",
+     "ton": "ecoute",
+     "reponse": "Un coup de main ? Je peux porter des cônes. Pas plus de deux.",
+     "effets": {
+      "popularite": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "passant_chantier",
+   "habitants": [
+    "passants"
+   ],
+   "si": {
+    "etapes": [
+     "baliser",
+     "creuser",
+     "bordures",
+     "enrobe",
+     "centre"
+    ]
+   },
+   "repetable": true,
+   "pause_jours": 2,
+   "dit": [
+    "Ce chantier, ça dure encore longtemps ? J'ai déjà fait trois détours ce matin. Trois !"
+   ],
+   "choix": [
+    {
+     "texte": "Plus que quelques jours. Après, plus jamais d'attente au carrefour.",
+     "ton": "franchise",
+     "reponse": "Plus jamais ? Je vous prends au mot.",
+     "effets": {
+      "popularite": 1
+     }
+    },
+    {
+     "texte": "Les détours, c'est bon pour découvrir le village.",
+     "ton": "blague",
+     "reponse": "J'ai découvert la station d'épuration. Merci.",
+     "effets": {
+      "popularite": 0
+     }
+    },
+    {
+     "texte": "Prenez le vélo.",
+     "ton": "bouler",
+     "reponse": "Le vélo. À mon âge. Avec mes courses.",
+     "effets": {
+      "popularite": -2
+     }
+    }
+   ]
+  },
+  {
+   "id": "passant_nuit",
+   "habitants": [
+    "passants"
+   ],
+   "si": {
+    "nuit": true
+   },
+   "repetable": true,
+   "pause_jours": 2,
+   "dit": [
+    "Vous aussi vous promenez la nuit ? C'est plus calme. Pas de klaxon, pas de Monique."
+   ],
+   "choix": [
+    {
+     "texte": "On profite du calme, alors.",
+     "ton": "ecoute",
+     "reponse": "Exactement. Bonne nuit, monsieur ou madame le maire.",
+     "effets": {
+      "popularite": 1
+     }
+    },
+    {
+     "texte": "Il faut dormir, la nuit.",
+     "ton": "esquive",
+     "reponse": "Dites ça à mon chat."
+    }
+   ]
+  },
+  {
+   "id": "passant_bravo",
+   "habitants": [
+    "passants"
+   ],
+   "si": {
+    "etapes": [
+     "inauguration",
+     "fini"
+    ]
+   },
+   "repetable": true,
+   "pause_jours": 3,
+   "dit": [
+    "Je voulais vous dire : ce rond-point, c'est formidable. Je gagne vingt minutes tous les matins. Je les passe au café."
+   ],
+   "choix": [
+    {
+     "texte": "Merci, ça fait plaisir.",
+     "ton": "ecoute",
+     "reponse": "C'est moi qui vous remercie. Et le patron du café aussi.",
+     "effets": {
+      "popularite": 2
+     }
+    },
+    {
+     "texte": "Vingt minutes au café ? Et le travail ?",
+     "ton": "blague",
+     "reponse": "Le travail, il attend. Avant, c'était moi qui attendais.",
+     "effets": {
+      "popularite": 1
+     }
+    }
+   ]
+  }
+ ],
+ "bavardage": [
+  {
+   "habitants": [
+    "passants"
+   ],
+   "lignes": [
+    "Bonjour !",
+    "Il fait bon, aujourd'hui.",
+    "Vous êtes de la mairie ? Je vous ai reconnu à votre air occupé.",
+    "Le pain est bon, ce matin, chez la boulangère.",
+    "Mon voisin dit que vous êtes bien. Ma voisine dit le contraire. Je ne sais plus qui croire.",
+    "On se croise souvent, vous et moi.",
+    "Vous saviez que la cloche sonne midi à 13h12 ? Moi, ça m'arrange : je déjeune tard."
+   ]
+  },
+  {
+   "habitants": [
+    "passants"
+   ],
+   "lignes": [
+    "Bonsoir. Vous ne dormez pas ?",
+    "La nuit, le village est beau. On voit les étoiles au-dessus de la mairie."
+   ],
+   "si": {
+    "nuit": true
+   }
+  },
+  {
+   "habitants": [
+    "passants"
+   ],
+   "lignes": [
+    "Ce chantier ! Quel bazar ! Mais bon, il faut ce qu'il faut."
+   ],
+   "si": {
+    "etapes": [
+     "baliser",
+     "creuser",
+     "bordures",
+     "enrobe",
+     "centre"
+    ]
+   }
+  }
+ ]
+}

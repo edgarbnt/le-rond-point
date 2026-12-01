@@ -21,6 +21,9 @@ extends Node3D
 ##   --cocher=1                 coche les N premiers objectifs du pense-bête (captures)
 ##   --action="Texte"           affiche l'étiquette d'action (captures)
 ##   --dire=4                   (hôte) M. Calculo parle à 4 s de jeu (test de coop des bulles)
+##   --parler=kevin@1.5         le joueur local parle à cet habitant à 1,5 s (ticket #206 ; il doit être à portée)
+##   --repondre=0@4             et choisit cette réponse à 4 s (captures, test de coop)
+##   --dormir=2                 le joueur local va se coucher à 2 s (s'il est devant une maison, la nuit)
 ##   --bavardage=1              (hôte) plusieurs habitants de la place parlent ensemble à 1 s (bulles, ticket #193)
 ##   --dialogue-en-grand=3      ouvre l'écran de dialogue sur la bulle la plus récente à 3 s (captures, ticket #193)
 ##   --expect-dialogue          avec --net-report : vérifie qu'une réplique est arrivée
@@ -145,6 +148,9 @@ var _reported := false
 var _expression_set := false
 var _said := false
 var _chatted := false
+var _talked := false
+var _slept := false
+var _answered := false
 var _focused := false
 var _kicked := false
 var _given := false
@@ -249,6 +255,8 @@ func _ready() -> void:
 	add_child(Council.new())  # « Conseil » : les conseillers municipaux et leurs jauges (ticket #103)
 	add_child(Chantier.new())  # « Chantier » : le rond-point en phases (tickets #175, #176)
 	add_child(Relations.new())  # « Relations » : ce que chaque habitant pense de chaque joueur (ticket #124)
+	add_child(Conversations.new())
+	add_child(Sleep.new())  # « Sommeil » : la nuit, rentrer dormir devant une maison ; tous couchés : le lendemain 7h  # « Conversations » : reparler aux habitants, répondre, promettre (ticket #206)
 	add_child(SideQuests.new())  # « QuetesSecondaires » : les quêtes à découvrir (ticket #127)
 	add_child(QuestSpots.new())  # « PostesDeQuete » : ce qu'on fait pour elles (ticket #128)
 	add_child(Schedules.new())  # « EmploisDuTemps » : les habitants vont et viennent selon l'heure (ticket #129)
@@ -648,6 +656,19 @@ func _physics_process(delta: float) -> void:
 			var who: Node3D = village.npcs.get(c[0]) if c[0] is String else _anonymous_npc(int(c[0]))
 			if who != null:
 				Dialogue.say_line(who, str(c[1]), "habitant")
+	if me != null and _args.has("parler") and not _talked and _sim_time >= float(str(_args["parler"]).get_slice("@", 1)):
+		_talked = true  # le joueur local parle à un habitant (ticket #206)
+		var who := str(_args["parler"]).get_slice("@", 0)
+		for i in village.all_npcs.size():
+			if str(village.all_npcs[i].get_meta("habitant", "")) == who:
+				Conversations.current().request_talk(i)
+	if me != null and _args.has("dormir") and not _slept and _sim_time >= float(_args["dormir"]):
+		_slept = true
+		Sleep.current().request("dormir")
+	if _args.has("repondre") and not _answered and _sim_time >= float(str(_args["repondre"]).get_slice("@", 1)) \
+			and DialogueFocus.current() != null and DialogueFocus.current().has_choices():
+		_answered = true
+		DialogueFocus.current().pick(int(str(_args["repondre"]).get_slice("@", 0)))
 	if _args.has("dialogue-en-grand") and not _focused and _sim_time >= float(_args["dialogue-en-grand"]):
 		_focused = true  # captures : comme un clic sur la bulle la plus récente
 		var d := Dialogue.current()

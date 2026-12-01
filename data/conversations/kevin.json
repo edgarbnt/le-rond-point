@@ -1,0 +1,491 @@
+{
+ "_description": "Kévin Dumoulin (ticket #206) : la piste de skate, le carnet des promesses, Léa, et sa voisine Monique.",
+ "sujets": [
+  {
+   "id": "kevin_presentation",
+   "habitants": [
+    "kevin"
+   ],
+   "priorite": 5,
+   "dit": [
+    "Kévin. 24 ans. Je suis le plus jeune du village. Enfin, le plus jeune qui vote.",
+    "Je vous préviens : je retiens les promesses. Toutes. J'ai un carnet."
+   ],
+   "choix": [
+    {
+     "texte": "Alors je ne promettrai que ce que je peux tenir.",
+     "ton": "franchise",
+     "reponse": "Ça, c'est une phrase que j'écris dans le carnet. En haut de la page.",
+     "effets": {
+      "sympathie": 3,
+      "confiance": 6
+     }
+    },
+    {
+     "texte": "Un carnet ? Montre voir.",
+     "ton": "ecoute",
+     "reponse": "Page 1 : l'ancien maire, « un skatepark en 2019 ». Page 2 : pareil, 2020. Vous voyez le genre.",
+     "effets": {
+      "sympathie": 3
+     }
+    },
+    {
+     "texte": "Tu es bien jeune pour être aussi méfiant.",
+     "ton": "esquive",
+     "reponse": "Je suis jeune, pas naïf.",
+     "effets": {
+      "confiance": -2
+     }
+    }
+   ]
+  },
+  {
+   "id": "kevin_skate",
+   "habitants": [
+    "kevin"
+   ],
+   "si": {
+    "apres": "kevin_presentation"
+   },
+   "dit": [
+    "Ce qu'il manque ici, c'est une piste de skate. Une petite. Trois modules, une rampe.",
+    "Je ne demande pas la lune. Juste un bout de béton."
+   ],
+   "choix": [
+    {
+     "texte": "Je te promets qu'on l'étudiera sérieusement.",
+     "ton": "promet",
+     "reponse": "« Étudier sérieusement. » Je note. Avec la date.",
+     "promesse": {
+      "id": "kevin_skate",
+      "jours": 4,
+      "tenue_si": {
+       "sujet": "kevin_skate_terrain"
+      }
+     }
+    },
+    {
+     "texte": "Je ne peux rien promettre, mais j'en parlerai au conseil.",
+     "ton": "franchise",
+     "reponse": "Ça, c'est honnête. Plus que le dernier.",
+     "effets": {
+      "confiance": 6
+     }
+    },
+    {
+     "texte": "Une piste de skate, ici ? Avec les retraités ?",
+     "ton": "bouler",
+     "reponse": "Voilà. Comme d'habitude.",
+     "effets": {
+      "sympathie": -5,
+      "autres": {
+       "gerard": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "kevin_skate_terrain",
+   "habitants": [
+    "kevin"
+   ],
+   "si": {
+    "promesse": [
+     "kevin_skate",
+     "monique_kevin_skate"
+    ]
+   },
+   "priorite": 8,
+   "dit": [
+    "Alors, cette piste ? Ça fait des jours. Le carnet s'impatiente."
+   ],
+   "choix": [
+    {
+     "texte": "Le terrain derrière la salle des fêtes est à toi. On met 3 000 € pour les modules.",
+     "ton": "paye",
+     "reponse": "Sérieux ? SÉRIEUX ? Je vais rayer une page entière du carnet !",
+     "effets": {
+      "sympathie": 10,
+      "budget": -3000,
+      "autres": {
+       "monique": 5,
+       "gerard": -5
+      }
+     },
+     "tient": [
+      "kevin_skate",
+      "monique_kevin_skate"
+     ]
+    },
+    {
+     "texte": "On a une rampe en bois de récupération. C'est mieux que rien.",
+     "ton": "paye",
+     "reponse": "Mieux que rien, c'est plus que tout ce que j'ai eu jusqu'ici. Merci.",
+     "effets": {
+      "sympathie": 5,
+      "budget": -600,
+      "autres": {
+       "monique": 3
+      }
+     },
+     "tient": [
+      "kevin_skate",
+      "monique_kevin_skate"
+     ]
+    },
+    {
+     "texte": "Le rond-point d'abord. Le skate après.",
+     "ton": "esquive",
+     "reponse": "J'ai déjà entendu ça. En 2019. Et en 2020.",
+     "effets": {
+      "sympathie": -3
+     }
+    }
+   ]
+  },
+  {
+   "id": "kevin_skate_rompu",
+   "habitants": [
+    "kevin"
+   ],
+   "si": {
+    "promesse_rompue": "kevin_skate"
+   },
+   "priorite": 9,
+   "dit": [
+    "Page 3 du carnet : vous. « Promis : la piste de skate. » Rien."
+   ],
+   "choix": [
+    {
+     "texte": "Tu as raison. Je n'ai pas tenu parole, et je m'en excuse.",
+     "ton": "franchise",
+     "reponse": "Personne ne s'était jamais excusé. Bon… je vous laisse une demi-page.",
+     "effets": {
+      "sympathie": 7,
+      "confiance": 5
+     }
+    },
+    {
+     "texte": "On rattrape ça : 3 000 € pour ta piste, tout de suite.",
+     "ton": "paye",
+     "reponse": "En retard, mais là. Je mets un astérisque.",
+     "effets": {
+      "sympathie": 8,
+      "budget": -3000
+     }
+    },
+    {
+     "texte": "Une promesse, c'est une façon de parler.",
+     "ton": "bouler",
+     "reponse": "Pour vous, peut-être.",
+     "effets": {
+      "sympathie": -8
+     }
+    }
+   ]
+  },
+  {
+   "id": "kevin_lea",
+   "habitants": [
+    "kevin"
+   ],
+   "si": {
+    "humeur": [
+     "ami",
+     "neutre"
+    ],
+    "sympathie_min": 10,
+    "quete_pas_finie": "mariage_kevin"
+   },
+   "dit": [
+    "Je peux vous dire un secret ? Je vais demander Léa en mariage. À la mairie. Votre mairie.",
+    "Vous pensez qu'elle va dire oui ?"
+   ],
+   "choix": [
+    {
+     "texte": "Elle serait folle de dire non.",
+     "ton": "flatte",
+     "reponse": "C'est ce que dit ma mère. Mais elle est biaisée.",
+     "effets": {
+      "sympathie": 4
+     }
+    },
+    {
+     "texte": "Et si on préparait la salle ensemble ?",
+     "ton": "aide",
+     "reponse": "Vous feriez ça ? Alors c'est vous qui nous mariez !",
+     "quete": "mariage_kevin"
+    },
+    {
+     "texte": "Le mariage, c'est beaucoup de paperasse.",
+     "ton": "esquive",
+     "reponse": "Merci pour l'enthousiasme.",
+     "effets": {
+      "sympathie": -2
+     }
+    }
+   ]
+  },
+  {
+   "id": "kevin_musique",
+   "habitants": [
+    "kevin"
+   ],
+   "si": {
+    "apres": "kevin_presentation"
+   },
+   "dit": [
+    "Monique dit que ma musique est trop forte. C'est du rap. Ça doit être fort, sinon c'est de la poésie."
+   ],
+   "choix": [
+    {
+     "texte": "Baisse un peu le soir, et tout le monde sera content.",
+     "ton": "franchise",
+     "reponse": "Un peu. Pas beaucoup.",
+     "effets": {
+      "confiance": 3,
+      "autres": {
+       "monique": 3
+      }
+     }
+    },
+    {
+     "texte": "Fais-moi écouter.",
+     "ton": "ecoute",
+     "reponse": "Le refrain, c'est sur le carrefour. « Vingt minutes, vingt minutes… » Je l'ai écrit pour vous.",
+     "effets": {
+      "sympathie": 5
+     }
+    },
+    {
+     "texte": "Monique a raison, c'est insupportable.",
+     "ton": "bouler",
+     "reponse": "Super. Encore un adulte.",
+     "effets": {
+      "sympathie": -6,
+      "autres": {
+       "monique": 4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "kevin_projet",
+   "habitants": [
+    "kevin"
+   ],
+   "si": {
+    "etapes": [
+     "soutien",
+     "conseil",
+     "financer",
+     "baliser"
+    ]
+   },
+   "dit": [
+    "Le rond-point, c'est bien. Mais vous savez ce qui serait mieux ? Un rond-point avec une rampe au milieu."
+   ],
+   "choix": [
+    {
+     "texte": "Une rampe au milieu d'un rond-point ? Tu es génial.",
+     "ton": "flatte",
+     "reponse": "Je sais. Personne ne le reconnaît.",
+     "effets": {
+      "sympathie": 3,
+      "autres": {
+       "monique": -2
+      }
+     }
+    },
+    {
+     "texte": "Le milieu, c'est des fleurs. Ou une fontaine, selon Monique.",
+     "ton": "franchise",
+     "reponse": "Une fontaine. Toujours la fontaine.",
+     "effets": {
+      "confiance": 2
+     }
+    },
+    {
+     "texte": "Tu prendrais la rampe en pleine circulation ?",
+     "ton": "blague",
+     "reponse": "C'est ça, le frisson.",
+     "effets": {
+      "sympathie": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "kevin_nuit",
+   "habitants": [
+    "kevin"
+   ],
+   "si": {
+    "nuit": true
+   },
+   "dit": [
+    "Vous traînez tard. Vous faites un tour en skate ? Je vous prête la planche. Elle n'a presque plus de roues."
+   ],
+   "choix": [
+    {
+     "texte": "Allez, juste un tour.",
+     "ton": "ecoute",
+     "reponse": "Respect. Vous êtes le premier élu à tenir debout sur une planche. Trois secondes, mais quand même.",
+     "effets": {
+      "sympathie": 6
+     }
+    },
+    {
+     "texte": "Rentre chez toi, il est tard.",
+     "ton": "esquive",
+     "reponse": "Oui, papa.",
+     "effets": {
+      "sympathie": -2
+     }
+    }
+   ]
+  },
+  {
+   "id": "kevin_ami",
+   "habitants": [
+    "kevin"
+   ],
+   "si": {
+    "humeur": [
+     "ami"
+    ]
+   },
+   "priorite": 3,
+   "dit": [
+    "Bon. Je dois l'avouer : vous êtes réglo. Vous avez une page verte dans le carnet."
+   ],
+   "choix": [
+    {
+     "texte": "Une page verte ? C'est rare ?",
+     "ton": "ecoute",
+     "reponse": "C'est la première.",
+     "effets": {
+      "sympathie": 3
+     }
+    },
+    {
+     "texte": "Je peux voir les autres pages ?",
+     "ton": "blague",
+     "reponse": "Les rouges ? Non. Il y a des noms connus.",
+     "effets": {
+      "sympathie": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "kevin_fache",
+   "habitants": [
+    "kevin"
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ]
+   },
+   "priorite": 6,
+   "repetable": true,
+   "pause_jours": 1,
+   "dit": [
+    "Vous savez ce qu'il y a dans le carnet, à votre page ? Rien de bien."
+   ],
+   "choix": [
+    {
+     "texte": "Dis-moi ce que je peux faire pour me rattraper.",
+     "ton": "franchise",
+     "reponse": "Tenir une promesse. Une seule. Pour voir.",
+     "effets": {
+      "sympathie": 5,
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "Ton carnet, je m'en moque.",
+     "ton": "bouler",
+     "reponse": "Le carnet, lui, ne se moque pas de vous. Il note.",
+     "effets": {
+      "sympathie": -5
+     }
+    }
+   ]
+  }
+ ],
+ "bavardage": [
+  {
+   "habitants": [
+    "kevin"
+   ],
+   "lignes": [
+    "Le carnet est presque plein. Rien que des promesses de l'ancienne mairie.",
+    "Léa trouve que je parle trop de skate. Elle a raison. Mais quand même.",
+    "Si vous voulez faire une vidéo du rond-point, j'ai un drone. Enfin, il est en panne.",
+    "Il faudrait le wifi sur la place. Nadia est d'accord avec moi. Elle est cool, Nadia.",
+    "J'ai fait un kickflip ce matin. Personne n'a vu. Comme d'habitude.",
+    "Ma mère dit que je devrais m'engager au conseil. Pour l'instant, je m'engage dans le carnet."
+   ]
+  },
+  {
+   "habitants": [
+    "kevin"
+   ],
+   "lignes": [
+    "La nuit, le parking de la salle des fêtes, c'est la meilleure piste du département.",
+    "Faut pas le dire à Monique, mais je viens rider ici à minuit."
+   ],
+   "si": {
+    "nuit": true
+   }
+  },
+  {
+   "habitants": [
+    "kevin"
+   ],
+   "lignes": [
+    "Le bitume tout neuf du chantier… il me fait de l'œil."
+   ],
+   "si": {
+    "etapes": [
+     "enrobe",
+     "centre",
+     "inauguration",
+     "fini"
+    ]
+   }
+  },
+  {
+   "habitants": [
+    "kevin"
+   ],
+   "lignes": [
+    "Hé ! Mon élu préféré !",
+    "Page verte, toujours."
+   ],
+   "si": {
+    "humeur": [
+     "ami"
+    ]
+   }
+  },
+  {
+   "habitants": [
+    "kevin"
+   ],
+   "lignes": [
+    "J'écris.",
+    "Le carnet se souvient."
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ]
+   }
+  }
+ ]
+}

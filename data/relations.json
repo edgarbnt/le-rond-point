@@ -1,5 +1,5 @@
 {
-  "_description": "Le moteur de relations (ticket #124, fiche 12). Pour chaque habitant (data/habitants.json) et chaque joueur (par sa place) : sympathie (-100 à 100), confiance (0 à 100), dette (services qu'il doit), souvenirs (les derniers événements marquants). evenements : ce que fait un joueur et ce que ça change ; sympathie et confiance : variation ; dette : +1 (il nous doit un service) ; souvenir : ce dont l'habitant se souviendra (les répliques le citeront, #125) ; goût : si l'habitant « aime » (data/habitants.json) ce goût, la variation de sympathie compte double ; s'il le « déteste », elle compte double, en négatif. une_fois_par_jour : l'événement ne compte qu'une fois par journée pour cet habitant. depart : valeurs de départ. souvenirs_max : combien on en garde. rencontre : le premier salut (rien ne change, l'habitant entre dans le carnet du joueur). rumeur (ticket #132) : les habitants à moins de 6 m voient la scène (un tiers de la variation de sympathie : rumeur_temoin), puis, le lendemain, tout le village le sait (un cinquième : rumeur_village) ; ils en parlent quand on les croise.",
+  "_description": "Le moteur de relations (ticket #124, fiche 12). Pour chaque habitant (data/habitants.json) et chaque joueur (par sa place) : sympathie (-100 à 100), confiance (0 à 100), dette (services qu'il doit), souvenirs (les derniers événements marquants). evenements : ce que fait un joueur et ce que ça change ; sympathie et confiance : variation ; dette : +1 (il nous doit un service) ; souvenir : ce dont l'habitant se souviendra (les répliques le citeront, #125) ; goût : si l'habitant « aime » (data/habitants.json) ce goût, la variation de sympathie compte double ; s'il le « déteste », elle compte double, en négatif. une_fois_par_jour : l'événement ne compte qu'une fois par journée pour cet habitant. depart : valeurs de départ. souvenirs_max : combien on en garde. rencontre : le premier salut (rien ne change, l'habitant entre dans le carnet du joueur). rumeur (ticket #132) : les habitants à moins de 6 m voient la scène (un tiers de la variation de sympathie : rumeur_temoin), puis, le lendemain, tout le village le sait (un cinquième : rumeur_village) ; ils en parlent quand on les croise. Réponses dans les conversations (ticket #206) : ecoute, promet, esquive, envoye_bouler, paye, blague (l'habitant qui « déteste » les moqueries le prend mal), flatte, franchise (moins de sympathie, plus de confiance), promesse_tenue, promesse_non_tenue, plante_la (partir sans répondre).",
   "depart": {
     "sympathie": 0,
     "confiance": 30,
@@ -52,7 +52,64 @@
       "confiance": 8,
       "souvenir": "m'a convaincu"
     },
-    "rencontre": {}
+    "rencontre": {},
+    "ecoute": {
+      "sympathie": 3,
+      "confiance": 2
+    },
+    "promet": {
+      "sympathie": 3,
+      "confiance": 1
+    },
+    "esquive": {
+      "sympathie": -1,
+      "confiance": -3
+    },
+    "envoye_bouler": {
+      "sympathie": -12,
+      "confiance": -8,
+      "souvenir": "m'a envoyé bouler",
+      "gout": "politesse",
+      "rumeur": true
+    },
+    "paye": {
+      "sympathie": 6,
+      "confiance": 4,
+      "souvenir": "a mis la main au budget",
+      "rumeur": true
+    },
+    "blague": {
+      "sympathie": 2,
+      "gout": "moqueries"
+    },
+    "flatte": {
+      "sympathie": 2,
+      "confiance": -1
+    },
+    "franchise": {
+      "sympathie": -1,
+      "confiance": 5
+    },
+    "promesse_tenue": {
+      "sympathie": 10,
+      "confiance": 12,
+      "dette": 1,
+      "souvenir": "a tenu parole",
+      "gout": "promesses_tenues",
+      "rumeur": true
+    },
+    "promesse_non_tenue": {
+      "sympathie": -14,
+      "confiance": -20,
+      "souvenir": "m'avait promis",
+      "gout": "promesses_oubliees",
+      "rumeur": true
+    },
+    "plante_la": {
+      "sympathie": -3,
+      "confiance": -2,
+      "une_fois_par_jour": true
+    }
   },
   "rumeur_temoin": 3,
   "rumeur_village": 5

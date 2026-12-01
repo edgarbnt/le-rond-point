@@ -1,0 +1,380 @@
+{
+ "_description": "Jean-Pierre Opposant (ticket #206) : l'ancien maire, poli et têtu ; le café, la clé de l'armoire, ses confidences de nuit.",
+ "sujets": [
+  {
+   "id": "jp_presentation",
+   "habitants": [
+    "jean_pierre"
+   ],
+   "priorite": 5,
+   "dit": [
+    "Jean-Pierre. Ancien maire. Vingt ans de mandat. Je vous souhaite bien du courage, sincèrement.",
+    "Un rond-point, c'est une mode. Comme les pattes d'eph. Dans dix ans, on en rira."
+   ],
+   "choix": [
+    {
+     "texte": "Vingt ans de mandat : vous devez avoir des conseils à me donner.",
+     "ton": "ecoute",
+     "reponse": "Des conseils ? … Ne touchez jamais au carrefour. Voilà mon conseil.",
+     "effets": {
+      "sympathie": 5,
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "Les pattes d'eph sont revenues, vous savez.",
+     "ton": "blague",
+     "reponse": "Justement. Tout revient. Même moi, peut-être.",
+     "effets": {
+      "sympathie": 3
+     }
+    },
+    {
+     "texte": "Vingt ans sans rien faire pour ce carrefour.",
+     "ton": "franchise",
+     "reponse": "Rien faire, c'est aussi une politique. Elle a ses partisans.",
+     "effets": {
+      "sympathie": -5,
+      "confiance": 3,
+      "autres": {
+       "gerard": -2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "jp_cafe",
+   "habitants": [
+    "jean_pierre"
+   ],
+   "si": {
+    "quete_pas_finie": "cafe_jean_pierre"
+   },
+   "dit": [
+    "Vous savez ce qui me ferait plaisir ? Un café. Offert par la nouvelle municipalité. Pour la symbolique."
+   ],
+   "choix": [
+    {
+     "texte": "Allez, je vous l'offre.",
+     "ton": "aide",
+     "reponse": "Un geste d'ouverture. Je note. Et je voterai contre quand même.",
+     "quete": "cafe_jean_pierre"
+    },
+    {
+     "texte": "La symbolique, c'est vous qui payez.",
+     "ton": "franchise",
+     "reponse": "Ah ! Vous apprenez vite.",
+     "effets": {
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "Pas de café pour l'opposition.",
+     "ton": "bouler",
+     "reponse": "Mesquin. Ça se saura.",
+     "effets": {
+      "sympathie": -6
+     }
+    }
+   ]
+  },
+  {
+   "id": "jp_conseil",
+   "habitants": [
+    "jean_pierre"
+   ],
+   "si": {
+    "etapes": [
+     "soutien",
+     "conseil"
+    ]
+   },
+   "priorite": 3,
+   "dit": [
+    "Pour votre vote au conseil, vous savez compter ? Gérard vote contre. Moi aussi. Les deux sans lubie suivent la majorité.",
+    "Il vous faut des alliés. Ou des miracles."
+   ],
+   "choix": [
+    {
+     "texte": "Et si je vous convainquais, vous ?",
+     "ton": "ecoute",
+     "reponse": "Moi ? Il faudrait que vous m'offriez mieux qu'un café.",
+     "effets": {
+      "sympathie": 2,
+      "confiance": 3
+     }
+    },
+    {
+     "texte": "On a les habitants avec nous.",
+     "ton": "franchise",
+     "reponse": "Les habitants… Ils changent d'avis comme de chemise. Je le sais, j'en ai été.",
+     "effets": {
+      "confiance": 2
+     }
+    },
+    {
+     "texte": "Merci pour le conseil, Jean-Pierre.",
+     "ton": "flatte",
+     "reponse": "Ce n'était pas un conseil. C'était une menace polie.",
+     "effets": {
+      "sympathie": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "jp_cle",
+   "habitants": [
+    "jean_pierre"
+   ],
+   "si": {
+    "apres": "jp_presentation"
+   },
+   "dit": [
+    "Vous cherchez la clé de l'armoire du secrétariat ? Je l'ai gardée. En souvenir.",
+    "Je vous la rends si vous me laissez un mot dans le bulletin municipal. Une colonne."
+   ],
+   "choix": [
+    {
+     "texte": "Une colonne dans le bulletin, d'accord. L'opposition a le droit de parler.",
+     "ton": "ecoute",
+     "reponse": "Vous êtes plus démocrate que moi. Ça m'agace.",
+     "effets": {
+      "sympathie": 6,
+      "popularite": 1
+     }
+    },
+    {
+     "texte": "Brigitte a un double, de toute façon.",
+     "ton": "franchise",
+     "reponse": "Évidemment. Brigitte a un double de tout. Même de moi, je crois.",
+     "effets": {
+      "confiance": 2
+     }
+    },
+    {
+     "texte": "Rendez cette clé, ou j'appelle la gendarmerie.",
+     "ton": "bouler",
+     "reponse": "Pour une clé ? Tout le village va rire de vous.",
+     "effets": {
+      "sympathie": -5,
+      "popularite": -1
+     }
+    }
+   ]
+  },
+  {
+   "id": "jp_nuit",
+   "habitants": [
+    "jean_pierre"
+   ],
+   "si": {
+    "nuit": true
+   },
+   "dit": [
+    "Je ne dors jamais. Vingt ans de mandat, ça vous détraque une horloge.",
+    "Asseyez-vous. La nuit, on dit des choses qu'on ne dit pas le jour."
+   ],
+   "choix": [
+    {
+     "texte": "Alors dites-moi : pourquoi vous n'avez jamais fait ce rond-point ?",
+     "ton": "ecoute",
+     "reponse": "… Parce que ma femme l'avait proposé. Et qu'on était en froid. Voilà. Ne le répétez pas.",
+     "effets": {
+      "sympathie": 8,
+      "confiance": 8
+     }
+    },
+    {
+     "texte": "Je préfère rentrer, il est tard.",
+     "ton": "esquive",
+     "reponse": "Comme tout le monde. Bonne nuit, jeune maire."
+    }
+   ]
+  },
+  {
+   "id": "jp_secret_suite",
+   "habitants": [
+    "jean_pierre"
+   ],
+   "si": {
+    "apres": "jp_nuit",
+    "etape_min": "baliser"
+   },
+   "priorite": 4,
+   "dit": [
+    "L'autre nuit, je vous ai dit pour ma femme. Elle est passée sur votre chantier, hier.",
+    "Elle a souri. Ça fait longtemps."
+   ],
+   "choix": [
+    {
+     "texte": "On invitera votre femme à l'inauguration.",
+     "ton": "promet",
+     "reponse": "Au premier rang ? … Je vais lui dire. Elle va me demander ce que j'ai fait. Rien. Comme d'habitude.",
+     "effets": {
+      "autres": {
+       "monique": 2
+      }
+     },
+     "promesse": {
+      "id": "jp_inauguration",
+      "jours": 15,
+      "tenue_si": {
+       "etape": "fini"
+      }
+     }
+    },
+    {
+     "texte": "Et vous, vous allez sourire un jour ?",
+     "ton": "blague",
+     "reponse": "À l'inauguration. Une fois. Discrètement.",
+     "effets": {
+      "sympathie": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "jp_fin",
+   "habitants": [
+    "jean_pierre"
+   ],
+   "si": {
+    "etapes": [
+     "fini"
+    ]
+   },
+   "priorite": 4,
+   "dit": [
+    "Bon. Je l'admets. Votre rond-point fonctionne. Je l'ai pris trois fois ce matin, rien que pour le plaisir de ne pas attendre."
+   ],
+   "choix": [
+    {
+     "texte": "Alors ce n'était pas une mode ?",
+     "ton": "blague",
+     "reponse": "C'est une mode qui marche. Ce sont les pires.",
+     "effets": {
+      "sympathie": 4
+     }
+    },
+    {
+     "texte": "Merci, Jean-Pierre. Ça compte, venant de vous.",
+     "ton": "ecoute",
+     "reponse": "Ne vous y habituez pas. Au prochain conseil, je vote contre vos bancs.",
+     "effets": {
+      "sympathie": 5,
+      "confiance": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "jp_fache",
+   "habitants": [
+    "jean_pierre"
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ]
+   },
+   "priorite": 6,
+   "repetable": true,
+   "pause_jours": 1,
+   "dit": [
+    "Tiens, la jeune municipalité. Vous savez qu'on parle de vous au café ? Pas en bien."
+   ],
+   "choix": [
+    {
+     "texte": "J'ai fait des erreurs. Aidez-moi à ne pas les refaire.",
+     "ton": "franchise",
+     "reponse": "Me demander conseil… C'est malin. Ou sincère. Je n'arrive pas à savoir.",
+     "effets": {
+      "sympathie": 6,
+      "confiance": 4
+     }
+    },
+    {
+     "texte": "Le café, c'est votre QG. Évidemment qu'on y parle mal de moi.",
+     "ton": "bouler",
+     "reponse": "Évidemment.",
+     "effets": {
+      "sympathie": -3
+     }
+    }
+   ]
+  }
+ ],
+ "bavardage": [
+  {
+   "habitants": [
+    "jean_pierre"
+   ],
+   "lignes": [
+    "Bonjour. Toujours poli. Toujours là.",
+    "Un rond-point, c'est une mode.",
+    "De mon temps, on attendait au carrefour, et on se parlait. C'était convivial.",
+    "Gérard et moi, on vote contre. C'est une tradition. Comme la galette.",
+    "Le café est meilleur depuis que je ne suis plus maire. Je ne sais pas pourquoi.",
+    "Vous avez remarqué que la mairie sent le neuf ? Moi, elle sentait le vieux. Je préférais."
+   ]
+  },
+  {
+   "habitants": [
+    "jean_pierre"
+   ],
+   "lignes": [
+    "Je ne dors jamais. J'ai essayé une fois, en 2003. Pas convaincant.",
+    "La nuit, le carrefour est vide. Vous voyez ? Pas besoin de rond-point la nuit."
+   ],
+   "si": {
+    "nuit": true
+   }
+  },
+  {
+   "habitants": [
+    "jean_pierre"
+   ],
+   "lignes": [
+    "Les travaux ralentissent tout le monde. C'est ce que je dis depuis vingt ans."
+   ],
+   "si": {
+    "etapes": [
+     "baliser",
+     "creuser",
+     "bordures",
+     "enrobe"
+    ]
+   }
+  },
+  {
+   "habitants": [
+    "jean_pierre"
+   ],
+   "lignes": [
+    "Bonsoir, adversaire préféré.",
+    "Vous êtes moins pire que prévu."
+   ],
+   "si": {
+    "humeur": [
+     "ami"
+    ]
+   }
+  },
+  {
+   "habitants": [
+    "jean_pierre"
+   ],
+   "lignes": [
+    "Bonne journée.",
+    "Je n'ai rien à déclarer."
+   ],
+   "si": {
+    "humeur": [
+     "fache"
+    ]
+   }
+  }
+ ]
+}
