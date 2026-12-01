@@ -1,5 +1,5 @@
 {
-  "_description": "Quête secondaire (ticket #133) : la fête du village, organisée avec Monique Clocher (comité des fêtes). Elle n'a lieu que le week-end, quand Monique apprécie l'équipe. Tables, guirlandes, podium (l'agent), puis le discours d'ouverture (le maire).",
+  "_description": "Quête secondaire (ticket #133) : la fête du village, organisée avec Monique Clocher (comité des fêtes). Elle n'a lieu que le week-end, quand Monique apprécie l'équipe. Tables, guirlandes, podium (l'agent), puis le discours d'ouverture (le maire). Récompense (ticket #174) : 10 000 (la recette de la fête) € au budget communal.",
   "id": "fete_du_village",
   "titre": "La fête du village",
   "secondaire": true,
@@ -129,6 +129,10 @@
         {
           "type": "popularite",
           "delta": 3
+        },
+        {
+          "type": "budget",
+          "delta": 10000
         }
       ]
     }

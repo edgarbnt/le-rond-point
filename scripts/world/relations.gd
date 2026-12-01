@@ -37,6 +37,7 @@ var rumor_witness := 3  ## un témoin : un tiers de la variation
 var rumor_village := 5  ## le reste du village, le lendemain : un cinquième
 var _last_date := ""
 var _check := 0.0
+var donors := {}  ## (hôte) habitants qui ont déjà donné pour le rond-point (ticket #174)
 
 
 func _init() -> void:
@@ -336,6 +337,8 @@ func _greet(npc: PersonModel, id: String, peer: int) -> void:
 			about = str(Residents.by_id(str(rumor["qui"])).get("nom", ""))
 	if g["souvenir"] == "" and project_in_progress():  # sinon, son avis sur le rond-point (ticket #172)
 		g = {"replique": "avis_projet_" + project_stance(best_sympathy(id)), "date": "", "souvenir": ""}
+		if donate(id) > 0:  # ou il donne pour le rond-point (ticket #174)
+			g["replique"] = "don_projet"
 	var lines := Dialogue.lines_of(str(g["replique"]))
 	if lines.is_empty():
 		return
@@ -344,8 +347,24 @@ func _greet(npc: PersonModel, id: String, peer: int) -> void:
 	if not table.has("%s:%d" % [id, place]):
 		record(peer, id, "rencontre")  # désormais dans le carnet du joueur (ticket #127)
 	var h := Residents.by_id(id)
-	var text := str(lines[randi() % lines.size()]).format({"date": short_date(str(g["date"])), "qui": about})
+	var text := str(lines[randi() % lines.size()]).format({"date": short_date(str(g["date"])), "qui": about,
+		"montant": GameState.format_euros(int(donors.get(id, 0)))})
 	Dialogue.say(npc, text, "%s · %s" % [h["nom"], h.get("metier", "")])
+
+
+## Hôte : un habitant qui soutient le projet donne pour le rond-point, une fois, si l'étape en cours de la quête
+## prévoit des dons. Renvoie le montant (0 : il ne donne pas).
+func donate(resident: String) -> int:
+	var q := QuestEngine.current()
+	var amount := q.donation() if q != null else 0
+	if amount <= 0 or donors.has(resident) or project_stance(best_sympathy(resident)) != "pour":
+		return 0
+	donors[resident] = amount
+	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+	if state != null:
+		state.budget += amount
+	Log.info("relations", "%s donne %d € pour le rond-point" % [Residents.by_id(resident).get("nom", resident), amount])
+	return amount
 
 
 ## Hôte : réglage direct d'une relation (captures, tests : `--relation=kevin:-50`).

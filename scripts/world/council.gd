@@ -135,15 +135,7 @@ static func tally(member_list: Array, gauge_of: Dictionary, limits: Dictionary, 
 	for m: Dictionary in member_list:
 		if m.get("majorite", false):
 			continue
-		var g := int(gauge_of.get(m["id"], 50))
-		var v := "abstention"
-		if m.get("impossible", false):
-			v = "contre"
-		elif g >= int(limits["pour"]) or str(stances.get(m["id"], "")) == "pour":
-			v = "pour"
-		elif g < int(limits["contre"]) or str(stances.get(m["id"], "")) == "contre":
-			v = "contre"
-		votes[m["id"]] = v
+		votes[m["id"]] = member_vote(m, int(gauge_of.get(m["id"], 50)), limits, str(stances.get(m["id"], "")))
 	for v: String in votes.values():
 		pour += 1 if v == "pour" else 0
 		contre += 1 if v == "contre" else 0
@@ -155,6 +147,25 @@ static func tally(member_list: Array, gauge_of: Dictionary, limits: Dictionary, 
 			pour += 1 if follow == "pour" else 0
 			contre += 1 if follow == "contre" else 0
 	return {"votes": votes, "pour": pour, "contre": contre, "abstention": abstention, "adopte": pour > contre}
+
+
+## Le vote d'un conseiller (pur) : « pour », « contre » ou « abstention » (voir `tally`).
+static func member_vote(m: Dictionary, gauge: int, limits: Dictionary, stance: String) -> String:
+	if m.get("impossible", false):
+		return "contre"
+	if gauge >= int(limits["pour"]) or stance == "pour":
+		return "pour"
+	return "contre" if gauge < int(limits["contre"]) or stance == "contre" else "abstention"
+
+
+## Ce que voterait ce conseiller aujourd'hui (étiquette au-dessus de sa tête) : « pour », « hesite » ou « contre ».
+func intent(m: Dictionary) -> String:
+	if m.get("majorite", false):
+		return opinion(m["id"])
+	var rel := Relations.current()
+	var stance := Relations.project_stance(rel.best_sympathy(str(m["id"]))) if rel != null else ""
+	var v := member_vote(m, int(gauges.get(m["id"], 50)), thresholds, stance)
+	return "hesite" if v == "abstention" else v
 
 
 ## Hôte : le conseil vote le projet. Les avis des habitants viennent du moteur de relations.
@@ -256,7 +267,7 @@ func _process(delta: float) -> void:
 		var near := me != null and me.global_position.distance_to(npc.global_position) < LABEL_RANGE
 		label.visible = near
 		if near:
-			var o := opinion(m["id"])
+			var o := intent(m)
 			label.text = {"pour": "Pour", "hesite": "Hésite", "contre": "Contre"}[o]
 			label.outline_modulate = {"pour": Color("3f8a4f"), "hesite": Color("6d5f4d"), "contre": Palette.RED}[o]
 

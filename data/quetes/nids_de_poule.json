@@ -1,5 +1,5 @@
 {
-  "_description": "Quête secondaire (ticket #128) : Bernard Maillet se plaint des nids-de-poule devant son atelier ; l'agent technique les rebouche.",
+  "_description": "Quête secondaire (ticket #128) : Bernard Maillet se plaint des nids-de-poule devant son atelier ; l'agent technique les rebouche. Récompense (ticket #174) : 5 000 € au budget communal.",
   "id": "nids_de_poule",
   "titre": "Les nids-de-poule de la VC 3",
   "secondaire": true,
@@ -81,6 +81,10 @@
         {
           "type": "popularite",
           "delta": 1
+        },
+        {
+          "type": "budget",
+          "delta": 5000
         }
       ]
     }

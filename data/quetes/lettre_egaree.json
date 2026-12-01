@@ -1,5 +1,5 @@
 {
-  "_description": "Quête secondaire (ticket #134) : une lettre pour Bernard Maillet traîne depuis trois semaines dans la bannette « arrivée » de la mairie. On la découvre en passant près du meuble du courrier ; on la lui porte.",
+  "_description": "Quête secondaire (ticket #134) : une lettre pour Bernard Maillet traîne depuis trois semaines dans la bannette « arrivée » de la mairie. On la découvre en passant près du meuble du courrier ; on la lui porte. Récompense (ticket #174) : 5 000 € au budget communal.",
   "id": "lettre_egaree",
   "titre": "La lettre égarée",
   "secondaire": true,
@@ -52,6 +52,12 @@
             "type": "evenement",
             "nom": "lettre_rendue"
           }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "budget",
+          "delta": 5000
         }
       ]
     }

@@ -3,6 +3,22 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Financer le rond-point (ticket #174)
+
+**Fait**
+- Étape 4 de la quête `rond_point`, « Financer le rond-point » : condition **`budget`** (`montant` 300 000 €, le
+  budget communal part de 260 000 €) ; le pense-bête affiche « 262 000 € / 300 000 € ».
+- Sources : chaque quête secondaire finie rapporte 5 000 €, la fête du village 10 000 € (la recette) ; pendant
+  l'étape, un habitant qui soutient le projet donne 2 000 € (une fois) quand on le croise (`don_projet`).
+- L'étiquette au-dessus d'un conseiller dit désormais ce qu'il **voterait** (jauge ou soutien), comme le vote.
+- Capture `53d-don-projet`. 270 tests (2 nouveaux), coop : OK.
+- Question de l'auteur (popularité, rumeurs, klaxon) : réponse dans la session ; rien de changé.
+
+**À noter** : pas de tirelire sur la place (les dons des habitants la remplacent). La fête n'a lieu que le week-end :
+à surveiller pour la partie à 2 (#178).
+
+**Reste** : #175 et #176 (le chantier), #177, #178.
+
 ## 01/12/2026 · Le vote du conseil municipal (ticket #173)
 
 **Fait**

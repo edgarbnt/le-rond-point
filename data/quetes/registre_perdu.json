@@ -1,5 +1,5 @@
 {
-  "_description": "Quête secondaire (ticket #133) : Gérard Pinçon jure que son père a planté le tilleul de la place en 1952 ; le registre des délibérations le prouverait. On le retrouve dans les archives de la mairie.",
+  "_description": "Quête secondaire (ticket #133) : Gérard Pinçon jure que son père a planté le tilleul de la place en 1952 ; le registre des délibérations le prouverait. On le retrouve dans les archives de la mairie. Récompense (ticket #174) : 5 000 € au budget communal.",
   "id": "registre_perdu",
   "titre": "Le registre perdu",
   "secondaire": true,
@@ -76,6 +76,12 @@
             "type": "evenement",
             "nom": "registre_montre"
           }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "budget",
+          "delta": 5000
         }
       ]
     }
