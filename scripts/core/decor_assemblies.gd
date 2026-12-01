@@ -11,17 +11,12 @@ const STRICT: Array[String] = ["voiture_bleue", "camionnette", "tracteur", "cami
 
 ## Les règles de chaque type d'objet (ticket #161) : pièces obligatoires, et où est l'avant (les phares y sont).
 const RULES := {
-	"voiture_bleue": {"requis": {"Roue": 4, "Phare": 2, "PareChocsAvant": 1, "PareChocsArriere": 1, "PareBrise": 1, "Capot": 1,
-		"Siege": 4, "Flanc": 2}, "avant": Vector3(0, 0, -1)},
-	"camionnette": {"requis": {"Roue": 4, "Phare": 2, "PareChocsAvant": 1, "PareChocsArriere": 1, "PareBrise": 1, "Retro": 2},
-		"avant": Vector3(1, 0, 0)},
-	"tracteur": {"requis": {"Roue": 4, "Phare": 2, "Montant": 4, "Toit": 1, "Siege": 1, "Echappement": 1}, "avant": Vector3(1, 0, 0)},
-	"camion": {"requis": {"Roue": 6, "Phare": 2, "PareBrise": 1}, "avant": Vector3(1, 0, 0)},
-	"velo": {"requis": {"Roue": 2, "Selle": 1, "Guidon": 1}},
-	"rouleau": {"requis": {"Roue": 2, "Phare": 2, "Cylindre": 1, "Siege": 1}},
-	"pelleteuse": {"requis": {"Chenille": 2, "Phare": 2, "Cabine": 1, "Godet": 1}},  ## pas de règle « avant » : le bras tendu dépasse des phares
-	"voiture_sans_permis": {"requis": {"Roue": 4, "Phare": 2, "PareChocsAvant": 1, "PareChocsArriere": 1, "Montant": 4, "Toit": 1,
-		"PareBrise": 1}, "avant": Vector3(0, 0, 1)},
+	# les véhicules du kit Blender (ticket #214) : un seul objet ; la règle « avant » vérifie leurs phares (par couleur)
+	"voiture_bleue": {"avant": Vector3(0, 0, -1)},
+	"camionnette": {"avant": Vector3(1, 0, 0)},
+	"tracteur": {"avant": Vector3(1, 0, 0)},
+	"camion": {"avant": Vector3(1, 0, 0)},
+	"voiture_sans_permis": {"avant": Vector3(0, 0, 1)},
 }
 
 

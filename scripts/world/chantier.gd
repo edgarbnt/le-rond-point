@@ -289,7 +289,10 @@ func build_visual(root: Node3D, at_phase: int, done_list: Array, with_fountain :
 				e.name = "Terre%d" % i
 				DecorCheck.anchor(e)
 				if at_phase == ic:  # un petit tas, le temps de creuser
-					Shapes.cylinder(root, 0.12, 0.3, 0.16, z + Vector3(0.35, ROAD_TOP + 0.02 + 0.08, 0.1), Palette.TRUNK.darkened(0.15), 10).name = "Tas%d" % i
+					var heap := _kit(root, "tas_terre", z + Vector3(0.35, ROAD_TOP + 0.02, 0.1))
+					heap.name = "Tas%d" % i
+					for mi in heap.find_children("*", "MeshInstance3D", true, false):
+						DecorCheck.embed(mi, "", 0.05)  # le tas s'enfonce dans la terre retournée
 			else:  # la zone à creuser : un rond orange peint
 				var m := Shapes.cylinder(root, 0.75, 0.75, 0.01, z + Vector3(0, ROAD_TOP + 0.005, 0), Palette.ORANGE.lightened(0.35), 16)
 				m.name = "Zone%d" % i
@@ -334,13 +337,7 @@ func _ribbon(root: Node3D, at: Vector3) -> void:
 	r.position = at + Vector3(0, ROAD_TOP, 0)
 	root.add_child(r)
 	DecorCheck.weld(r)
-	for x: float in [-RIBBON_HALF, RIBBON_HALF]:
-		DecorCheck.anchor(Shapes.cylinder(r, 0.04, 0.05, 0.9, Vector3(x, 0.45, 0), Palette.WHITE, 10))
-	var colors := [Palette.BLUE, Palette.WHITE, Palette.RED]
-	var w := 2.0 * RIBBON_HALF / 3.0
-	for k in 3:
-		_box(r, Vector3(w, 0.08, 0.02), Vector3(-RIBBON_HALF + w * (k + 0.5), 0.75, 0), colors[k])
-	_box(r, Vector3(0.16, 0.14, 0.05), Vector3(0, 0.75, 0), Palette.RED)
+	_kit(r, "ruban", Vector3.ZERO)
 
 
 ## Hôte : un joueur traverse le ruban : il le coupe.
@@ -396,9 +393,7 @@ func _cone(root: Node3D, n: String, at: Vector3) -> void:
 	cone.position = at + Vector3(0, ROAD_TOP, 0)
 	root.add_child(cone)
 	DecorCheck.weld(cone)
-	DecorCheck.anchor(_box(cone, Vector3(0.3, 0.04, 0.3), Vector3(0, 0.02, 0), Palette.INK))  # posé sur la route
-	Shapes.cylinder(cone, 0.03, 0.16, 0.5, Vector3(0, 0.29, 0), Palette.ORANGE, 12)
-	Shapes.cylinder(cone, 0.085, 0.1, 0.08, Vector3(0, 0.32, 0), Palette.WHITE, 12)
+	_kit(cone, "cone", Vector3.ZERO)
 
 
 ## Les marques orange peintes sur les emplacements pas encore faits.
@@ -412,10 +407,10 @@ func _marks(root: Node3D, where: Array, done_list: Array, s: float, y := ROAD_TO
 
 ## Une bordure de béton, couchée le long du cercle de l'îlot.
 func _kerb(root: Node3D, n: String, at: Vector2, y: float) -> void:
-	var k := _box(root, KERB, Vector3(at.x, y + KERB.y / 2.0, at.y), Palette.STONE.lightened(0.2))
+	var k := _kit(root, "bordure", Vector3(at.x, y, at.y))
 	k.name = n
+	k.remove_meta(DecorCheck.META_WELDED)  # (dans l'anneau, les bordures scellées forment un seul objet)
 	k.rotation.y = -atan2(at.y - center.y, at.x - center.x) + PI / 2.0
-	DecorCheck.anchor(k)
 
 
 ## Toutes les bordures, scellées autour de l'îlot : un seul objet.
@@ -436,12 +431,7 @@ func _planter(root: Node3D, n: String, at: Vector3) -> void:
 	p.position = at
 	root.add_child(p)
 	DecorCheck.weld(p)
-	_box(p, Vector3(0.28, 0.16, 0.28), Vector3(0, 0.08, 0), Palette.ROOF)
-	_box(p, Vector3(0.24, 0.1, 0.24), Vector3(0, 0.2, 0), Palette.LEAVES[0])
-	var colors := [Palette.RED, Palette.YELLOW, Palette.WHITE]
-	for k in 3:
-		var a := TAU * k / 3.0
-		_box(p, Vector3(0.07, 0.07, 0.07), Vector3(cos(a) * 0.07, 0.27, sin(a) * 0.07), colors[k])
+	_kit(p, "massif" if n == "Massif" else "jardiniere_ilot", Vector3.ZERO)
 
 
 ## La fontaine de Monique : un bassin, l'eau, une colonne et une vasque.
@@ -451,11 +441,17 @@ func _fountain(root: Node3D, at: Vector3) -> void:
 	f.position = at
 	root.add_child(f)
 	DecorCheck.weld(f)
-	Shapes.cylinder(f, 0.4, 0.42, 0.2, Vector3(0, 0.1, 0), Palette.STONE, 20)
-	Shapes.cylinder(f, 0.34, 0.34, 0.02, Vector3(0, 0.2, 0), Color("8fc4e8"), 20)
-	Shapes.cylinder(f, 0.07, 0.09, 0.45, Vector3(0, 0.42, 0), Palette.STONE, 12)
-	Shapes.cylinder(f, 0.2, 0.12, 0.08, Vector3(0, 0.68, 0), Palette.STONE, 16)
-	Shapes.cylinder(f, 0.15, 0.15, 0.02, Vector3(0, 0.72, 0), Color("8fc4e8"), 16)
+	_kit(f, "fontaine", Vector3.ZERO)
+
+
+## Un modèle du kit Blender (tools/kit/chantier.py), posé sur la route ou l'îlot : ses pièces y tiennent.
+static func _kit(parent: Node3D, model: String, pos: Vector3) -> Node3D:
+	var m := Models.instance(model)
+	m.position = pos
+	parent.add_child(m)
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		DecorCheck.anchor(mi)
+	return m
 
 
 static func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:

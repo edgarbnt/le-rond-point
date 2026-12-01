@@ -112,7 +112,7 @@ func _player(peer: int) -> Player:
 func prompt_for(player: Player) -> Dictionary:
 	var mine := driven_by(player.peer_id)
 	if mine != "":
-		return {"texte": "Descendre de %s" % DEFS[mine]["nom"], "action": "descendre"}
+		return {"texte": "Descendre " + de_nom(str(DEFS[mine]["nom"])), "action": "descendre"}
 	var id := nearest_free(player.global_position)
 	if id == "":
 		return {}
@@ -182,6 +182,11 @@ func act(peer: int, action: String) -> bool:
 	state = copy
 	Log.info("vehicules", "Joueur %d prend %s" % [peer, DEFS[want]["nom"]])
 	return true
+
+
+## « du tracteur », « de la pelleteuse », « du vélo » (et pas « de le »).
+static func de_nom(nom: String) -> String:
+	return "du " + nom.substr(3) if nom.begins_with("le ") else "de " + nom
 
 
 func bug_state() -> Dictionary:

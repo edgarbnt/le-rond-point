@@ -127,6 +127,16 @@ static func piece_from_mesh(mesh: Mesh, t: Transform3D) -> Dictionary:
 		return {}
 	var raw: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	if mesh is ArrayMesh and idx.size() > 0:  # un modèle du kit (ticket #214) : une surface par couleur, toutes comptent
+		raw = raw.duplicate()
+		idx = idx.duplicate()
+		for s in range(1, (mesh as ArrayMesh).get_surface_count()):
+			var more: Array = (mesh as ArrayMesh).surface_get_arrays(s)
+			var base := raw.size()
+			raw.append_array(more[Mesh.ARRAY_VERTEX])
+			if more[Mesh.ARRAY_INDEX] != null:
+				for k: int in more[Mesh.ARRAY_INDEX]:
+					idx.append(base + k)
 	var verts := PackedVector3Array()
 	for v in raw:
 		verts.append(t * v)
@@ -356,7 +366,27 @@ static func check_rules(root: Node3D, rules: Dictionary) -> Array:
 				var c := (p["boite"] as AABB).get_center().dot(fwd)
 				if front - c > 0.08:
 					errors.append({"type": "phares", "a": p["nom"], "b": "%.0f cm derrière l'avant" % ((front - c) * 100.0), "profondeur": 0.0})
+		for c: float in lamp_depths(root, fwd, front):  # un modèle du kit (ticket #214) : ses phares, par leur couleur
+			if c > 0.25:
+				errors.append({"type": "phares", "a": "phares du modèle", "b": "%.0f cm derrière l'avant" % (c * 100.0), "profondeur": 0.0})
 	return errors
+
+
+## Les phares d'un modèle du kit (ticket #214) : les sommets de couleur « phare » (fff3c4) ; renvoie, pour le phare le
+## plus en avant, sa distance à l'avant du véhicule ([] : pas de phare de cette couleur).
+static func lamp_depths(root: Node3D, fwd: Vector3, front: float) -> Array:
+	var best := -INF
+	var lamp := Color("fff3c4")
+	for m in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		var t := _relative(mi, root)
+		for s in mi.mesh.get_surface_count():
+			var mat := mi.get_surface_override_material(s) as StandardMaterial3D
+			if mat == null or not mat.albedo_color.is_equal_approx(lamp):
+				continue
+			for v: Vector3 in mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+				best = maxf(best, (t * v).dot(fwd))
+	return [] if best == -INF else [front - best]
 
 
 ## Le rapport lisible d'un assemblage.

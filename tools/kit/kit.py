@@ -42,7 +42,10 @@ def mat(hexc):
     m = bpy.data.materials.get(name)
     if m is None:
         m = bpy.data.materials.new(name)
-        r, g, b = (int(hexc[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+        try:
+            r, g, b = (int(hexc[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+        except ValueError:  # « teinte » : la couleur est donnée par le jeu (un véhicule, ses variantes)
+            r, g, b = 0.6, 0.6, 0.6
         m.diffuse_color = (r, g, b, 1)
     return m
 
@@ -104,12 +107,32 @@ def prism_y(w, h, d, loc, color):
     return mesh("pignon", v, f, color, loc, bevel=0.015)
 
 
+SPLIT_SIDES = False  # bâtiments : le « corps » est fusionné par côté (le contrôle du décor : des plaques, pas un bloc)
+
+
+def _side_of(o, box):
+    """Le côté du bâtiment le plus proche du centre de cette pièce : avant, arriere, gauche, droite."""
+    c = sum((o.matrix_world @ v.co for v in o.data.vertices), Vector()) / max(len(o.data.vertices), 1)
+    d = {"avant": abs(c.y - box[0][1]), "arriere": abs(c.y - box[1][1]), "gauche": abs(c.x - box[0][0]), "droite": abs(c.x - box[1][0])}
+    side = min(d, key=d.get)
+    if side == "avant":  # la façade, en deux de part et d'autre de la porte (au milieu) : elle ne la bouche pas
+        side += "_g" if c.x < -0.01 else "_d"
+    return side
+
+
 def export(name):
     """Fusionne les pièces par rôle, puis écrit assets/modeles/<name>.glb."""
     groups = {}
-    for o in list(bpy.context.scene.objects):
-        if o.type == "MESH":
-            groups.setdefault(o.get("role", "corps"), []).append(o)
+    objs = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    box = None
+    if SPLIT_SIDES and objs:
+        pts = [o.matrix_world @ v.co for o in objs for v in o.data.vertices]
+        box = (Vector((min(p.x for p in pts), min(p.y for p in pts), 0)), Vector((max(p.x for p in pts), max(p.y for p in pts), 0)))
+    for o in objs:
+        r = o.get("role", "corps")
+        if box is not None and r == "corps":
+            r = "corps_" + _side_of(o, box)
+        groups.setdefault(r, []).append(o)
     for r, objs in groups.items():
         bpy.ops.object.select_all(action="DESELECT")
         for o in objs:

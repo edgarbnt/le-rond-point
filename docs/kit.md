@@ -21,7 +21,8 @@ tools/godot.sh planche arbre_rond maison_0   # la planche : 4 angles par modèle
 
 ## Utiliser
 
-`Models.instance("maison_0")` : le modèle peint, un seul objet pour le contrôle du décor. Les collisions restent
+`Models.instance("maison_0")` : le modèle peint ; `Models.instance("voiture", false, Palette.BLUE)` : un modèle
+mobile (texture qui suit l'objet) et sa teinte (matériaux `c_teinte`, `c_teinte_sombre`). Le modèle, un seul objet pour le contrôle du décor. Les collisions restent
 celles du village (blocs simples). Chaque modèle passe par sa planche (4 angles) avant d'entrer dans le jeu.
 
 ## Où on en est

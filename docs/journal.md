@@ -13,6 +13,32 @@ arrêtées jusqu'au STOP pendant qu'un tracteur se traîne sur la RD 12 (« TÛ�
 voiture qui arrive et freine au bout de la file ; le STOP où rien ne passe (la voiture de tête klaxonne, un camion,
 un tracteur) ; de derrière, la file avance d'un mètre et s'arrête. Moins de brume (on voit la file) ; les bulles du
 village se taisent pendant la cinématique. Captures 88 à 91.
+## 01/12/2026 · Kit Blender, lot 5 : chantier, objets, quêtes, charges, mairie (ticket #227)
+
+- Dans le kit : le chantier (cônes, bordures, jardinières, massif, fontaine, tas de terre, ruban), les objets portés
+  (tampon, stylo, chaise, tuyau, échelle, Pompon, poule), les décors de quêtes, les charges et les meubles de la mairie.
+- Contrôle du décor corrigé (toutes les surfaces) : toits encastrés déclarés, store et enseigne à part, façade coupée
+  à la porte, terrasse et carotte du tabac déplacées.
+- Vérifications : 296 tests, 0 échec ; Décor : 0 erreur ; Coop : OK ; Chapitre 1 : OK. Build Linux refait.
+
+## 01/12/2026 · Kit Blender, lot 4 : les bâtiments visitables (ticket #226)
+
+- Mairie (murs découpés par côté, façade, toit avec fronton et horloge), église, boulangerie, café, clocher,
+  salle des fêtes et cabane de chantier refaits dans le kit Blender ; les collisions restent dans le code.
+- Les enseignes (« CAFÉ · TABAC », boulangerie) sont posées devant le panneau de fond du modèle.
+- Vérifications : 295 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK ; Décor : 0 erreur.
+- Suite : lot 5 (#227) : chantier, objets portés, décors de quêtes, charges, intérieurs.
+## 01/12/2026 · Kit Blender, lot 2 : les véhicules (ticket #224)
+
+**Fait**
+- Huit véhicules du kit, aux dimensions et repères d'avant (sièges, garde au sol, roues) : la petite décapotable des
+  quatre amis (toile roulée, on voit les passagers), la camionnette de M. Calculo, le tracteur, le camion, le vélo, la
+  voiture sans permis, la pelleteuse (bras d'un seul tenant, godet au sol), le rouleau. Les fonctions de
+  `VehicleStyle` posent les modèles ; la couleur passe par la teinte (`c_teinte`).
+- Le contrôle du décor lisait seulement la première surface d'un maillage : il lit toutes celles d'un modèle du kit.
+  La règle « avant » vérifie les phares des modèles par leur couleur (un véhicule monté à l'envers est vu).
+- Corrigé : « Descendre de le tracteur » → « Descendre du tracteur ».
+
 ## 01/12/2026 · Kit Blender, lot 3 : le mobilier (ticket #225)
 
 **Fait** : dix objets du kit, aux places et dimensions d'avant : le banc (fonte et lattes), le lampadaire de style (sa
