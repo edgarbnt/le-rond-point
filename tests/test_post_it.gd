@@ -5,6 +5,8 @@ const PI_ := preload("res://scripts/ui/post_it.gd")
 const AL := preload("res://scripts/ui/action_label.gd")
 const UI := preload("res://scripts/ui/interface.gd")
 
+const Essai := preload("res://tests/quetes_essai.gd")
+
 var tree: SceneTree
 
 
@@ -61,7 +63,7 @@ func test_cocher_barre_avec_une_animation() -> String:
 func test_suit_l_etape_de_la_quete() -> String:
 	var quests: Node = load("res://scripts/core/quest_engine.gd").new()
 	tree.root.add_child(quests)
-	quests.start("exemple")
+	quests.start_data("essai", Essai.charger("essai"))
 	var p: Control = PI_.new()
 	p.follow(quests)
 	p._process(0.1)

@@ -25,7 +25,7 @@ func test_jours_entre_deux_dates() -> String:
 func test_saison_selon_le_mois() -> String:
 	var got := [GS.season_for("2026-12-05"), GS.season_for("2027-07-14"), GS.season_for("2026-09-14"),
 		GS.season_for("2026-10-20"), GS.season_for("2026-03-15")]
-	return "" if got == ["reception", "marche", "projet", "travaux", "elections"] else str(got)
+	return "" if got == ["reception", "marche", "projet", "travaux", "printemps"] else str(got)
 
 
 func test_date_en_toutes_lettres() -> String:

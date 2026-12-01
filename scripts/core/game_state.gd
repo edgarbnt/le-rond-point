@@ -38,11 +38,8 @@ var popularity := 58.0:  ## en %
 			changed.emit()
 
 var start_budget := 260000
-var reelection_threshold := 50.0
+var popularity_threshold := 50.0  ## sous ce seuil, la jauge de popularité passe au rouge
 var cube_value := 10000
-var campaign_popularity := 50.0  ## popularité au début de la journée 1 (ticket #80)
-var start_range := Vector2(50, 65)  ## bornes de la popularité de départ, fixée par la campagne
-var campaign_scale := {}  ## barème de la campagne : action -> points de popularité (fiche 01)
 var counter_hours := {"ouverture": 8.5, "pause_debut": 12.0, "pause_fin": 13.5, "fermeture": 17.0}
 
 
@@ -81,19 +78,9 @@ func _load_start() -> void:
 	budget = int(d["budget"])
 	start_budget = budget
 	popularity = float(d["popularite"])
-	reelection_threshold = float(d["seuil_reelection"])
+	popularity_threshold = float(d["seuil_popularite"])
 	cube_value = int(d["valeur_cube"])
 	counter_hours = d["guichet"]
-	campaign_popularity = float(d.get("popularite_campagne", 50))
-	var r: Dictionary = d.get("popularite_depart", {"min": 50, "max": 65})
-	start_range = Vector2(float(r["min"]), float(r["max"]))
-	campaign_scale = d.get("bareme_campagne", {})
-
-
-## Les points de popularité d'une action de campagne (barème de la fiche 01), 0 si elle n'y est pas.
-func campaign_points(action: String) -> float:
-	var v: Variant = campaign_scale.get(action, 0.0)
-	return float(v) if (v is float or v is int) else 0.0
 
 
 ## Une date de l'histoire (AAAA-MM-JJ), décalée au calendrier de cette partie.
@@ -133,7 +120,7 @@ static func today() -> String:
 static func season_for(d: String) -> String:
 	var m := int(d.split("-")[1]) if d.count("-") == 2 else 3
 	match m:
-		3, 5: return "elections"  # printemps
+		3, 5: return "printemps"
 		4: return "budget"  # printemps pluvieux
 		6, 7, 8: return "marche"  # été
 		9: return "projet"  # rentrée
@@ -148,24 +135,6 @@ static func long_date(d: String) -> String:
 		return d
 	var wd: int = Time.get_datetime_dict_from_datetime_string(d + "T12:00:00", true)["weekday"]
 	return "%s %d %s %s" % [WEEKDAYS[wd], int(p[2]), MONTHS[int(p[1]) - 1], p[0]]
-
-
-## La popularité de départ (pure) : celle de la fin de campagne, bornée (entre 50 et 65 %).
-static func starting_popularity(campaign: float, bounds: Vector2) -> float:
-	return clampf(campaign, bounds.x, bounds.y)
-
-
-## Les jours francs entre deux dates (pur) : les jours entiers entre l'envoi et la séance, sans compter ni l'un ni
-## l'autre. Envoi le lundi 14, séance le vendredi 18 : 15, 16 et 17, soit 3 (`[convocation-3-jours-francs]`).
-static func clear_days(sent: String, meeting: String) -> int:
-	var a := Time.get_unix_time_from_datetime_string(sent + "T12:00:00")
-	var b := Time.get_unix_time_from_datetime_string(meeting + "T12:00:00")
-	return maxi(roundi((b - a) / 86400.0) - 1, 0)
-
-
-## La séance est-elle régulièrement convoquée ? (au moins 3 jours francs : communes de moins de 3 500 habitants)
-static func regular_convocation(sent: String, meeting: String) -> bool:
-	return sent != "" and clear_days(sent, meeting) >= 3
 
 
 ## L'état du guichet selon l'heure (horaires de la fiche 00).

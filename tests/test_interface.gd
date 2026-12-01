@@ -24,7 +24,7 @@ func _free(pair: Array) -> void:
 func test_valeurs_de_depart() -> String:
 	var s: Node = GS.new()
 	var ok: bool = s.budget == 260000 and s.date == "2026-03-14" and is_equal_approx(s.hour, 8.5) \
-		and s.cube_value == 10000 and is_equal_approx(s.reelection_threshold, 50.0)
+		and s.cube_value == 10000 and is_equal_approx(s.popularity_threshold, 50.0)
 	s.free()
 	return "" if ok else "valeurs de départ différentes de data/depart.json et des fiches"
 

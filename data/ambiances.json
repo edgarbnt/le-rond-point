@@ -1,13 +1,13 @@
 {
   "_description": "Ambiances du jeu : une par étape (saison) et trois moments de la journée. Reprises de la planche de DA, section 5 (prototypes/web/da/rond-point-da.html). Couleurs en hexadécimal ; teinte des moments appliquée en multiplication, dosée par « force ».",
-  "saison_par_defaut": "elections",
+  "saison_par_defaut": "printemps",
   "moments": [
     {"id": "matin", "nom": "Matin", "heure": 8.5, "teinte": "#ffd9a8", "force": 0.32},
     {"id": "midi", "nom": "Midi", "heure": 12.5, "teinte": "#ffffff", "force": 0.0},
     {"id": "fin_apres_midi", "nom": "Fin d'après-midi", "heure": 16.75, "teinte": "#ff9a5a", "force": 0.28}
   ],
   "saisons": [
-    {"id": "elections", "nom": "Élections", "saison": "printemps", "date": "Mars 2026",
+    {"id": "printemps", "nom": "Printemps", "saison": "printemps", "date": "Mars 2026",
      "ciel_haut": "#cfe3f2", "ciel_horizon": "#eef4f8", "sol": "#9fc47f", "feuillage": "#a9d48a", "accent": "#f4b8c8",
      "arbres_nus": false, "couvert": false, "pluie": false},
     {"id": "projet", "nom": "Le projet", "saison": "rentrée", "date": "Septembre 2026",

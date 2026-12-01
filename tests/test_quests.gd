@@ -4,6 +4,8 @@ extends RefCounted
 const QuestScript := preload("res://scripts/core/quest_engine.gd")
 const PropsScript := preload("res://scripts/objects/props.gd")
 
+const Essai := preload("res://tests/quetes_essai.gd")
+
 var tree: SceneTree
 
 
@@ -61,13 +63,13 @@ func test_une_quete_mal_ecrite_avertit_sans_planter() -> String:
 	return "" if not started and step == -1 else "une quête introuvable ne doit pas commencer"
 
 
-func test_la_quete_d_exemple_se_termine_par_un_chemin_scripte() -> String:
+func test_la_quete_d_essai_se_termine_par_un_chemin_scripte() -> String:
 	var s := _scene()
 	var props: Node3D = s["props"]
 	var quests: Node = s["quests"]
 	var msg := ""
-	if not quests.start("exemple") or quests.step_index != 0:
-		msg = "la quête d'exemple doit commencer à la première étape"
+	if not quests.start_data("essai", Essai.charger("essai")) or quests.step_index != 0:
+		msg = "la quête d'essai doit commencer à la première étape"
 	if msg == "":
 		props.pick(5, "plan", false)
 		var wrong: String = quests.give(5, props.find("plan"), "maire")
@@ -143,7 +145,7 @@ func test_sans_progres_la_secretaire_donne_les_indices_du_vague_au_precis() -> S
 	var s := _scene()
 	var quests: Node = s["quests"]
 	quests.hint_delay = 0.2
-	quests.start("exemple")
+	quests.start_data("essai", Essai.charger("essai"))
 	var hints: Array = quests.current_step()["indices"]
 	var msg := ""
 	if hints.size() < 2:
@@ -165,84 +167,6 @@ func test_sans_progres_la_secretaire_donne_les_indices_du_vague_au_precis() -> S
 		await tree.create_timer(0.2).timeout
 		if msg == "" and quests.last_hint != quests.current_step()["indices"][0]:
 			msg = "nouvelle étape : on repart de l'indice le plus vague"
-	await _free(s)
-	return msg
-
-
-func test_la_campagne_se_termine_par_un_chemin_scripte() -> String:
-	var s := _scene()
-	var quests: Node = s["quests"]
-	var props: Node3D = s["props"]
-	var state := GameState.new()
-	tree.root.add_child(state)
-	var pop_before := state.popularity
-	quests.start("campagne")
-	await tree.process_frame
-	var tracts := []
-	for p: Prop in props.all():
-		if p.doc_type == "tract":
-			tracts.append(p)
-	var msg := ""
-	if tracts.size() != 6:
-		msg = "au début de la campagne, 6 tracts sont posés (%d)" % tracts.size()
-	for i in 3:  # trois tracts distribués dans les boîtes aux lettres
-		quests.notify("tract_distribue")
-	if msg == "" and not quests.done.has("tracts"):
-		msg = "3 tracts distribués : l'objectif est fait"
-	if msg == "":
-		props.pick(5, tracts[3].prop_id, false)
-		quests.give(5, tracts[3], "habitant", 1)
-		props.pick(5, tracts[4].prop_id, false)
-		if quests.give(5, tracts[4], "habitant", 1) != "deja":
-			msg = "on ne convainc pas deux fois le même habitant"
-		elif quests.progress.get("habitants", "") != "1/3":
-			msg = "le pense-bête montre « 1/3 » (%s)" % [quests.progress]
-		else:
-			quests.give(5, tracts[4], "habitant", 2)
-			props.pick(5, tracts[5].prop_id, false)
-			quests.give(5, tracts[5], "habitant", 3)
-			if not quests.done.has("habitants") or not is_equal_approx(state.popularity, pop_before + 1.5):
-				msg = "3 habitants convaincus : objectif fait et +0,5 de popularité chacun (%.1f)" % state.popularity
-	if msg == "":
-		for p: Prop in props.all():
-			if p.doc_type == "affiche":
-				p.teleport(Transform3D(Basis.IDENTITY, Vector3(4.3, 0.03, -3.0)))
-			if p.doc_type == "carte_electorale":
-				p.fill_box("tampon", "ok", 5, "REÇU")
-		await tree.physics_frame
-		await tree.physics_frame
-		if quests.step_index != 1:
-			msg = "affiches collées et cartes tamponnées : on passe au dimanche, le scrutin (étape %d)" % quests.step_index
-	state.queue_free()
-	await _free(s)
-	return msg
-
-
-func test_popularite_de_depart_selon_la_campagne() -> String:
-	var state := GameState.new()
-	if not is_equal_approx(state.campaign_points("habitant_convaincu"), 0.5) or not is_equal_approx(state.campaign_points("tracts_mairie"), -5.0):
-		state.free()
-		return "le barème de la fiche 01 : habitant convaincu +0,5, tracts imprimés à la mairie −5"
-	var r := state.start_range
-	state.free()
-	for c: Array in [[48.0, 50.0], [51.5, 51.5], [72.0, 65.0]]:
-		if not is_equal_approx(GameState.starting_popularity(c[0], r), c[1]):
-			return "fin de campagne à %.1f %% : popularité de départ %.1f %% (bornée entre 50 et 65)" % [c[0], c[1]]
-	# la campagne réelle : 3 habitants convaincus partant de 50 %, puis le scrutin s'ouvre
-	var s := _scene()
-	var quests: Node = s["quests"]
-	var props: Node3D = s["props"]
-	var gs := GameState.new()
-	tree.root.add_child(gs)
-	gs.popularity = gs.campaign_popularity
-	quests.start("campagne")
-	await tree.process_frame
-	var tracts: Array = props.all().filter(func(p: Prop) -> bool: return p.doc_type == "tract")
-	for i in 3:
-		props.pick(5, tracts[i].prop_id, false)
-		quests.give(5, tracts[i], "habitant", i)
-	var msg := "" if is_equal_approx(gs.popularity, 51.5) else "3 habitants convaincus : 51,5 %% (pas %.1f)" % gs.popularity
-	gs.queue_free()
 	await _free(s)
 	return msg
 

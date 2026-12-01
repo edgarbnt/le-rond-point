@@ -30,6 +30,10 @@ const SETTLE_SPEED := 0.15  ## un document qui bouge encore (il tombe dans la ba
 const DEFAULT_DELAY := 30.0
 const POPULARITY_LOSS := 1.0
 
+## Ce qui se glisse dans les boîtes aux lettres des maisons (le projet du rond-point : ticket #200 ; avant, seuls
+## les tracts de la campagne y étaient comptés, et le projet restait sur la boîte sans effet).
+const DISTRIBUTED := ["projet_rond_point", "tract", "convocation"]
+
 var delay := DEFAULT_DELAY  ## secondes ; négatif : le facteur passe aux heures de data/journees.json (ticket #76)
 var pending: Array = []  ## (hôte) [{at, items: [{doc_type, family, boxes}], verdict, objective}]
 var session_expired := false  ## (hôte) le gag de la plateforme a eu lieu
@@ -75,7 +79,7 @@ func _physics_process(delta: float) -> void:
 			if p.is_carried():
 				_ignored.erase(p.prop_id)
 			continue
-		if p.doc_type in ["tract", "convocation"] and in_house_mailbox(p):
+		if p.doc_type in DISTRIBUTED and in_house_mailbox(p):
 			_distribute(p)
 		elif in_outbox(p):
 			send(p)
@@ -114,7 +118,7 @@ static func in_house_mailbox(p: Prop) -> bool:
 
 
 ## Hôte : le tract (ou la convocation, ticket #102) est glissé dans la boîte aux lettres (il disparaît) ; la quête le
-## compte. La date d'envoi des convocations est gardée (« 3 jours francs », voir `convocation_sent_on`).
+## compte. La date d'envoi des convocations est gardée (`convocation_sent_on`).
 func _distribute(p: Prop) -> void:
 	var props := Props.current()
 	if props != null:

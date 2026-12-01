@@ -59,7 +59,7 @@ func refresh() -> void:
 	var start := clampi(int(ceil(float(_state.start_budget) / value)), 0, MAX_CUBES)
 	cubes_empty = maxi(start - cubes_full, 0)
 	popularity = _state.popularity
-	threshold = _state.reelection_threshold
+	threshold = _state.popularity_threshold
 	popularity_text = "%d %%" % roundi(popularity)
 	queue_redraw()
 

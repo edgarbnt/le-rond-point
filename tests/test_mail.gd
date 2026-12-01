@@ -5,6 +5,8 @@ const MailScript := preload("res://scripts/objects/mail.gd")
 const QuestScript := preload("res://scripts/core/quest_engine.gd")
 const PropsScript := preload("res://scripts/objects/props.gd")
 
+const Essai := preload("res://tests/quetes_essai.gd")
+
 var tree: SceneTree
 
 
@@ -25,7 +27,7 @@ func _scene() -> Dictionary:
 		"document": "attestation_non_commencement", "position": [3, 0.03, 3]}))
 	var quests: Node = QuestScript.new()
 	world.add_child(quests)
-	quests.start("exemple", 2)  # l'étape « envoyer l'attestation »
+	quests.start_data("essai", Essai.charger("essai"), 2)  # l'étape « envoyer l'attestation »
 	var mail: Node = MailScript.new()
 	mail.delay = 0.3
 	world.add_child(mail)
@@ -126,7 +128,7 @@ func test_plateforme_session_expiree_puis_transmission_puis_depot() -> String:
 	var props: Node3D = s["props"]
 	var mail: Node = s["mail"]
 	var quests: Node = s["quests"]
-	quests.start("detr", 2)  # l'étape du dossier
+	quests.start_data("dossier", Essai.charger("dossier"))  # l'étape du dossier
 	props.add_child(PropsScript.make_prop({"id": "delib", "type": "chemise", "famille": "vert", "document": "deliberation",
 		"position": [5, 0.03, 5]}))
 	var delib: Prop = props.find("delib")
@@ -137,12 +139,12 @@ func test_plateforme_session_expiree_puis_transmission_puis_depot() -> String:
 	if msg == "":
 		mail.platform(delib)
 		if props.find("delib") == null or delib.boxes["transmission"]["etat"] != "ok":
-			msg = "une délibération pas transmise est transmise au contrôle de légalité (et reste là)"
+			msg = "une délibération pas transmise est transmise (et reste là)"
 	if msg == "":
 		mail.platform(delib)
 		if props.find("delib") != null:
 			msg = "ensuite, elle est déposée comme pièce du dossier"
-		elif quests.progress.get("dossier_detr", "") != "1/7" or not quests.objectives()[0]["texte"].ends_with("(1/7)"):
+		elif quests.progress.get("dossier", "") != "1/7" or not quests.objectives()[0]["texte"].ends_with("(1/7)"):
 			msg = "le pense-bête montre l'avancement du dossier (%s)" % [quests.progress]
 		elif not mail.pending.is_empty():
 			msg = "le dossier attend toutes ses pièces avant de partir"
@@ -167,7 +169,7 @@ func test_un_dossier_incomplet_revient_en_entier() -> String:
 	return "" if v["kind"] == "reponse" and v["reponse"] == "accuse_reception" else "complet, le dossier donne l'accusé de réception"
 
 
-func test_un_tract_dans_une_boite_aux_lettres_est_distribue() -> String:
+func test_le_projet_dans_une_boite_aux_lettres_est_distribue() -> String:
 	var world := Node3D.new()
 	tree.root.add_child(world)
 	var village: Node3D = load("res://scripts/world/village.gd").new()
@@ -176,7 +178,7 @@ func test_un_tract_dans_une_boite_aux_lettres_est_distribue() -> String:
 	world.add_child(props)
 	var quests: Node = QuestScript.new()
 	world.add_child(quests)
-	quests.start("campagne")
+	quests.start("rond_point")  # le projet est posé sur le banc : une feuille dans chaque boîte aux lettres
 	var mail: Node = MailScript.new()
 	world.add_child(mail)
 	await tree.physics_frame
@@ -185,10 +187,10 @@ func test_un_tract_dans_une_boite_aux_lettres_est_distribue() -> String:
 		msg = "chaque maison a sa boîte aux lettres"
 	var tract: Prop = null
 	for p: Prop in props.all():
-		if p.doc_type == "tract":
+		if p.doc_type == "projet_rond_point":
 			tract = p
 	if msg == "" and tract == null:
-		msg = "la campagne pose des tracts"
+		msg = "la quête du rond-point pose les feuilles du projet"
 	if msg == "":
 		var id := tract.prop_id
 		tract.teleport(Transform3D(Basis.IDENTITY, village.house_mailboxes[0] + Vector3.UP * 0.03))
@@ -197,9 +199,9 @@ func test_un_tract_dans_une_boite_aux_lettres_est_distribue() -> String:
 			if props.find(id) == null:
 				break
 		if props.find(id) != null:
-			msg = "un tract posé sur la boîte aux lettres d'une maison est distribué (il disparaît)"
-		elif quests.progress.get("tracts", "") != "1/3":
-			msg = "la campagne compte le tract distribué (%s)" % [quests.progress]
+			msg = "le projet posé sur la boîte aux lettres d'une maison est distribué (il disparaît)"
+		elif quests.progress.get("boites", "") != "1/3":
+			msg = "la quête compte le projet distribué (%s)" % [quests.progress]
 	world.queue_free()
 	await tree.process_frame
 	return msg

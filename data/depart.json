@@ -3,26 +3,13 @@
   "date": "2026-03-14",
   "heure": 8.5,
   "budget": 260000,
-  "popularite": 58,
-  "_popularite": "Popularité affichée si la partie commence après la journée 1 (planche de DA). À la journée 1, elle part de « popularite_campagne » et la campagne la fait monter (fiche 01, « Jauges »), bornée par « popularite_depart » avant le scrutin (ticket #80).",
-  "seuil_reelection": 50,
+  "popularite": 50,
+  "seuil_popularite": 50,
   "valeur_cube": 10000,
   "guichet": {
     "ouverture": 8.5,
     "pause_debut": 12.0,
     "pause_fin": 13.5,
     "fermeture": 17.0
-  },
-  "popularite_campagne": 50,
-  "popularite_depart": {
-    "min": 50,
-    "max": 65
-  },
-  "bareme_campagne": {
-    "_source": "docs/fiches/01-prologue-et-elections.md, « Jauges »",
-    "habitant_convaincu": 0.5,
-    "promesse_epinglee": 1,
-    "brochure_journaliste": 2,
-    "tracts_mairie": -5
   }
 }

@@ -4,7 +4,7 @@ extends Node
 ## `tools/godot.sh partie-chapitre1` (un hôte et un client sur le même ordinateur, en CI). Critère du palier C1 :
 ## « une partie à 2 se joue de la cinématique jusqu'au rond-point fini et inauguré, avec des quêtes secondaires faites
 ## en route et tout le village explorable ». Le script fait ce que feraient les joueurs, étape par étape :
-##   1. glisser le projet dans les boîtes ; le client va le remettre à Nadia et à Monique (vraie remise, par le réseau) ;
+##   1. glisser le projet dans trois boîtes aux lettres (le courrier les compte) ; le client va le remettre à Nadia et à Monique (vraie remise, par le réseau) ;
 ##   2. cinq quêtes secondaires (découvertes, puis leurs postes) : les habitants aidés soutiennent le projet ;
 ##   3. convoquer le conseil, poser le projet sur la table : le vote passe ;
 ##   4. les habitants qui soutiennent le projet donnent ; avec les récompenses des quêtes, le budget est réuni ;
@@ -60,13 +60,18 @@ func _physics_process(delta: float) -> void:
 	match str(quests.current_step().get("id", "")):
 		"idee":
 			if _once("tracts"):
-				for i in 3:
-					quests.notify("tract_distribue", me.peer_id)
+				var village := get_tree().get_first_node_in_group("village") as Village
 				var given := 0
-				for p in objects.all():
-					if p.doc_type == "projet_rond_point" and given < PROJECT_TO.size():
+				var posted := 0
+				for p in objects.all():  # deux feuilles pour le client, trois dans les boîtes aux lettres (le courrier les compte)
+					if p.doc_type != "projet_rond_point":
+						continue
+					if given < PROJECT_TO.size():
 						objects.pick(other.peer_id, p.prop_id, false)
 						given += 1
+					elif posted < 3:
+						p.teleport(Transform3D(Basis.IDENTITY, village.house_mailboxes[posted] + Vector3.UP * 0.03))
+						posted += 1
 				_rpc_give_project.rpc_id(other.peer_id)
 		"soutien":
 			if _once("quetes_secondaires"):

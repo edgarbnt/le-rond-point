@@ -7,6 +7,8 @@ const PropsScript := preload("res://scripts/objects/props.gd")
 const StatsScript := preload("res://scripts/core/stats.gd")
 const TEST_PATH := "user://test_sauvegarde.json"
 
+const Essai := preload("res://tests/quetes_essai.gd")
+
 var tree: SceneTree
 
 
@@ -32,7 +34,7 @@ func test_enregistrer_puis_recharger_redonne_la_meme_partie() -> String:
 	var a := _scene()
 	a["state"].budget = 123456
 	a["state"].popularity = 61.0
-	a["quests"].start("detr", 2)
+	a["quests"].start("rond_point", 2)
 	a["props"].find("att").fill_box("signature", "travers", 2, "Camille")
 	a["stats"].add(2, "lancers", 4)
 	SaveScript.write(SaveScript.snapshot(5, a["state"], a["quests"], a["props"], a["stats"], null, null))
@@ -47,7 +49,7 @@ func test_enregistrer_puis_recharger_redonne_la_meme_partie() -> String:
 		SaveScript.restore(data, b["state"], b["quests"], b["props"], b["stats"], null, null)
 		if b["state"].budget != 123456 or not is_equal_approx(b["state"].popularity, 61.0):
 			msg = "le budget et la popularité reviennent"
-		elif b["quests"].quest_id != "detr" or b["quests"].step_index != 2:
+		elif b["quests"].quest_id != "rond_point" or b["quests"].step_index != 2:
 			msg = "la quête reprend à la même étape (%s %d)" % [b["quests"].quest_id, b["quests"].step_index]
 		elif b["props"].find("att").boxes["signature"]["etat"] != "travers":
 			msg = "les cases remplies des documents reviennent"

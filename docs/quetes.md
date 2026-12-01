@@ -2,7 +2,8 @@
 
 > Format des fichiers `data/quetes/<id>.json`, lus par le moteur de quêtes (`scripts/core/quest_engine.gd`, nœud
 > « Quetes », ticket #61). Les quêtes des actes (P8 à P13) s'écrivent ici, sans toucher au code.
-> Exemple complet : [`data/quetes/exemple.json`](../data/quetes/exemple.json).
+> Exemple complet : [`data/quetes/rond_point.json`](../data/quetes/rond_point.json) (la quête du chapitre 1) ; petites
+> quêtes d'essai des tests : `tests/quetes/`.
 
 ## Principe
 
@@ -100,15 +101,15 @@ dans la bannette « arrivée ». Un document que personne n'attend revient avec 
 Les lettres sont dans `data/lettres.json` : `quand` = `probleme` (`manque`, `faux`, `destinataire`), et éventuellement
 `document` et `case` ; la plus précise gagne. `{document}`, `{manque}`, `{faux}` sont remplis par le jeu.
 
-## La plateforme de la préfecture
+## La plateforme en ligne
 
 Le bureau de l'ordinateur de la mairie : un document posé dessus est déposé en ligne (comme au courrier). La première
 fois de la partie : « Votre session a expiré » (le document reste, on le reprend et on le repose). Une délibération
-dont la mention « transmis en préfecture » est vide y est transmise au contrôle de légalité, et reste là.
+dont la mention « transmis » est vide y est transmise au Service des Carrefours (administration inventée), et reste là.
 
 ## Tester une quête
 
 - `tools/godot.sh test` : toutes les quêtes du dossier sont validées.
-- `tools/godot.sh partie-detr` : la quête DETR jouée de bout en bout à deux (en CI).
-- En jeu (hôte) : `--quete=exemple` commence la quête (`--quete-etape=2` : à la 3e étape) ; `--quete-avancer=4` termine l'étape en cours à 4 s.
+- `tools/godot.sh partie-chapitre1` : la quête du rond-point jouée de bout en bout à deux (en CI).
+- En jeu (hôte) : `--quete=rond_point` commence la quête (`--quete-etape=2` : à la 3e étape) ; `--quete-avancer=4` termine l'étape en cours à 4 s.
 - `QuestEngine.force_next_step()` (débogage) termine l'étape en cours.
