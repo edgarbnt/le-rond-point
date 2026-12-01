@@ -45,8 +45,8 @@ static func pieces(root: Node3D) -> Array:
 	var out := []
 	for mi: Node in root.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
-		if m.mesh == null or not _visible_in(m, root) or m.has_meta("decor_ignore"):
-			continue
+		if m.mesh == null or not _visible_in(m, root) or m.has_meta("decor_ignore") or _in_person(m, root):
+			continue  # (les personnages ne sont pas du décor)
 		var t := _relative(m, root)
 		var parts: Array = torus_parts(m.mesh as TorusMesh, t) if m.mesh is TorusMesh else [piece_from_mesh(m.mesh, t)]
 		for p: Dictionary in parts:  # un anneau (pneu de vélo) : son enveloppe convexe boucherait le trou, on le découpe
@@ -57,6 +57,15 @@ static func pieces(root: Node3D) -> Array:
 			p["soude"] = _welded_ancestor(m, root)
 			out.append(p)
 	return out
+
+
+static func _in_person(n: Node, root: Node3D) -> bool:
+	var x: Node = n.get_parent()
+	while x != null and x != root:
+		if x.has_method("animate_walk"):  # un personnage (PersonModel)
+			return true
+		x = x.get_parent()
+	return false
 
 
 static func _welded_ancestor(n: Node, root: Node3D) -> Node:
@@ -279,13 +288,12 @@ static func check(root: Node3D) -> Array:
 			var b: Dictionary = ps[j]
 			if not (a["boite"] as AABB).grow(CONTACT).intersects(b["boite"]):
 				continue
-			if a["soude"] != null and a["soude"] == b["soude"]:  # un seul objet (une roue) : pas d'erreur entre ses pièces
-				parent[find.call(i)] = find.call(j)
-				continue
 			var o := overlap(a, b)
 			if o < -CONTACT:
 				continue
 			parent[find.call(i)] = find.call(j)
+			if a["soude"] != null and a["soude"] == b["soude"]:
+				continue  # un seul objet (une roue) : ses pièces peuvent se chevaucher, mais aucune ne doit flotter
 			if o > TOL:
 				var e := _embed_error(a, b, o)
 				if not e.is_empty():

@@ -130,8 +130,8 @@ func test_maisons_visuel_b() -> String:
 	var house: Node3D = v.get_node_or_null("Maison0")
 	if house == null:
 		msg = "la première maison doit exister"
-	elif house.get_child_count() < 40:
-		msg = "une maison du visuel B a des tuiles, des volets, des jardinières… (%d pièces)" % house.get_child_count()
+	elif house.find_children("*", "MeshInstance3D", true, false).size() < 40:
+		msg = "une maison du visuel B a des tuiles, des volets, des jardinières… (%d pièces)" % house.find_children("*", "MeshInstance3D", true, false).size()
 	elif v.house_mailboxes.size() != 6:
 		msg = "six boîtes aux lettres (une par maison)"
 	v.free()
