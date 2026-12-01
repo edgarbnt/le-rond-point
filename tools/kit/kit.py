@@ -114,7 +114,10 @@ def _side_of(o, box):
     """Le côté du bâtiment le plus proche du centre de cette pièce : avant, arriere, gauche, droite."""
     c = sum((o.matrix_world @ v.co for v in o.data.vertices), Vector()) / max(len(o.data.vertices), 1)
     d = {"avant": abs(c.y - box[0][1]), "arriere": abs(c.y - box[1][1]), "gauche": abs(c.x - box[0][0]), "droite": abs(c.x - box[1][0])}
-    return min(d, key=d.get)
+    side = min(d, key=d.get)
+    if side == "avant":  # la façade, en deux de part et d'autre de la porte (au milieu) : elle ne la bouche pas
+        side += "_g" if c.x < -0.01 else "_d"
+    return side
 
 
 def export(name):

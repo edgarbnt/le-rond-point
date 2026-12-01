@@ -53,7 +53,10 @@ func build() -> void:
 	_wall(masonry, Vector2(door_width / 2.0, hd), Vector2(hw, hd))
 	var kit := str(name).to_lower()
 	walls.add_child(Models.instance(kit + "_murs"))
-	roof.add_child(Models.instance(kit + "_toit"))
+	var roof_kit := Models.instance(kit + "_toit")
+	for m in roof_kit.find_children("*", "MeshInstance3D", true, false):
+		DecorCheck.embed(m, "_murs", 0.22)  # le toit repose sur les murs, un peu enfoncé (pignons, sablières)
+	roof.add_child(roof_kit)
 	var face := hd + WALL_T / 2.0  # la face extérieure de la façade
 	var jamb_h := height - 0.45
 	if sign_text != "":  # l'enseigne : un panneau clair et son texte, devant le linteau du modèle

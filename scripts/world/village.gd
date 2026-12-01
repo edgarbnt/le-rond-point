@@ -270,9 +270,13 @@ func _build_mairie() -> void:
 	cutaway.add_child(Models.instance("mairie_murs"))
 	var front := Models.instance("mairie_facade")
 	for m in front.find_children("*", "MeshInstance3D", true, false):
-		DecorCheck.embed(m, "", 0.03)  # (fenêtres, piliers, linteau : collés contre le mur et sous le toit)
+		DecorCheck.embed(m, "Kit_mairie", 0.26)  # la façade est plaquée dans le mur (son fond y entre) et sous le toit
+	front.position.z += 0.01  # (son fond ne doit pas affleurer la face intérieure du mur : scintillement)
 	facade.add_child(front)
-	roof.add_child(Models.instance("mairie_toit"))
+	var roof_kit := Models.instance("mairie_toit")
+	for m in roof_kit.find_children("*", "MeshInstance3D", true, false):
+		DecorCheck.embed(m, "_murs", 0.1)  # le toit repose sur les murs, un peu enfoncé
+	roof.add_child(roof_kit)
 	var gap := 0.004
 	var plaque_z := (z1 + 0.08) + 0.06 + gap + 0.06 + gap + 0.015  # « M A I R I E », devant la plaque du modèle
 	label("M A I R I E", Vector3(0, WALL_H - 0.1 + gap, plaque_z + 0.02), 34, Color("3b2a20"), facade)
@@ -348,7 +352,7 @@ func _build_interior() -> void:
 	_solid(Vector3(0.55, 0.75, 0.85), Vector3(-0.97, 0.375, -5.2))
 	_furniture("bureau_ordinateur", Vector3(-0.97, 0, -5.2))
 	prop_floor(Vector3(0.55, 0.02, 0.85), Vector3(-0.97, 0.74, -5.2))  # un document posé ici est déposé en ligne (Mail)
-	var screen_y := 0.75 + 0.17 + gap  # l'écran posé sur le bureau, la dalle contre sa face avant
+	var screen_y := 0.75 + 0.17 + 0.02  # (au-dessus du clavier : sur son petit pied)  # l'écran posé sur le bureau, la dalle contre sa face avant
 	box(Vector3(0.06, 0.34, 0.5), Vector3(-1.1, screen_y, -5.2), Color("2a2f3a"))
 	computer = box(Vector3(0.03, 0.28, 0.44), Vector3(-1.07 + 0.015 + gap, screen_y, -5.2), Color("8fc4e8"))
 	# salle du conseil
@@ -625,7 +629,7 @@ func _build_new_places() -> void:
 	_solid(Vector3(1.6, 0.9, 0.8), Vector3(-11.0, 0.45, -20.5))
 	_church_tower(Vector3(-15.75, 0, -14.6))  # le clocher, à côté de la façade, hors de l'avancée du toit
 	var church_face := -17.5 + 3.75 + Building.WALL_T / 2.0
-	_path(Vector3(-11.0, 0, church_face), -9.0)  # le chemin jusqu'au village
+	_path(Vector3(-11.0, 0, church_face), -9.0, 1.2)  # (entre les deux battants ouverts) le chemin jusqu'au village
 	# la boulangerie, porte vers la RD 12
 	var bakery := _building("Boulangerie", Vector3(-17.0, 0, 7.0), PI, Vector2(5.0, 4.0), 2.6, Color("f3e2c4"), Palette.ROOF, "BOULANGERIE")
 	box(Vector3(3.0, 0.95, 0.6), Vector3(0, 0.475, 0.2), Palette.WOOD, false, bakery.inside)  # le comptoir
@@ -652,10 +656,12 @@ func _build_new_places() -> void:
 	var cafe_face := 7.2 - 2.1 - Building.WALL_T / 2.0  # la façade du café regarde vers -z
 	var tabac := Node3D.new()  # la carotte du tabac (losange rouge), contre la façade, au-dessus d'une fenêtre
 	tabac.name = "Carotte"
-	tabac.position = Vector3(18.71, 2.2, cafe_face - gap - 0.03)
+	tabac.position = Vector3(18.71, 2.3, cafe_face - gap - 0.03)  # (entre le store et le bord du toit)
 	add_child(tabac)
-	box(Vector3(0.36, 0.36, 0.06), Vector3.ZERO, Palette.RED, false, tabac).rotation.z = PI / 4.0
-	for t: Vector2 in [Vector2(15.4, 4.5), Vector2(18.6, 4.5)]:  # la terrasse, au bord de la route
+	var carrot := box(Vector3(0.36, 0.36, 0.06), Vector3.ZERO, Palette.RED, false, tabac)
+	carrot.rotation.z = PI / 4.0
+	DecorCheck.embed(carrot, "_murs", 0.07)  # plaquée contre la façade (ses fenêtres en relief)
+	for t: Vector2 in [Vector2(15.4, 4.35), Vector2(18.6, 4.35)]:  # la terrasse, au bord de la route
 		_cafe_table(Vector3(t.x, 0, t.y), self)
 	_path(Vector3(17.0, 0, cafe_face), 4.4)
 	for tr: Array in [[-20.5, -10.0], [-17.0, -19.0], [-2.5, -21.0], [20.0, -6.0], [12.0, -19.0], [-21.0, 15.0], [20.5, 14.0],
@@ -681,10 +687,10 @@ func _solid_local(b: Building, size: Vector3, local: Vector3) -> void:
 
 
 ## Un chemin de pierre posé sur le sol, de la porte (`door` : le pied de la façade) jusqu'à z = `to_z`.
-func _path(door: Vector3, to_z: float) -> void:
+func _path(door: Vector3, to_z: float, width := 1.36) -> void:
 	var gap := HouseStyle.GAP
 	var from_z := door.z + gap * signf(to_z - door.z)
-	var p := box(Vector3(1.36, 0.04, absf(to_z - from_z)), Vector3(door.x, 0.02, (from_z + to_z) / 2.0), Palette.STONE)
+	var p := box(Vector3(width, 0.04, absf(to_z - from_z)), Vector3(door.x, 0.02, (from_z + to_z) / 2.0), Palette.STONE)
 	p.name = "Chemin"
 
 

@@ -170,12 +170,15 @@ def boulangerie_toit():
     W, D, H = B
     roof_over(W, D, H, ROOF, ROOF_D, 36, "f3e2c4")
     hd = D / 2 + T / 2
+    role("enseigne")  # le linteau et le fond de l'enseigne : une pièce à part, devant le mur
     gbox((1.72, 0.45, 0.14), (0, H - 0.22, hd + 0.07), "f3e2c4", 0.03)  # le linteau
     gbox((max(1.4, 11 * 0.16) + 0.1, 0.36, 0.06), (0, H - 0.22, hd + 0.15), "6d5f4d", 0.02)  # le fond de l'enseigne
-    for s in (-1, 1):  # les stores bannes, rayés rouge et blanc
+    role("store")  # (une pièce à part : le contrôle du décor la voit comme une plaque)
+    for s in (-1, 1):  # les stores bannes, rayés rouge et blanc, accrochés au mur
         for k in range(7):
-            gbox((0.2, 0.05, 0.62), (s * 1.5 - 0.6 + k * 0.2, H - 0.62, hd + 0.33), RED if k % 2 == 0 else WHITE, 0.0, rot_y=0)
+            gbox((0.2, 0.05, 0.64), (s * 1.5 - 0.6 + k * 0.2, H - 0.62, hd + 0.323), RED if k % 2 == 0 else WHITE, 0.0, rot_y=0)
         gbox((1.42, 0.08, 0.05), (s * 1.5, H - 0.68, hd + 0.64), RED, 0.01)
+    role("corps")
 
 
 # ------------------------------------------------------------------ le café-tabac
@@ -204,11 +207,14 @@ def cafe_toit():
     W, D, H = C
     roof_over(W, D, H, ROOF, ROOF_D, 34, "dfe8d0")
     hd = D / 2 + T / 2
+    role("enseigne")  # le linteau et le fond de l'enseigne : une pièce à part, devant le mur
     gbox((1.72, 0.45, 0.14), (0, H - 0.22, hd + 0.07), "dfe8d0", 0.03)
     gbox((max(1.4, 12 * 0.16) + 0.1, 0.36, 0.06), (0, H - 0.22, hd + 0.15), "3f6b4f", 0.02)
-    for k in range(11):  # le store, vert et crème, sur toute la façade
-        gbox((0.46, 0.05, 0.7), (-2.3 + k * 0.46, H - 0.62, hd + 0.38), "3f8a4f" if k % 2 == 0 else "f4e3c8", 0.0)
+    role("store")  # (une pièce à part : le contrôle du décor la voit comme une plaque)
+    for k in range(11):  # le store, vert et crème, sur toute la façade, accroché au mur
+        gbox((0.46, 0.05, 0.74), (-2.3 + k * 0.46, H - 0.62, hd + 0.373), "3f8a4f" if k % 2 == 0 else "f4e3c8", 0.0)
     gbox((5.1, 0.1, 0.05), (0, H - 0.7, hd + 0.73), "3f8a4f", 0.01)
+    role("corps")
 
 
 # ------------------------------------------------------------------ le clocher (repère local : centre de la tour)
