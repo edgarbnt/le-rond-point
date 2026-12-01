@@ -3,6 +3,21 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Comparaison automatique des captures (ticket #164), clôture de R4
+
+**Fait**
+- `tools/godot.sh comparer [--noms …]` : prend les captures de la branche et les compare, pixel par pixel, à celles
+  de la dernière version de `main` (prises une fois dans un checkout de `main`, gardées dans `.tools/captures-ref/`).
+  Rapport par capture (`=`, `léger`, `CHANGÉE` avec la part des pixels et la zone, `nouvelle`, `manquante`) et images
+  de différence (capture en gris pâle, pixels changés en rouge) dans `.tools/captures/differences/`.
+- `ImageDiff` (scripts/core) fait la comparaison ; 4 tests sur des images construites à la main (273 tests).
+- Vérifié : deux séries du même code sont identiques (`=` partout) ; contre `main` avant #167, les zones rouges sont
+  exactement la façade du café, l'église et la mairie.
+- Valider, c'est fusionner : rien n'est versionné ni lancé en CI (la galerie des PR avait été retirée, ticket #50).
+- **Palier R4 terminé** : décor contrôlé par le calcul (12 assemblages à 0 erreur) et captures comparées au pixel.
+
+**Reste** : retour au palier P8 (#104, #105, #107).
+
 ## 01/12/2026 · Mairie et lieux visitables robustes (ticket #167)
 
 **Fait**

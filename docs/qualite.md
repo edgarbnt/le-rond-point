@@ -31,6 +31,7 @@ Ne jamais utiliser `print()` directement dans le jeu.
 | Unitaires | `tools/godot.sh test` | Logique pure, données (`regles.json`, fiches), village, journal | À chaque modification, en CI |
 | Coop | `tools/godot.sh coop-test` | Un hôte et un client se voient bouger | À chaque modification du réseau, en CI |
 | Captures | `tools/godot.sh captures` | Série d'images de référence à regarder (liste : `tools/captures.json`) | À chaque modification visuelle |
+| Comparaison | `tools/godot.sh comparer [--noms 58,cafe]` | Compare les captures à celles de `main`, pixel par pixel : rapport et images de différence | À chaque modification visuelle |
 | Parties scriptées | (à venir, P5–P6) | Une journée ou une quête se termine par un chemin automatique | À chaque modification de contenu |
 | Jeu réel | L'auteur, sur PC | Fluidité, sensation, fun, vrai réseau entre deux machines | À chaque palier |
 
@@ -44,6 +45,20 @@ une image (`await tree.process_frame`) après avoir ajouté un nœud.
 Elles sont **déterministes** : le temps du jeu avance à pas fixe (`--fixed-fps`) et le hasard est le même à chaque
 capture, si bien que deux séries du même code sont identiques au pixel près. Un ticket qui change le visuel ajoute sa
 capture à `tools/captures.json`.
+
+### Comparer aux captures de main (ticket #164)
+
+`tools/godot.sh comparer` prend les captures de la branche (`.tools/captures/`) et les compare à celles de la dernière
+version de `main`, prises une fois dans un checkout de `main` et gardées dans `.tools/captures-ref/<commit>/`. Pour
+chaque capture, le rapport dit `=` (identique au pixel près), `léger` (moins de 0,05 % des pixels), `CHANGÉE` (avec la
+part des pixels et la zone qui les contient), `nouvelle` ou `manquante`. L'image de différence
+(`.tools/captures/differences/<nom>.png`) montre la capture en gris pâle et les pixels changés en rouge : on voit
+d'un coup d'œil si le changement est bien là où on l'attendait, et seulement là. `--noms` limite la série (une partie
+du nom suffit), `--reference DOSSIER` compare à un autre dossier. Un pixel compte comme changé si une composante
+diffère de plus de 12/255 (`ImageDiff`).
+
+**Valider, c'est fusionner** : une fois la PR fusionnée, ses captures deviennent la référence des suivantes. Rien
+n'est versionné ni envoyé en CI (la galerie des PR a été retirée à la demande de l'auteur, ticket #50).
 
 ## Définition de « terminé » pour une tâche
 

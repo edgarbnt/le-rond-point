@@ -74,6 +74,7 @@ et passer au ticket suivant plutôt que d'inventer.
 tools/godot.sh test                                   # doit afficher « 0 échec(s) »
 tools/godot.sh coop-test                              # doit afficher « Coop : OK »
 tools/godot.sh captures                               # captures de référence (tools/captures.json) dans .tools/captures/
+tools/godot.sh comparer --noms 58,cafe                # compare à main, pixel par pixel (images de différence)
 tools/godot.sh shot /chemin/capture.png --autowalk=3  # puis regarder l'image
 ```
 
