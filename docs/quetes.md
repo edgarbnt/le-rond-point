@@ -51,6 +51,7 @@ avec les autres joueurs. Un fichier mal écrit est refusé au chargement avec un
 | `evenement` | `nom` | Le jeu signale cet événement (`QuestEngine.notify(nom)`) : courrier posté (#62), réplique dite, etc. |
 | `delai` | `secondes` | Ce temps est écoulé depuis le début de l'étape. |
 | `soutien` | `nombre`, `seuil` (défaut 8) | Au moins `nombre` habitants soutiennent le projet : leur sympathie pour au moins un joueur atteint `seuil` (moteur de relations, ticket #172 ; un habitant aidé une fois suffit, un habitant fâché est contre). Le pense-bête montre « 2/5 », le carnet l'avis de chacun. |
+| `vote` | — | Le conseil municipal a adopté le projet (ticket #173) : quand les autres objectifs de l'étape sont faits, un projet (`projet_rond_point`) posé sur la table du conseil est mis au vote (`Council.tally`). Rejeté, il s'envole de la table ; on peut revoter 20 s plus tard. |
 
 Rôles des PNJ : `secretaire`, `maire`, `entrepreneur`, `calculo`, `conseil_0` à `conseil_3` (`scripts/world/village.gd`).
 

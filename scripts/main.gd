@@ -98,6 +98,7 @@ extends Node3D
 ##   --rumeur=kevin:bouscule    (hôte) dès le début, le joueur local a renversé Kévin, et tout le village le sait (captures)
 ##   --mode=une_heure           (hôte) le mode de partie : libre (par défaut) ou une_heure (ticket #135)
 ##   --poste=fete_du_village:tables   (hôte) à 1 s, l'hôte utilise ces postes de quête (captures)
+##   --seance=2                 (hôte) à 2 s : le conseil est convoqué et le projet posé sur sa table (vote, captures)
 ##   --carnet=1.5               le carnet (J) s'ouvre à 1,5 s (captures)
 ##   --relation=kevin:-50:bouscule   (hôte) ce que pense cet habitant du joueur local : sympathie, souvenir (captures) ;
 ##                              plusieurs habitants séparés par des virgules (kevin:20,gerard:-30)
@@ -163,6 +164,7 @@ var _day_ended := false
 var _team_set := false
 var _shown_council := false
 var _relation_set := false
+var _session_held := false
 var _discovered := false
 var _notebook_open := false
 var _drive_started := false
@@ -799,6 +801,10 @@ func _physics_process(delta: float) -> void:
 		var ru := str(_args["rumeur"]).split(":")
 		Relations.current().record(me.peer_id, ru[0], ru[1])
 		Relations.current()._spread_rumors()
+	if me != null and _args.has("seance") and not _session_held and me_time >= float(_args["seance"]) and multiplayer.is_server():
+		_session_held = true  # captures : le conseil est convoqué, le projet posé sur la table du conseil (ticket #173)
+		quests.notify("convocation_distribuee", me.peer_id)
+		objects.spawn_document("projet_rond_point", Vector3(Council.TABLE.x, 0.8, Council.TABLE.y), {})
 	if me != null and _args.has("relation") and not _relation_set and multiplayer.is_server():
 		_relation_set = true  # captures : ce que pensent des habitants du joueur local (habitant:sympathie[:souvenir],…)
 		for one in str(_args["relation"]).split(","):

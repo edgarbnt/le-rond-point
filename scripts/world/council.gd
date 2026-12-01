@@ -9,9 +9,20 @@ extends Node
 
 const DATA_PATH := "res://data/conseillers.json"
 const LABEL_RANGE := 3.0
+const TABLE := Vector2(-2.4, -7.25)  ## la table du conseil (x, z) : on y pose le projet pour le mettre au vote (#173)
+const TABLE_REACH := 1.2
+const ELECTED := 2  ## le maire et l'adjoint (joués) votent pour
+const VOTE_AGAIN := 20.0  ## secondes avant de pouvoir remettre au vote un projet rejeté
+const VOTE_DOC := "projet_rond_point"
 
 ## État synchronisé (écrit par l'hôte).
 var gauges := {}  ## identifiant du conseiller -> jauge (0 à 100)
+var adopted := false  ## le projet du rond-point est voté (ticket #173)
+var last_vote := {}  ## le dernier vote : {pour, contre, abstention, adopte}
+
+var vote_again := VOTE_AGAIN
+var _since_vote := INF  ## (hôte) secondes depuis le dernier vote
+var _check := 0.0
 
 var members: Array = []
 var thresholds := {"pour": 60, "contre": 40}
@@ -29,10 +40,11 @@ func _init() -> void:
 	for m: Dictionary in members:
 		gauges[m["id"]] = int(m.get("jauge", 50))
 	var cfg := SceneReplicationConfig.new()
-	var path := NodePath(".:gauges")
-	cfg.add_property(path)
-	cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
-	cfg.property_set_spawn(path, true)
+	for prop in [":gauges", ":adopted", ":last_vote"]:
+		var path := NodePath("." + prop)
+		cfg.add_property(path)
+		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
+		cfg.property_set_spawn(path, true)
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = "Sync"
 	sync.replication_config = cfg
@@ -108,6 +120,104 @@ func notify(event_name: String) -> void:
 			Log.info("conseil", "%s : %s, jauge %d" % [m["nom"], event_name, gauges[m["id"]]])
 
 
+# ---------------------------------------------------------------- le vote (ticket #173)
+
+## Le vote de chaque conseiller et le résultat (pur). Un conseiller vote pour si sa jauge le dit, ou s'il soutient
+## le projet (moteur de relations, `stances` : identifiant -> « pour », « hesite », « contre ») ; contre si sa jauge
+## dit contre et qu'il n'a pas été convaincu autrement ; sinon il s'abstient. Jean-Pierre Opposant vote toujours contre.
+## Les conseillers « sans lubie » suivent la majorité. Le maire et l'adjoint votent pour. Adopté : plus de pour que de
+## contre. Renvoie {votes: {id: vote}, pour, contre, abstention, adopte}.
+static func tally(member_list: Array, gauge_of: Dictionary, limits: Dictionary, stances: Dictionary, elected := ELECTED) -> Dictionary:
+	var votes := {}
+	var pour := elected
+	var contre := 0
+	var abstention := 0
+	for m: Dictionary in member_list:
+		if m.get("majorite", false):
+			continue
+		var g := int(gauge_of.get(m["id"], 50))
+		var v := "abstention"
+		if m.get("impossible", false):
+			v = "contre"
+		elif g >= int(limits["pour"]) or str(stances.get(m["id"], "")) == "pour":
+			v = "pour"
+		elif g < int(limits["contre"]) or str(stances.get(m["id"], "")) == "contre":
+			v = "contre"
+		votes[m["id"]] = v
+	for v: String in votes.values():
+		pour += 1 if v == "pour" else 0
+		contre += 1 if v == "contre" else 0
+		abstention += 1 if v == "abstention" else 0
+	var follow := "pour" if pour > contre else "contre"
+	for m: Dictionary in member_list:
+		if m.get("majorite", false):
+			votes[m["id"]] = follow
+			pour += 1 if follow == "pour" else 0
+			contre += 1 if follow == "contre" else 0
+	return {"votes": votes, "pour": pour, "contre": contre, "abstention": abstention, "adopte": pour > contre}
+
+
+## Hôte : le conseil vote le projet. Les avis des habitants viennent du moteur de relations.
+func hold_vote() -> Dictionary:
+	var stances := {}
+	var rel := Relations.current()
+	for m: Dictionary in members:
+		if rel != null:
+			stances[m["id"]] = Relations.project_stance(rel.best_sympathy(str(m["id"])))
+	var r := tally(members, gauges, thresholds, stances)
+	_since_vote = 0.0
+	last_vote = {"pour": r["pour"], "contre": r["contre"], "abstention": r["abstention"], "adopte": r["adopte"]}
+	if r["adopte"]:
+		adopted = true
+	Log.info("conseil", "Vote du projet : %d pour, %d contre, %d abstentions : %s" % [r["pour"], r["contre"],
+		r["abstention"], "adopté" if r["adopte"] else "rejeté"])
+	var village := get_tree().get_first_node_in_group("village") as Village if is_inside_tree() else null
+	if village != null:
+		var params := {"pour": r["pour"], "contre": r["contre"], "abstention": r["abstention"]}
+		var doyen: PersonModel = village.npcs.get("conseil_0", null)
+		if doyen != null:
+			Dialogue.say_line(doyen, "conseil_vote_adopte" if r["adopte"] else "conseil_vote_rejete", "conseil_0", params)
+		var jp: PersonModel = village.npcs.get("opposant", null)
+		if jp != null:
+			Dialogue.say_line(jp, "opposant_vote_adopte" if r["adopte"] else "opposant_vote_rejete", "opposant")
+	var quests := QuestEngine.current()
+	if quests != null:
+		quests.notify("vote_adopte" if r["adopte"] else "vote_rejete")
+	return r
+
+
+## Le projet attend-il d'être voté ? (L'étape de la quête a un objectif « vote » pas encore fait, et les autres
+## objectifs de l'étape, la convocation, sont faits.)
+static func vote_expected(q: QuestEngine) -> bool:
+	if q == null or q.quest.is_empty() or q.is_finished():
+		return false
+	var waiting := false
+	for o: Dictionary in q.current_step().get("objectifs", []):
+		if o["condition"]["type"] == "vote":
+			waiting = waiting or not q.done.has(o["id"])
+		elif not q.done.has(o["id"]):
+			return false
+	return waiting
+
+
+## Hôte : un projet posé sur la table du conseil, quand la quête l'attend, est mis au vote. Rejeté, le projet
+## s'envole de la table (on le reprend, on convainc, on revient : jamais bloquant).
+func _check_table() -> void:
+	if adopted or _since_vote < vote_again or not vote_expected(QuestEngine.current()):
+		return
+	var props := Props.current()
+	if props == null:
+		return
+	for p in props.all():
+		if p.doc_type == VOTE_DOC and not p.is_carried() \
+				and Vector2(p.global_position.x, p.global_position.z).distance_to(TABLE) <= TABLE_REACH:
+			var r := hold_vote()
+			if not r["adopte"]:
+				p.sleeping = false
+				p.apply_central_impulse(Vector3(randf_range(-0.6, 0.6), 1.6, 1.4) * p.mass)
+			return
+
+
 ## L'en-tête de bulle d'un conseiller : « Gérard Pinçon · doyen ».
 func header_for(role: String) -> String:
 	var m := member_for(role)
@@ -115,7 +225,12 @@ func header_for(role: String) -> String:
 
 
 ## Chez tout le monde : l'étiquette « Pour / Hésite / Contre » au-dessus des conseillers proches du joueur local.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_since_vote += delta
+	_check += delta
+	if _check >= 0.25 and is_multiplayer_authority():
+		_check = 0.0
+		_check_table()
 	var village := get_tree().get_first_node_in_group("village") as Village
 	if village == null:
 		return
@@ -147,4 +262,4 @@ func _process(_delta: float) -> void:
 
 
 func bug_state() -> Dictionary:
-	return {"jauges": gauges}
+	return {"jauges": gauges, "vote": last_vote, "adopte": adopted}

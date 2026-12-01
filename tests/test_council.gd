@@ -66,3 +66,67 @@ func test_les_conseillers_existent_dans_le_village() -> String:
 	c.free()
 	await tree.process_frame
 	return msg
+
+
+# ---------------------------------------------------------------- le vote du projet (ticket #173)
+
+const QuestsForCouncil := preload("res://scripts/core/quest_engine.gd")
+const RelationsForCouncil := preload("res://scripts/world/relations.gd")
+
+
+func test_vote_perdu_au_depart() -> String:
+	var c: Node = CouncilScript.new()
+	var r: Dictionary = CouncilScript.tally(c.members, c.gauges, c.thresholds, {})
+	c.free()
+	if r["adopte"]:
+		return "personne n'est convaincu : le vote devrait être perdu (%s)" % r
+	return "" if r["votes"]["jean_pierre"] == "contre" and r["votes"]["conseiller_a"] == "contre" \
+		else "Jean-Pierre vote contre, les sans-lubie suivent la majorité : %s" % r["votes"]
+
+
+func test_vote_gagne_avec_les_habitants_convaincus() -> String:
+	var c: Node = CouncilScript.new()
+	var stances := {"kevin": "pour", "sylvie": "pour", "monique": "pour", "jean_pierre": "pour"}
+	var r: Dictionary = CouncilScript.tally(c.members, c.gauges, c.thresholds, stances)
+	c.free()
+	if not r["adopte"]:
+		return "trois conseillers aidés : le vote devrait passer (%s)" % r
+	if r["votes"]["jean_pierre"] != "contre":
+		return "Jean-Pierre Opposant vote toujours contre"
+	if r["votes"]["conseiller_b"] != "pour":
+		return "les sans-lubie suivent la majorité : %s" % r["votes"]
+	return "" if r["pour"] + r["contre"] + r["abstention"] == 11 else "le conseil compte 11 voix : %s" % r
+
+
+func test_le_vote_fait_avancer_la_quete() -> String:
+	var world := Node3D.new()
+	tree.root.add_child(world)
+	var rel: Node = RelationsForCouncil.new()
+	world.add_child(rel)
+	var c: Node = CouncilScript.new()
+	world.add_child(c)
+	var quests: Node = QuestsForCouncil.new()
+	world.add_child(quests)
+	var q := {"id": "t", "titre": "T", "etapes": [{"id": "conseil", "objectifs": [
+		{"id": "convoquer", "texte": "Convoquer", "condition": {"type": "evenement", "nom": "convocation_distribuee"}},
+		{"id": "vote", "texte": "Voter", "condition": {"type": "vote"}}]}]}
+	quests.start_data("t", q)
+	var msg := ""
+	if CouncilScript.vote_expected(quests):
+		msg = "pas de vote avant la convocation"
+	quests.notify("convocation_distribuee")
+	if msg == "" and not CouncilScript.vote_expected(quests):
+		msg = "convoqué : le conseil attend le projet"
+	var lost: Dictionary = c.hold_vote()
+	quests._physics_process(0.1)
+	if msg == "" and (lost["adopte"] or quests.is_finished()):
+		msg = "vote perdu : la quête attend (%s)" % lost
+	for id in ["kevin", "sylvie", "monique"]:
+		rel.record(1, id, "aide")
+	var won: Dictionary = c.hold_vote()
+	quests._physics_process(0.1)
+	if msg == "" and (not won["adopte"] or not quests.is_finished()):
+		msg = "trois conseillers aidés : vote gagné, étape finie (%s)" % won
+	world.queue_free()
+	await tree.process_frame
+	return msg
