@@ -11,6 +11,7 @@ const ROAD_W := 2.8  ## largeur des routes (1,8 avant le ticket #116)
 const ROAD_Z := 3.0  ## axe de la RD 12
 const ROAD_X := 7.0  ## axe de la VC 3
 const TREE_SCALE := 1.35
+const TREE_MODEL := 0.78  ## les arbres du kit (2,9 m) à la taille des anciens
 const HOUSE_SCALE := 1.35  ## emprise des maisons (largeur, profondeur)
 const VAN_SCALE := 1.6
 const MAIRIE_MIN := Vector3(-3.5, 0, -9.0)
@@ -526,22 +527,16 @@ func _build_residents() -> void:
 
 ## Un arbre du visuel B (ticket #155) : un tronc qui s'affine, une branche, un houppier en volumes ronds (le
 ## feuillage suit les saisons : groupe Ambiance.GROUP_LEAVES, nuance gardée).
-func _tree_shape(pos: Vector3, s: float, c: Color, shade: float, rot: float) -> void:
-	var g := Node3D.new()  # un arbre : un seul objet (le feuillage se chevauche), rien ne doit flotter (DecorCheck)
+func _tree_shape(pos: Vector3, s: float, _c: Color, _shade: float, rot: float) -> void:
+	# le kit Blender (ticket #214) : un des trois arbres, toujours le même à cet endroit ; feuillage recoloré selon la
+	# saison (nuances gardées), branches nues de novembre et fleurs de saison dans le modèle
+	var kinds := ["arbre_rond", "arbre_rond", "arbre_elance", "arbre_fruitier"]
+	var g := Models.instance(kinds[absi(int(pos.x * 7.0 + pos.z * 13.0)) % kinds.size()])
 	g.name = "Arbre"
+	g.position = pos
+	g.rotation.y = rot
+	g.scale = Vector3.ONE * s * TREE_MODEL
 	add_child(g)
-	DecorCheck.weld(g)
-	Shapes.cylinder(g, 0.1, 0.17, 1.4, pos + Vector3(0, 0.7, 0), Palette.TRUNK, 8)
-	var branch := Shapes.cbox(g, Vector3(0.5, 0.1, 0.1), pos + Vector3(sin(rot) * 0.15, 1.15, cos(rot) * 0.15), Palette.TRUNK, 0.03)
-	branch.rotation = Vector3(0, rot, 0.5)
-	var blobs := [[Vector3(0, 0.95 + 0.5 * s, 0), 0.6], [Vector3(0.4, 0.95 + 0.32 * s, 0.15), 0.42],
-		[Vector3(-0.36, 0.95 + 0.38 * s, -0.12), 0.44], [Vector3(0.05, 0.95 + 0.9 * s, -0.08), 0.4],
-		[Vector3(-0.15, 0.95 + 0.25 * s, 0.38), 0.36]]
-	for i in blobs.size():
-		var off: Vector3 = (blobs[i][0] as Vector3).rotated(Vector3.UP, rot)
-		var leaf := Shapes.sphere(g, float(blobs[i][1]) * s, pos + Vector3(off.x * s, off.y, off.z * s), c, Vector3(1, 0.85, 1))
-		leaf.set_meta("nuance", shade + (0.06 if i % 2 else 0.0))
-		leaf.add_to_group(Ambiance.GROUP_LEAVES)
 
 
 func _bench(pos: Vector3, rot_y: float) -> void:
@@ -602,25 +597,7 @@ func _build_nature() -> void:
 		var shade: float = [0.0, 0.1, -0.08][i]  # nuance gardée quand la saison recolore le feuillage
 		var low_rot := _rng.randf() * 1.5
 		_rng.randf()  # (le tirage de l'ancien houppier du haut : le même hasard partout, mêmes arbres qu'avant)
-		_tree_shape(pos, s, c, shade, low_rot)
-		# fleurs ou fruits de saison : quelques petits cubes posés sur le feuillage (cachés par défaut)
-		for k in 3:
-			var a := low_rot + k * TAU / 3.0 + 0.4
-			var dot := box(Vector3(0.12, 0.12, 0.12), pos + Vector3(sin(a) * 0.5 * s, 0.95 + (0.62 + 0.25 * k) * s, cos(a) * 0.5 * s),
-				Palette.WHITE, false, null, a)
-			dot.visible = false
-			dot.add_to_group(Ambiance.GROUP_ACCENT)
-		# branches nues (novembre), cachées par défaut
-		var branches := Node3D.new()
-		branches.position = pos + Vector3(0, 1.0, 0)
-		branches.rotation.y = low_rot
-		branches.visible = false
-		branches.add_to_group(Ambiance.GROUP_BRANCHES)
-		add_child(branches)
-		box(Vector3(0.1, 0.8 * s, 0.1), Vector3(0, 0.4 * s, 0), Palette.TRUNK, false, branches)
-		for b: Array in [[-0.5, 0.0], [0.55, 0.3], [0.45, -0.4]]:
-			var arm := box(Vector3(0.07, 0.55 * s, 0.07), Vector3(sin(b[0]) * 0.18 * s, 0.35 * s, b[1] * 0.2 * s), Palette.TRUNK, false, branches)
-			arm.rotation = Vector3(b[1] * 0.8, 0, -b[0])
+		_tree_shape(pos, s, c, shade, low_rot)  # (fleurs de saison et branches nues : dans le modèle)
 		_solid(Vector3(0.4, 2.2, 0.4), pos + Vector3(0, 1.1, 0))
 
 
@@ -635,7 +612,7 @@ func _build_houses() -> void:
 		house.name = "Maison%d" % house_mailboxes.size()
 		house.position = pos
 		add_child(house)
-		HouseStyle.build(house, w, d, h[3], house_mailboxes.size())
+		house.add_child(Models.instance("maison_%d" % house_mailboxes.size()))  # le kit Blender (ticket #214)
 		_solid(Vector3(w, HOUSE_H, d), pos + Vector3(0, HOUSE_H / 2.0, 0))
 		# boîte aux lettres devant la maison, à côté de la porte (ticket #78) : un tract posé dessus est distribué
 		var mb := pos + Vector3(0.75, 0, d / 2.0 + 0.45)

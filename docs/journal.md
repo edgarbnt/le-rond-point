@@ -3,6 +3,22 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Kit Blender, lot 1 : l'outillage, les maisons, la nature (tickets #214, #223)
+
+**Décision de l'auteur** : refaire tous les graphismes avec le kit Blender, sans exception.
+
+**Fait**
+- L'outillage : `tools/kit/` (Blender 5.3 en module Python), `tools/godot.sh kit` et `tools/godot.sh planche`
+  (chaque modèle sous 4 angles), `scripts/core/models.gd` (la matière peinte, les rôles : feuillage de saison, branches
+  nues, fleurs de saison). Voir `docs/kit.md`.
+- Les six maisons du village : complètes de tous les côtés (fenêtres et volets sur les quatre faces, chaînes d'angle,
+  rangs de tuiles, pignons pleins, cheminée), chacune ses détails (appentis, banc, pots, œil-de-bœuf, porte colorée).
+- La nature : trois arbres (rond, élancé, fruitier) avec branches d'hiver et fleurs de saison, la haie trop haute et
+  la haie taillée, un buisson, le tronc tombé sur la VC 3 et le tronc scié qu'on porte à deux.
+- Les tests qui comptaient les pièces d'une maison vérifient maintenant son modèle (ses couleurs).
+- Découpage : lot 2 véhicules (#224), lot 3 mobilier (#225), lot 4 bâtiments visitables (#226), lot 5 chantier et
+  objets (#227).
+
 ## 01/12/2026 · Le tutoriel (ticket #217)
 
 **Retour de l'auteur** : « on est lâché dans le jeu, on n'a aucune idée de l'interface ; un mini tuto, la quête des
