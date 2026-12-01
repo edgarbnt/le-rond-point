@@ -246,6 +246,7 @@ secondaires faites en route et tout le village explorable (partie scriptée à 2
 - [x] Des actions à deux et des gestes variés sur les touches (#207) : maintenir, marteler, alterner, suite de touches ;
   postes à deux ; charges lourdes à porter à deux (le piano de Monique)
 - [ ] Une vraie partie à 2 jouée par l'auteur, et ses corrections
+- [x] Export Linux (#212) : `tools/godot.sh export-linux`, vérifié ici (lancement, données, partie à deux en réseau)
 - [ ] Export Windows et partie en réseau local (#196), au dernier moment
 
 Après dimanche (tickets « idée ») : #180 (répliques par un modèle local), #184 (micro-quêtes), #185 (maintenir,

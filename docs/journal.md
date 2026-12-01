@@ -3,6 +3,19 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Export Linux (ticket #212)
+
+**Décision de l'auteur** : il joue sous Windows et sous Linux ; d'abord le plus simple, Linux (vérifiable ici).
+
+**Fait**
+- `export_presets.cfg` (préréglage Linux : un seul exécutable, données JSON incluses, tests, docs et outils exclus) ;
+  `tools/godot.sh export-linux` télécharge les modèles d'export si besoin et produit
+  `build/le-rond-point-0.2.0-linux.tar.gz` (28 Mo).
+- Vérifié avec l'exécutable exporté : démarrage, quêtes et conversations chargées, partie à deux en réseau local (geste
+  à deux, conversation), capture avec un vrai rendu (identique).
+- Une erreur interne de Godot au moment de quitter (« disconnect a nonexistent connection… tree_exiting »), seulement
+  dans la version exportée, sans conséquence.
+
 ## 01/12/2026 · Des quêtes plus variées et plus longues (ticket #205)
 
 **Demande de l'auteur** : varier beaucoup plus les quêtes (accompagner un habitant, porter quelque chose…), plus de

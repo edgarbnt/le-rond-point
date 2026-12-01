@@ -28,6 +28,15 @@ tools/godot.sh shot capture.png --autowalk=3   # capture d'écran sans écran (x
 
 Sous Windows ou Mac : installer Godot 4.5, puis ouvrir `project.godot`.
 
+## Le jeu exporté (Linux)
+
+```bash
+tools/godot.sh export-linux   # build/le-rond-point-<version>-linux.tar.gz (un seul fichier exécutable)
+```
+
+Pour jouer : décompresser l'archive, puis lancer `./le-rond-point.x86_64` (aucune installation, Godot inclus).
+L'export Windows viendra avec le ticket #196.
+
 ## Jouer à plusieurs (réseau local)
 
 1. Un joueur clique **Héberger une partie**. Son adresse s'affiche en haut à gauche (ex. `192.168.1.20`).
