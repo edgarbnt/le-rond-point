@@ -3,6 +3,14 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Kit Blender, lot 5 : chantier, objets, quêtes, charges, mairie (ticket #227)
+
+- Dans le kit : le chantier (cônes, bordures, jardinières, massif, fontaine, tas de terre, ruban), les objets portés
+  (tampon, stylo, chaise, tuyau, échelle, Pompon, poule), les décors de quêtes, les charges et les meubles de la mairie.
+- Contrôle du décor corrigé (toutes les surfaces) : toits encastrés déclarés, store et enseigne à part, façade coupée
+  à la porte, terrasse et carotte du tabac déplacées.
+- Vérifications : 296 tests, 0 échec ; Décor : 0 erreur ; Coop : OK ; Chapitre 1 : OK. Build Linux refait.
+
 ## 01/12/2026 · Kit Blender, lot 4 : les bâtiments visitables (ticket #226)
 
 - Mairie (murs découpés par côté, façade, toit avec fronton et horloge), église, boulangerie, café, clocher,
