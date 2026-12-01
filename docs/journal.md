@@ -3,17 +3,6 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
-## 01/12/2026 · Kit Blender, lot 2 : les véhicules (ticket #224)
-
-**Fait**
-- Huit véhicules du kit, aux dimensions et repères d'avant (sièges, garde au sol, roues) : la petite décapotable des
-  quatre amis (toile roulée, on voit les passagers), la camionnette de M. Calculo, le tracteur, le camion, le vélo, la
-  voiture sans permis, la pelleteuse (bras d'un seul tenant, godet au sol), le rouleau. Les fonctions de
-  `VehicleStyle` posent les modèles ; la couleur passe par la teinte (`c_teinte`).
-- Le contrôle du décor lisait seulement la première surface d'un maillage : il lit toutes celles d'un modèle du kit.
-  La règle « avant » vérifie les phares des modèles par leur couleur (un véhicule monté à l'envers est vu).
-- Corrigé : « Descendre de le tracteur » → « Descendre du tracteur ».
-
 ## 01/12/2026 · Kit Blender, lot 1 : l'outillage, les maisons, la nature (tickets #214, #223)
 
 **Décision de l'auteur** : refaire tous les graphismes avec le kit Blender, sans exception.
