@@ -19,7 +19,8 @@ static func exists(model: String) -> bool:
 
 
 ## Le modèle, peint. `world` : la texture de pinceau fixée au monde (décor immobile) ; false : elle suit l'objet.
-static func instance(model: String, world := true) -> Node3D:
+## `tint` : la couleur des matériaux « c_teinte » (et « c_teinte_sombre », plus foncée) : un véhicule et ses variantes.
+static func instance(model: String, world := true, tint := Color("8fa0b0")) -> Node3D:
 	var scene: PackedScene = _cache.get(model)
 	if scene == null:
 		scene = load(DIR + model + ".glb") as PackedScene
@@ -29,20 +30,22 @@ static func instance(model: String, world := true) -> Node3D:
 		_cache[model] = scene
 	var root := scene.instantiate() as Node3D
 	root.name = model.to_pascal_case()
-	paint(root, world)
+	paint(root, world, tint)
 	DecorCheck.weld(root)
 	root.set_meta("kit", model)  ## (les tests reconnaissent un modèle du kit)
 	return root
 
 
 ## Remplace les matériaux « c_<hex> » par la matière peinte, et range les pièces par rôle.
-static func paint(root: Node, world := true) -> void:
+static func paint(root: Node, world := true, tint := Color("8fa0b0")) -> void:
 	for n in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		for s in mi.mesh.get_surface_count():
 			var m := mi.mesh.surface_get_material(s)
 			var nm := m.resource_name if m != null else ""
-			if nm.begins_with("c_"):
+			if nm.begins_with("c_teinte"):
+				mi.set_surface_override_material(s, Painted.material(tint.darkened(0.18) if nm.ends_with("sombre") else tint, world))
+			elif nm.begins_with("c_"):
 				mi.set_surface_override_material(s, Painted.material(Color(nm.substr(2, 6)), world))
 		var r := str(mi.name)
 		if r.begins_with("feuillage"):

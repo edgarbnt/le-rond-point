@@ -42,7 +42,10 @@ def mat(hexc):
     m = bpy.data.materials.get(name)
     if m is None:
         m = bpy.data.materials.new(name)
-        r, g, b = (int(hexc[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+        try:
+            r, g, b = (int(hexc[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+        except ValueError:  # « teinte » : la couleur est donnée par le jeu (un véhicule, ses variantes)
+            r, g, b = 0.6, 0.6, 0.6
         m.diffuse_color = (r, g, b, 1)
     return m
 
