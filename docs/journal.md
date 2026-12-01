@@ -3,6 +3,28 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Des quêtes plus variées et plus longues (ticket #205)
+
+**Demande de l'auteur** : varier beaucoup plus les quêtes (accompagner un habitant, porter quelque chose…), plus de
+deux étapes.
+
+**Fait**
+- Nouvelles mécaniques : accompagner un habitant (il suit le joueur le plus proche jusqu'à destination, condition
+  `accompagner`, synchronisé), plusieurs objets à retrouver (`poser_objet` avec `positions`, la poule : un nouvel
+  objet qu'on porte à plusieurs dans les bras), une réponse de conversation qui fait avancer une quête (`evenement`,
+  condition de sujet `quete_etape`), le décor d'une étape, un poste qui rapporte (`budget`).
+- Six nouvelles quêtes (3 à 4 étapes, chacune découverte en conversation) : **les poules de Sylvie** (chercher quatre
+  poules dans le village, réparer le grillage à deux, décider des œufs avec Sylvie), **la promenade de Gérard**
+  (l'accompagner au carrefour, écouter les klaxons, l'accompagner au café, lui offrir un café : il devient
+  « convaincu »), **le tronc de la VC 3** (scier à deux, porter à deux, le donner à Bernard ou le vendre à Dubéton),
+  **le serveur de Nadia** (porter, brancher, redémarrer, l'expliquer à Brigitte), **la statue du fondateur** (porter,
+  nettoyer, se faire raconter Hippolyte Dossier par Jean-Pierre, l'inaugurer), **la rampe de Kévin** (porter les
+  planches, assembler à deux, amener Kévin, essayer : Monique râle). Le tracteur de Sylvie passe à trois étapes.
+- Des sujets de conversation qui réagissent aux quêtes finies (le banc de Bernard, l'œuf de Ginette…).
+- Le scénario du chapitre 1 garde ses quêtes faisables (nids, registre, mariage, café).
+- Captures 84 et 85. 4 tests de plus (longueur et variété des quêtes, chaque quête « conversation » a son sujet,
+  l'escorte).
+
 ## 01/12/2026 · Des gestes, et des choses à faire à deux (ticket #207)
 
 **Demande de l'auteur** : varier les actions sur les touches, et des actions qui demandent deux joueurs.

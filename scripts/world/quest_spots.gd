@@ -4,13 +4,16 @@ extends Node3D
 ## chose pendant une étape (reboucher un nid-de-poule, mesurer une haie, trancher un différend), décrits dans la quête :
 ##   "postes": [{"id", "position": [x, z], "texte": "Reboucher le nid-de-poule", "evenement": "nid_rebouche",
 ##               "role": "agent" (facultatif), "une_fois": true, "decor": "nid_de_poule",
-##               "dire": {"pnj": "bernard", "replique": "…"}, "relation": {"habitant": "bernard", "evenement": "aide"}}]
+##               "dire": {"pnj": "bernard", "replique": "…"}, "relation": {"habitant": "bernard", "evenement": "aide"},
+##               "budget": 4000, "popularite": 1, "geste": {…}, "a_deux": true, "rate": "…" (ticket #207)}]
+## Une étape peut avoir son décor : "decor": [{"forme": "enclos_troue", "position": [x, z]}] (ticket #205).
 ## et, pour toute la quête une fois découverte : "decor": [{"forme": "haie", "position": [x, z]}].
 ## Sur tous les ordinateurs : les postes de l'étape en cours (état envoyé par SideQuests) sont affichés et proposés ;
 ## l'hôte fait l'action. Un poste « une_fois » disparaît quand il a servi.
 
 const REACH := 1.4
-const DECORS := ["nid_de_poule", "haie", "echelle_posee", "podium", "guirlande", "tables", "arche", "tracteur_panne", "lettre"]
+const DECORS := ["nid_de_poule", "haie", "echelle_posee", "podium", "guirlande", "tables", "arche", "tracteur_panne", "lettre",
+	"enclos", "enclos_troue", "tronc_couche", "rampe", "rampe_montee", "statue_sale", "baie_serveur"]
 
 var _built := {}  ## « quête:poste » ou « quête:decor:i » -> Node3D
 ## Gestes à deux (ticket #207). (hôte) action -> {joueur: moment du dernier effort} ; action -> jauge (0 → 1)
@@ -69,11 +72,21 @@ func _process(delta: float) -> void:
 		if str(s.get("decor", "")) != "":
 			want["%s:%s" % [o["quete"], s["id"]]] = [s["decor"], s["position"]]
 	for k: String in side.used_spots:  # le décor de ce qui a été fait (podium monté, guirlandes…)
+		if k.contains(":charge:"):  # (une charge livrée : HeavyLoads s'en occupe)
+			continue
 		var parts := k.split(":")
 		for st: Dictionary in (side.defs.get(parts[0], {}) as Dictionary).get("etapes", []):
 			for s: Dictionary in st.get("postes", []):
 				if s["id"] == parts[-1] and str(s.get("decor_fait", "")) != "":
 					want[k + ":fait"] = [s["decor_fait"], s.get("decor_fait_position", s["position"])]
+	for id: String in side.discovered:  # le décor de l'étape en cours (ticket #205 : l'enclos troué…)
+		var st: Dictionary = side.states.get(id, {})
+		var steps: Array = (side.defs.get(id, {}) as Dictionary).get("etapes", [])
+		var si := int(st.get("etape", -1))
+		if not st.get("finie", false) and si >= 0 and si < steps.size():
+			var sd: Array = steps[si].get("decor", [])
+			for i in sd.size():
+				want["%s:etape%d:%d" % [id, si, i]] = [sd[i]["forme"], sd[i]["position"]]
 	for id: String in side.discovered:  # le décor de toute la quête
 		var decor: Array = (side.defs.get(id, {}) as Dictionary).get("decor", [])
 		for i in decor.size():
@@ -130,6 +143,42 @@ func _build(shape: String, at: Array) -> Node3D:
 		"lettre":  # une enveloppe oubliée sur le meuble du courrier
 			_box(n, Vector3(0.3, 0.02, 0.2), Vector3(0, 0.83, 0), Palette.PAPER, 0.3)
 			_box(n, Vector3(0.06, 0.022, 0.05), Vector3(0.08, 0.84, 0.05), Palette.RED, 0.3)
+		"enclos", "enclos_troue":  # l'enclos des poules de Sylvie (ticket #205) ; troué : un grand trou dans le grillage
+			for i in 8:
+				var a := i * TAU / 8.0
+				_box(n, Vector3(0.07, 0.8, 0.07), Vector3(cos(a) * 1.6, 0.4, sin(a) * 1.6), Palette.WOOD_DARK)
+			for i in 8:
+				if shape == "enclos_troue" and i == 2:
+					continue
+				var a := (i + 0.5) * TAU / 8.0
+				_box(n, Vector3(1.22, 0.6, 0.02), Vector3(cos(a) * 1.48, 0.42, sin(a) * 1.48), Palette.METAL.lightened(0.45), -a + PI / 2.0)
+			_box(n, Vector3(0.5, 0.4, 0.4), Vector3(0.4, 0.2, -0.5), Palette.WOOD)  # le poulailler
+			_box(n, Vector3(0.56, 0.08, 0.46), Vector3(0.4, 0.44, -0.5), Palette.ROOF)
+		"tronc_couche":  # un arbre tombé en travers de la route
+			var tr := Shapes.cylinder(n, 0.26, 0.32, 3.2, Vector3(0, 0.3, 0), Color("6b4a33"), 10)
+			tr.rotation.z = PI / 2.0  # en travers de la route (axe x)
+			for k in 3:
+				Shapes.sphere(n, 0.45, Vector3(1.9 + k * 0.1, 0.6, (k - 1) * 0.4), Palette.LEAVES[k % 3])
+		"rampe", "rampe_montee":  # la rampe de skate de Kévin : des planches en tas, puis montée
+			if shape == "rampe":
+				for k in 4:
+					_box(n, Vector3(2.0, 0.04, 0.3), Vector3(0, 0.04 + k * 0.05, (k - 1.5) * 0.32), Palette.WOOD, 0.05 * k)
+			else:
+				var r := MeshInstance3D.new()
+				var pm := PrismMesh.new()
+				pm.size = Vector3(2.0, 0.8, 1.6)
+				pm.left_to_right = 1.0
+				r.mesh = pm
+				r.material_override = Painted.material(Palette.WOOD)
+				r.position = Vector3(0, 0.4, 0)
+				r.rotation.y = PI / 2.0
+				n.add_child(r)
+		"statue_sale":  # la statue du fondateur, couverte de mousse et de fientes
+			for k in 5:
+				_box(n, Vector3(0.18, 0.08, 0.16), Vector3(-0.2 + k * 0.1, 1.2 + (k % 2) * 0.3, 0.3), Color("6e8a4c"), k * 0.4)
+		"baie_serveur":  # les câbles qui pendent, derrière l'ordinateur de la mairie
+			for k in 6:
+				_box(n, Vector3(0.03, 0.6 + k * 0.08, 0.03), Vector3(-0.25 + k * 0.1, 0.4, 0), [Palette.BLUE, Palette.RED, Palette.YELLOW][k % 3] as Color)
 		"echelle_posee":  # l'échelle contre le mur
 			var l := PropModels.build("echelle")
 			l.rotation = Vector3(-1.25, 0, 0)
@@ -309,6 +358,10 @@ func act(peer: int, action: String) -> bool:
 				npc = Props.current()._player(peer)
 			if npc != null:
 				Dialogue.say_line(npc, str(s["dire"]["replique"]), who)
+		var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+		if state != null:  # un poste qui rapporte (ou coûte) : vendre le bois à M. Dubéton (ticket #205)
+			state.budget += int(s.get("budget", 0))
+			state.popularity += float(s.get("popularite", 0))
 		for r: Dictionary in _list(s.get("relation", [])):
 			if Relations.current() != null:
 				Relations.current().record(peer, str(r["habitant"]), str(r["evenement"]))

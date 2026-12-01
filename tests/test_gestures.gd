@@ -84,3 +84,15 @@ func test_charges_ouvertes_et_livrees() -> String:
 		return "a livrée (reste dans le décor), b à porter : %s" % [now]
 	var before: Array = LoadsScript.open_loads(defs, ["q"], {"q": {"etape": 0}}, [])
 	return "" if before.size() == 1 else "à l'étape 0, seulement a"
+
+
+## Ticket #205 : l'habitant qu'on accompagne suit le joueur, sans le coller.
+func test_un_habitant_suit() -> String:
+	const Sch := preload("res://scripts/world/schedules.gd")
+	var p := Sch.follow_step(Vector2.ZERO, Vector2(10, 0), 1.3, 2.0, 1.0)
+	if not p.is_equal_approx(Vector2(2, 0)):
+		return "il avance vers le joueur, à sa vitesse (%s)" % p
+	var q := Sch.follow_step(Vector2(8, 0), Vector2(10, 0), 1.3, 2.0, 1.0)
+	if not q.is_equal_approx(Vector2(8.7, 0)):
+		return "il s'arrête à 1,3 m derrière (%s)" % q
+	return "" if Sch.follow_step(Vector2(9, 0), Vector2(10, 0), 1.3, 2.0, 1.0) == Vector2(9, 0) else "assez près : il attend"

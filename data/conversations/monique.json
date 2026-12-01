@@ -446,6 +446,42 @@
      }
     }
    ]
+  },
+  {
+   "id": "monique_rampe",
+   "habitants": [
+    "monique"
+   ],
+   "si": {
+    "quete_finie": "rampe_kevin"
+   },
+   "dit": [
+    "Il y a une rampe de skate derrière la salle des fêtes. Ça fait « clac » toute la journée."
+   ],
+   "choix": [
+    {
+     "texte": "Kévin est tellement heureux, Monique.",
+     "ton": "franchise",
+     "reponse": "Heureux… Il pourrait être heureux en silence.",
+     "effets": {
+      "confiance": 3,
+      "autres": {
+       "kevin": 2
+      }
+     }
+    },
+    {
+     "texte": "On lui demande d'arrêter à 20h ?",
+     "ton": "promet",
+     "reponse": "20h. Je vérifierai. J'ai une montre.",
+     "effets": {
+      "sympathie": 3,
+      "autres": {
+       "kevin": -3
+      }
+     }
+    }
+   ]
   }
  ],
  "bavardage": [

@@ -13,10 +13,109 @@ const WEEKEND := ["samedi", "dimanche"]
 const HIDDEN_Y := -30.0  ## un habitant rentré chez lui (ticket #199)
 
 var _phase := {}  ## PNJ -> phase de la marche
+## Les habitants qu'on accompagne (ticket #205) : habitant -> {pos: Vector2, angle, marche, dest: Vector2, rayon,
+## arrive}. L'hôte les fait suivre le joueur le plus proche, puis les garde à destination jusqu'à « liberer_habitant » ;
+## les autres ordinateurs reçoivent leur position.
+var escorts := {}
+var _send := 0.0
+const ESCORT_GAP := 1.3  ## il marche à 1,3 m derrière le joueur
+const ESCORT_SPEED := 2.6  ## un peu moins vite qu'un joueur qui court
+const ESCORT_REACH := 6.0  ## au-delà, il ne vous suit plus (il attend qu'on revienne le chercher)
 
 
 func _init() -> void:
 	name = "EmploisDuTemps"
+
+
+func _ready() -> void:
+	add_to_group("emplois_du_temps")
+
+
+static func current() -> Schedules:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.get_first_node_in_group("emplois_du_temps") as Schedules if tree != null else null
+
+
+## Hôte : cet habitant nous suit jusqu'à `dest` (sans effet s'il est déjà accompagné).
+func escort(resident: String, dest: Vector2, radius: float) -> void:
+	if not is_multiplayer_authority():
+		return
+	if escorts.has(resident):
+		if not (escorts[resident]["dest"] as Vector2).is_equal_approx(dest):  # une nouvelle destination : on repart
+			escorts[resident]["dest"] = dest
+			escorts[resident]["rayon"] = radius
+			escorts[resident]["arrive"] = false
+		return
+	var village := get_tree().get_first_node_in_group("village") as Village
+	var npc := _npc_of(village, resident)
+	if npc == null:
+		return
+	escorts[resident] = {"pos": Vector2(npc.position.x, npc.position.z), "angle": npc.rotation.y, "marche": false,
+		"dest": dest, "rayon": radius, "arrive": false}
+	Log.info("habitants", "%s vous suit" % Residents.by_id(resident).get("nom", resident))
+
+
+func escort_arrived(resident: String) -> bool:
+	return escorts.has(resident) and bool(escorts[resident]["arrive"])
+
+
+## Hôte : l'habitant reprend sa journée.
+func stop_escort(resident: String) -> void:
+	if escorts.erase(resident):
+		_sync_escorts.rpc(escorts)
+
+
+## Où va un habitant qui suit (pur) : vers un point à `gap` derrière le joueur, à `speed` au plus.
+static func follow_step(pos: Vector2, player: Vector2, gap: float, speed: float, delta: float) -> Vector2:
+	var to := player - pos
+	if to.length() <= gap:
+		return pos
+	return pos + to.normalized() * minf(speed * delta, to.length() - gap)
+
+
+func _update_escorts(delta: float) -> void:
+	if escorts.is_empty() or not is_multiplayer_authority():
+		return
+	for id: String in escorts:
+		var e: Dictionary = escorts[id]
+		if e["arrive"]:
+			e["marche"] = false
+			continue
+		var best: Node3D = null
+		var best_d := ESCORT_REACH
+		for p in get_tree().get_nodes_in_group("player"):
+			var d := Vector2((p as Node3D).global_position.x, (p as Node3D).global_position.z).distance_to(e["pos"])
+			if d < best_d:
+				best = p
+				best_d = d
+		var before: Vector2 = e["pos"]
+		if best != null:
+			e["pos"] = follow_step(before, Vector2(best.global_position.x, best.global_position.z), ESCORT_GAP, ESCORT_SPEED, delta)
+		var moved: Vector2 = e["pos"] - before
+		e["marche"] = moved.length() > 0.001
+		if e["marche"]:
+			e["angle"] = atan2(moved.x, moved.y)
+		if (e["pos"] as Vector2).distance_to(e["dest"]) <= float(e["rayon"]):
+			e["arrive"] = true
+			Log.info("habitants", "%s est arrivé(e)" % Residents.by_id(id).get("nom", id))
+	_send += delta
+	if _send >= 0.1:
+		_send = 0.0
+		_sync_escorts.rpc(escorts)
+
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _sync_escorts(e: Dictionary) -> void:
+	escorts = e
+
+
+static func _npc_of(village: Village, resident: String) -> PersonModel:
+	if village == null:
+		return null
+	for npc: PersonModel in village.all_npcs:
+		if str(npc.get_meta("habitant", "")) == resident:
+			return npc
+	return null
 
 
 ## Où est un habitant (pur) : {position: Vector2, angle, marche (bool), creneau (index, -1 : lieu de départ)}.
@@ -109,8 +208,19 @@ func _process(delta: float) -> void:
 	var sph := Days.current_hour_seconds()
 	var per_meter := 1.0 / SPEED / sph
 	var weekday := state.weekday_name()
+	_update_escorts(delta)
 	for npc: PersonModel in village.all_npcs:
 		var h := Residents.by_id(str(npc.get_meta("habitant", "")))
+		if not h.is_empty() and escorts.has(h["id"]) and not npc.is_tumbling():  # accompagné : il suit (ticket #205)
+			var e: Dictionary = escorts[h["id"]]
+			var ep: Vector2 = e["pos"]
+			var em := Vector2(npc.position.x, npc.position.z).distance_to(ep)
+			npc.visible = true
+			npc.position = Vector3(ep.x, 0, ep.y)
+			npc.rotation.y = lerp_angle(npc.rotation.y, float(e["angle"]), minf(1.0, delta * 8.0))
+			_phase[npc] = float(_phase.get(npc, 0.0)) + em * 4.0
+			npc.animate_walk(_phase[npc], 1.0 if e["marche"] else 0.0)
+			continue
 		if h.is_empty() or not moves(h) or npc.is_tumbling():
 			continue
 		var w := where_full(h, weekday, state.hour, per_meter)

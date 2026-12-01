@@ -3,11 +3,11 @@ extends RefCounted
 ## Apparence des objets qu'on manipule (piste H : volumes cubiques, matière peinte, sans contour).
 ## Tailles à l'échelle des personnages à grosse tête : une chemise doit se lire à la distance de la caméra.
 
-const KINDS := ["chemise", "tampon", "stylo", "chaise", "boule", "cochonnet", "boulette", "tuyau", "echelle", "chat", "cone", "bordure", "fleurs"]
+const KINDS := ["chemise", "tampon", "stylo", "chaise", "boule", "cochonnet", "boulette", "tuyau", "echelle", "chat", "cone", "bordure", "fleurs", "poule"]
 const VEHICLES := ["chaise"]  ## on ne les porte pas : on s'assoit dessus (ticket #35)
 const TOOLS := ["tampon", "stylo", "boule", "cochonnet", "boulette", "tuyau", "echelle"]  ## dans une main ; le reste : la pile dans les bras
 const BALLS := ["boule", "cochonnet", "boulette"]
-const NO_THROW := ["chat"]  ## on ne lance pas Pompon : il saute des bras et retombe sur ses pattes (ticket #128)  ## objets ronds : ils roulent (pause déjeuner, ticket #38)
+const NO_THROW := ["chat", "poule"]  ## on ne lance pas Pompon : il saute des bras et retombe sur ses pattes (ticket #128)  ## objets ronds : ils roulent (pause déjeuner, ticket #38)
 const DEFAULT_FAMILY := "kraft"
 
 ## Boîte de collision de chaque type d'objet (mètres).
@@ -25,9 +25,10 @@ const SIZES := {
 	"cone": Vector3(0.3, 0.5, 0.3),  ## un cône de chantier (ticket #175)
 	"bordure": Vector3(0.56, 0.14, 0.16),  ## une bordure de béton (ticket #176)
 	"fleurs": Vector3(0.28, 0.3, 0.28),  ## une jardinière fleurie pour l'îlot (ticket #176)
+	"poule": Vector3(0.3, 0.26, 0.18),  ## une poule de Sylvie, échappée (ticket #205)
 }
 const MASSES := {"chemise": 0.4, "tampon": 0.35, "stylo": 0.05, "chaise": 8.0, "boule": 0.7, "cochonnet": 0.05,
-	"boulette": 0.02, "tuyau": 0.6, "echelle": 4.0, "chat": 3.5, "cone": 1.2, "bordure": 5.0, "fleurs": 3.0}
+	"boulette": 0.02, "tuyau": 0.6, "echelle": 4.0, "chat": 3.5, "cone": 1.2, "bordure": 5.0, "fleurs": 3.0, "poule": 2.0}
 const SEAT_HEIGHT := 0.48  ## dessus de l'assise, depuis le sol
 
 
@@ -82,6 +83,8 @@ static func display_name(kind: String, family := DEFAULT_FAMILY) -> String:
 			return "la bordure"
 		"fleurs":
 			return "la jardinière"
+		"poule":
+			return "la poule"
 	return "la chemise " + FAMILY_ADJECTIVES.get(family, "kraft")
 
 
@@ -114,6 +117,8 @@ static func build(kind: String, family := DEFAULT_FAMILY) -> Node3D:
 			_piece(root, size("bordure"), Vector3.ZERO, Palette.STONE.lightened(0.2)).name = "Corps"
 		"fleurs":
 			_build_planter(root)
+		"poule":
+			_build_hen(root)
 		_:
 			_build_folder(root, family)
 	return root
@@ -203,6 +208,21 @@ static func _build_cat(root: Node3D) -> void:
 			_piece(root, Vector3(0.04, 0.06, 0.04), Vector3(x, -0.1, z), fur)  # pattes
 	var tail := _piece(root, Vector3(0.04, 0.16, 0.04), Vector3(-0.17, 0.06, 0), fur.darkened(0.1))
 	tail.rotation.z = 0.5
+
+
+## Une poule (ticket #205) : un corps blanc, une crête rouge, un bec jaune, de petites pattes.
+static func _build_hen(root: Node3D) -> void:
+	var body := _piece(root, Vector3(0.22, 0.16, 0.16), Vector3(-0.02, -0.02, 0), Palette.WHITE)
+	body.name = "Corps"
+	_piece(root, Vector3(0.1, 0.12, 0.1), Vector3(0.1, 0.08, 0), Palette.WHITE)  # tête
+	_piece(root, Vector3(0.06, 0.05, 0.02), Vector3(0.1, 0.16, 0), Palette.RED)  # crête
+	_piece(root, Vector3(0.05, 0.03, 0.04), Vector3(0.17, 0.07, 0), Palette.YELLOW)  # bec
+	_piece(root, Vector3(0.012, 0.02, 0.012), Vector3(0.155, 0.1, 0.035), Palette.INK)  # œil
+	_piece(root, Vector3(0.012, 0.02, 0.012), Vector3(0.155, 0.1, -0.035), Palette.INK)
+	var tail := _piece(root, Vector3(0.06, 0.1, 0.12), Vector3(-0.14, 0.05, 0), Palette.WHITE.darkened(0.08))
+	tail.rotation.z = -0.5
+	for z: float in [-0.04, 0.04]:
+		_piece(root, Vector3(0.02, 0.05, 0.02), Vector3(0.0, -0.11, z), Palette.YELLOW)  # pattes
 
 
 static func _piece(root: Node3D, s: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:

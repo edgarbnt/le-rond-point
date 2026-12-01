@@ -364,6 +364,122 @@
      }
     }
    ]
+  },
+  {
+   "id": "sylvie_poules",
+   "habitants": [
+    "sylvie"
+   ],
+   "si": {
+    "quete_pas_finie": "poules_sylvie",
+    "apres": "sylvie_presentation"
+   },
+   "dit": [
+    "Vous n'auriez pas vu passer quatre poules ? Une rousse, deux blanches, et Ginette.",
+    "Le grillage a lâché. Elles sont parties faire du tourisme."
+   ],
+   "choix": [
+    {
+     "texte": "On vous les ramène, toutes les quatre.",
+     "ton": "aide",
+     "reponse": "Vous êtes un ange. Ginette pique, je vous préviens.",
+     "quete": "poules_sylvie"
+    },
+    {
+     "texte": "Ginette ? Vous donnez des prénoms à vos poules ?",
+     "ton": "blague",
+     "reponse": "Et à mes tracteurs. Le Massey s'appelle Roger.",
+     "effets": {
+      "sympathie": 2
+     }
+    },
+    {
+     "texte": "Les poules, ce n'est pas le travail de la mairie.",
+     "ton": "bouler",
+     "reponse": "Les poules, c'est le travail de tout le monde quand elles traversent la route.",
+     "effets": {
+      "sympathie": -4
+     }
+    }
+   ]
+  },
+  {
+   "id": "sylvie_oeufs",
+   "habitants": [
+    "sylvie"
+   ],
+   "si": {
+    "quete_etape": "poules_sylvie:oeufs"
+   },
+   "priorite": 9,
+   "dit": [
+    "Mes poules sont rentrées, et elles pondent comme jamais. Douze œufs ce matin !",
+    "Qu'est-ce que je fais de tout ça, d'après vous ?"
+   ],
+   "choix": [
+    {
+     "texte": "Gardez-les pour l'omelette géante de la fête de Monique.",
+     "ton": "ecoute",
+     "reponse": "Une omelette géante ! Monique va adorer. Moi, je fournis.",
+     "effets": {
+      "sympathie": 3,
+      "autres": {
+       "monique": 5
+      }
+     },
+     "evenement": "poules_oeufs"
+    },
+    {
+     "texte": "Vendez-les sur la place, le samedi.",
+     "ton": "franchise",
+     "reponse": "Un petit étal… Pourquoi pas. Ça fera vivre la place.",
+     "effets": {
+      "confiance": 4,
+      "popularite": 1
+     },
+     "evenement": "poules_oeufs"
+    },
+    {
+     "texte": "Une douzaine pour la mairie, ce serait gentil.",
+     "ton": "flatte",
+     "reponse": "Pour la mairie ? … Bon. Mais je compte.",
+     "effets": {
+      "sympathie": -1,
+      "budget": 0
+     },
+     "evenement": "poules_oeufs"
+    }
+   ]
+  },
+  {
+   "id": "sylvie_poules_fin",
+   "habitants": [
+    "sylvie"
+   ],
+   "si": {
+    "quete_finie": "poules_sylvie"
+   },
+   "dit": [
+    "Ginette a pondu un œuf à deux jaunes. Je l'ai appelé « l'œuf de la mairie »."
+   ],
+   "choix": [
+    {
+     "texte": "Quel honneur !",
+     "ton": "ecoute",
+     "reponse": "N'est-ce pas ? Je l'ai mis au frigo, à côté du beurre. C'est la place d'honneur.",
+     "effets": {
+      "sympathie": 3
+     }
+    },
+    {
+     "texte": "Ginette mérite une médaille.",
+     "ton": "blague",
+     "reponse": "Ne lui dites pas, elle va prendre la grosse tête.",
+     "effets": {
+      "sympathie": 2
+     }
+    }
+   ]
   }
  ],
  "bavardage": [

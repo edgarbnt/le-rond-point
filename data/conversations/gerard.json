@@ -537,6 +537,77 @@
      }
     }
    ]
+  },
+  {
+   "id": "gerard_promenade",
+   "habitants": [
+    "gerard"
+   ],
+   "si": {
+    "quete_pas_finie": "promenade_gerard",
+    "apres": "gerard_presentation",
+    "nuit": false
+   },
+   "dit": [
+    "Vous savez que je n'ai pas vu ce carrefour depuis 1998 ? Je fais le tour par la ferme.",
+    "On dit qu'il y a des embouteillages. Je n'y crois pas."
+   ],
+   "choix": [
+    {
+     "texte": "Venez le voir avec moi. Je vous accompagne.",
+     "ton": "aide",
+     "reponse": "Maintenant ? … Bon. Mais on marche doucement.",
+     "quete": "promenade_gerard"
+    },
+    {
+     "texte": "Croyez-moi sur parole, c'est l'enfer.",
+     "ton": "franchise",
+     "reponse": "Sur parole ? Je ne crois même pas la météo.",
+     "effets": {
+      "confiance": 1
+     }
+    },
+    {
+     "texte": "Restez donc sur votre banc.",
+     "ton": "bouler",
+     "reponse": "C'est ce que je comptais faire.",
+     "effets": {
+      "sympathie": -3
+     }
+    }
+   ]
+  },
+  {
+   "id": "gerard_apres_promenade",
+   "habitants": [
+    "gerard"
+   ],
+   "si": {
+    "quete_finie": "promenade_gerard"
+   },
+   "dit": [
+    "Sept klaxons en une minute… J'y repense toutes les nuits. Ça m'empêche de faire la sieste."
+   ],
+   "choix": [
+    {
+     "texte": "Alors, ce rond-point ?",
+     "ton": "ecoute",
+     "reponse": "Je ne dis pas oui. Je dis… peut-être. C'est énorme, pour moi.",
+     "effets": {
+      "sympathie": 4,
+      "confiance": 4
+     }
+    },
+    {
+     "texte": "Je vous offre un autre café ?",
+     "ton": "paye",
+     "reponse": "Deux cafés dans la même semaine. Je vais finir par vous aimer.",
+     "effets": {
+      "sympathie": 3,
+      "budget": -5
+     }
+    }
+   ]
   }
  ],
  "bavardage": [

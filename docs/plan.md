@@ -16,7 +16,7 @@
 | **Palier en cours** | C1 · Chapitre 1 : le rond-point (échéance dimanche 06/12/2026) : le parcours est fait, reste la vraie partie et l'export |
 | **Prochaine action** | #206, #205, #207 (retours de l'auteur du 01/12 : varier, faire réfléchir, jouer à deux) ; la vraie partie à 2 ; l'export Windows (#196) dimanche |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 279 tests automatiques + test de coop + parties scriptées (à deux, à 1-2-3-4 joueurs, **chapitre 1 à 2**) : tout passe |
+| **État des tests** | 295 tests automatiques + test de coop + parties scriptées (à deux, à 1-2-3-4 joueurs, **chapitre 1 à 2**) : tout passe |
 
 ## Vue d'ensemble
 
@@ -240,7 +240,8 @@ secondaires faites en route et tout le village explorable (partie scriptée à 2
   fenêtres allumés, habitants rentrés (quelques-uns au café), guichet « FERMÉ » la nuit
 - [x] Les bulles ne se chevauchent plus ; au clic, l'écran de dialogue en grand (#193)
 - [x] Lire la feuille du projet avec [V] : un vrai tract, « [V] lire » quand on porte un document (#204)
-- [ ] Des quêtes plus variées et plus longues (#205)
+- [x] Des quêtes plus variées et plus longues (#205) : 6 nouvelles quêtes de 3 à 4 étapes (chercher, accompagner,
+  porter à deux, gestes, choix, conversations), le tracteur rallongé
 - [x] Reparler aux habitants : du neuf, des choix, aider ou envoyer bouler, promesses ; rentrer dormir la nuit (#206)
 - [x] Des actions à deux et des gestes variés sur les touches (#207) : maintenir, marteler, alterner, suite de touches ;
   postes à deux ; charges lourdes à porter à deux (le piano de Monique)

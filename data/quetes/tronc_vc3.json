@@ -1,0 +1,159 @@
+{
+  "_description": "Quête secondaire (ticket #205) : un arbre est tombé en travers de la VC 3, devant l'atelier de Bernard. Le scier à deux (une scie passe-partout : chacun son bout), porter le tronc à deux jusqu'à la cabane de l'agent, puis choisir : le donner à Bernard pour un banc (Bernard content, Dubéton déçu) ou le vendre à M. Dubéton (budget). Découverte en conversation avec Bernard.",
+  "id": "tronc_vc3",
+  "titre": "Le tronc de la VC 3",
+  "secondaire": true,
+  "decouverte": {
+    "type": "conversation"
+  },
+  "etapes": [
+    {
+      "id": "scier",
+      "titre": "Scier le tronc",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "bernard",
+          "replique": "tronc_demande"
+        }
+      ],
+      "postes": [
+        {
+          "id": "scier",
+          "position": [
+            6.0,
+            14.2
+          ],
+          "texte": "Scier le tronc (scie passe-partout : un de chaque côté)",
+          "une_fois": true,
+          "a_deux": true,
+          "geste": {
+            "type": "alterner",
+            "coups": 30,
+            "duree": 12.0
+          },
+          "rate": "La scie s'est coincée. Bernard soupire très fort.",
+          "evenement": "tronc_scie",
+          "decor": "tronc_couche"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "scie",
+          "texte": "Scier le tronc tombé sur la VC 3, à deux",
+          "condition": {
+            "type": "evenement",
+            "nom": "tronc_scie"
+          }
+        }
+      ]
+    },
+    {
+      "id": "porter",
+      "titre": "Dégager la route",
+      "charges": [
+        {
+          "id": "tronc",
+          "forme": "tronc",
+          "texte": "le tronc",
+          "depart": [
+            7.0,
+            14.2
+          ],
+          "angle": 0.0,
+          "destination": [
+            12.6,
+            -1.2
+          ],
+          "rayon": 1.8,
+          "evenement": "tronc_range"
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "range",
+          "texte": "Porter le tronc jusqu'à la cabane de l'agent",
+          "condition": {
+            "type": "evenement",
+            "nom": "tronc_range"
+          }
+        }
+      ]
+    },
+    {
+      "id": "choisir",
+      "titre": "Que faire du bois ?",
+      "postes": [
+        {
+          "id": "bernard",
+          "position": [
+            12.0,
+            -0.4
+          ],
+          "texte": "Donner le bois à Bernard (pour un banc)",
+          "une_fois": true,
+          "evenement": "bois_choisi",
+          "dire": {
+            "pnj": "bernard",
+            "replique": "tronc_bernard"
+          },
+          "relation": [
+            {
+              "habitant": "bernard",
+              "evenement": "aide"
+            },
+            {
+              "habitant": "dubeton",
+              "evenement": "rale"
+            }
+          ]
+        },
+        {
+          "id": "dubeton",
+          "position": [
+            13.4,
+            -0.4
+          ],
+          "texte": "Vendre le bois à M. Dubéton (+4 000 €)",
+          "une_fois": true,
+          "evenement": "bois_choisi",
+          "dire": {
+            "pnj": "",
+            "replique": "tronc_dubeton"
+          },
+          "budget": 4000,
+          "relation": [
+            {
+              "habitant": "dubeton",
+              "evenement": "aide"
+            },
+            {
+              "habitant": "bernard",
+              "evenement": "rale"
+            }
+          ]
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "choix",
+          "texte": "Choisir : le bois pour Bernard, ou vendu à M. Dubéton",
+          "condition": {
+            "type": "evenement",
+            "nom": "bois_choisi"
+          }
+        }
+      ],
+      "a_la_fin": [
+        {
+          "type": "popularite",
+          "delta": 1
+        },
+        {
+          "type": "budget",
+          "delta": 2000
+        }
+      ]
+    }
+  ]
+}

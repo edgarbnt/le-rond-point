@@ -415,6 +415,39 @@
      }
     }
    ]
+  },
+  {
+   "id": "kevin_rampe_quete",
+   "habitants": [
+    "kevin"
+   ],
+   "si": {
+    "quete_pas_finie": "rampe_kevin",
+    "apres": "kevin_skate"
+   },
+   "dit": [
+    "Vous savez quoi ? On n'a pas besoin d'un skatepark. Une rampe suffit. Les planches sont à la cabane de l'agent."
+   ],
+   "choix": [
+    {
+     "texte": "On la monte ensemble, ta rampe.",
+     "ton": "aide",
+     "reponse": "Ensemble ? Avec un élu ? Je le note en vert.",
+     "tient": [
+      "kevin_skate",
+      "monique_kevin_skate"
+     ],
+     "quete": "rampe_kevin"
+    },
+    {
+     "texte": "Et Monique, elle en pense quoi ?",
+     "ton": "franchise",
+     "reponse": "Elle dira non. Elle dit toujours non. Puis elle vient regarder.",
+     "effets": {
+      "confiance": 3
+     }
+    }
+   ]
   }
  ],
  "bavardage": [

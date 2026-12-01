@@ -52,7 +52,7 @@ func test_les_donnees_sont_coherentes() -> String:
 		for k: String in t.get("si", {}):
 			if not ["humeur", "sympathie_min", "sympathie_max", "confiance_min", "confiance_max", "dette_min", "heure_min",
 					"heure_max", "nuit", "jour_min", "etapes", "etape_min", "etape_max", "avis", "apres", "pas_apres", "quete_finie",
-					"quete_pas_finie", "promesse", "promesse_tenue", "promesse_rompue", "week_end", "saison"].has(k):
+					"quete_pas_finie", "quete_etape", "promesse", "promesse_tenue", "promesse_rompue", "week_end", "saison"].has(k):
 				return "%s : condition inconnue « %s »" % [t["id"], k]
 	return ""
 

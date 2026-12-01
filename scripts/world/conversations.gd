@@ -11,7 +11,7 @@ extends Node
 ##    "bavardage": [ {habitants, si, lignes: [...]}, … ]}
 ## habitants : ["gerard"], ["tous"] (les habitants nommés) ou ["passants"] (les anonymes). Un choix :
 ##   {texte, ton, reponse, effets: {sympathie, confiance, dette, popularite, budget, autres: {habitant: n}},
-##    promesse: {id, jours, tenue_si: {quete | etape | sujet}}, tient: id (ou [ids]) de promesse, quete: id, suite: id}
+##    promesse: {id, jours, tenue_si: {quete | etape | sujet}}, tient: id (ou [ids]) de promesse, quete: id, evenement: nom (pour une quête), suite: id}
 ## ton : l'événement du moteur de relations joué d'abord (TONS) ; il porte les souvenirs, les rumeurs et les goûts.
 ## si : conditions (toutes vraies) : voir `matches`.
 ##
@@ -89,7 +89,7 @@ static func concerns(entry: Dictionary, resident: String) -> bool:
 ##   heure_min / heure_max (heure_min > heure_max : à cheval sur minuit)   nuit: true/false   jour_min
 ##   etapes: ["financer", …] (étape en cours du rond-point, « fini » après l'inauguration)   etape_min: "baliser"
 ##   avis: ["pour", "hesite", "contre"]   apres: id (sujet déjà abordé)   pas_apres: id
-##   quete_finie / quete_pas_finie: id   promesse: id (en cours)   promesse_tenue / promesse_rompue: id
+##   quete_finie / quete_pas_finie: id   quete_etape: "quete:etape"   promesse: id (en cours)   promesse_tenue / promesse_rompue: id
 ##   week_end: true/false   saison: ["projet", …]
 static func matches(cond: Dictionary, ctx: Dictionary) -> bool:
 	for k: String in cond:
@@ -138,6 +138,9 @@ static func matches(cond: Dictionary, ctx: Dictionary) -> bool:
 					return false
 			"pas_apres":
 				if (ctx.get("vus", {}) as Dictionary).has(str(v)):
+					return false
+			"quete_etape":  # une quête secondaire en est à cette étape : « poules_sylvie:merci »
+				if not (ctx.get("etapes_quetes", []) as Array).has(str(v)):
 					return false
 			"quete_finie":
 				if not (ctx.get("quetes_finies", []) as Array).has(str(v)):
@@ -253,12 +256,20 @@ func context(resident: String, place: int) -> Dictionary:
 	ctx["etape"] = step
 	ctx["etape_index"] = STEPS.find(step)
 	var finished := []
+	var at_step := []
 	var sq := SideQuests.current()
 	if sq != null:
 		for id: String in sq.states:
-			if (sq.states[id] as Dictionary).get("finie", false):
+			var st: Dictionary = sq.states[id]
+			if st.get("finie", false):
 				finished.append(id)
+			else:
+				var steps: Array = sq.defs.get(id, {}).get("etapes", [])
+				var i := int(st.get("etape", -1))
+				if i >= 0 and i < steps.size():
+					at_step.append("%s:%s" % [id, steps[i]["id"]])
 	ctx["quetes_finies"] = finished
+	ctx["etapes_quetes"] = at_step
 	ctx["vus"] = seen.get("%s:%d" % [resident, place], {})
 	var open := []
 	for p: Dictionary in promises:
@@ -435,6 +446,8 @@ func apply(c: Dictionary, resident: String, place: int) -> void:
 			_settle(str(id), place, true)
 	if c.has("quete") and SideQuests.current() != null:
 		SideQuests.current().discover(str(c["quete"]))
+	if c.has("evenement") and QuestEngine.current() != null:  # une réponse qui fait avancer une quête (ticket #205)
+		QuestEngine.current().notify(str(c["evenement"]))
 
 
 ## Hôte : une promesse est tenue (ou rompue) : l'habitant s'en souvient.
