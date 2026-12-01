@@ -3,6 +3,19 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Le tutoriel (ticket #217)
+
+**Retour de l'auteur** : « on est lâché dans le jeu, on n'a aucune idée de l'interface ; un mini tuto, la quête des
+prospectus serait parfaite ».
+
+**Fait**
+- `Tutorial` (local, `data/tutoriel.json`, 12 étapes) : un « mode d'emploi » (carte papeterie en bas à gauche) présente
+  l'éphéméride, le pense-bête, la fiche budget et popularité, le défi secret (une flèche vers chacun), puis fait faire
+  la première étape du rond-point : prendre une feuille sur le banc (repère ▼ dans le village), la lire (V), la poser
+  sur une boîte aux lettres, parler à un habitant, lui remettre une feuille, ouvrir le carnet. Chaque étape passe
+  quand c'est fait (ou Entrée pour les explications). Échap le passe ; fait, il ne revient pas.
+- Il démarre après la cinématique, la première fois. Captures 86 et 87, un test des données.
+
 ## 01/12/2026 · Plein écran (ticket #215)
 
 **Retour de l'auteur** : « la fenêtre est toute petite ». Le jeu démarre en plein écran (sans bordure) ; F11 bascule
