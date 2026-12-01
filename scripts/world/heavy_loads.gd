@@ -288,46 +288,18 @@ func _player(peer: int) -> Player:
 	return null
 
 
-# ---------------------------------------------------------------- les formes (visuel B : volumes peints)
+# ---------------------------------------------------------------- les formes (le kit Blender : tools/kit/charges.py)
 
 func _build(form: String) -> Node3D:
 	var g := Node3D.new()
 	g.name = "Charge_" + form
 	var L := length_of(form)
-	match form:
-		"piano":
-			Shapes.cbox(g, Vector3(L, 1.1, 0.55), Vector3(0, 0.55, 0), Color("2b2321"), 0.04)
-			Shapes.cbox(g, Vector3(L * 0.9, 0.06, 0.22), Vector3(0, 0.72, 0.36), Palette.WHITE, 0.01)
-			for i in 9:
-				Shapes.cbox(g, Vector3(0.05, 0.03, 0.12), Vector3(-L * 0.4 + i * L * 0.1, 0.77, 0.34), Color("2b2321"), 0.005)
-			Shapes.cbox(g, Vector3(0.3, 0.32, 0.03), Vector3(0, 0.98, 0.29), Palette.WOOD, 0.01)  # le pupitre
-		"armoire":
-			Shapes.cbox(g, Vector3(L, 1.9, 0.6), Vector3(0, 0.95, 0), Palette.WOOD_DARK, 0.04)
-			for s: float in [-1.0, 1.0]:
-				Shapes.cbox(g, Vector3(L * 0.46, 1.7, 0.04), Vector3(s * L * 0.245, 0.95, 0.31), Palette.WOOD, 0.02)
-				Shapes.sphere(g, 0.04, Vector3(s * 0.06, 1.0, 0.35), Palette.YELLOW)
-		"table":
-			Shapes.cbox(g, Vector3(L, 0.08, 0.9), Vector3(0, 0.74, 0), Palette.WOOD, 0.02)
-			for x: float in [-1.0, 1.0]:
-				for z: float in [-1.0, 1.0]:
-					Shapes.cbox(g, Vector3(0.07, 0.7, 0.07), Vector3(x * (L / 2.0 - 0.12), 0.35, z * 0.36), Palette.WOOD_DARK, 0.01)
-		"tronc":  # le tronc scié (kit Blender, ticket #214)
-			var t := Models.instance("tronc_scie", false)
-			t.position.y = -0.02
-			g.add_child(t)
-		"panneau":
-			Shapes.cbox(g, Vector3(L, 0.9, 0.06), Vector3(0, 0.75, 0), Palette.WHITE, 0.02)
-			Shapes.cbox(g, Vector3(L * 0.9, 0.1, 0.07), Vector3(0, 1.1, 0), Palette.BLUE, 0.01)
-			for s: float in [-1.0, 1.0]:
-				Shapes.cbox(g, Vector3(0.06, 0.3, 0.06), Vector3(s * L * 0.4, 0.15, 0), Palette.METAL, 0.01)
-		"canape":
-			Shapes.cbox(g, Vector3(L, 0.45, 0.85), Vector3(0, 0.3, 0), Color("9b6fa8"), 0.06)
-			Shapes.cbox(g, Vector3(L, 0.5, 0.2), Vector3(0, 0.7, -0.33), Color("9b6fa8"), 0.06)
-			for s: float in [-1.0, 1.0]:
-				Shapes.cbox(g, Vector3(0.18, 0.35, 0.85), Vector3(s * (L / 2.0 - 0.09), 0.6, 0), Color("86599a"), 0.05)
-		_:
-			Shapes.cbox(g, Vector3(0.6, 1.4, 0.6), Vector3(0, 0.7, 0), Palette.STONE, 0.05)
-			Shapes.sphere(g, 0.3, Vector3(0, 1.65, 0), Palette.STONE)
+	var kit := "tronc_scie" if form == "tronc" else "charge_" + form  # le kit Blender (ticket #214)
+	var m := Models.instance(kit, false)
+	if form == "tronc":
+		m.position.y = -0.02
+	g.add_child(m)
 	for s: float in [-1.0, 1.0]:  # les deux bouts à saisir : deux poignées jaunes
 		Shapes.cbox(g, Vector3(0.08, 0.06, 0.3), Vector3(s * (L / 2.0 + 0.04), 0.6, 0), Palette.YELLOW, 0.02)
 	return g
+

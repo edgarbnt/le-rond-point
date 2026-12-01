@@ -339,40 +339,29 @@ func _build_interior() -> void:
 	# secrétariat
 	var gap := 0.004  # chaque meuble est posé, sans traverser son voisin (ticket #167)
 	# le comptoir laisse un passage à gauche (77 cm) : on peut passer derrière, côté secrétaire (ticket #178)
-	box(Vector3(1.5, 0.95, 0.42), Vector3(0.3, 0.475, -6.85), Palette.WOOD, true)
-	box(Vector3(1.6, 0.05, 0.5), Vector3(0.3, 0.975 + gap, -6.85), Color("e3cda5"))
+	_solid(Vector3(1.5, 0.95, 0.42), Vector3(0.3, 0.475, -6.85))
+	_furniture("comptoir_mairie", Vector3(0.3, 0, -6.85))  # le comptoir, son plateau, le tamponnier (kit Blender)
 	prop_floor(Vector3(1.6, 0.05, 0.5), Vector3(0.3, 0.975 + gap, -6.85))  # les chemises (data/objets.json) se posent sur le comptoir
-	box(Vector3(0.4, 0.3, 0.3), Vector3(0.62, 1.15 + 2.0 * gap, -6.95), Palette.METAL)
 	_closed_sign(gap)
 	_build_mail_trays()
 	# ordinateur (la plateforme en ligne)
-	box(Vector3(0.55, 0.75, 0.85), Vector3(-0.97, 0.375, -5.2), Palette.WOOD, true)
+	_solid(Vector3(0.55, 0.75, 0.85), Vector3(-0.97, 0.375, -5.2))
+	_furniture("bureau_ordinateur", Vector3(-0.97, 0, -5.2))
 	prop_floor(Vector3(0.55, 0.02, 0.85), Vector3(-0.97, 0.74, -5.2))  # un document posé ici est déposé en ligne (Mail)
 	var screen_y := 0.75 + 0.17 + gap  # l'écran posé sur le bureau, la dalle contre sa face avant
 	box(Vector3(0.06, 0.34, 0.5), Vector3(-1.1, screen_y, -5.2), Color("2a2f3a"))
 	computer = box(Vector3(0.03, 0.28, 0.44), Vector3(-1.07 + 0.015 + gap, screen_y, -5.2), Color("8fc4e8"))
 	# salle du conseil
-	box(Vector3(0.8, 0.72, 1.8), Vector3(-2.4, 0.36, -7.25), Palette.WOOD, true)  # on en fait le tour (ticket #178)
+	_solid(Vector3(0.8, 0.72, 1.8), Vector3(-2.4, 0.36, -7.25))  # on en fait le tour (ticket #178)
+	_furniture("table_conseil", Vector3(-2.4, 0, -7.25))
 	# les conseillers assis autour de la table : data/habitants.json (Gérard, Monique, Nadia, un conseiller)
-	var marianne := Node3D.new()  # Marianne sur son socle : un objet
-	marianne.name = "Marianne"
-	add_child(marianne)
-	DecorCheck.weld(marianne)
-	box(Vector3(0.4, 0.9, 0.4), Vector3(-3.05, 0.45, -8.6), Color("e9e1d2"), true, marianne)
-	box(Vector3(0.3, 0.3, 0.2), Vector3(-3.05, 1.05, -8.6), Palette.WHITE, false, marianne)
-	box(Vector3(0.2, 0.24, 0.2), Vector3(-3.05, 1.32, -8.6), Palette.WHITE, false, marianne)
-	box(Vector3(0.26, 0.06, 0.22), Vector3(-3.05, 1.455, -8.61), Palette.ROOF, false, marianne)
+	_solid(Vector3(0.4, 0.9, 0.4), Vector3(-3.05, 0.45, -8.6))
+	_furniture("marianne", Vector3(-3.05, 0, -8.6)).name = "Marianne"  # Marianne sur sa colonne
 	# bureau du maire
-	box(Vector3(0.95, 0.75, 0.6), Vector3(2.4, 0.375, -7.45), Palette.WOOD_DARK, true)  # on passe derrière (#178)
+	_solid(Vector3(0.95, 0.75, 0.6), Vector3(2.4, 0.375, -7.45))  # on passe derrière (#178)
+	_furniture("bureau_maire", Vector3(2.4, 0, -7.45))
 	npc("maire", Vector3(2.4, 0, -8.15), 0.0, Color("2f3a5c"), Color("c9c2b8"), {"sash": true, "pants": Color("2f3a5c"), "hair_style": "sides"})
-	var flag_node := Node3D.new()  # le drapeau du bureau, sur sa hampe, loin du mur : un objet
-	flag_node.name = "Drapeau du maire"
-	add_child(flag_node)
-	DecorCheck.weld(flag_node)
-	cylinder(0.02, 0.02, 1.5, 6, Vector3(2.85, 0.75 + gap, -8.6), Color("d6c9a8"), flag_node)
-	var flag := [Palette.BLUE, Palette.WHITE, Palette.RED]
-	for i in 3:
-		box(Vector3(0.14, 0.32, 0.02), Vector3(2.94 + i * 0.14, 1.3, -8.6), flag[i], false, flag_node)
+	_furniture("drapeau_bureau", Vector3(2.85, 0, -8.6)).name = "Drapeau du maire"  # sur sa hampe, loin du mur
 	for info: Array in [["SECRÉTARIAT", Vector3(0, 1.9, -7.4)], ["SALLE DU CONSEIL", Vector3(-2.4, 1.9, -8.2)],
 			["BUREAU DU MAIRE", Vector3(2.4, 1.9, -8.4)], ["ORDINATEUR", Vector3(-1.0, 1.5, -5.2)], ["COURRIER", Vector3(1.35, 1.35, -6.9)]]:
 		var l := label(info[0], info[1], 40, Color.WHITE)
@@ -382,6 +371,14 @@ func _build_interior() -> void:
 		l.outline_modulate = Color("2d55a5")
 		l.visible = false
 		room_labels.append(l)
+
+
+## Un meuble du kit Blender (tools/kit/interieurs.py), posé au sol ; sa collision est déclarée à part (_solid).
+func _furniture(model: String, at: Vector3) -> Node3D:
+	var m := Models.instance(model)
+	m.position = at
+	add_child(m)
+	return m
 
 
 ## La salle des fêtes, au bord de la RD 12 : un préau ouvert vers la route (murs bas, pas de toit : on voit dedans

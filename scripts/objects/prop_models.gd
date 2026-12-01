@@ -1,6 +1,6 @@
 class_name PropModels
 extends RefCounted
-## Apparence des objets qu'on manipule (piste H : volumes cubiques, matière peinte, sans contour).
+## Apparence des objets qu'on manipule : le kit Blender (ticket #214), sauf la chemise et les boules.
 ## Tailles à l'échelle des personnages à grosse tête : une chemise doit se lire à la distance de la caméra.
 
 const KINDS := ["chemise", "tampon", "stylo", "chaise", "boule", "cochonnet", "boulette", "tuyau", "echelle", "chat", "cone", "bordure", "fleurs", "poule"]
@@ -93,147 +93,27 @@ static func family_color(family: String) -> Color:
 
 
 ## Le modèle de l'objet, centré sur sa boîte de collision. Le volume principal s'appelle « Corps ».
+## Les objets faits dans le kit Blender (tools/kit/objets.py, chantier.py) : type -> modèle.
+const KIT := {"tampon": "objet_tampon", "stylo": "objet_stylo", "chaise": "objet_chaise", "tuyau": "objet_tuyau",
+	"echelle": "objet_echelle", "chat": "objet_chat", "poule": "objet_poule", "cone": "cone", "bordure": "bordure",
+	"fleurs": "jardiniere_ilot"}
+
+
 static func build(kind: String, family := DEFAULT_FAMILY) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Modele"
-	match kind:
-		"tampon":
-			_build_stamp(root)
-		"stylo":
-			_build_pen(root)
-		"chaise":
-			_build_chair(root)
-		"boule", "cochonnet", "boulette":
-			_build_ball(root, kind)
-		"tuyau":
-			_build_hose(root)
-		"echelle":
-			_build_ladder(root)
-		"chat":
-			_build_cat(root)
-		"cone":
-			_build_cone(root)
-		"bordure":
-			_piece(root, size("bordure"), Vector3.ZERO, Palette.STONE.lightened(0.2)).name = "Corps"
-		"fleurs":
-			_build_planter(root)
-		"poule":
-			_build_hen(root)
-		_:
-			_build_folder(root, family)
+	if KIT.has(kind):
+		var s := size(kind)
+		var body := _box(root, "Corps", s, Vector3.ZERO, Palette.WOOD)  # la boîte de référence (invisible)
+		body.visible = false
+		var m := Models.instance(KIT[kind], false)
+		m.position.y = -s.y / 2.0  # le modèle est posé sur z = 0 : on le centre sur sa boîte
+		root.add_child(m)
+	elif kind in BALLS:
+		_build_ball(root, kind)
+	else:
+		_build_folder(root, family)
 	return root
-
-
-## Le tuyau compteur : un long boudin noir, un petit boîtier orange au bout.
-static func _build_hose(root: Node3D) -> void:
-	var s := size("tuyau")
-	var m := MeshInstance3D.new()
-	m.name = "Corps"
-	var mesh := BoxMesh.new()
-	mesh.size = s
-	m.mesh = mesh
-	m.material_override = Painted.material(Color("2a2118"))
-	root.add_child(m)
-	var b := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.14, 0.09, 0.12)
-	b.mesh = bm
-	b.material_override = Painted.material(Palette.ORANGE)
-	b.position = Vector3(0, 0.02, s.z / 2.0)
-	root.add_child(b)
-
-
-## L'échelle : deux montants et des barreaux, en bois.
-static func _build_ladder(root: Node3D) -> void:
-	var s := size("echelle")
-	var body := _piece(root, Vector3(s.x, 0.02, s.z), Vector3(0, -0.02, 0), Palette.WOOD)
-	body.name = "Corps"
-	body.visible = false  # « Corps » : la boîte de référence ; on voit les montants et les barreaux
-	for x: float in [-s.x / 2.0 + 0.03, s.x / 2.0 - 0.03]:
-		_piece(root, Vector3(0.05, s.y, s.z), Vector3(x, 0, 0), Palette.WOOD)
-	for i in 7:
-		_piece(root, Vector3(s.x - 0.06, 0.03, 0.04), Vector3(0, 0, -s.z / 2.0 + 0.2 + i * (s.z - 0.4) / 6.0), Palette.WOOD_DARK)
-
-
-## Une jardinière : un bac de terre cuite, du feuillage, trois fleurs (comme celles de l'îlot, Chantier).
-static func _build_planter(root: Node3D) -> void:
-	var s := size("fleurs")
-	_piece(root, Vector3(s.x, 0.16, s.z), Vector3(0, -s.y / 2.0 + 0.08, 0), Palette.ROOF).name = "Corps"
-	_piece(root, Vector3(s.x - 0.04, 0.1, s.z - 0.04), Vector3(0, -s.y / 2.0 + 0.2, 0), Palette.LEAVES[0])
-	var colors := [Palette.RED, Palette.YELLOW, Palette.WHITE]
-	for k in 3:
-		var a := TAU * k / 3.0
-		_piece(root, Vector3(0.07, 0.07, 0.07), Vector3(cos(a) * 0.07, -s.y / 2.0 + 0.27, sin(a) * 0.07), colors[k])
-
-
-## Un cône de chantier : un socle noir, le cône orange arrondi, une bande blanche (comme ceux du carrefour).
-static func _build_cone(root: Node3D) -> void:
-	var s := size("cone")
-	var base := _piece(root, Vector3(s.x, 0.04, s.z), Vector3(0, -s.y / 2.0 + 0.02, 0), Color("2a2118"))
-	base.name = "Corps"
-	var cone := MeshInstance3D.new()
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 0.03
-	mesh.bottom_radius = 0.13
-	mesh.height = s.y - 0.04
-	mesh.radial_segments = 12
-	cone.mesh = mesh
-	cone.material_override = Painted.material(Palette.ORANGE)
-	cone.position = Vector3(0, 0.02, 0)
-	root.add_child(cone)
-	var band := MeshInstance3D.new()
-	var bm := CylinderMesh.new()
-	bm.top_radius = 0.075
-	bm.bottom_radius = 0.09
-	bm.height = 0.07
-	bm.radial_segments = 12
-	band.mesh = bm
-	band.material_override = Painted.material(Palette.WHITE)
-	band.position = Vector3(0, 0.06, 0)
-	root.add_child(band)
-
-
-## Pompon, le chat de Mme Clocher : un corps, une tête, deux oreilles, une queue (cubes peints).
-static func _build_cat(root: Node3D) -> void:
-	var fur := Palette.ORANGE.lightened(0.1)
-	var body := _piece(root, Vector3(0.26, 0.15, 0.16), Vector3(-0.03, -0.02, 0), fur)
-	body.name = "Corps"
-	_piece(root, Vector3(0.14, 0.13, 0.14), Vector3(0.14, 0.05, 0), fur)  # tête
-	_piece(root, Vector3(0.02, 0.06, 0.1), Vector3(0.215, 0.04, 0), Palette.WHITE)  # museau
-	for z: float in [-0.04, 0.04]:
-		_piece(root, Vector3(0.04, 0.05, 0.03), Vector3(0.14, 0.135, z), fur.darkened(0.1))  # oreilles
-		_piece(root, Vector3(0.012, 0.025, 0.02), Vector3(0.212, 0.075, z), Palette.INK)  # yeux
-	for x: float in [-0.12, 0.06]:
-		for z: float in [-0.05, 0.05]:
-			_piece(root, Vector3(0.04, 0.06, 0.04), Vector3(x, -0.1, z), fur)  # pattes
-	var tail := _piece(root, Vector3(0.04, 0.16, 0.04), Vector3(-0.17, 0.06, 0), fur.darkened(0.1))
-	tail.rotation.z = 0.5
-
-
-## Une poule (ticket #205) : un corps blanc, une crête rouge, un bec jaune, de petites pattes.
-static func _build_hen(root: Node3D) -> void:
-	var body := _piece(root, Vector3(0.22, 0.16, 0.16), Vector3(-0.02, -0.02, 0), Palette.WHITE)
-	body.name = "Corps"
-	_piece(root, Vector3(0.1, 0.12, 0.1), Vector3(0.1, 0.08, 0), Palette.WHITE)  # tête
-	_piece(root, Vector3(0.06, 0.05, 0.02), Vector3(0.1, 0.16, 0), Palette.RED)  # crête
-	_piece(root, Vector3(0.05, 0.03, 0.04), Vector3(0.17, 0.07, 0), Palette.YELLOW)  # bec
-	_piece(root, Vector3(0.012, 0.02, 0.012), Vector3(0.155, 0.1, 0.035), Palette.INK)  # œil
-	_piece(root, Vector3(0.012, 0.02, 0.012), Vector3(0.155, 0.1, -0.035), Palette.INK)
-	var tail := _piece(root, Vector3(0.06, 0.1, 0.12), Vector3(-0.14, 0.05, 0), Palette.WHITE.darkened(0.08))
-	tail.rotation.z = -0.5
-	for z: float in [-0.04, 0.04]:
-		_piece(root, Vector3(0.02, 0.05, 0.02), Vector3(0.0, -0.11, z), Palette.YELLOW)  # pattes
-
-
-static func _piece(root: Node3D, s: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
-	var m := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = s
-	m.mesh = mesh
-	m.material_override = Painted.material(color)
-	m.position = pos
-	root.add_child(m)
-	return m
 
 
 ## Boule de pétanque (métal), cochonnet (bois), boulette de papier : des cubes un peu arrondis (piste H).
@@ -275,39 +155,6 @@ static func _build_folder(root: Node3D, family: String) -> void:
 	picto.material_override = m
 	picto.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(picto)
-
-
-## Tampon encreur : semelle en caoutchouc encrée, socle, col et pommeau en bois.
-static func _build_stamp(root: Node3D) -> void:
-	var s := size("tampon")
-	var bottom := -s.y / 2.0
-	_box(root, "Encre", Vector3(s.x - 0.01, 0.014, s.z - 0.01), Vector3(0, bottom + 0.007, 0), Palette.STAMP_INK)
-	_box(root, "Corps", Vector3(s.x, 0.045, s.z), Vector3(0, bottom + 0.036, 0), Palette.WOOD_DARK)
-	_box(root, "Col", Vector3(0.035, 0.05, 0.035), Vector3(0, bottom + 0.083, 0), Palette.WOOD)
-	_box(root, "Pommeau", Vector3(0.075, 0.055, 0.065), Vector3(0, bottom + 0.133, 0), Palette.WOOD)
-
-
-## Chaise de bureau à roulettes : piétement en étoile, roulettes, vérin, assise et dossier rembourrés.
-static func _build_chair(root: Node3D) -> void:
-	var bottom := -size("chaise").y / 2.0
-	var fabric := Palette.BLUE.darkened(0.25)
-	for a in [0.0, PI / 2.5, PI * 2 / 2.5, PI * 3 / 2.5, PI * 4 / 2.5]:  # cinq branches
-		var branch := _box(root, "Branche", Vector3(0.05, 0.04, 0.26), Vector3(0, bottom + 0.07, 0), Palette.METAL)
-		branch.rotation.y = a
-		branch.position += Vector3(sin(a), 0, cos(a)) * 0.13
-		_box(root, "Roulette", Vector3(0.05, 0.05, 0.05), Vector3(sin(a) * 0.24, bottom + 0.025, cos(a) * 0.24), Palette.INK)
-	_box(root, "Verin", Vector3(0.05, 0.26, 0.05), Vector3(0, bottom + 0.22, 0), Palette.METAL)
-	_box(root, "Corps", Vector3(0.48, 0.09, 0.48), Vector3(0, bottom + SEAT_HEIGHT - 0.045, 0), fabric)
-	_box(root, "Dossier", Vector3(0.44, 0.42, 0.08), Vector3(0, bottom + SEAT_HEIGHT + 0.25, -0.22), fabric)
-	_box(root, "Tige", Vector3(0.05, 0.1, 0.04), Vector3(0, bottom + SEAT_HEIGHT + 0.02, -0.2), Palette.METAL)
-
-
-## Stylo à bille : corps bleu, capuchon plus foncé, pointe métal.
-static func _build_pen(root: Node3D) -> void:
-	var s := size("stylo")
-	_box(root, "Corps", Vector3(s.x * 0.72, s.y, s.z), Vector3(-s.x * 0.06, 0, 0), Palette.PEN_BLUE)
-	_box(root, "Capuchon", Vector3(s.x * 0.22, s.y * 1.1, s.z * 1.1), Vector3(s.x * 0.39, 0, 0), Palette.PEN_BLUE.darkened(0.35))
-	_box(root, "Pointe", Vector3(s.x * 0.06, s.y * 0.6, s.z * 0.6), Vector3(-s.x * 0.45, 0, 0), Palette.METAL)
 
 
 static func _box(parent: Node3D, label: String, box_size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
