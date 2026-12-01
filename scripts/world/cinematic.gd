@@ -11,15 +11,25 @@ extends Node3D
 
 signal finished
 
-const CAR_POS := Vector3(7.7, 0.0, 6.4)  ## au STOP de la VC 3, en venant du nord (vers -z)
+const STOP_Z := 6.4  ## le STOP de la VC 3 (on vient du nord, vers -z)
+const ROAD_X := 7.7  ## l'axe de la VC 3
+const QUEUE_GAP := 4.4  ## d'une voiture à l'autre dans la file
+const QUEUE := 3  ## voitures devant la leur (ticket #218 : on voit le bouchon)
+const CAR_POS := Vector3(ROAD_X, 0.0, STOP_Z + QUEUE * QUEUE_GAP)  ## leur voiture, au bout de la file
+const ARRIVE_FROM := 30.0  ## d'où arrive leur voiture (z)
+const QUEUE_COLORS := [Color("c8553d"), Color("e9e1d2"), Color("6aa36f"), Color("d9a441")]
+const SHOTS := ["large", "arrivee", "stop", "file"]  ## les plans d'ouverture (ticket #218)
 const SKIP_HOLD := 1.0  ## secondes de touche d'action maintenue pour passer
-const FOG := 0.045  ## brouillard en plus
+const FOG := 0.012  ## un peu de brume du matin : on doit voir la file (ticket #218)
 const LINES := ["voiture_1", "voiture_2", "voiture_3", "voiture_4", "voiture_5", "voiture_6", "voiture_7"]
 ## Qui dit chaque réplique (place dans la voiture : 0 conducteur, 1 passager, 2 et 3 à l'arrière).
 const SPEAKERS := {"voiture_1": 0, "voiture_2": 3, "voiture_3": 1, "voiture_4": 2, "voiture_5": 0, "voiture_6": 2, "voiture_7": 3}
 
 var people: Array[PersonModel] = []  ## maire (conducteur), adjoint, secrétaire, agent
 var vehicles: Array[Node3D] = []
+var car: Node3D  ## leur voiture
+var queue_cars: Array[Node3D] = []  ## la file devant eux
+var _follow := false  ## (travelling) la caméra suit leur voiture
 var camera: Camera3D
 var step := ""  ## étape en cours (tests, captures) : « stop », « dialogue », « titre », « fin »
 var line_index := -1
@@ -50,26 +60,79 @@ func _ready() -> void:
 func play(ambiance: Ambiance = null, from := "") -> void:
 	_previous_camera = get_viewport().get_camera_3d()
 	camera.current = true
+	if Dialogue.current() != null:  # le village se tait : on n'entend que la voiture (ticket #218)
+		Dialogue.clear()
+		Dialogue.current().muted = true
 	_ambiance = ambiance
 	if _ambiance != null:
 		_ambiance.extra_fog = FOG
 	if from == "titre":
 		_run_title()
-	else:
+	elif SHOTS.has(from):
+		_opening(SHOTS.find(from))
+	elif from != "":
+		car.position = CAR_POS
 		_run(maxi(LINES.find(from), 0))
+	else:
+		_opening(-1)
 
 
-func _run(first := 0) -> void:
-	step = "stop"
-	if first == 0:
+## L'ouverture (ticket #218) : on voit le bouchon avant d'entendre qui que ce soit. Plan large de la file au carrefour,
+## leur voiture qui arrive et freine au bout, le STOP où rien ne passe (klaxons), la file qui avance d'un mètre.
+## `first` : commencer à ce plan (captures) ; -1 : depuis le carton de date.
+func _opening(first: int) -> void:
+	step = "ouverture"
+	if first < 0:
 		var state := get_tree().get_first_node_in_group("etat_partie") as GameState
 		var d := state.story_date(OPENING_DATE) if state != null else OPENING_DATE  # à la date réelle (ticket #117)
 		var text := GameState.long_date(d)
 		Interface.show_ellipse("%s, 7h52" % (text.left(1).to_upper() + text.substr(1)))  # « Lundi 2 février 2026, 7h52 »
 		await _wait(2.6)
 		Interface.show_ellipse("")
-		_send(0, 0.0)  # un tracteur passe…
+		first = 0
+	car.position = Vector3(ROAD_X, 0, ARRIVE_FROM)
+	if first <= 0 and not _done:  # 1. plan large, de haut : la file arrêtée jusqu'au STOP, un tracteur qui se traîne
+		step = "large"
+		_send(0, 0.0)
+		_shot(Vector3(ROAD_X + 3.6, 3.4, STOP_Z + QUEUE * QUEUE_GAP + 3.5), Vector3(ROAD_X - 0.3, 0.4, STOP_Z - 0.5))
+		await _wait(1.4)
+		_honk(queue_cars[0].position, "TÛÛÛT !")
+		await _wait(1.0)
+		_honk(queue_cars[2].position, "Pouêt.")
+		await _wait(1.4)
+	if first <= 1 and not _done:  # 2. leur voiture arrive, et freine au bout de la file
+		step = "arrivee"
+		_follow = true
+		var t := create_tween()
+		t.tween_property(car, "position", CAR_POS, 3.4 * time_scale).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		await _wait(3.8)
+		_follow = false
+	car.position = CAR_POS
+	if first <= 2 and not _done:  # 3. au STOP : rien ne passe ; la voiture de tête klaxonne ; un camion, puis un tracteur
+		step = "stop"
+		_shot(Vector3(ROAD_X + 1.5, 1.9, STOP_Z + 3.8), Vector3(ROAD_X - 2.0, 0.6, STOP_Z - 3.0))
+		_send(1, 0.0)
+		await _wait(1.0)
+		_honk(queue_cars[0].position, "TÛÛÛÛT !")
+		await _wait(1.6)
+		_send(2, 0.0)
+		await _wait(1.4)
+	if first <= 3 and not _done:  # 4. de derrière : la file avance d'un mètre… et s'arrête. Eux aussi.
+		step = "file"
+		_shot(CAR_POS + Vector3(1.6, 2.2, 5.5), Vector3(ROAD_X, 0.6, STOP_Z + 2.0))
+		await _wait(0.8)
+		var t := create_tween().set_parallel(true)
+		for c: Node3D in queue_cars + [car]:
+			t.tween_property(c, "position:z", c.position.z - 1.0, 0.7 * time_scale).set_trans(Tween.TRANS_SINE)
+		await _wait(1.6)
+		_honk(car.position + Vector3(0, 0, 1.5), "…")
 		await _wait(1.2)
+	if not _done:
+		_run(0)
+
+
+func _run(first := 0) -> void:
+	step = "stop"
 	for i in range(first, LINES.size()):
 		if _done:
 			return
@@ -82,7 +145,7 @@ func _run(first := 0) -> void:
 				p.rotation.y = atan2(to.x, to.z)  # vers la secrétaire, à l'arrière
 			await _wait(1.0)
 		if LINES[i] == "voiture_5":
-			_send(1, 0.0)  # un camion
+			_send(0, 0.0)  # encore un tracteur
 		var speaker := people[SPEAKERS[LINES[i]]]
 		Dialogue.say_line_local(speaker, LINES[i])
 		await _line_done(speaker)
@@ -93,7 +156,7 @@ func _run(first := 0) -> void:
 	await _wait(1.0)
 	var horn := AudioStreamPlayer3D.new()
 	horn.stream = Sounds.honk()
-	horn.position = CAR_POS + Vector3(0, 1, 3)
+	horn.position = car.position + Vector3(0, 1, 3)
 	add_child(horn)
 	horn.play()
 	await _wait(1.2)
@@ -118,6 +181,8 @@ func finish() -> void:
 	step = "fin"
 	Interface.show_ellipse("")
 	Dialogue.clear()
+	if Dialogue.current() != null:
+		Dialogue.current().muted = false
 	_hide_title()
 	if _ambiance != null:
 		_ambiance.extra_fog = 0.0
@@ -137,6 +202,9 @@ func _process(delta: float) -> void:
 	if _hold >= SKIP_HOLD:
 		Log.info("cinematique", "Cinématique passée")
 		finish()
+	if _follow:  # le travelling : on suit leur voiture, de côté, un peu en avant
+		camera.position = car.position + Vector3(-4.2, 1.9, -1.0)
+		camera.look_at(car.position + Vector3(0, 0.7, -2.5))
 	for i in vehicles.size():  # les véhicules lancés traversent le carrefour sur la RD 12
 		var v := vehicles[i]
 		if v.visible:
@@ -207,22 +275,56 @@ func _hide_title() -> void:
 	_title = null
 
 
+## Un plan fixe : la caméra là, qui regarde ça.
+func _shot(at: Vector3, look: Vector3) -> void:
+	camera.position = at
+	camera.look_at(look)
+
+
+## Un klaxon, avec son « TÛÛT ! » qui saute au-dessus de la voiture (ticket #218 : on comprend sans lire).
+func _honk(at: Vector3, text: String) -> void:
+	var horn := AudioStreamPlayer3D.new()
+	horn.stream = Sounds.honk()
+	horn.position = at + Vector3(0, 1, 0)
+	add_child(horn)
+	horn.play()
+	var l := Label3D.new()
+	l.text = text
+	l.font = Fonts.title()
+	l.font_size = 96
+	l.modulate = Palette.RED
+	l.outline_size = 20
+	l.outline_modulate = Color.WHITE
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.position = at + Vector3(0, 2.2, 0)
+	add_child(l)
+	var t := create_tween()
+	l.scale = Vector3.ONE * 0.3
+	t.tween_property(l, "scale", Vector3.ONE, 0.18 * time_scale).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(l, "position:y", l.position.y + 0.6, 1.0 * time_scale)
+	t.parallel().tween_property(l, "modulate:a", 0.0, 1.0 * time_scale)
+	t.tween_callback(l.queue_free)
+	t.tween_callback(horn.queue_free)
+
+
 ## Caméra : derrière la voiture (-1), ou sur la personne qui parle (0 à 3).
 func _place_camera(who: int) -> void:
+	var cp := car.position if car != null else CAR_POS
 	if who < 0:
-		camera.position = CAR_POS + Vector3(-0.5, 2.7, 6.0)
-		camera.look_at(Vector3(7.2, 0.7, 2.8))
+		camera.position = cp + Vector3(-0.5, 2.7, 6.0)
+		camera.look_at(Vector3(ROAD_X - 0.5, 0.7, STOP_Z - 3.6))
 		return
-	var head := people[who].global_position + Vector3(0, 1.2, 0) if people[who].is_inside_tree() else CAR_POS
+	var head := people[who].global_position + Vector3(0, 1.2, 0) if people[who].is_inside_tree() else cp
 	var side := -1.0 if who % 2 == 0 else 1.0  # du côté de celui qui parle
-	camera.position = CAR_POS + Vector3(side * 2.1, 1.35, -2.4)  # à hauteur de tête, par la vitre
+	camera.position = cp + Vector3(side * 2.1, 1.35, -2.4)  # à hauteur de tête, par la vitre
 	camera.look_at(head)
 
 
 # ---------------------------------------------------------------- décor
 
 func _build_car() -> void:
-	var car := Node3D.new()
+	car = Node3D.new()
 	car.name = "Voiture"
 	car.position = CAR_POS
 	# l'avant de la voiture (-z) regarde le carrefour
@@ -245,7 +347,24 @@ func _build_car() -> void:
 		car.add_child(p)
 		people.append(p)
 	people[2].expression = "fier"  # la secrétaire a toujours raison
-	for spec: Array in [["tracteur", Color("6aa36f"), 5.0], ["camion", Color("e9e1d2"), 7.0], ["tracteur", Color("d9a441"), 4.5]]:
+	for k in QUEUE:  # la file : d'autres voitures arrêtées devant eux, jusqu'au STOP
+		var q := Node3D.new()
+		q.name = "File%d" % k
+		q.position = Vector3(ROAD_X, 0, STOP_Z + k * QUEUE_GAP)
+		var qb := Node3D.new()
+		qb.scale = Vector3.ONE * VEHICLE_SCALE
+		q.add_child(qb)
+		VehicleStyle.car(qb, QUEUE_COLORS[k % QUEUE_COLORS.size()])
+		var driver := PersonModel.new()  # un conducteur, qui s'impatiente
+		driver.sitting = true
+		driver.expression = "enerve" if k == 0 else "endormi"
+		var seat: Vector2 = VehicleStyle.CAR_SEATS[0] * VEHICLE_SCALE
+		driver.position = Vector3(seat.x, VehicleStyle.CAR_SEAT_TOP * VEHICLE_SCALE - PersonDetails.HIP * PersonModel.SCALE, seat.y)
+		driver.rotation.y = PI
+		q.add_child(driver)
+		add_child(q)
+		queue_cars.append(q)
+	for spec: Array in [["tracteur", Color("6aa36f"), 2.2], ["camion", Color("e9e1d2"), 4.0], ["tracteur", Color("d9a441"), 2.6]]:
 		var v := Node3D.new()
 		v.name = spec[0]
 		v.position = Vector3(-16, 0, 2.3)

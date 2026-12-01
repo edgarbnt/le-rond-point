@@ -3,6 +3,16 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · La cinématique : voir le bouchon (ticket #218)
+
+**Retour de l'auteur** : « on comprend pas ce qui se passe, ni qu'ils sont arrêtés à un carrefour ; il faudrait les
+voir arriver vers le bouchon, la queue de voitures, différents plans, qu'on comprenne que c'est chiant ».
+
+**Fait** : une ouverture en quatre plans avant les dialogues (inchangés) : plan large de la file de trois voitures
+arrêtées jusqu'au STOP pendant qu'un tracteur se traîne sur la RD 12 (« TÛÛÛT ! », « Pouêt. ») ; travelling sur leur
+voiture qui arrive et freine au bout de la file ; le STOP où rien ne passe (la voiture de tête klaxonne, un camion,
+un tracteur) ; de derrière, la file avance d'un mètre et s'arrête. Moins de brume (on voit la file) ; les bulles du
+village se taisent pendant la cinématique. Captures 88 à 91.
 ## 01/12/2026 · Kit Blender, lot 5 : chantier, objets, quêtes, charges, mairie (ticket #227)
 
 - Dans le kit : le chantier (cônes, bordures, jardinières, massif, fontaine, tas de terre, ruban), les objets portés

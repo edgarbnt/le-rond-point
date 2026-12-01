@@ -22,6 +22,7 @@ const MARGIN := 8.0  ## bord de l'écran
 const GLIDE := 14.0  ## vitesse à laquelle une bulle glisse vers sa place
 
 var chars_per_second := 40.0  ## vitesse de frappe (réglable)
+var muted := false  ## (local) la cinématique se joue : les bulles du village attendent (ticket #218)
 var received_count := 0  ## répliques reçues (même hors de portée de voix) : sert au test de coop
 var _data: Dictionary = {}
 var _queues: Dictionary = {}  ## personnage -> répliques en attente [{header, text}]
@@ -215,7 +216,7 @@ func _broadcast(speaker_path: NodePath, header: String, text: String) -> void:
 	if speaker == null:
 		return
 	received_count += 1
-	if not can_hear(speaker):
+	if muted or not can_hear(speaker):
 		return
 	_show(speaker, header, text)
 
