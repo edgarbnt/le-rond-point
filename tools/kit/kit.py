@@ -42,7 +42,10 @@ def mat(hexc):
     m = bpy.data.materials.get(name)
     if m is None:
         m = bpy.data.materials.new(name)
-        r, g, b = (int(hexc[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+        try:
+            r, g, b = (int(hexc[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+        except ValueError:  # « teinte » : la couleur est donnée par le jeu (un véhicule, ses variantes)
+            r, g, b = 0.6, 0.6, 0.6
         m.diffuse_color = (r, g, b, 1)
     return m
 
@@ -111,7 +114,10 @@ def _side_of(o, box):
     """Le côté du bâtiment le plus proche du centre de cette pièce : avant, arriere, gauche, droite."""
     c = sum((o.matrix_world @ v.co for v in o.data.vertices), Vector()) / max(len(o.data.vertices), 1)
     d = {"avant": abs(c.y - box[0][1]), "arriere": abs(c.y - box[1][1]), "gauche": abs(c.x - box[0][0]), "droite": abs(c.x - box[1][0])}
-    return min(d, key=d.get)
+    side = min(d, key=d.get)
+    if side == "avant":  # la façade, en deux de part et d'autre de la porte (au milieu) : elle ne la bouche pas
+        side += "_g" if c.x < -0.01 else "_d"
+    return side
 
 
 def export(name):

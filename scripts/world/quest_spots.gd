@@ -100,37 +100,26 @@ func _process(delta: float) -> void:
 			_built[k] = _build(str(want[k][0]), want[k][1])
 
 
+## Les décors faits dans le kit Blender (tools/kit/quetes.py, nature.py) : forme -> modèle.
+const KIT := {"nid_de_poule": "nid_de_poule", "haie": "haie", "podium": "podium", "guirlande": "guirlande",
+	"tables": "tables_banquet", "arche": "arche", "enclos": "enclos", "enclos_troue": "enclos_troue",
+	"tronc_couche": "tronc_couche", "rampe": "rampe_planches", "rampe_montee": "rampe", "statue_sale": "statue_sale",
+	"baie_serveur": "cables"}
+
+
 func _build(shape: String, at: Array) -> Node3D:
 	var n := Node3D.new()
 	n.name = shape.capitalize().replace(" ", "")
 	n.position = Vector3(float(at[0]), 0, float(at[1]))
 	add_child(n)
+	var kit: String = KIT.get(shape, "")
+	if kit != "":  # le kit Blender (ticket #214)
+		var m := Models.instance(kit)
+		if shape == "rampe_montee":
+			m.rotation.y = PI / 2.0
+		n.add_child(m)
+		return n
 	match shape:
-		"nid_de_poule":  # un trou sombre dans la route, des éclats de goudron autour
-			_box(n, Vector3(0.7, 0.02, 0.5), Vector3(0, 0.055, 0), Palette.INK.lightened(0.1))
-			for c: Array in [[Vector3(0.42, 0, 0.1), 0.3], [Vector3(-0.38, 0, -0.18), 1.1], [Vector3(0.1, 0, 0.34), 2.0]]:
-				_box(n, Vector3(0.1, 0.03, 0.08), (c[0] as Vector3) + Vector3(0, 0.05, 0), Palette.ROAD.darkened(0.25), c[1])
-		"haie":  # une haie bien trop haute (2,6 m) : le kit Blender (ticket #214)
-			n.add_child(Models.instance("haie"))
-		"podium":  # le podium de la fête : une estrade, deux marches
-			_box(n, Vector3(2.4, 0.4, 1.6), Vector3(0, 0.2, 0), Palette.WOOD)
-			_box(n, Vector3(0.8, 0.2, 0.4), Vector3(0, 0.1, 1.0), Palette.WOOD_DARK)
-			_box(n, Vector3(2.4, 0.12, 0.04), Vector3(0, 0.46, 0.81), Palette.RED)
-		"guirlande":  # une guirlande de fanions entre deux mâts
-			for x: float in [-2.0, 2.0]:
-				_box(n, Vector3(0.08, 2.6, 0.08), Vector3(x, 1.3, 0), Palette.WOOD_DARK)
-			for i in 9:
-				var f := [Palette.BLUE, Palette.WHITE, Palette.RED][i % 3] as Color
-				_box(n, Vector3(0.22, 0.24, 0.02), Vector3(-1.8 + i * 0.45, 2.3 - 0.12 * sin(i / 8.0 * PI), 0), f)
-		"tables":  # deux grandes tables de banquet
-			for z: float in [-0.7, 0.7]:
-				_box(n, Vector3(2.6, 0.74, 0.8), Vector3(0, 0.37, z), Palette.WHITE)
-		"arche":  # l'arche fleurie du mariage
-			for x: float in [-0.9, 0.9]:
-				_box(n, Vector3(0.12, 2.2, 0.12), Vector3(x, 1.1, 0), Palette.WHITE)
-			_box(n, Vector3(1.95, 0.16, 0.14), Vector3(0, 2.25, 0), Palette.WHITE)
-			for i in 7:
-				_box(n, Vector3(0.16, 0.16, 0.16), Vector3(-0.9 + i * 0.3, 2.36, 0), [Palette.RED, Palette.YELLOW, Palette.WHITE][i % 3] as Color)
 		"tracteur_panne":  # le tracteur de Sylvie, en panne au milieu du champ, qui fume
 			var t := Vehicles.build_model("tracteur")
 			t.rotation.y = 0.6
@@ -140,39 +129,6 @@ func _build(shape: String, at: Array) -> Node3D:
 		"lettre":  # une enveloppe oubliée sur le meuble du courrier
 			_box(n, Vector3(0.3, 0.02, 0.2), Vector3(0, 0.83, 0), Palette.PAPER, 0.3)
 			_box(n, Vector3(0.06, 0.022, 0.05), Vector3(0.08, 0.84, 0.05), Palette.RED, 0.3)
-		"enclos", "enclos_troue":  # l'enclos des poules de Sylvie (ticket #205) ; troué : un grand trou dans le grillage
-			for i in 8:
-				var a := i * TAU / 8.0
-				_box(n, Vector3(0.07, 0.8, 0.07), Vector3(cos(a) * 1.6, 0.4, sin(a) * 1.6), Palette.WOOD_DARK)
-			for i in 8:
-				if shape == "enclos_troue" and i == 2:
-					continue
-				var a := (i + 0.5) * TAU / 8.0
-				_box(n, Vector3(1.22, 0.6, 0.02), Vector3(cos(a) * 1.48, 0.42, sin(a) * 1.48), Palette.METAL.lightened(0.45), -a + PI / 2.0)
-			_box(n, Vector3(0.5, 0.4, 0.4), Vector3(0.4, 0.2, -0.5), Palette.WOOD)  # le poulailler
-			_box(n, Vector3(0.56, 0.08, 0.46), Vector3(0.4, 0.44, -0.5), Palette.ROOF)
-		"tronc_couche":  # un arbre tombé en travers de la route (kit Blender, ticket #214)
-			n.add_child(Models.instance("tronc_couche"))
-		"rampe", "rampe_montee":  # la rampe de skate de Kévin : des planches en tas, puis montée
-			if shape == "rampe":
-				for k in 4:
-					_box(n, Vector3(2.0, 0.04, 0.3), Vector3(0, 0.04 + k * 0.05, (k - 1.5) * 0.32), Palette.WOOD, 0.05 * k)
-			else:
-				var r := MeshInstance3D.new()
-				var pm := PrismMesh.new()
-				pm.size = Vector3(2.0, 0.8, 1.6)
-				pm.left_to_right = 1.0
-				r.mesh = pm
-				r.material_override = Painted.material(Palette.WOOD)
-				r.position = Vector3(0, 0.4, 0)
-				r.rotation.y = PI / 2.0
-				n.add_child(r)
-		"statue_sale":  # la statue du fondateur, couverte de mousse et de fientes
-			for k in 5:
-				_box(n, Vector3(0.18, 0.08, 0.16), Vector3(-0.2 + k * 0.1, 1.2 + (k % 2) * 0.3, 0.3), Color("6e8a4c"), k * 0.4)
-		"baie_serveur":  # les câbles qui pendent, derrière l'ordinateur de la mairie
-			for k in 6:
-				_box(n, Vector3(0.03, 0.6 + k * 0.08, 0.03), Vector3(-0.25 + k * 0.1, 0.4, 0), [Palette.BLUE, Palette.RED, Palette.YELLOW][k % 3] as Color)
 		"echelle_posee":  # l'échelle contre le mur
 			var l := PropModels.build("echelle")
 			l.rotation = Vector3(-1.25, 0, 0)
