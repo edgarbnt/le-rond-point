@@ -18,11 +18,12 @@ const ROW_H := 32.0
 const GAP := 8.0
 const MARGIN := Vector2(26, 26)  ## distance au coin bas droit de l'écran
 const MAX_WIDTH := 0.36  ## une ligne ne dépasse pas ce morceau de la largeur de l'écran (le texte s'abrège : « … »)
-const SLIDE := Vector2(28, 0)  ## une ligne arrive de la droite
+const SLIDE := Vector2(0, 10)  ## une ligne arrive d'un peu plus bas (jamais hors de l'écran)
 const PAD_NAMES := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
 	JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB"}
 
 var using_gamepad := false
+var avoid: Array[Control] = []  ## éléments à ne jamais recouvrir (la feuille ouverte) : la liste passe alors à gauche
 var rows: Array[Dictionary] = []  ## ce qui est affiché (voir Interactions.to_rows)
 var _lines := {}  ## clé de ligne -> ActionRow
 
@@ -44,6 +45,7 @@ func set_rows(new_rows: Array) -> void:
 		if not wanted.has(k):
 			var gone: ActionRow = _lines[k]
 			_lines.erase(k)
+			UiAudit.mark(gone, UiAudit.IGNORED)  # elle s'efface : elle ne compte plus (une autre prend sa place)
 			UiMotion.leave(gone, true, SLIDE, true)
 	for k: String in wanted:
 		if not _lines.has(k):
@@ -75,9 +77,19 @@ func _layout() -> void:
 		var line: ActionRow = _lines.get(_key_of(r))
 		if line != null:
 			shown.append(line)
-	var y := screen.y - MARGIN.y - shown.size() * ROW_H - maxf(shown.size() - 1, 0) * GAP
+	var top := screen.y - MARGIN.y - shown.size() * ROW_H - maxf(shown.size() - 1, 0) * GAP
+	var widest := 0.0
 	for line in shown:
-		line.position = Vector2(screen.x - MARGIN.x - line.size.x, y) + UiMotion.offset(line)
+		widest = maxf(widest, line.size.x)
+	var block := Rect2(screen.x - MARGIN.x - widest, top - GAP, widest, screen.y - top)
+	var left := false  # en bas à droite, sauf si cela recouvrirait un élément à éviter : alors en bas à gauche
+	for c in avoid:
+		if c != null and c.is_visible_in_tree() and c.modulate.a > 0.05 and c.get_global_rect().intersects(block):
+			left = true
+	var y := top
+	for line in shown:
+		var x := MARGIN.x if left else screen.x - MARGIN.x - line.size.x
+		line.position = Vector2(x, y) + UiMotion.offset(line)
 		y += ROW_H + GAP
 
 

@@ -107,6 +107,7 @@ func _init() -> void:
 	add_child(arms_indicator)
 	document_view = DocumentView.new()
 	add_child(document_view)
+	action_list.avoid = [document_view]  # la feuille ouverte : la liste des actions passe à gauche
 	ellipse_card = EllipseCard.new()
 	add_child(ellipse_card)
 	secret_post_it = SecretPostIt.new()

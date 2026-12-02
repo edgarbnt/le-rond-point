@@ -28,7 +28,7 @@ func refresh() -> void:
 		text = text.left(text.length() - 2).strip_edges() + "…"
 	size = Vector2(ActionList.PAD.x * 2.0 + key_w + 10.0 + ActionList.spaced_width(text, font), ActionList.ROW_H)
 	pivot_offset = size / 2.0
-	rotation = deg_to_rad(-0.5 if get_index() % 2 == 0 else 0.4)
+	rotation = deg_to_rad(-0.4)  # (le même pour toutes : les lignes restent parallèles, jamais l'une sur l'autre)
 	queue_redraw()
 
 

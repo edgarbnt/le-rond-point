@@ -23,6 +23,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIR="$ROOT/.tools/godot"
 PROJECT="${GODOT_PROJECT:-$ROOT}"  # le projet à lancer (la galerie des PR prend aussi les captures d'un checkout de main)
 BIN="$DIR/Godot_v${GODOT_VERSION}_linux.x86_64"
+# Un port réseau par lancement : deux tests de coop en même temps (copies de travail, agents) ne se mélangent pas.
+export ROND_POINT_PORT="${ROND_POINT_PORT:-$((20000 + RANDOM % 20000))}"
 # Rendu des captures (ticket #249) : le jeu est en Forward+ (Vulkan) ; ici, sans carte graphique, Vulkan est logiciel
 # (lavapipe, paquet mesa-vulkan-drivers, installé au besoin). RENDU=compat : l'ancien rendu OpenGL, plus rapide.
 if [ "${RENDU:-}" = "compat" ]; then
