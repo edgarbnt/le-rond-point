@@ -23,6 +23,8 @@
 - Sons provisoires fabriqués par le code (klaxons, moteurs, carton, fanfare, accord, porte) en attendant Q4.
 - `world/cinematic.gd` supprimé ; `days.cinematic` remplacé par le régisseur « Cinematiques ». La partie scriptée joue
   l'ouverture en accéléré et commence après.
+- Partie scriptée : avec un engin, un point du chantier pas compté (le joueur poussé par un habitant) est refait ; il
+  manquait parfois un point de l'enrobé (« Chapitre 1 : ÉCHEC » une fois sur deux).
 
 ## 02/12/2026 · La liste des actions possibles (ticket #258)
 

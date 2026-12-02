@@ -186,6 +186,22 @@ func _visit(points: Array, stay: float, vehicle: String) -> void:
 			return
 		me.global_position = Vector3(pt.x, 0.1, pt.y)
 		await get_tree().create_timer(stay).timeout
+	# avec un engin : un point pas compté (un habitant passait là et a poussé le joueur) est refait, deux fois au plus
+	var c := Chantier.current()
+	var phase := c.phase if c != null else -1
+	for again in 2:
+		if trip != _trip or vehicle == "" or c == null or c.phase != phase:
+			break
+		await get_tree().create_timer(stay).timeout  # (l'hôte reçoit la position un peu après)
+		if c.phase != phase:
+			break
+		for i in points.size():
+			var me := _me()
+			if me == null or trip != _trip or c.phase != phase:
+				break
+			if not c.done.has(i):
+				me.global_position = Vector3(points[i].x, 0.1, points[i].y)
+				await get_tree().create_timer(stay).timeout
 	if trip == _trip and vehicle != "" and Vehicles.current() != null \
 			and Vehicles.current().driven_by(multiplayer.get_unique_id()) == vehicle:
 		Log.info("scenario", "Trajet fini : le joueur descend de l'engin (%s)" % vehicle)
