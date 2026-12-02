@@ -36,6 +36,8 @@ var extra_fog := 0.0:  ## brouillard en plus (la cinématique d'ouverture, ticke
 		extra_fog = v
 var sun: DirectionalLight3D
 var _sky: ProceduralSkyMaterial
+var sun_gain := 1.0  ## multiplie l'énergie du soleil (réglage du rendu)
+var ambient_gain := 1.0  ## multiplie la lumière ambiante
 var _data: Dictionary = {}
 
 
@@ -98,16 +100,49 @@ func _ready() -> void:
 	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	environment.fog_enabled = true
 	environment.fog_density = 0.006
+	_configure_render()
 	var we := WorldEnvironment.new()
 	we.environment = environment
 	add_child(we)
 	sun = DirectionalLight3D.new()
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 35.0
+	sun.light_angular_distance = 1.2  # pénombre douce (rendu complet)
 	add_child(sun)
 	if season.is_empty():
 		set_season(str(_data.get("saison_par_defaut", "")))
 	_apply_light()
+
+
+## Les effets du rendu complet (ticket #249), choisis sur captures comparées : ombre de contact (SSAO), lumière
+## rebondie (SSIL), halo doux (glow), couleurs un peu plus franches. Sans effet si le jeu retombe sur le rendu OpenGL.
+## Les réglages de qualité (ticket #250) en coupent une partie.
+const RENDER := {
+	"ssao_enabled": true, "ssao_intensity": 2.0, "ssao_radius": 1.5,
+	"ssil_enabled": true, "ssil_intensity": 1.2,
+	"glow_enabled": true, "glow_intensity": 0.5, "glow_bloom": 0.05,
+	"adjustment_enabled": true, "adjustment_saturation": 1.15, "adjustment_contrast": 1.08,
+}
+const SUN_GAIN := 1.35  ## le soleil, plus fort qu'avec l'ancien rendu : ombres franches, volumes lisibles
+const AMBIENT_GAIN := 0.8
+
+
+## Applique RENDER, puis, pour régler l'image à l'œil, les clés de la variable d'environnement AMB_TEST
+## (JSON : propriétés d'Environment, plus « gain_soleil » et « gain_ambiant »).
+func _configure_render() -> void:
+	sun_gain = SUN_GAIN
+	ambient_gain = AMBIENT_GAIN
+	var test: Variant = JSON.parse_string(OS.get_environment("AMB_TEST")) if OS.get_environment("AMB_TEST") != "" else {}
+	var settings := RENDER.duplicate()
+	if test is Dictionary:
+		settings.merge(test, true)
+	for k: String in settings:
+		if k == "gain_soleil":
+			sun_gain = float(settings[k])
+		elif k == "gain_ambiant":
+			ambient_gain = float(settings[k])
+		else:
+			environment.set(k, settings[k])
 
 
 func season_ids() -> Array:
@@ -215,7 +250,7 @@ func _apply_light() -> void:
 		sun.rotation_degrees = Vector3(-maxf(sun_elevation(hour), 8.0), sun_azimuth(hour), 0)
 		var height := clampf(sun_elevation(hour) / 62.0, 0.0, 1.0)  # plus le soleil est bas, plus il est chaud et doux
 		sun.light_color = SUN_BASE * tint * tint
-		sun.light_energy = (0.6 + 0.1 * height) * (0.55 if overcast else 1.0) * fade
+		sun.light_energy = (0.6 + 0.1 * height) * (0.55 if overcast else 1.0) * fade * sun_gain
 	else:
 		sun.rotation_degrees = Vector3(-38.0, 160.0, 0)
 		sun.light_color = MOON_COLOR
@@ -230,7 +265,7 @@ func _apply_light() -> void:
 	_sky.sun_angle_max = 0.0 if overcast or day < 0.5 else 8.0  # pas de disque de soleil par temps couvert ni la nuit
 	environment.ambient_light_color = Color("fff6e8") * tint
 	# la nuit, une lumière ambiante bleutée, assez forte : on doit toujours voir et jouer
-	environment.ambient_light_energy = (0.4 if overcast else 0.32) * lerpf(0.85, 1.0, day)
+	environment.ambient_light_energy = (0.4 if overcast else 0.32) * lerpf(0.85, 1.0, day) * ambient_gain
 	_apply_night(1.0 - day)
 	environment.fog_light_color = horizon
 	environment.fog_density = (0.008 if overcast else 0.006) + extra_fog

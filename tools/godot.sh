@@ -20,6 +20,23 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIR="$ROOT/.tools/godot"
 PROJECT="${GODOT_PROJECT:-$ROOT}"  # le projet à lancer (la galerie des PR prend aussi les captures d'un checkout de main)
 BIN="$DIR/Godot_v${GODOT_VERSION}_linux.x86_64"
+# Rendu des captures (ticket #249) : le jeu est en Forward+ (Vulkan) ; ici, sans carte graphique, Vulkan est logiciel
+# (lavapipe, paquet mesa-vulkan-drivers, installé au besoin). RENDU=compat : l'ancien rendu OpenGL, plus rapide.
+if [ "${RENDU:-}" = "compat" ]; then
+  RENDER=(--rendering-driver opengl3 --rendering-method gl_compatibility)
+else
+  RENDER=(--rendering-driver vulkan)
+fi
+
+ensure_vulkan() {
+  [ "${RENDU:-}" = "compat" ] && return 0
+  ls /usr/share/vulkan/icd.d/lvp_icd*.json >/dev/null 2>&1 && return 0
+  echo "Installation de Vulkan logiciel (mesa-vulkan-drivers)…" >&2
+  local sudo=""; [ "$(id -u)" != "0" ] && sudo="sudo"
+  $sudo apt-get install -y -q mesa-vulkan-drivers >/dev/null 2>&1 \
+    || { $sudo apt-get update -q >/dev/null 2>&1 && $sudo apt-get install -y -q mesa-vulkan-drivers >/dev/null 2>&1; } \
+    || echo "Vulkan logiciel indisponible : relancer avec RENDU=compat" >&2
+}
 
 ensure() {
   if [ ! -x "$BIN" ]; then
@@ -43,7 +60,7 @@ case "$cmd" in
     out="$(realpath -m "${1:-$ROOT/.tools/shot.png}")"; shift || true
     size="${SHOT_SIZE:-1280x720}"  # ex. SHOT_SIZE=1920x1080 tools/godot.sh shot …
     # --fixed-fps : le temps du jeu avance à pas fixe, quelle que soit la vitesse de la machine (captures identiques)
-    xvfb-run -a -s "-screen 0 ${size}x24" "$BIN" --rendering-driver opengl3 --resolution "$size" --fixed-fps 10 \
+    ensure_vulkan; xvfb-run -a -s "-screen 0 ${size}x24" "$BIN" "${RENDER[@]}" --resolution "$size" --fixed-fps 10 \
       --path "$PROJECT" -- --screenshot="$out" "$@" 2>&1 | grep -v -E "ALSA|audio|^\s*at: " || true
     [ -f "$out" ] && echo "Capture : $out" ;;
   decor)
@@ -153,7 +170,7 @@ case "$cmd" in
     logs="$(mktemp -d)"
     if [ -n "${SERIE:-}" ]; then
       mkdir -p "$SERIE"
-      xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 10 --path "$ROOT" -- \
+      ensure_vulkan; xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" "${RENDER[@]}" --resolution 1280x720 --fixed-fps 10 --path "$ROOT" -- \
         --host --scenario=partie-a-deux --sans-cinematique --serie="$(realpath "$SERIE")" --sans-interface >"$logs/hote.txt" 2>&1 &
     else
       "$BIN" --headless --path "$ROOT" -- --host --scenario=partie-a-deux --sans-cinematique >"$logs/hote.txt" 2>&1 &
@@ -219,7 +236,7 @@ case "$cmd" in
     [ -n "${HEURE:-}" ] && args+=(--heure="$HEURE")  # HEURE=22:00 : le chapitre joué de nuit (ticket #199)
     if [ -n "${SERIE:-}" ]; then
       mkdir -p "$SERIE"
-      xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" --rendering-driver opengl3 --resolution 1280x720 --path "$ROOT" -- \
+      ensure_vulkan; xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" "${RENDER[@]}" --resolution 1280x720 --path "$ROOT" -- \
         "${args[@]}" --serie="$(realpath "$SERIE")" >"$logs/hote.txt" 2>&1 &
     else
       "$BIN" --headless --path "$ROOT" -- "${args[@]}" >"$logs/hote.txt" 2>&1 &
@@ -263,7 +280,7 @@ case "$cmd" in
     # la planche catalogue : chaque modèle sous 4 angles (.tools/planche/<modèle>.png), à regarder avant de l'utiliser
     ensure; import
     out="$ROOT/.tools/planche"; mkdir -p "$out"
-    xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" --rendering-driver opengl3 --resolution 960x720 --path "$ROOT" \
+    ensure_vulkan; xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" "${RENDER[@]}" --resolution 960x720 --path "$ROOT" \
       -s res://tools/planche.gd -- "$out" "$@" 2>&1 | grep -E "planche :|SCRIPT ERROR" || true ;;
   export-linux)
     # l'exécutable Linux (ticket #212) : build/linux/le-rond-point.x86_64, et l'archive à partager
