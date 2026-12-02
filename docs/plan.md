@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 02/12/2026 |
 | **Palier en cours** | **Refonte qualité** (décision de l'auteur du 02/12/2026) : grands chantiers Q1 à Q7, voir [`systemes/README.md`](systemes/README.md). L'échéance du 06/12 est abandonnée. |
-| **Prochaine action** | Q1 · Image et sensations : vérifier les captures en Forward+ ici et en CI, puis le rendu, les réglages de qualité, la bibliothèque `Feel` et `UiMotion`, les tests d'interface |
+| **Prochaine action** | Q1 · Image et sensations : vérifier les captures en Forward+ ici et en CI, puis le rendu, les réglages de qualité, la bibliothèque `Feel` et `UiMotion` (tests d'interface : faits, #253) |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 295 tests automatiques + test de coop + parties scriptées (à deux, à 1-2-3-4 joueurs, **chapitre 1 à 2**) : tout passe |
+| **État des tests** | 308 tests automatiques + test de coop + parties scriptées (à deux, à 1-2-3-4 joueurs, **chapitre 1 à 2**) + vérification de l'interface sur chaque capture (3 tailles) : tout passe |
 
 ## Vue d'ensemble
 

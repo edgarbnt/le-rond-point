@@ -22,3 +22,5 @@ jobs:
         run: bash tools/godot.sh partie-roles
       - name: Partie à 2 du chapitre 1 (du projet à l'inauguration ; tout le village accessible)
         run: bash tools/godot.sh partie-chapitre1
+      - name: Interface sur chaque capture de référence (aucun chevauchement, rien hors de l'écran ; 3 tailles d'écran)
+        run: bash tools/godot.sh audit-interface
