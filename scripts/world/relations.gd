@@ -331,7 +331,7 @@ func _process(delta: float) -> void:
 		return
 	for npc: PersonModel in village.all_npcs:
 		var id := str(npc.get_meta("habitant", ""))
-		if id == "" or Residents.by_id(id).has("parle"):  # ceux qui ont leur propre réplique la gardent
+		if id == "":
 			continue
 		for p in get_tree().get_nodes_in_group("player"):
 			var player := p as Player
@@ -357,10 +357,7 @@ func _greet(npc: PersonModel, id: String, peer: int) -> void:
 		if not rumor.is_empty() and Dialogue.lines_of("rumeur_" + str(rumor["evenement"])).size() > 0:
 			g = {"replique": "rumeur_" + str(rumor["evenement"]), "date": rumor["date"], "souvenir": rumor["cle"]}
 			about = str(Residents.by_id(str(rumor["qui"])).get("nom", ""))
-	if g["souvenir"] == "" and project_in_progress():  # sinon, son avis sur le rond-point (ticket #172)
-		g = {"replique": "avis_projet_" + project_stance(best_sympathy(id)), "date": "", "souvenir": ""}
-		if donate(id) > 0:  # ou il donne pour le rond-point (ticket #174)
-			g["replique"] = "don_projet"
+	# (son avis sur le rond-point et ses dons ne se disent plus en passant : en conversation, sur E, ticket #259)
 	var lines := Dialogue.lines_of(str(g["replique"]))
 	if lines.is_empty():
 		return
@@ -372,6 +369,18 @@ func _greet(npc: PersonModel, id: String, peer: int) -> void:
 	var text := str(lines[randi() % lines.size()]).format({"date": short_date(str(g["date"])), "qui": about,
 		"montant": GameState.format_euros(int(donors.get(id, 0)))})
 	Dialogue.say(npc, text, "%s · %s" % [h["nom"], h.get("metier", "")])
+
+
+## Hôte : ce qu'un habitant dit du rond-point quand on lui parle (ticket #259 ; avant : en passant, tickets #172, #174) :
+## son don s'il en fait un, sinon son avis. "" s'il n'y a pas de projet en cours.
+func project_remark(id: String) -> String:
+	if not project_in_progress():
+		return ""
+	var line_id := "don_projet" if donate(id) > 0 else "avis_projet_" + project_stance(best_sympathy(id))
+	var lines := Dialogue.lines_of(line_id)
+	if lines.is_empty():
+		return ""
+	return str(lines[randi() % lines.size()]).format({"montant": GameState.format_euros(int(donors.get(id, 0)))})
 
 
 ## Hôte : un habitant qui soutient le projet donne pour le rond-point, une fois, si l'étape en cours de la quête

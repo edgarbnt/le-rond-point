@@ -322,6 +322,9 @@ func _process(delta: float) -> void:
 		var b: SpeechBubble = _bubbles[speaker]
 		if b.is_typing():
 			continue
+		var focus := DialogueFocus.current()
+		if focus != null and focus.is_open() and focus.speaker == speaker:
+			continue  # en conversation (écran en grand) : la réplique attend que le joueur appuie (ticket #259)
 		_linger[speaker] = float(_linger[speaker]) - delta
 		if float(_linger[speaker]) <= 0.0:
 			_next(speaker)

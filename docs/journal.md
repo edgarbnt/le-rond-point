@@ -26,6 +26,15 @@
 - Partie scriptée : avec un engin, un point du chantier pas compté (le joueur poussé par un habitant) est refait ; il
   manquait parfois un point de l'enrobé (« Chapitre 1 : ÉCHEC » une fois sur deux).
 
+## 02/12/2026 · Conversations sur E seulement, jamais coupées (ticket #259)
+
+- Retours de l'auteur : « les gens parlent en se rapprochant sans qu'on appuie sur E » ; « parfois la discussion s'arrête sans qu'on puisse faire quelque chose ».
+- Une conversation ne commence que sur E (« Parler à … ») et ouvre toujours l'écran en grand, avec une dernière carte « Au revoir » (partir poliment, sans conséquence ; Échap reste le départ qui vexe).
+- Les lignes attendent le joueur : tant que l'écran est ouvert, les bulles ne s'effacent plus d'elles-mêmes ; E ou clic passe à la suite. Le joueur ne bouge pas pendant qu'il parle. Un habitant parle à un joueur à la fois (« Un instant, je suis à vous. »).
+- L'avis des habitants sur le rond-point et leurs dons passent des salutations en passant à la conversation ; `TalkZone` supprimé (M. Calculo et le maire sortant disent leur réplique quand on leur parle).
+- Tests : les remarques en passant ne parlent jamais du projet ; une minute sans rien toucher ne ferme ni ne fait avancer la conversation.
+- 336 tests, 0 échec ; audit d'interface OK ; Coop : OK ; Chapitre 1 : OK.
+
 ## 02/12/2026 · La liste des actions possibles (ticket #258)
 
 - Retour de l'auteur : « plusieurs choix d'action possibles mais un seul emplacement pour suggérer une touche ; mettre en bas à droite la liste de ce qu'on peut faire, comme dans GTA ».

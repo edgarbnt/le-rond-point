@@ -468,7 +468,8 @@ func _physics_process(delta: float) -> void:
 	if forced_input != Vector2.ZERO:
 		input = forced_input
 	var hands := get_node_or_null("Mains") as Hands
-	if frozen or (hands != null and hands.in_game()):
+	var talking := DialogueFocus.current() != null and DialogueFocus.current().is_open()  # en conversation (#259)
+	if frozen or talking or (hands != null and hands.in_game()):
 		input = Vector2.ZERO  # pendant un mini-jeu, les flèches servent à choisir (ticket #60)
 	var yaw: float = camera_rig.yaw if camera_rig != null else 0.0
 	if _ride_chair(input, yaw, delta):

@@ -44,13 +44,23 @@ sur une réplique drôle de l'habitant (règle « le fun d'abord »), jamais en 
 - Choisies selon l'humeur, l'heure, les souvenirs (moteur de relations), dans une liste « remarques » des données.
 - Jamais pendant une conversation, une cinématique ou le tuto d'une interface.
 
-## Comment c'est construit
+## Comment c'est construit (fait, ticket #259)
 
-- `ConversationSession` (`scripts/dialogue/conversation_session.gd`) : l'état d'une conversation (habitant, joueur,
-  ligne en cours, choix), ouverte par l'action « Parler » de l'`Interactable` de l'habitant, fermée uniquement par
-  `close(reason)` (choix de sortie, Échap, bousculade, déconnexion).
-- `DialogueScreen` (fusion de `ui/dialogue.gd` et `ui/dialogue_focus.gd`) : l'affichage décrit plus haut.
-- `Remarks` (remplace `world/talk_zone.gd`) : les remarques en passant, limitées comme ci-dessus.
+- **Ouvrir** : l'action « Parler à … » de la liste des actions (`player/hands.gd`) appelle `Conversations.talk` chez
+  l'hôte. Il interrompt l'habitant, dit d'abord sa réplique propre (`parle` de `data/habitants.json` : M. Calculo, le
+  maire sortant) et ce qu'il pense du rond-point ou son don (`Relations.project_remark`), puis un sujet (avec ses
+  réponses) ou un bavardage.
+- **L'écran en grand** s'ouvre **à chaque fois** chez le joueur qui parle (`_show_choices`), avec toujours une
+  dernière carte **« Au revoir »** (partir poliment, sans conséquence) ; Échap reste « partir sans répondre » (vexe).
+- **Les lignes attendent le joueur** : tant que l'écran est ouvert sur un habitant, ses bulles ne s'effacent pas
+  toutes seules (`ui/dialogue.gd`) ; un appui (E, clic) affiche la ligne entière, puis passe à la suivante.
+- **Le joueur ne bouge pas** pendant la conversation (`player/player.gd`).
+- **Un habitant parle à un joueur à la fois** : un second joueur entend « Un instant, je suis à vous. ».
+- **Les remarques en passant** (`Relations._greet`) : salutations, souvenirs, rumeurs ; plus jamais l'avis sur le
+  projet ni les dons. `TalkZone` a disparu.
+
+À faire : la bousculade qui termine la conversation sur une réplique drôle ; une seule remarque à l'écran dans 8 m ;
+l'icône « en conversation » au-dessus du joueur pour les autres.
 
 ## Tests
 
