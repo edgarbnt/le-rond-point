@@ -9,6 +9,25 @@
 - Un décor du groupe « masque_camera » (préau et son chevalet, arbres, maisons) disparaît le temps qu'il cache le joueur local.
 - 298 tests, 0 échec ; Décor : 0 erreur ; Coop : OK ; Chapitre 1 : OK.
 
+## 01/12/2026 · Le personnage en grand, de face (ticket #237)
+
+- Au clic sur une bulle : le fond s'assombrit, le personnage apparaît seul, en pied et de face (un double, hors de la scène), son nom au-dessus, sa réplique à côté.
+- Test ajouté. 298 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
+## 01/12/2026 · Tutoriel : le voile sombre (ticket #236)
+
+- Quand le tutoriel montre un élément de l'interface, tout le reste de l'écran s'assombrit (la carte et l'élément restent clairs).
+- Test du voile ajouté. 297 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
+## 01/12/2026 · Les bulles sous l'interface (ticket #245)
+
+- Les bulles des personnages passent sous l'interface : document, lettres, pense-bête, fiche, cartons et bilan restent lisibles.
+- Cinématique : le plan « au STOP » vu d'en haut, dégagé du préau et du lampadaire.
+- 297 tests, 0 échec(s) ; Coop : OK ; Chapitre 1 : OK.
+
+## 01/12/2026 · Glisser le projet dans les boîtes aux lettres (ticket #234)
+
+- Près d'une boîte aux lettres, le projet en main : [E] « Glisser dans la boîte aux lettres » (avant : seul [F], qui le posait devant, sans compter).
+- L'objectif « En parler aux habitants » devient « Donner le projet en main propre à des habitants » ; [E] « Donner … à Kévin Dumoulin ».
+- Tutoriel mis à jour. 296 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
 ## 01/12/2026 · Cinématique : un vrai bouchon, à l'échelle (ticket #233)
 
 - Deux files (9 voitures) arrêtées au carrefour, vues d'un plan large au-dessus du carrefour dès le carton de date, avant toute réplique.

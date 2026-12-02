@@ -1,14 +1,14 @@
 class_name DialogueFocus
 extends CanvasLayer
 ## L'écran de dialogue « fait exprès » (ticket #193), nœud « DialogueEnGrand » : on clique sur une bulle, le fond
-## s'assombrit, le personnage qui parle apparaît en grand (son vrai modèle, filmé par une petite caméra) et sa bulle
-## passe au-dessus de tout. Le texte continue de s'écrire ; un clic l'affiche d'un coup, puis un clic (ou Échap, ou
+## s'assombrit, le personnage qui parle apparaît en grand, seul et de face (un double de son modèle, hors de la scène,
+## ticket #237), son nom au-dessus, et sa bulle passe au-dessus de tout. Le texte continue de s'écrire ; un clic l'affiche d'un coup, puis un clic (ou Échap, ou
 ## la touche d'action) ferme. Le jeu continue derrière. Local : l'autre joueur ne voit rien de tout ça.
 
 signal closed
 
-const DIM := Color(0.04, 0.05, 0.1, 0.62)
-const PORTRAIT := Rect2(110, 150, 360, 430)  ## l'encart du personnage (base 1280 × 720)
+const DIM := Color(0.03, 0.03, 0.07, 0.86)
+const PORTRAIT := Rect2(70, 120, 400, 560)  ## le personnage (base 1280 × 720) : en pied, de face, sans cadre
 const BUBBLE_AT := Vector2(500, 150)
 const BUBBLE_SCALE := 1.45
 const FRAME := Color("fbf7ee")
@@ -34,6 +34,8 @@ var _dim: ColorRect
 var _frame: Control
 var _view: SubViewport
 var _cam: Camera3D
+var _double: Node3D  ## le double du personnage (ticket #237)
+var _name := ""
 
 
 func _init() -> void:
@@ -56,24 +58,35 @@ func _ready() -> void:
 	_frame = Control.new()  # le cadre papier de l'encart, légèrement penché, avec son ombre
 	_frame.position = PORTRAIT.position
 	_frame.size = PORTRAIT.size
-	_frame.pivot_offset = PORTRAIT.size / 2.0
-	_frame.rotation = deg_to_rad(-1.5)
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame.draw.connect(_draw_frame)
 	add_child(_frame)
 	var box := SubViewportContainer.new()
 	box.stretch = true
-	box.position = Vector2(12, 12)
-	box.size = PORTRAIT.size - Vector2(24, 24)
+	box.position = Vector2(0, 50)  # au-dessus : le nom
+	box.size = PORTRAIT.size - Vector2(0, 50)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame.add_child(box)
 	_view = SubViewport.new()
 	_view.size = Vector2i(box.size)
 	_view.msaa_3d = Viewport.MSAA_DISABLED
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_view.transparent_bg = true  # le fond assombri du jeu, derrière
+	_view.own_world_3d = true  # un petit monde à part : le personnage seul
 	box.add_child(_view)
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_CLEAR_COLOR
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color("fff3e0")
+	env.environment.ambient_light_energy = 0.55
+	_view.add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation = Vector3(-0.6, 0.45, 0)
+	sun.light_energy = 1.1
+	_view.add_child(sun)
 	_cam = Camera3D.new()
-	_cam.fov = 28.0
+	_cam.fov = 30.0
 	_view.add_child(_cam)
 	bubble = SpeechBubble.new()
 	bubble.fixed = true
@@ -95,7 +108,7 @@ func is_open() -> bool:
 ## Ouvre l'écran sur ce personnage et sa bulle (la bulle du jeu continue de vivre derrière).
 func open(who: Node3D, source: SpeechBubble) -> void:
 	speaker = who
-	_view.world_3d = get_viewport().world_3d  # le vrai village : le vrai modèle, éclairé comme dehors
+	_show_double(who, source.header)
 	bubble.setup(who, source.header, source.text, source.chars_per_second)
 	bubble.header = source.header
 	bubble.visible_chars = source.visible_chars
@@ -113,7 +126,7 @@ func open_choices(who: Node3D, labels: Array, cost_labels: Array, on_choose: Cal
 			open(who, src)
 		else:
 			speaker = who
-			_view.world_3d = get_viewport().world_3d
+			_show_double(who, Conversations.header_of(who))
 			bubble.setup(who, Conversations.header_of(who), "…", 40.0)
 			bubble.header = Conversations.header_of(who).to_upper()
 			bubble.point_at(BUBBLE_AT + Vector2(-20, bubble.size.y * BUBBLE_SCALE + 60))
@@ -177,14 +190,30 @@ func _process(_delta: float) -> void:
 	_follow()
 
 
-## La petite caméra filme le visage du personnage, de face (il peut bouger : elle suit).
+## Le double du personnage, de face, dans le petit monde de l'écran ; son nom (avant le « · ») au-dessus.
+func _show_double(who: Node3D, header: String) -> void:
+	if is_instance_valid(_double):
+		_double.free()
+	var model: Node3D = who if who is PersonModel else who.find_children("*", "PersonModel", true, false).front() \
+		if not who.find_children("*", "PersonModel", true, false).is_empty() else null
+	_name = header.get_slice(" · ", 0).strip_edges()
+	_frame.queue_redraw()
+	if model == null:
+		return
+	_double = model.duplicate() as Node3D
+	_double.process_mode = Node.PROCESS_MODE_DISABLED  # une pose, pas un deuxième habitant
+	for n in [_double] + _double.find_children("*", "", true, false):
+		for g in (n as Node).get_groups():
+			(n as Node).remove_from_group(g)
+	_double.transform = Transform3D.IDENTITY  # face à la caméra (l'avant du modèle : +z)
+	_view.add_child(_double)
+
+
+## La caméra du petit monde : le personnage en pied, de face.
 func _follow() -> void:
-	var head := speaker.global_position + Vector3(0, PersonModel.HEIGHT * 0.78, 0)
-	var facing := speaker.global_basis.z
-	facing.y = 0.0
-	facing = facing.normalized() if facing.length() > 0.01 else Vector3.BACK
-	_cam.global_position = head + facing * 2.8 + Vector3(0, 0.2, 0)
-	_cam.look_at(head - Vector3(0, 0.12, 0), Vector3.UP)
+	var h := PersonModel.HEIGHT
+	_cam.position = Vector3(0, h * 0.55, 3.5)
+	_cam.look_at(Vector3(0, h * 0.5, 0), Vector3.UP)
 
 
 ## Clic : le texte d'un coup, puis on ferme. Échap et la touche d'action aussi.
@@ -294,8 +323,5 @@ func press() -> void:
 		close()
 
 
-func _draw_frame() -> void:
-	var r := Rect2(Vector2.ZERO, PORTRAIT.size)
-	_frame.draw_rect(Rect2(r.position + Vector2(6, 7), r.size), Color(0, 0, 0, 0.35))
-	_frame.draw_rect(r, FRAME)
-	_frame.draw_rect(r.grow(-11), INK, false, 2.0)
+func _draw_frame() -> void:  # le nom, au-dessus du personnage
+	_frame.draw_string(Fonts.hand(), Vector2(0, 40), _name, HORIZONTAL_ALIGNMENT_CENTER, PORTRAIT.size.x, 40, FRAME)
