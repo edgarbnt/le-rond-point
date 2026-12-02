@@ -3,6 +3,23 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 02/12/2026 · Sensations : la bibliothèque Feel et les mouvements d'interface UiMotion (ticket #252)
+
+- **`Feel`** (`scripts/core/feel.gd`) : pop, écrasement, secousse de la caméra du joueur local (désactivable : menu
+  principal, `user://reglages.cfg`), gerbes de particules peintes (poussière, papier, encre, étincelles, cœurs, feuilles,
+  « ? »), micro-arrêt. Courbes pures testées.
+- Branché sur les gestes, vus chez **tous** les joueurs (l'hôte envoie l'évènement, `Props.play_feel`) : prendre
+  (l'objet saute dans les mains), poser (poussière), glisser dans la boîte (papier, la boîte sursaute), donner (cœurs,
+  ou « ? » si ce n'est pas pour lui), lancer, attraper, pile qui tombe, tamponner (encre, marque qui s'imprime,
+  secousse et micro-arrêt pour le tamponneur), bousculer et tomber (poussière, étincelles), atterrir d'une chute.
+- **Gestes** du personnage (`person_model.gd`) : se pencher, tendre le bras, enfoncer la feuille, élan du lancer.
+- **`UiMotion`** (`scripts/ui/ui_motion.gd`) : entrer 0,2 s, sortir 0,15 s, pulse 0,3 s, compter 0,6 s. Plus rien ne
+  paraît ni ne disparaît d'un coup : bulles, dialogue en grand (réponses en cascade), pense-bête, défi secret, fiche
+  budget et popularité (chiffres qui défilent), bras, carnet, feuille de près, gestes, tutoriel, ellipse, notifications.
+- Le micro-arrêt remet toujours le temps en marche (un minuteur peut sonner une image avant l'horloge).
+- Captures des gestes à mi-mouvement ajoutées (`--glisser`, `--donner`). Reste pour Q2 : `action_label.gd` et
+  l'arrivée de `interface.gd` (gardent leurs tweens), le test « chaque action déclare son retour » (liste d'actions).
+
 ## 02/12/2026 · GDD, documents de système et refonte qualité (#247)
 
 - L'auteur veut un jeu plus ambitieux et de meilleure qualité, « pas cheap, pas jeu web », robuste et ergonomique ;
