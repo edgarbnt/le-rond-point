@@ -35,6 +35,7 @@ static var _shakes_loaded := false
 static var _shakes := true
 static var _effects: Node3D
 static var _hitstop_end := 0  ## (millisecondes) fin du micro-arrêt en cours, 0 : aucun
+static var _hitstop_turn := 0  ## numéro du dernier micro-arrêt : seul son minuteur remet le temps en marche
 static var _time_scale_before := 1.0
 static var _meshes := {}
 static var bursts := {}  ## sorte -> nombre de gerbes jouées sur cet ordinateur (tests)
@@ -132,12 +133,18 @@ static func hitstop(seconds := HITSTOP) -> void:
 		return
 	hitstops += 1
 	var now := Time.get_ticks_msec()
-	if _hitstop_end <= now:  # pas de micro-arrêt en cours : on retient la vitesse normale
+	if _hitstop_end == 0:  # pas de micro-arrêt en cours : on retient la vitesse normale
 		_time_scale_before = Engine.time_scale
-	_hitstop_end = maxi(_hitstop_end, now + int(seconds * 1000.0))
+	# un micro-arrêt pendant un autre le prolonge : le dernier minuteur remet le temps en marche (et lui seul, pour ne
+	# pas le relancer trop tôt). Pas de comparaison à l'horloge : un minuteur peut sonner une image plus tôt qu'elle.
+	var left := maxf(float(_hitstop_end - now) / 1000.0, 0.0) if _hitstop_end > 0 else 0.0
+	var wait := maxf(seconds, left)
+	_hitstop_end = now + int(wait * 1000.0)
+	_hitstop_turn += 1
+	var turn := _hitstop_turn
 	Engine.time_scale = _time_scale_before * HITSTOP_SCALE
-	tree.create_timer(seconds, true, false, true).timeout.connect(func() -> void:
-		if Time.get_ticks_msec() >= _hitstop_end - 2:
+	tree.create_timer(wait, true, false, true).timeout.connect(func() -> void:
+		if turn == _hitstop_turn:
 			_hitstop_end = 0
 			Engine.time_scale = _time_scale_before)
 

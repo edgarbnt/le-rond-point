@@ -34,8 +34,8 @@ func test_chaque_type_de_document_s_affiche() -> String:
 			props.queue_free()
 			return "%s : la feuille ne s'affiche pas" % id
 	view.hide_document()
-	var put_away := not view.is_shown()
-	var fading := view.visible  # elle s'efface (ticket #252), elle ne disparaît pas d'un coup
+	var put_away: bool = not view.is_shown()
+	var fading: bool = view.visible  # elle s'efface (ticket #252), elle ne disparaît pas d'un coup
 	await tree.create_timer(UiMotion.LEAVE_TIME + 0.1).timeout
 	var hidden := not view.visible
 	view.queue_free()
