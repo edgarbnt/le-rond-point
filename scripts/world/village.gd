@@ -395,6 +395,8 @@ func _build_salle_des_fetes() -> void:
 	var hall := Models.instance("salle_des_fetes")  # le préau (kit Blender, ticket #214)
 	hall.position = c
 	add_child(hall)
+	hall.add_to_group(CameraRig.GROUP_OCCLUDER)  # il disparaît quand il cache le joueur (ticket #243)
+	hall.set_meta("boite", AABB(c + Vector3(-2.3, 0, -1.6), Vector3(4.6, 2.9, 3.2)))
 	prop_floor(Vector3(4.2, 0.04, 2.8), c + Vector3(0, 0.02, 0))
 	for w: Array in [[Vector3(4.2, 1.1, 0.16), Vector3(0, 0.55, 1.4)], [Vector3(0.16, 1.1, 2.8), Vector3(-2.1, 0.55, 0)],
 			[Vector3(0.16, 1.1, 2.8), Vector3(2.1, 0.55, 0)]]:
@@ -402,9 +404,13 @@ func _build_salle_des_fetes() -> void:
 	for x: float in [-2.0, 2.0]:
 		_solid(Vector3(0.18, 2.5, 0.18), c + Vector3(x, 1.25, -1.35))
 	label("SALLE DES FÊTES", c + Vector3(0, 2.55, -1.4), 30, Palette.PAPER).rotation.y = PI  # lisible depuis la route
-	box(Vector3(1.3, 0.8, 0.04), Vector3(1.55, 1.05, 5.6), Palette.WHITE)  # un tableau d'affichage, sur un chevalet
+	var easel := Node3D.new()  # un tableau d'affichage, sur un chevalet (il s'efface aussi devant la caméra)
+	easel.name = "Chevalet"
+	add_child(easel)
+	easel.add_to_group(CameraRig.GROUP_OCCLUDER)
+	box(Vector3(1.3, 0.8, 0.04), Vector3(1.55, 1.05, 5.6), Palette.WHITE, false, easel)
 	for x: float in [1.0, 2.1]:
-		box(Vector3(0.05, 1.45, 0.05), Vector3(x, 0.72, 5.63), Palette.WOOD_DARK)
+		box(Vector3(0.05, 1.45, 0.05), Vector3(x, 0.72, 5.63), Palette.WOOD_DARK, false, easel)
 	box(Vector3(1.6, 0.74, 0.6), HALL_TABLE + Vector3(0, 0.37, 0), Palette.WOOD, true)  # la grande table
 	prop_floor(Vector3(1.6, 0.02, 0.6), HALL_TABLE + Vector3(0, 0.75, 0))
 
@@ -508,6 +514,7 @@ func _tree_shape(pos: Vector3, s: float, _c: Color, _shade: float, rot: float) -
 	g.rotation.y = rot
 	g.scale = Vector3.ONE * s * TREE_MODEL
 	add_child(g)
+	g.add_to_group(CameraRig.GROUP_OCCLUDER)  # un arbre qui cache le joueur disparaît (ticket #243)
 
 
 func _bench(pos: Vector3, rot_y: float) -> void:
@@ -562,7 +569,9 @@ func _build_houses() -> void:
 		house.name = "Maison%d" % house_mailboxes.size()
 		house.position = pos
 		add_child(house)
-		house.add_child(Models.instance("maison_%d" % house_mailboxes.size()))  # le kit Blender (ticket #214)
+		var house_kit := Models.instance("maison_%d" % house_mailboxes.size())  # le kit Blender (ticket #214)
+		house_kit.add_to_group(CameraRig.GROUP_OCCLUDER)  # une maison qui cache le joueur disparaît (ticket #243)
+		house.add_child(house_kit)
 		_solid(Vector3(w, HOUSE_H, d), pos + Vector3(0, HOUSE_H / 2.0, 0))
 		# boîte aux lettres devant la maison, à côté de la porte (ticket #78) : un tract posé dessus est distribué
 		var mb := pos + Vector3(0.75, 0, d / 2.0 + 0.45)

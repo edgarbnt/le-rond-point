@@ -168,3 +168,26 @@ func test_demi_disque_des_arches() -> String:
 	if aabb.position.y < -0.001 or not is_equal_approx(aabb.size.y, 0.3) or not is_equal_approx(aabb.size.x, 0.6):
 		return "le demi-disque : rond vers le haut, rayon 0,3 (%s)" % aabb
 	return ""
+
+
+## Ticket #243 : le préau, s'il est entre la caméra et le joueur, disparaît.
+func test_le_preau_ne_cache_pas_le_joueur() -> String:
+	var v: Node3D = VillageScript.new()
+	tree.root.add_child(v)
+	var hall: Node3D = null
+	for n in tree.get_nodes_in_group(CameraRig.GROUP_OCCLUDER):
+		if n.has_meta("boite"):  # le préau (sa boîte est donnée ; arbres et maisons : calculée par la caméra)
+			hall = n
+	var msg := ""
+	if hall == null:
+		msg = "le préau est dans le groupe « masque_camera »"
+	else:
+		var box: AABB = hall.get_meta("boite")
+		var behind := box.get_center() + Vector3(0, 3.0, 5.0)  # la caméra derrière le préau
+		var player := box.get_center() - Vector3(0, box.size.y / 2.0 - 0.8, 4.0)  # le joueur devant
+		if not CameraRig.occludes(box, behind, player):
+			msg = "le préau entre la caméra et le joueur le cache"
+		elif CameraRig.occludes(box, player + Vector3(0, 4, 6) - Vector3(0, 0, 12), player):
+			msg = "le préau ailleurs ne cache rien"
+	v.free()
+	return msg

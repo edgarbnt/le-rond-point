@@ -3,6 +3,12 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Les décors qui cachent le joueur s'effacent (ticket #243)
+
+- Revue des 91 captures : le préau, des arbres et des maisons se mettaient entre la caméra et le joueur.
+- Un décor du groupe « masque_camera » (préau et son chevalet, arbres, maisons) disparaît le temps qu'il cache le joueur local.
+- 298 tests, 0 échec ; Décor : 0 erreur ; Coop : OK ; Chapitre 1 : OK.
+
 ## 01/12/2026 · Le personnage en grand, de face (ticket #237)
 
 - Au clic sur une bulle : le fond s'assombrit, le personnage apparaît seul, en pied et de face (un double, hors de la scène), son nom au-dessus, sa réplique à côté.
