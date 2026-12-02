@@ -15,7 +15,7 @@ const TURN_WEIGHT := 0.6  ## (regarder) on se tourne aux trois cinquièmes : le 
 
 var actors: Dictionary = {}  ## id -> Node3D
 var groups: Dictionary = {}  ## id d'une file -> [ids de ses véhicules]
-var hidden: Dictionary = {}  ## id -> vrai : caché par la cinématique (le bord du monde ne le montre pas)
+var hidden: Dictionary = {}  ## acteur -> vrai : caché par la cinématique (le bord du monde ne le montre pas)
 var _moves: Array[Dictionary] = []  ## {node, from, to, start, length, curve}
 var _turns: Array[Dictionary] = []  ## {node, from, to, start}
 var _rest_yaw: Dictionary = {}  ## personne -> son orientation de départ (regarder « devant »)
@@ -196,10 +196,6 @@ func update(t: float) -> void:
 			p.rotation.y = lerp_angle(float(m["from"]), float(m["to"]), k)
 
 
-func is_moving(n: Node3D) -> bool:
-	return _moves.any(func(m: Dictionary) -> bool: return m["node"] == n)
-
-
 # ---------------------------------------------------------------- construction
 
 func _vehicle(id: String, type: String, color: Color, pos: Vector3, heading: String, driver: String, with_driver: bool) -> void:
@@ -232,8 +228,6 @@ func _vehicle(id: String, type: String, color: Color, pos: Vector3, heading: Str
 		p.rotation.y = PI  # face à la route
 		v.add_child(p)
 		actors[id + "_conducteur"] = p
-	elif with_driver:  # au volant d'un tracteur ou d'un camion : on ne voit que la cabine, il est dedans (sans personnage)
-		pass
 	_show_if_inside(v)
 
 

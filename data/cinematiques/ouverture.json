@@ -26,7 +26,7 @@
       "evenements": [
         {"t": 0.0, "voile": 0.0, "de": 1.0, "duree": 1.4},
         {"t": 0.0, "ambiance": "moteurs"},
-        {"t": 0.0, "brouillard": 0.006},
+        {"t": 0.0, "brouillard": 0.0035},
         {"t": 0.0, "acteur": "convoi_est", "avancer": 70.0, "vitesse": 1.6},
         {"t": 0.9, "carton": "lieu", "texte": "Bourg-les-Dossiers", "sous_titre": "Carrefour RD 12 / VC 3 · {date}, 7 h 52", "date": "2026-02-02", "duree": 4.8},
         {"t": 3.0, "klaxon": "file_nord_0", "texte": "TÛÛÛT !", "son": "klaxon_voiture"},
@@ -156,7 +156,7 @@
           "roles": {"maire": "Maire", "adjoint": "Adjoint(e) au maire", "secretaire": "Secrétaire générale", "agent": "Agent technique"}}
       ]},
     {"id": "mairie", "duree": 6.2,
-      "camera": {"de": {"position": [0.0, 11.0, 9.5], "vise": [0, 1.5, -4.5]}, "a": {"position": [0.7, 2.1, 3.5], "vise": [0, 1.15, -3.0]}, "courbe": "douce", "respire": 0.015},
+      "camera": {"de": {"position": [0.0, 11.0, 9.5], "vise": [0, 1.5, -4.5]}, "a": {"position": [0.4, 2.7, 1.3], "vise": [-0.2, 1.0, -3.2]}, "courbe": "douce", "respire": 0.015},
       "evenements": [
         {"t": 0.0, "voile": 0.0, "duree": 1.2},
         {"t": 2.3, "son": "porte"},
