@@ -3,6 +3,13 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 02/12/2026 · Le rendu complet Forward+ (ticket #249)
+
+- Le projet passe au rendu complet (Forward+, Vulkan ; retour automatique à OpenGL si la machine ne sait pas faire).
+- Captures en Vulkan logiciel (lavapipe, installé au besoin par `tools/godot.sh`), ~35 s chacune ; `RENDU=compat` pour l'ancien rendu.
+- Lumière choisie sur captures comparées (9 variantes) : ombre de contact (SSAO), lumière rebondie (SSIL), halo doux, couleurs un peu plus franches, soleil plus fort, pénombre douce, ombres filtrées. Écartés : SDFGI, ACES, Filmic, AgX.
+- `AMB_TEST` : régler la lumière à l'œil sans toucher au code (`docs/qualite.md`).
+
 ## 02/12/2026 · GDD, documents de système et refonte qualité (#247)
 
 - L'auteur veut un jeu plus ambitieux et de meilleure qualité, « pas cheap, pas jeu web », robuste et ergonomique ;
