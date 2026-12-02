@@ -40,6 +40,10 @@ var _said := {}  ## (hôte) « habitant:place » -> lignes de bavardage déjà d
 var _check := 0.0
 
 
+const GOODBYE := "Au revoir"  ## la sortie polie, toujours proposée (ticket #259)
+const POLITE_LEAVE := -2  ## réponse « Au revoir » (-1 : partir sans répondre, Échap)
+
+
 func _init() -> void:
 	name = "Conversations"
 	_load()
@@ -317,25 +321,45 @@ func _rpc_choose(topic_id: String, choice: int) -> void:
 
 
 ## Hôte : le joueur `peer` parle à ce PNJ. Renvoie l'identifiant du sujet abordé ("" : bavardage, ou impossible).
+## Ticket #259 : une conversation ne commence que sur E (ici), ouvre l'écran en grand chez ce joueur, et ne se ferme
+## que par lui (« Au revoir », Échap). Elle commence par la réplique propre de l'habitant (« parle ») et par ce qu'il
+## pense du rond-point (ou son don) : ces informations ne se disent plus en passant.
 func talk(peer: int, npc_index: int) -> String:
 	var npc := _npc(npc_index)
 	var player := _player(peer)
 	if npc == null or player == null or player.global_position.distance_to(npc.global_position) > REACH + 0.5:
 		return ""
+	for other: int in pending:
+		if other != peer and int((pending[other] as Dictionary).get("pnj", -1)) == npc_index:
+			Dialogue.say(npc, "Un instant, je suis à vous.", header_of(npc))  # un habitant parle à un joueur à la fois
+			return ""
 	var resident := str(npc.get_meta("habitant", ""))
 	var rel := Relations.current()
 	var place := rel.place_of(peer) if rel != null else peer
 	if rel != null and resident != "" and not rel.table.has("%s:%d" % [resident, place]):
 		rel.record(peer, resident, "rencontre")  # dans le carnet
+	Dialogue.interrupt(npc)  # il arrête de saluer pour vous parler
+	var opened := false
+	var own := Residents.by_id(resident).get("parle", {}) as Dictionary if resident != "" else {}
+	if not own.is_empty() and Dialogue.has_line(str(own.get("replique", ""))):
+		Dialogue.say_line(npc, str(own["replique"]))
+		opened = true
+	var remark := rel.project_remark(resident) if rel != null and resident != "" else ""
+	if remark != "":
+		Dialogue.say(npc, remark, header_of(npc))
+		opened = true
 	var ctx := context(resident, place)
 	var t := pick(topics, resident, ctx, randf())
 	talks += 1
 	if t.is_empty():
-		var key := "%s:%d" % [resident, place]
-		var c := chatter_line(chatter, resident, ctx, _said.get(key, []), randf())
-		_said[key] = c["dites"]
-		Dialogue.say(npc, _fill(str(c["ligne"]) if c["ligne"] != "" else "…", resident), header_of(npc))
+		if not opened:
+			var key := "%s:%d" % [resident, place]
+			var c := chatter_line(chatter, resident, ctx, _said.get(key, []), randf())
+			_said[key] = c["dites"]
+			Dialogue.say(npc, _fill(str(c["ligne"]) if c["ligne"] != "" else "…", resident), header_of(npc))
+		_send_choices(peer, npc_index, "", PackedStringArray(), PackedStringArray())  # rien à répondre : « Au revoir »
 		return ""
+	pending[peer] = {"pnj": npc_index, "sujet": ""}  # (déjà en conversation : _open ne l'interrompt pas)
 	_open(peer, npc_index, t)
 	return str(t["id"])
 
@@ -358,6 +382,7 @@ func _open(peer: int, npc_index: int, t: Dictionary) -> void:
 	var choices: Array = t.get("choix", [])
 	if choices.is_empty():
 		pending.erase(peer)
+		_send_choices(peer, npc_index, "", PackedStringArray(), PackedStringArray())  # il a tout dit : « Au revoir »
 		return
 	pending[peer] = {"pnj": npc_index, "sujet": t["id"]}
 	var labels := PackedStringArray()
@@ -367,20 +392,37 @@ func _open(peer: int, npc_index: int, t: Dictionary) -> void:
 		var b := int((c.get("effets", {}) as Dictionary).get("budget", 0))
 		costs.append(GameState.format_euros(b) if b != 0 else "")
 	Log.info("conversations", "%s aborde « %s » avec le joueur %d" % [header_of(npc), t["id"], peer])
+	_send_choices(peer, npc_index, str(t["id"]), labels, costs)
+
+
+## Hôte : l'écran de dialogue en grand chez le joueur qui parle (chez lui seulement).
+func _send_choices(peer: int, npc_index: int, topic_id: String, labels: PackedStringArray, costs: PackedStringArray) -> void:
 	if peer == multiplayer.get_unique_id():
-		_show_choices(npc_index, str(t["id"]), labels, costs)
+		_show_choices(npc_index, topic_id, labels, costs)
 	else:
-		_show_choices.rpc_id(peer, npc_index, str(t["id"]), labels, costs)
+		_show_choices.rpc_id(peer, npc_index, topic_id, labels, costs)
 
 
-## Chez le joueur qui parle : l'écran de dialogue en grand, avec les réponses.
+## Chez le joueur qui parle : l'écran de dialogue en grand, avec les réponses, et toujours une sortie polie
+## (« Au revoir », la dernière carte ; Échap reste « partir sans répondre », qui vexe).
 @rpc("authority", "call_remote", "reliable")
 func _show_choices(npc_index: int, topic_id: String, labels: PackedStringArray, costs: PackedStringArray) -> void:
 	var npc := _npc(npc_index)
 	var focus := DialogueFocus.current()
 	if npc == null or focus == null:
 		return
-	focus.open_choices(npc, Array(labels), Array(costs), func(k: int) -> void: request_choose(topic_id, k))
+	var all := Array(labels)
+	var all_costs := Array(costs)
+	var bye := all.size()
+	all.append(GOODBYE)
+	all_costs.append("")
+	focus.open_choices(npc, all, all_costs, func(k: int) -> void:
+		if k == bye:
+			if topic_id != "":
+				request_choose(topic_id, POLITE_LEAVE)
+			focus.close()
+		elif topic_id != "":
+			request_choose(topic_id, k))
 
 
 ## Hôte : le joueur `peer` répond `choice` (-1 : il part sans répondre). Renvoie vrai si la réponse est jouée.
@@ -396,6 +438,9 @@ func choose(peer: int, topic_id: String, choice: int) -> bool:
 	var rel := Relations.current()
 	var place := rel.place_of(peer) if rel != null else peer
 	var choices: Array = topics[topic_id].get("choix", [])
+	if choice == POLITE_LEAVE:  # « Au revoir » : on part poliment, sans vexer (ticket #259)
+		Log.info("conversations", "Le joueur %d prend congé de %s" % [peer, header_of(npc)])
+		return true
 	if choice < 0 or choice >= choices.size():
 		if rel != null and resident != "":
 			rel.record_place(place, resident, LEAVE)
