@@ -3,6 +3,11 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Tutoriel : le voile sombre (ticket #236)
+
+- Quand le tutoriel montre un élément de l'interface, tout le reste de l'écran s'assombrit (la carte et l'élément restent clairs).
+- Test du voile ajouté. 298 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
+
 ## 01/12/2026 · La cinématique : voir le bouchon (ticket #218)
 
 **Retour de l'auteur** : « on comprend pas ce qui se passe, ni qu'ils sont arrêtés à un carrefour ; il faudrait les

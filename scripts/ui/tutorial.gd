@@ -10,6 +10,7 @@ const CARD := Vector2(470, 172)
 const PAPER := Color("fff4b8")
 const INK := Color("2a2118")
 const RED := Color("c8372d")
+const VEIL := Color(0.02, 0.02, 0.05, 0.86)  ## le voile sombre autour de ce qu'on montre (ticket #236)
 const MARK_HEIGHT := 1.6  ## le repère flotte au-dessus de l'endroit
 
 var steps: Array = []
@@ -223,12 +224,25 @@ func _ui_rect(kind: String) -> Rect2:
 	return c.get_global_rect() if c != null and c.visible else Rect2()
 
 
+## Le voile (pur) : quatre rectangles qui couvrent l'écran sauf le trou.
+static func veil(screen: Rect2, hole: Rect2) -> Array[Rect2]:
+	var h := hole.intersection(screen)
+	return [Rect2(screen.position, Vector2(screen.size.x, h.position.y - screen.position.y)),
+		Rect2(Vector2(screen.position.x, h.end.y), Vector2(screen.size.x, screen.end.y - h.end.y)),
+		Rect2(Vector2(screen.position.x, h.position.y), Vector2(h.position.x - screen.position.x, h.size.y)),
+		Rect2(Vector2(h.end.x, h.position.y), Vector2(screen.end.x - h.end.x, h.size.y))]
+
+
 func _draw() -> void:
 	if not active():
 		return
 	var s := step()
 	var screen := _card.get_viewport_rect().size
 	var r := Rect2(Vector2(24.0, screen.y - CARD.y - 120.0), CARD)  # en bas à gauche : le milieu de la scène reste visible
+	var target := _ui_rect(str(s.get("ui", "")))
+	if target.size != Vector2.ZERO:  # ticket #236 : tout l'écran s'assombrit, sauf l'élément montré (et la carte)
+		for v: Rect2 in veil(Rect2(Vector2.ZERO, screen), target.grow(8)):
+			_card.draw_rect(v, VEIL)
 	_card.draw_rect(Rect2(r.position + Vector2(4, 6), r.size), Color(0, 0, 0, 0.25))
 	_card.draw_rect(r, PAPER)
 	_card.draw_rect(Rect2(r.position, Vector2(r.size.x, 6)), RED)
@@ -242,7 +256,6 @@ func _draw() -> void:
 	var foot := "[Entrée] ou [E] : suite" if str(s.get("fin", "")) == "suite" else "À vous !"
 	_card.draw_string(Fonts.mono(), Vector2(x, r.end.y - 12), foot + "   ·   [Échap] passer le tutoriel", HORIZONTAL_ALIGNMENT_LEFT,
 		w, 12, Color(INK, 0.6))
-	var target := _ui_rect(str(s.get("ui", "")))
 	if target.size != Vector2.ZERO:  # la flèche, de la carte vers l'élément désigné
 		var to := target.get_center()
 		var from := Vector2(clampf(to.x, r.position.x + 20, r.end.x - 20), r.position.y if to.y < r.position.y else r.end.y)
