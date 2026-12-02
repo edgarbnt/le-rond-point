@@ -34,7 +34,7 @@ func _ready() -> void:
 	add_to_group("comptage")
 	tractor = Node3D.new()
 	tractor.name = "Tracteur"
-	tractor.scale = Vector3.ONE * Cinematic.VEHICLE_SCALE
+	tractor.scale = Vector3.ONE * CutsceneCast.VEHICLE_SCALE
 	add_child(tractor)
 	VehicleStyle.tractor(tractor, Color("6aa36f"))  # visuel B (ticket #154)
 	var chair := Node3D.new()  # la chaise pliante

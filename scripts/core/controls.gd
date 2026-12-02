@@ -25,6 +25,7 @@ const KEYS := {
 	"debug_season": [KEY_F6],
 	"debug_objective": [KEY_F7],
 	"qualite": [KEY_F9],  ## qualité de l'image suivante : bas, moyen, haut (ticket #250), retenue dans user://reglages.cfg
+	"skip_cutscene": [KEY_ESCAPE],  ## maintenir pour passer une cinématique (ticket #262) ; B à la manette
 	"fullscreen": [KEY_F11],  ## plein écran ou fenêtre (ticket #215), retenu dans user://reglages.cfg
 	"camera_left": [],
 	"camera_right": [],
@@ -94,6 +95,7 @@ func _enter_tree() -> void:
 	var b := InputEventJoypadButton.new()
 	b.button_index = JOY_BUTTON_B
 	InputMap.action_add_event("drop", b)
+	_pad_button("skip_cutscene", JOY_BUTTON_B)
 	var y := InputEventJoypadButton.new()
 	y.button_index = JOY_BUTTON_Y
 	InputMap.action_add_event("examine", y)
