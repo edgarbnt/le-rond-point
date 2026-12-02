@@ -12,7 +12,8 @@ var done := false
 var muted := false:  ## pendant une cinématique : caché, même si un défi arrive (ticket #81)
 	set(v):
 		muted = v
-		visible = text != "" and not muted
+		_show(_active and not muted)
+var _active := false  ## un défi à montrer (le texte reste dessiné pendant que le post-it se décolle)
 var _done_time := -1.0
 var _time := 0.0
 
@@ -33,10 +34,20 @@ func _init() -> void:
 func show_challenge(t: String, is_done: bool) -> void:
 	if is_done and not done:
 		_done_time = _time
-	text = t
-	done = is_done
-	visible = t != "" and not muted
+	_active = t != ""
+	if _active:
+		text = t
+		done = is_done
+	_show(_active and not muted)
 	queue_redraw()
+
+
+## Il se colle et se décolle comme toute l'interface (UiMotion, ticket #252) : jamais d'un coup.
+func _show(on: bool) -> void:
+	if on and (not visible or UiMotion.is_leaving(self)):
+		UiMotion.enter(self, Vector2(-16, 0))
+	elif not on and visible:
+		UiMotion.leave(self, false, Vector2(-12, 0))
 
 
 func _process(delta: float) -> void:

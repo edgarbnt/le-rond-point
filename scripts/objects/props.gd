@@ -30,6 +30,7 @@ var players_root: Node  ## nœud des joueurs (pour vérifier la portée et poser
 var last_throw_id := ""  ## dernier objet lancé (tests réseau)
 var last_topple_ids: Array = []  ## documents de la dernière pile tombée (tests réseau)
 var last_scatter_ids: Array = []  ## objets lâchés lors de la dernière bousculade (tests réseau)
+var feel_events: Array = []  ## retours (Feel) joués sur cet ordinateur : [évènement, joueur, objet] (tests)
 
 var spawner: MultiplayerSpawner
 
@@ -229,9 +230,10 @@ func post(peer: int, index: int) -> Prop:
 	var stack: Array[Prop] = carried_by(peer)["pile"]
 	if village == null or index < 0 or index >= village.house_mailboxes.size() or stack.is_empty():
 		return null
-	var p := drop(peer)
+	var p := drop(peer, false)
 	p.teleport(Transform3D(Basis.IDENTITY, village.house_mailboxes[index] + Vector3.UP * 0.03))
 	Log.info("objets", "Joueur %d glisse %s dans la boîte aux lettres %d" % [peer, p.prop_id, index])
+	play_feel("glisser", peer, p.prop_id, village.house_mailboxes[index], index)
 	return p
 
 
@@ -268,11 +270,13 @@ func pick(peer: int, id: String, check_reach := true) -> bool:
 		var stack: Array[Prop] = held["pile"]
 		p.hold_by(peer, stack.back().carry_index + 1 if not stack.is_empty() else 0)
 	Log.info("objets", "Joueur %d prend %s" % [peer, id])
+	play_feel("prendre", peer, id, p.global_position)
 	return true
 
 
 ## Hôte : le joueur `peer` pose l'objet du dessus de sa pile, ou son outil si la pile est vide.
-func drop(peer: int) -> Prop:
+## `feel` : le retour « poser » (il se penche, un peu de poussière là où l'objet touche).
+func drop(peer: int, feel := true) -> Prop:
 	var held := carried_by(peer)
 	var stack: Array[Prop] = held["pile"]
 	var p: Prop = stack.back() if not stack.is_empty() else held["outil"]
@@ -280,6 +284,8 @@ func drop(peer: int) -> Prop:
 		return null
 	_release(p, peer)
 	Log.info("objets", "Joueur %d pose %s" % [peer, p.prop_id])
+	if feel:
+		play_feel("poser", peer, p.prop_id, _ground_below(p))
 	return p
 
 
@@ -326,6 +332,7 @@ func throw(peer: int, vel: Vector3, origin := Vector3.ZERO) -> Prop:
 	last_throw_id = p.prop_id
 	Log.info("objets", "Joueur %d lance %s à %.1f m/s" % [peer, p.prop_id, v.length()])
 	thrown.emit(peer, p.prop_id)
+	play_feel("lancer", peer, p.prop_id, from.origin)
 	return p
 
 
@@ -365,6 +372,7 @@ func topple(peer: int, lean: Vector2, knocked := false) -> Array[Prop]:
 	for p in stack:
 		last_topple_ids.append(p.prop_id)
 	Log.info("objets", "La pile du joueur %d tombe : %d document(s)" % [peer, stack.size()])
+	play_feel("eparpiller", peer, stack.back().prop_id, stack.back().global_position)
 	toppled.emit(peer, stack.size(), knocked)
 	return stack
 
@@ -449,6 +457,7 @@ func _catch(p: Prop, peer: int) -> void:
 	p.linear_velocity = Vector3.ZERO
 	p.angular_velocity = Vector3.ZERO
 	Log.info("objets", "Joueur %d attrape %s (lancé par %d)" % [peer, p.prop_id, thrower])
+	play_feel("attraper", peer, p.prop_id, p.global_position)
 	caught.emit(peer, thrower, p.prop_id)
 
 
@@ -658,6 +667,78 @@ func _release(p: Prop, peer: int) -> void:
 	if not hit.is_empty() and not hit["collider"] is Player:
 		pos.y = maxf(pos.y, float(hit["position"].y) + PropModels.size(p.kind).y / 2.0 + 0.01)
 	p.release_at(Transform3D(Basis(Vector3.UP, atan2(fwd.x, fwd.z)), pos))
+
+
+# ---------------------------------------------------------------- les retours des gestes (ticket #252)
+
+## Hôte : un geste sur un objet a eu lieu ; son retour (Feel, geste du personnage) se joue chez tout le monde.
+## Évènements : « prendre », « poser », « glisser » (`extra` : la boîte aux lettres), « lancer », « attraper »,
+## « eparpiller » (une pile qui tombe), « donner », « refuser », « montrer » (un document tendu à un habitant :
+## `extra` : l'habitant, Village.all_npcs). `at` : où ça se passe.
+func play_feel(event: String, peer: int, id: String, at: Vector3, extra := -1) -> void:
+	if not is_inside_tree():
+		return
+	_rpc_feel.rpc(event, peer, id, at, extra)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_feel(event: String, peer: int, id: String, at: Vector3, extra: int) -> void:
+	feel_events.append([event, peer, id])
+	if feel_events.size() > 50:
+		feel_events.pop_front()
+	var who := _player(peer)
+	var p := find(id)
+	var model: PersonModel = who.model if who != null else null
+	match event:
+		"prendre", "attraper":  # l'objet saute dans les mains
+			if p != null:
+				Feel.pop(p.model)
+			if model != null and event == "prendre":
+				model.play_gesture("pencher")
+		"poser":  # il se penche ; un peu de poussière quand l'objet touche
+			if model != null:
+				model.play_gesture("pencher")
+			Feel.burst("poussiere", at, Color(0, 0, 0, 0), 0.15)
+		"glisser":  # il enfonce la feuille dans la fente ; la boîte fait un petit bond
+			if model != null:
+				model.play_gesture("enfoncer")
+			Feel.burst("papier", at + Vector3.UP * 0.05, Color(0, 0, 0, 0), 0.2)
+			var village := get_tree().get_first_node_in_group("village") as Village
+			if village != null and extra >= 0 and extra < village.mailbox_models.size():
+				var box: Node3D = village.mailbox_models[extra]
+				get_tree().create_timer(0.2).timeout.connect(func() -> void: Feel.pop(box, 1.2))
+		"lancer":
+			if model != null:
+				model.play_gesture("lancer")
+		"eparpiller":  # la pile tombe : des feuillets volent
+			Feel.burst("papier", at)
+		"donner", "refuser", "montrer":  # on tend la feuille ; l'habitant est content (cœurs) ou perplexe (« ? »)
+			if model != null:
+				model.play_gesture("tendre")
+			var beside := at + _screen_left() * 0.5 - Vector3.UP * 0.35  # à côté de la tête : la bulle est au-dessus
+			if event == "donner":
+				Feel.burst("coeurs", beside, Color(0, 0, 0, 0), 0.25)
+			elif event == "refuser":
+				Feel.burst("questions", beside, Color(0, 0, 0, 0), 0.25)
+
+
+## La gauche de l'écran de cet ordinateur, à plat (la bulle d'un habitant part vers la droite de sa tête).
+func _screen_left() -> Vector3:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return Vector3.LEFT
+	var left := -cam.global_basis.x
+	left.y = 0.0
+	return left.normalized() if left.length() > 0.01 else Vector3.LEFT
+
+
+## Le sol (ou le bureau) sous un objet qu'on vient de poser : là où il va toucher.
+func _ground_below(p: Prop) -> Vector3:
+	var from := p.global_position
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 2.0, Prop.LAYER_WORLD | Prop.LAYER_PROPS)
+	q.exclude = [p.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q) if is_inside_tree() else {}
+	return hit["position"] if not hit.is_empty() else from - Vector3.UP * DROP_HEIGHT
 
 
 func _player(peer: int) -> Player:

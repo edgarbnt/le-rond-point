@@ -112,6 +112,10 @@ extends Node3D
 ##   --ruban=3                  (hôte) à 3 s, le joueur local coupe le ruban du rond-point fini (inauguration, captures)
 ##   --seance=2                 (hôte) à 2 s : le conseil est convoqué et le projet posé sur sa table (vote, captures)
 ##   --carnet=1.5               le carnet (J) s'ouvre à 1,5 s (captures)
+##   --glisser=1.5              à 1,5 s, le joueur local se met devant la boîte aux lettres la plus proche et y glisse le
+##                              document du dessus de sa pile (captures des gestes, ticket #252)
+##   --donner=1.5               à 1,5 s, le joueur local se met face à l'habitant le plus proche et lui donne le document
+##                              du dessus de sa pile (captures des gestes, ticket #252)
 ##   --relation=kevin:-50:bouscule   (hôte) ce que pense cet habitant du joueur local : sympathie, souvenir (captures) ;
 ##                              plusieurs habitants séparés par des virgules (kevin:20,gerard:-30)
 ##   --expect-conseil           avec --net-report : CONSEIL_TEST (les jauges des conseillers), comparé par coop-test
@@ -169,6 +173,8 @@ var _fell := false
 var _face_seen := false
 var _also_picked := false
 var _stamped := false
+var _posted := false
+var _handed := false
 var _marked := false
 var _seated := false
 var _chair_kicked := false
@@ -860,6 +866,32 @@ func _physics_process(delta: float) -> void:
 		for sp: String in str(_args["poste"]).split(","):
 			QuestSpots.current().act(me.peer_id, sp)
 			SideQuests.current()._refresh_states()
+	if me != null and _args.has("glisser") and not _posted and me_time >= float(_args["glisser"]):
+		_posted = true  # captures : glisser le document dans la boîte aux lettres la plus proche
+		var best := -1
+		for i in village.house_mailboxes.size():
+			if best < 0 or me.global_position.distance_to(village.house_mailboxes[i]) \
+					< me.global_position.distance_to(village.house_mailboxes[best]):
+				best = i
+		if best >= 0:
+			var box: Vector3 = village.house_mailboxes[best]
+			me.global_position = Vector3(box.x, me.global_position.y, box.z + 0.7)
+			me.model.rotation.y = PI  # face à la boîte
+			objects.request_post(best)
+	if me != null and _args.has("donner") and not _handed and me_time >= float(_args["donner"]):
+		_handed = true  # captures : donner le document à l'habitant le plus proche
+		var best := -1
+		for i in village.all_npcs.size():
+			if village.all_npcs[i].is_inside_tree() and (best < 0 or me.global_position.distance_to(village.all_npcs[i].global_position) \
+					< me.global_position.distance_to(village.all_npcs[best].global_position)):
+				best = i
+		var held: Array = objects.carried_by(me.peer_id)["pile"]
+		if best >= 0 and not held.is_empty() and QuestEngine.current() != null:
+			var npc := village.all_npcs[best]
+			var fwd := Vector3(sin(npc.global_rotation.y), 0, cos(npc.global_rotation.y))
+			me.global_position = Vector3(npc.global_position.x, me.global_position.y, npc.global_position.z) + fwd * 1.0
+			me.model.rotation.y = atan2(-fwd.x, -fwd.z)
+			QuestEngine.current().request_give((held.back() as Prop).prop_id, best)
 	if me != null and _args.has("carnet") and not _notebook_open and me_time >= float(_args["carnet"]):
 		_notebook_open = true  # captures : le carnet ouvert
 		interface.notebook.toggle()

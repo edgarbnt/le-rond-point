@@ -43,6 +43,9 @@ var _look := []  ## (rôle, couleur, coiffure) appliqués
 var stack_tilt := Vector2.ZERO  ## inclinaison de la pile affichée (vers où penche le haut, en radians)
 
 var _phase := 0.0
+var _last_y := 0.0  ## (ticket #252) pour voir qu'on retombe d'une chute
+var _fall_time := 0.0  ## temps passé à tomber vite
+var landings := 0  ## atterrissages vus sur cet ordinateur (tests)
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -59,6 +62,7 @@ func _ready() -> void:
 	col.position.y = PersonModel.HEIGHT / 2.0
 	add_child(col)
 	net_pos = position
+	_last_y = position.y
 	add_child(Hands.new())  # prendre, porter, poser (ticket #27)
 	if is_local():
 		_add_marker()
@@ -277,6 +281,36 @@ func _start_tumble(direction: Vector3, full: bool) -> void:
 	net_tumble_dir = direction.normalized() * (1.0 if full else 0.5)
 	net_tumble += 1
 	tumbles = net_tumble
+	_tumble_feel(full)
+
+
+## Le choc d'une bousculade (ticket #252), sur chaque ordinateur : un nuage de poussière aux pieds ; le joueur de cet
+## ordinateur, lui, le sent (secousse, micro-arrêt).
+func _tumble_feel(full: bool) -> void:
+	Feel.burst("poussiere", global_position + Vector3.UP * 0.1)
+	if full:
+		Feel.burst("etincelles", global_position + Vector3.UP * 0.9)
+	if is_local():
+		Feel.shake(Feel.SHAKE_STRONG if full else Feel.SHAKE_MEDIUM)
+		Feel.hitstop(Feel.HITSTOP * (1.4 if full else 1.0))
+
+
+## Retomber d'une chute (d'un bureau, d'un muret) : le personnage s'écrase un instant et soulève un peu de poussière.
+## Vu sur chaque ordinateur, à partir de la position (la sienne ou celle reçue).
+func _check_landing(delta: float) -> void:
+	var vy := (global_position.y - _last_y) / maxf(delta, 0.0001)
+	_last_y = global_position.y
+	if vy < -2.2:
+		_fall_time += delta
+		return
+	if _fall_time > 0.22 and vy > -0.5:
+		landings += 1
+		Feel.squash(model, Vector3.UP, clampf(_fall_time * 0.5, 0.12, 0.3))
+		Feel.burst("poussiere", global_position + Vector3.UP * 0.05)
+		if is_local():
+			Feel.shake(Feel.SHAKE_LIGHT)
+	if vy > -0.5:
+		_fall_time = 0.0
 
 
 ## On se relève : énervé un moment après une vraie chute.
@@ -460,6 +494,7 @@ func _physics_process(delta: float) -> void:
 	if speed > 0.2 and down_time <= 0.0:
 		model.rotation.y = lerp_angle(model.rotation.y, atan2(velocity.x, velocity.z), 1.0 - exp(-TURN * delta))
 	_animate(speed, delta)
+	_check_landing(delta)
 	_check_bumps(delta)
 	net_pos = global_position
 	net_facing = model.rotation.y
@@ -481,6 +516,8 @@ func _follow_network(delta: float) -> void:
 		tumbles = net_tumble
 		var full := net_tumble_dir.length() > 0.75
 		model.tumble(net_tumble_dir, Bump.DOWN_TIME if full else Bump.STUMBLE_TIME, full)
+		_tumble_feel(full)
+	_check_landing(delta)
 	_animate(net_speed, delta)
 
 

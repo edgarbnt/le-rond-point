@@ -72,6 +72,11 @@ func setup(who: Node3D, header_text: String, line: String, speed: float) -> void
 	size = _box_size + Vector2(SHADOW, SHADOW + TAIL.y)
 
 
+## Point d'où la bulle grandit en entrant (ticket #252) : le bout de sa pointe.
+func tail_pivot() -> Vector2:
+	return Vector2(WIDTH * 0.12 + TAIL.x / 2.0, _box_size.y + TAIL.y)
+
+
 func is_typing() -> bool:
 	return int(visible_chars) < text.length()
 
@@ -108,10 +113,11 @@ func _follow_speaker() -> void:
 		return
 	var head := speaker.global_position + Vector3(0, PersonModel.HEIGHT + HEAD_ABOVE, 0)
 	on_screen = not cam.is_position_behind(head)
+	# (self_modulate : modulate est à UiMotion, qui fait entrer et sortir la bulle, ticket #252)
 	if not on_screen:
-		modulate.a = 0.0
+		self_modulate.a = 0.0
 		return
-	modulate.a = 1.0
+	self_modulate.a = 1.0
 	# avec l'étirement canvas_items, unproject_position donne déjà des coordonnées d'interface (base 1280 × 720)
 	var screen := get_viewport().get_visible_rect().size
 	_anchor = cam.unproject_position(head)
@@ -121,7 +127,7 @@ func _follow_speaker() -> void:
 	pos.y = clampf(pos.y, 8.0, screen.y - size.y - 8.0)
 	desired = pos
 	if not managed:
-		position = pos
+		position = pos + UiMotion.offset(self)
 	queue_redraw()
 
 

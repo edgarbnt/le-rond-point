@@ -28,9 +28,22 @@ sans retour.
 - `Feel.squash(node, axis)` : écrasement à l'atterrissage, à l'impact.
 - `Feel.shake(strength)` : secousse de la caméra du joueur local (faible par défaut, réglable dans les options,
   désactivable).
-- `Feel.burst(kind, at)` : particules (`poussiere`, `papier`, `encre`, `etincelles`, `coeurs`, `feuilles`) en
-  `GPUParticles3D` partagées.
+- `Feel.burst(kind, at)` : particules (`poussiere`, `papier`, `encre`, `etincelles`, `coeurs`, `feuilles`, et
+  `questions`, le « ? » d'un habitant perplexe), couleurs de `palette.gd`. Émetteurs `CPUParticles3D` réutilisés
+  (4 par sorte, chacun à son tour) : ils marchent pareil en Forward+ et en Compatibilité (captures, petites cartes).
+  Les particules sont des volumes peints (matière de `painted.gd`) qui grossissent puis rapetissent, sans transparence.
 - `Feel.hitstop(seconds)` : micro-arrêt (0,05 s) pour les chocs forts (tampon, bousculade).
+
+**Réglage** : « Secousses de caméra : oui / non » dans le menu principal, retenu dans `user://reglages.cfg`
+(section `affichage`, clé `secousses_camera`). La secousse est un « trauma » (0 à 1) qui s'éteint en un peu plus d'une
+demi-seconde ; le décalage suit son carré (une petite secousse reste discrète). Elle avance en temps réel (elle continue
+pendant un micro-arrêt).
+
+**Réseau** : les fonctions de `Feel` sont locales. Le retour d'un geste se joue chez **tous** les joueurs par ce qui
+est déjà partagé : l'hôte envoie l'évènement (`Props.play_feel` : prendre, poser, glisser, lancer, attraper,
+éparpiller, donner, refuser, montrer ; `Stamps._rpc_mark` : tamponner ; `Village.npc_bumped` : habitant bousculé) ; une
+chute se voit au compteur de chutes du joueur ; un atterrissage, à sa position. **La secousse et le micro-arrêt ne
+concernent que le joueur de cet ordinateur** (celui qui tamponne, qui est tamponné, qui tombe).
 
 ## Les mouvements d'interface `UiMotion`
 
@@ -44,11 +57,27 @@ durées et courbes (cohérence = impression de soin).
 | Mettre en avant (pulse) | 0,3 s | ease in out |
 | Compter (un nombre qui change : +3 popularité) | 0,6 s | ease out, chiffres qui défilent |
 
-Rien n'apparaît ni ne disparaît d'un coup.
+Rien n'apparaît ni ne disparaît d'un coup. En pratique :
+
+- `UiMotion.enter(c)` / `UiMotion.leave(c)` sur un élément (`Control`) : il glisse par sa `position` (remise en place à la
+  fin), grandit depuis son `pivot_offset`, et passe par `modulate` en fondu. Un élément qui **se place lui-même** à
+  chaque image (une bulle qui suit une tête) passe `self_placed` et ajoute `UiMotion.offset(c)` à sa place.
+- `UiMotion.fade_in` / `fade_out` : fondu seul (un voile sombre, un écran entier).
+- Ce qui est **dessiné** par `_draw()` (carton d'ellipse, cartes de réponse, carte du tutoriel, lignes du pense-bête)
+  lit les courbes pures `enter_at(t)` / `leave_at(t)` et s'en sert pour l'alpha, le décalage et l'échelle.
+- Ce qui disparaît en logique (une feuille qu'on range) compte comme parti **tout de suite** (`is_leaving`), même si on
+  le voit encore s'effacer pendant 0,15 s.
+- Branché : bulles, écran du dialogue en grand (voile, personnage, bulle, réponses en cascade), pense-bête (objectif
+  qui arrive, papier qui grandit, gonflement), défi secret, fiche budget et popularité (chiffres et cubes qui défilent),
+  indicateur des bras, carnet, feuille de près, carte des gestes, tutoriel, carton d'ellipse, notifications.
+  L'étiquette d'action et l'arrivée de l'interface (`action_label.gd`, `interface.gd`) gardent leurs tweens : elles
+  sont refaites en Q2.
 
 ## Les animations des personnages
 
-Elles restent procédurales (`world/person_model.gd`), mais gagnent : **anticipation** (on se prépare avant de
+Elles restent procédurales (`world/person_model.gd`). En place : `play_gesture(nom)` avec « pencher » (prendre,
+poser), « tendre » (donner), « enfoncer » (glisser dans une boîte), « lancer » (élan puis fouet) ; chaque geste se
+prépare vite, tient, puis revient en douceur (`gesture_weight`), le buste pliant aux hanches. Elles gagneront ensuite : **anticipation** (on se prépare avant de
 lancer), **poids** (le corps suit avec un léger retard), **gestes d'interaction** (se pencher, tendre, enfoncer,
 frapper), **regard** (la tête se tourne vers la cible de l'action et vers celui qui parle).
 
