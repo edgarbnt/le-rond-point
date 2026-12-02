@@ -42,6 +42,12 @@ une image (`await tree.process_frame`) après avoir ajouté un nœud.
 ## Les captures de référence
 
 `tools/godot.sh captures` prend toutes les captures de `tools/captures.json` (nom, titre, description, arguments).
+Depuis le ticket #249, le jeu est en **rendu complet (Forward+, Vulkan)** : sans carte graphique, les captures passent
+par Vulkan logiciel (lavapipe, paquet `mesa-vulkan-drivers`, installé au besoin par `tools/godot.sh`), environ 35 s
+par capture. `RENDU=compat tools/godot.sh shot …` prend une capture avec l'ancien rendu OpenGL (plus rapide, moins
+fidèle : pour un essai, pas pour juger l'image). Pour régler la lumière à l'œil sans toucher au code :
+`AMB_TEST='{"ssao_intensity":3,"gain_soleil":1.5}' tools/godot.sh shot …` (propriétés d'`Environment`, plus
+`gain_soleil` et `gain_ambiant`, voir `scripts/world/ambiance.gd`).
 Elles sont **déterministes** : le temps du jeu avance à pas fixe (`--fixed-fps`) et le hasard est le même à chaque
 capture, si bien que deux séries du même code sont identiques au pixel près. Un ticket qui change le visuel ajoute sa
 capture à `tools/captures.json`.
