@@ -1,0 +1,84 @@
+extends RefCounted
+## La liste des actions possibles (ticket #258, docs/systemes/01-interactions.md) : une touche par action, repli,
+## ordre stable, hystérésis de la cible, et chaque action déclare son retour.
+
+const InteractionsScript := preload("res://scripts/interaction/interactions.gd")
+const ActionScript := preload("res://scripts/interaction/interaction_action.gd")
+const PropsScript := preload("res://scripts/objects/props.gd")
+
+var tree: SceneTree
+
+
+func _a(id: String, key: String, prio: int, fallback := "") -> InteractionAction:
+	var a: InteractionAction = ActionScript.make(id, id, key, prio, "pop", Callable())
+	a.fallback_input = fallback
+	return a
+
+
+func test_une_touche_par_action_et_repli() -> String:
+	var list: Array[InteractionAction] = InteractionsScript.resolve([
+		_a("prendre", "interact", 65), _a("parler", "interact", 60, "use"), _a("s_asseoir", "interact", 50),
+		_a("poser", "drop", 20), _a("lire", "examine", 40)])
+	var got := list.map(func(a: InteractionAction) -> String: return "%s:%s" % [a.id, a.key])
+	var want := ["prendre:interact", "parler:use", "poser:drop", "lire:examine"]
+	if got != want:
+		return "attendu %s, obtenu %s" % [want, got]
+	return ""
+
+
+func test_ordre_stable_par_touche_et_quatre_lignes() -> String:
+	var a: Array[InteractionAction] = InteractionsScript.resolve([_a("lire", "examine", 99), _a("poser", "drop", 1),
+		_a("prendre", "interact", 5), _a("viser", "throw", 3), _a("tamponner", "use", 2)])
+	if a.size() != InteractionsScript.MAX_LINES:
+		return "4 lignes au plus, obtenu %d" % a.size()
+	if a[0].key != "interact" or a[1].key != "use" or a[2].key != "drop":
+		return "l'ordre suit les touches (E, T, F, R, V), pas l'importance"
+	return ""
+
+
+func test_hysteresis_de_la_cible() -> String:
+	if InteractionsScript.keep_target(-1.0, 0.5):
+		return "sans cible d'avant, on prend la nouvelle"
+	if not InteractionsScript.keep_target(1.0, 0.9):
+		return "une cible à peine meilleure ne remplace pas l'ancienne"
+	if InteractionsScript.keep_target(1.0, 0.5):
+		return "une cible nettement meilleure remplace l'ancienne"
+	return ""
+
+
+func test_chaque_action_declare_son_retour() -> String:
+	var ui := Interface.new()
+	tree.root.add_child(ui)
+	var players := Node3D.new()
+	tree.root.add_child(players)
+	var props: Node3D = PropsScript.new()
+	tree.root.add_child(props)
+	props.players_root = players
+	var me := Player.new()
+	me.name = "1"
+	me.peer_id = 1
+	players.add_child(me)
+	props.add_child(PropsScript.make_prop({"id": "plan", "type": "chemise", "famille": "rose", "document": "plan_financement", "position": [0, 0, 0.4]}))
+	props.add_child(PropsScript.make_prop({"id": "tampon", "type": "tampon", "position": [6, 0, 0]}))
+	await tree.process_frame
+	var hands: Hands = me.get_node("Mains")
+	var seen := {}
+	hands._refresh_actions(props, props.carried_by(1))  # devant la chemise : « Prendre »
+	for a in hands.actions:
+		seen[a.id] = a.feedback
+	props.pick(1, "plan", false)
+	props.pick(1, "tampon", false)
+	hands._refresh_actions(props, props.carried_by(1))  # en main : poser, lancer, lire, tamponner
+	for a in hands.actions:
+		seen[a.id] = a.feedback
+	ui.queue_free()
+	players.queue_free()
+	props.queue_free()
+	await tree.process_frame
+	for want in ["prendre", "poser", "lire"]:
+		if not seen.has(want):
+			return "action attendue : %s (vues : %s)" % [want, seen.keys()]
+	for id: String in seen:
+		if str(seen[id]) == "":
+			return "%s : pas de retour déclaré" % id
+	return ""

@@ -20,7 +20,7 @@ const STACK_GAP := 16.0  ## … et jamais dessus quand le pense-bête s'allonge 
 
 
 ## La liste des actions possibles (sur l'interface de cet ordinateur) : voir Interactions.to_rows.
-static func set_actions(rows: Array[Dictionary]) -> void:
+static func set_actions(rows: Array) -> void:
 	var ui := _current()
 	if ui != null:
 		ui.action_list.set_rows(rows)

@@ -18,8 +18,9 @@
 - La liste est **stable** : l'ordre des lignes suit l'ordre des touches (E, F, R, V, T…), pas l'importance ; elle ne
   saute pas d'une image à l'autre. Une ligne qui arrive glisse et apparaît en fondu (0,15 s), une ligne qui part
   s'efface.
-- **La cible est montrée dans le monde** : l'objet ou la personne visée a un léger halo clair qui pulse doucement ;
-  une personne a son prénom au-dessus de la tête. On sait toujours *à quoi* s'applique « [E] ».
+- **La cible est montrée dans le monde** : un petit chevron jaune flotte au-dessus de l'objet ou de la personne visée
+  (visible même derrière une haie), et une personne a son prénom au-dessus de la tête. On sait toujours *à quoi*
+  s'applique « [E] ».
 - **Rien à faire, rien d'affiché** : la liste disparaît.
 - Une action **impossible mais attendue** s'affiche grisée avec la raison, en peu de mots (« [E] Signer · réservé au
   maire »). C'est rare : seulement quand le joueur ne comprendrait pas pourquoi rien ne se passe.
@@ -38,27 +39,36 @@
 5. **Les touches** (déclarées dans `core/controls.gd`) : E action principale, F poser, R lancer, V lire, T utiliser
    l'outil, Maj courir, 1-4 émotes. À la manette : A, B, X, Y et gâchettes.
 
-## Comment c'est construit
+## Comment c'est construit (fait, ticket #258)
 
-- **`Interactable`** (composant, `scripts/interaction/interactable.gd`) : un nœud qu'on ajoute à tout ce qui propose
-  des actions (objet, habitant, boîte aux lettres, poste de travail, véhicule). Il déclare :
-  `actions_for(player: Player) -> Array[InteractionAction]`.
-- **`InteractionAction`** (ressource légère) : `id`, `label` (« Donner le projet à Gérard »), `input` (« interact »),
-  `fallback_input`, `priority`, `hold_time` (0 = appui simple), `enabled`, `reason` (si grisée), `run: Callable`.
-- **Actions du joueur lui-même** : `player/hands.gd` devient un fournisseur comme les autres (poser, lancer, lire,
-  tamponner) au lieu de décider de tout.
-- **`Interactions`** (un par joueur local, `scripts/interaction/interactions.gd`) : à chaque image physique, il
-  ramasse les `Interactable` à portée (groupe « interactable », grille spatiale si besoin), choisit la cible, fusionne
-  les actions, résout les touches, publie la liste. Sur appui, il exécute l'action (qui envoie sa demande à l'hôte
-  comme aujourd'hui : rien ne change côté réseau).
-- **`ActionList`** (interface, `scripts/ui/action_list.gd`) : affiche la liste, anime les entrées, dessine les
-  touches (`ui/key_cap.gd`, glyphes clavier et manette).
-- **`TargetHighlight`** : le halo de la cible (léger rebord émissif) et le nom.
+- **`InteractionAction`** (`scripts/interaction/interaction_action.gd`) : `id`, `label`, `input`, `fallback_input`,
+  `priority`, `hold`, `enabled` et `reason` (grisée), `feedback` (le retour joué, jamais vide), `target`, `run`.
+- **`Interactions`** (`scripts/interaction/interactions.gd`, fonctions pures) : `resolve` (une touche par action,
+  repli, ordre stable par touche E, T, F, R, V, 4 lignes au plus), `for_event` (l'action d'un appui),
+  `keep_target` (hystérésis : on ne change de cible que pour une nettement meilleure, +20 %).
+- **Les fournisseurs** : `player/hands.gd` rassemble les actions possibles à chaque image (`_refresh_actions`) :
+  se lever, glisser dans une boîte aux lettres, les **postes** du décor (tout nœud du groupe « station » qui répond à
+  `prompt_for(player)` : bureau de vote, ramette, véhicules, charges à deux, quêtes, sommeil, photocopieuse…),
+  donner, prendre, parler (repli sur T quand E sert à prendre ou à donner), s'asseoir, lire ou ranger la feuille,
+  la remplir, tamponner, poser, lancer (à maintenir). Pendant un mini-jeu de document, la liste dit quoi faire.
+  Un appui recalcule la liste de l'instant puis exécute l'action de sa touche : ce qui est listé marche, ce qui marche
+  est listé.
+- **`ActionList`** et **`ActionRow`** (`scripts/ui/`) : la liste en bas à droite, une étiquette Dymo par ligne, entrées
+  et sorties par UiMotion, glyphes clavier ou manette selon le dernier appareil utilisé.
+- **`TargetMarker`** (`scripts/interaction/target_marker.gd`) : le chevron et le prénom (joueur local).
 
-## Ce qui disparaît
+Priorités sur E : se lever 100 · glisser 90 · postes 80 · donner 70 · prendre 65 · parler 60 · s'asseoir 50.
 
-`Interface.show_action` / `hide_action`, `ActionLabel`, les variables `talk_to`, `give_to`, `post_to`, `_station()`
-dans `hands.gd`, les priorités écrites à la main. Chaque cas devient un `Interactable`.
+## Ce qui a disparu
+
+`ActionLabel`, `Interface.show_action` (gardé seulement pour les captures `--action=`), les priorités écrites en
+cascade dans `hands.gd`.
+
+## Ce qui reste
+
+- Le robot de la partie scriptée agit encore par les fonctions de l'hôte, pas par la liste (à faire avec Q5).
+- Les actions grisées avec leur raison (aucune pour l'instant : tout ce qui est listé est faisable) et l'anneau des
+  actions à maintenir.
 
 ## Tests
 

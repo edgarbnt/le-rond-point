@@ -139,7 +139,8 @@ func test_interface_et_bulles_sans_chevauchement() -> String:
 		root.add_child(npc)
 		d._show(npc, "Habitant %d" % i, "Bonjour, c'est un rond-point ou un carrefour ?")
 	notes.add("Nouvelle quête dans le carnet (J) : Le chat de Mme Clocher", 5.0)
-	ui.action_label.show_action("Remettre le plan de situation")
+	ui.action_list.set_rows([{"id": "remettre", "texte": "Remettre le plan de situation", "touche": "interact"},
+		{"id": "poser", "texte": "Poser le plan", "touche": "drop"}])
 	for _f in 20:  # les animations d'entrée finissent, les bulles glissent à leur place
 		await tree.process_frame
 		var i := 0
@@ -153,7 +154,7 @@ func test_interface_et_bulles_sans_chevauchement() -> String:
 	root.free()
 	if bubbles.size() != wants.size():
 		return "%d bulles vues sur %d : %s" % [bubbles.size(), wants.size(), names]
-	for n in ["Interface/PostIt", "Interface/EtiquetteAction", "Notifications/Notification"]:
+	for n in ["Interface/PostIt", "Notifications/Notification"]:
 		if not names.has(n):
 			return "%s absent des éléments vus : %s" % [n, names]
 	return "" if (r["defauts"] as Array).is_empty() else Audit.report_text(r)

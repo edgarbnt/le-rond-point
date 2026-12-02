@@ -2,7 +2,6 @@ extends RefCounted
 ## Post-it du pense-bête et étiquette d'action.
 
 const PI_ := preload("res://scripts/ui/post_it.gd")
-const AL := preload("res://scripts/ui/action_label.gd")
 const UI := preload("res://scripts/ui/interface.gd")
 
 const Essai := preload("res://tests/quetes_essai.gd")
@@ -87,21 +86,24 @@ func test_suit_l_etape_de_la_quete() -> String:
 	return msg
 
 
-func test_etiquette_d_action() -> String:
+func test_liste_d_actions() -> String:
+	# la liste des actions (ticket #258) : une ligne par action, la touche du clavier ou de la manette
 	var ui: CanvasLayer = UI.new()
 	tree.root.add_child(ui)
-	UI.show_action("Remettre le plan de situation")
-	var label: Control = ui.action_label
-	var shown: bool = label.shown and label.visible and label.text == "REMETTRE LE PLAN DE SITUATION"
-	var key_keyboard: String = label.key_text
-	label.using_gamepad = true
-	label._update_key()
-	var key_pad: String = label.key_text
+	UI.set_actions([{"id": "prendre", "texte": "Prendre le projet", "touche": "interact"},
+		{"id": "poser", "texte": "Poser le projet", "touche": "drop"}])
+	var list: ActionList = ui.action_list
+	var lines := list.get_children().filter(func(c: Node) -> bool: return c is ActionRow)
+	var first: ActionRow = lines[0] if lines.size() > 0 else null
+	var shown := lines.size() == 2 and first != null and first.text == "PRENDRE LE PROJET"
+	var key_keyboard := first.key_text if first != null else ""
+	var key_pad := ActionList.key_name("interact", true)
 	UI.hide_action()
-	var hidden: bool = not label.shown
+	var leaving := lines.all(func(c: Node) -> bool: return UiMotion.is_leaving(c as CanvasItem) or not is_instance_valid(c))
 	ui.free()
 	if not shown:
-		return "l'étiquette ne s'affiche pas"
+		return "la liste doit montrer deux lignes, « Prendre le projet » d'abord"
 	if key_keyboard != "E" or key_pad != "A":
 		return "touches : clavier %s, manette %s" % [key_keyboard, key_pad]
-	return "" if hidden else "l'étiquette ne se cache pas"
+	return "" if leaving else "les lignes doivent s'en aller quand il n'y a plus rien à faire"
+

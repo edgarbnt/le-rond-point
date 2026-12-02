@@ -34,10 +34,10 @@ func _init() -> void:
 
 
 ## Affiche ces actions (dans cet ordre). Les lignes inchangées ne bougent pas.
-func set_rows(new_rows: Array[Dictionary]) -> void:
-	rows = new_rows
+func set_rows(new_rows: Array) -> void:
+	rows.assign(new_rows)
 	var wanted := {}
-	for r in new_rows:
+	for r: Dictionary in rows:
 		wanted[_key_of(r)] = r
 	for k: String in _lines.keys():
 		if not wanted.has(k):

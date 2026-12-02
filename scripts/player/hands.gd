@@ -229,6 +229,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		throw_now(ThrowMath.power(charge))
 		get_viewport().set_input_as_handled()
 		return
+	if event.is_pressed() and not event.is_echo():
+		_refresh_actions(props, props.carried_by(player.peer_id))  # la liste de cet instant (pas celle de l'image d'avant)
 	var a := Interactions.for_event(actions, event)
 	if a != null and a.run.is_valid():
 		Log.info("actions", "%s (joueur %d)" % [a.describe(), player.peer_id])
