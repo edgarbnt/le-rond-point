@@ -30,7 +30,7 @@
         },
         {
           "id": "en_parler",
-          "texte": "En parler aux habitants",
+          "texte": "Donner le projet en main propre à des habitants",
           "condition": {
             "type": "remettre",
             "document": "projet_rond_point",
@@ -41,7 +41,7 @@
         }
       ],
       "indices": [
-        "Le carrefour, tout le monde le connaît : il suffit de leur en parler.",
+        "Le carrefour, tout le monde le connaît : donnez-leur le projet en main propre, la feuille en main, [E] face à eux.",
         "Les feuilles du projet sont sur le banc de la place : une dans chaque boîte aux lettres jaune, et une à remettre en main propre à un habitant."
       ],
       "a_la_fin": []

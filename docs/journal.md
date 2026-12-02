@@ -3,6 +3,11 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Glisser le projet dans les boîtes aux lettres (ticket #234)
+
+- Près d'une boîte aux lettres, le projet en main : [E] « Glisser dans la boîte aux lettres » (avant : seul [F], qui le posait devant, sans compter).
+- L'objectif « En parler aux habitants » devient « Donner le projet en main propre à des habitants » ; [E] « Donner … à Kévin Dumoulin ».
+- Tutoriel mis à jour. 296 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
 ## 01/12/2026 · Cinématique : un vrai bouchon, à l'échelle (ticket #233)
 
 - Deux files (9 voitures) arrêtées au carrefour, vues d'un plan large au-dessus du carrefour dès le carton de date, avant toute réplique.
