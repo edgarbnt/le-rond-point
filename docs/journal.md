@@ -26,6 +26,15 @@
 - Partie scriptée : avec un engin, un point du chantier pas compté (le joueur poussé par un habitant) est refait ; il
   manquait parfois un point de l'enrobé (« Chapitre 1 : ÉCHEC » une fois sur deux).
 
+## 02/12/2026 · Écran propre : l'interface arrive quand elle sert (ticket #260)
+
+- Retour de l'auteur : « au début il ne faut pas d'interface, avant le tuto, que chaque chose arrive progressivement avec les explications » ; popularité et budget pas visibles tout le temps.
+- Partie neuve, tuto jamais fait : rien à l'écran. Chaque élément (date, pense-bête, fiche budget et popularité, défi) est débloqué quand le tuto l'explique (`Interface.unlock`), tout l'est quand le tuto est fini ou passé ; retenu dans `user://reglages.cfg`.
+- Ensuite, il n'apparaît que quand il sert : le pense-bête tant qu'il y a une mission ; la date 4 s à chaque nouvelle journée ; la fiche 4 s quand le budget ou la popularité changent ; les deux quand le carnet est ouvert. Entrées et sorties par UiMotion.
+- Cinématique : `interface.hud_hidden` range toute l'interface de jeu.
+- Captures et tests : tout débloqué (sauf `--ecran-neuf`).
+- 336 tests, 0 échec ; audit d'interface OK ; Coop : OK ; Chapitre 1 : OK.
+
 ## 02/12/2026 · Conversations sur E seulement, jamais coupées (ticket #259)
 
 - Retours de l'auteur : « les gens parlent en se rapprochant sans qu'on appuie sur E » ; « parfois la discussion s'arrête sans qu'on puisse faire quelque chose ».

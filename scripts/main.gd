@@ -533,16 +533,16 @@ func _play_cinematic(me: Player) -> void:
 	if _args.has("scenario"):
 		cinematic.speed = 40.0  # la partie scriptée joue les cinématiques en accéléré
 	me.frozen = true
-	interface.visible = false
-	interface.secret_post_it.muted = true  # le défi secret peut arriver pendant la cinématique : il attend
+	interface.hud_hidden = true  # l'interface de jeu se range (le défi secret attend aussi, ticket #260)
+	interface.arms_indicator.suppressed = true
 	var notes := get_tree().get_first_node_in_group("notifications") as Notifications
-	if notes != null:  # les notifications attendent aussi
+	if notes != null:  # les notifications attendent aussi (ticket #262)
 		notes.visible = false
 		notes.process_mode = Node.PROCESS_MODE_DISABLED
 	cinematic.finished.connect(func() -> void:
 		me.frozen = false
-		interface.visible = not _args.has("vitrine") and not _args.has("sans-interface")
-		interface.secret_post_it.muted = false
+		interface.hud_hidden = false
+		interface.arms_indicator.suppressed = false  # (ticket #253) visible seulement si on porte quelque chose
 		if notes != null:
 			notes.visible = true
 			notes.process_mode = Node.PROCESS_MODE_INHERIT
