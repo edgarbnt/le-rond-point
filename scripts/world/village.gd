@@ -504,8 +504,7 @@ func _build_residents() -> void:
 		var p := npc(str(h["pnj"]), Vector3(float(at[0]), 0, float(at[1])), float(h["lieu"].get("angle", 0.0)),
 			Color(str(a.get("corps", "2d55a5"))), Color(str(a.get("cheveux", "5a3f2c"))), options)
 		p.set_meta("habitant", h["id"])
-		if h.has("parle"):
-			p.add_child(TalkZone.new(str(h["parle"]["replique"]), float(h["parle"].get("rayon", 2.0))))
+		# (« parle » : sa réplique ouvre ses conversations, sur E ; plus en passant, ticket #259)
 
 
 ## Un arbre du visuel B (ticket #155) : un tronc qui s'affine, une branche, un houppier en volumes ronds (le
