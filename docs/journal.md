@@ -3,6 +3,10 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 02/12/2026 · GDD v1 : viser la qualité (#247)
+
+L'auteur veut un jeu plus ambitieux et de meilleure qualité, « pas cheap, pas jeu web ». Nouveau document de conception `docs/gdd.md` : quatre piliers, une barre de qualité (ce qui fait cheap et ce qu'on fait à la place), le déroulé d'une partie d'une heure, les grands systèmes qui manquaient (interactions, conversations, interface progressive, carnet et carte, mise en scène, son), des jeux de référence et six questions pour l'auteur. Rien n'est codé avant sa validation.
+
 ## 01/12/2026 · Les décors qui cachent le joueur s'effacent (ticket #243)
 
 - Revue des 91 captures : le préau, des arbres et des maisons se mettaient entre la caméra et le joueur.

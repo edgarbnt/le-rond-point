@@ -1,0 +1,198 @@
+# Document de conception du jeu (GDD)
+
+> **Version 1 (02/12/2026), à valider par l'auteur.** Ce document dit *ce que doit être le jeu* et *à quel niveau de
+> qualité*. Il fait autorité sur tous les autres documents, `cadrage.md` compris ; les fiches restent une réserve
+> d'idées. Les points **❓** attendent une réponse : pour chacun, une recommandation est donnée, « OK » suffit.
+>
+> Ce qui vient ensuite : les **documents de système** (`docs/systemes/`), un par grand système, qui disent *comment*
+> chaque système fonctionne. Puis les **grands chantiers** (jalons), puis les tickets.
+
+## 1. Le jeu en une phrase
+
+**Entre amis (2 à 4), on devient l'équipe municipale d'un petit village et on se démène pendant une heure pour
+construire le rond-point dont tout le monde rêve, dans une administration inventée, absurde et drôle.**
+
+La promesse faite au joueur : *« Tu vas rire avec tes potes, tout de suite, sans rien lire, et le jeu ne te laissera
+jamais perdu ni bloqué. »*
+
+## 2. Ce que l'auteur a demandé (02/12/2026)
+
+- Un jeu **de meilleure qualité**, qui ne fait pas « cheap » ni « jeu web » : **robuste, ergonomique, travaillé,
+  conçu pour le joueur**.
+- Un village **un peu plus grand**, mais on reste **sur le rond-point** (chapitre 1).
+- Une partie d'**une petite heure**.
+- On garde absolument **l'humour** et **la coop**. Le visuel peut changer, à condition d'être faisable entièrement par
+  Claude, et de bonne qualité.
+
+## 3. Les quatre piliers
+
+Chaque décision se juge à ces quatre piliers. Une idée qui n'en sert aucun est coupée.
+
+| Pilier | Ce que ça veut dire | Comment on le vérifie |
+|---|---|---|
+| **1. On rit ensemble** | L'humour vient des situations (chaos physique, administration absurde, habitants), jamais d'un mur de texte. Les bêtises sont permises et ont une conséquence drôle. | À chaque étape de la partie, au moins un moment drôle prévu, et un moment drôle *possible* né des joueurs. |
+| **2. On a besoin des autres** | La coop n'est pas « quatre joueurs solo dans le même monde » : il y a des choses qu'on fait mieux ou seulement à plusieurs, et des raisons de se parler. | À chaque étape, au moins une action qui demande ou récompense le travail à deux. |
+| **3. C'est fait avec soin** | Le joueur sent qu'on a pensé à lui : il sait toujours quoi faire et comment, chaque action répond, rien ne clignote, ne se chevauche ni ne traverse. | La « barre de qualité » ci-dessous, vérifiée par des tests automatiques et par les parties de l'auteur. |
+| **4. Le village est vivant** | Les habitants ont une vie, se souviennent de ce qu'on leur fait, réagissent, et le village change à mesure qu'on avance. | On peut se promener sans quête et voir des choses se passer ; le carrefour change à chaque phase du chantier. |
+
+## 4. La barre de qualité : ce qui fait « cheap » et ce qu'on fait à la place
+
+C'est le cœur de cette version. Ce tableau devient une liste de contrôle pour chaque grand chantier.
+
+| Ce qui fait « jeu web » | Ce qu'on fait à la place |
+|---|---|
+| Toute l'interface affichée tout le temps, dès la première seconde | **Écran propre** : rien à l'écran qui ne serve à l'instant. L'interface apparaît **quand on en a besoin** et **quand le tuto l'introduit**. |
+| Les choses apparaissent et disparaissent d'un coup | **Tout s'anime** : fondus, glissements, petits rebonds (0,15 à 0,3 s). Aucune apparition sèche. |
+| Une seule « touche suggérée » qui change au hasard | **La liste des actions possibles**, en bas à droite (comme GTA), stable, triée, avec la touche de chaque action. |
+| Des personnages qui parlent quand on passe à côté | **Le joueur décide** : une conversation commence quand il appuie sur E, et ne se coupe jamais sans lui. Les habitants peuvent lancer une petite phrase en passant, mais jamais d'information importante. |
+| Une action sans retour (on appuie, rien ne bouge) | **Chaque action répond** : un son, une animation du personnage, une petite secousse ou des particules. |
+| Silence, ou des « bips » | **Le son compte pour moitié** : ambiance du village, pas, objets, voix en charabia, musique qui suit le moment. |
+| Des objets qui flottent, qui traversent les murs ou le joueur | **Tout est solide** : contrôle automatique du décor (déjà fait), collisions des véhicules et des personnages, vérifiées par des tests. |
+| Une caméra qui se cogne et des décors qui cachent le joueur | **Caméra soignée** : elle évite les murs, le décor qui gêne s'efface, cadrages pensés pour les moments forts. |
+| Des textes longs, des consignes floues | **Peu de mots, des mots clairs** : un objectif = une phrase avec un verbe d'action ; le reste se montre (marqueurs, carte, gestes des personnages). |
+| Des menus incomplets | **Menus complets** : options (son, image, touches, manette, langue), pause, reprise de partie, quitter proprement. |
+| Une partie qui se bloque | **Jamais de blocage** : chaque étape a une sortie, chaque erreur a une conséquence drôle, la secrétaire aide si on tourne en rond. Une partie scriptée de bout en bout vérifie tout ça en CI (existe déjà). |
+
+## 5. Une partie, minute par minute (environ 1 heure)
+
+Les étapes de la quête du rond-point existent déjà (`data/quetes/rond_point.json`) ; ce qui change, c'est **le rythme
+et la façon de les amener**.
+
+| Temps | Moment | Ce que vit le joueur | Interface présente |
+|---|---|---|---|
+| 0:00 | **Cinématique** : le bouchon | On comprend le problème sans un mot, puis les quatre amis décident de prendre la mairie en main. | Aucune |
+| 2:00 | **Carton** : « Six semaines plus tard… vous êtes la nouvelle équipe municipale. » | Transition, musique, premier plan sur la mairie. | Aucune |
+| 2:30 | **Premiers pas** | On bouge, on regarde autour. Les contrôles s'affichent un par un, *quand on en a besoin*. | Liste des actions seulement |
+| 4:00 | **La secrétaire** nous accueille (conversation) | Elle explique la mission en trois phrases et donne le pense-bête. | + Pense-bête (l'objectif) |
+| 5:00 | **Faire connaître le projet** (tuto en jouant) | Prendre les feuilles, les porter, les glisser dans les boîtes, les donner en main propre. | + Ce qu'on porte |
+| 12:00 | **Le carnet s'ouvre** pour la première fois | On découvre la carte, la popularité, le budget, les habitants. | + Carnet (sur une touche) |
+| 12:00 | **Gagner le soutien** | Les quêtes des habitants : on se disperse ou on s'entraide. C'est le cœur libre de la partie. | Tout |
+| 30:00 | **Le conseil municipal** | Un moment collectif et mis en scène : le vote. | Tout |
+| 35:00 | **Réunir l'argent** | La fête du village, les dons. | Tout |
+| 42:00 | **Le chantier** en phases | Baliser, creuser, bordures, enrobé, centre : physique, engins, à plusieurs. Le carrefour change sous nos yeux. | Tout |
+| 55:00 | **L'inauguration** | Le ruban, la foule, les voitures qui tournent enfin. | Aucune (cinématique) |
+| 58:00 | **Le bilan** | Note absurde, trophées individuels drôles (« A renversé 4 collègues »). | Écran de bilan |
+
+❓ **Q1. Les journées de 5 minutes (horloge, fermeture à 17 h)** : elles ajoutent une contrainte qu'on ne voit pas
+bien en jouant. *Recommandation* : garder le jour qui passe pour l'ambiance (lumière), mais sans fin de journée imposée
+pendant le chapitre 1 ; les ellipses (« Deux semaines plus tard… ») arrivent entre les étapes.
+
+## 6. Les boucles de jeu
+
+- **La boucle d'une seconde** : marcher, courir, prendre, porter, lancer, donner, glisser, bousculer. Elle doit être
+  agréable *même sans but* (pilier 3 : réponse, son, animation).
+- **La boucle d'une minute** : voir une action possible → la faire → un retour clair (son, réplique, objectif coché).
+- **La boucle de dix minutes** : une quête : la découvrir (en parlant) → comprendre ce qu'il faut (carnet, carte) →
+  la faire (souvent à plusieurs) → la récompense (un habitant de plus pour le projet, de l'argent, une réplique drôle).
+- **La boucle de la partie** : les étapes du rond-point, et le carrefour qui se transforme.
+
+## 7. La coop
+
+- **2 à 4 joueurs, solo possible.** On rejoint en réseau local (Steam plus tard).
+- **Rôles légers**, choisis au lobby, avec 1 ou 2 pouvoirs exclusifs (signer, ordinateur, engins…).
+- **Des actions à plusieurs** : porter une charge lourde, tenir une échelle, guider l'engin pendant que l'autre
+  conduit, se passer les dossiers.
+- **Se parler** : vocal externe (Discord), plus les émotes et le « ping » (montrer du doigt) du jeu.
+- **Le chaos entre amis** est une récompense, pas une erreur : bousculer, tamponner un copain, le pousser sur une
+  chaise à roulettes.
+
+❓ **Q2. Les rôles.** Ils existent, mais on les sent peu. *Recommandation* : les garder, et donner à chaque rôle **un
+moment fort par étape** (le maire préside le conseil, l'agent conduit la pelleteuse…), sans jamais bloquer un joueur
+seul (en solo ou à deux, on cumule).
+
+## 8. Les grands systèmes
+
+Chacun aura son document dans `docs/systemes/` avant d'être (re)codé. Les retours de l'auteur du 02/12 y sont
+rangés : ce sont des **symptômes de systèmes qui manquaient**, pas des bugs isolés.
+
+| Système | Ce qu'il fait | Retours de l'auteur qu'il règle |
+|---|---|---|
+| **Interactions** | Tout objet ou personnage déclare ses actions possibles ; une liste en bas à droite les affiche avec leurs touches, triées, sans clignoter. | « Plusieurs actions possibles mais un seul emplacement pour la touche » ; « parfois le E n'apparaît pas » |
+| **Conversations** | Une conversation ne commence que sur E, ne se coupe jamais seule, a toujours une sortie claire ; portrait de face, nom au-dessus. Les petites phrases en passant sont un système à part, sans information importante. | « Les gens parlent en se rapprochant » ; « la discussion s'arrête sans qu'on puisse rien faire » |
+| **Interface et prise en main** | Un écran propre au départ ; chaque élément d'interface apparaît, animé, quand le tuto l'introduit ; ensuite, il ne s'affiche que quand il sert. | « Pas d'interface avant le tuto, chaque chose arrive progressivement avec les explications » |
+| **Carnet et carte** | Une touche ouvre le carnet du maire : la **carte** (ce qu'il faut faire pour la mission en cours : boîtes aux lettres, habitants…), la popularité, le budget, les habitants, les quêtes, les options. | « Une minimap… popularité et budget quand elle s'ouvre… les boîtes aux lettres sur la carte » |
+| **Guidage** | Pense-bête (une phrase), marqueurs discrets dans le monde pour la cible active, la secrétaire qui aide si on tourne en rond. | « On ne comprend pas s'il faut donner le tract ou s'approcher » |
+| **Mise en scène** | Cinématiques, cartons (« Six semaines plus tard… »), transitions, caméra des moments forts. | « Il manque une explication : six semaines plus tard on est maire » |
+| **Retours et sensations** | Sons, animations, particules, petites secousses : une bibliothèque commune que tous les autres systèmes utilisent. | (le « pas cheap » en général) |
+| **Son et musique** | Ambiance par lieu et par heure, bruitages de chaque action, voix en charabia, musique qui suit le moment. | (le « pas cheap » en général) |
+| **Quêtes, relations, budget** | Existent déjà (moteur de quêtes, moteur de relations) ; à relire avec la barre de qualité. | — |
+| **Menus et options** | Menu principal, lobby, pause, options complètes, reprise, manette. | — |
+
+## 9. Le village
+
+- **Un peu plus grand** que maintenant, mais **dense** : chaque rue a quelque chose à voir ou à faire. On préfère un
+  petit village plein à un grand village vide.
+- Des **lieux reconnaissables** de loin (le clocher, le château d'eau, la mairie, le café), pour s'orienter sans carte.
+- Le **carrefour au centre**, visible de partout, puisque c'est lui qui change.
+
+❓ **Q3. Les quêtes secondaires.** Il y en a 17 aujourd'hui. *Recommandation* : en garder **8**, les meilleures, et les
+**finir vraiment** (mise en scène, sons, répliques, coop), plutôt que d'en avoir 17 moyennes. Les autres reviennent
+plus tard.
+
+## 10. Le visuel
+
+Contrainte : tout est fait par Claude (modèles Blender générés par script, matières et lumière dans Godot). On garde
+le style actuel (**volumes simples, couleurs chaudes, sans contour**), qui se fabrique bien, et on gagne en qualité là
+où l'effort rapporte le plus :
+
+1. **La lumière et l'image** : c'est le levier n° 1. Aujourd'hui le jeu utilise le rendu le plus simple de Godot
+   (« Compatibility ») ; le rendu complet (« Forward+ ») apporte l'occlusion ambiante, des ombres plus douces, la
+   lumière rebondie, un léger brouillard de distance, un bloom doux, un étalonnage des couleurs. Le même village
+   paraîtra beaucoup plus riche.
+2. **L'animation** : des personnages qui marchent, se penchent, attrapent, tombent avec du poids. Ça se fait par
+   code (déjà en partie).
+3. **Les détails qui font vivre** : herbe qui bouge, feuilles, oiseaux, fumée des cheminées, linge qui sèche.
+4. **L'interface** : le thème « papeterie administrative » déjà décidé (post-it, éphéméride, étiquettes), poussé
+   jusqu'au bout et animé.
+
+❓ **Q4. Le rendu.** *Recommandation* : passer au rendu complet (Forward+). Il demande une carte graphique d'après
+2016 environ, ce qui est le cas de presque tous les PC de joueurs. Sur quels ordinateurs jouez-vous (portables
+anciens ?) : c'est le seul point qui pourrait l'empêcher.
+
+## 11. Jeux de référence (à regarder en vidéo, 2 minutes chacun)
+
+L'auteur a peu joué : voici des jeux dont on peut s'inspirer, avec **ce qu'on leur prendrait**. Il suffit de dire
+« j'aime / j'aime pas » pour chacun après avoir vu une bande-annonce.
+
+| Jeu | Ce qu'on prendrait |
+|---|---|
+| **Untitled Goose Game** | Le plus proche de nous : un petit village, une liste de bêtises à faire, l'humour par la situation, presque aucune interface. |
+| **Overcooked** / **Moving Out** | La coop chaotique entre amis : objectifs ultra clairs, on se gêne et on rit, chaque niveau introduit une seule nouveauté. |
+| **A Short Hike** | Un petit monde au style très simple mais plein de charme : la preuve qu'un visuel simple peut faire « travaillé ». |
+| **Animal Crossing** | Des habitants attachants, des dialogues présentés avec soin, une interface douce et animée. |
+| **Stardew Valley** | Un village où chacun a son emploi du temps et sa relation avec le joueur. |
+| **Human Fall Flat** | Le chaos physique (tomber, porter, se rater) qui fait rire tout seul. |
+| **Les jeux LEGO** (Star Wars, etc.) | Humour tout public, coop où on rejoint en un instant. |
+| **GTA V / VI** | La liste des actions possibles, la carte, le téléphone qui sert de menu. |
+
+## 12. Ce qu'on ne fait pas (chapitre 1)
+
+- Pas d'autre grand chantier que le rond-point.
+- Pas de législation réelle, ni de vraie personne ou de vrai parti politique (inchangé).
+- Pas de mode « partie libre » sans fin pour l'instant : la partie d'une heure d'abord, bien faite.
+- Pas de répliques générées par un modèle de langage pour l'instant.
+- Pas de nouvelles quêtes avant que celles qu'on garde soient finies.
+
+❓ **Q5. Les véhicules conduisibles** (vélo, voiture sans permis, tracteur) : *recommandation* : garder **le vélo** et
+**les engins du chantier** (qui servent la quête), mettre les autres de côté.
+
+## 13. L'échéance de dimanche
+
+❓ **Q6. L'échéance du dimanche 06/12** (jouable à 2 sous Windows). La refonte décrite ici prendra plusieurs grands
+chantiers, donc plus que quatre jours. *Recommandation* : dimanche, on joue avec le build actuel (il va jusqu'au bout) ;
+la refonte commence sans échéance, chantier par chantier, avec un build à tester à la fin de chacun.
+
+## 14. Comment on travaille (proposé le 02/12/2026)
+
+| Niveau | Contenu | Qui valide |
+|---|---|---|
+| **Ce document (GDD)** | Vision, piliers, barre de qualité, déroulé d'une partie | L'auteur, une fois, puis à chaque grand changement |
+| **Documents de système** (`docs/systemes/`) | Comment marche chaque système, une ou deux pages | L'auteur, en lecture rapide, avant le code |
+| **Grands chantiers** (jalons GitHub) | Un système de bout en bout, sur plusieurs sessions | L'auteur, en jouant le build de fin de chantier |
+| **Tickets** | Une étape technique d'une session | Claude seul (fusion automatique) |
+
+- Devant un retour, Claude cherche d'abord **le système qui manque** ; une rustine n'est permise qu'une fois pour un
+  même genre de problème.
+- Claude peut **jeter et refaire** un système entier.
+- Une fonctionnalité est **finie quand elle est soignée** (barre de qualité), pas quand elle fonctionne.
+- L'auteur renvoie ses retours en deux colonnes : **ce que j'ai ressenti** / **ce qui est cassé**.
