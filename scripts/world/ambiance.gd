@@ -108,6 +108,7 @@ func _ready() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 35.0
 	sun.light_angular_distance = 1.2  # pénombre douce (rendu complet)
+	Quality.apply_sun(sun)
 	add_child(sun)
 	if season.is_empty():
 		set_season(str(_data.get("saison_par_defaut", "")))
@@ -116,7 +117,7 @@ func _ready() -> void:
 
 ## Les effets du rendu complet (ticket #249), choisis sur captures comparées : ombre de contact (SSAO), lumière
 ## rebondie (SSIL), halo doux (glow), couleurs un peu plus franches. Sans effet si le jeu retombe sur le rendu OpenGL.
-## Les réglages de qualité (ticket #250) en coupent une partie.
+## Les réglages de qualité (ticket #250) en coupent une partie (`Quality.PRESETS`).
 const RENDER := {
 	"ssao_enabled": true, "ssao_intensity": 2.0, "ssao_radius": 1.5,
 	"ssil_enabled": true, "ssil_intensity": 1.2,
@@ -134,6 +135,7 @@ func _configure_render() -> void:
 	ambient_gain = AMBIENT_GAIN
 	var test: Variant = JSON.parse_string(OS.get_environment("AMB_TEST")) if OS.get_environment("AMB_TEST") != "" else {}
 	var settings := RENDER.duplicate()
+	settings.merge(Quality.preset()["env"], true)  # le niveau de qualité coupe une partie des effets (ticket #250)
 	if test is Dictionary:
 		settings.merge(test, true)
 	for k: String in settings:
@@ -143,6 +145,16 @@ func _configure_render() -> void:
 			ambient_gain = float(settings[k])
 		else:
 			environment.set(k, settings[k])
+
+
+## Le niveau de qualité a changé (touche F9, options) : on réapplique les effets.
+func refresh_quality() -> void:
+	if environment == null:
+		return
+	_configure_render()
+	if sun != null:
+		Quality.apply_sun(sun)
+	_apply_light()
 
 
 func season_ids() -> Array:

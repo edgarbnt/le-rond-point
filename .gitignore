@@ -35,3 +35,4 @@ videos/_test/
 videos/*/_musique.wav
 videos/work/raw/
 __pycache__/
+.claude/worktrees/

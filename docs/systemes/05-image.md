@@ -17,16 +17,22 @@ Le réglage est choisi **automatiquement au premier lancement** (d'après la car
 
 ## Les réglages
 
+Fait (ticket #250, `scripts/core/quality.gd`). Touche **F9** : niveau suivant ; F3 affiche le niveau, les images par
+seconde et le temps GPU.
+
 | Effet | Bas | Moyen | Haut |
 |---|---|---|---|
-| Échelle de rendu (FSR) | 0,7 | 0,85 | 1 |
-| Ombres du soleil | 2 cascades, 2048 | 3 cascades, 4096 | 4 cascades, 4096, douces |
-| Occlusion ambiante (SSAO) | — | oui | oui, haute |
-| Lumière rebondie (SSIL / SDFGI) | — | SSIL | SDFGI |
-| Brouillard de distance | léger | oui | volumétrique doux |
-| Bloom (glow) | oui | oui | oui |
-| Herbe et détails animés | moins dense | normal | dense |
-| Anticrénelage | FXAA | MSAA 2× | MSAA 4× + TAA léger |
+| Échelle de rendu | 0,75 (FSR) | 1 | 1 |
+| Anticrénelage | FXAA | MSAA 2× | MSAA 4× |
+| Ombres du soleil | 2 découpes, 2048, douceur basse | 4 découpes, 4096, douceur moyenne | 4 découpes, 4096, douceur haute |
+| Ombre de contact (SSAO) | — | moyenne | haute |
+| Lumière rebondie (SSIL) | — | — | oui |
+| Halo doux (glow), couleurs | oui | oui | oui |
+| Herbe et détails animés | moitié | 3/4 | tout |
+
+Essayés et écartés (captures comparées, ticket #249) : la lumière globale SDFGI (ombres trop sombres et sales sur
+ce style), les tonalités ACES, Filmic et AgX (image délavée ou terne avec la palette chaude) : on garde la tonalité
+linéaire, un soleil plus fort et un léger gain de saturation et de contraste.
 
 ## L'ambiance
 
