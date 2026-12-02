@@ -13,9 +13,16 @@ const TIMEOUT_MAX := 45000
 var last_message := ""  ## message à afficher au retour au menu (ex. « L'hôte a quitté »)
 
 
-func host(port := PORT) -> Error:
+## Le port de la partie : PORT, ou celui de la variable d'environnement ROND_POINT_PORT (tools/godot.sh en tire un
+## au hasard à chaque lancement : deux tests de coop qui tournent en même temps ne se rejoignent pas).
+static func port() -> int:
+	var env := OS.get_environment("ROND_POINT_PORT")
+	return int(env) if env.is_valid_int() and int(env) > 1024 else PORT
+
+
+func host(at_port := -1) -> Error:
 	var peer := ENetMultiplayerPeer.new()
-	var err := peer.create_server(port, MAX_PLAYERS - 1)
+	var err := peer.create_server(at_port if at_port > 0 else port(), MAX_PLAYERS - 1)
 	if err == OK:
 		multiplayer.multiplayer_peer = peer
 		if not multiplayer.peer_connected.is_connected(_patient):
@@ -23,9 +30,9 @@ func host(port := PORT) -> Error:
 	return err
 
 
-func join(address: String, port := PORT) -> Error:
+func join(address: String, at_port := -1) -> Error:
 	var peer := ENetMultiplayerPeer.new()
-	var err := peer.create_client(address, port)
+	var err := peer.create_client(address, at_port if at_port > 0 else port())
 	if err == OK:
 		multiplayer.multiplayer_peer = peer
 		_patient(1)

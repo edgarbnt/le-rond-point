@@ -3,6 +3,16 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 02/12/2026 · La liste des actions possibles (ticket #258)
+
+- Retour de l'auteur : « plusieurs choix d'action possibles mais un seul emplacement pour suggérer une touche ; mettre en bas à droite la liste de ce qu'on peut faire, comme dans GTA ».
+- `InteractionAction` et `Interactions` (`scripts/interaction/`) : une touche par action, repli (« Parler » passe sur T quand E sert à prendre ou donner), ordre stable par touche, 4 lignes au plus, hystérésis de la cible (+20 %).
+- `hands.gd` rassemble toutes les actions (postes du décor compris) au lieu d'une cascade de priorités ; un appui recalcule la liste de l'instant puis exécute l'action de sa touche. Pendant un mini-jeu de feuille, la liste dit quoi faire.
+- `ActionList` en bas à droite (étiquettes Dymo, UiMotion, verbes courts, largeur limitée, passe à gauche plutôt que de recouvrir la feuille ouverte) ; `ActionLabel` supprimé ; « [V] lire » n'est plus en double.
+- `TargetMarker` : un chevron jaune au-dessus de la cible et le prénom d'une personne.
+- Outils : chaque lancement de `tools/godot.sh` prend son propre port réseau (deux tests de coop en parallèle se mélangeaient).
+- 334 tests, 0 échec ; audit d'interface 0 défaut ; Coop : OK ; Chapitre 1 : OK. Reste : le robot de la partie scriptée agit encore sans passer par la liste.
+
 ## 02/12/2026 · Exports Windows et Mac (ticket #196)
 
 - `tools/godot.sh exports` : les trois jeux à partager d'un coup (Linux `.tar.gz`, Windows `.zip`, Mac `.zip`), ou `export-linux`, `export-windows`, `export-mac` ; modèles d'export téléchargés au besoin.

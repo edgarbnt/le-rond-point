@@ -386,9 +386,9 @@ func _start_solo() -> void:
 
 func _start_host() -> void:
 	var err := Net.host()
-	Log.info("reseau", "Hébergement sur le port %d : %s" % [Net.PORT, error_string(err)])
+	Log.info("reseau", "Hébergement sur le port %d : %s" % [Net.port(), error_string(err)])
 	if err != OK:
-		_fail("Impossible d'héberger (le port %d est peut-être déjà utilisé)." % Net.PORT)
+		_fail("Impossible d'héberger (le port %d est peut-être déjà utilisé)." % Net.port())
 		return
 	_use_lobby = menu != null or _args.has("lobby")  # depuis le menu : le lobby ; tests et captures : tout de suite
 	_close_menu()
@@ -519,7 +519,7 @@ func _play_cinematic(me: Player) -> void:
 	cinematic = Cinematic.new()
 	add_child(cinematic)
 	me.frozen = true
-	var hud: Array[Control] = [interface.post_it, interface.gauge_card, interface.ephemeride, interface.action_label]
+	var hud: Array[Control] = [interface.post_it, interface.gauge_card, interface.ephemeride, interface.action_list]
 	for c in hud:
 		c.visible = false
 	interface.arms_indicator.suppressed = true
