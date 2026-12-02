@@ -11,7 +11,8 @@ func test_partie_neuve_ecran_vide() -> String:
 	UI.reset_unlocked(false)
 	var ui: CanvasLayer = UI.new()
 	tree.root.add_child(ui)
-	ui.post_it.set_objectives(["Glisser le projet dans les boîtes aux lettres"])
+	var one: Array[String] = ["Glisser le projet dans les boîtes aux lettres"]
+	ui.post_it.set_objectives(one)
 	var shown := []
 	for id: String in UI.HUD_IDS:
 		if ui.wants(id):
@@ -28,7 +29,8 @@ func test_un_element_debloque_ne_se_montre_que_quand_il_sert() -> String:
 	var msg := ""
 	if ui.wants("pense_bete"):
 		msg = "le pense-bête vide ne s'affiche pas"
-	ui.post_it.set_objectives(["Glisser le projet"])
+	var one: Array[String] = ["Glisser le projet"]
+	ui.post_it.set_objectives(one)
 	if msg == "" and not ui.wants("pense_bete"):
 		msg = "le pense-bête s'affiche quand il y a une mission"
 	if msg == "" and (ui.wants("fiche") or ui.wants("ephemeride")):
