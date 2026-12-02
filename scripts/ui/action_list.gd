@@ -80,12 +80,19 @@ func _layout() -> void:
 	var top := screen.y - MARGIN.y - shown.size() * ROW_H - maxf(shown.size() - 1, 0) * GAP
 	var widest := 0.0
 	for line in shown:
-		widest = maxf(widest, line.size.x)
+		widest = maxf(widest, line.natural_width)
 	var block := Rect2(screen.x - MARGIN.x - widest, top - GAP, widest, screen.y - top)
 	var left := false  # en bas à droite, sauf si cela recouvrirait un élément à éviter : alors en bas à gauche
+	var room := 0.0  # à gauche : la place libre jusqu'à l'élément évité
 	for c in avoid:
 		if c != null and c.is_visible_in_tree() and c.modulate.a > 0.05 and c.get_global_rect().intersects(block):
 			left = true
+			var r := c.get_global_rect()
+			room = r.position.x - MARGIN.x - 10.0 if room <= 0.0 else minf(room, r.position.x - MARGIN.x - 10.0)
+	for line in shown:
+		if not is_equal_approx(line.max_px, room):
+			line.max_px = room
+			line.refresh()
 	var y := top
 	for line in shown:
 		var x := MARGIN.x if left else screen.x - MARGIN.x - line.size.x

@@ -7,6 +7,8 @@ var list: ActionList
 var data := {}
 var key_text := "E"
 var text := ""
+var natural_width := 0.0  ## largeur sans abréviation (pour choisir le côté de l'écran sans osciller)
+var max_px := 0.0  ## largeur imposée par la liste (place libre à côté d'un élément à éviter), 0 : la règle d'écran
 
 
 func _init() -> void:
@@ -23,7 +25,9 @@ func refresh() -> void:
 	var font := Fonts.mono_bold()
 	var key_w := ActionList.spaced_width(key_text, font) + 12.0
 	var screen_w := get_viewport_rect().size.x if is_inside_tree() else 1280.0
-	var room := screen_w * ActionList.MAX_WIDTH - ActionList.PAD.x * 2.0 - key_w - 10.0
+	natural_width = ActionList.PAD.x * 2.0 + key_w + 10.0 + ActionList.spaced_width(text, font)
+	var limit := screen_w * ActionList.MAX_WIDTH if max_px <= 0.0 else minf(max_px, screen_w * ActionList.MAX_WIDTH)
+	var room := limit - ActionList.PAD.x * 2.0 - key_w - 10.0
 	while text.length() > 4 and ActionList.spaced_width(text, font) > room:  # trop long : abrégé, jamais sur le reste
 		text = text.left(text.length() - 2).strip_edges() + "…"
 	size = Vector2(ActionList.PAD.x * 2.0 + key_w + 10.0 + ActionList.spaced_width(text, font), ActionList.ROW_H)

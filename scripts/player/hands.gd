@@ -168,11 +168,11 @@ func _game_actions() -> Array[InteractionAction]:
 	var c: Array[InteractionAction] = []
 	match str(game.get("kind", "")):
 		"signature":
-			c.append(InteractionAction.make("signer", "Signer : relâcher au bon moment", "use", 50, "encre", Callable()))
+			c.append(InteractionAction.make("signer", "Signer (relâcher)", "use", 50, "encre", Callable()))
 		"tampon":
-			c.append(InteractionAction.make("abattre", "Abattre le tampon sur la case", "use", 50, "encre", Callable()))
+			c.append(InteractionAction.make("abattre", "Tamponner", "use", 50, "encre", Callable()))
 		"champ":
-			c.append(InteractionAction.make("choisir", "Choisir (gauche, droite) puis valider", "use", 50, "papier", Callable()))
+			c.append(InteractionAction.make("choisir", "Écrire", "use", 50, "papier", Callable()))
 	c.append(InteractionAction.make("ranger", "Ranger la feuille", "examine", 40, "papier", Callable()))
 	return c
 
