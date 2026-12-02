@@ -16,6 +16,7 @@
 #                                               1280×720, 1920×1080 et 2560×1080 (ticket #253) : aucun chevauchement,
 #                                               rien hors de l'écran ; échoue s'il y a un défaut
 #   tools/godot.sh journaux                    affiche le dernier journal de partie
+#   tools/godot.sh exports                      les jeux à partager : Linux, Windows, Mac (build/*.tar.gz, *.zip)
 #   tools/godot.sh import                       importe les ressources
 set -euo pipefail
 GODOT_VERSION="4.5-stable"
@@ -289,24 +290,43 @@ case "$cmd" in
     out="$ROOT/.tools/planche"; mkdir -p "$out"
     ensure_vulkan; xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" "${RENDER[@]}" --resolution 960x720 --path "$ROOT" \
       -s res://tools/planche.gd -- "$out" "$@" 2>&1 | grep -E "planche :|SCRIPT ERROR" || true ;;
-  export-linux)
-    # l'exécutable Linux (ticket #212) : build/linux/le-rond-point.x86_64, et l'archive à partager
+  export-linux|export-windows|export-mac|exports)
+    # les exécutables à faire jouer (tickets #212, #196) : build/<plateforme>/ et une archive par plateforme dans build/
+    #   export-linux, export-windows, export-mac (Apple Silicon et Intel, signé ad hoc), ou « exports » : les trois
     ensure; import
     tpl="$HOME/.local/share/godot/export_templates/${GODOT_VERSION/-/.}"
-    if [ ! -f "$tpl/linux_release.x86_64" ]; then
+    case "$cmd" in exports) plats=(linux windows mac) ;; *) plats=("${cmd#export-}") ;; esac
+    need=(); for p in "${plats[@]}"; do case "$p" in linux) need+=(linux_release.x86_64) ;; windows) need+=(windows_release_x86_64.exe) ;; mac) need+=(macos.zip) ;; esac; done
+    missing=0; for f in "${need[@]}"; do [ -f "$tpl/$f" ] || missing=1; done
+    if [ "$missing" = 1 ]; then
       echo "Téléchargement des modèles d'export de Godot ${GODOT_VERSION} (~1,3 Go, une seule fois)…" >&2
       tmp="$(mktemp -d)"
       curl -sSL -o "$tmp/t.tpz" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
       mkdir -p "$tpl"
-      unzip -o -j -q "$tmp/t.tpz" templates/version.txt templates/linux_release.x86_64 templates/linux_debug.x86_64 -d "$tpl"
+      unzip -o -j -q "$tmp/t.tpz" templates/version.txt $(printf 'templates/%s ' "${need[@]}") -d "$tpl"
       rm -rf "$tmp"
     fi
-    mkdir -p "$ROOT/build/linux"
-    "$BIN" --headless --path "$ROOT" --export-release Linux "$ROOT/build/linux/le-rond-point.x86_64" 2>&1 | grep -E "ERROR|error" || true
-    chmod +x "$ROOT/build/linux/le-rond-point.x86_64"
     version="$(grep -oP 'config/version="\K[^"]+' "$ROOT/project.godot")"
-    tar -czf "$ROOT/build/le-rond-point-${version}-linux.tar.gz" -C "$ROOT/build/linux" le-rond-point.x86_64
-    ls -la "$ROOT/build/linux/le-rond-point.x86_64" "$ROOT/build/le-rond-point-${version}-linux.tar.gz" ;;
+    for p in "${plats[@]}"; do
+      case "$p" in
+        linux)
+          mkdir -p "$ROOT/build/linux"
+          "$BIN" --headless --path "$ROOT" --export-release Linux "$ROOT/build/linux/le-rond-point.x86_64" 2>&1 | grep -E "ERROR|error" || true
+          chmod +x "$ROOT/build/linux/le-rond-point.x86_64"
+          tar -czf "$ROOT/build/le-rond-point-${version}-linux.tar.gz" -C "$ROOT/build/linux" le-rond-point.x86_64
+          ls -la "$ROOT/build/le-rond-point-${version}-linux.tar.gz" ;;
+        windows)
+          mkdir -p "$ROOT/build/windows"
+          "$BIN" --headless --path "$ROOT" --export-release Windows "$ROOT/build/windows/le-rond-point.exe" 2>&1 | grep -E "ERROR|error" || true
+          (cd "$ROOT/build/windows" && rm -f "../le-rond-point-${version}-windows.zip" && python3 -m zipfile -c "../le-rond-point-${version}-windows.zip" le-rond-point.exe)
+          ls -la "$ROOT/build/le-rond-point-${version}-windows.zip" ;;
+        mac)
+          mkdir -p "$ROOT/build/mac"
+          "$BIN" --headless --path "$ROOT" --export-release Mac "$ROOT/build/mac/le-rond-point.zip" 2>&1 | grep -E "ERROR|error|WARNING" || true
+          cp "$ROOT/build/mac/le-rond-point.zip" "$ROOT/build/le-rond-point-${version}-mac.zip"
+          ls -la "$ROOT/build/le-rond-point-${version}-mac.zip" ;;
+      esac
+    done ;;
   run) ensure; "$BIN" --path "$ROOT" ;;
   *) sed -n '2,6p' "$0" ;;
 esac
