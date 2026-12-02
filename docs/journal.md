@@ -6,7 +6,7 @@
 ## 01/12/2026 · Tutoriel : le voile sombre (ticket #236)
 
 - Quand le tutoriel montre un élément de l'interface, tout le reste de l'écran s'assombrit (la carte et l'élément restent clairs).
-- Test du voile ajouté. 298 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
+- Test du voile ajouté. 297 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
 
 ## 01/12/2026 · La cinématique : voir le bouchon (ticket #218)
 
