@@ -3,8 +3,11 @@ extends RefCounted
 ## Matière « peinte à la main » (piste B), entièrement générée par le code :
 ## grandes taches de pinceau + grain fin, texture raccordable, projetée en triplanaire.
 
+const FOLIAGE_SHADER := preload("res://assets/shaders/feuillage.gdshader")
+
 static var _texture: ImageTexture
 static var _materials: Dictionary = {}
+static var _foliage: Dictionary = {}
 
 
 static func texture() -> ImageTexture:
@@ -47,5 +50,37 @@ static func material(color: Color, world := true) -> StandardMaterial3D:
 	m.uv1_scale = Vector3(0.35, 0.35, 0.35) if world else Vector3(1.5, 1.5, 1.5)
 	m.roughness = 1.0
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if not world:
+		# ce qui bouge (personnages, objets) : un léger rebord éclairé qui le détache du décor (ticket #251)
+		m.rim_enabled = true
+		m.rim = 0.22
+		m.rim_tint = 0.65
 	_materials[key] = m
+	return m
+
+
+## La matière peinte qui bouge au vent (ticket #251, assets/shaders/feuillage.gdshader) : le feuillage des arbres.
+## Partagée par couleur, comme `material`.
+static func foliage(color: Color) -> ShaderMaterial:
+	var key := color.to_html(false)
+	if _foliage.has(key):
+		return _foliage[key]
+	var m := ShaderMaterial.new()
+	m.shader = FOLIAGE_SHADER
+	m.set_shader_parameter("albedo", color)
+	m.set_shader_parameter("brush", texture())
+	m.set_shader_parameter("sway", 0.035)
+	_foliage[key] = m
+	return m
+
+
+## L'herbe (ticket #251) : couleur du pied, de la pointe, balancement à la pointe.
+static func grass(base: Color, tip: Color) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = FOLIAGE_SHADER
+	m.set_shader_parameter("albedo", base)
+	m.set_shader_parameter("tip", tip)
+	m.set_shader_parameter("brush", texture())
+	m.set_shader_parameter("by_uv", true)
+	m.set_shader_parameter("sway", 0.06)
 	return m

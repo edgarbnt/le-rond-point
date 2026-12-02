@@ -17,26 +17,36 @@ Le réglage est choisi **automatiquement au premier lancement** (d'après la car
 
 ## Les réglages
 
+Fait (ticket #250, `scripts/core/quality.gd`). Touche **F9** : niveau suivant ; F3 affiche le niveau, les images par
+seconde et le temps GPU.
+
 | Effet | Bas | Moyen | Haut |
 |---|---|---|---|
-| Échelle de rendu (FSR) | 0,7 | 0,85 | 1 |
-| Ombres du soleil | 2 cascades, 2048 | 3 cascades, 4096 | 4 cascades, 4096, douces |
-| Occlusion ambiante (SSAO) | — | oui | oui, haute |
-| Lumière rebondie (SSIL / SDFGI) | — | SSIL | SDFGI |
-| Brouillard de distance | léger | oui | volumétrique doux |
-| Bloom (glow) | oui | oui | oui |
-| Herbe et détails animés | moins dense | normal | dense |
-| Anticrénelage | FXAA | MSAA 2× | MSAA 4× + TAA léger |
+| Échelle de rendu | 0,75 (FSR) | 1 | 1 |
+| Anticrénelage | FXAA | MSAA 2× | MSAA 4× |
+| Ombres du soleil | 2 découpes, 2048, douceur basse | 4 découpes, 4096, douceur moyenne | 4 découpes, 4096, douceur haute |
+| Ombre de contact (SSAO) | — | moyenne | haute |
+| Lumière rebondie (SSIL) | — | — | oui |
+| Halo doux (glow), couleurs | oui | oui | oui |
+| Herbe et détails animés | moitié | 3/4 | tout |
+
+Essayés et écartés (captures comparées, ticket #249) : la lumière globale SDFGI (ombres trop sombres et sales sur
+ce style), les tonalités ACES, Filmic et AgX (image délavée ou terne avec la palette chaude) : on garde la tonalité
+linéaire, un soleil plus fort et un léger gain de saturation et de contraste.
 
 ## L'ambiance
 
 - **Tonalité** : AgX ou ACES, exposition fixe, **étalonnage par moment de la journée** (matin doré, midi neutre,
   soir orangé, nuit bleutée) dans `data/ambiances.json`.
-- **Ciel** : ciel procédural dégradé, quelques nuages peints (planes texturées qui dérivent), soleil qui suit l'heure.
-- **Matière peinte** (`core/painted.gd`) : léger dégradé vertical, bruit de pinceau très doux, rebord éclairé
-  (rim) pour détacher les personnages du fond. Pas de contour.
-- **Vie** : herbe et feuillage qui bougent au vent (shader de sommet), fumée des cheminées, oiseaux, feuilles qui
-  tombent en automne, poussière du chantier.
+- **Ciel** (fait, ticket #251, `assets/shaders/ciel.gdshader`) : dégradé, soleil doux avec halo, nuages aux bords
+  nets qui dérivent (plus nombreux et gris par temps couvert, dorés le soir), étoiles la nuit.
+- **Matière peinte** (`core/painted.gd`) : bruit de pinceau ; rebord éclairé (rim) sur ce qui bouge (personnages,
+  objets) pour le détacher du décor (fait, #251). Pas de contour.
+- **Saturation par moment** (fait, #251) : `saturation` des moments de `data/ambiances.json` (soir doré plus vif,
+  nuit éteinte).
+- **Vie** : herbe et feuillage qui bougent au vent (faits, #251 : `assets/shaders/feuillage.gdshader`, `world/grass.gd`
+  pose ~15 000 touffes là où rien ne couvre le sol, une seule MultiMesh, densité selon la qualité) ; à venir : fumée
+  des cheminées, oiseaux, feuilles qui tombent en automne, poussière du chantier.
 
 ## Les captures (vérification ici)
 
