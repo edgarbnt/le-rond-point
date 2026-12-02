@@ -25,6 +25,7 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_overlay"):
 		_label.visible = not _label.visible
+		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), _label.visible)
 
 
 func _process(_delta: float) -> void:
@@ -40,7 +41,11 @@ func _process(_delta: float) -> void:
 		if n is Props:
 			objs = n
 	var lines := [
-		"%d i/s · %s" % [Engine.get_frames_per_second(), RenderingServer.get_video_adapter_name()],
+		"%d i/s · GPU %.1f ms · CPU %.1f ms · %s" % [Engine.get_frames_per_second(),
+			RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()),
+			RenderingServer.viewport_get_measured_render_time_cpu(get_viewport().get_viewport_rid()),
+			RenderingServer.get_video_adapter_name()],
+		"Image : %s · %s" % [Quality.describe(), RenderingServer.get_current_rendering_method()],
 		"Réseau : %s" % _network_line(),
 		"Joueurs : %d" % get_tree().get_nodes_in_group("player").size(),
 		"Position : %s" % (str(me.global_position.snapped(Vector3(0.1, 0.1, 0.1))) if me != null else "—"),
@@ -52,7 +57,7 @@ func _process(_delta: float) -> void:
 		"Statistiques : %s" % (Stats.current().describe(multiplayer.get_unique_id()) if Stats.current() != null else "—"),
 		"Interface : %s" % _ui_line(),
 		"F4 : expression suivante · F5 : +1 h · F6 : saison suivante · F7 : étape suivante de la quête",
-		"F8 : rapport de bug",
+		"F8 : rapport de bug · F9 : qualité de l'image",
 	]
 	_label.text = "\n".join(lines)
 

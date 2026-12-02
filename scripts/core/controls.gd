@@ -24,6 +24,7 @@ const KEYS := {
 	"debug_hour": [KEY_F5],
 	"debug_season": [KEY_F6],
 	"debug_objective": [KEY_F7],
+	"qualite": [KEY_F9],  ## qualité de l'image suivante : bas, moyen, haut (ticket #250), retenue dans user://reglages.cfg
 	"fullscreen": [KEY_F11],  ## plein écran ou fenêtre (ticket #215), retenu dans user://reglages.cfg
 	"camera_left": [],
 	"camera_right": [],
@@ -34,6 +35,7 @@ const SETTINGS := "user://reglages.cfg"
 
 
 func _ready() -> void:
+	Quality.apply_viewport(get_tree().root)  # ticket #250 : échelle de rendu, anticrénelage, ombres
 	if _automated():
 		return  # tests et captures : la fenêtre garde la taille demandée
 	var cfg := ConfigFile.new()
@@ -58,6 +60,10 @@ func is_fullscreen() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("fullscreen") and not _automated():
 		set_fullscreen(not is_fullscreen())
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("qualite"):
+		Quality.set_level(Quality.next_level(Quality.level()))
+		Notifications.push("Qualité de l'image : %s (F9 pour changer)" % Quality.level(), 3.0)
 		get_viewport().set_input_as_handled()
 
 

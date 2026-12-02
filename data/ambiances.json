@@ -1,16 +1,16 @@
 {
-  "_description": "Ambiances du jeu : une par étape (saison) et les moments d'une journée de 24 h (ticket #199 : nuit bleutée, aube, matin, midi, fin d'après-midi, soir doré, crépuscule ; « clarte » assombrit ciel et ambiance, jamais noir). Reprises de la planche de DA, section 5 (prototypes/web/da/rond-point-da.html). Couleurs en hexadécimal ; teinte des moments appliquée en multiplication, dosée par « force ».",
+  "_description": "Ambiances du jeu : une par étape (saison) et les moments d'une journée de 24 h (ticket #199 : nuit bleutée, aube, matin, midi, fin d'après-midi, soir doré, crépuscule ; « clarte » assombrit ciel et ambiance, jamais noir). Reprises de la planche de DA, section 5 (prototypes/web/da/rond-point-da.html). Couleurs en hexadécimal ; teinte des moments appliquée en multiplication, dosée par « force » ; « saturation » multiplie celle du rendu (soir doré plus vif, nuit éteinte, ticket #251).",
   "saison_par_defaut": "printemps",
   "moments": [
-    {"id": "nuit", "nom": "Nuit", "heure": 1.0, "teinte": "#5a72c4", "force": 0.78, "clarte": 0.42},
-    {"id": "fin_de_nuit", "nom": "Fin de nuit", "heure": 5.0, "teinte": "#5a72c4", "force": 0.7, "clarte": 0.45},
-    {"id": "aube", "nom": "Aube", "heure": 6.5, "teinte": "#ffb4a0", "force": 0.42, "clarte": 0.78},
-    {"id": "matin", "nom": "Matin", "heure": 8.5, "teinte": "#ffd9a8", "force": 0.32, "clarte": 1.0},
-    {"id": "midi", "nom": "Midi", "heure": 12.5, "teinte": "#ffffff", "force": 0.0, "clarte": 1.0},
-    {"id": "fin_apres_midi", "nom": "Fin d'après-midi", "heure": 16.75, "teinte": "#ff9a5a", "force": 0.28, "clarte": 1.0},
-    {"id": "soir_dore", "nom": "Soir doré", "heure": 18.75, "teinte": "#ffa060", "force": 0.36, "clarte": 0.95},
-    {"id": "crepuscule", "nom": "Crépuscule", "heure": 20.0, "teinte": "#c98aa8", "force": 0.5, "clarte": 0.68},
-    {"id": "nuit_tombee", "nom": "Nuit tombée", "heure": 21.5, "teinte": "#5a72c4", "force": 0.78, "clarte": 0.42}
+    {"id": "nuit", "nom": "Nuit", "heure": 1.0, "teinte": "#5a72c4", "force": 0.78, "clarte": 0.42, "saturation": 0.8},
+    {"id": "fin_de_nuit", "nom": "Fin de nuit", "heure": 5.0, "teinte": "#5a72c4", "force": 0.7, "clarte": 0.45, "saturation": 0.82},
+    {"id": "aube", "nom": "Aube", "heure": 6.5, "teinte": "#ffb4a0", "force": 0.42, "clarte": 0.78, "saturation": 1.08},
+    {"id": "matin", "nom": "Matin", "heure": 8.5, "teinte": "#ffd9a8", "force": 0.32, "clarte": 1.0, "saturation": 1.03},
+    {"id": "midi", "nom": "Midi", "heure": 12.5, "teinte": "#ffffff", "force": 0.0, "clarte": 1.0, "saturation": 1.0},
+    {"id": "fin_apres_midi", "nom": "Fin d'après-midi", "heure": 16.75, "teinte": "#ff9a5a", "force": 0.28, "clarte": 1.0, "saturation": 1.08},
+    {"id": "soir_dore", "nom": "Soir doré", "heure": 18.75, "teinte": "#ffa060", "force": 0.36, "clarte": 0.95, "saturation": 1.15},
+    {"id": "crepuscule", "nom": "Crépuscule", "heure": 20.0, "teinte": "#c98aa8", "force": 0.5, "clarte": 0.68, "saturation": 1.05},
+    {"id": "nuit_tombee", "nom": "Nuit tombée", "heure": 21.5, "teinte": "#5a72c4", "force": 0.78, "clarte": 0.42, "saturation": 0.8}
   ],
   "saisons": [
     {"id": "printemps", "nom": "Printemps", "saison": "printemps", "date": "Mars 2026",

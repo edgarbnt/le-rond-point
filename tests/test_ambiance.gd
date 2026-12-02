@@ -107,7 +107,7 @@ func test_novembre_arbres_nus() -> String:
 	var bare := leaves.size() > 0 and branches.size() > 0 and leaves.all(func(n: Node3D) -> bool: return not n.visible) \
 		and branches.all(func(n: Node3D) -> bool: return n.visible)
 	a.set_season("travaux")
-	var autumn := Painted.material(Color("d98a3c"))
+	var autumn := Painted.foliage(Color("d98a3c"))  # le feuillage au vent (ticket #251)
 	var orange := leaves.any(func(n: MeshInstance3D) -> bool: return n.visible and n.material_override == autumn)
 	a.free()
 	v.free()

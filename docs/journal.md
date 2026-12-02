@@ -3,6 +3,27 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 02/12/2026 · Ciel peint, herbe et feuillage au vent (ticket #251)
+
+- Ciel peint (shader) : dégradé, soleil et halo, nuages aux bords nets qui dérivent, étoiles la nuit ; couleurs selon la saison et l'heure.
+- Herbe : ~15 000 touffes (une MultiMesh) posées automatiquement là où aucun maillage ne couvre le sol (routes, place, bâtiments, mairie exclus), pointes plus claires, nuance par touffe, balancement au vent ; densité selon la qualité (#250).
+- Feuillage des arbres au vent (même shader, matière peinte gardée) ; rebord éclairé sur ce qui bouge ; saturation par moment de la journée ; brouillard allégé pour le rendu complet.
+- Défauts vus sur captures et corrigés : brins noirs (faces arrière éclairées par-dessous), herbe trop discrète, soir brumeux, herbe dans la mairie.
+- Les trois tickets #249, #250, #251 partent dans une seule PR (empilés).
+
+## 02/12/2026 · Réglages de qualité de l'image (ticket #250)
+
+- `Quality` : trois niveaux (bas, moyen, haut) qui règlent l'échelle de rendu (FSR), l'anticrénelage, les ombres, SSAO, SSIL et la densité des détails.
+- Choix automatique au premier lancement d'après la carte graphique (Apple M → haut, carte dédiée → haut, carte intégrée → bas), retenu dans `user://reglages.cfg` ; F9 change de niveau ; F3 affiche niveau, images par seconde, temps GPU et CPU.
+- Captures et tests : toujours « haut » (ou `--qualite=bas`). Captures bas et haut comparées : le niveau bas reste propre.
+
+## 02/12/2026 · Le rendu complet Forward+ (ticket #249)
+
+- Le projet passe au rendu complet (Forward+, Vulkan ; retour automatique à OpenGL si la machine ne sait pas faire).
+- Captures en Vulkan logiciel (lavapipe, installé au besoin par `tools/godot.sh`), ~35 s chacune ; `RENDU=compat` pour l'ancien rendu.
+- Lumière choisie sur captures comparées (9 variantes) : ombre de contact (SSAO), lumière rebondie (SSIL), halo doux, couleurs un peu plus franches, soleil plus fort, pénombre douce, ombres filtrées. Écartés : SDFGI, ACES, Filmic, AgX.
+- `AMB_TEST` : régler la lumière à l'œil sans toucher au code (`docs/qualite.md`).
+
 ## 02/12/2026 · Sensations : la bibliothèque Feel et les mouvements d'interface UiMotion (ticket #252)
 
 - **`Feel`** (`scripts/core/feel.gd`) : pop, écrasement, secousse de la caméra du joueur local (désactivable : menu
@@ -56,10 +77,12 @@
 
 - Au clic sur une bulle : le fond s'assombrit, le personnage apparaît seul, en pied et de face (un double, hors de la scène), son nom au-dessus, sa réplique à côté.
 - Test ajouté. 298 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
+
 ## 01/12/2026 · Tutoriel : le voile sombre (ticket #236)
 
 - Quand le tutoriel montre un élément de l'interface, tout le reste de l'écran s'assombrit (la carte et l'élément restent clairs).
 - Test du voile ajouté. 297 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
+
 ## 01/12/2026 · Les bulles sous l'interface (ticket #245)
 
 - Les bulles des personnages passent sous l'interface : document, lettres, pense-bête, fiche, cartons et bilan restent lisibles.
@@ -71,6 +94,7 @@
 - Près d'une boîte aux lettres, le projet en main : [E] « Glisser dans la boîte aux lettres » (avant : seul [F], qui le posait devant, sans compter).
 - L'objectif « En parler aux habitants » devient « Donner le projet en main propre à des habitants » ; [E] « Donner … à Kévin Dumoulin ».
 - Tutoriel mis à jour. 296 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
+
 ## 01/12/2026 · Cinématique : un vrai bouchon, à l'échelle (ticket #233)
 
 - Deux files (9 voitures) arrêtées au carrefour, vues d'un plan large au-dessus du carrefour dès le carton de date, avant toute réplique.
@@ -93,6 +117,7 @@ arrêtées jusqu'au STOP pendant qu'un tracteur se traîne sur la RD 12 (« TÛ�
 voiture qui arrive et freine au bout de la file ; le STOP où rien ne passe (la voiture de tête klaxonne, un camion,
 un tracteur) ; de derrière, la file avance d'un mètre et s'arrête. Moins de brume (on voit la file) ; les bulles du
 village se taisent pendant la cinématique. Captures 88 à 91.
+
 ## 01/12/2026 · Kit Blender, lot 5 : chantier, objets, quêtes, charges, mairie (ticket #227)
 
 - Dans le kit : le chantier (cônes, bordures, jardinières, massif, fontaine, tas de terre, ruban), les objets portés
@@ -108,6 +133,7 @@ village se taisent pendant la cinématique. Captures 88 à 91.
 - Les enseignes (« CAFÉ · TABAC », boulangerie) sont posées devant le panneau de fond du modèle.
 - Vérifications : 295 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK ; Décor : 0 erreur.
 - Suite : lot 5 (#227) : chantier, objets portés, décors de quêtes, charges, intérieurs.
+
 ## 01/12/2026 · Kit Blender, lot 2 : les véhicules (ticket #224)
 
 **Fait**
@@ -132,6 +158,7 @@ STOP vérifie le modèle : mince, face à la route, le texte devant.
 
 **Retour de l'auteur** : « il sert à rien, il nous gêne plus qu'autre chose, il nous suit partout ». Supprimé : le
 personnage (`Intern`), son test, sa capture, l'option `--stagiaire`. En solo, le joueur a toujours tous les rôles.
+
 ## 01/12/2026 · Kit Blender, lot 1 : l'outillage, les maisons, la nature (tickets #214, #223)
 
 **Décision de l'auteur** : refaire tous les graphismes avec le kit Blender, sans exception.
