@@ -6,7 +6,8 @@ extends Node3D
 ##   --menu                     force l'affichage du menu (captures du menu)
 ##   --host                     héberge une partie en réseau local (sans menu)
 ##   --join=127.0.0.1           rejoint une partie (sans menu)
-##   --screenshot=/chemin.png   capture une image puis quitte
+##   --screenshot=/chemin.png   capture une image puis quitte (et vérifie l'interface : chemin.interface.json)
+##   --audit-tailles=1280x720,1920x1080   vérifie aussi l'interface à ces tailles d'écran (sans écran : sans image)
 ##   --shot-at=1.0              moment de la capture (secondes de jeu)
 ##   --autowalk=2.5             le joueur local marche tout droit pendant N secondes (comptées depuis son apparition) ;
 ##                              « 3+8 » : à partir de 3 s, pendant 8 s
@@ -210,6 +211,9 @@ var _me_since := -1.0  ## moment où le joueur local est apparu (un client atten
 
 func _ready() -> void:
 	_args = _parse_args()
+	if _args.has("screenshot") and DisplayServer.get_name() == "headless":  # vérification sans écran (ticket #253)
+		var sizes := _audit_sizes()
+		get_window().size = UiAudit.parse_size(sizes[0] if not sizes.is_empty() else "1280x720")
 	if _args.has("screenshot"):
 		seed(47)  # captures : le même hasard à chaque fois (animations des PNJ…), pour comparer avant / après
 	Fonts.apply_to_interface()  # polices de la planche pour toute l'interface
@@ -231,6 +235,7 @@ func _ready() -> void:
 	add_child(interface)
 	add_child(Tutorial.new())  # « Tutoriel » : la première fois, le guide pas à pas (ticket #217)
 	interface.bind(game_state)
+	add_child(Notifications.new())  # en haut au centre, une à la fois (ticket #253)
 	add_child(DebugOverlay.new())
 	village = Village.new()
 	add_child(village)
@@ -394,7 +399,7 @@ func _start_host() -> void:
 	else:
 		roster.start()
 	var ips := Net.lan_addresses()
-	DebugOverlay.notify("Adresse à donner aux amis : %s (F3 pour la revoir)" % (ips[0] if ips.size() > 0 else "pas de réseau local détecté"))
+	Notifications.push("Adresse à donner aux amis : %s (F3 pour la revoir)" % (ips[0] if ips.size() > 0 else "pas de réseau local détecté"), 8.0)
 
 
 func _start_join(address: String) -> void:
@@ -514,15 +519,16 @@ func _play_cinematic(me: Player) -> void:
 	cinematic = Cinematic.new()
 	add_child(cinematic)
 	me.frozen = true
-	var hud: Array[Control] = [interface.post_it, interface.gauge_card, interface.ephemeride, interface.action_label,
-		interface.arms_indicator]
+	var hud: Array[Control] = [interface.post_it, interface.gauge_card, interface.ephemeride, interface.action_label]
 	for c in hud:
 		c.visible = false
+	interface.arms_indicator.suppressed = true
 	interface.secret_post_it.muted = true  # le défi secret peut arriver pendant la cinématique : il attend
 	cinematic.finished.connect(func() -> void:
 		me.frozen = false
 		for c in hud:
 			c.visible = true
+		interface.arms_indicator.suppressed = false  # (ticket #253) visible seulement si on porte quelque chose
 		interface.secret_post_it.muted = false
 		if multiplayer.is_server():
 			days.cinematic = false
@@ -1235,11 +1241,15 @@ func _process(_delta: float) -> void:
 		_take_screenshot(str(_args["screenshot"]))
 
 
+## La capture, avec la vérification de l'interface (ticket #253) : rapport à côté de l'image, et aux autres tailles
+## d'écran de `--audit-tailles=1280x720,1920x1080,2560x1080` (sans écran : la vérification seule, sans image).
 func _take_screenshot(path: String) -> void:
-	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(path)
-	Log.info("outils", "Capture enregistrée : " + path)
+	await UiAudit.capture(get_viewport(), path, _audit_sizes())
 	get_tree().quit()
+
+
+func _audit_sizes() -> PackedStringArray:
+	return str(_args.get("audit-tailles", "")).split(",", false)
 
 
 func _parse_args() -> Dictionary:

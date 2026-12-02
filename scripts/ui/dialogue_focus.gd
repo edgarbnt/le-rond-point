@@ -61,6 +61,7 @@ func _ready() -> void:
 	_dim.color = DIM
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	UiAudit.mark(_dim, UiAudit.VEIL)  # le fond assombri, voulu (vérification de l'interface, ticket #253)
 	add_child(_dim)
 	_frame = Control.new()  # le cadre papier de l'encart, légèrement penché, avec son ombre
 	_frame.position = PORTRAIT.position
@@ -104,6 +105,7 @@ func _ready() -> void:
 	_cards.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_cards.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cards.draw.connect(_draw_cards)
+	UiAudit.set_shapes(_cards, func() -> Array: return _card_rects.duplicate())  # les cartes de réponse
 	add_child(_cards)
 	visible = false
 

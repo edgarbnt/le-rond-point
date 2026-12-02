@@ -121,7 +121,7 @@ func _process(delta: float) -> void:
 		if not _announced.has(id):
 			_announced[id] = true
 			if defs.has(id):
-				DebugOverlay.notify("Nouvelle quête dans le carnet (J) : %s" % defs[id].get("titre", id), 5.0)
+				Notifications.push("Nouvelle quête dans le carnet (J) : %s" % defs[id].get("titre", id), 5.0)
 	if not is_multiplayer_authority():
 		return
 	var ctx := _context("")

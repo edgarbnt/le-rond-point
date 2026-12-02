@@ -15,6 +15,11 @@ const BOTTOM := 96.0  ## distance au bas de l'écran (au-dessus de l'étiquette 
 
 var colors: Array = []
 var readable := false  ## le document du dessus se lit : « [V] lire » (ticket #204)
+## (ticket #253) caché pendant qu'on lit un document : la feuille prend la place (pas de chevauchement)
+var suppressed := false:
+	set(v):
+		suppressed = v
+		refresh_visibility()
 
 
 func _init() -> void:
@@ -33,14 +38,20 @@ func set_colors(new_colors: Array, force := false) -> void:
 	var before := colors.size()
 	colors = new_colors.duplicate()
 	_relayout()
-	# (ticket #252) il arrive et s'en va en fondu ; une chemise de plus ou de moins : il se gonfle un instant
-	if colors.is_empty():
-		UiMotion.fade_out(self)
-	elif before == 0 or not visible or UiMotion.is_leaving(self):
+	refresh_visibility()
+	if visible and not UiMotion.is_leaving(self) and before > 0 and colors.size() != before:
+		UiMotion.pulse(self, 1.06)  # une chemise de plus ou de moins : il se gonfle un instant (ticket #252)
+
+
+## Visible quand on porte quelque chose, sauf pendant la lecture d'un document. Il arrive et s'en va en fondu
+## (UiMotion, ticket #252).
+func refresh_visibility() -> void:
+	var want := not colors.is_empty() and not suppressed
+	if want and (not visible or UiMotion.is_leaving(self)):
 		UiMotion.fade_in(self)
 		UiMotion.pulse(self, 1.06)
-	elif colors.size() != before:
-		UiMotion.pulse(self, 1.06)
+	elif not want and visible:
+		UiMotion.fade_out(self)
 
 
 func label_text() -> String:

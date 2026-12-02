@@ -20,6 +20,8 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
+	UiAudit.mark(self, UiAudit.VEIL)  # l'écran assombri, voulu ; la fiche par-dessus (ticket #253)
+	UiAudit.set_shapes(self, func() -> Array: return [UiAudit.bounds(UiAudit.quad(_card_transform(), card_rect()))] if text != "" else [])
 
 
 ## Affiche ce texte (première ligne : l'ellipse ; la suite : le bilan) ; "" range le carton.
@@ -55,6 +57,16 @@ func set_target(t: String) -> void:
 	show_text(t)
 
 
+## La fiche, autour du centre de l'écran (avant la petite rotation de _card_transform).
+func card_rect() -> Rect2:
+	var extra := maxi(0, text.split("\n").size() - 2) * 24.0  # le bilan du chapitre a plus de lignes (ticket #177)
+	return Rect2(-SIZE / 2.0 - Vector2(0, extra / 2.0), SIZE + Vector2(0, extra))
+
+
+func _card_transform() -> Transform2D:
+	return Transform2D(deg_to_rad(-1.5), size / 2.0)
+
+
 func _draw() -> void:
 	if text == "":
 		return
@@ -62,11 +74,11 @@ func _draw() -> void:
 	var motion: Dictionary = UiMotion.enter_at(_card * UiMotion.ENTER_TIME, Vector2(0, 30)) if _card_in \
 		else UiMotion.leave_at((1.0 - _card) * UiMotion.LEAVE_TIME, Vector2(0, -20))
 	var a := float(motion["alpha"])
-	var center := size / 2.0 + (motion["offset"] as Vector2)
-	draw_set_transform(center, deg_to_rad(-1.5), Vector2.ONE * float(motion["scale"]))
+	var rest := _card_transform()  # (la place au repos, celle que vérifie l'audit d'interface)
+	draw_set_transform_matrix(Transform2D(rest.get_rotation(), Vector2.ONE * float(motion["scale"]), 0.0,
+		rest.origin + (motion["offset"] as Vector2)))
 	var lines := text.split("\n")
-	var extra := maxi(0, lines.size() - 2) * 24.0  # le bilan du chapitre a plus de lignes (ticket #177)
-	var r := Rect2(-SIZE / 2.0 - Vector2(0, extra / 2.0), SIZE + Vector2(0, extra))
+	var r := card_rect()
 	draw_rect(Rect2(r.position + Vector2(6, 8), r.size), Color(0, 0, 0, 0.25 * a))
 	draw_rect(r, Color(KRAFT, a))
 	var top := r.position.y + SIZE.y / 2.0

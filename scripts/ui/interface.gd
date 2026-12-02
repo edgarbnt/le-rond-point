@@ -15,6 +15,8 @@ var secret_post_it: SecretPostIt
 var action_label: ActionLabel
 var arms_indicator: ArmsIndicator
 var document_view: DocumentView
+const CARD_TOP := 281.0  ## la fiche cartonnée, sous le pense-bête…
+const STACK_GAP := 16.0  ## … et jamais dessus quand le pense-bête s'allonge (ticket #253)
 
 
 ## Affiche l'étiquette d'action (sur l'interface de cet ordinateur), avec la touche de l'action d'entrée.
@@ -43,6 +45,7 @@ static func hide_action() -> void:
 static func show_document(doc: Prop) -> void:
 	var ui := _current()
 	if ui != null:
+		ui.arms_indicator.suppressed = doc != null  # la feuille prend la place de « Dans les bras » (ticket #253)
 		if doc == null:
 			ui.document_view.hide_document()
 		else:
@@ -122,6 +125,15 @@ func _ready() -> void:
 func bind(state: GameState) -> void:
 	ephemeride.bind(state)
 	gauge_card.bind(state)
+
+
+## La colonne de droite : la fiche cartonnée descend quand le pense-bête s'allonge (pas de chevauchement).
+func _process(_delta: float) -> void:
+	var top := maxf(CARD_TOP, post_it.offset_bottom + STACK_GAP)
+	if not is_equal_approx(top, gauge_card.offset_top):
+		var h := gauge_card.size.y
+		gauge_card.offset_top = top
+		gauge_card.offset_bottom = top + h
 
 
 func _unhandled_input(event: InputEvent) -> void:

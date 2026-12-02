@@ -20,6 +20,20 @@
 - Captures des gestes à mi-mouvement ajoutées (`--glisser`, `--donner`). Reste pour Q2 : `action_label.gd` et
   l'arrivée de `interface.gd` (gardent leurs tweens), le test « chaque action déclare son retour » (liste d'actions).
 
+## 02/12/2026 · Tests d'interface : aucun chevauchement, rien hors de l'écran (ticket #253)
+
+- Vérificateur `UiAudit` (`scripts/core/ui_audit.gd`) : chaque `Control` visible d'un `CanvasLayer` est un élément
+  d'interface ; marques pour les voiles plein écran, les bulles, le débogage, et les formes réellement dessinées.
+  Géométrie exacte (rectangles penchés comparés tournés).
+- `tools/godot.sh audit-interface` (en CI) : les 91 captures de référence rejouées sans écran en 1280×720, 1920×1080
+  et 2560×1080 ; échoue au moindre défaut. Chaque capture écrit aussi `<capture>.interface.json`. F3 : ligne « Interface ».
+- Défauts trouvés et corrigés : bulles d'habitants coincées sur le pense-bête, la feuille ouverte ou la notification
+  (elles évitent maintenant l'interface et prennent la place libre la plus proche, reliées par un fil) ; bulles qui
+  se chevauchaient au conseil ; la notification « Nouvelle quête » sur l'étiquette d'action (nouvelles
+  `Notifications`, en haut au centre, une à la fois) ; la fiche cartonnée sous un pense-bête allongé ; « Dans les
+  bras » sous la feuille ouverte ; l'étiquette d'action qui glissait hors de l'écran.
+- 308 tests, 0 échec ; Interface : OK (0 défaut) ; Coop : OK ; Chapitre 1 : OK ; Décor : 0 erreur.
+
 ## 02/12/2026 · GDD, documents de système et refonte qualité (#247)
 
 - L'auteur veut un jeu plus ambitieux et de meilleure qualité, « pas cheap, pas jeu web », robuste et ergonomique ;

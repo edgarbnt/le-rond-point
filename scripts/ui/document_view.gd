@@ -13,6 +13,7 @@ const INK := Color("2a2118")
 const BLUE := Color("2d55a5")
 const RED := Color("c8372d")
 const RULE := Color("d6cdbd")
+const RAISE := 24.0  ## (ticket #253) remontée : la feuille laisse la place de l'étiquette d'action en bas
 const BOTTOM_KINDS := ["signature", "tampon", "mention", "agrafe"]  ## cases dessinées en cadres, en bas de la feuille
 
 var document: Prop
@@ -31,8 +32,8 @@ func _init() -> void:
 	anchor_bottom = 0.5
 	offset_left = -SIZE.x / 2.0
 	offset_right = SIZE.x / 2.0
-	offset_top = -SIZE.y / 2.0 - 10.0
-	offset_bottom = SIZE.y / 2.0 - 10.0
+	offset_top = -SIZE.y / 2.0 - RAISE
+	offset_bottom = SIZE.y / 2.0 - RAISE
 	size = SIZE
 	pivot_offset = SIZE / 2.0
 	rotation = deg_to_rad(-1.2)
