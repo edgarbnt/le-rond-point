@@ -6,6 +6,8 @@
                                                              prend les captures (projet : un autre checkout)
     python3 tools/captures.py comparer [--noms N1,N2] [--reference DIR]
                                                              compare aux captures de main (ticket #164)
+    python3 tools/captures.py audit [--noms N1,N2] [--tailles 1280x720,...] [--sortie DIR] [--jobs N]
+                                                             vérifie l'interface de chaque capture (ticket #253)
 
 Les captures sont déterministes (temps du jeu à pas fixe, même hasard) : deux séries du même code sont identiques.
 
@@ -22,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 OUTILS = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(OUTILS)
@@ -134,6 +137,57 @@ def cmd_comparer(args):
     return 0
 
 
+TAILLES = "1280x720,1920x1080,2560x1080"
+NOMS_DEFAUTS = {"chevauchement": "chevauchement", "bulles": "bulles qui se chevauchent", "hors_ecran": "hors de l'écran"}
+
+
+def auditer_une(c, sortie, tailles):
+    """La capture sans écran : la vérification seule, aux tailles demandées. Renvoie (nom, résultats ou None)."""
+    out = os.path.join(sortie, c["nom"] + ".png")
+    rapport = os.path.join(sortie, c["nom"] + ".interface.json")
+    if os.path.exists(rapport):
+        os.remove(rapport)
+    try:
+        subprocess.run([os.path.join(OUTILS, "godot.sh"), "audit-shot", out, "--audit-tailles=" + tailles] + c["args"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=240)
+    except subprocess.TimeoutExpired:
+        return c["nom"], None
+    if not os.path.exists(rapport):
+        return c["nom"], None
+    with open(rapport, encoding="utf-8") as f:
+        return c["nom"], json.load(f)["resultats"]
+
+
+def cmd_audit(args):
+    """Vérifie l'interface de chaque capture de référence (sans écran : rapide) ; échoue s'il y a un défaut."""
+    liste = captures(args.noms)
+    sortie = os.path.abspath(args.sortie or os.path.join(RACINE, ".tools", "audit-interface"))
+    os.makedirs(sortie, exist_ok=True)
+    debut = time.time()
+    defauts = 0
+    manquantes = []
+    jobs = args.jobs or max(1, min(4, os.cpu_count() or 1))
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        for nom, resultats in pool.map(lambda c: auditer_une(c, sortie, args.tailles), liste):
+            if resultats is None:
+                manquantes.append(nom)
+                print(f"ÉCHEC  {nom} : pas de rapport (le jeu n'a pas fini ?)", flush=True)
+                continue
+            lignes = []
+            for r in resultats:
+                taille = "x".join(str(int(v)) for v in r["fenetre"])
+                for d in r["defauts"]:
+                    autre = f" / {d['b']}" if d["b"] else ""
+                    lignes.append(f"    {taille:>9}  {NOMS_DEFAUTS.get(d['defaut'], d['defaut'])} : "
+                                  f"{d['a']}{autre} ({d['profondeur']} px)")
+            defauts += len(lignes)
+            print(f"{'ok    ' if not lignes else 'DÉFAUT'} {nom}" + "".join("\n" + l for l in lignes), flush=True)
+    print(f"\n{len(liste)} capture(s) × {len(args.tailles.split(','))} taille(s) en {time.time() - debut:.0f} s : "
+          f"{defauts} défaut(s), {len(manquantes)} sans rapport. Rapports : {sortie}")
+    print("Interface : OK" if defauts == 0 and not manquantes else "Interface : ÉCHEC")
+    return 1 if defauts or manquantes else 0
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sous = p.add_subparsers(dest="commande", required=True)
@@ -147,6 +201,12 @@ def main():
     co.add_argument("--noms")
     co.add_argument("--reference")
     co.set_defaults(f=cmd_comparer)
+    au = sous.add_parser("audit")
+    au.add_argument("--noms")
+    au.add_argument("--tailles", default=TAILLES)
+    au.add_argument("--sortie")
+    au.add_argument("--jobs", type=int)
+    au.set_defaults(f=cmd_audit)
     args = p.parse_args()
     sys.exit(args.f(args) or 0)
 

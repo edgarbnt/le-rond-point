@@ -60,9 +60,15 @@ peut cocher « On connaît déjà » pour tout débloquer.
 - `Onboarding` (remplace `ui/tutorial.gd` et `data/tutoriel.json` garde les étapes) : la suite d'étapes, avec pour
   chacune son déclencheur, ce qu'elle débloque et son rappel.
 - Progression retenue dans la sauvegarde (par joueur).
+- `Notifications` (`ui/notifications.gd`, ticket #253, en place) : en haut au centre, une à la fois, file d'attente,
+  entrée et sortie en glissant ; `Notifications.push(texte, secondes)`.
+- `UiAudit` (`core/ui_audit.gd`, ticket #253, en place) : le vérificateur des zones (voir `../qualite.md`). Il sert
+  aussi aux bulles des habitants, qui évitent l'interface dessinée au-dessus d'elles (`UiAudit.obstacles`) : elles
+  s'empilent, sinon prennent la place libre la plus proche dans l'écran, reliées à leur personnage par un fil.
 
 ## Tests
 
 - Au démarrage d'une partie neuve, aucun élément d'interface n'est visible.
-- Pour chaque capture de référence : aucun chevauchement, rien hors de l'écran, en 1280×720, 1920×1080 et 2560×1080.
+- Pour chaque capture de référence : aucun chevauchement, rien hors de l'écran, en 1280×720, 1920×1080 et 2560×1080
+  (`tools/godot.sh audit-interface`, en CI ; `tests/test_ui_audit.gd`).
 - Le tuto se termine dans la partie scriptée ; un joueur qui saute le tuto a tout débloqué.

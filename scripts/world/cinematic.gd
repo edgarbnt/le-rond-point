@@ -253,6 +253,7 @@ func _show_title() -> void:
 	var bg := ColorRect.new()
 	bg.color = Palette.PAPER
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	UiAudit.mark(bg, UiAudit.VEIL)  # le fond du carton, plein écran, voulu (ticket #253)
 	_title.add_child(bg)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)

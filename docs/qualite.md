@@ -32,6 +32,7 @@ Ne jamais utiliser `print()` directement dans le jeu.
 | Coop | `tools/godot.sh coop-test` | Un hôte et un client se voient bouger | À chaque modification du réseau, en CI |
 | Captures | `tools/godot.sh captures` | Série d'images de référence à regarder (liste : `tools/captures.json`) | À chaque modification visuelle |
 | Comparaison | `tools/godot.sh comparer [--noms 58,cafe]` | Compare les captures à celles de `main`, pixel par pixel : rapport et images de différence | À chaque modification visuelle |
+| Interface | `tools/godot.sh audit-interface [--noms 58,cafe]` | Sur chaque capture de référence, en 1280×720, 1920×1080 et 2560×1080 : aucun élément d'interface n'en chevauche un autre ni ne sort de l'écran, aucune bulle n'en chevauche une autre | À chaque modification de l'interface, en CI |
 | Parties scriptées | (à venir, P5–P6) | Une journée ou une quête se termine par un chemin automatique | À chaque modification de contenu |
 | Jeu réel | L'auteur, sur PC | Fluidité, sensation, fun, vrai réseau entre deux machines | À chaque palier |
 
@@ -65,6 +66,42 @@ diffère de plus de 12/255 (`ImageDiff`).
 
 **Valider, c'est fusionner** : une fois la PR fusionnée, ses captures deviennent la référence des suivantes. Rien
 n'est versionné ni envoyé en CI (la galerie des PR a été retirée à la demande de l'auteur, ticket #50).
+
+### Vérifier l'interface (ticket #253)
+
+Le vérificateur `UiAudit` (`scripts/core/ui_audit.gd`) regarde l'interface affichée et signale trois défauts :
+**chevauchement** (deux éléments d'interface se recouvrent de plus de 2 pixels), **bulles** (deux bulles d'habitants
+se recouvrent) et **hors de l'écran** (un élément dépasse du bord de plus d'un pixel). Les mesures sont en pixels
+d'interface (base 1280 × 720, étirée) ; les éléments penchés (post-it) sont comparés tournés, pas par leur boîte droite.
+
+**Ce qu'est un élément d'interface**, sans liste à tenir à jour : chaque `Control` visible (opacité > 5 %) posé dans
+un `CanvasLayer`. Les simples conteneurs de mise en page (`Control` nu sans dessin, `BoxContainer`,
+`CenterContainer`…) ne comptent pas : on regarde leurs enfants. Le reste passe par des **marques** que l'élément pose
+lui-même :
+
+| Marque | Pour | Exemples |
+|---|---|---|
+| `UiAudit.mark(c, UiAudit.VEIL)` | Un voile ou fond plein écran voulu : ce qui est dessous n'est pas comparé à ce qui est dessus | Écran de dialogue, menu, carton de l'ellipse, tuto qui montre un élément |
+| `UiAudit.mark(c, UiAudit.BUBBLE)` | Une bulle d'habitant | `SpeechBubble` |
+| `UiAudit.mark(c, UiAudit.GROUP)` | Un conteneur dont on vérifie les enfants un par un | |
+| `UiAudit.mark(c, UiAudit.IGNORED)` | Hors vérification | Affichage de débogage (F3) |
+| `UiAudit.set_shapes(c, func() -> Array: …)` | Un `Control` plein écran qui ne dessine qu'une carte : les rectangles vraiment dessinés | Carte du tuto, des gestes, réponses de l'écran de dialogue |
+
+Un nouvel élément d'interface n'a rien à faire s'il occupe exactement son rectangle ; sinon il pose sa marque.
+
+**Où il tourne** :
+
+- `tools/godot.sh audit-interface` (en CI) : chaque capture de `tools/captures.json` est rejouée **sans écran**
+  (rapide : environ 2 minutes pour toute la série) aux trois tailles, l'une après l'autre dans la même partie ; une
+  ligne par défaut, et la commande **échoue** s'il y en a un (« Interface : OK » sinon). Rapports :
+  `.tools/audit-interface/<nom>.interface.json`. Options : `--noms`, `--tailles 1280x720,3440x1440`, `--jobs N`.
+- Chaque capture (`tools/godot.sh shot`, `captures`) vérifie aussi l'interface à sa taille (`SHOT_SIZE`) : résultat
+  dans le journal (catégorie `interface`) et dans `<capture>.interface.json` ; s'il y a un défaut,
+  `<capture>.interface.png` entoure les éléments fautifs (rouge : chevauchement, orange : hors de l'écran).
+- En jeu, **F3** affiche une ligne « Interface » : le nombre d'éléments vus et le premier défaut.
+
+Les bulles des habitants (`Dialogue.resolve`) évitent les autres bulles et les éléments d'interface dessinés
+au-dessus d'elles (`UiAudit.obstacles`) : empilées, sinon la place libre la plus proche dans l'écran.
 
 ## Définition de « terminé » pour une tâche
 
