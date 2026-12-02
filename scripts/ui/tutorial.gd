@@ -19,6 +19,7 @@ var _card: Control
 var _marker: Label3D
 var _start_pos := Vector3.INF
 var _bob := 0.0
+var _talked := false  ## l'étape « parler_secretaire » : la conversation a commencé
 var _step_time := 0.0  ## depuis quand l'étape est affichée : la carte de chaque étape arrive (UiMotion, ticket #252)
 
 
@@ -79,6 +80,9 @@ func _go(i: int) -> void:
 	Log.info("tutoriel", "Étape : %s" % step().get("id", ""))
 	if str(step().get("ui", "")) != "":
 		Interface.unlock(str(step()["ui"]))  # l'élément arrive à l'écran quand on l'explique (ticket #260)
+	if str(step().get("ui", "")) == "carnet":  # le carnet montre la date, le budget et la popularité (ticket #261)
+		Interface.unlock("ephemeride")
+		Interface.unlock("fiche")
 	_card.queue_redraw()
 
 
@@ -147,6 +151,13 @@ func done_now(kind: String, me: Player) -> bool:
 			return quests != null and (quests.done.has("boites") or str(quests.progress.get("boites", "0/")).begins_with("0/") == false)
 		"parler":
 			return DialogueFocus.current() != null and DialogueFocus.current().is_open()
+		"parler_secretaire":  # la mission vient de Brigitte (ticket #261) : fait quand on a fini de lui parler
+			var f := DialogueFocus.current()
+			var talking := f != null and f.is_open() and is_instance_valid(f.speaker) \
+				and str(f.speaker.get_meta("habitant", "")) == "brigitte"
+			if talking:
+				_talked = true
+			return _talked and not (f != null and f.is_open())
 		"remettre":
 			return quests != null and (quests.done.has("en_parler") or str(quests.progress.get("en_parler", "0/")).begins_with("0/") == false)
 		"carnet":
@@ -206,6 +217,12 @@ func _world_target(kind: String, me: Player) -> Vector3:
 				if best == Vector3.INF or mb.distance_to(me.global_position) < best.distance_to(me.global_position):
 					best = mb
 			return best - Vector3(0, 0.6, 0) if best != Vector3.INF else Vector3.INF
+		"secretaire":
+			if village != null:
+				for npc: PersonModel in village.all_npcs:
+					if str(npc.get_meta("habitant", "")) == "brigitte":
+						return npc.global_position + Vector3(0, 0.4, 0)
+			return Vector3.INF
 		"habitant":
 			if village == null:
 				return Vector3.INF
