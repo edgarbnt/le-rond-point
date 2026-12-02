@@ -15,6 +15,11 @@ const BOTTOM := 96.0  ## distance au bas de l'écran (au-dessus de l'étiquette 
 
 var colors: Array = []
 var readable := false  ## le document du dessus se lit : « [V] lire » (ticket #204)
+## (ticket #253) caché pendant qu'on lit un document : la feuille prend la place (pas de chevauchement)
+var suppressed := false:
+	set(v):
+		suppressed = v
+		refresh_visibility()
 
 
 func _init() -> void:
@@ -31,8 +36,13 @@ func set_colors(new_colors: Array, force := false) -> void:
 	if new_colors == colors and not force:
 		return
 	colors = new_colors.duplicate()
-	visible = not colors.is_empty()
+	refresh_visibility()
 	_relayout()
+
+
+## Visible quand on porte quelque chose, sauf pendant la lecture d'un document.
+func refresh_visibility() -> void:
+	visible = not colors.is_empty() and not suppressed
 
 
 func label_text() -> String:

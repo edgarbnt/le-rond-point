@@ -61,6 +61,7 @@ func _ready() -> void:
 	_card = Control.new()
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_card.draw.connect(_draw_card)
+	UiAudit.set_shapes(_card, _shapes)  # ce que dessine la carte (vérification de l'interface, ticket #253)
 	add_child(_card)
 	visible = false
 
@@ -296,9 +297,28 @@ func _me() -> Player:
 
 # ---------------------------------------------------------------- dessin
 
-func _draw_card() -> void:
+## La carte du geste, en bas au centre (coordonnées d'interface).
+func card_rect() -> Rect2:
 	var screen := _card.get_viewport_rect().size
-	var r := Rect2(Vector2((screen.x - CARD.x) / 2.0, screen.y - BOTTOM - CARD.y), CARD)
+	return Rect2(Vector2((screen.x - CARD.x) / 2.0, screen.y - BOTTOM - CARD.y), CARD)
+
+
+## L'étiquette du raté, au-dessus de la carte.
+func message_rect() -> Rect2:
+	var r := card_rect()
+	var mw := minf(Fonts.text_bold().get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 24.0, CARD.x + 120)
+	return Rect2(r.position.x + (CARD.x - mw) / 2.0, r.position.y - 40, mw, 30)
+
+
+func _shapes() -> Array:
+	var out := [card_rect()]
+	if _message_left > 0.0:
+		out.append(message_rect())
+	return out
+
+
+func _draw_card() -> void:
+	var r := card_rect()
 	_card.draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Color(0, 0, 0, 0.22))
 	_card.draw_rect(r, PAPER)
 	_card.draw_rect(r, INK, false, 2.0)
@@ -342,7 +362,6 @@ func _draw_card() -> void:
 			hint = "Il faut être deux ! " + hint
 	_card.draw_string(Fonts.mono(), Vector2(x, r.end.y - 14), hint + "  ·  [Échap]", HORIZONTAL_ALIGNMENT_LEFT, w, 12, Color(INK, 0.7))
 	if _message_left > 0.0:  # le raté (ou « À côté ! ») sur une étiquette, au-dessus de la carte
-		var mw := Fonts.text_bold().get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 24.0
-		var mr := Rect2(r.position.x + (CARD.x - minf(mw, CARD.x + 120)) / 2.0, r.position.y - 40, minf(mw, CARD.x + 120), 30)
+		var mr := message_rect()
 		_card.draw_rect(mr, INK)
 		_card.draw_string(Fonts.text_bold(), mr.position + Vector2(12, 21), message, HORIZONTAL_ALIGNMENT_LEFT, mr.size.x - 24, 17, Color.WHITE)

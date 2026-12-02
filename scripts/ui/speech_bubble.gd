@@ -37,6 +37,7 @@ static var _born_count := 0
 
 func _init() -> void:
 	name = "Bulle"
+	UiAudit.mark(self, UiAudit.BUBBLE)  # vérification de l'interface : deux bulles ne se chevauchent pas (ticket #253)
 	mouse_filter = Control.MOUSE_FILTER_PASS  # survol et clic (ticket #193) ; le reste passe au jeu
 	_born_count += 1
 	born = _born_count

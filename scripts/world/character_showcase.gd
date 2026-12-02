@@ -139,7 +139,5 @@ func _process(_delta: float) -> void:
 		elif _frame > ANIM_FRAMES + 3:
 			get_tree().quit()
 	elif shot != "" and _frame == 30:
-		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(shot)
-		Log.info("outils", "Capture enregistrée : " + shot)
+		await UiAudit.capture(get_viewport(), shot)
 		get_tree().quit()

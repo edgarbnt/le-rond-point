@@ -20,6 +20,7 @@ const READ_TIME_PER_CHAR := 0.045  ## ... plus un peu par lettre, avant que la b
 const GAP := 6.0  ## (ticket #193) écart minimal entre deux bulles
 const MARGIN := 8.0  ## bord de l'écran
 const GLIDE := 14.0  ## vitesse à laquelle une bulle glisse vers sa place
+const OBSTACLES_EVERY := 0.15  ## (ticket #253) on relit la place de l'interface à éviter toutes les 0,15 s
 
 var chars_per_second := 40.0  ## vitesse de frappe (réglable)
 var muted := false  ## (local) la cinématique se joue : les bulles du village attendent (ticket #218)
@@ -28,6 +29,9 @@ var _data: Dictionary = {}
 var _queues: Dictionary = {}  ## personnage -> répliques en attente [{header, text}]
 var _bubbles: Dictionary = {}  ## personnage -> SpeechBubble affichée
 var _linger: Dictionary = {}  ## personnage -> temps restant avant fermeture automatique
+var _obstacles: Array[Rect2] = []  ## (ticket #253) l'interface au-dessus des bulles : elles l'évitent
+var _obstacles_age := INF
+var _obstacles_screen := Vector2.ZERO
 
 
 ## Fait parler un personnage. À appeler sur l'hôte pour les PNJ (envoyé à tous) ; en solo, partout.
@@ -164,9 +168,10 @@ func focus(speaker: Node3D) -> void:
 
 ## Placement sans chevauchement (pur, ticket #193). `rects` : la place voulue de chaque bulle, de la plus ancienne à
 ## la plus récente. La plus récente garde sa place ; les autres s'empilent au-dessus de celles qu'elles gênent, ou en
-## dessous, ou sur le côté : la place libre la plus proche, dans l'écran. Renvoie les positions.
-static func resolve(rects: Array, screen: Vector2) -> Array:
-	var placed: Array[Rect2] = []
+## dessous, ou sur le côté : la place libre la plus proche, dans l'écran. `obstacles` (ticket #253) : l'interface
+## (pense-bête, fiche, carnet…), que toutes les bulles évitent de la même façon. Renvoie les positions.
+static func resolve(rects: Array, screen: Vector2, obstacles: Array[Rect2] = []) -> Array:
+	var placed: Array[Rect2] = obstacles.duplicate()
 	var out := []
 	out.resize(rects.size())
 	for i in range(rects.size() - 1, -1, -1):
@@ -267,6 +272,7 @@ func _next(speaker: Node3D) -> void:
 		return
 	var line: Dictionary = queue.pop_front()
 	var b := SpeechBubble.new()
+	b.name = ("Bulle " + str(line["header"]).get_slice(" · ", 0)).validate_node_name()  # lisible dans les rapports
 	b.managed = true
 	b.setup(speaker, line["header"], line["text"], chars_per_second)
 	b.letter_typed.connect(func(ch: String) -> void: letter_typed.emit(speaker, ch))
@@ -306,7 +312,13 @@ func _arrange(delta: float) -> void:
 	var rects := []
 	for b in shown:
 		rects.append(Rect2(b.desired, b.size))
-	var at := resolve(rects, get_viewport().get_visible_rect().size)
+	var screen := get_viewport().get_visible_rect().size
+	_obstacles_age += delta
+	if not shown.is_empty() and (_obstacles_age >= OBSTACLES_EVERY or screen != _obstacles_screen):
+		_obstacles = UiAudit.obstacles(get_viewport(), layer)
+		_obstacles_age = 0.0
+		_obstacles_screen = screen
+	var at := resolve(rects, screen, _obstacles)
 	var k := minf(1.0, delta * GLIDE)
 	for i in shown.size():
 		var b := shown[i]

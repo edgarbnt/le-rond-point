@@ -1,11 +1,9 @@
 class_name DebugOverlay
 extends CanvasLayer
-## Affichage de débogage (touche F3) : images par seconde, réseau, joueur local, erreurs.
+## Affichage de débogage (touche F3) : images par seconde, réseau, joueur local, erreurs, vérification de l'interface.
 ## Une notification apparaît aussi quand un rapport de bug est créé (F8).
 
 var _label: Label
-var _toast: Label
-var _toast_time := 0.0
 
 
 func _ready() -> void:
@@ -19,33 +17,9 @@ func _ready() -> void:
 	_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_label.add_theme_constant_override("outline_size", 4)
 	_label.visible = false
+	UiAudit.mark(_label, UiAudit.IGNORED)  # affichage de débogage (F3) : hors vérification de l'interface
 	add_child(_label)
-	_toast = Label.new()
-	_toast.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_toast.position.y -= 90
-	_toast.add_theme_font_size_override("font_size", 16)
-	_toast.add_theme_color_override("font_color", Color.WHITE)
-	_toast.add_theme_color_override("font_outline_color", Color.BLACK)
-	_toast.add_theme_constant_override("outline_size", 5)
-	_toast.visible = false
-	add_child(_toast)
-	BugReport.created.connect(func(folder: String) -> void:
-		_toast.text = "Rapport de bug enregistré : " + folder
-		_toast.visible = true
-		_toast_time = 6.0)
-
-
-## Affiche un message quelques secondes en bas de l'écran (ex. l'adresse à donner aux amis).
-static func notify(text: String, seconds := 8.0) -> void:
-	var tree := Engine.get_main_loop() as SceneTree
-	for o in tree.get_nodes_in_group("debug_overlay"):
-		(o as DebugOverlay).show_toast(text, seconds)
-
-
-func show_toast(text: String, seconds := 6.0) -> void:
-	_toast.text = text
-	_toast.visible = true
-	_toast_time = seconds
+	BugReport.created.connect(func(folder: String) -> void: Notifications.push("Rapport de bug enregistré : " + folder, 6.0))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -53,10 +27,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_label.visible = not _label.visible
 
 
-func _process(delta: float) -> void:
-	if _toast_time > 0.0:
-		_toast_time -= delta
-		_toast.visible = _toast_time > 0.0
+func _process(_delta: float) -> void:
 	if not _label.visible:
 		return
 	var me: Node3D = null
@@ -79,10 +50,19 @@ func _process(delta: float) -> void:
 		"Objets : %s" % (objs.describe() if objs != null else "—"),
 		"Relation : %s" % (Relations.current().describe_near(me, multiplayer.get_unique_id()) if Relations.current() != null else "—"),
 		"Statistiques : %s" % (Stats.current().describe(multiplayer.get_unique_id()) if Stats.current() != null else "—"),
+		"Interface : %s" % _ui_line(),
 		"F4 : expression suivante · F5 : +1 h · F6 : saison suivante · F7 : étape suivante de la quête",
 		"F8 : rapport de bug",
 	]
 	_label.text = "\n".join(lines)
+
+
+## La vérification de l'interface (ticket #253), à la demande : aucun défaut, ou le premier.
+func _ui_line() -> String:
+	var r := UiAudit.audit(get_viewport())
+	var defects: Array = r["defauts"]
+	return "%d élément(s), aucun défaut" % (r["elements"] as Array).size() if defects.is_empty() \
+		else "%d défaut(s) : %s" % [defects.size(), UiAudit.report_text(r).get_slice("\n", 0)]
 
 
 ## Mode réseau (anciennement l'encart en haut à gauche) : l'hôte y lit l'adresse à donner aux amis.

@@ -34,6 +34,7 @@ func _ready() -> void:
 	_card.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_card.draw.connect(_draw)
+	UiAudit.set_shapes(_card, func() -> Array: return [card_rect()] if active() else [])  # (ticket #253)
 	add_child(_card)
 	visible = false
 
@@ -233,13 +234,19 @@ static func veil(screen: Rect2, hole: Rect2) -> Array[Rect2]:
 		Rect2(Vector2(h.end.x, h.position.y), Vector2(screen.end.x - h.end.x, h.size.y))]
 
 
+## La carte du mode d'emploi, en bas à gauche : le milieu de la scène reste visible.
+func card_rect() -> Rect2:
+	return Rect2(Vector2(24.0, _card.get_viewport_rect().size.y - CARD.y - 120.0), CARD)
+
+
 func _draw() -> void:
 	if not active():
 		return
 	var s := step()
 	var screen := _card.get_viewport_rect().size
-	var r := Rect2(Vector2(24.0, screen.y - CARD.y - 120.0), CARD)  # en bas à gauche : le milieu de la scène reste visible
+	var r := card_rect()
 	var target := _ui_rect(str(s.get("ui", "")))
+	UiAudit.mark(_card, UiAudit.VEIL if target.size != Vector2.ZERO else UiAudit.ELEMENT)  # voile : le reste est dessous
 	if target.size != Vector2.ZERO:  # ticket #236 : tout l'écran s'assombrit, sauf l'élément montré (et la carte)
 		for v: Rect2 in veil(Rect2(Vector2.ZERO, screen), target.grow(8)):
 			_card.draw_rect(v, VEIL)
