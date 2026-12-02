@@ -87,6 +87,11 @@ func _sync_quest() -> void:
 		return not it["done"] or _time - float(it["done_at"]) < LINGER_TIME + 1.0)
 
 
+## Rien à faire en ce moment (l'interface le cache, ticket #260).
+func lines_empty() -> bool:
+	return objectives.is_empty()
+
+
 func set_objectives(texts: Array[String]) -> void:
 	objectives.clear()
 	for t in texts:
