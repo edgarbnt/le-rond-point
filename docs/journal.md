@@ -3,6 +3,12 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Les décors qui cachent le joueur s'effacent (ticket #243)
+
+- Revue des 91 captures : le préau, des arbres et des maisons se mettaient entre la caméra et le joueur.
+- Un décor du groupe « masque_camera » (préau et son chevalet, arbres, maisons) disparaît le temps qu'il cache le joueur local.
+- 298 tests, 0 échec ; Décor : 0 erreur ; Coop : OK ; Chapitre 1 : OK.
+
 ## 01/12/2026 · Cinématique : un vrai bouchon, à l'échelle (ticket #233)
 
 - Deux files (9 voitures) arrêtées au carrefour, vues d'un plan large au-dessus du carrefour dès le carton de date, avant toute réplique.
