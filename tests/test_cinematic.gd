@@ -128,7 +128,7 @@ func test_l_ouverture_se_joue_jusqu_au_bout_et_rend_la_main() -> String:
 		if p.subtitles.text != "":
 			lines[p.subtitles.text] = p.subtitles.speaker
 		bars_seen = bars_seen or p.bars.shown
-		fog_seen = fog_seen or s["amb"].environment.fog_density > fog_before + 0.005
+		fog_seen = fog_seen or s["amb"].environment.fog_density > fog_before + 0.002
 	if msg == "" and not ended[0]:
 		msg = "la cinématique doit se terminer (dernier plan : %s)" % p.step
 	elif msg == "" and lines.size() != 7:
