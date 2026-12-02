@@ -41,10 +41,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle()
 
 
+## Ouvre ou range le carnet : il arrive en glissant depuis le bas et repart de même (UiMotion, ticket #252).
 func toggle() -> void:
-	visible = not visible
-	if visible:
+	if visible and not UiMotion.is_leaving(self):
+		UiMotion.leave(self, false, Vector2(0, 30))
+	else:
 		refresh()
+		UiMotion.enter(self, Vector2(0, 40))
 
 
 func _process(delta: float) -> void:

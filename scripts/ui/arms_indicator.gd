@@ -30,9 +30,17 @@ func _init() -> void:
 func set_colors(new_colors: Array, force := false) -> void:
 	if new_colors == colors and not force:
 		return
+	var before := colors.size()
 	colors = new_colors.duplicate()
-	visible = not colors.is_empty()
 	_relayout()
+	# (ticket #252) il arrive et s'en va en fondu ; une chemise de plus ou de moins : il se gonfle un instant
+	if colors.is_empty():
+		UiMotion.fade_out(self)
+	elif before == 0 or not visible or UiMotion.is_leaving(self):
+		UiMotion.fade_in(self)
+		UiMotion.pulse(self, 1.06)
+	elif colors.size() != before:
+		UiMotion.pulse(self, 1.06)
 
 
 func label_text() -> String:
@@ -52,6 +60,7 @@ func _relayout() -> void:
 	offset_top = -BOTTOM - h
 	offset_bottom = -BOTTOM
 	size = Vector2(w, h)
+	pivot_offset = size / 2.0
 	queue_redraw()
 
 

@@ -95,7 +95,7 @@ func _interrupt(speaker_path: NodePath) -> void:
 		return
 	_queues.erase(speaker)
 	if _bubbles.has(speaker):
-		(_bubbles[speaker] as SpeechBubble).queue_free()
+		_close(_bubbles[speaker])
 		_bubbles.erase(speaker)
 		_linger.erase(speaker)
 
@@ -107,7 +107,7 @@ static func clear() -> void:
 		return
 	d._queues.clear()
 	for b: SpeechBubble in d._bubbles.values():
-		b.queue_free()
+		d._close(b)
 	d._bubbles.clear()
 	d._linger.clear()
 
@@ -255,9 +255,16 @@ func bubble_of(speaker: Node3D) -> SpeechBubble:
 	return _bubbles.get(speaker) as SpeechBubble
 
 
+## Une bulle s'en va (ticket #252) : elle s'efface en glissant un peu, puis disparaît.
+func _close(b: SpeechBubble) -> void:
+	if is_instance_valid(b):
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE  # plus de clic sur une bulle qui part
+		UiMotion.leave(b, true, UiMotion.LEAVE_SLIDE * -1.0, true)
+
+
 func _next(speaker: Node3D) -> void:
 	if _bubbles.has(speaker):
-		(_bubbles[speaker] as SpeechBubble).queue_free()
+		_close(_bubbles[speaker])
 		_bubbles.erase(speaker)
 		_linger.erase(speaker)
 	var queue: Array = _queues.get(speaker, [])
@@ -273,6 +280,8 @@ func _next(speaker: Node3D) -> void:
 	b.clicked.connect(func(_b: SpeechBubble) -> void: focus(speaker))
 	add_child(b)
 	move_child(b, get_child_count() - 1)
+	b.pivot_offset = b.tail_pivot()  # elle grandit depuis sa pointe
+	UiMotion.enter(b, UiMotion.ENTER_SLIDE, true)
 	_bubbles[speaker] = b
 	_linger[speaker] = READ_TIME + READ_TIME_PER_CHAR * String(line["text"]).length()
 
@@ -280,7 +289,7 @@ func _next(speaker: Node3D) -> void:
 func _process(delta: float) -> void:
 	for key: Variant in _bubbles.keys():  # (pas typé : un joueur qui part laisse une clé libérée)
 		if not is_instance_valid(key):
-			(_bubbles[key] as SpeechBubble).queue_free()
+			_close(_bubbles[key])
 			_bubbles.erase(key)
 			_linger.erase(key)
 			_queues.erase(key)
@@ -311,7 +320,9 @@ func _arrange(delta: float) -> void:
 	for i in shown.size():
 		var b := shown[i]
 		var target: Vector2 = at[i]
-		b.position = target if b.position == Vector2.ZERO or b.position.distance_to(target) > 400.0 else b.position.lerp(target, k)
+		var placed := b.position - UiMotion.offset(b)  # (le glissement d'entrée s'ajoute à la place, ticket #252)
+		placed = target if b.position == Vector2.ZERO or placed.distance_to(target) > 400.0 else placed.lerp(target, k)
+		b.position = placed + UiMotion.offset(b)
 		b.z_index = 100 if b.hovered else i  # la plus récente devant ; survolée : au premier plan
 
 

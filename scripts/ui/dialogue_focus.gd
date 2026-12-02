@@ -36,6 +36,7 @@ var _view: SubViewport
 var _cam: Camera3D
 var _double: Node3D  ## le double du personnage (ticket #237)
 var _name := ""
+var _open := false  ## ouvert (l'écran peut encore s'effacer après la fermeture, ticket #252)
 
 
 func _init() -> void:
@@ -102,7 +103,7 @@ func _ready() -> void:
 
 
 func is_open() -> bool:
-	return visible and is_instance_valid(speaker)
+	return _open and is_instance_valid(speaker)
 
 
 ## Ouvre l'écran sur ce personnage et sa bulle (la bulle du jeu continue de vivre derrière).
@@ -113,15 +114,41 @@ func open(who: Node3D, source: SpeechBubble) -> void:
 	bubble.header = source.header
 	bubble.visible_chars = source.visible_chars
 	bubble.point_at(BUBBLE_AT + Vector2(-20, bubble.size.y * BUBBLE_SCALE + 60))
-	visible = true
+	_show()
 	_follow()
 	Log.info("dialogues", "Dialogue en grand : %s" % source.header)
+
+
+## L'écran arrive (ticket #252) : le fond s'assombrit en fondu, le personnage glisse depuis la gauche, la bulle et les
+## réponses arrivent comme toute l'interface (UiMotion).
+func _show() -> void:
+	if _open:
+		return
+	_open = true
+	visible = true
+	UiMotion.fade_in(_dim)
+	UiMotion.enter(_frame, Vector2(-40, 0))
+	UiMotion.enter(bubble, Vector2(0, 12))
+	UiMotion.enter(_cards)
+
+
+## Il s'en va : tout s'efface, puis l'écran se cache (s'il n'a pas été rouvert entre-temps).
+func _hide() -> void:
+	_open = false
+	for c: CanvasItem in [_dim, _frame, bubble, _cards]:
+		UiMotion.leave(c)
+	if not is_inside_tree():
+		visible = false
+		return
+	get_tree().create_timer(UiMotion.LEAVE_TIME + 0.02).timeout.connect(func() -> void:
+		if not _open:
+			visible = false)
 
 
 ## Ouvre l'écran avec des réponses à choisir (ticket #206) ; `on_choose(k)` reçoit l'indice (-1 : on part).
 func open_choices(who: Node3D, labels: Array, cost_labels: Array, on_choose: Callable) -> void:
 	var src := Dialogue.current().bubble_of(who) if Dialogue.current() != null else null
-	if not visible or speaker != who:
+	if not _open or speaker != who:
 		if src != null:
 			open(who, src)
 		else:
@@ -130,7 +157,7 @@ func open_choices(who: Node3D, labels: Array, cost_labels: Array, on_choose: Cal
 			bubble.setup(who, Conversations.header_of(who), "…", 40.0)
 			bubble.header = Conversations.header_of(who).to_upper()
 			bubble.point_at(BUBBLE_AT + Vector2(-20, bubble.size.y * BUBBLE_SCALE + 60))
-			visible = true
+			_show()
 			_follow()
 	choices = labels
 	costs = cost_labels
@@ -140,7 +167,7 @@ func open_choices(who: Node3D, labels: Array, cost_labels: Array, on_choose: Cal
 
 
 func has_choices() -> bool:
-	return visible and not choices.is_empty()
+	return _open and not choices.is_empty()
 
 
 ## Les réponses s'affichent quand l'habitant a fini de parler (sa dernière réplique).
@@ -162,18 +189,18 @@ func pick(k: int) -> void:
 
 
 func close() -> void:
-	if not visible:
+	if not _open:
 		return
 	if not choices.is_empty():  # fermé avant de répondre : on est parti
 		pick(-1)
 		return
-	visible = false
+	_hide()
 	speaker = null
 	closed.emit()
 
 
 func _process(_delta: float) -> void:
-	if not visible:
+	if not _open:
 		return
 	if not is_instance_valid(speaker):
 		close()
@@ -218,7 +245,7 @@ func _follow() -> void:
 
 ## Clic : le texte d'un coup, puis on ferme. Échap et la touche d'action aussi.
 func _input(event: InputEvent) -> void:
-	if not visible:
+	if not _open:
 		return
 	var click := event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
 		and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
