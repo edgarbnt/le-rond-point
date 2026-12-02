@@ -3,6 +3,10 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Tutoriel : le voile sombre (ticket #236)
+
+- Quand le tutoriel montre un élément de l'interface, tout le reste de l'écran s'assombrit (la carte et l'élément restent clairs).
+- Test du voile ajouté. 297 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
 ## 01/12/2026 · Les bulles sous l'interface (ticket #245)
 
 - Les bulles des personnages passent sous l'interface : document, lettres, pense-bête, fiche, cartons et bilan restent lisibles.

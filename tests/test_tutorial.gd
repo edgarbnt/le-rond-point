@@ -1,6 +1,8 @@
 extends RefCounted
 ## Le tutoriel (ticket #217) : ses étapes sont lisibles et finissent toutes par quelque chose que le jeu sait voir.
 
+const TutorialScript := preload("res://scripts/ui/tutorial.gd")
+
 var tree: SceneTree
 
 
@@ -25,3 +27,16 @@ func test_les_etapes_du_tutoriel() -> String:
 		if not seen.has(want):
 			return "le tutoriel doit faire faire : %s" % want
 	return ""
+
+
+## Ticket #236 : le voile couvre tout l'écran sauf l'élément montré.
+func test_le_voile_laisse_un_trou_sur_l_element_montre() -> String:
+	var screen := Rect2(0, 0, 1280, 720)
+	var hole := Rect2(100, 50, 200, 100)
+	var rects: Array[Rect2] = TutorialScript.veil(screen, hole)
+	var area := 0.0
+	for r in rects:
+		area += r.get_area()
+		if r.intersects(hole):
+			return "le voile ne couvre pas l'élément montré"
+	return "" if is_equal_approx(area, screen.get_area() - hole.get_area()) else "le voile couvre tout le reste de l'écran"
