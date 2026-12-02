@@ -116,7 +116,7 @@ func _opening(first: int) -> void:
 	car.position = CAR_POS
 	if first <= 2 and not _done:  # 3. au STOP : rien ne passe ; la voiture de tête klaxonne ; un camion, puis un tracteur
 		step = "stop"
-		_shot(Vector3(ROAD_X + 1.5, 1.9, STOP_Z + 3.8), Vector3(ROAD_X - 2.0, 0.6, STOP_Z - 3.0))
+		_shot(Vector3(ROAD_X + 1.2, 4.2, STOP_Z + 1.5), Vector3(ROAD_X - 2.5, 0.3, Village.ROAD_Z - 1.0))  # en hauteur, au-dessus du STOP : la voiture de tête, la RD 12
 		_send(1, 0.0)
 		await _wait(1.0)
 		_honk(queue_cars[0].position, "TÛÛÛÛT !")

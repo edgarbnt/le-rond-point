@@ -3,6 +3,12 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Les bulles sous l'interface (ticket #245)
+
+- Les bulles des personnages passent sous l'interface : document, lettres, pense-bête, fiche, cartons et bilan restent lisibles.
+- Cinématique : le plan « au STOP » vu d'en haut, dégagé du préau et du lampadaire.
+- 297 tests, 0 échec(s) ; Coop : OK ; Chapitre 1 : OK.
+
 ## 01/12/2026 · Glisser le projet dans les boîtes aux lettres (ticket #234)
 
 - Près d'une boîte aux lettres, le projet en main : [E] « Glisser dans la boîte aux lettres » (avant : seul [F], qui le posait devant, sans compter).
