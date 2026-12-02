@@ -12,7 +12,10 @@
 #   tools/godot.sh captures [dossier]           série de captures de référence (liste : tools/captures.json)
 #   tools/godot.sh comparer [--noms N1,N2]      compare les captures à celles de main, pixel par pixel (ticket #164) :
 #                                               rapport et images de différence dans .tools/captures/differences/
-#   tools/godot.sh journaux                     affiche le dernier journal de partie
+#   tools/godot.sh audit-interface [--noms N]   vérifie l'interface de chaque capture de référence, sans écran, en
+#                                               1280×720, 1920×1080 et 2560×1080 (ticket #253) : aucun chevauchement,
+#                                               rien hors de l'écran ; échoue s'il y a un défaut
+#   tools/godot.sh journaux                    affiche le dernier journal de partie
 #   tools/godot.sh import                       importe les ressources
 set -euo pipefail
 GODOT_VERSION="4.5-stable"
@@ -260,6 +263,10 @@ case "$cmd" in
     python3 "$ROOT/tools/captures.py" prendre "$dir"
     ls "$dir" ;;
   comparer) ensure; import; python3 "$ROOT/tools/captures.py" comparer "$@" ;;
+  audit-interface) ensure; import; python3 "$ROOT/tools/captures.py" audit "$@" ;;
+  audit-shot)  # (appelé par captures.py) une capture sans écran : la vérification de l'interface seule
+    out="$(realpath -m "$1")"; shift
+    "$BIN" --headless --fixed-fps 10 --path "$PROJECT" -- --screenshot="$out" "$@" >/dev/null 2>&1 || true ;;
   compare) "$BIN" --headless --path "$ROOT" -s res://tools/compare.gd -- "$@" ;;  # (appelé par captures.py)
   journaux)
     d="$HOME/.local/share/godot/app_userdata/Le Rond-Point/logs"

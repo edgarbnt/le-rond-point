@@ -26,6 +26,7 @@ func _ready() -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0.16, 0.13, 0.09, 0.45)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	UiAudit.mark(dim, UiAudit.VEIL)  # fond voulu (vérification de l'interface, ticket #253)
 	add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
