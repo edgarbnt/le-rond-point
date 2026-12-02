@@ -97,7 +97,7 @@ func _shapes() -> Array:
 			var w := _width(text, Fonts.title(), ELLIPSE_SIZE)
 			out.append(Rect2((size.x - w) / 2.0, _ellipse_y() - ELLIPSE_SIZE * 0.85, w, ELLIPSE_SIZE + ELLIPSE_SUB_SIZE + 40.0))
 			if not credits.is_empty():
-				var cw := credits.size() * CREDIT_COLUMN
+				var cw := credits.size() * _column()
 				out.append(Rect2((size.x - cw) / 2.0, _credits_y() - NAME_SIZE, cw, NAME_SIZE + ROLE_SIZE + 14.0))
 			return out
 	return []
@@ -106,6 +106,15 @@ func _shapes() -> Array:
 func _title_rect() -> Rect2:
 	var w := 150.0 + 28.0 + _width("ROND-", Fonts.title(), 64)
 	return Rect2((size.x - w) / 2.0, size.y / 2.0 - 90.0, w, 180.0)
+
+
+## La largeur d'une colonne du générique : assez pour le plus long nom ou rôle.
+func _column() -> float:
+	var w := CREDIT_COLUMN
+	for c: Dictionary in credits:
+		w = maxf(w, _width(str(c.get("name", "")).to_upper(), Fonts.title(), NAME_SIZE) + 40.0)
+		w = maxf(w, _width(str(c.get("role", "")).to_upper(), Fonts.heading(), ROLE_SIZE) + 40.0)
+	return minf(w, size.x / maxf(credits.size(), 1.0))
 
 
 func _ellipse_y() -> float:
@@ -190,7 +199,8 @@ func _draw_ellipse() -> void:
 	draw_string(Fonts.text(), Vector2((size.x - sw) / 2.0, y + 52.0) + (sub["offset"] as Vector2), subtitle,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, ELLIPSE_SUB_SIZE, Color(PAPER, 0.85 * float(sub["alpha"])))
 	# le générique : un nom après l'autre
-	var cx := (size.x - credits.size() * CREDIT_COLUMN) / 2.0 + CREDIT_COLUMN / 2.0
+	var col := _column()
+	var cx := (size.x - credits.size() * col) / 2.0 + col / 2.0
 	var cy := _credits_y()
 	for i in credits.size():
 		var c: Dictionary = credits[i]
@@ -204,4 +214,4 @@ func _draw_ellipse() -> void:
 		var rw2 := _width(role, Fonts.heading(), ROLE_SIZE)
 		draw_string(Fonts.heading(), Vector2(cx - rw2 / 2.0, cy + ROLE_SIZE + 8.0) + off, role, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			ROLE_SIZE, Color(PAPER, 0.75 * a))
-		cx += CREDIT_COLUMN
+		cx += col

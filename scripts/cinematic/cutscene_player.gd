@@ -326,7 +326,12 @@ func _credits(e: Dictionary) -> Array:
 		var names := []
 		for role: String in r.roles_of(int(k)):
 			names.append(str(titles.get(role, role)))
-		out.append({"name": str(r.members[k].get("prenom", "")), "role": " et ".join(names)})
+		var role := ""
+		if names.size() > 1:
+			role = ", ".join(names.slice(0, -1)) + " et " + str(names[-1])
+		elif names.size() == 1:
+			role = str(names[0])
+		out.append({"name": str(r.members[k].get("prenom", "")), "role": role})
 	return out
 
 

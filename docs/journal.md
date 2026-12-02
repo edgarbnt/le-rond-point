@@ -3,6 +3,27 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 02/12/2026 · Mise en scène de l'ouverture : cinématique en données, carton « Six semaines plus tard » (ticket #262)
+
+- **Lecteur de cinématiques** (`scripts/cinematic/`) : `CutsceneData` (lecture, mise à plat, vérification de
+  `data/cinematiques/*.json`), `CutsceneCast` (acteurs : voitures, files, tracteurs, camions, passagers ; avancer,
+  aller, regarder, expression, geste, émote, klaxon), `CutscenePlayer` (plans, mouvements de caméra, travellings,
+  caméra à l'épaule, fondus, sous-titres, cartons, sons) joué d'après le temps de la cinématique : on saute en avant
+  et on retrouve la même scène. Bandes noires ; l'interface du jeu et les notifications se cachent.
+- **Passer** : maintenir Échap (ou B) 1 s, anneau qui se remplit ; en coop, une pastille par joueur, on passe quand
+  tous ont maintenu (`Cutscenes`, l'hôte compte les votes). On saute au carton, puis à la fin. La première fois, pas
+  avant le carton.
+- **Ouverture réécrite en données** (~90 s) : plus de voitures (files des deux côtés, convois au pas sur la RD 12, une
+  voiture qui se colle derrière eux), plans larges, téléobjectif, travelling sur les conducteurs qui râlent, avant les
+  répliques ; un plan par réplique ; répliques en sous-titres avec le prénom du joueur qui a le rôle. Textes inchangés.
+- **Carton** « Six semaines plus tard… », « Bourg-les-Dossiers a une nouvelle équipe municipale. » et le générique
+  (prénom et rôles de chaque joueur), lettrage Barlow condensé animé ; carton du lieu et de la date au début ; titre.
+- **Arrivée** : plan qui descend sur la mairie, la porte, les joueurs sortent sur le perron, la caméra rejoint celle
+  du jeu en douceur.
+- Sons provisoires fabriqués par le code (klaxons, moteurs, carton, fanfare, accord, porte) en attendant Q4.
+- `world/cinematic.gd` supprimé ; `days.cinematic` remplacé par le régisseur « Cinematiques ». La partie scriptée joue
+  l'ouverture en accéléré et commence après.
+
 ## 02/12/2026 · Ciel peint, herbe et feuillage au vent (ticket #251)
 
 - Ciel peint (shader) : dégradé, soleil et halo, nuages aux bords nets qui dérivent, étoiles la nuit ; couleurs selon la saison et l'heure.
