@@ -13,6 +13,12 @@
 - Outils : chaque lancement de `tools/godot.sh` prend son propre port réseau (deux tests de coop en parallèle se mélangeaient).
 - 334 tests, 0 échec ; audit d'interface 0 défaut ; Coop : OK ; Chapitre 1 : OK. Reste : le robot de la partie scriptée agit encore sans passer par la liste.
 
+## 02/12/2026 · Exports Windows et Mac (ticket #196)
+
+- `tools/godot.sh exports` : les trois jeux à partager d'un coup (Linux `.tar.gz`, Windows `.zip`, Mac `.zip`), ou `export-linux`, `export-windows`, `export-mac` ; modèles d'export téléchargés au besoin.
+- Mac : application universelle (Apple Silicon et Intel), signée ad hoc par Godot (pas de compte Apple) ; compression de textures ETC2/ASTC activée pour les puces Apple. Première ouverture : clic droit, Ouvrir.
+- Builds de fin de Q1 produits et envoyés à l'auteur (Mac M4, PC Windows, Linux).
+
 ## 02/12/2026 · Ciel peint, herbe et feuillage au vent (ticket #251)
 
 - Ciel peint (shader) : dégradé, soleil et halo, nuages aux bords nets qui dérivent, étoiles la nuit ; couleurs selon la saison et l'heure.
