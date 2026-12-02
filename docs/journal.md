@@ -7,6 +7,18 @@
 
 - Quand le tutoriel montre un élément de l'interface, tout le reste de l'écran s'assombrit (la carte et l'élément restent clairs).
 - Test du voile ajouté. 297 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
+## 01/12/2026 · Glisser le projet dans les boîtes aux lettres (ticket #234)
+
+- Près d'une boîte aux lettres, le projet en main : [E] « Glisser dans la boîte aux lettres » (avant : seul [F], qui le posait devant, sans compter).
+- L'objectif « En parler aux habitants » devient « Donner le projet en main propre à des habitants » ; [E] « Donner … à Kévin Dumoulin ».
+- Tutoriel mis à jour. 296 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
+## 01/12/2026 · Cinématique : un vrai bouchon, à l'échelle (ticket #233)
+
+- Deux files (9 voitures) arrêtées au carrefour, vues d'un plan large au-dessus du carrefour dès le carton de date, avant toute réplique.
+- Routes élargies à 3,6 m, voitures à 1,2 : une voiture par voie.
+- La secrétaire n'est fière qu'à sa réplique (plus de poing levé en boucle).
+- 297 tests, 0 échec ; Décor : 0 erreur ; Coop : OK ; Chapitre 1 : OK.
+
 ## 01/12/2026 · Le tracteur renverse au lieu de traverser (ticket #235)
 
 - Le tracteur du comptage (position fixée par l'heure) ne s'arrête pas : un joueur sur son passage est poussé sur le bas-côté, renversé, avec un coup de klaxon.

@@ -7,7 +7,7 @@ extends Node3D
 const WALL_H := 2.4
 const HOUSE_H := 2.3  ## murs des maisons (ticket #116 : à l'échelle des personnages de 1,4 m)
 const LAMP_H := 2.4
-const ROAD_W := 2.8  ## largeur des routes (1,8 avant le ticket #116)
+const ROAD_W := 3.6  ## largeur des routes (1,8 avant le ticket #116, 2,8 avant le #233 : une voiture par voie)
 const ROAD_Z := 3.0  ## axe de la RD 12
 const ROAD_X := 7.0  ## axe de la VC 3
 const TREE_SCALE := 1.35
