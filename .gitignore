@@ -25,7 +25,7 @@ mono_crash.*.json
 # *.pck
 
 # Outils locaux (binaire Godot téléchargé par tools/godot.sh) et builds
-.tools/
+.tools
 build/
 
 # Vidéos : captures brutes, images de contrôle, essais et vidéos montées (les vidéos vivent dans les releases)
