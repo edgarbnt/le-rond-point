@@ -3,6 +3,14 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 02/12/2026 · Ciel peint, herbe et feuillage au vent (ticket #251)
+
+- Ciel peint (shader) : dégradé, soleil et halo, nuages aux bords nets qui dérivent, étoiles la nuit ; couleurs selon la saison et l'heure.
+- Herbe : ~15 000 touffes (une MultiMesh) posées automatiquement là où aucun maillage ne couvre le sol (routes, place, bâtiments, mairie exclus), pointes plus claires, nuance par touffe, balancement au vent ; densité selon la qualité (#250).
+- Feuillage des arbres au vent (même shader, matière peinte gardée) ; rebord éclairé sur ce qui bouge ; saturation par moment de la journée ; brouillard allégé pour le rendu complet.
+- Défauts vus sur captures et corrigés : brins noirs (faces arrière éclairées par-dessous), herbe trop discrète, soir brumeux, herbe dans la mairie.
+- Les trois tickets #249, #250, #251 partent dans une seule PR (empilés).
+
 ## 02/12/2026 · Réglages de qualité de l'image (ticket #250)
 
 - `Quality` : trois niveaux (bas, moyen, haut) qui règlent l'échelle de rendu (FSR), l'anticrénelage, les ombres, SSAO, SSIL et la densité des détails.
@@ -15,6 +23,23 @@
 - Captures en Vulkan logiciel (lavapipe, installé au besoin par `tools/godot.sh`), ~35 s chacune ; `RENDU=compat` pour l'ancien rendu.
 - Lumière choisie sur captures comparées (9 variantes) : ombre de contact (SSAO), lumière rebondie (SSIL), halo doux, couleurs un peu plus franches, soleil plus fort, pénombre douce, ombres filtrées. Écartés : SDFGI, ACES, Filmic, AgX.
 - `AMB_TEST` : régler la lumière à l'œil sans toucher au code (`docs/qualite.md`).
+
+## 02/12/2026 · Sensations : la bibliothèque Feel et les mouvements d'interface UiMotion (ticket #252)
+
+- **`Feel`** (`scripts/core/feel.gd`) : pop, écrasement, secousse de la caméra du joueur local (désactivable : menu
+  principal, `user://reglages.cfg`), gerbes de particules peintes (poussière, papier, encre, étincelles, cœurs, feuilles,
+  « ? »), micro-arrêt. Courbes pures testées.
+- Branché sur les gestes, vus chez **tous** les joueurs (l'hôte envoie l'évènement, `Props.play_feel`) : prendre
+  (l'objet saute dans les mains), poser (poussière), glisser dans la boîte (papier, la boîte sursaute), donner (cœurs,
+  ou « ? » si ce n'est pas pour lui), lancer, attraper, pile qui tombe, tamponner (encre, marque qui s'imprime,
+  secousse et micro-arrêt pour le tamponneur), bousculer et tomber (poussière, étincelles), atterrir d'une chute.
+- **Gestes** du personnage (`person_model.gd`) : se pencher, tendre le bras, enfoncer la feuille, élan du lancer.
+- **`UiMotion`** (`scripts/ui/ui_motion.gd`) : entrer 0,2 s, sortir 0,15 s, pulse 0,3 s, compter 0,6 s. Plus rien ne
+  paraît ni ne disparaît d'un coup : bulles, dialogue en grand (réponses en cascade), pense-bête, défi secret, fiche
+  budget et popularité (chiffres qui défilent), bras, carnet, feuille de près, gestes, tutoriel, ellipse, notifications.
+- Le micro-arrêt remet toujours le temps en marche (un minuteur peut sonner une image avant l'horloge).
+- Captures des gestes à mi-mouvement ajoutées (`--glisser`, `--donner`). Reste pour Q2 : `action_label.gd` et
+  l'arrivée de `interface.gd` (gardent leurs tweens), le test « chaque action déclare son retour » (liste d'actions).
 
 ## 02/12/2026 · Tests d'interface : aucun chevauchement, rien hors de l'écran (ticket #253)
 

@@ -21,6 +21,9 @@ const HOLD_STACK_ARMS := -0.75  ## bras vers l'avant sous la pile…
 const HOLD_STACK_ELBOWS := -0.75  ## … et avant-bras qui la bercent
 const HOLD_TOOL_ARM := -0.5
 const STAMP_GESTURE := 0.3
+## Gestes d'interaction (docs/systemes/06-sensations.md) et leur durée : se pencher pour prendre ou poser, tendre le
+## bras pour donner, enfoncer une feuille dans une boîte aux lettres, l'élan du lancer.
+const GESTURES := {"pencher": 0.5, "tendre": 0.75, "enfoncer": 0.6, "lancer": 0.4}
 const EMOTES := ["applaudir", "raler", "montrer", "klaxon"]  ## ticket #36
 const EMOTE_TIME := 1.6
 const EXTRA_HEIGHT := 0.45  ## nuage ou onomatopée bien au-dessus de la grosse tête
@@ -54,6 +57,8 @@ var emote_time := 0.0  ## temps restant
 var _emote_extra: Node3D  ## nuage noir ou onomatopée au-dessus de la tête
 var sitting := false  ## assis sur une chaise à roulettes : jambes à l'horizontale (ticket #35)
 var stamp_time := 0.0  ## temps restant du geste « tchac » du tampon (ticket #31)
+var gesture := ""  ## geste d'interaction en cours (ticket #252) : pencher, tendre, enfoncer, lancer
+var gesture_time := 0.0  ## temps écoulé dans ce geste
 var hold := 0  ## ce que porte le personnage : 0 rien, 1 un outil, 2 une pile, 3 une pile et un outil (ticket #27)
 
 static var _face_materials: Dictionary = {}
@@ -407,6 +412,74 @@ func stamp_gesture() -> void:
 	stamp_time = STAMP_GESTURE
 
 
+## Joue un geste d'interaction (voir GESTURES), par-dessus la marche et ce qu'on porte.
+func play_gesture(gesture_name: String) -> void:
+	if not GESTURES.has(gesture_name):
+		Log.warn("personnages", "Geste inconnu : « %s »" % gesture_name)
+		return
+	gesture = gesture_name
+	gesture_time = 0.0
+
+
+## Part du geste à l'instant t d'un geste de durée d : il se prépare vite, tient un instant, puis revient en douceur
+## (0 au début et à la fin, 1 au plus fort). Pur calcul (testé).
+static func gesture_weight(t: float, d: float) -> float:
+	if t <= 0.0 or t >= d or d <= 0.0:
+		return 0.0
+	var k := t / d
+	if k < 0.3:
+		var u := k / 0.3
+		return 1.0 - (1.0 - u) * (1.0 - u)
+	if k < 0.6:
+		return 1.0
+	var v := (k - 0.6) / 0.4
+	return 1.0 - v * v * (3.0 - 2.0 * v)
+
+
+func _apply_gesture(delta: float) -> void:
+	if gesture == "" or _body == null:
+		return
+	gesture_time += delta
+	var d: float = GESTURES[gesture]
+	if gesture_time >= d or tumble_time >= 0.0:
+		gesture = ""
+		_body.position = Vector3(0, _body.position.y, 0)
+		return
+	var w := gesture_weight(gesture_time, d)
+	var k := gesture_time / d
+	var bend := 0.0  ## le buste se penche en avant (autour des hanches)
+	match gesture:
+		"pencher":  # on se penche, les bras vers ce qu'on prend ou pose (la pile reste dans les bras)
+			bend = 0.45 * w
+			if hold < 2:
+				for i in arms.size():
+					if i == 0 and hold % 2 == 1:
+						continue  # l'outil reste dans la main droite
+					arms[i].rotation.x = lerpf(arms[i].rotation.x, -0.75, w)
+					elbows[i].rotation.x = lerpf(elbows[i].rotation.x, -0.15, w)
+			for i in knees.size():
+				knees[i].rotation.x += 0.22 * w
+		"tendre":  # on tend la feuille, bras droit bien droit devant soi
+			bend = 0.12 * w
+			arms[0].rotation = arms[0].rotation.lerp(Vector3(-1.35, 0, -0.08), w)
+			elbows[0].rotation.x = lerpf(elbows[0].rotation.x, 0.0, w)
+		"enfoncer":  # le bras pousse la feuille dans la fente : coude plié, puis bras tendu d'un coup
+			bend = 0.2 * w
+			var push := smoothstep(0.25, 0.55, k)
+			arms[0].rotation = arms[0].rotation.lerp(Vector3(-1.0 - 0.35 * push, 0, -0.05), w)
+			elbows[0].rotation.x = lerpf(elbows[0].rotation.x, lerpf(-1.0, -0.05, push), w)
+		"lancer":  # l'élan : le bras part en arrière, puis fouette vers l'avant
+			var whip := smoothstep(0.25, 0.5, k)
+			bend = (-0.08 + 0.3 * whip) * w
+			arms[0].rotation = arms[0].rotation.lerp(Vector3(lerpf(0.9, -1.7, whip), 0, -0.1), w)
+			elbows[0].rotation.x = lerpf(elbows[0].rotation.x, -0.2, w)
+	_body.rotation.x += bend
+	# on plie aux hanches, pas aux pieds : le buste tourne autour de la hauteur des hanches
+	var hip := Vector3(0, PersonDetails.HIP, 0)
+	var shift := hip - Basis(Vector3.RIGHT, bend) * hip
+	_body.position = Vector3(shift.x, _body.position.y + shift.y, shift.z)
+
+
 ## Chute en poupée de chiffon (ou simple trébuchement) vers `direction` (horizontale, repère du monde).
 ## Le personnage bascule autour de ses pieds, la grosse tête rebondit, bras et jambes s'agitent, puis il se relève.
 ## Purement visuel : le corps de collision du joueur reste debout (pas de personnage coincé dans le sol ou un mur).
@@ -451,6 +524,10 @@ func _apply_tumble(delta: float) -> void:
 		head.position = Vector3(0, HEAD_Y, 0)
 		return
 	var t := tumble_time
+	var fall := minf(0.3, tumble_duration * 0.3)
+	if t - delta < fall and t >= fall and _tumble_angle > 1.0 and is_inside_tree():  # il touche le sol (ticket #252)
+		Feel.squash(self, Vector3.UP, 0.18)
+		Feel.burst("poussiere", global_transform * (Basis(_tumble_axis, PI / 2.0) * Vector3(0, HEIGHT * 0.6, 0)))
 	var angle := tumble_angle(t, tumble_duration, _tumble_angle)
 	_root.transform = Transform3D(Basis(_tumble_axis, angle).scaled(Vector3.ONE * SCALE), Vector3.ZERO)
 	var flail := exp(-t * 1.5)  # bras et jambes s'agitent, de moins en moins
@@ -516,6 +593,7 @@ func _process(delta: float) -> void:
 		for k in knees:  # assis pour de bon : les genoux plient
 			k.rotation.x = 1.35
 	_apply_hold()
+	_apply_gesture(delta)
 	_apply_emote(delta)
 	_apply_tumble(delta)
 

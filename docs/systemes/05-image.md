@@ -38,11 +38,15 @@ linéaire, un soleil plus fort et un léger gain de saturation et de contraste.
 
 - **Tonalité** : AgX ou ACES, exposition fixe, **étalonnage par moment de la journée** (matin doré, midi neutre,
   soir orangé, nuit bleutée) dans `data/ambiances.json`.
-- **Ciel** : ciel procédural dégradé, quelques nuages peints (planes texturées qui dérivent), soleil qui suit l'heure.
-- **Matière peinte** (`core/painted.gd`) : léger dégradé vertical, bruit de pinceau très doux, rebord éclairé
-  (rim) pour détacher les personnages du fond. Pas de contour.
-- **Vie** : herbe et feuillage qui bougent au vent (shader de sommet), fumée des cheminées, oiseaux, feuilles qui
-  tombent en automne, poussière du chantier.
+- **Ciel** (fait, ticket #251, `assets/shaders/ciel.gdshader`) : dégradé, soleil doux avec halo, nuages aux bords
+  nets qui dérivent (plus nombreux et gris par temps couvert, dorés le soir), étoiles la nuit.
+- **Matière peinte** (`core/painted.gd`) : bruit de pinceau ; rebord éclairé (rim) sur ce qui bouge (personnages,
+  objets) pour le détacher du décor (fait, #251). Pas de contour.
+- **Saturation par moment** (fait, #251) : `saturation` des moments de `data/ambiances.json` (soir doré plus vif,
+  nuit éteinte).
+- **Vie** : herbe et feuillage qui bougent au vent (faits, #251 : `assets/shaders/feuillage.gdshader`, `world/grass.gd`
+  pose ~15 000 touffes là où rien ne couvre le sol, une seule MultiMesh, densité selon la qualité) ; à venir : fumée
+  des cheminées, oiseaux, feuilles qui tombent en automne, poussière du chantier.
 
 ## Les captures (vérification ici)
 

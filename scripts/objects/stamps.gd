@@ -155,6 +155,7 @@ func _rpc_mark(stamper: int, kind: String, id: String, pos: Vector3, normal: Vec
 	var who := _player(stamper)
 	if who != null:
 		who.model.stamp_gesture()
+	_feel(m, ink, who, _player(int(id)) if kind == "joueur" else null)
 	if kind == "joueur":
 		var victim := _player(int(id))
 		if victim != null:
@@ -165,6 +166,18 @@ func _rpc_mark(stamper: int, kind: String, id: String, pos: Vector3, normal: Vec
 				m.queue_free())
 	Log.info("objets", "Joueur %d tamponne « %s » (%s %s)" % [stamper, text.replace("\n", " "), kind, id])
 	stamped.emit(stamper, kind, id)
+
+
+## « Clac » (ticket #252) : l'encre gicle, la marque s'imprime d'un petit bond ; le tamponneur sent le coup (secousse
+## légère et micro-arrêt), le collègue tamponné aussi. Sur chaque ordinateur ; la secousse, seulement chez le concerné.
+func _feel(mark: StampMark, ink: Color, stamper: Player, victim: Player) -> void:
+	Feel.burst("encre", mark.global_position, ink)
+	Feel.pop(mark, 1.35)
+	if stamper != null and stamper.is_local():
+		Feel.shake(Feel.SHAKE_LIGHT)
+		Feel.hitstop(Feel.HITSTOP)
+	elif victim != null and victim.is_local():
+		Feel.shake(Feel.SHAKE_MEDIUM)
 
 
 func _anchor(kind: String, id: String) -> Node3D:

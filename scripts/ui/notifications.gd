@@ -12,7 +12,6 @@ const PAD := Vector2(16, 9)
 const BAND := 6.0  ## le liseré de couleur, à gauche
 const FONT_SIZE := 16
 const SLIDE := 10.0  ## glissement à l'apparition (pixels), vers le bas
-const FADE := 0.2
 const DEFAULT_TIME := 3.0
 const PAPER := Color("fbf8f0")
 const INK := Color("2a2118")
@@ -97,19 +96,22 @@ func _leave() -> void:
 	_move(false)
 
 
-## Entrée (glisse vers le bas et apparaît) ou sortie (remonte et s'efface), puis la suivante.
+## Entrée (glisse vers le bas et apparaît) ou sortie (remonte et s'efface), puis la suivante : mêmes durées et mêmes
+## courbes que toute l'interface (UiMotion, ticket #252).
 func _move(appear: bool) -> void:
 	if _tween != null:
 		_tween.kill()
 	var h := _tag.size.y
-	var from := TOP - SLIDE if appear else TOP
-	var to := TOP if appear else TOP - SLIDE
-	_set_top(from, h)
-	_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_tween.tween_method(_set_top.bind(h), from, to, FADE)
-	_tween.tween_property(_tag, "modulate:a", 1.0 if appear else 0.0, FADE)
+	var duration := UiMotion.ENTER_TIME if appear else UiMotion.LEAVE_TIME
+	var step := func(t: float) -> void:
+		var m: Dictionary = UiMotion.enter_at(t, Vector2(0, -SLIDE)) if appear else UiMotion.leave_at(t, Vector2(0, -SLIDE))
+		_tag.modulate.a = float(m["alpha"])
+		_set_top(TOP + (m["offset"] as Vector2).y, h)
+	step.call(0.0)
+	_tween = create_tween()
+	_tween.tween_method(step, 0.0, duration, duration)
 	if not appear:
-		_tween.chain().tween_callback(_next)
+		_tween.tween_callback(_next)
 
 
 func _set_top(top: float, h: float) -> void:

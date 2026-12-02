@@ -24,6 +24,7 @@ var roof: Node3D
 var facade: Node3D
 var room_labels: Array[Label3D] = []
 var house_mailboxes: Array[Vector3] = []  ## dessus des boîtes aux lettres des maisons (tracts, ticket #78)
+var mailbox_models: Array[Node3D] = []  ## les boîtes aux lettres elles-mêmes (elles sautent quand on y glisse un tract)
 var notice_boards: Array[Vector3] = []  ## pied des panneaux d'affichage devant la mairie
 var computer: Node3D  ## l'écran de l'ordinateur de la mairie (la plateforme en ligne « parle » par là)
 var closed_sign: Node3D  ## le chevalet « FERMÉ » du guichet (ticket #199)
@@ -145,6 +146,8 @@ func npc_bumped(index: int, direction: Vector3) -> void:
 		Relations.current().record_npc(runner if runner != 0 else multiplayer.get_unique_id(), index, "bouscule")
 	var before := npc.expression
 	npc.tumble(direction, Bump.DOWN_TIME, true)
+	Feel.burst("poussiere", npc.global_position + Vector3.UP * 0.1)  # le choc (ticket #252)
+	Feel.burst("etincelles", npc.global_position + Vector3.UP * 0.9)
 	npc.set_expression("panique")
 	get_tree().create_timer(Bump.DOWN_TIME).timeout.connect(func() -> void:
 		if is_instance_valid(npc):
@@ -581,6 +584,7 @@ func _build_houses() -> void:
 		var mbox := Models.instance("boite_maison")  # (kit Blender, ticket #214)
 		mbox.position = mb
 		add_child(mbox)
+		mailbox_models.append(mbox)
 		_solid(Vector3(0.34, 0.22, 0.26), mb + Vector3(0, 0.71, 0))
 		prop_floor(Vector3(0.34, 0.02, 0.26), mb + Vector3(0, 0.81, 0))
 		house_mailboxes.append(mb + Vector3(0, 0.82, 0))

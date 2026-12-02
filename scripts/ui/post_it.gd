@@ -69,8 +69,10 @@ func _sync_quest() -> void:
 				it["done_at"] = _time
 		_step_seen = _quests.step_index
 		for o: Dictionary in _quests.objectives():
-			objectives.append({"text": o["texte"], "done": false, "done_at": -1.0, "id": o["id"], "step": _step_seen})
+			objectives.append({"text": o["texte"], "done": false, "done_at": -1.0, "id": o["id"], "step": _step_seen,
+				"added_at": _time})
 		_relayout()
+		UiMotion.pulse(self, 1.04)  # du nouveau sur le pense-bête : il se gonfle un instant (ticket #252)
 	for o: Dictionary in _quests.objectives():
 		for it in objectives:  # l'avancement (« 3/7 ») change le texte
 			if it.get("id", "") == o["id"] and it.get("step", -1) == _step_seen and it["text"] != o["texte"] and not it["done"]:
@@ -88,7 +90,7 @@ func _sync_quest() -> void:
 func set_objectives(texts: Array[String]) -> void:
 	objectives.clear()
 	for t in texts:
-		objectives.append({"text": t, "done": false, "done_at": -1.0})
+		objectives.append({"text": t, "done": false, "done_at": -1.0, "added_at": _time})
 	_relayout()
 
 
@@ -132,7 +134,7 @@ func advance(seconds: float) -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_sync_quest()
-	_relayout()
+	_relayout(delta)
 
 
 func _paragraph(text: String) -> TextParagraph:
@@ -142,15 +144,16 @@ func _paragraph(text: String) -> TextParagraph:
 	return p
 
 
-func _relayout() -> void:
+## La hauteur suit les objectifs ; en jeu (`delta` > 0), elle y va en glissant au lieu de sauter (ticket #252).
+func _relayout(delta := 0.0) -> void:
 	var h := PAD.y + 34.0
 	for i in visible_indices(objectives, _time):
 		h += maxf(_paragraph(objectives[i]["text"]).get_size().y, BOX) + 6.0
 	h += PAD.y
 	if not is_equal_approx(h, _height):
-		_height = h
-		offset_bottom = offset_top + h
-		size.y = h
+		_height = h if delta <= 0.0 or absf(h - _height) < 0.5 else lerpf(_height, h, 1.0 - exp(-14.0 * delta))
+		offset_bottom = offset_top + _height
+		size.y = _height
 	queue_redraw()
 
 
@@ -166,10 +169,16 @@ func _draw() -> void:
 		var it := objectives[i]
 		var para := _paragraph(it["text"])
 		var fade := 1.0
+		var arrive: Dictionary = UiMotion.enter_at(_time - float(it.get("added_at", -10.0)), Vector2(-18, 0))
 		if it["done"]:  # l'objectif fait pâlit puis s'efface
 			fade = clampf((LINGER_TIME - (_time - float(it["done_at"]))) / 0.5, 0.0, 1.0)
+		else:  # un objectif qui arrive glisse en place en fondu (ticket #252)
+			fade = float(arrive["alpha"])
+		var slide: Vector2 = arrive["offset"]
+		if y + maxf(para.get_size().y, BOX) > _height - PAD.y + 4.0:
+			break  # (le papier grandit encore : la ligne attend sa place)
 		var ink := Color(INK, (0.6 if it["done"] else 1.0) * fade)
-		var box := Rect2(PAD.x, y + 5.0, BOX, BOX)
+		var box := Rect2(PAD.x + slide.x, y + 5.0, BOX, BOX)
 		draw_rect(box, Color(INK, fade), false, 2.0)
 		var k := strike_progress(i)
 		if k > 0.0:  # coche dessinée en deux traits
@@ -179,7 +188,7 @@ func _draw() -> void:
 			draw_line(a, a.lerp(b, minf(k * 2.0, 1.0)), Color(INK, fade), 2.5)
 			if k > 0.5:
 				draw_line(b, b.lerp(c, (k - 0.5) * 2.0), Color(INK, fade), 2.5)
-		var tx := PAD.x + BOX + 10.0
+		var tx := PAD.x + BOX + 10.0 + slide.x
 		var ly := y
 		for line in para.get_line_count():
 			para.draw_line(get_canvas_item(), Vector2(tx, ly), line, ink)

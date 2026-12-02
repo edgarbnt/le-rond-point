@@ -16,6 +16,12 @@ var camera: Camera3D
 var _height := OUT_HEIGHT
 var _dist := OUT_DIST
 var _dragging := false
+var trauma := 0.0  ## secousse en cours (0 à 1), voir Feel.shake (ticket #252)
+var _shake_time := 0.0
+
+const SHAKE_MOVE := 0.16  ## déplacement le plus fort de la caméra (mètres), à secousse 1
+const SHAKE_ROLL := 0.035  ## et sa bascule (radians)
+const SHAKE_DECAY := 1.8  ## la secousse s'éteint en un peu plus d'une demi-seconde
 
 
 func _ready() -> void:
@@ -55,6 +61,34 @@ func _process(delta: float) -> void:
 	camera.global_position = p + Vector3(sin(yaw) * _dist, _height, cos(yaw) * _dist)
 	camera.look_at(p + Vector3(0, 0.8, 0), Vector3.UP)
 	_hide_occluders(camera.global_position, p + Vector3(0, 0.8, 0))
+	_apply_shake(delta)
+
+
+## Feel.shake : la secousse s'ajoute (au plus 1) et s'éteint toute seule.
+func add_shake(strength: float) -> void:
+	trauma = clampf(trauma + strength, 0.0, 1.0)
+
+
+## Secousse : la caméra bouge un peu de côté, en haut et bascule, de plus en plus doucement. Temps réel (elle continue
+## pendant un micro-arrêt).
+func _apply_shake(delta: float) -> void:
+	if trauma <= 0.0:
+		return
+	var real := delta / maxf(Engine.time_scale, 0.001)
+	_shake_time += real
+	var o := shake_offset(trauma, _shake_time)
+	camera.global_position += camera.global_basis.x * o.x + camera.global_basis.y * o.y
+	camera.rotate_object_local(Vector3.FORWARD, o.z)
+	trauma = maxf(trauma - SHAKE_DECAY * real, 0.0)
+
+
+## Décalage de la caméra pour une secousse `trauma` à l'instant t : (côté, haut, bascule). Le carré de la secousse :
+## une petite secousse reste discrète, une grosse se sent. Pur calcul (testé).
+static func shake_offset(amount: float, t: float) -> Vector3:
+	var k := clampf(amount, 0.0, 1.0)
+	k *= k
+	return Vector3(sin(t * 47.0) * 0.6 + sin(t * 83.0) * 0.4, sin(t * 59.0 + 1.3) * 0.6 + sin(t * 97.0) * 0.4,
+		sin(t * 37.0 + 2.1)) * Vector3(SHAKE_MOVE, SHAKE_MOVE, SHAKE_ROLL) * k
 
 
 ## Ticket #243 : un décor du groupe « masque_camera » (le préau, les arbres, les maisons) qui se met entre la caméra

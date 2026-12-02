@@ -25,6 +25,11 @@ var cubes_full := 0  ## cubes pleins : le budget disponible
 var cubes_empty := 0  ## cubes vides : ce qui a été dépensé depuis le départ
 var popularity := 0.0
 var threshold := 50.0
+## Ce qui est dessiné (ticket #252) : quand le budget ou la popularité changent, les chiffres défilent jusqu'à la
+## nouvelle valeur (UiMotion.count) et la fiche se gonfle un instant ; les valeurs ci-dessus sont déjà les nouvelles.
+var shown_budget := 0.0
+var shown_popularity := 0.0
+var _bound := false
 var _state: GameState
 
 
@@ -53,6 +58,8 @@ func bind(state: GameState) -> void:
 func refresh() -> void:
 	if _state == null:
 		return
+	var budget_before := shown_budget
+	var popularity_before := shown_popularity
 	budget_text = GameState.format_euros(_state.budget)
 	var value := maxi(_state.cube_value, 1)
 	cubes_full = clampi(int(floor(float(_state.budget) / value)), 0, MAX_CUBES)
@@ -61,6 +68,20 @@ func refresh() -> void:
 	popularity = _state.popularity
 	threshold = _state.popularity_threshold
 	popularity_text = "%d %%" % roundi(popularity)
+	if not _bound:  # le premier affichage : pas de défilement
+		_bound = true
+		shown_budget = _state.budget
+		shown_popularity = popularity
+	else:
+		var moved := false
+		if not is_equal_approx(budget_before, float(_state.budget)):
+			UiMotion.count(self, "shown_budget", budget_before, float(_state.budget), queue_redraw)
+			moved = true
+		if not is_equal_approx(popularity_before, popularity):
+			UiMotion.count(self, "shown_popularity", popularity_before, popularity, queue_redraw)
+			moved = true
+		if moved:
+			UiMotion.pulse(self, 1.05)
 	queue_redraw()
 
 
@@ -70,6 +91,10 @@ func _cube_rows() -> int:
 
 func _draw() -> void:
 	var rows := _cube_rows()
+	# pendant le défilement : les chiffres et les cubes suivent la valeur affichée
+	var value := maxi(_state.cube_value, 1) if _state != null else 10000
+	var shown_full := clampi(int(floor(shown_budget / value)), 0, MAX_CUBES)
+	var shown_text := GameState.format_euros(roundi(shown_budget)) if _state != null else budget_text
 	var h := 178.0 + (rows - 1) * (CUBE + CUBE_GAP)
 	var card := Rect2(Vector2.ZERO, Vector2(size.x, h))
 	for i in 4:  # ombre douce
@@ -84,12 +109,12 @@ func _draw() -> void:
 	y = PAD.y + 12.0
 	_text(Fonts.mono_bold(), "BUDGET COMMUNAL", 12, Vector2(x, y), MUTED)
 	y += 27.0
-	_text(Fonts.title(), budget_text, 27, Vector2(x, y), INK)
+	_text(Fonts.title(), shown_text, 27, Vector2(x, y), INK)
 	y += 9.0
 	var total := mini(cubes_full + cubes_empty, MAX_CUBES)
 	for i in total:
 		var p := Vector2(x + (i % CUBES_PER_ROW) * (CUBE + CUBE_GAP), y + (i / CUBES_PER_ROW) * (CUBE + CUBE_GAP))
-		var full := i < cubes_full
+		var full := i < shown_full
 		draw_rect(Rect2(p, Vector2(CUBE, CUBE)), WOOD if full else EMPTY)
 		if full:  # petite face ombrée, comme un cube en bois
 			draw_rect(Rect2(p + Vector2(0, CUBE - 2.5), Vector2(CUBE, 2.5)), Color(0, 0, 0, 0.2))
@@ -97,11 +122,12 @@ func _draw() -> void:
 	y += rows * (CUBE + CUBE_GAP) + 22.0
 	_text(Fonts.mono_bold(), "POPULARITÉ", 12, Vector2(x, y), MUTED)
 	y += 27.0
-	_text(Fonts.title(), popularity_text, 27, Vector2(x, y), INK)
+	_text(Fonts.title(), "%d %%" % roundi(shown_popularity) if _state != null else popularity_text, 27, Vector2(x, y), INK)
 	y += 9.0
 	var bar := Rect2(Vector2(x, y), Vector2(size.x - PAD.x * 2.0, 15))
 	draw_rect(bar, EMPTY)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * popularity / 100.0, bar.size.y)), GREEN if popularity >= threshold else RED)
+	var pop_shown := shown_popularity if _state != null else popularity
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * pop_shown / 100.0, bar.size.y)), GREEN if pop_shown >= threshold else RED)
 	# plus de « Réélection sous 50 % » : l'élection est sortie du jeu (décision du 01/12/2026, ticket #177)
 
 

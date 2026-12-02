@@ -19,6 +19,7 @@ const CARD_GAP := 10.0
 const CARD_TEXT := 17
 const CARD := Color("fffdf6")
 const CARD_HOVER := Color("fff1b8")
+const CARD_STAGGER := 0.06  ## les cartes de réponse arrivent l'une après l'autre (secondes entre deux)
 const BLUE := Color("2d55a5")
 
 var speaker: Node3D
@@ -36,6 +37,12 @@ var _view: SubViewport
 var _cam: Camera3D
 var _double: Node3D  ## le double du personnage (ticket #237)
 var _name := ""
+var _open := false  ## ouvert (l'écran peut encore s'effacer après la fermeture, ticket #252)
+var _cards_time := 0.0  ## depuis quand les réponses sont affichées (elles arrivent en cascade)
+var _gone: Array = []  ## les réponses qu'on vient de quitter : elles s'effacent (la choisie en dernier)
+var _gone_costs: Array = []
+var _gone_pick := -1
+var _gone_time := 0.0
 
 
 func _init() -> void:
@@ -104,7 +111,7 @@ func _ready() -> void:
 
 
 func is_open() -> bool:
-	return visible and is_instance_valid(speaker)
+	return _open and is_instance_valid(speaker)
 
 
 ## Ouvre l'écran sur ce personnage et sa bulle (la bulle du jeu continue de vivre derrière).
@@ -115,15 +122,42 @@ func open(who: Node3D, source: SpeechBubble) -> void:
 	bubble.header = source.header
 	bubble.visible_chars = source.visible_chars
 	bubble.point_at(BUBBLE_AT + Vector2(-20, bubble.size.y * BUBBLE_SCALE + 60))
-	visible = true
+	_show()
 	_follow()
 	Log.info("dialogues", "Dialogue en grand : %s" % source.header)
+
+
+## L'écran arrive (ticket #252) : le fond s'assombrit en fondu, le personnage glisse depuis la gauche, la bulle et les
+## réponses arrivent comme toute l'interface (UiMotion).
+func _show() -> void:
+	if _open:
+		return
+	_open = true
+	visible = true
+	_gone = []
+	UiMotion.fade_in(_dim)
+	UiMotion.enter(_frame, Vector2(-40, 0))
+	UiMotion.enter(bubble, Vector2(0, 12))
+	UiMotion.enter(_cards)
+
+
+## Il s'en va : tout s'efface, puis l'écran se cache (s'il n'a pas été rouvert entre-temps).
+func _hide() -> void:
+	_open = false
+	for c: CanvasItem in [_dim, _frame, bubble, _cards]:
+		UiMotion.leave(c)
+	if not is_inside_tree():
+		visible = false
+		return
+	get_tree().create_timer(UiMotion.LEAVE_TIME + 0.02).timeout.connect(func() -> void:
+		if not _open:
+			visible = false)
 
 
 ## Ouvre l'écran avec des réponses à choisir (ticket #206) ; `on_choose(k)` reçoit l'indice (-1 : on part).
 func open_choices(who: Node3D, labels: Array, cost_labels: Array, on_choose: Callable) -> void:
 	var src := Dialogue.current().bubble_of(who) if Dialogue.current() != null else null
-	if not visible or speaker != who:
+	if not _open or speaker != who:
 		if src != null:
 			open(who, src)
 		else:
@@ -132,7 +166,7 @@ func open_choices(who: Node3D, labels: Array, cost_labels: Array, on_choose: Cal
 			bubble.setup(who, Conversations.header_of(who), "…", 40.0)
 			bubble.header = Conversations.header_of(who).to_upper()
 			bubble.point_at(BUBBLE_AT + Vector2(-20, bubble.size.y * BUBBLE_SCALE + 60))
-			visible = true
+			_show()
 			_follow()
 	choices = labels
 	costs = cost_labels
@@ -142,7 +176,7 @@ func open_choices(who: Node3D, labels: Array, cost_labels: Array, on_choose: Cal
 
 
 func has_choices() -> bool:
-	return visible and not choices.is_empty()
+	return _open and not choices.is_empty()
 
 
 ## Les réponses s'affichent quand l'habitant a fini de parler (sa dernière réplique).
@@ -155,6 +189,11 @@ func choices_ready() -> bool:
 func pick(k: int) -> void:
 	if choices.is_empty():
 		return
+	if choices_ready():  # les cartes s'effacent au lieu de disparaître d'un coup
+		_gone = choices.duplicate()
+		_gone_costs = costs.duplicate()
+		_gone_pick = k
+		_gone_time = 0.0
 	choices = []
 	_cards.queue_redraw()
 	if _on_choose.is_valid():
@@ -164,19 +203,25 @@ func pick(k: int) -> void:
 
 
 func close() -> void:
-	if not visible:
+	if not _open:
 		return
 	if not choices.is_empty():  # fermé avant de répondre : on est parti
 		pick(-1)
 		return
-	visible = false
+	_hide()
 	speaker = null
 	closed.emit()
 
 
-func _process(_delta: float) -> void:
-	if not visible:
+func _process(delta: float) -> void:
+	if not _open:
 		return
+	_cards_time = _cards_time + delta if choices_ready() else 0.0
+	if not _gone.is_empty():
+		_gone_time += delta
+		if _gone_time > UiMotion.LEAVE_TIME + 0.15:
+			_gone = []
+		_cards.queue_redraw()
 	if not is_instance_valid(speaker):
 		close()
 		return
@@ -220,7 +265,7 @@ func _follow() -> void:
 
 ## Clic : le texte d'un coup, puis on ferme. Échap et la touche d'action aussi.
 func _input(event: InputEvent) -> void:
-	if not visible:
+	if not _open:
 		return
 	var click := event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
 		and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
@@ -285,31 +330,47 @@ func _card_at(pos: Vector2) -> int:
 
 
 ## Les cartes de réponse, sous la bulle : un numéro, le texte, et ce que ça coûte au budget s'il y a lieu.
+## Elles arrivent en cascade et repartent en fondu, la réponse choisie en dernier (UiMotion, ticket #252).
 func _draw_cards() -> void:
 	_card_rects.clear()
-	if not choices_ready():
-		return
+	if choices_ready():
+		_draw_card_list(choices, costs, selected, true)
+	elif not _gone.is_empty():
+		_draw_card_list(_gone, _gone_costs, _gone_pick, false)
+
+
+func _draw_card_list(list: Array, cost_list: Array, highlight: int, arriving: bool) -> void:
 	var font := Fonts.typewriter()
 	var y := BUBBLE_AT.y + bubble.size.y * BUBBLE_SCALE + 26.0
 	var x := BUBBLE_AT.x + 10.0
-	for i in choices.size():
-		var text := str(choices[i])
+	var a := 1.0
+	for i in list.size():
+		var text := str(list[i])
 		var h := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 110.0, CARD_TEXT).y + 22.0
 		var r := Rect2(x, y, CARD_W, h)
-		_card_rects.append(r)
-		_cards.draw_rect(Rect2(r.position + Vector2(4, 5), r.size), Color(0, 0, 0, 0.4))
-		_cards.draw_rect(r, CARD_HOVER if i == selected else CARD)
-		_cards.draw_rect(r, INK, false, 2.0)
-		_cards.draw_string(Fonts.mono_bold(), r.position + Vector2(14, 29), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, BLUE)
+		if arriving:
+			_card_rects.append(r)  # (la place pour le clic : celle d'arrivée, pas celle du glissement)
+		var m: Dictionary = UiMotion.enter_at(_cards_time - i * CARD_STAGGER, Vector2(0, 14)) if arriving \
+			else UiMotion.leave_at(_gone_time - (0.12 if i == highlight else 0.0), Vector2(0, 8))
+		a = float(m["alpha"])
+		var k := float(m["scale"])
+		_cards.draw_set_transform(r.get_center() * (1.0 - k) + (m["offset"] as Vector2), 0.0, Vector2(k, k))
+		_cards.draw_rect(Rect2(r.position + Vector2(4, 5), r.size), Color(0, 0, 0, 0.4 * a))
+		_cards.draw_rect(r, Color(CARD_HOVER if i == highlight else CARD, a))
+		_cards.draw_rect(r, Color(INK, a), false, 2.0)
+		_cards.draw_string(Fonts.mono_bold(), r.position + Vector2(14, 29), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 22,
+			Color(BLUE, a))
 		_cards.draw_multiline_string(font, r.position + Vector2(46, 26), text, HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 110.0,
-			CARD_TEXT, -1, INK)
-		var cost := str(costs[i]) if i < costs.size() else ""
+			CARD_TEXT, -1, Color(INK, a))
+		var cost := str(cost_list[i]) if i < cost_list.size() else ""
 		if cost != "":
 			_cards.draw_string(Fonts.mono_bold(), r.position + Vector2(CARD_W - 12, 26), cost, HORIZONTAL_ALIGNMENT_RIGHT,
-				-1, 14, Palette.RED if cost.begins_with("-") else Color("3f8a4f"))
+				-1, 14, Color(Palette.RED if cost.begins_with("-") else Color("3f8a4f"), a))
 		y += h + CARD_GAP
-	_cards.draw_string(Fonts.mono(), Vector2(x, y + 18), "[1-%d] ou clic : répondre   ·   [Échap] partir sans répondre" % choices.size(),
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
+	_cards.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if arriving:
+		_cards.draw_string(Fonts.mono(), Vector2(x, y + 18), "[1-%d] ou clic : répondre   ·   [Échap] partir sans répondre" \
+			% list.size(), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(Color.WHITE, a))
 
 
 func press() -> void:

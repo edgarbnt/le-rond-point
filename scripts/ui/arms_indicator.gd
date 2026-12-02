@@ -35,14 +35,23 @@ func _init() -> void:
 func set_colors(new_colors: Array, force := false) -> void:
 	if new_colors == colors and not force:
 		return
+	var before := colors.size()
 	colors = new_colors.duplicate()
-	refresh_visibility()
 	_relayout()
+	refresh_visibility()
+	if visible and not UiMotion.is_leaving(self) and before > 0 and colors.size() != before:
+		UiMotion.pulse(self, 1.06)  # une chemise de plus ou de moins : il se gonfle un instant (ticket #252)
 
 
-## Visible quand on porte quelque chose, sauf pendant la lecture d'un document.
+## Visible quand on porte quelque chose, sauf pendant la lecture d'un document. Il arrive et s'en va en fondu
+## (UiMotion, ticket #252).
 func refresh_visibility() -> void:
-	visible = not colors.is_empty() and not suppressed
+	var want := not colors.is_empty() and not suppressed
+	if want and (not visible or UiMotion.is_leaving(self)):
+		UiMotion.fade_in(self)
+		UiMotion.pulse(self, 1.06)
+	elif not want and visible:
+		UiMotion.fade_out(self)
 
 
 func label_text() -> String:
@@ -62,6 +71,7 @@ func _relayout() -> void:
 	offset_top = -BOTTOM - h
 	offset_bottom = -BOTTOM
 	size = Vector2(w, h)
+	pivot_offset = size / 2.0
 	queue_redraw()
 
 

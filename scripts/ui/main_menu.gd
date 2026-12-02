@@ -69,6 +69,14 @@ func _ready() -> void:
 	_status = _small(Net.last_message, RED, Fonts.typewriter(), 15)
 	col.add_child(_status)
 	col.add_child(_small("Réseau local : tout le monde sur le même Wi-Fi. L'hôte donne son adresse : elle s'affiche au lancement de la partie, puis avec F3.", MUTED, Fonts.text(), 12))
+	var shakes := _button(_shake_label(), func() -> void: pass)
+	shakes.name = "Secousses"
+	shakes.custom_minimum_size = Vector2(0, 34)
+	shakes.add_theme_font_size_override("font_size", 15)
+	shakes.pressed.connect(func() -> void:  # réglage retenu dans user://reglages.cfg (ticket #252)
+		Feel.set_shakes_enabled(not Feel.shakes_enabled())
+		shakes.text = _shake_label())
+	col.add_child(shakes)
 	col.add_child(_small("F11 : plein écran ou fenêtre.", MUTED, Fonts.text(), 12))
 	# navigation au clavier et à la manette : de haut en bas, puis de gauche à droite sur la ligne d'adresse
 	_chain([solo, host, resume, _address] if resume != null else [solo, host, _address])
@@ -76,9 +84,15 @@ func _ready() -> void:
 	join.focus_neighbor_left = join.get_path_to(_address)
 	join.focus_neighbor_top = join.get_path_to(resume if resume != null else host)
 	join.focus_neighbor_bottom = join.get_path_to(solo)
-	_address.focus_neighbor_bottom = _address.get_path_to(solo)
-	solo.focus_neighbor_top = solo.get_path_to(_address)
+	_address.focus_neighbor_bottom = _address.get_path_to(shakes)
+	shakes.focus_neighbor_top = shakes.get_path_to(_address)
+	shakes.focus_neighbor_bottom = shakes.get_path_to(solo)
+	solo.focus_neighbor_top = solo.get_path_to(shakes)
 	solo.grab_focus()
+
+
+static func _shake_label() -> String:
+	return "Secousses de caméra : " + ("oui" if Feel.shakes_enabled() else "non")
 
 
 func set_status(text: String) -> void:

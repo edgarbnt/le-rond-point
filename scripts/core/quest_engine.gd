@@ -438,6 +438,7 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 		Dialogue.say(npc, council.show(peer, role, doc), council.header_for(role))
 		if Relations.current() != null:
 			Relations.current().record_npc(peer, npc_index, "document_montre")
+		_feel("montrer", peer, doc, npc)
 		return "montre"
 	var result := engine.give(peer, doc, role, npc_index)
 	if Relations.current() != null:  # un habitant qu'on aide s'en souvient (ticket #124)
@@ -456,7 +457,16 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 		Dialogue.say_line(npc, "remise_incomplet", speaker, {"manque": result.trim_prefix("incomplet:")})
 	else:
 		Dialogue.say_line(npc, "remise_pas_pour_moi", speaker)
+	# ticket #252 : on tend la feuille ; l'habitant content fait des cœurs, perplexe un « ? » (fâché : rien)
+	_feel("donner" if result == "" and not angry else ("montrer" if result == "" or result == "deja" else "refuser"), peer, doc, npc)
 	return result
+
+
+## Hôte : le retour d'une remise, chez tout le monde (Props.play_feel), au-dessus de la tête de l'habitant.
+func _feel(event: String, peer: int, doc: Prop, npc: Node3D) -> void:
+	var props := Props.current()
+	if props != null:
+		props.play_feel(event, peer, doc.prop_id, npc.global_position + Vector3.UP * (PersonModel.HEIGHT + 0.25))
 
 
 func _objective_for(doc: Prop, role: String) -> Dictionary:

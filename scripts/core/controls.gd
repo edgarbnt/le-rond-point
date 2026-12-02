@@ -63,7 +63,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("qualite"):
 		Quality.set_level(Quality.next_level(Quality.level()))
-		DebugOverlay.notify("Qualité de l'image : %s (F9 pour changer)" % Quality.level(), 3.0)
+		Notifications.push("Qualité de l'image : %s (F9 pour changer)" % Quality.level(), 3.0)
 		get_viewport().set_input_as_handled()
 
 

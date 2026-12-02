@@ -6,10 +6,12 @@ extends Control
 const SIZE := Vector2(560, 210)
 const KRAFT := Color("e9d8b4")
 const INK := Color("2a2118")
-const FADE := 0.4
+const FADE := 0.4  ## (le fond assombri) ; le carton, lui, entre et sort comme toute l'interface (UiMotion, #252)
 
 var text := ""
 var _alpha := 0.0
+var _card := 0.0  ## avancée du carton : de 0 (absent) à 1 (en place)
+var _card_in := true  ## il entre (sinon il sort)
 var _target := ""
 
 
@@ -37,6 +39,8 @@ func is_shown() -> bool:
 func _process(delta: float) -> void:
 	var want := 1.0 if _wanted() else 0.0
 	_alpha = move_toward(_alpha, want, delta / FADE)
+	_card_in = want > 0.0
+	_card = move_toward(_card, want, delta / (UiMotion.ENTER_TIME if _card_in else UiMotion.LEAVE_TIME))
 	if _alpha <= 0.0 and want == 0.0:
 		visible = false
 		text = ""
@@ -67,16 +71,21 @@ func _draw() -> void:
 	if text == "":
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.06, 0.04, 0.45 * _alpha))
-	draw_set_transform_matrix(_card_transform())
+	var motion: Dictionary = UiMotion.enter_at(_card * UiMotion.ENTER_TIME, Vector2(0, 30)) if _card_in \
+		else UiMotion.leave_at((1.0 - _card) * UiMotion.LEAVE_TIME, Vector2(0, -20))
+	var a := float(motion["alpha"])
+	var rest := _card_transform()  # (la place au repos, celle que vérifie l'audit d'interface)
+	draw_set_transform_matrix(Transform2D(rest.get_rotation(), Vector2.ONE * float(motion["scale"]), 0.0,
+		rest.origin + (motion["offset"] as Vector2)))
 	var lines := text.split("\n")
 	var r := card_rect()
-	draw_rect(Rect2(r.position + Vector2(6, 8), r.size), Color(0, 0, 0, 0.25 * _alpha))
-	draw_rect(r, Color(KRAFT, _alpha))
+	draw_rect(Rect2(r.position + Vector2(6, 8), r.size), Color(0, 0, 0, 0.25 * a))
+	draw_rect(r, Color(KRAFT, a))
 	var top := r.position.y + SIZE.y / 2.0
-	draw_string(Fonts.hand(), Vector2(r.position.x, top - 10), lines[0], HORIZONTAL_ALIGNMENT_CENTER, SIZE.x, 52, Color(INK, _alpha))
+	draw_string(Fonts.hand(), Vector2(r.position.x, top - 10), lines[0], HORIZONTAL_ALIGNMENT_CENTER, SIZE.x, 52, Color(INK, a))
 	if lines.size() > 1:
-		draw_line(Vector2(r.position.x + 60, top + 22), Vector2(r.end.x - 60, top + 22), Color(INK, 0.3 * _alpha), 1.5)
+		draw_line(Vector2(r.position.x + 60, top + 22), Vector2(r.end.x - 60, top + 22), Color(INK, 0.3 * a), 1.5)
 	for k in range(1, lines.size()):
 		draw_string(Fonts.mono(), Vector2(r.position.x + 16, top + 58 + (k - 1) * 24), lines[k], HORIZONTAL_ALIGNMENT_CENTER,
-			SIZE.x - 32, 15, Color(INK, 0.8 * _alpha))
+			SIZE.x - 32, 15, Color(INK, 0.8 * a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
