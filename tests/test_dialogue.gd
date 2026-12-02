@@ -2,7 +2,6 @@ extends RefCounted
 ## Bulles de dialogue tapées à la machine.
 
 const DL := preload("res://scripts/ui/dialogue.gd")
-const TZ := preload("res://scripts/world/talk_zone.gd")
 
 var tree: SceneTree
 
@@ -95,30 +94,15 @@ func test_replique_inconnue_sans_plantage() -> String:
 	return "" if ok else "une réplique inconnue doit avertir sans afficher de bulle"
 
 
-func test_calculo_parle_quand_on_approche() -> String:
-	var n := _setup()
-	var zone: Node = TZ.new("calculo_estimation", 2.0)
-	n[1].add_child(zone)
-	var visitor := Node3D.new()
-	visitor.add_to_group("player")
-	visitor.position = Vector3(5, 0, 0)
-	tree.root.add_child(visitor)
-	zone._process(0.3)
-	var silent_far: bool = n[0].bubble_of(n[1]) == null
-	visitor.position = Vector3(1.2, 0, 0)
-	zone._process(0.3)
-	var talks_near: bool = n[0].bubble_of(n[1]) != null
-	n.append(visitor)
-	_free(n)
-	if not silent_far:
-		return "il ne doit pas parler à un joueur éloigné"
-	return "" if talks_near else "il doit parler quand un joueur s'approche"
-
-
-func test_calculo_dans_le_village() -> String:
+func test_calculo_ne_parle_pas_quand_on_passe() -> String:
+	# ticket #259 (retour de l'auteur) : plus personne ne parle du rond-point parce qu'on passe à côté ; la réplique de
+	# M. Calculo ouvre sa conversation, sur E
 	var v: Node3D = load("res://scripts/world/village.gd").new()
 	tree.root.add_child(v)
 	var c: Node3D = v.npcs.get("calculo")
-	var ok: bool = c != null and c.get_node_or_null("Parole") != null and v.find_child("Camionnette", true, false) != null
+	var ok: bool = c != null and c.get_node_or_null("Parole") == null and v.find_child("Camionnette", true, false) != null
 	v.free()
-	return "" if ok else "M. Calculo, sa camionnette ou sa zone de parole manque"
+	if not ok:
+		return "M. Calculo et sa camionnette sont là, sans zone de parole"
+	var own: Dictionary = Residents.by_id("calculo").get("parle", {})
+	return "" if Dialogue.has_line(str(own.get("replique", ""))) else "sa réplique (« parle ») ouvre sa conversation"
