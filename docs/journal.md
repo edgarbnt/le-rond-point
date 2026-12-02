@@ -3,6 +3,13 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Cinématique : un vrai bouchon, à l'échelle (ticket #233)
+
+- Deux files (9 voitures) arrêtées au carrefour, vues d'un plan large au-dessus du carrefour dès le carton de date, avant toute réplique.
+- Routes élargies à 3,6 m, voitures à 1,2 : une voiture par voie.
+- La secrétaire n'est fière qu'à sa réplique (plus de poing levé en boucle).
+- 297 tests, 0 échec ; Décor : 0 erreur ; Coop : OK ; Chapitre 1 : OK.
+
 ## 01/12/2026 · Le tracteur renverse au lieu de traverser (ticket #235)
 
 - Le tracteur du comptage (position fixée par l'heure) ne s'arrête pas : un joueur sur son passage est poussé sur le bas-côté, renversé, avec un coup de klaxon.
