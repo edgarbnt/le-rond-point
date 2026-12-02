@@ -20,6 +20,8 @@ const READ_TIME_PER_CHAR := 0.045  ## ... plus un peu par lettre, avant que la b
 const GAP := 6.0  ## (ticket #193) écart minimal entre deux bulles
 const MARGIN := 8.0  ## bord de l'écran
 const GLIDE := 14.0  ## vitesse à laquelle une bulle glisse vers sa place
+const SIDE_COST := 1.25  ## (ticket #253) un pas de côté compte un peu plus qu'un pas vers le haut ou le bas
+const OBSTACLES_EVERY := 0.15  ## (ticket #253) on relit la place de l'interface à éviter toutes les 0,15 s
 
 var chars_per_second := 40.0  ## vitesse de frappe (réglable)
 var muted := false  ## (local) la cinématique se joue : les bulles du village attendent (ticket #218)
@@ -28,6 +30,9 @@ var _data: Dictionary = {}
 var _queues: Dictionary = {}  ## personnage -> répliques en attente [{header, text}]
 var _bubbles: Dictionary = {}  ## personnage -> SpeechBubble affichée
 var _linger: Dictionary = {}  ## personnage -> temps restant avant fermeture automatique
+var _obstacles: Array[Rect2] = []  ## (ticket #253) l'interface au-dessus des bulles : elles l'évitent
+var _obstacles_age := INF
+var _obstacles_screen := Vector2.ZERO
 
 
 ## Fait parler un personnage. À appeler sur l'hôte pour les PNJ (envoyé à tous) ; en solo, partout.
@@ -164,9 +169,10 @@ func focus(speaker: Node3D) -> void:
 
 ## Placement sans chevauchement (pur, ticket #193). `rects` : la place voulue de chaque bulle, de la plus ancienne à
 ## la plus récente. La plus récente garde sa place ; les autres s'empilent au-dessus de celles qu'elles gênent, ou en
-## dessous, ou sur le côté : la place libre la plus proche, dans l'écran. Renvoie les positions.
-static func resolve(rects: Array, screen: Vector2) -> Array:
-	var placed: Array[Rect2] = []
+## dessous, ou sur le côté : la place libre la plus proche, dans l'écran. `obstacles` (ticket #253) : l'interface
+## (pense-bête, fiche, carnet…), que toutes les bulles évitent de la même façon. Renvoie les positions.
+static func resolve(rects: Array, screen: Vector2, obstacles: Array[Rect2] = []) -> Array:
+	var placed: Array[Rect2] = obstacles.duplicate()
 	var out := []
 	out.resize(rects.size())
 	for i in range(rects.size() - 1, -1, -1):
@@ -176,30 +182,47 @@ static func resolve(rects: Array, screen: Vector2) -> Array:
 	return out
 
 
-## La première place libre : voulue, empilée au-dessus, en dessous, puis à droite ou à gauche ; sinon la moins gênante.
+## La place voulue si elle est libre ; sinon (tickets #193, #253) la place libre la plus proche dans l'écran, collée
+## au bord d'une autre bulle ou d'un élément d'interface (empilée au-dessus, en dessous, sur le côté) ; sinon (écran
+## plein) la place voulue, ramenée dans l'écran : la plus récente passe devant.
 static func _place(want: Rect2, placed: Array[Rect2], screen: Vector2) -> Rect2:
+	var area := Rect2(Vector2.ONE * MARGIN, screen - Vector2.ONE * MARGIN * 2.0)
+	if area.encloses(want) and _overlap(want, placed) < 0:
+		return want
+	var free := _nearest_free(want, placed, area)
+	if free.position.x != INF:
+		return free
 	var best := want
+	best.position = want.position.clamp(area.position, (area.end - want.size).max(area.position))
+	return best
+
+
+## La place libre la plus proche de `want`, dans `area` : on essaie les positions collées aux bords des autres
+## rectangles (et aux bords de l'écran), en ligne et en colonne ; un pas de côté compte un peu plus qu'un pas vers le
+## haut ou le bas (on empile d'abord). Un rectangle à l'infini s'il n'y en a aucune.
+static func _nearest_free(want: Rect2, placed: Array[Rect2], area: Rect2) -> Rect2:
+	var hi := (area.end - want.size).max(area.position)
+	var xs := [clampf(want.position.x, area.position.x, hi.x), area.position.x, hi.x]
+	var ys := [clampf(want.position.y, area.position.y, hi.y), area.position.y, hi.y]
+	for p in placed:
+		xs.append_array([p.end.x + GAP, p.position.x - want.size.x - GAP])
+		ys.append_array([p.end.y + GAP, p.position.y - want.size.y - GAP])
+	var best := Rect2(Vector2.INF, want.size)
 	var best_cost := INF
-	for dir: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.RIGHT, Vector2.LEFT]:
-		var r := want
-		for _n in placed.size() + 1:
-			var k := _overlap(r, placed)
-			if k < 0:
-				break
-			var p := placed[k]
-			match dir:
-				Vector2.UP: r.position.y = p.position.y - r.size.y - GAP
-				Vector2.DOWN: r.position.y = p.end.y + GAP
-				Vector2.RIGHT: r.position.x = p.end.x + GAP
-				_: r.position.x = p.position.x - r.size.x - GAP
-		var inside := Rect2(Vector2.ONE * MARGIN, screen - Vector2.ONE * MARGIN * 2.0).encloses(r)
-		var cost := r.position.distance_to(want.position) + (0.0 if _overlap(r, placed) < 0 else 10000.0) \
-			+ (0.0 if inside else 5000.0)
-		if cost < best_cost:
-			best_cost = cost
-			best = r
-	if best_cost >= 5000.0:  # l'écran est plein : on reste à sa place, la plus récente passe devant
-		best.position = best.position.clamp(Vector2.ONE * MARGIN, screen - best.size - Vector2.ONE * MARGIN)
+	for x: float in xs:
+		if x < area.position.x or x > hi.x:
+			continue
+		for y: float in ys:
+			if y < area.position.y or y > hi.y:
+				continue
+			var at := Vector2(x, y)
+			var cost := ((at - want.position) * Vector2(SIDE_COST, 1.0)).length()
+			if cost >= best_cost:
+				continue
+			var r := Rect2(at, want.size)
+			if _overlap(r, placed) < 0:
+				best = r
+				best_cost = cost
 	return best
 
 
@@ -267,6 +290,7 @@ func _next(speaker: Node3D) -> void:
 		return
 	var line: Dictionary = queue.pop_front()
 	var b := SpeechBubble.new()
+	b.name = ("Bulle " + str(line["header"]).get_slice(" · ", 0)).validate_node_name()  # lisible dans les rapports
 	b.managed = true
 	b.setup(speaker, line["header"], line["text"], chars_per_second)
 	b.letter_typed.connect(func(ch: String) -> void: letter_typed.emit(speaker, ch))
@@ -306,7 +330,13 @@ func _arrange(delta: float) -> void:
 	var rects := []
 	for b in shown:
 		rects.append(Rect2(b.desired, b.size))
-	var at := resolve(rects, get_viewport().get_visible_rect().size)
+	var screen := get_viewport().get_visible_rect().size
+	_obstacles_age += delta
+	if not shown.is_empty() and (_obstacles_age >= OBSTACLES_EVERY or screen != _obstacles_screen):
+		_obstacles = UiAudit.obstacles(get_viewport(), layer)
+		_obstacles_age = 0.0
+		_obstacles_screen = screen
+	var at := resolve(rects, screen, _obstacles)
 	var k := minf(1.0, delta * GLIDE)
 	for i in shown.size():
 		var b := shown[i]
