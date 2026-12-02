@@ -3,6 +3,12 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 02/12/2026 · Réglages de qualité de l'image (ticket #250)
+
+- `Quality` : trois niveaux (bas, moyen, haut) qui règlent l'échelle de rendu (FSR), l'anticrénelage, les ombres, SSAO, SSIL et la densité des détails.
+- Choix automatique au premier lancement d'après la carte graphique (Apple M → haut, carte dédiée → haut, carte intégrée → bas), retenu dans `user://reglages.cfg` ; F9 change de niveau ; F3 affiche niveau, images par seconde, temps GPU et CPU.
+- Captures et tests : toujours « haut » (ou `--qualite=bas`). Captures bas et haut comparées : le niveau bas reste propre.
+
 ## 02/12/2026 · Le rendu complet Forward+ (ticket #249)
 
 - Le projet passe au rendu complet (Forward+, Vulkan ; retour automatique à OpenGL si la machine ne sait pas faire).
