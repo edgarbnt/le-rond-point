@@ -72,3 +72,26 @@ func test_le_tuyau_se_decroche_au_premier_tracteur_et_l_agent_compte() -> String
 	world.queue_free()
 	await tree.process_frame
 	return msg
+
+
+## Ticket #235 : le tracteur ne traverse pas les joueurs : il les renverse sur le bas-côté.
+func test_le_tracteur_renverse_au_lieu_de_traverser() -> String:
+	var world := Node3D.new()
+	tree.root.add_child(world)
+	var p := Player.new()
+	p.name = "1"
+	p.peer_id = 1
+	world.add_child(p)
+	var traffic: Node3D = TrafficScript.new()
+	world.add_child(traffic)
+	await tree.process_frame
+	p.global_position = Vector3(2.0, 0, TrafficScript.ROAD_Z + 0.2)
+	traffic._push_local_player(2.0)
+	var msg := ""
+	if not p.is_down():
+		msg = "le joueur sur le passage du tracteur est renversé"
+	elif absf(p.global_position.z - TrafficScript.ROAD_Z) < TrafficScript.TRACTOR_HALF.y:
+		msg = "il est poussé hors du chemin du tracteur"
+	world.queue_free()
+	await tree.process_frame
+	return msg

@@ -17,6 +17,7 @@ const X_TO := 18.0
 const FOLDING_CHAIR := Vector3(9.4, 0, 1.6)  ## la chaise pliante, au bord du carrefour
 const RESULT := "1 tracteur toutes les 4 minutes"
 const REACH := 1.3
+const TRACTOR_HALF := Vector2(1.5, 0.95)  ## demi-emprise du tracteur au sol (x : longueur, y : largeur), à l'échelle
 
 var tractor: Node3D
 var _hose_done := {}  ## (hôte) tuyaux déjà décrochés
@@ -70,12 +71,39 @@ func _process(_delta: float) -> void:
 	var at := tractor_at(t)
 	tractor.visible = at["visible"]
 	tractor.position = Vector3(at["x"], 0, ROAD_Z)
+	if at["visible"]:
+		_push_local_player(float(at["x"]))
 	if not is_multiplayer_authority() or not at["visible"]:
 		return
 	_watch_hoses(float(at["x"]))
 	if int(at["passage"]) != _last_pass and float(at["x"]) > FOLDING_CHAIR.x:  # le tracteur passe devant la chaise
 		_last_pass = int(at["passage"])
 		_finish_counts(_last_pass)
+
+
+## Le tracteur ne s'arrête pas (sa position suit l'heure) : un joueur sur son passage est renversé sur le bas-côté,
+## avec un coup de klaxon, au lieu d'être traversé (ticket #235). Chacun fait autorité sur son personnage.
+func _push_local_player(x: float) -> void:
+	for n in get_tree().get_nodes_in_group("player"):
+		var p := n as Player
+		if p == null or not p.is_local() or p.is_down():
+			continue
+		var rel := p.global_position - Vector3(x, 0, ROAD_Z)
+		if absf(rel.x) < TRACTOR_HALF.x and absf(rel.z) < TRACTOR_HALF.y and p.global_position.y < 1.0:
+			var side := 1.0 if rel.z >= 0.0 else -1.0
+			p.global_position.z = ROAD_Z + side * (TRACTOR_HALF.y + 0.1)  # hors de son chemin
+			p.knock_down(Vector3(0.3, 0, side))
+			_honk()
+			Log.info("comptage", "Le tracteur renverse le joueur %d (il passait par là)" % p.peer_id)
+
+
+func _honk() -> void:
+	var a := AudioStreamPlayer3D.new()
+	a.stream = Sounds.honk()
+	a.position = tractor.position + Vector3(0, 1.2, 0)
+	add_child(a)
+	a.play()
+	a.finished.connect(a.queue_free)
 
 
 ## Hôte : un tuyau posé en travers de la RD 12 se décroche quand le tracteur roule dessus.

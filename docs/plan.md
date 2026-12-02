@@ -245,6 +245,7 @@ secondaires faites en route et tout le village explorable (partie scriptée à 2
 - [x] Reparler aux habitants : du neuf, des choix, aider ou envoyer bouler, promesses ; rentrer dormir la nuit (#206)
 - [x] Des actions à deux et des gestes variés sur les touches (#207) : maintenir, marteler, alterner, suite de touches ;
   postes à deux ; charges lourdes à porter à deux (le piano de Monique)
+- [x] La cinématique : voir le bouchon (#218) ; la file au carrefour, leur arrivée, le STOP, les klaxons
 - [x] Retirer le stagiaire (#216) : il gênait plus qu'il n'aidait (retour de l'auteur)
 - [x] Un tutoriel progressif : le mode d'emploi, la distribution des prospectus guidée (#217)
 - [ ] Une vraie partie à 2 jouée par l'auteur, et ses corrections
