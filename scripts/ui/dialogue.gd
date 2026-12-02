@@ -20,6 +20,7 @@ const READ_TIME_PER_CHAR := 0.045  ## ... plus un peu par lettre, avant que la b
 const GAP := 6.0  ## (ticket #193) écart minimal entre deux bulles
 const MARGIN := 8.0  ## bord de l'écran
 const GLIDE := 14.0  ## vitesse à laquelle une bulle glisse vers sa place
+const SIDE_COST := 1.25  ## (ticket #253) un pas de côté compte un peu plus qu'un pas vers le haut ou le bas
 const OBSTACLES_EVERY := 0.15  ## (ticket #253) on relit la place de l'interface à éviter toutes les 0,15 s
 
 var chars_per_second := 40.0  ## vitesse de frappe (réglable)
@@ -181,50 +182,24 @@ static func resolve(rects: Array, screen: Vector2, obstacles: Array[Rect2] = [])
 	return out
 
 
-## La première place libre : voulue, empilée au-dessus, en dessous, puis à droite ou à gauche ; sinon (ticket #253)
-## la place libre la plus proche dans l'écran, contre le bord d'un autre élément ; sinon la moins gênante.
+## La place voulue si elle est libre ; sinon (tickets #193, #253) la place libre la plus proche dans l'écran, collée
+## au bord d'une autre bulle ou d'un élément d'interface (empilée au-dessus, en dessous, sur le côté) ; sinon (écran
+## plein) la place voulue, ramenée dans l'écran : la plus récente passe devant.
 static func _place(want: Rect2, placed: Array[Rect2], screen: Vector2) -> Rect2:
-	var best := _stack(want, placed, screen)
-	if best.position.x != INF:
-		return best
 	var area := Rect2(Vector2.ONE * MARGIN, screen - Vector2.ONE * MARGIN * 2.0)
+	if area.encloses(want) and _overlap(want, placed) < 0:
+		return want
 	var free := _nearest_free(want, placed, area)
 	if free.position.x != INF:
 		return free
-	# l'écran est plein : on reste à sa place, la plus récente passe devant
-	best = want
+	var best := want
 	best.position = want.position.clamp(area.position, (area.end - want.size).max(area.position))
 	return best
 
 
-## Empiler dans une des quatre directions (ticket #193) : la place libre et dans l'écran la plus proche, ou un
-## rectangle à l'infini s'il n'y en a pas.
-static func _stack(want: Rect2, placed: Array[Rect2], screen: Vector2) -> Rect2:
-	var best := Rect2(Vector2.INF, want.size)
-	var best_cost := INF
-	for dir: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.RIGHT, Vector2.LEFT]:
-		var r := want
-		for _n in placed.size() + 1:
-			var k := _overlap(r, placed)
-			if k < 0:
-				break
-			var p := placed[k]
-			match dir:
-				Vector2.UP: r.position.y = p.position.y - r.size.y - GAP
-				Vector2.DOWN: r.position.y = p.end.y + GAP
-				Vector2.RIGHT: r.position.x = p.end.x + GAP
-				_: r.position.x = p.position.x - r.size.x - GAP
-		if not Rect2(Vector2.ONE * MARGIN, screen - Vector2.ONE * MARGIN * 2.0).encloses(r) or _overlap(r, placed) >= 0:
-			continue
-		var cost := r.position.distance_to(want.position)
-		if cost < best_cost:
-			best_cost = cost
-			best = r
-	return best
-
-
 ## La place libre la plus proche de `want`, dans `area` : on essaie les positions collées aux bords des autres
-## rectangles (et aux bords de l'écran), en ligne et en colonne. Un rectangle à l'infini s'il n'y en a aucune.
+## rectangles (et aux bords de l'écran), en ligne et en colonne ; un pas de côté compte un peu plus qu'un pas vers le
+## haut ou le bas (on empile d'abord). Un rectangle à l'infini s'il n'y en a aucune.
 static func _nearest_free(want: Rect2, placed: Array[Rect2], area: Rect2) -> Rect2:
 	var hi := (area.end - want.size).max(area.position)
 	var xs := [clampf(want.position.x, area.position.x, hi.x), area.position.x, hi.x]
@@ -241,7 +216,7 @@ static func _nearest_free(want: Rect2, placed: Array[Rect2], area: Rect2) -> Rec
 			if y < area.position.y or y > hi.y:
 				continue
 			var at := Vector2(x, y)
-			var cost := at.distance_to(want.position)
+			var cost := ((at - want.position) * Vector2(SIDE_COST, 1.0)).length()
 			if cost >= best_cost:
 				continue
 			var r := Rect2(at, want.size)
