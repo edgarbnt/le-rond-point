@@ -141,6 +141,8 @@ func _draw() -> void:
 	var target := _anchor - position
 	if not fixed and target.y > tip.y + 8.0:  # bulle décalée (ticket #193) : un fil pointillé jusqu'à la tête
 		draw_dashed_line(tip, target, INK, 2.0, 5.0)
+	elif not fixed and target.y < -8.0:  # (ticket #253) poussée sous le personnage : le fil part du haut de la bulle
+		draw_dashed_line(Vector2(clampf(target.x, RADIUS, WIDTH - RADIUS), 0.0), target, INK, 2.0, 5.0)
 	draw_string(Fonts.mono_bold(), PAD + Vector2(0, 11), header, HORIZONTAL_ALIGNMENT_LEFT, WIDTH - PAD.x * 2.0, HEADER_SIZE, BLUE)
 	if _para == null:
 		return
