@@ -7,6 +7,10 @@
 
 - Quand le tutoriel montre un élément de l'interface, tout le reste de l'écran s'assombrit (la carte et l'élément restent clairs).
 - Test du voile ajouté. 297 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
+## 01/12/2026 · Le tracteur renverse au lieu de traverser (ticket #235)
+
+- Le tracteur du comptage (position fixée par l'heure) ne s'arrête pas : un joueur sur son passage est poussé sur le bas-côté, renversé, avec un coup de klaxon.
+- Test ajouté. 297 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
 
 ## 01/12/2026 · La cinématique : voir le bouchon (ticket #218)
 
