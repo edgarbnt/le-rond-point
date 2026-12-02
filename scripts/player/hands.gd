@@ -14,6 +14,8 @@ const GIVE_REACH := 1.8  ## distance pour remettre un document à un PNJ (par-de
 var player: Player
 var target: Prop  ## objet que le joueur local prendrait en appuyant sur la touche d'action
 var talk_to := -1  ## PNJ à qui le joueur local parlerait (ticket #206), ou -1
+const MAILBOX_REACH := 1.3  ## distance (à plat) à une boîte aux lettres pour y glisser un document (ticket #234)
+var post_to := -1  ## boîte aux lettres (Village.house_mailboxes) où glisser le document du dessus, ou -1
 var give_to := -1  ## PNJ (Village.all_npcs) à qui le joueur local remettrait son document (ticket #61), ou -1
 var aiming := false  ## touche « lancer » maintenue : on charge et on vise
 var charge := 0.0  ## durée d'appui (secondes)
@@ -73,7 +75,8 @@ func _physics_process(delta: float) -> void:
 	var top: Prop = stack.back() if not stack.is_empty() else held["outil"]
 	var seated := props.chair_of(player.peer_id) != null
 	var front := _npc_in_front() if not seated else -1
-	give_to = front if not stack.is_empty() and stack.back().is_document() else -1
+	post_to = _mailbox_near(stack) if not seated else -1
+	give_to = front if post_to < 0 and not stack.is_empty() and stack.back().is_document() else -1
 	talk_to = front if give_to < 0 and target == null and Conversations.current() != null \
 		and Conversations.can_talk(_village_npc(front)) else -1
 	if seated and not aiming:
@@ -82,10 +85,12 @@ func _physics_process(delta: float) -> void:
 		_show("S'asseoir", "interact")
 	elif (aiming or forced_power >= 0.0) and top != null:
 		_show("Lancer " + top.display_name(), "throw")
+	elif post_to >= 0 and not aiming:  # ticket #234 : glisser le projet dans la boîte aux lettres d'une maison
+		_show("Glisser dans la boîte aux lettres", "interact")
 	elif not _station().is_empty() and not aiming:  # le bureau de vote (ticket #79)
 		_show(str(_station()["texte"]), "interact")
 	elif give_to >= 0 and not aiming:
-		_show("Remettre " + top.display_name(), "interact")
+		_show("Donner " + top.display_name() + " à " + _npc_name(give_to), "interact")
 	elif talk_to >= 0 and not aiming:
 		_show(Conversations.talk_label(_village_npc(talk_to)), "interact")
 	elif target != null:
@@ -136,6 +141,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact") and props.chair_of(player.peer_id) != null:
 		props.request_stand()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact") and post_to >= 0:
+		props.request_post(post_to)
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact") and not _station().is_empty():
 		var st := _station()
 		(st["noeud"] as Node).call("request", str(st["action"]))
@@ -177,6 +185,28 @@ func _village_npc(i: int) -> PersonModel:
 
 
 ## Le PNJ le plus proche devant le joueur (indice dans Village.all_npcs), ou -1.
+## La boîte aux lettres d'une maison à portée, si l'on tient en haut de la pile un document à distribuer : son indice.
+func _mailbox_near(stack: Array[Prop]) -> int:
+	if stack.is_empty() or not (stack.back() as Prop).doc_type in Mail.DISTRIBUTED:
+		return -1
+	var village := get_tree().get_first_node_in_group("village") as Village
+	if village == null:
+		return -1
+	for i in village.house_mailboxes.size():
+		var at: Vector3 = village.house_mailboxes[i]
+		if Vector2(at.x - player.global_position.x, at.z - player.global_position.z).length() < MAILBOX_REACH:
+			return i
+	return -1
+
+
+## Le nom (court) d'un PNJ : « Kévin Dumoulin », ou « cet habitant ».
+func _npc_name(i: int) -> String:
+	var village := get_tree().get_first_node_in_group("village") as Village
+	var role := village.role_of(i) if village != null else ""
+	var header := Dialogue.header_of(role) if role != "" else ""
+	return header.get_slice(" · ", 0) if header != "" else "cet habitant"
+
+
 func _npc_in_front() -> int:
 	var village := get_tree().get_first_node_in_group("village") as Village
 	if village == null:

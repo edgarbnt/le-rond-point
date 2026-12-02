@@ -51,7 +51,7 @@
     {
       "id": "boite",
       "titre": "La boîte aux lettres",
-      "texte": "Glissez-la dans une boîte aux lettres jaune, devant une maison (la flèche) : face à la boîte, [F] pour la poser dessus.",
+      "texte": "Glissez-la dans une boîte aux lettres jaune, devant une maison (la flèche) : approchez-vous et [E] pour la glisser dedans.",
       "monde": "boite",
       "fin": "boite"
     },
