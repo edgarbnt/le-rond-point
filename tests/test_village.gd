@@ -176,7 +176,8 @@ func test_le_preau_ne_cache_pas_le_joueur() -> String:
 	tree.root.add_child(v)
 	var hall: Node3D = null
 	for n in tree.get_nodes_in_group(CameraRig.GROUP_OCCLUDER):
-		hall = n
+		if n.has_meta("boite"):  # le préau (sa boîte est donnée ; arbres et maisons : calculée par la caméra)
+			hall = n
 	var msg := ""
 	if hall == null:
 		msg = "le préau est dans le groupe « masque_camera »"
