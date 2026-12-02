@@ -74,7 +74,8 @@ extends Node3D
 ##   --minijeu=champ            avec --examiner : le mini-jeu en cours sur la feuille (captures : signature, tampon, champ)
 ##   --jour=3                   (hôte) commence à cette journée (data/journees.json) : date, saison, quête
 ##   --cinematique              avec --jour=1 et une capture : joue quand même la cinématique d'ouverture
-##   --cinematique-depuis=titre avec --cinematique : commence au carton titre, ou à une réplique (« voiture_4 ») (captures)
+##   --cinematique-depuis=carton avec --cinematique : commence à ce plan de data/cinematiques/ouverture.json (« large »,
+##                              « titre », « carton », « mairie »…) ou au plan d'une réplique (« voiture_4 ») (captures)
 ##   --petanque=5               (hôte) à 5 s, la caisse de boules sort et l'hôte lance les 6 boules (test de coop, captures)
 ##   --expect-petanque          avec --net-report : PETANQUE_TEST (position d'une boule, ardoise), comparée par coop-test
 ##   --lobby                    (hôte) le lobby avant la partie, même sans passer par le menu (captures)
@@ -200,7 +201,8 @@ var _reported_at := 0.0
 var _cinematic_played := false
 var _tutorial_started := false
 var _clock_after_cinematic := false
-var cinematic: Cinematic
+var cinematic: CutscenePlayer
+var cutscenes: Cutscenes  ## « Cinematiques » : l'hôte lance les cinématiques, les votes pour passer (ticket #262)
 var _new_doc_done := false
 var _signed := false
 var _bumped := false
@@ -292,6 +294,8 @@ func _ready() -> void:
 	days.season_override = str(_args.get("saison", ""))
 	add_child(days)
 	days.day_started.connect(_on_day_started)
+	cutscenes = Cutscenes.new()
+	add_child(cutscenes)
 	days.day_ended.connect(_on_day_ended)
 	if _args.has("sauvegarde"):
 		SaveGame.path = str(_args["sauvegarde"])
@@ -514,24 +518,36 @@ func _local_player() -> Player:
 	return null
 
 
-## La cinématique d'ouverture, sur cet ordinateur (ticket #77) : le joueur attend, la papeterie se range.
+## La cinématique d'ouverture, sur cet ordinateur (tickets #77, #262) : le joueur attend, l'interface du jeu se cache
+## (aucune interface pendant une cinématique), puis revient quand la main est rendue (le post-it se recolle).
 func _play_cinematic(me: Player) -> void:
-	cinematic = Cinematic.new()
+	cinematic = CutscenePlayer.new()
 	add_child(cinematic)
+	if not cinematic.load_cutscene(cutscenes.playing):
+		cinematic.queue_free()
+		if multiplayer.is_server():
+			cutscenes.end()
+		return
+	cinematic.director = cutscenes
+	cinematic.first_time = not Controls._automated() and not CutscenePlayer.seen(cutscenes.playing)
+	if _args.has("scenario"):
+		cinematic.speed = 40.0  # la partie scriptée joue les cinématiques en accéléré
 	me.frozen = true
-	var hud: Array[Control] = [interface.post_it, interface.gauge_card, interface.ephemeride, interface.action_label]
-	for c in hud:
-		c.visible = false
-	interface.arms_indicator.suppressed = true
+	interface.visible = false
 	interface.secret_post_it.muted = true  # le défi secret peut arriver pendant la cinématique : il attend
+	var notes := get_tree().get_first_node_in_group("notifications") as Notifications
+	if notes != null:  # les notifications attendent aussi
+		notes.visible = false
+		notes.process_mode = Node.PROCESS_MODE_DISABLED
 	cinematic.finished.connect(func() -> void:
 		me.frozen = false
-		for c in hud:
-			c.visible = true
-		interface.arms_indicator.suppressed = false  # (ticket #253) visible seulement si on porte quelque chose
+		interface.visible = not _args.has("vitrine") and not _args.has("sans-interface")
 		interface.secret_post_it.muted = false
+		if notes != null:
+			notes.visible = true
+			notes.process_mode = Node.PROCESS_MODE_INHERIT
 		if multiplayer.is_server():
-			days.cinematic = false
+			cutscenes.end()
 			days.running = _clock_after_cinematic)
 	cinematic.play(ambiance, str(_args.get("cinematique-depuis", "")))
 
@@ -813,7 +829,7 @@ func _physics_process(delta: float) -> void:
 		days.running = not _args.has("screenshot") and not _args.has("horloge-arretee")  # captures : l'heure ne bouge pas
 		if int(days.current_day().get("numero", 0)) == 1 and not _args.has("sans-cinematique") \
 				and (not _args.has("screenshot") or _args.has("cinematique")):
-			days.cinematic = true  # la cinématique d'ouverture, chez tout le monde (ticket #77) ; l'heure attend
+			cutscenes.start("ouverture")  # la cinématique d'ouverture, chez tout le monde (tickets #77, #262) ; l'heure attend
 			_clock_after_cinematic = days.running
 			days.running = false
 		var q := str(_args.get("quete", days.current_day().get("quete", "")))
@@ -828,10 +844,10 @@ func _physics_process(delta: float) -> void:
 		var sent := objects.find(str(_args["envoyer"]))
 		if sent != null:
 			mail.send(sent)
-	if me != null and days.cinematic and not _cinematic_played:
+	if me != null and cutscenes.playing != "" and not _cinematic_played:
 		_cinematic_played = true
 		_play_cinematic(me)
-	if me != null and not days.cinematic and not _tutorial_started and me_time >= 1.0 and not me.frozen \
+	if me != null and cutscenes.playing == "" and not _tutorial_started and me_time >= 1.0 and not me.frozen \
 			and (_args.has("tutoriel") or not Controls._automated()):
 		_tutorial_started = true  # après la cinématique : le tutoriel, la première fois (ticket #217)
 		Tutorial.current().start(_args.has("tutoriel"))

@@ -51,6 +51,9 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	if not multiplayer.is_server() or _t < 1.0:
 		return
+	if Cutscenes.current() != null and Cutscenes.current().playing != "":
+		return  # la cinématique d'ouverture se joue (en accéléré) : on commence après
+
 	if _once("explorer"):
 		unreachable = unreachable_cells(me)
 		Log.info("scenario", "EXPLORATION_TEST %d cellule(s) libre(s) inaccessible(s)" % unreachable)
