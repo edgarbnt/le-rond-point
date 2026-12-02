@@ -1,0 +1,48 @@
+# Les systèmes du jeu
+
+> Un document par grand système : **comment il marche**, vu du joueur puis vu du code. Ils découlent du
+> [GDD](../gdd.md) et le respectent ; ils font autorité sur le code. On les écrit **avant** de coder, on les met à
+> jour quand le système change. Une ou deux pages chacun.
+
+| Document | Système | Grand chantier |
+|---|---|---|
+| [`01-interactions.md`](01-interactions.md) | La liste des actions possibles (en bas à droite) | Q2 |
+| [`02-conversations.md`](02-conversations.md) | Parler aux habitants : sur E seulement, jamais coupé | Q2 |
+| [`03-interface.md`](03-interface.md) | Un écran propre, l'interface qui arrive avec le tuto | Q2 |
+| [`04-carnet-et-carte.md`](04-carnet-et-carte.md) | Le carnet du maire : carte, mission, mairie, options | Q3 |
+| [`05-image.md`](05-image.md) | Rendu complet, lumière, réglages de qualité | Q1 |
+| [`06-sensations.md`](06-sensations.md) | Chaque action répond : animations, particules, secousses, mouvements d'interface | Q1 |
+| [`07-son.md`](07-son.md) | Bruitages, ambiances, voix, musique | Q4 |
+| [`08-mise-en-scene.md`](08-mise-en-scene.md) | Cinématiques, cartons, moments forts | Q2, Q5 |
+| [`09-menus.md`](09-menus.md) | Menus, options, manette, builds | Q7 |
+
+Les systèmes qui existent déjà et restent valables : quêtes (`../quetes.md`), relations et conversations en données
+(`../conversations.md`), décor (`../kit.md`), qualité et journaux (`../qualite.md`).
+
+## Les grands chantiers de la refonte
+
+Chacun a son jalon GitHub ; chacun se termine par **un build que l'auteur joue** et un retour en deux colonnes
+(*ressenti* / *cassé*). L'ordre suit ce que tout le reste utilise : l'image et les sensations d'abord (chaque système
+suivant s'en sert), puis ce dont l'auteur s'est plaint en premier.
+
+| Jalon | Contenu | Terminé quand |
+|---|---|---|
+| **Q1 · Image et sensations** | Rendu Forward+ et réglages de qualité ; lumière, ciel, matières ; bibliothèque de sensations et de mouvements d'interface ; tests d'interface (rien ne se chevauche, rien ne sort de l'écran). | Le village est nettement plus beau sur les captures ; le jeu tient 60 i/s sur la RX 5600 XT en « haut » et 30 i/s sur le Zenbook en « bas » ; les tests d'interface passent sur toutes les captures. |
+| **Q2 · Prise en main** | Liste d'actions ; conversations sur E ; écran propre et interface progressive ; cinématique d'ouverture et carton « Six semaines plus tard » ; tuto refait. | Un joueur qui n'a jamais vu le jeu va de la cinématique à la fin de l'étape 1 sans aide extérieure, sans qu'aucun personnage ne lui parle sans qu'il l'ait voulu. |
+| **Q3 · Carnet et carte** | Le carnet du maire ; la carte dessinée avec les cibles de la mission ; popularité et budget hors de l'écran ; marqueur de la cible épinglée. | Pour chaque objectif du chapitre, la carte montre où aller ; aucune jauge n'est affichée en permanence. |
+| **Q4 · Son** | Bus audio, bruitages de chaque action, ambiances par lieu et par heure, voix en charabia, musique. | Aucune action sans son ; une musique par moment de la partie. |
+| **Q5 · Le chapitre de bout en bout** | 8 quêtes secondaires finies ; moments forts des rôles ; conseil, fête, chantier et inauguration mis en scène ; bilan. | La partie d'une heure se joue à 2 sans accroc ni temps mort ; la partie scriptée la vérifie en CI. |
+| **Q6 · Le village** | Village un peu plus grand et dense ; repères visibles de loin ; vie (habitants, animaux, véhicules). | Chaque rue a quelque chose à voir ou à faire. |
+| **Q7 · Menus et builds** | Menus complets, options, manette, reprise ; builds Windows, Mac et Linux ; robustesse du réseau. | Les trois builds se lancent et se rejoignent en réseau local ; toutes les options sont retenues. |
+
+## Les tests d'expérience
+
+En plus des tests de code, chaque système apporte des tests qui vérifient **ce que vit le joueur** :
+
+- **Interface** : sur chaque capture de référence, aucun élément visible n'en chevauche un autre ni ne sort de l'écran.
+- **Interactions** : dans la partie scriptée, le robot n'agit **qu'en choisissant dans la liste d'actions**, comme un
+  joueur ; si une action marche mais n'est pas listée (ou l'inverse), le test échoue.
+- **Conversations** : aucune réplique d'habitant ne porte une information de quête si le joueur n'a pas appuyé sur E ;
+  aucune conversation ne se ferme sans une entrée du joueur.
+- **Sensations et son** : chaque action de la liste a son retour déclaré (animation, son) ; un test refuse une action
+  sans retour.

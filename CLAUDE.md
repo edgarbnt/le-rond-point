@@ -4,14 +4,38 @@
 
 1. **En début de session** : lire `docs/plan.md` (« Où on en est ») et la dernière entrée de `docs/journal.md`,
    puis lister les tickets GitHub ouverts : d'abord ceux étiquetés `bloquant`, puis `bug`, puis ceux du **jalon en cours**.
+   Avant de toucher à un système, relire son document dans `docs/systemes/`.
 2. **Choisir un ticket** (le premier non bloqué du jalon en cours) et suivre le circuit ci-dessous.
 3. **En fin de session** : mettre à jour `docs/plan.md` (cases, « Où on en est ») et ajouter une entrée en haut de
    `docs/journal.md`, dans la PR du ticket.
 
+## Les documents qui font autorité
+
+1. **`docs/gdd.md`** : la vision, les piliers, la **barre de qualité**. Il l'emporte sur tout le reste.
+2. **`docs/systemes/`** : comment marche chaque grand système. Écrits **avant** le code, mis à jour avec lui.
+3. `docs/cadrage.md` et `docs/fiches/` : décisions passées et réserve d'idées, valables tant qu'ils ne contredisent
+   pas les deux premiers.
+
+## Viser la qualité (décision de l'auteur, 02/12/2026)
+
+L'auteur veut un jeu **qui ne fait pas « cheap » ni « jeu web »** : robuste, ergonomique, travaillé, conçu pour le
+joueur. Il préfère un travail ambitieux en plusieurs itérations à une solution minimale.
+
+- **Système avant rustine.** Devant un retour ou un bug, chercher d'abord le système qui manque ou qui est mal
+  conçu. Une rustine n'est permise qu'une fois pour un même genre de problème ; la deuxième fois, on refait le système
+  (document dans `docs/systemes/`, puis code).
+- **On peut jeter et refaire** un système entier quand c'est la bonne solution.
+- **Fini = soigné** : une fonctionnalité est finie quand elle passe la barre de qualité du GDD (retour visuel et
+  sonore, animation d'entrée et de sortie, pas de chevauchement, lisible), pas quand elle fonctionne.
+- **Tests d'expérience** : chaque système apporte des tests qui vérifient ce que vit le joueur (voir
+  `docs/systemes/README.md`), en plus des tests de code.
+- **Grands chantiers** : le travail est organisé en jalons Q1 à Q7 (`docs/systemes/README.md`). Chacun se termine par
+  un build que l'auteur joue ; ses retours arrivent en deux colonnes, *ressenti* et *cassé*.
+
 ## Circuit de travail : ticket → branche → PR → fusion automatique
 
-- **Un ticket = une tâche faisable en une session**, avec ses critères d'acceptation. Les tickets d'un palier sont créés
-  au début du palier, à partir de `docs/plan.md` et des fiches (`docs/fiches/`), rattachés au jalon du palier.
+- **Un ticket = une tâche faisable en une session**, avec ses critères d'acceptation. Les tickets d'un grand chantier sont créés
+  à son début, à partir de `docs/systemes/`, rattachés à son jalon. Un chantier dure plusieurs sessions.
 - **Une branche par ticket** : `t<numéro>-<court-nom>` (ex. `t12-visages-peints`), partie de `main` à jour.
 - **Une PR par ticket**, avec le modèle et la ligne **`Closes #12`** (mot-clé anglais obligatoire : GitHub ne reconnaît
   pas « Ferme #12 » et le ticket ne se fermerait pas). Vérifications cochées. Ne jamais pousser directement sur `main`.
@@ -24,15 +48,17 @@
 
 | L'agent décide seul | L'agent demande à l'auteur (étiquette `à décider`) |
 |---|---|
-| Architecture, structure du code, outils, tests | Toute nouvelle mécanique de jeu ou changement de règle du cadrage |
-| Corrections de bugs | Direction artistique : nouveau style, couleurs hors palette, nouveaux personnages |
-| Réglages fins dans l'esprit des docs (vitesses, tailles, timings) | Ton de l'humour, textes importants (cinématiques, dialogues clés) |
-| Découpage des paliers en tickets | Ajout ou suppression d'un palier, changement d'ordre |
-| Détails d'implémentation des fiches d'étape | Tout ce qui contredit `docs/cadrage.md` ou une fiche |
-| Inventer l'administration du jeu (formulaires, lettres absurdes) | Réintroduire de la législation réelle ; ouvrir un nouveau chapitre |
+| Architecture, structure du code, outils, tests ; refaire un système entier | Ce qui contredit le GDD (piliers, barre de qualité, déroulé de la partie) |
+| Corrections de bugs | Une mécanique de jeu **absente** du GDD et des documents de système |
+| Tout ce que décrivent le GDD et `docs/systemes/`, y compris les nouvelles mécaniques qu'ils prévoient | Direction artistique : changer de style ; nouveaux personnages principaux |
+| Écrire et faire évoluer les documents de système dans l'esprit du GDD | Ton de l'humour, textes importants (cinématiques, dialogues clés) |
+| Réglages fins (vitesses, tailles, timings, couleurs d'ambiance, lumière) | Ajout ou suppression d'un grand chantier, changement de leur ordre |
+| Découpage des grands chantiers en tickets ; choix des sons, musiques et banques libres | Réintroduire de la législation réelle ; ouvrir un nouveau chapitre |
+| Inventer l'administration du jeu (formulaires, lettres absurdes) | |
 
 En cas de doute sur une question de design : écrire la question dans le ticket, ajouter `à décider`,
-et passer au ticket suivant plutôt que d'inventer.
+et passer au ticket suivant plutôt que d'inventer. Proposer, dans la question, une recommandation : l'auteur répond
+souvent « OK ».
 
 ## Règles du projet
 
@@ -44,8 +70,11 @@ et passer au ticket suivant plutôt que d'inventer.
    un chapitre par grand chantier (chapitre 1 : le rond-point).
 3. **Tout est pilotable par le code.** Les scènes se construisent en GDScript ; les fichiers `.tscn` restent minimaux.
    Les contenus (quêtes, dialogues, procédures) vont dans des fichiers de données, pas en dur dans le code.
-4. **Style visuel (piste H)** : volumes cubiques, couleurs et matière peinte de la piste B, ombre douce, sans contour.
+4. **Style visuel** : volumes simples du kit Blender (`docs/kit.md`), couleurs chaudes et matière peinte, sans
+   contour, rendu complet (Forward+) avec réglages de qualité (`docs/systemes/05-image.md`).
    Couleurs dans `scripts/core/palette.gd`, matière dans `scripts/core/painted.gd`.
+5. **Un écran propre** : aucune interface qui ne serve à l'instant ; rien n'apparaît ni ne disparaît d'un coup ;
+   deux éléments d'interface ne se chevauchent jamais (`docs/systemes/03-interface.md`).
 
 ## Conventions de code
 

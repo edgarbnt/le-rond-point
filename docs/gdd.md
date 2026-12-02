@@ -1,8 +1,8 @@
 # Document de conception du jeu (GDD)
 
-> **Version 1 (02/12/2026), à valider par l'auteur.** Ce document dit *ce que doit être le jeu* et *à quel niveau de
+> **Version 1.1 (02/12/2026), validée par l'auteur.** Ce document dit *ce que doit être le jeu* et *à quel niveau de
 > qualité*. Il fait autorité sur tous les autres documents, `cadrage.md` compris ; les fiches restent une réserve
-> d'idées. Les points **❓** attendent une réponse : pour chacun, une recommandation est donnée, « OK » suffit.
+> d'idées. Les questions de la v1 et leurs réponses sont dans la section 15.
 >
 > Ce qui vient ensuite : les **documents de système** (`docs/systemes/`), un par grand système, qui disent *comment*
 > chaque système fonctionne. Puis les **grands chantiers** (jalons), puis les tickets.
@@ -73,7 +73,7 @@ et la façon de les amener**.
 | 55:00 | **L'inauguration** | Le ruban, la foule, les voitures qui tournent enfin. | Aucune (cinématique) |
 | 58:00 | **Le bilan** | Note absurde, trophées individuels drôles (« A renversé 4 collègues »). | Écran de bilan |
 
-❓ **Q1. Les journées de 5 minutes (horloge, fermeture à 17 h)** : elles ajoutent une contrainte qu'on ne voit pas
+**Q1. Les journées de 5 minutes (horloge, fermeture à 17 h)** : elles ajoutent une contrainte qu'on ne voit pas
 bien en jouant. *Recommandation* : garder le jour qui passe pour l'ambiance (lumière), mais sans fin de journée imposée
 pendant le chapitre 1 ; les ellipses (« Deux semaines plus tard… ») arrivent entre les étapes.
 
@@ -96,7 +96,7 @@ pendant le chapitre 1 ; les ellipses (« Deux semaines plus tard… ») arrivent
 - **Le chaos entre amis** est une récompense, pas une erreur : bousculer, tamponner un copain, le pousser sur une
   chaise à roulettes.
 
-❓ **Q2. Les rôles.** Ils existent, mais on les sent peu. *Recommandation* : les garder, et donner à chaque rôle **un
+**Q2. Les rôles.** Ils existent, mais on les sent peu. *Recommandation* : les garder, et donner à chaque rôle **un
 moment fort par étape** (le maire préside le conseil, l'agent conduit la pelleteuse…), sans jamais bloquer un joueur
 seul (en solo ou à deux, on cumule).
 
@@ -125,7 +125,7 @@ rangés : ce sont des **symptômes de systèmes qui manquaient**, pas des bugs i
 - Des **lieux reconnaissables** de loin (le clocher, le château d'eau, la mairie, le café), pour s'orienter sans carte.
 - Le **carrefour au centre**, visible de partout, puisque c'est lui qui change.
 
-❓ **Q3. Les quêtes secondaires.** Il y en a 17 aujourd'hui. *Recommandation* : en garder **8**, les meilleures, et les
+**Q3. Les quêtes secondaires.** Il y en a 17 aujourd'hui. *Recommandation* : en garder **8**, les meilleures, et les
 **finir vraiment** (mise en scène, sons, répliques, coop), plutôt que d'en avoir 17 moyennes. Les autres reviennent
 plus tard.
 
@@ -145,25 +145,19 @@ où l'effort rapporte le plus :
 4. **L'interface** : le thème « papeterie administrative » déjà décidé (post-it, éphéméride, étiquettes), poussé
    jusqu'au bout et animé.
 
-❓ **Q4. Le rendu.** *Recommandation* : passer au rendu complet (Forward+). Il demande une carte graphique d'après
-2016 environ, ce qui est le cas de presque tous les PC de joueurs. Sur quels ordinateurs jouez-vous (portables
-anciens ?) : c'est le seul point qui pourrait l'empêcher.
+**Q4. Le rendu.** Décidé : **rendu complet (Forward+)**, avec des **réglages de qualité** (bas, moyen, haut) choisis
+automatiquement au premier lancement. Les ordinateurs de l'équipe : un Mac M4, un PC avec une Radeon RX 5600 XT, un
+Zenbook à carte graphique intégrée (réglage « bas »). Détail : [`systemes/05-image.md`](systemes/05-image.md).
 
-## 11. Jeux de référence (à regarder en vidéo, 2 minutes chacun)
+## 11. Jeux de référence
 
-L'auteur a peu joué : voici des jeux dont on peut s'inspirer, avec **ce qu'on leur prendrait**. Il suffit de dire
-« j'aime / j'aime pas » pour chacun après avoir vu une bande-annonce.
+Retenus par l'auteur (02/12/2026) : **GTA VI**, la référence principale, et **Untitled Goose Game**. Les autres
+propositions (Overcooked, A Short Hike, Animal Crossing…) ne lui parlaient pas : on ne les cite plus.
 
-| Jeu | Ce qu'on prendrait |
+| Jeu | Ce qu'on lui prend |
 |---|---|
-| **Untitled Goose Game** | Le plus proche de nous : un petit village, une liste de bêtises à faire, l'humour par la situation, presque aucune interface. |
-| **Overcooked** / **Moving Out** | La coop chaotique entre amis : objectifs ultra clairs, on se gêne et on rit, chaque niveau introduit une seule nouveauté. |
-| **A Short Hike** | Un petit monde au style très simple mais plein de charme : la preuve qu'un visuel simple peut faire « travaillé ». |
-| **Animal Crossing** | Des habitants attachants, des dialogues présentés avec soin, une interface douce et animée. |
-| **Stardew Valley** | Un village où chacun a son emploi du temps et sa relation avec le joueur. |
-| **Human Fall Flat** | Le chaos physique (tomber, porter, se rater) qui fait rire tout seul. |
-| **Les jeux LEGO** (Star Wars, etc.) | Humour tout public, coop où on rejoint en un instant. |
-| **GTA V / VI** | La liste des actions possibles, la carte, le téléphone qui sert de menu. |
+| **GTA VI** | La **liste des actions possibles** en bas à droite ; la **carte** avec les objectifs de la mission ; un écran propre, sans jauges permanentes ; les **cinématiques** et les cartons qui posent l'histoire ; un monde qui vit autour du joueur ; l'humour satirique ; la finition générale (lumière, sons, animations). |
+| **Untitled Goose Game** | La **liste de choses à faire** qu'on raye avec plaisir (notre pense-bête) ; l'humour né de la situation et des bêtises ; un petit village qu'on connaît par cœur ; presque aucun texte ; un bouton qui ne sert qu'à rire (notre klaxon). |
 
 ## 12. Ce qu'on ne fait pas (chapitre 1)
 
@@ -173,14 +167,13 @@ L'auteur a peu joué : voici des jeux dont on peut s'inspirer, avec **ce qu'on l
 - Pas de répliques générées par un modèle de langage pour l'instant.
 - Pas de nouvelles quêtes avant que celles qu'on garde soient finies.
 
-❓ **Q5. Les véhicules conduisibles** (vélo, voiture sans permis, tracteur) : *recommandation* : garder **le vélo** et
+**Q5. Les véhicules conduisibles** (vélo, voiture sans permis, tracteur) : *recommandation* : garder **le vélo** et
 **les engins du chantier** (qui servent la quête), mettre les autres de côté.
 
-## 13. L'échéance de dimanche
+## 13. Pas d'échéance
 
-❓ **Q6. L'échéance du dimanche 06/12** (jouable à 2 sous Windows). La refonte décrite ici prendra plusieurs grands
-chantiers, donc plus que quatre jours. *Recommandation* : dimanche, on joue avec le build actuel (il va jusqu'au bout) ;
-la refonte commence sans échéance, chantier par chantier, avec un build à tester à la fin de chacun.
+**Q6.** Décidé (02/12/2026) : **l'échéance du dimanche 06/12 est abandonnée.** On se concentre sur la refonte,
+chantier par chantier, avec un build à tester (Windows, Mac, Linux) à la fin de chacun.
 
 ## 14. Comment on travaille (proposé le 02/12/2026)
 
@@ -196,3 +189,17 @@ la refonte commence sans échéance, chantier par chantier, avec un build à tes
 - Claude peut **jeter et refaire** un système entier.
 - Une fonctionnalité est **finie quand elle est soignée** (barre de qualité), pas quand elle fonctionne.
 - L'auteur renvoie ses retours en deux colonnes : **ce que j'ai ressenti** / **ce qui est cassé**.
+
+## 15. Réponses de l'auteur (02/12/2026)
+
+| Question | Décision |
+|---|---|
+| Q1. Journées de 5 minutes | Recommandation adoptée par défaut : le jour passe pour la lumière, pas de fin de journée imposée ; ellipses entre les étapes. |
+| Q2. Les rôles | Recommandation adoptée par défaut : gardés, avec un moment fort par rôle et par étape, jamais bloquants. |
+| Q3. Quêtes secondaires | Recommandation adoptée par défaut : 8 quêtes, finies vraiment ; les autres plus tard. |
+| Q4. Le rendu | **Forward+** avec réglages de qualité (Mac M4, RX 5600 XT, Zenbook à carte intégrée). |
+| Q5. Véhicules | Recommandation adoptée par défaut : le vélo et les engins du chantier. |
+| Q6. Échéance | **Abandonnée** : priorité à la refonte. |
+| Références | **GTA VI** (principale) et **Untitled Goose Game**. |
+
+« Adoptée par défaut » : l'auteur n'a pas répondu à cette question et laisse Claude libre ; il peut revenir dessus.

@@ -12,9 +12,9 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 01/12/2026 |
-| **Palier en cours** | C1 · Chapitre 1 : le rond-point (échéance dimanche 06/12/2026) : le parcours est fait, reste la vraie partie et l'export |
-| **Prochaine action** | #206, #205, #207 (retours de l'auteur du 01/12 : varier, faire réfléchir, jouer à deux) ; la vraie partie à 2 ; l'export Windows (#196) dimanche |
+| **Dernière mise à jour** | 02/12/2026 |
+| **Palier en cours** | **Refonte qualité** (décision de l'auteur du 02/12/2026) : grands chantiers Q1 à Q7, voir [`systemes/README.md`](systemes/README.md). L'échéance du 06/12 est abandonnée. |
+| **Prochaine action** | Q1 · Image et sensations : vérifier les captures en Forward+ ici et en CI, puis le rendu, les réglages de qualité, la bibliothèque `Feel` et `UiMotion`, les tests d'interface |
 | **Version du jeu** | 0.2.0 |
 | **État des tests** | 295 tests automatiques + test de coop + parties scriptées (à deux, à 1-2-3-4 joueurs, **chapitre 1 à 2**) : tout passe |
 
@@ -34,7 +34,14 @@
 | R2 | Monde ouvert : relations, quêtes à découvrir, village vivant, liberté | ✅ |
 | R3 | Graphismes B « formes et courbes » : maisons, bâtiments, véhicules, nature et mobilier | ✅ |
 | R4 | Décor robuste : contrôle géométrique automatique, règles par type, construction par accroche | ✅ |
-| **C1** | **Chapitre 1 : le rond-point**, jouable à 2 de bout en bout (décision du 01/12/2026) | 🔄 |
+| C1 | Chapitre 1 : le rond-point, jouable à 2 de bout en bout (décision du 01/12/2026) : parcours fait, la suite passe dans la refonte | ✅ |
+| **Q1** | **Image et sensations** : Forward+, réglages de qualité, lumière, `Feel`, `UiMotion`, tests d'interface | 🔄 |
+| Q2 | Prise en main : liste d'actions, conversations sur E, écran propre et interface progressive, ouverture et carton | ⏳ |
+| Q3 | Carnet du maire et carte : cibles de mission, popularité et budget hors de l'écran | ⏳ |
+| Q4 | Son : bruitages, ambiances, voix, musique | ⏳ |
+| Q5 | Le chapitre de bout en bout : 8 quêtes finies, rôles, conseil, chantier et inauguration mis en scène | ⏳ |
+| Q6 | Le village : un peu plus grand, dense, vivant | ⏳ |
+| Q7 | Menus, options, manette, builds Windows, Mac et Linux, robustesse du réseau | ⏳ |
 | P8 | Acte « Le projet » (journées 2 – 3) : remplacé par C1 | ⏸ |
 | P9 | Acte « Le budget » (journée 4) | ⏸ |
 | P10 | Acte « Le marché public » (journées 5 – 6) | ⏸ |
@@ -49,7 +56,9 @@
 | P19 | Démo Steam et tests avec de vrais joueurs | ⏳ |
 | P20 | Sortie | ⏳ |
 
-> L'ordre P8 → P13 peut s'entrelacer avec P14 et P15 : les systèmes transverses servent tous les actes.
+> Depuis le 02/12/2026, le travail suit la **refonte qualité** (Q1 à Q7), décrite dans [`gdd.md`](gdd.md) et
+> [`systemes/README.md`](systemes/README.md) (critères « Terminé quand » de chaque chantier). Les paliers P8 à P20
+> restent ci-dessous comme historique et réserve : ce qu'ils contenaient d'utile est repris dans Q1 à Q7.
 
 ---
 
