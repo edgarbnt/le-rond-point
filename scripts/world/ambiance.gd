@@ -35,7 +35,7 @@ var extra_fog := 0.0:  ## brouillard en plus (la cinématique d'ouverture, ticke
 			environment.fog_density += v - extra_fog
 		extra_fog = v
 var sun: DirectionalLight3D
-var _sky: ProceduralSkyMaterial
+var _sky: ShaderMaterial  ## le ciel peint (assets/shaders/ciel.gdshader, ticket #251)
 var sun_gain := 1.0  ## multiplie l'énergie du soleil (réglage du rendu)
 var ambient_gain := 1.0  ## multiplie la lumière ambiante
 var _data: Dictionary = {}
@@ -90,16 +90,19 @@ func _ready() -> void:
 	add_to_group("ambiance")
 	environment = Environment.new()
 	environment.background_mode = Environment.BG_SKY
-	_sky = ProceduralSkyMaterial.new()
-	_sky.sun_angle_max = 8.0
+	_sky = ShaderMaterial.new()
+	_sky.shader = preload("res://assets/shaders/ciel.gdshader")
+	_sky.set_shader_parameter("clouds", _cloud_texture())
 	var sky := Sky.new()
+	sky.radiance_size = Sky.RADIANCE_SIZE_32  # (le ciel n'éclaire pas : lumière ambiante en couleur)
 	sky.sky_material = _sky
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED  # le ciel ne doit pas délaver la matière peinte
 	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	environment.fog_enabled = true
-	environment.fog_density = 0.006
+	environment.fog_density = 0.0035
+	environment.fog_sky_affect = 0.5  # le ciel garde ses couleurs et ses nuages
 	_configure_render()
 	var we := WorldEnvironment.new()
 	we.environment = environment
@@ -155,6 +158,19 @@ func refresh_quality() -> void:
 	if sun != null:
 		Quality.apply_sun(sun)
 	_apply_light()
+
+
+## La texture des nuages : un bruit doux raccordable, calculé une fois (pas de génération en tâche de fond : les
+## captures doivent voir les nuages dès la première image).
+static func _cloud_texture() -> ImageTexture:
+	var noise := FastNoiseLite.new()
+	noise.seed = 3
+	noise.frequency = 0.008
+	noise.fractal_octaves = 4
+	noise.fractal_gain = 0.45
+	var img := noise.get_seamless_image(256, 256)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
 
 
 func season_ids() -> Array:
@@ -229,22 +245,23 @@ func moment_clarity(h: float) -> float:
 func _moment(h: float) -> Dictionary:
 	var moments: Array = _data.get("moments", [])
 	if moments.is_empty():
-		return {"teinte": Color.WHITE, "clarte": 1.0}
+		return {"teinte": Color.WHITE, "clarte": 1.0, "saturation": 1.0}
 	var pts := []
 	for m: Dictionary in moments:
 		pts.append({"h": float(m["heure"]), "teinte": Color.WHITE.lerp(Color(m["teinte"]), float(m["force"])),
-			"clarte": float(m.get("clarte", 1.0))})
+			"clarte": float(m.get("clarte", 1.0)), "saturation": float(m.get("saturation", 1.0))})
 	var x := fposmod(h, 24.0)
 	var first: Dictionary = pts[0]
 	var last: Dictionary = pts[pts.size() - 1]
-	pts.push_front({"h": last["h"] - 24.0, "teinte": last["teinte"], "clarte": last["clarte"]})  # le cycle se referme
-	pts.append({"h": first["h"] + 24.0, "teinte": first["teinte"], "clarte": first["clarte"]})
+	pts.push_front({"h": last["h"] - 24.0, "teinte": last["teinte"], "clarte": last["clarte"], "saturation": last["saturation"]})  # le cycle se referme
+	pts.append({"h": first["h"] + 24.0, "teinte": first["teinte"], "clarte": first["clarte"], "saturation": first["saturation"]})
 	for i in pts.size() - 1:
 		var a: Dictionary = pts[i]
 		var b: Dictionary = pts[i + 1]
 		if x <= float(b["h"]):
 			var t := (x - float(a["h"])) / maxf(float(b["h"]) - float(a["h"]), 0.001)
-			return {"teinte": (a["teinte"] as Color).lerp(b["teinte"], t), "clarte": lerpf(a["clarte"], b["clarte"], t)}
+			return {"teinte": (a["teinte"] as Color).lerp(b["teinte"], t), "clarte": lerpf(a["clarte"], b["clarte"], t),
+				"saturation": lerpf(a["saturation"], b["saturation"], t)}
 	return last
 
 
@@ -270,17 +287,23 @@ func _apply_light() -> void:
 	sun.shadow_opacity = (0.55 if overcast else 1.0) * (1.0 if day >= 0.5 else 0.6)
 	var top := Color(season["ciel_haut"]) * tint * clarity
 	var horizon := Color(season["ciel_horizon"]) * tint * clarity
-	_sky.sky_top_color = top
-	_sky.sky_horizon_color = horizon
-	_sky.ground_horizon_color = horizon
-	_sky.ground_bottom_color = Color(season["sol"]) * tint * clarity
-	_sky.sun_angle_max = 0.0 if overcast or day < 0.5 else 8.0  # pas de disque de soleil par temps couvert ni la nuit
+	_sky.set_shader_parameter("top_color", top)
+	_sky.set_shader_parameter("horizon_color", horizon)
+	_sky.set_shader_parameter("ground_color", Color(season["sol"]) * tint * clarity)
+	_sky.set_shader_parameter("sun_visible", 0.0 if overcast else clampf((day - 0.5) * 2.0, 0.0, 1.0))
+	_sky.set_shader_parameter("sun_color", (SUN_BASE * tint).lightened(0.2))
+	_sky.set_shader_parameter("night", 1.0 - day)
+	# les nuages : blancs le jour, dorés le soir, gris-bleu la nuit ; nombreux et plus sombres par temps couvert
+	_sky.set_shader_parameter("cloud_cover", 0.72 if overcast else 0.4)
+	_sky.set_shader_parameter("cloud_color", (Color(1, 0.99, 0.97) * tint * clarity).lerp(horizon, 0.15 if not overcast else 0.4))
+	_sky.set_shader_parameter("cloud_shade", (horizon * Color(0.82, 0.84, 0.9)).darkened(0.08 if not overcast else 0.2))
+	environment.adjustment_saturation = float(RENDER["adjustment_saturation"]) * float(m.get("saturation", 1.0))
 	environment.ambient_light_color = Color("fff6e8") * tint
 	# la nuit, une lumière ambiante bleutée, assez forte : on doit toujours voir et jouer
 	environment.ambient_light_energy = (0.4 if overcast else 0.32) * lerpf(0.85, 1.0, day) * ambient_gain
 	_apply_night(1.0 - day)
 	environment.fog_light_color = horizon
-	environment.fog_density = (0.008 if overcast else 0.006) + extra_fog
+	environment.fog_density = (0.006 if overcast else 0.0035) + extra_fog  # (rendu complet : brouillard plus présent)
 
 
 ## Lampadaires et fenêtres : allumés la nuit (ticket #199). Les matériaux peints sont partagés par couleur : la vitre
@@ -311,12 +334,14 @@ func _apply_season_colors() -> void:
 	var ground := Color(season["sol"])
 	for n in tree.get_nodes_in_group(GROUP_GROUND):
 		(n as MeshInstance3D).material_override = Painted.material(ground)
+	for n in tree.get_nodes_in_group(Grass.GROUP_GRASS):
+		(n as Grass).set_colors(ground)
 	var leaves := Color(season["feuillage"])
 	var bare: bool = season.get("arbres_nus", false)
 	for n in tree.get_nodes_in_group(GROUP_LEAVES):
 		var mi := n as MeshInstance3D
 		var shade: float = mi.get_meta("nuance", 0.0)  # petites variations d'un arbre à l'autre
-		mi.material_override = Painted.material(leaves.lightened(shade) if shade > 0.0 else leaves.darkened(-shade))
+		mi.material_override = Painted.foliage(leaves.lightened(shade) if shade > 0.0 else leaves.darkened(-shade))  # au vent (#251)
 		mi.visible = not bare
 	for n in tree.get_nodes_in_group(GROUP_BRANCHES):
 		(n as Node3D).visible = bare

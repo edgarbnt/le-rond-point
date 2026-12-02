@@ -53,6 +53,9 @@ func _ready() -> void:
 	_build_crossroads()
 	_build_cabane()
 	_build_new_places()
+	var grass := Grass.new()  # l'herbe au vent, là où rien ne couvre le sol (ticket #251)
+	add_child(grass)
+	grass.grow(self, [Rect2(MAIRIE_MIN.x - 0.3, MAIRIE_MIN.z - 0.3, MAIRIE_MAX.x - MAIRIE_MIN.x + 0.6, MAIRIE_MAX.z - MAIRIE_MIN.z + 0.6)])
 
 
 # ---------------------------------------------------------------- outils
