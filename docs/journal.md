@@ -3,6 +3,14 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 02/12/2026 · Le tuto refait : la secrétaire donne la mission (ticket #261)
+
+- Retour de l'auteur : l'interface doit arriver progressivement avec les explications ; on apprend en jouant.
+- Après les premiers pas, Brigitte (secrétaire de mairie) attend à l'accueil (flèche) : on lui parle avec E ; elle explique la mission (sujet `brigitte_accueil`, deux réponses) ; à la fin de la conversation, le pense-bête arrive, mis en scène.
+- Plus d'étapes « regardez cet élément » pour la date, la fiche et le défi : ouvrir le carnet débloque la date, le budget et la popularité (écran propre, #260).
+- CLAUDE.md : 2 ou 3 captures ciblées, pas de série complète ; une seule commande Godot lourde à la fois ; les fusions dans une copie de travail à part (accord de l'auteur).
+- 338 tests, 0 échec ; captures : écran vide au départ, carte du tuto seule ; flèche sur Brigitte.
+
 ## 02/12/2026 · Écran propre : l'interface arrive quand elle sert (ticket #260)
 
 - Retour de l'auteur : « au début il ne faut pas d'interface, avant le tuto, que chaque chose arrive progressivement avec les explications » ; popularité et budget pas visibles tout le temps.
