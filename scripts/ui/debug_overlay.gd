@@ -29,10 +29,7 @@ func _ready() -> void:
 	_toast.add_theme_constant_override("outline_size", 5)
 	_toast.visible = false
 	add_child(_toast)
-	BugReport.created.connect(func(folder: String) -> void:
-		_toast.text = "Rapport de bug enregistré : " + folder
-		_toast.visible = true
-		_toast_time = 6.0)
+	BugReport.created.connect(func(folder: String) -> void: show_toast("Rapport de bug enregistré : " + folder))
 
 
 ## Affiche un message quelques secondes en bas de l'écran (ex. l'adresse à donner aux amis).
@@ -42,10 +39,15 @@ static func notify(text: String, seconds := 8.0) -> void:
 		(o as DebugOverlay).show_toast(text, seconds)
 
 
+## La notification arrive et repart comme toute l'interface (UiMotion, ticket #252).
 func show_toast(text: String, seconds := 6.0) -> void:
 	_toast.text = text
-	_toast.visible = true
 	_toast_time = seconds
+	_toast.pivot_offset = _toast.get_minimum_size() / 2.0
+	if not _toast.visible or UiMotion.is_leaving(_toast):
+		UiMotion.enter(_toast)
+	else:
+		UiMotion.pulse(_toast)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -56,7 +58,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if _toast_time > 0.0:
 		_toast_time -= delta
-		_toast.visible = _toast_time > 0.0
+		if _toast_time <= 0.0:
+			UiMotion.leave(_toast)
 	if not _label.visible:
 		return
 	var me: Node3D = null

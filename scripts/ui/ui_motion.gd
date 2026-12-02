@@ -153,7 +153,7 @@ static func pulse(c: CanvasItem, peak := PULSE_PEAK) -> void:
 	if c == null or not c.is_inside_tree() or not ("scale" in c):
 		return
 	var key := "ui_motion_pulse"
-	var old: Variant = c.get_meta(key, null)
+	var old: Variant = (c.get_meta(key) if c.has_meta(key) else null)
 	if old is Tween and (old as Tween).is_valid():
 		(old as Tween).kill()
 	var base: Vector2 = c.get_meta(key + "_base", c.get("scale"))
@@ -171,7 +171,7 @@ static func pulse(c: CanvasItem, peak := PULSE_PEAK) -> void:
 ## valeur est posée directement).
 static func count(target: Node, property: StringName, from: float, to: float, on_step := Callable()) -> Tween:
 	var key := "ui_motion_count_" + String(property)
-	var old: Variant = target.get_meta(key, null)
+	var old: Variant = (target.get_meta(key) if target.has_meta(key) else null)
 	if old is Tween and (old as Tween).is_valid():
 		(old as Tween).kill()
 	if not target.is_inside_tree() or is_equal_approx(from, to):
@@ -194,7 +194,7 @@ static func offset(c: CanvasItem) -> Vector2:
 
 
 static func _stop(c: CanvasItem) -> void:
-	var old: Variant = c.get_meta(META_TWEEN, null)
+	var old: Variant = (c.get_meta(META_TWEEN) if c.has_meta(META_TWEEN) else null)
 	if old is Tween and (old as Tween).is_valid():
 		(old as Tween).kill()
 	c.remove_meta(META_TWEEN)

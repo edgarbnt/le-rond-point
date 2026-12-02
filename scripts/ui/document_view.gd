@@ -38,19 +38,33 @@ func _init() -> void:
 	rotation = deg_to_rad(-1.2)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
+	visibility_changed.connect(func() -> void:
+		if not visible:  # rangée pour de bon (après sa sortie) : on oublie la feuille
+			document = null)
 
 
+## La feuille arrive comme toute l'interface (UiMotion, ticket #252) : elle monte un peu et se pose.
 func show_document(doc: Prop) -> void:
+	if doc == null:
+		hide_document()
+		return
+	var arriving := not is_shown()
 	document = doc
-	_last_boxes = doc.boxes.duplicate(true) if doc != null else {}
-	visible = doc != null
+	_last_boxes = doc.boxes.duplicate(true)
+	if arriving:
+		UiMotion.enter(self, Vector2(0, 26))
 	queue_redraw()
 
 
+## Elle se range : elle s'efface en glissant vers le bas, puis se cache (elle compte comme rangée tout de suite).
 func hide_document() -> void:
-	document = null
 	game = {}
-	visible = false
+	UiMotion.leave(self, false, Vector2(0, 22))
+
+
+## Une feuille est-elle ouverte ? (une feuille qui se range ne l'est plus)
+func is_shown() -> bool:
+	return visible and document != null and not UiMotion.is_leaving(self)
 
 
 func set_game(g: Dictionary) -> void:

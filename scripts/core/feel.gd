@@ -95,7 +95,7 @@ static func squash(node: Node, axis := Vector3.UP, amount := SQUASH_AMOUNT) -> v
 static func _animate(node: Node, duration: float, factor: Callable) -> void:
 	if not is_instance_valid(node) or not node.is_inside_tree() or not ("scale" in node):
 		return
-	var old: Variant = node.get_meta("feel_tween", null)
+	var old: Variant = (node.get_meta("feel_tween") if node.has_meta("feel_tween") else null)
 	if old is Tween and (old as Tween).is_valid():
 		(old as Tween).kill()
 	var base: Variant = node.get_meta("feel_base_scale", node.get("scale"))

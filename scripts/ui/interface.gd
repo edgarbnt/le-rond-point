@@ -64,7 +64,7 @@ static func document_box_range(box: String) -> Vector2:
 
 static func shown_document() -> Prop:
 	var ui := _current()
-	return ui.document_view.document if ui != null and ui.document_view.visible else null
+	return ui.document_view.document if ui != null and ui.document_view.is_shown() else null
 
 
 ## Le carton d'ellipse de fin de journée (ticket #76) ; "" le range.

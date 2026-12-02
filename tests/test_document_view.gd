@@ -29,16 +29,23 @@ func test_chaque_type_de_document_s_affiche() -> String:
 				doc.fill_box(c["id"], "travers", 1, "Essai")
 		view.show_document(doc)
 		await tree.process_frame
-		if not view.visible or view.document != doc:
+		if not view.is_shown() or view.document != doc:
 			view.queue_free()
 			props.queue_free()
 			return "%s : la feuille ne s'affiche pas" % id
 	view.hide_document()
+	var put_away := not view.is_shown()
+	var fading := view.visible  # elle s'efface (ticket #252), elle ne disparaît pas d'un coup
+	await tree.create_timer(UiMotion.LEAVE_TIME + 0.1).timeout
 	var hidden := not view.visible
 	view.queue_free()
 	props.queue_free()
 	await tree.process_frame
-	return "" if hidden else "la feuille doit se ranger"
+	if not put_away:
+		return "la feuille doit se ranger"
+	if not fading:
+		return "la feuille s'efface au lieu de disparaître d'un coup"
+	return "" if hidden else "une fois effacée, la feuille est cachée"
 
 
 func test_la_feuille_se_range_quand_on_bouge() -> String:
