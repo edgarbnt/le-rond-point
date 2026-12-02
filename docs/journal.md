@@ -3,6 +3,18 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 02/12/2026 · GDD, documents de système et refonte qualité (#247)
+
+- L'auteur veut un jeu plus ambitieux et de meilleure qualité, « pas cheap, pas jeu web », robuste et ergonomique ;
+  on reste sur le rond-point, partie d'une heure, on garde l'humour et la coop.
+- Nouveau **GDD** (`docs/gdd.md`, validé) : quatre piliers, barre de qualité, déroulé d'une partie, références
+  (GTA VI, Untitled Goose Game). Réponses de l'auteur : rendu Forward+ avec réglages de qualité (Mac M4, RX 5600 XT,
+  Zenbook à carte intégrée), échéance du 06/12 abandonnée ; les autres recommandations adoptées par défaut.
+- **Documents de système** (`docs/systemes/`) : interactions (liste d'actions), conversations (sur E, jamais
+  coupées), interface progressive, carnet et carte, image, sensations, son, mise en scène, menus et builds.
+- **Grands chantiers Q1 à Q7** (jalons), chacun terminé par un build joué par l'auteur.
+- **CLAUDE.md** : documents qui font autorité, « système avant rustine », « fini = soigné », droits de décision revus.
+
 ## 01/12/2026 · Les décors qui cachent le joueur s'effacent (ticket #243)
 
 - Revue des 91 captures : le préau, des arbres et des maisons se mettaient entre la caméra et le joueur.
