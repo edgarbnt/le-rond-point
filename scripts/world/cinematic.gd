@@ -12,9 +12,11 @@ extends Node3D
 signal finished
 
 const STOP_Z := 6.4  ## le STOP de la VC 3 (on vient du nord, vers -z)
-const ROAD_X := 7.7  ## l'axe de la VC 3
-const QUEUE_GAP := 4.4  ## d'une voiture à l'autre dans la file
-const QUEUE := 3  ## voitures devant la leur (ticket #218 : on voit le bouchon)
+const ROAD_X := Village.ROAD_X + Village.ROAD_W / 4.0  ## la voie de droite de la VC 3 (on descend vers le sud)
+const QUEUE_GAP := 3.6  ## d'une voiture à l'autre dans la file
+const QUEUE := 5  ## voitures devant la leur (tickets #218, #233 : on voit le bouchon)
+const SOUTH_QUEUE := 4  ## et la file d'en face, de l'autre côté du carrefour (vers le nord)
+const SOUTH_STOP_Z := Village.ROAD_Z - Village.ROAD_W / 2.0 - 1.9  ## la tête de la file d'en face
 const CAR_POS := Vector3(ROAD_X, 0.0, STOP_Z + QUEUE * QUEUE_GAP)  ## leur voiture, au bout de la file
 const ARRIVE_FROM := 30.0  ## d'où arrive leur voiture (z)
 const QUEUE_COLORS := [Color("c8553d"), Color("e9e1d2"), Color("6aa36f"), Color("d9a441")]
@@ -28,13 +30,14 @@ const SPEAKERS := {"voiture_1": 0, "voiture_2": 3, "voiture_3": 1, "voiture_4": 
 var people: Array[PersonModel] = []  ## maire (conducteur), adjoint, secrétaire, agent
 var vehicles: Array[Node3D] = []
 var car: Node3D  ## leur voiture
-var queue_cars: Array[Node3D] = []  ## la file devant eux
+var queue_cars: Array[Node3D] = []  ## la file devant eux (puis celle d'en face)
 var _follow := false  ## (travelling) la caméra suit leur voiture
 var camera: Camera3D
 var step := ""  ## étape en cours (tests, captures) : « stop », « dialogue », « titre », « fin »
 var line_index := -1
 const OPENING_DATE := "2026-02-02"  ## la cinématique, six semaines avant la journée 1 (fiche 01)
-const VEHICLE_SCALE := 1.45  ## voitures, tracteurs, camions : à l'échelle des personnages de 1,4 m (ticket #116)
+const VEHICLE_SCALE := 1.45  ## tracteurs, camions : à l'échelle des personnages de 1,4 m (ticket #116)
+const CAR_SCALE := 1.2  ## les voitures : une par voie (ticket #233 ; 1,95 m de large)
 var time_scale := 1.0  ## tests : tout va plus vite
 var _hold := 0.0
 var _done := false
@@ -86,6 +89,7 @@ func _opening(first: int) -> void:
 		var state := get_tree().get_first_node_in_group("etat_partie") as GameState
 		var d := state.story_date(OPENING_DATE) if state != null else OPENING_DATE  # à la date réelle (ticket #117)
 		var text := GameState.long_date(d)
+		_shot_large()  # le carton de date, déjà sur le bouchon (ticket #233)
 		Interface.show_ellipse("%s, 7h52" % (text.left(1).to_upper() + text.substr(1)))  # « Lundi 2 février 2026, 7h52 »
 		await _wait(2.6)
 		Interface.show_ellipse("")
@@ -94,12 +98,14 @@ func _opening(first: int) -> void:
 	if first <= 0 and not _done:  # 1. plan large, de haut : la file arrêtée jusqu'au STOP, un tracteur qui se traîne
 		step = "large"
 		_send(0, 0.0)
-		_shot(Vector3(ROAD_X + 3.6, 3.4, STOP_Z + QUEUE * QUEUE_GAP + 3.5), Vector3(ROAD_X - 0.3, 0.4, STOP_Z - 0.5))
-		await _wait(1.4)
+		_shot_large()
+		await _wait(1.8)
 		_honk(queue_cars[0].position, "TÛÛÛT !")
 		await _wait(1.0)
 		_honk(queue_cars[2].position, "Pouêt.")
-		await _wait(1.4)
+		await _wait(1.0)
+		_honk(queue_cars[QUEUE].position, "TÛT TÛT !")  # en face aussi
+		await _wait(1.6)
 	if first <= 1 and not _done:  # 2. leur voiture arrive, et freine au bout de la file
 		step = "arrivee"
 		_follow = true
@@ -122,7 +128,7 @@ func _opening(first: int) -> void:
 		_shot(CAR_POS + Vector3(1.6, 2.2, 5.5), Vector3(ROAD_X, 0.6, STOP_Z + 2.0))
 		await _wait(0.8)
 		var t := create_tween().set_parallel(true)
-		for c: Node3D in queue_cars + [car]:
+		for c: Node3D in queue_cars.slice(0, QUEUE) + [car]:
 			t.tween_property(c, "position:z", c.position.z - 1.0, 0.7 * time_scale).set_trans(Tween.TRANS_SINE)
 		await _wait(1.6)
 		_honk(car.position + Vector3(0, 0, 1.5), "…")
@@ -139,6 +145,7 @@ func _run(first := 0) -> void:
 		step = "dialogue"
 		line_index = i
 		_place_camera(SPEAKERS[LINES[i]])
+		people[2].expression = "fier" if LINES[i] == "voiture_4" else ""  # fière à sa réplique seulement (ticket #233)
 		if LINES[i] == "voiture_4":  # silence : tout le monde se tourne vers la secrétaire
 			for p: PersonModel in [people[0], people[1], people[3]]:
 				var to := people[2].position - p.position
@@ -275,6 +282,11 @@ func _hide_title() -> void:
 	_title = null
 
 
+## Le plan large, de haut : les deux files arrêtées au carrefour, jusqu'au bout de la route.
+func _shot_large() -> void:
+	_shot(Vector3(ROAD_X + 7.5, 6.5, STOP_Z + QUEUE * QUEUE_GAP + 2.0), Vector3(Village.ROAD_X - 0.5, 0.0, STOP_Z - 1.0))
+
+
 ## Un plan fixe : la caméra là, qui regarde ça.
 func _shot(at: Vector3, look: Vector3) -> void:
 	camera.position = at
@@ -330,14 +342,14 @@ func _build_car() -> void:
 	# l'avant de la voiture (-z) regarde le carrefour
 	add_child(car)
 	var body := Node3D.new()  # la carrosserie, à l'échelle des personnages (ticket #116)
-	body.scale = Vector3.ONE * VEHICLE_SCALE
+	body.scale = Vector3.ONE * CAR_SCALE
 	car.add_child(body)
 	VehicleStyle.car(body, Palette.BLUE)  # visuel B : carrosserie arrondie, capot, coffre, phares (ticket #154)
 	var looks := []  # maire, adjoint, secrétaire, agent (comme dans le lobby), chacun sur son siège (ticket #191)
 	var hip := PersonDetails.HIP * PersonModel.SCALE  # les hanches posées sur l'assise
 	for k in 4:
-		var seat: Vector2 = VehicleStyle.CAR_SEATS[k] * VEHICLE_SCALE
-		looks.append({"role": PersonModel.ROLES[k], "seat": Vector3(seat.x, VehicleStyle.CAR_SEAT_TOP * VEHICLE_SCALE - hip, seat.y)})
+		var seat: Vector2 = VehicleStyle.CAR_SEATS[k] * CAR_SCALE
+		looks.append({"role": PersonModel.ROLES[k], "seat": Vector3(seat.x, VehicleStyle.CAR_SEAT_TOP * CAR_SCALE - hip, seat.y)})
 	for l: Dictionary in looks:
 		var p := PersonModel.new()
 		p.apply_role(l["role"])
@@ -346,20 +358,37 @@ func _build_car() -> void:
 		p.rotation.y = PI  # face à la route
 		car.add_child(p)
 		people.append(p)
-	people[2].expression = "fier"  # la secrétaire a toujours raison
 	for k in QUEUE:  # la file : d'autres voitures arrêtées devant eux, jusqu'au STOP
 		var q := Node3D.new()
 		q.name = "File%d" % k
 		q.position = Vector3(ROAD_X, 0, STOP_Z + k * QUEUE_GAP)
 		var qb := Node3D.new()
-		qb.scale = Vector3.ONE * VEHICLE_SCALE
+		qb.scale = Vector3.ONE * CAR_SCALE
 		q.add_child(qb)
 		VehicleStyle.car(qb, QUEUE_COLORS[k % QUEUE_COLORS.size()])
 		var driver := PersonModel.new()  # un conducteur, qui s'impatiente
 		driver.sitting = true
-		driver.expression = "enerve" if k == 0 else "endormi"
-		var seat: Vector2 = VehicleStyle.CAR_SEATS[0] * VEHICLE_SCALE
-		driver.position = Vector3(seat.x, VehicleStyle.CAR_SEAT_TOP * VEHICLE_SCALE - PersonDetails.HIP * PersonModel.SCALE, seat.y)
+		driver.expression = ["enerve", "endormi", "", "enerve", "endormi"][k % 5]
+		var seat: Vector2 = VehicleStyle.CAR_SEATS[0] * CAR_SCALE
+		driver.position = Vector3(seat.x, VehicleStyle.CAR_SEAT_TOP * CAR_SCALE - PersonDetails.HIP * PersonModel.SCALE, seat.y)
+		driver.rotation.y = PI
+		q.add_child(driver)
+		add_child(q)
+		queue_cars.append(q)
+	for k in SOUTH_QUEUE:  # la file d'en face : elle monte vers le nord, arrêtée à son STOP
+		var q := Node3D.new()
+		q.name = "FileEnFace%d" % k
+		q.position = Vector3(Village.ROAD_X - Village.ROAD_W / 4.0, 0, SOUTH_STOP_Z - k * QUEUE_GAP)
+		q.rotation.y = PI
+		var qb := Node3D.new()
+		qb.scale = Vector3.ONE * CAR_SCALE
+		q.add_child(qb)
+		VehicleStyle.car(qb, QUEUE_COLORS[(k + 2) % QUEUE_COLORS.size()])
+		var driver := PersonModel.new()
+		driver.sitting = true
+		driver.expression = ["enerve", "endormi", "", "enerve"][k % 4]
+		var seat: Vector2 = VehicleStyle.CAR_SEATS[0] * CAR_SCALE
+		driver.position = Vector3(seat.x, VehicleStyle.CAR_SEAT_TOP * CAR_SCALE - PersonDetails.HIP * PersonModel.SCALE, seat.y)
 		driver.rotation.y = PI
 		q.add_child(driver)
 		add_child(q)
