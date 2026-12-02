@@ -15,6 +15,18 @@ var secret_post_it: SecretPostIt
 var action_list: ActionList  ## la liste des actions possibles (ticket #258)
 var arms_indicator: ArmsIndicator
 var document_view: DocumentView
+## Écran propre (ticket #260, docs/systemes/03-interface.md) : au début d'une partie neuve, rien. Un élément n'apparaît
+## que débloqué (par le tuto, quand il l'explique ; tout l'est une fois le tuto fait ou passé), puis seulement quand il
+## sert : le pense-bête tant qu'il y a une mission ; l'éphéméride et la fiche (budget, popularité) quelques secondes
+## quand elles changent (nouvelle journée, argent dépensé, popularité qui bouge) ou quand le carnet est ouvert.
+const HUD_IDS: Array[String] = ["ephemeride", "pense_bete", "fiche", "defi"]
+const FLASH_TIME := 4.0  ## secondes d'affichage d'une jauge qui vient de changer
+static var unlocked := {}  ## id -> true (ce joueur, cet ordinateur)
+static var _unlock_known := false
+var hud_hidden := false  ## cinématique : toute l'interface de jeu se range
+var _flash := {}  ## id -> secondes restantes
+var _shown := {}  ## id -> affiché (pour n'animer qu'au changement)
+var _seen_state := {}  ## dernières valeurs vues (journée, budget, popularité)
 const CARD_TOP := 281.0  ## la fiche cartonnée, sous le pense-bête…
 const STACK_GAP := 16.0  ## … et jamais dessus quand le pense-bête s'allonge (ticket #253)
 
@@ -129,10 +141,126 @@ func _ready() -> void:
 func bind(state: GameState) -> void:
 	ephemeride.bind(state)
 	gauge_card.bind(state)
+	state.changed.connect(func() -> void: _on_state(state))
+	_on_state(state)
+
+
+## Une journée nouvelle, de l'argent, de la popularité : l'éphéméride ou la fiche se montre quelques secondes.
+func _on_state(state: GameState) -> void:
+	var now := {"date": state.date, "budget": state.budget, "popularite": roundi(state.popularity)}
+	if not _seen_state.is_empty():
+		if now["date"] != _seen_state["date"]:
+			flash("ephemeride")
+		if now["budget"] != _seen_state["budget"] or now["popularite"] != _seen_state["popularite"]:
+			flash("fiche")
+	_seen_state = now
+
+
+## Débloque un élément (le tuto l'explique) ; il se montre aussitôt quelques secondes.
+static func unlock(id: String) -> void:
+	_load_unlocked()
+	if unlocked.has(id):
+		return
+	unlocked[id] = true
+	var cfg := ConfigFile.new()
+	cfg.load(Controls.SETTINGS)
+	cfg.set_value("interface", "debloque", unlocked.keys())
+	cfg.save(Controls.SETTINGS)
+	var ui := _current()
+	if ui != null:
+		ui.flash(id)
+	Log.info("interface", "Débloqué : %s" % id)
+
+
+static func unlock_all() -> void:
+	for id in HUD_IDS:
+		unlock(id)
+
+
+static func is_unlocked(id: String) -> bool:
+	_load_unlocked()
+	return unlocked.has(id)
+
+
+## Une partie neuve chez un joueur qui n'a jamais fait le tuto : rien de débloqué. Tuto fait ou passé, ou parties
+## automatiques (captures, tests ; sauf --ecran-neuf) : tout.
+static func _load_unlocked() -> void:
+	if _unlock_known:
+		return
+	_unlock_known = true
+	var args := " ".join(OS.get_cmdline_user_args())
+	if (Controls._automated() and not args.contains("--ecran-neuf")) or Tutorial.already_done():
+		for id in HUD_IDS:
+			unlocked[id] = true
+		return
+	var cfg := ConfigFile.new()
+	cfg.load(Controls.SETTINGS)
+	for id: String in cfg.get_value("interface", "debloque", []):
+		unlocked[id] = true
+
+
+## Oublie l'état (tests).
+static func reset_unlocked(all := false) -> void:
+	unlocked = {}
+	_unlock_known = true
+	if all:
+		for id in HUD_IDS:
+			unlocked[id] = true
+
+
+func flash(id: String) -> void:
+	_flash[id] = FLASH_TIME
+
+
+## Ce qui devrait être à l'écran maintenant (pur sur l'état de l'interface).
+func wants(id: String) -> bool:
+	if hud_hidden or not is_unlocked(id):
+		return false
+	var notebook_open := notebook != null and notebook.visible
+	match id:
+		"pense_bete":
+			return not post_it.lines_empty()
+		"ephemeride", "fiche":
+			return notebook_open or float(_flash.get(id, 0.0)) > 0.0
+	return true
+
+
+func _node_of(id: String) -> CanvasItem:
+	match id:
+		"ephemeride":
+			return ephemeride
+		"pense_bete":
+			return post_it
+		"fiche":
+			return gauge_card
+	return null
+
+
+func _update_hud(delta: float) -> void:
+	for id: String in _flash.keys():
+		_flash[id] = float(_flash[id]) - delta
+		if float(_flash[id]) <= 0.0:
+			_flash.erase(id)
+	for id in HUD_IDS:
+		var want := wants(id)
+		if id == "defi":
+			secret_post_it.muted = not want  # il attend qu'on puisse le montrer
+			continue
+		var c := _node_of(id)
+		if c == null or bool(_shown.get(id, not want)) == want and c.visible == want:
+			_shown[id] = want
+			continue
+		_shown[id] = want
+		if want:
+			UiMotion.enter(c)
+		else:
+			UiMotion.leave(c)
+	action_list.visible = not hud_hidden
 
 
 ## La colonne de droite : la fiche cartonnée descend quand le pense-bête s'allonge (pas de chevauchement).
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_update_hud(delta)
 	var top := maxf(CARD_TOP, post_it.offset_bottom + STACK_GAP)
 	if not is_equal_approx(top, gauge_card.offset_top):
 		var h := gauge_card.size.y

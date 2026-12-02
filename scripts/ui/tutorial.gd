@@ -77,6 +77,8 @@ func _go(i: int) -> void:
 		finish()
 		return
 	Log.info("tutoriel", "Étape : %s" % step().get("id", ""))
+	if str(step().get("ui", "")) != "":
+		Interface.unlock(str(step()["ui"]))  # l'élément arrive à l'écran quand on l'explique (ticket #260)
 	_card.queue_redraw()
 
 
@@ -91,6 +93,7 @@ func finish() -> void:
 	cfg.load(Controls.SETTINGS)
 	cfg.set_value("tutoriel", "fait", true)
 	cfg.save(Controls.SETTINGS)
+	Interface.unlock_all()  # tuto fini ou passé : toute l'interface (ticket #260)
 	Log.info("tutoriel", "Tutoriel fini")
 
 
