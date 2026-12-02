@@ -284,7 +284,7 @@ func _hide_title() -> void:
 
 ## Le plan large, de haut : les deux files arrêtées au carrefour, jusqu'au bout de la route.
 func _shot_large() -> void:
-	_shot(Vector3(ROAD_X + 7.5, 6.5, STOP_Z + QUEUE * QUEUE_GAP + 2.0), Vector3(Village.ROAD_X - 0.5, 0.0, STOP_Z - 1.0))
+	_shot(Vector3(Village.ROAD_X + 3.5, 5.5, Village.ROAD_Z - 4.5), Vector3(Village.ROAD_X, 0.0, STOP_Z + 9.0))  # au-dessus du carrefour, face à la file
 
 
 ## Un plan fixe : la caméra là, qui regarde ça.
