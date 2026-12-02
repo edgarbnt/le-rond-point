@@ -208,8 +208,8 @@ static func recipe(kind: String) -> Dictionary:
 				"amorti": 1.0, "taille": Vector2(0.7, 1.1), "couleurs": [Palette.PAPER, Palette.WHITE, Palette.FOLDERS[0]],
 				"tourne": true}
 		"encre":  # l'encre qui gicle du tampon
-			return {"nombre": 14, "vie": 0.4, "vitesse": Vector2(1.2, 2.8), "dispersion": 70.0, "gravite": -9.0,
-				"amorti": 0.0, "taille": Vector2(0.5, 1.2), "couleurs": [Palette.STAMP_INK]}
+			return {"nombre": 18, "vie": 0.5, "vitesse": Vector2(1.4, 3.0), "dispersion": 75.0, "gravite": -9.0,
+				"amorti": 0.0, "taille": Vector2(0.7, 1.4), "couleurs": [Palette.STAMP_INK]}
 		"etincelles":  # un choc : de petits traits jaunes et orange
 			return {"nombre": 12, "vie": 0.3, "vitesse": Vector2(2.0, 4.0), "dispersion": 180.0, "gravite": -4.0,
 				"amorti": 0.0, "taille": Vector2(0.7, 1.2), "couleurs": [Palette.YELLOW, Palette.ORANGE, Palette.WHITE],
@@ -332,10 +332,10 @@ static func _mesh(kind: String) -> Mesh:
 			m = b
 		"encre":
 			var b := BoxMesh.new()
-			b.size = Vector3.ONE * 0.035
+			b.size = Vector3.ONE * 0.06
 			m = b
 		"coeurs":
-			m = heart_mesh(0.14)
+			m = heart_mesh(0.2)
 		"questions":
 			var t := TextMesh.new()
 			t.text = "?"

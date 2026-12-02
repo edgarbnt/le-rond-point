@@ -715,10 +715,21 @@ func _rpc_feel(event: String, peer: int, id: String, at: Vector3, extra: int) ->
 		"donner", "refuser", "montrer":  # on tend la feuille ; l'habitant est content (cœurs) ou perplexe (« ? »)
 			if model != null:
 				model.play_gesture("tendre")
+			var beside := at + _screen_left() * 0.5 - Vector3.UP * 0.35  # à côté de la tête : la bulle est au-dessus
 			if event == "donner":
-				Feel.burst("coeurs", at, Color(0, 0, 0, 0), 0.25)
+				Feel.burst("coeurs", beside, Color(0, 0, 0, 0), 0.25)
 			elif event == "refuser":
-				Feel.burst("questions", at, Color(0, 0, 0, 0), 0.25)
+				Feel.burst("questions", beside, Color(0, 0, 0, 0), 0.25)
+
+
+## La gauche de l'écran de cet ordinateur, à plat (la bulle d'un habitant part vers la droite de sa tête).
+func _screen_left() -> Vector3:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return Vector3.LEFT
+	var left := -cam.global_basis.x
+	left.y = 0.0
+	return left.normalized() if left.length() > 0.01 else Vector3.LEFT
 
 
 ## Le sol (ou le bureau) sous un objet qu'on vient de poser : là où il va toucher.
