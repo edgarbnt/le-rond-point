@@ -59,7 +59,7 @@ func label_text() -> String:
 
 
 func count_text() -> String:
-	return "%d/%d" % [colors.size(), COMFORT] + ("   [V] lire" if readable else "")
+	return "%d/%d" % [colors.size(), COMFORT]  # (« [V] Lire » est dans la liste des actions, ticket #258)
 
 
 func _relayout() -> void:

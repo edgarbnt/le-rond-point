@@ -29,7 +29,10 @@ var _last_velocity := Vector3.ZERO
 var _topple_cooldown := 0.0
 var _panic_time := 0.0
 var _expression_before := ""
-var _label := ""  ## texte de l'étiquette affichée par ces mains (pour ne cacher que la nôtre)
+var actions: Array[InteractionAction] = []  ## ce que le joueur local peut faire maintenant (ticket #258)
+var marker: TargetMarker  ## la cible de l'action principale, dans le monde (joueur local)
+var _rows: Array[Dictionary] = []
+var _front := -1  ## l'habitant regardé (hystérésis)
 var _readable := false
 var _colors: Array = []
 
@@ -42,6 +45,9 @@ func _ready() -> void:
 	player = get_parent() as Player
 	preview = AimPreview.new()
 	add_child(preview)
+	if player != null and player.is_local():
+		marker = TargetMarker.new()
+		add_child(marker)
 
 
 func _physics_process(delta: float) -> void:
@@ -68,49 +74,146 @@ func _physics_process(delta: float) -> void:
 		aiming = false
 		preview.hide_arc()
 		target = null
-		_show("", "")
+		_publish([], null, "")
+		return
+	if in_game():  # mini-jeu sur la feuille : la liste dit quoi faire
+		_publish(_game_actions(), null, "")
 		return
 	_update_aim(props, held, delta)
-	target = props.best_target(player)
+	_refresh_actions(props, held)
+
+
+# ---------------------------------------------------------------- la liste des actions (ticket #258)
+
+## Ce que le joueur peut faire ici, maintenant : toutes les actions candidates, puis Interactions.resolve (une touche
+## par action, ordre stable). L'interface les affiche en bas à droite ; un appui exécute celle de sa touche.
+## Priorités (en cas de même touche) : se lever 100 · glisser 90 · postes 80 · donner 70 · prendre 65 · parler 60
+## (parler passe alors sur T) · s'asseoir 50.
+func _refresh_actions(props: Props, held: Dictionary) -> void:
+	var stack: Array[Prop] = held["pile"]
 	var top: Prop = stack.back() if not stack.is_empty() else held["outil"]
 	var seated := props.chair_of(player.peer_id) != null
+	var c: Array[InteractionAction] = []
+	if aiming or forced_power >= 0.0:
+		if top != null:
+			var t := InteractionAction.make("lancer", "Lancer : relâcher", "throw", 100, "souffle", Callable())
+			c.append(t)
+		_publish(c, null, "")
+		return
+	_pick_target(props)
 	var front := _npc_in_front() if not seated else -1
 	post_to = _mailbox_near(stack) if not seated else -1
-	give_to = front if post_to < 0 and not stack.is_empty() and stack.back().is_document() else -1
-	talk_to = front if give_to < 0 and target == null and Conversations.current() != null \
-		and Conversations.can_talk(_village_npc(front)) else -1
-	if seated and not aiming:
-		_show("Se lever", "interact")
-	elif target != null and target.kind == "chaise" and not aiming:
-		_show("S'asseoir", "interact")
-	elif (aiming or forced_power >= 0.0) and top != null:
-		_show("Lancer " + top.display_name(), "throw")
-	elif post_to >= 0 and not aiming:  # ticket #234 : glisser le projet dans la boîte aux lettres d'une maison
-		_show("Glisser dans la boîte aux lettres", "interact")
-	elif not _station().is_empty() and not aiming:  # le bureau de vote (ticket #79)
-		_show(str(_station()["texte"]), "interact")
-	elif give_to >= 0 and not aiming:
-		_show("Donner " + top.display_name() + " à " + _npc_name(give_to), "interact")
-	elif talk_to >= 0 and not aiming:
-		_show(Conversations.talk_label(_village_npc(talk_to)), "interact")
-	elif target != null:
-		_show("Prendre " + target.display_name(), "interact")
-	elif top != null and top.kind == "tampon":  # seul en main, le tampon : on peut tamponner (le reste se pose avec F)
-		_show("Tamponner", "use")
-	elif top != null:
-		_show("Poser " + top.display_name(), "drop")
-	else:
-		_show("", "")
+	give_to = front if not stack.is_empty() and stack.back().is_document() else -1
+	talk_to = front if Conversations.current() != null and Conversations.can_talk(_village_npc(front)) else -1
+	var marked: Node3D = null
+	var marked_name := ""
+	if seated:
+		c.append(InteractionAction.make("se_lever", "Se lever", "interact", 100, "pop", func() -> void: props.request_stand()))
+	if post_to >= 0:
+		c.append(InteractionAction.make("glisser", "Glisser %s dans la boîte aux lettres" % top.display_name(), "interact", 90, "papier",
+			func() -> void: props.request_post(post_to)))
+	var stations := _stations()
+	for i in stations.size():
+		var st: Dictionary = stations[i]
+		var node: Node = st["noeud"]
+		var what := str(st["action"])
+		c.append(InteractionAction.make("poste:" + what, str(st["texte"]), "interact", 80 - i, "pop",
+			func() -> void: node.call("request", what)))
+	if give_to >= 0 and QuestEngine.current() != null:
+		var doc_id := top.prop_id
+		var to := give_to
+		c.append(InteractionAction.make("donner", "Donner %s à %s" % [top.display_name(), _npc_name(give_to)], "interact", 70, "coeurs",
+			func() -> void: QuestEngine.current().request_give(doc_id, to)))
+	if talk_to >= 0:
+		var who := talk_to
+		var talk := InteractionAction.make("parler", Conversations.talk_label(_village_npc(talk_to)), "interact", 60, "bulle",
+			func() -> void: Conversations.current().request_talk(who))
+		talk.fallback_input = "use"  # (avec un document en main, E sert à le donner : on parle avec T)
+		c.append(talk)
+	if front >= 0:
+		marked = _village_npc(front)
+		marked_name = _npc_name(front) if _npc_name(front) != "cet habitant" else ""
+	if target != null and not seated:
+		var id := target.prop_id
+		if target.kind == "chaise":
+			c.append(InteractionAction.make("s_asseoir", "S'asseoir", "interact", 50, "pop", func() -> void: props.request_sit(id)))
+		else:
+			c.append(InteractionAction.make("prendre", "Prendre " + target.display_name(), "interact", 65, "pop",
+				func() -> void: props.request_pick(id)))
+		if marked == null:
+			marked = target
+	if Interface.shown_document() != null:
+		var fill := _game_label(props)
+		if fill != "":
+			c.append(InteractionAction.make("remplir", fill, "use", 45, "encre", func() -> void: start_game(props)))
+		c.append(InteractionAction.make("ranger", "Ranger la feuille", "examine", 40, "papier", func() -> void: toggle_document(props)))
+	elif not stack.is_empty() and stack.back().is_document():
+		c.append(InteractionAction.make("lire", "Lire la feuille", "examine", 40, "papier",
+			func() -> void: toggle_document(props)))
+	if _holds_stamp(props) and Interface.shown_document() == null:
+		c.append(InteractionAction.make("tamponner", "Tamponner", "use", 30, "encre", func() -> void: stamp_now()))
+	if top != null and not seated:
+		# ce qu'on porte est dans « Dans les bras » : des verbes courts (ticket #258)
+		c.append(InteractionAction.make("poser", "Poser", "drop", 20, "poussiere", func() -> void: props.request_drop()))
+		var throw := InteractionAction.make("viser", "Lancer", "throw", 20, "souffle", func() -> void:
+			aiming = true
+			charge = 0.0)
+		throw.hold = true
+		c.append(throw)
+	_publish(c, marked, marked_name)
 
 
-func _show(text: String, action: String) -> void:
-	if text == _label:
-		return
-	if text == "":
-		Interface.hide_action()
-	else:
-		Interface.show_action(text, action)
-	_label = text
+## Les actions d'un mini-jeu de document en cours (ticket #60) : ce qu'il faut faire, et comment ranger la feuille.
+func _game_actions() -> Array[InteractionAction]:
+	var c: Array[InteractionAction] = []
+	match str(game.get("kind", "")):
+		"signature":
+			c.append(InteractionAction.make("signer", "Signer (relâcher)", "use", 50, "encre", Callable()))
+		"tampon":
+			c.append(InteractionAction.make("abattre", "Tamponner", "use", 50, "encre", Callable()))
+		"champ":
+			c.append(InteractionAction.make("choisir", "Écrire", "use", 50, "papier", Callable()))
+	c.append(InteractionAction.make("ranger", "Ranger la feuille", "examine", 40, "papier", Callable()))
+	return c
+
+
+func _publish(candidates: Array[InteractionAction], marked: Node3D, marked_name: String) -> void:
+	actions = Interactions.resolve(candidates)
+	var rows := Interactions.to_rows(actions)
+	if rows != _rows:
+		_rows = rows
+		Interface.set_actions(rows)
+	if marker != null:
+		marker.show_target(marked if not actions.is_empty() else null, marked_name)
+
+
+## L'objet à prendre, avec hystérésis : on garde la cible tant qu'une autre n'est pas nettement plus proche.
+func _pick_target(props: Props) -> void:
+	var best := props.best_target(player)
+	if target != null and is_instance_valid(target) and best != target and not target.is_carried():
+		var point := player.global_position + player.forward() * Props.PICK_AHEAD
+		var d_prev := Vector2(target.global_position.x - point.x, target.global_position.z - point.z).length()
+		var d_best := Vector2(best.global_position.x - point.x, best.global_position.z - point.z).length() if best != null else -1.0
+		if d_prev < Props.PICK_REACH and Interactions.keep_target(d_prev, d_best):
+			return
+	target = best
+
+
+## Le libellé du mini-jeu qu'on peut commencer sur la feuille ouverte avec l'outil tenu, ou "" (même règle que
+## start_game, sans rien commencer).
+func _game_label(props: Props) -> String:
+	var doc := Interface.shown_document()
+	var tool: Prop = props.carried_by(player.peer_id)["outil"]
+	if doc == null or tool == null:
+		return ""
+	if tool.kind == "tampon":
+		return "Tamponner la feuille" if Documents.stamp_box(doc.doc_type, doc.boxes, tool.stamp_kind) != "" else ""
+	if tool.kind == "stylo":
+		for cs: Dictionary in Documents.get_type(doc.doc_type).get("cases", []):
+			var empty: bool = (doc.boxes.get(cs["id"], {}) as Dictionary).get("etat", "vide") == "vide"
+			if empty and cs["type"] in ["signature", "champ", "date"]:
+				return "Remplir la feuille au stylo"
+	return ""
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -123,58 +226,37 @@ func _unhandled_input(event: InputEvent) -> void:
 		_game_input(event, props)
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("use") and Interface.shown_document() != null and start_game(props):
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("examine"):
-		toggle_document(props)
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("use") and _holds_stamp(props):
-		stamp_now()
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("throw") and _top(props) != null:
-		aiming = true
-		charge = 0.0
-		get_viewport().set_input_as_handled()
-	elif event.is_action_released("throw") and aiming:
+	if event.is_action_released("throw") and aiming:
 		throw_now(ThrowMath.power(charge))
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("interact") and props.chair_of(player.peer_id) != null:
-		props.request_stand()
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("interact") and post_to >= 0:
-		props.request_post(post_to)
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("interact") and not _station().is_empty():
-		var st := _station()
-		(st["noeud"] as Node).call("request", str(st["action"]))
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("interact") and give_to >= 0 and QuestEngine.current() != null:
-		QuestEngine.current().request_give(_top(props).prop_id, give_to)
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("interact") and talk_to >= 0:
-		Conversations.current().request_talk(talk_to)
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("interact") and target != null and target.kind == "chaise":
-		props.request_sit(target.prop_id)
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("interact") and target != null:
-		props.request_pick(target.prop_id)
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("drop"):
-		props.request_drop()
+		return
+	if event.is_pressed() and not event.is_echo():
+		_refresh_actions(props, props.carried_by(player.peer_id))  # la liste de cet instant (pas celle de l'image d'avant)
+	var a := Interactions.for_event(actions, event)
+	if a != null and a.run.is_valid():
+		Log.info("actions", "%s (joueur %d)" % [a.describe(), player.peer_id])
+		a.run.call()
 		get_viewport().set_input_as_handled()
 
 
-## Ce que le joueur peut faire à un poste du décor (bureau de vote #79, ramette #38) : {texte, action, noeud} ou {}.
-func _station() -> Dictionary:
+## Ce que le joueur peut faire aux postes du décor (bureau de vote #79, ramette #38, véhicules, charges…) :
+## [{texte, action, noeud}], du plus proche au plus lointain des postes qui répondent.
+func _stations() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	if player == null:
-		return {}
+		return out
 	for n in get_tree().get_nodes_in_group("station"):
 		var p: Dictionary = n.call("prompt_for", player)
 		if not p.is_empty():
 			p["noeud"] = n
-			return p
-	return {}
+			out.append(p)
+	return out
+
+
+## Le premier poste qui répond (compatibilité : captures et tests), ou {}.
+func _station() -> Dictionary:
+	var all := _stations()
+	return all[0] if not all.is_empty() else {}
 
 
 # ---------------------------------------------------------------- remettre un document (ticket #61)
@@ -214,13 +296,19 @@ func _npc_in_front() -> int:
 	var fwd := player.forward()
 	var best := -1
 	var best_d := GIVE_REACH
+	var prev_d := -1.0
 	for i in village.all_npcs.size():
 		var to := village.all_npcs[i].global_position - player.global_position
 		to.y = 0.0
 		var d := to.length()
+		if d < GIVE_REACH and d > 0.01 and i == _front and fwd.dot(to / d) > 0.3:
+			prev_d = d  # celui qu'on regardait : gardé un peu plus largement (hystérésis, ticket #258)
 		if d < best_d and d > 0.01 and fwd.dot(to / d) > 0.5:  # un PNJ qui a un rôle, ou un habitant (ticket #78)
 			best = i
 			best_d = d
+	if best != _front and Interactions.keep_target(prev_d, best_d if best >= 0 else -1.0):
+		return _front
+	_front = best
 	return best
 
 

@@ -1,0 +1,137 @@
+class_name ActionList
+extends Control
+## La liste des actions possibles, en bas à droite (docs/systemes/01-interactions.md, ticket #258 ; référence : GTA).
+## Une ligne par action : la touche (clavier ou manette, selon le dernier appareil utilisé) et le verbe, sur une
+## étiquette Dymo (planche de DA). Ordre stable (par touche) ; une ligne qui arrive glisse depuis la droite, une ligne
+## qui part s'efface (UiMotion) ; une action grisée dit pourquoi ; une action à maintenir le dit.
+##
+##   action_list.set_rows([{"id": "prendre", "texte": "Prendre le projet", "touche": "interact"}, …])
+
+const BG := Color("1b1b1d")
+const BG_OFF := Color("4a4a4e")
+const FG := Color("f4f4f4")
+const FG_OFF := Color("b9b9bd")
+const FONT_SIZE := 15
+const LETTER_SPACING := 1.3
+const PAD := Vector2(14, 7)
+const ROW_H := 32.0
+const GAP := 8.0
+const MARGIN := Vector2(26, 26)  ## distance au coin bas droit de l'écran
+const MAX_WIDTH := 0.36  ## une ligne ne dépasse pas ce morceau de la largeur de l'écran (le texte s'abrège : « … »)
+const SLIDE := Vector2(0, 10)  ## une ligne arrive d'un peu plus bas (jamais hors de l'écran)
+const PAD_NAMES := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
+	JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB"}
+
+var using_gamepad := false
+var avoid: Array[Control] = []  ## éléments à ne jamais recouvrir (la feuille ouverte) : la liste passe alors à gauche
+var rows: Array[Dictionary] = []  ## ce qui est affiché (voir Interactions.to_rows)
+var _lines := {}  ## clé de ligne -> ActionRow
+
+
+func _init() -> void:
+	name = "ListeActions"
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UiAudit.mark(self, UiAudit.GROUP)  # chaque ligne est vérifiée à part
+
+
+## Affiche ces actions (dans cet ordre). Les lignes inchangées ne bougent pas.
+func set_rows(new_rows: Array) -> void:
+	rows.assign(new_rows)
+	var wanted := {}
+	for r: Dictionary in rows:
+		wanted[_key_of(r)] = r
+	for k: String in _lines.keys():
+		if not wanted.has(k):
+			var gone: ActionRow = _lines[k]
+			_lines.erase(k)
+			UiAudit.mark(gone, UiAudit.IGNORED)  # elle s'efface : elle ne compte plus (une autre prend sa place)
+			UiMotion.leave(gone, true, SLIDE, true)
+	for k: String in wanted:
+		if not _lines.has(k):
+			var line := ActionRow.new()
+			line.list = self
+			line.data = wanted[k]
+			add_child(line)
+			_lines[k] = line
+			line.refresh()
+			_layout()
+			UiMotion.enter(line, SLIDE, true)
+	_layout()
+
+
+func _key_of(r: Dictionary) -> String:
+	return "%s|%s|%s|%s" % [r.get("id", ""), r.get("touche", ""), r.get("texte", ""), r.get("actif", true)]
+
+
+func _process(_delta: float) -> void:
+	if not _lines.is_empty():
+		_layout()
+
+
+## Les lignes, de haut en bas dans l'ordre de `rows`, collées au coin bas droit.
+func _layout() -> void:
+	var screen := get_viewport_rect().size if is_inside_tree() else Vector2(1280, 720)
+	var shown: Array[ActionRow] = []
+	for r in rows:
+		var line: ActionRow = _lines.get(_key_of(r))
+		if line != null:
+			shown.append(line)
+	var top := screen.y - MARGIN.y - shown.size() * ROW_H - maxf(shown.size() - 1, 0) * GAP
+	var widest := 0.0
+	for line in shown:
+		widest = maxf(widest, line.natural_width)
+	var block := Rect2(screen.x - MARGIN.x - widest, top - GAP, widest, screen.y - top)
+	var left := false  # en bas à droite, sauf si cela recouvrirait un élément à éviter : alors en bas à gauche
+	var room := 0.0  # à gauche : la place libre jusqu'à l'élément évité
+	for c in avoid:
+		if c != null and c.is_visible_in_tree() and c.modulate.a > 0.05 and c.get_global_rect().intersects(block):
+			left = true
+			var r := c.get_global_rect()
+			room = r.position.x - MARGIN.x - 10.0 if room <= 0.0 else minf(room, r.position.x - MARGIN.x - 10.0)
+	for line in shown:
+		if not is_equal_approx(line.max_px, room):
+			line.max_px = room
+			line.refresh()
+	var y := top
+	for line in shown:
+		var x := MARGIN.x if left else screen.x - MARGIN.x - line.size.x
+		line.position = Vector2(x, y) + UiMotion.offset(line)
+		y += ROW_H + GAP
+
+
+func _input(event: InputEvent) -> void:
+	var pad := event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.4)
+	var keys := event is InputEventKey or event is InputEventMouseButton
+	if (pad and not using_gamepad) or (keys and using_gamepad):
+		using_gamepad = pad
+		for line: ActionRow in _lines.values():
+			line.refresh()
+
+
+## Le nom de la touche d'une action, pour l'appareil utilisé (touche physique traduite selon la disposition).
+static func key_name(action: String, gamepad: bool) -> String:
+	for ev in InputMap.action_get_events(action) if InputMap.has_action(action) else []:
+		if gamepad and ev is InputEventJoypadButton:
+			return PAD_NAMES.get((ev as InputEventJoypadButton).button_index, str((ev as InputEventJoypadButton).button_index))
+		if not gamepad and ev is InputEventKey:
+			var phys := (ev as InputEventKey).physical_keycode
+			var t := ""
+			if DisplayServer.get_name() != "headless":  # sans écran, pas de disposition de clavier
+				t = OS.get_keycode_string(DisplayServer.keyboard_get_label_from_physical(phys)).to_upper()
+			return t if t != "" else OS.get_keycode_string(phys).to_upper()
+	return "?"
+
+
+static func spaced_width(t: String, font: Font) -> float:
+	var w := 0.0
+	for ch in t:
+		w += font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + LETTER_SPACING
+	return w
+
+
+static func draw_spaced(c: CanvasItem, font: Font, t: String, pos: Vector2, color: Color) -> void:
+	var x := pos.x
+	for ch in t:
+		c.draw_string(font, Vector2(x, pos.y), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+		x += font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + LETTER_SPACING
