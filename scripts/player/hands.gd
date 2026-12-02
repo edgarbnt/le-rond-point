@@ -96,7 +96,7 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 	var c: Array[InteractionAction] = []
 	if aiming or forced_power >= 0.0:
 		if top != null:
-			var t := InteractionAction.make("lancer", "Lancer " + top.display_name() + " : relâcher", "throw", 100, "souffle", Callable())
+			var t := InteractionAction.make("lancer", "Lancer : relâcher", "throw", 100, "souffle", Callable())
 			c.append(t)
 		_publish(c, null, "")
 		return
@@ -148,13 +148,14 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 			c.append(InteractionAction.make("remplir", fill, "use", 45, "encre", func() -> void: start_game(props)))
 		c.append(InteractionAction.make("ranger", "Ranger la feuille", "examine", 40, "papier", func() -> void: toggle_document(props)))
 	elif not stack.is_empty() and stack.back().is_document():
-		c.append(InteractionAction.make("lire", "Lire " + stack.back().display_name(), "examine", 40, "papier",
+		c.append(InteractionAction.make("lire", "Lire la feuille", "examine", 40, "papier",
 			func() -> void: toggle_document(props)))
 	if _holds_stamp(props) and Interface.shown_document() == null:
 		c.append(InteractionAction.make("tamponner", "Tamponner", "use", 30, "encre", func() -> void: stamp_now()))
 	if top != null and not seated:
-		c.append(InteractionAction.make("poser", "Poser " + top.display_name(), "drop", 20, "poussiere", func() -> void: props.request_drop()))
-		var throw := InteractionAction.make("viser", "Lancer " + top.display_name(), "throw", 20, "souffle", func() -> void:
+		# ce qu'on porte est dans « Dans les bras » : des verbes courts (ticket #258)
+		c.append(InteractionAction.make("poser", "Poser", "drop", 20, "poussiere", func() -> void: props.request_drop()))
+		var throw := InteractionAction.make("viser", "Lancer", "throw", 20, "souffle", func() -> void:
 			aiming = true
 			charge = 0.0)
 		throw.hold = true

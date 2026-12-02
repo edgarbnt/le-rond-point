@@ -11,12 +11,13 @@ const BG := Color("1b1b1d")
 const BG_OFF := Color("4a4a4e")
 const FG := Color("f4f4f4")
 const FG_OFF := Color("b9b9bd")
-const FONT_SIZE := 17
-const LETTER_SPACING := 1.8
+const FONT_SIZE := 15
+const LETTER_SPACING := 1.3
 const PAD := Vector2(14, 7)
-const ROW_H := 36.0
+const ROW_H := 32.0
 const GAP := 8.0
 const MARGIN := Vector2(26, 26)  ## distance au coin bas droit de l'écran
+const MAX_WIDTH := 0.36  ## une ligne ne dépasse pas ce morceau de la largeur de l'écran (le texte s'abrège : « … »)
 const SLIDE := Vector2(28, 0)  ## une ligne arrive de la droite
 const PAD_NAMES := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
 	JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB"}

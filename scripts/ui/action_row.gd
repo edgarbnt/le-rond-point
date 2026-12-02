@@ -22,6 +22,10 @@ func refresh() -> void:
 		text += " · " + str(data["raison"]).to_upper()
 	var font := Fonts.mono_bold()
 	var key_w := ActionList.spaced_width(key_text, font) + 12.0
+	var screen_w := get_viewport_rect().size.x if is_inside_tree() else 1280.0
+	var room := screen_w * ActionList.MAX_WIDTH - ActionList.PAD.x * 2.0 - key_w - 10.0
+	while text.length() > 4 and ActionList.spaced_width(text, font) > room:  # trop long : abrégé, jamais sur le reste
+		text = text.left(text.length() - 2).strip_edges() + "…"
 	size = Vector2(ActionList.PAD.x * 2.0 + key_w + 10.0 + ActionList.spaced_width(text, font), ActionList.ROW_H)
 	pivot_offset = size / 2.0
 	rotation = deg_to_rad(-0.5 if get_index() % 2 == 0 else 0.4)
@@ -38,7 +42,7 @@ func _draw() -> void:
 		draw_rect(Rect2(r.position + Vector2(-i, 3 + i * 0.5), r.size + Vector2(i * 2, 0)), Color(0, 0, 0, 0.09))
 	draw_rect(r, bg)
 	draw_line(Vector2(2, 1), Vector2(size.x - 2, 1), Color(1, 1, 1, 0.12), 1.0)  # ruban en relief
-	var baseline := ActionList.PAD.y + 16.0
+	var baseline := ActionList.PAD.y + 14.0
 	var key_w := ActionList.spaced_width(key_text, font) + 12.0
 	draw_rect(Rect2(ActionList.PAD.x, ActionList.PAD.y, key_w, size.y - ActionList.PAD.y * 2.0), fg)
 	ActionList.draw_spaced(self, font, key_text, Vector2(ActionList.PAD.x + 6.0, baseline), bg)
