@@ -3,6 +3,11 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · Le tracteur renverse au lieu de traverser (ticket #235)
+
+- Le tracteur du comptage (position fixée par l'heure) ne s'arrête pas : un joueur sur son passage est poussé sur le bas-côté, renversé, avec un coup de klaxon.
+- Test ajouté. 297 tests, 0 échec ; Coop : OK ; Chapitre 1 : OK.
+
 ## 01/12/2026 · La cinématique : voir le bouchon (ticket #218)
 
 **Retour de l'auteur** : « on comprend pas ce qui se passe, ni qu'ils sont arrêtés à un carrefour ; il faudrait les
