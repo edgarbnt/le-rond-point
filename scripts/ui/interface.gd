@@ -2,9 +2,9 @@ class_name Interface
 extends CanvasLayer
 ## Interface « papeterie administrative » posée sur le jeu (planche de DA, section 3) :
 ## éphéméride (date, heure, guichet), fiche cartonnée (budget, popularité), post-it du pense-bête,
-## étiquette Dymo de l'action possible.
+## liste des actions possibles en bas à droite (étiquettes Dymo, ticket #258).
 ##
-##   Interface.show_action("Remettre le plan de situation")   puis   Interface.hide_action()
+##   Interface.set_actions(Interactions.to_rows(actions))   (voir player/hands.gd)
 
 var ephemeride: Ephemeride
 var notebook: Notebook  ## le carnet (J), ticket #127
@@ -12,18 +12,23 @@ var gauge_card: GaugeCard
 var post_it: PostIt
 var ellipse_card: EllipseCard
 var secret_post_it: SecretPostIt
-var action_label: ActionLabel
+var action_list: ActionList  ## la liste des actions possibles (ticket #258)
 var arms_indicator: ArmsIndicator
 var document_view: DocumentView
 const CARD_TOP := 281.0  ## la fiche cartonnée, sous le pense-bête…
 const STACK_GAP := 16.0  ## … et jamais dessus quand le pense-bête s'allonge (ticket #253)
 
 
-## Affiche l'étiquette d'action (sur l'interface de cet ordinateur), avec la touche de l'action d'entrée.
-static func show_action(text: String, input_action := "interact") -> void:
+## La liste des actions possibles (sur l'interface de cet ordinateur) : voir Interactions.to_rows.
+static func set_actions(rows: Array[Dictionary]) -> void:
 	var ui := _current()
 	if ui != null:
-		ui.action_label.show_action(text, input_action)
+		ui.action_list.set_rows(rows)
+
+
+## Une seule action affichée (captures : --action=…).
+static func show_action(text: String, input_action := "interact") -> void:
+	set_actions([{"id": "capture", "texte": text, "touche": input_action}])
 
 
 ## Indicateur « Dans les bras » : couleurs des chemises portées, du bas vers le haut (vide : caché).
@@ -36,9 +41,7 @@ static func set_arms(colors: Array, readable := false) -> void:
 
 
 static func hide_action() -> void:
-	var ui := _current()
-	if ui != null:
-		ui.action_label.hide_action()
+	set_actions([])
 
 
 ## Vue rapprochée d'un document (null : la ranger).
@@ -98,8 +101,8 @@ func _init() -> void:
 	add_child(post_it)
 	gauge_card = GaugeCard.new()
 	add_child(gauge_card)
-	action_label = ActionLabel.new()
-	add_child(action_label)
+	action_list = ActionList.new()
+	add_child(action_list)
 	arms_indicator = ArmsIndicator.new()
 	add_child(arms_indicator)
 	document_view = DocumentView.new()

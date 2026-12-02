@@ -519,7 +519,7 @@ func _play_cinematic(me: Player) -> void:
 	cinematic = Cinematic.new()
 	add_child(cinematic)
 	me.frozen = true
-	var hud: Array[Control] = [interface.post_it, interface.gauge_card, interface.ephemeride, interface.action_label]
+	var hud: Array[Control] = [interface.post_it, interface.gauge_card, interface.ephemeride, interface.action_list]
 	for c in hud:
 		c.visible = false
 	interface.arms_indicator.suppressed = true
