@@ -299,6 +299,11 @@ func _press(input_action: String) -> bool:
 	if _t - _last_press < PRESS_GAP:
 		return false
 	_last_press = _t
+	var hands := player.get_node_or_null("Mains") as Hands if player != null else null
+	if hands != null:  # à qui il s'adresse : sa réponse, même un peu plus tard, est demandée
+		for a in hands.actions:
+			if a.enabled and a.key == input_action and a.target != null and is_instance_valid(a.target):
+				_addressed[a.target] = _t
 	for pressed in [true, false]:
 		var ev := InputEventAction.new()
 		ev.action = input_action
@@ -412,6 +417,12 @@ func _flat(at: Vector3) -> float:
 
 
 ## Le bruit du monde (ticket #276) : chaque nouvelle bulle d'un habitant, demandée ou non, répétée ou non.
+var _addressed := {}  ## habitant -> instant où il lui a parlé, donné, montré quelque chose
+const ADDRESSED_FOR := 20.0  ## (sa réponse attend parfois la fin de sa phrase en cours)
+var _hint_seen := ""
+var _hint_t := -INF  ## le dernier indice (la secrétaire l'annonce : « Un indice : »)
+
+
 func _listen() -> void:
 	var d := Dialogue.current()
 	if d == null:
@@ -422,11 +433,15 @@ func _listen() -> void:
 		if not is_instance_valid(b) or _heard.has(b.get_instance_id()) or sp == player:
 			continue
 		_heard[b.get_instance_id()] = true
-		var asked := (focus != null and focus.is_open()) or _t - _last_press < 4.0
+		var asked := (focus != null and focus.is_open()) or _t - _last_press < 4.0 \
+			or (_addressed.has(sp) and _t - float(_addressed[sp]) < ADDRESSED_FOR)
 		var q := QuestEngine.current()
+		if q != null and q.last_hint != _hint_seen:
+			_hint_seen = q.last_hint
+			_hint_t = _t
 		# une conséquence de ce qu'il vient de faire (« Le rond-point est adopté ! », le merci d'une quête finie) ou un
 		# indice (il piétine : c'est l'aide prévue) : demandé, en somme ; compté à part
-		var answer := q != null and chapter and (b.text == q.last_hint or _t - _progress_t < 8.0
+		var answer := q != null and chapter and (b.text == q.last_hint or _t - _hint_t < 10.0 or _t - _progress_t < 8.0
 			or _progress_signature(q) != _progress_key)
 		if not asked and answer:
 			_answers += 1
@@ -959,6 +974,8 @@ func _main_action() -> InteractionAction:
 			continue
 		if a.id == "glisser" and not _top_is_step_document():  # (il postait le projet au lieu de la convocation)
 			continue
+		if a.id == "donner" and not _side_titles.has(_goal_label) and not _top_is_step_document():
+			continue  # (il tendait une chemise orange à tout le village au lieu du projet : 137 s, essai du 03/12)
 		if best == null or _score(a) > _score(best):
 			best = a
 	return best
