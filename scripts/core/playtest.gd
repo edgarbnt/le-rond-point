@@ -75,6 +75,11 @@ func _physics_process(delta: float) -> void:
 		Log.info("essai", "à %.0f s : en (%.1f ; %.1f), commande %s, figé %s, conversation %s" % [_t, player.global_position.x,
 			player.global_position.z, player.forced_input, player.frozen, f != null and f.is_open()])
 	_listen()
+	var gesture := Gestures.current()
+	if gesture != null and gesture.active():  # un geste (fouiller, réparer…) : il le joue, comme un joueur, au clavier
+		_play_gesture(gesture, delta)
+		_progress_t += delta
+		return
 	if player.frozen:  # cinématique : on regarde (ce temps-là n'est pas un temps mort)
 		player.forced_input = Vector2.ZERO
 		_progress_t += delta
@@ -302,6 +307,46 @@ func _press(input_action: String) -> bool:
 	return true
 
 
+## Joue le geste en cours selon ses règles (de vraies touches, pas le raccourci des tests) : alterner ◀ ▶, suivre la
+## suite de touches, frapper au milieu de la mesure, maintenir jusqu'au milieu de la zone. (Essai du chapitre, #286 :
+## sans ça, « Fouiller les archives » le laissait figé.)
+func _play_gesture(g: Gestures, delta: float) -> void:
+	_gesture_cool -= delta
+	if _gesture_cool > 0.0:
+		return
+	var def := g.def
+	match str(def.get("type", "")):
+		"alterner":
+			_send("move_right" if g.last_side == "move_left" else "move_left", true, true)
+			_gesture_cool = 0.1
+		"sequence":
+			if g.seq_pos < g.seq.size():
+				_send(str(g.seq[g.seq_pos]), true, true)
+				_gesture_cool = 0.25
+		"marteler":
+			var tempo := float(def.get("tempo", 0.9))
+			if absf(Gestures.beat_cursor(g.t, tempo) - 0.5) < Gestures.HIT_WINDOW * 0.5:
+				_send("interact", true, true)
+				_gesture_cool = tempo * 0.6
+		"maintenir":
+			var zone: Array = def.get("zone", [0.6, 0.8])
+			if not g.holding:
+				_send("interact", true, false)
+				_gesture_cool = 0.05
+			elif g.progress >= (float(zone[0]) + float(zone[1])) / 2.0:
+				_send("interact", false, true)
+				_gesture_cool = 0.6
+
+
+func _send(input_action: String, down: bool, up: bool) -> void:
+	for pressed: bool in [true, false]:
+		if (pressed and down) or (not pressed and up):
+			var ev := InputEventAction.new()
+			ev.action = input_action
+			ev.pressed = pressed
+			Input.parse_input_event(ev)
+
+
 func _press_key(code: Key) -> void:
 	if _t - _last_press < PRESS_GAP:
 		return
@@ -416,7 +461,8 @@ const NEAR_GOAL := 2.2
 const TRY_TIME := 8.0  ## près d'une cible sans rien pouvoir y faire : il essaie ailleurs
 const RETRY_AFTER := 90.0  ## une cible essayée en vain : il y revient après ce temps
 const IDLE_LIMIT := 120.0  ## seuil du document 11-le-chapitre.md : jamais plus de 2 min sans progrès
-const NOT_THE_TASK: Array[String] = ["lancer", "viser", "lire", "poser", "se_lever", "s_asseoir", "prendre"]
+const NOT_THE_TASK: Array[String] = ["lancer", "viser", "lire", "poser", "se_lever", "s_asseoir", "prendre", "poste:photocopier"]
+var _gesture_cool := 0.0
 
 var chapter := false
 var _goal := Vector3.INF

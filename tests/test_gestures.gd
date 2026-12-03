@@ -96,3 +96,31 @@ func test_un_habitant_suit() -> String:
 	if not q.is_equal_approx(Vector2(8.7, 0)):
 		return "il s'arrête à 1,3 m derrière (%s)" % q
 	return "" if Sch.follow_step(Vector2(9, 0), Vector2(10, 0), 1.3, 2.0, 1.0) == Vector2(9, 0) else "assez près : il attend"
+
+
+## L'essai du chapitre (#286) : le joueur virtuel joue chaque geste au clavier, selon ses règles, jusqu'à le réussir.
+func test_le_joueur_virtuel_reussit_chaque_geste() -> String:
+	var g: Gestures = GestScript.new()
+	tree.root.add_child(g)
+	var bot: Playtest = preload("res://scripts/core/playtest.gd").new()
+	var defs := [{"type": "alterner", "coups": 12, "duree": 7.0}, {"type": "sequence", "touches": 4},
+		{"type": "marteler", "coups": 3, "tempo": 0.5}, {"type": "maintenir", "duree": 1.0, "zone": [0.6, 0.85]}]
+	var msg := ""
+	for d: Dictionary in defs:
+		var result := {"ok": false, "fini": false}
+		g.start(d, "Essai", "", func(ok: bool) -> void:
+			result["ok"] = ok
+			result["fini"] = true)
+		var waited := 0.0
+		while not result["fini"] and waited < 8.0:
+			var dt := 1.0 / 60.0
+			bot._play_gesture(g, dt)
+			await tree.process_frame
+			waited += tree.root.get_process_delta_time()
+		if not result["ok"]:
+			msg = "geste « %s » : %s" % [d["type"], "raté" if result["fini"] else "pas fini en 8 s"]
+			g.stop(false)
+			break
+	bot.free()
+	g.free()
+	return msg
