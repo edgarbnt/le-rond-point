@@ -95,6 +95,32 @@ func test_ephemeride_suit_l_heure_et_la_date() -> String:
 
 
 ## La liste des actions ne recouvre jamais « Dans les bras » (l'essai du chapitre les voyait se chevaucher, ticket #286).
+## L'essai du chapitre (#286) : une pile de feuilles fait « Dans les bras » presque aussi large que l'écran ; les lignes
+## ne peuvent plus se mettre à côté : elles passent au-dessus.
+func test_liste_d_actions_au_dessus_d_une_grosse_pile() -> String:
+	var p := _make()
+	var ui: CanvasLayer = p[1]
+	UI.unlock_all()
+	var pile: Array = []
+	for i in 40:
+		pile.append(Color.WHITE if i % 2 else Color.ORANGE)
+	UI.set_arms(pile, true)
+	UI.set_actions([
+		{"id": "a", "touche": "E", "texte": "Photocopier (6 exemplaires)"},
+		{"id": "b", "touche": "R", "texte": "Poser"},
+		{"id": "c", "touche": "F", "texte": "Lancer"},
+		{"id": "d", "touche": "V", "texte": "Lire la feuille"}])
+	await tree.create_timer(1.2).timeout
+	var r := UiAudit.audit(ui.get_viewport())
+	var msg := ""
+	for d: Dictionary in r.get("defauts", []):
+		msg = "défaut : " + str(d).left(200)
+	if msg == "" and ui.arms_indicator.size.x > 520.0:
+		msg = "« Dans les bras » large de %d px pour 40 feuilles (la pile doit s'entasser)" % ui.arms_indicator.size.x
+	_free(p)
+	return msg
+
+
 func test_liste_d_actions_a_cote_de_dans_les_bras() -> String:
 	var p := _make()
 	var ui: CanvasLayer = p[1]

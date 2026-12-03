@@ -103,6 +103,7 @@ func _layout() -> void:
 	# la place : les lignes s'abrègent pour s'arrêter avant chaque élément de ce côté (« Dans les bras » au centre, la
 	# feuille ouverte ; l'essai du chapitre les voyait se chevaucher, ticket #286)
 	var room := 0.0
+	var lift_to := INF  # quand un élément ne laisse même pas une demi-ligne, les lignes passent au-dessus de lui
 	for r in blockers:
 		var free := 0.0
 		if not left and r.end.x > right_edge - widest:
@@ -111,8 +112,17 @@ func _layout() -> void:
 			free = r.position.x - MARGIN.x - CLEARANCE
 		else:
 			continue
-		free = maxf(free, MIN_ROW_W * 0.5)
+		if free < MIN_ROW_W * 0.5:  # « Dans les bras » chargé, sur presque toute la largeur (essai du chapitre, #286)
+			lift_to = minf(lift_to, r.position.y - CLEARANCE * 0.5)
+			continue
 		room = free if room <= 0.0 else minf(room, free)
+	if lift_to < INF:
+		top = minf(top, lift_to - shown.size() * ROW_H - maxf(shown.size() - 1, 0) * GAP)
+		for r in blockers:  # au-dessus, seuls comptent les éléments à cette nouvelle hauteur
+			if r.position.y < lift_to and r.end.y > top - GAP:
+				var free := right_edge - r.end.x - CLEARANCE if not left else r.position.x - MARGIN.x - CLEARANCE
+				free = maxf(free, MIN_ROW_W * 0.5)
+				room = free if room <= 0.0 else minf(room, free)
 	for line in shown:
 		if not is_equal_approx(line.max_px, room):
 			line.max_px = room
