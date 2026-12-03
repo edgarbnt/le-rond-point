@@ -356,7 +356,11 @@ func _process(delta: float) -> void:
 func _arrange(delta: float) -> void:
 	var shown: Array[SpeechBubble] = []
 	for b: SpeechBubble in _bubbles.values():
-		if is_instance_valid(b) and b.is_inside_tree() and b.on_screen and b.desired != Vector2.ZERO:
+		if not is_instance_valid(b) or not b.is_inside_tree():
+			continue
+		var placed := b.on_screen and b.desired != Vector2.ZERO
+		b.visible = placed  # (pas encore placée : jamais une image dans le coin de l'écran, essai du chapitre, #286)
+		if placed:
 			shown.append(b)
 	shown.sort_custom(func(a: SpeechBubble, b: SpeechBubble) -> bool: return a.born < b.born)
 	var rects := []

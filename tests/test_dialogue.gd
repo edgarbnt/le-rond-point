@@ -150,3 +150,20 @@ func test_une_bulle_poussee_ne_recouvre_jamais_l_autre() -> String:
 			break
 	_free(n)
 	return msg
+
+
+## Une bulle qui n'a pas encore trouvé sa place (au-dessus d'une tête) ne se montre pas : jamais une image dans le coin
+## de l'écran, où deux bulles nées ensemble se recouvraient (essai du chapitre, ticket #286).
+func test_une_bulle_pas_encore_placee_ne_se_montre_pas() -> String:
+	var n := _setup()
+	DL.say(n[1], "Bonjour.", "Dubéton · notaire")
+	var b: SpeechBubble = n[0].bubble_of(n[1])
+	b.fixed = true  # (personne à suivre : elle n'a pas de place)
+	n[0]._arrange(1.0 / 60.0)
+	var msg := "" if not b.visible else "la bulle se montre avant d'être placée"
+	b.desired = Vector2(400, 200)
+	n[0]._arrange(1.0 / 60.0)
+	if msg == "" and not b.visible:
+		msg = "placée, elle se montre"
+	_free(n)
+	return msg

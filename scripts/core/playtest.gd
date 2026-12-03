@@ -508,10 +508,10 @@ func _chapter(q: QuestEngine) -> void:
 		return
 	var goals := _goals(q)
 	if _goal == Vector3.INF or not goals.any(func(g: Array) -> bool: return (g[0] as Vector3).distance_to(_goal) < 0.8) \
-			or _tried.has(_key(_goal)):
+			or _recently_tried(_goal):
 		if _goal != Vector3.INF and _t - _repick_t > 30.0:  # (pourquoi il change de cible : le journal le dit, une fois)
 			_repick_t = _t
-			Log.info("essai", "Il quitte (%.1f ; %.1f) : %s" % [_goal.x, _goal.z, "déjà essayée" if _tried.has(_key(_goal))
+			Log.info("essai", "Il quitte (%.1f ; %.1f) : %s" % [_goal.x, _goal.z, "déjà essayée" if _recently_tried(_goal)
 				else "plus sur la carte (cibles : %s)" % str(goals.map(func(g: Array) -> String: return _key(g[0])))])
 		_pick_goal(goals)
 	if _goal == Vector3.INF:
@@ -544,7 +544,7 @@ func _chapter(q: QuestEngine) -> void:
 		return
 	_fetching = false
 	if _t - _near_since > TRY_TIME:
-		if not _tried.has(_key(_goal)):
+		if not _recently_tried(_goal):
 			Log.info("essai", "Rien à faire à « %s » (%.1f ; %.1f) à %.0f s ; la liste : %s" % [_goal_label, _goal.x, _goal.z, _t,
 				", ".join(_list_labels())])
 		_tried[_key(_goal)] = _t
@@ -901,6 +901,13 @@ func _goals(q: QuestEngine) -> Array:
 	return side + main if not side.is_empty() else main
 
 
+## Une cible essayée sans succès il y a moins de RETRY_AFTER : il n'y revient pas encore. (Le même test partout : une
+## cible essayée il y a longtemps était choisie, puis aussitôt quittée comme « essayée », à chaque décision : 464 s
+## sans rien faire, essai du chapitre du 03/12.)
+func _recently_tried(at: Vector3) -> bool:
+	return _tried.has(_key(at)) and _t - float(_tried[_key(at)]) < RETRY_AFTER
+
+
 func _pick_goal(goals: Array) -> void:
 	var before := _goal
 	var before_label := _goal_label
@@ -913,7 +920,7 @@ func _pick_goal(goals: Array) -> void:
 	for pass_ in 2:
 		for g: Array in goals:
 			var at: Vector3 = g[0]
-			if _tried.has(_key(at)) and _t - float(_tried[_key(at)]) < RETRY_AFTER:
+			if _recently_tried(at):
 				continue
 			if _goal == Vector3.INF or _flat(at) < _flat(_goal):
 				_goal = at
@@ -922,7 +929,7 @@ func _pick_goal(goals: Array) -> void:
 			break
 		_tried.clear()  # tout a été essayé : il recommence (le monde a pu changer)
 	if _goal != Vector3.INF and before != Vector3.INF and _goal_label == before_label \
-			and _flat_between(_goal, before) < 1.5 and not _tried.has(_key(before)):
+			and _flat_between(_goal, before) < 1.5 and not _recently_tried(before):
 		_near_since = near_before  # la même cible qui a bougé (un habitant qui fait un pas) : on garde le compte des
 		_presses_here = presses_before  # appuis (il reparlait sans fin au même conseiller, essai du 03/12)
 		return
