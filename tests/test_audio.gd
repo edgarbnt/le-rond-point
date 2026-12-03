@@ -15,7 +15,9 @@ func test_chaque_son_a_ses_fichiers() -> String:
 				return "il manque le fichier %s_%d.ogg" % [name, v]
 	for needed in ["prendre", "poser", "glisser", "donner", "lancer", "tamponner", "bousculer", "chute", "atterrir",
 			"pas_route", "pas_herbe", "pas_bois", "notification", "carnet", "onglet", "epingle", "arrivee", "coche",
-			"ui_entree", "ui_sortie", "ui_action", "cloche", "amb_place", "amb_carrefour", "amb_nuit", "amb_mairie"]:
+			"ui_entree", "ui_sortie", "ui_action", "cloche", "amb_place", "amb_carrefour", "amb_nuit", "amb_mairie",
+			"voix_grave", "voix_medium", "voix_aigu", "voix_tres_aigu", "voix_chevrotant",
+			"musique_explore", "musique_nuit", "musique_chantier", "musique_conseil", "musique_inauguration", "musique_titre"]:
 		if not (d["sons"] as Dictionary).has(needed):
 			return "son manquant : " + needed
 	return ""

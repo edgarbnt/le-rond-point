@@ -196,6 +196,83 @@
    "variantes": 1,
    "hauteur": 0.0,
    "boucle": true
+  },
+  "musique_explore": {
+   "bus": "Musique",
+   "volume": -12.0,
+   "variantes": 1,
+   "hauteur": 0.0,
+   "boucle": true
+  },
+  "musique_nuit": {
+   "bus": "Musique",
+   "volume": -14.0,
+   "variantes": 1,
+   "hauteur": 0.0,
+   "boucle": true
+  },
+  "musique_chantier": {
+   "bus": "Musique",
+   "volume": -12.0,
+   "variantes": 1,
+   "hauteur": 0.0,
+   "boucle": true
+  },
+  "musique_conseil": {
+   "bus": "Musique",
+   "volume": -13.0,
+   "variantes": 1,
+   "hauteur": 0.0,
+   "boucle": true
+  },
+  "musique_inauguration": {
+   "bus": "Musique",
+   "volume": -10.0,
+   "variantes": 1,
+   "hauteur": 0.0,
+   "boucle": true
+  },
+  "musique_titre": {
+   "bus": "Musique",
+   "volume": -8.0,
+   "variantes": 1,
+   "hauteur": 0.0,
+   "boucle": false
+  },
+  "voix_grave": {
+   "bus": "Voix",
+   "volume": -14.0,
+   "variantes": 16,
+   "hauteur": 0.05,
+   "boucle": false
+  },
+  "voix_medium": {
+   "bus": "Voix",
+   "volume": -14.0,
+   "variantes": 16,
+   "hauteur": 0.05,
+   "boucle": false
+  },
+  "voix_aigu": {
+   "bus": "Voix",
+   "volume": -14.0,
+   "variantes": 16,
+   "hauteur": 0.05,
+   "boucle": false
+  },
+  "voix_tres_aigu": {
+   "bus": "Voix",
+   "volume": -14.0,
+   "variantes": 16,
+   "hauteur": 0.05,
+   "boucle": false
+  },
+  "voix_chevrotant": {
+   "bus": "Voix",
+   "volume": -14.0,
+   "variantes": 16,
+   "hauteur": 0.05,
+   "boucle": false
   }
  }
 }

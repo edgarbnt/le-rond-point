@@ -30,6 +30,9 @@ var _next2d := 0
 var _loops := {}  ## nom -> AudioStreamPlayer
 var _duck := 0.0
 var _hour := -1
+var _music: Array[AudioStreamPlayer] = []  ## deux lecteurs : l'un s'efface pendant que l'autre arrive
+var _music_now := ""
+const MUSIC_FADE := 2.5
 
 
 func _init() -> void:
@@ -51,6 +54,12 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_pool2d.append(p)
+	for i in 2:
+		var m := AudioStreamPlayer.new()
+		m.bus = "Musique"
+		m.volume_db = -60.0
+		add_child(m)
+		_music.append(m)
 
 
 static func current() -> Audio:
@@ -124,7 +133,43 @@ func _play(sound: String, at: Vector3, volume_db: float) -> void:
 
 # ---------------------------------------------------------------- ambiances, cloche, baisse pendant les conversations
 
+## Les voix en charabia (ticket #282) : une syllabe toutes les trois lettres, avec la voix de celui qui parle.
+const VOICES: Array[String] = ["grave", "medium", "aigu", "tres_aigu", "chevrotant"]
+const VOICE_OF := {"brigitte": "aigu", "calculo": "medium", "gerard": "chevrotant", "monique": "tres_aigu",
+	"nadia": "aigu", "jean_pierre": "grave", "sylvie": "medium", "kevin": "medium", "bernard": "grave",
+	"dubeton": "grave", "conseiller_a": "medium", "conseiller_b": "aigu"}
+var _letters := {}  ## personnage -> lettres depuis la dernière syllabe
+var _voice_hooked := false
+
+
+## La voix d'un personnage (pur sur ses données) : celle de l'habitant, celle d'un joueur selon sa place, sinon une
+## voix tirée de son nom (toujours la même pour lui).
+static func voice_of(speaker: Node) -> String:
+	if speaker == null:
+		return "medium"
+	if speaker.has_meta("habitant"):
+		return str(VOICE_OF.get(str(speaker.get_meta("habitant")), "medium"))
+	if speaker is Player:
+		return VOICES[(speaker as Player).slot % 4]
+	return VOICES[absi(hash(str(speaker.name))) % VOICES.size()]
+
+
+func _on_letter(speaker: Node3D, ch: String) -> void:
+	if ch.strip_edges() == "" or not is_instance_valid(speaker):
+		return
+	var n := int(_letters.get(speaker, 0)) + 1
+	_letters[speaker] = n
+	if n % 3 != 1:
+		return
+	var focus := DialogueFocus.current()
+	var near := focus != null and focus.is_open() and focus.speaker == speaker
+	_play("voix_" + voice_of(speaker), Vector3.INF if near else speaker.global_position + Vector3.UP * 1.4, 0.0)
+
+
 func _process(delta: float) -> void:
+	if not _voice_hooked and Dialogue.current() != null:
+		Dialogue.current().letter_typed.connect(_on_letter)
+		_voice_hooked = true
 	var focus := DialogueFocus.current()
 	var talking := focus != null and focus.is_open()
 	_duck = move_toward(_duck, DUCK_DB if talking else 0.0, delta * 18.0)
@@ -143,11 +188,51 @@ func _process(delta: float) -> void:
 	_loop("amb_carrefour", lerpf(0.0, -24.0, clampf(d_cross / 22.0, 0.0, 1.0)), delta)
 	_loop("amb_nuit", 0.0 if night else -60.0, delta)
 	_loop("amb_mairie", 0.0 if village._inside_local else -60.0, delta)
+	_update_music(music_for(night), delta)
 	if amb != null:  # la cloche de l'église sonne les heures (de 8 h à 20 h)
 		var h := int(floor(amb.hour))
 		if _hour >= 0 and h != _hour and h >= 8 and h <= 20:
 			play("cloche", CHURCH)
 		_hour = h
+
+
+## Le morceau du moment (ticket #283) : rien pendant une cinématique ; la nuit ; le conseil ; le chantier ;
+## l'inauguration ; sinon la valse du village.
+func music_for(night: bool) -> String:
+	var cs := get_tree().get_first_node_in_group("cinematiques")
+	if cs != null and cs.get("playing"):
+		return ""
+	var q := QuestEngine.current()
+	var step := str(q.current_step().get("id", "")) if q != null and not q.quest.is_empty() else ""
+	if step == "conseil":
+		return "musique_conseil"
+	if step in ["baliser", "creuser", "bordures", "enrobe", "centre"]:
+		return "musique_chantier"
+	if step == "inauguration":
+		return "musique_inauguration"
+	return "musique_nuit" if night else "musique_explore"
+
+
+func _update_music(want: String, delta: float) -> void:
+	if want != _music_now:
+		_music_now = want
+		var next := _music[1] if _music[0].playing and _music[0].volume_db > -50.0 else _music[0]
+		var other := _music[0] if next == _music[1] else _music[1]
+		if want != "":
+			var s := stream(want, 0)
+			if s is AudioStreamOggVorbis:
+				(s as AudioStreamOggVorbis).loop = true
+			next.stream = s
+			next.volume_db = -60.0
+			next.play()
+		next.set_meta("cible", want)
+		other.set_meta("cible", "")
+	for m in _music:  # fondus enchaînés
+		var target := str(m.get_meta("cible", ""))
+		var want_db := float((data.get(target, {}) as Dictionary).get("volume", -12.0)) if target != "" else -60.0
+		m.volume_db = move_toward(m.volume_db, want_db, delta * 60.0 / MUSIC_FADE)
+		if target == "" and m.volume_db <= -59.0 and m.playing:
+			m.stop()
 
 
 func _loop(sound: String, target_db: float, delta: float) -> void:
