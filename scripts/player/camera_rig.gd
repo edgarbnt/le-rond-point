@@ -4,6 +4,7 @@ extends Node3D
 ## (ou au stick droit), monte quand on entre dans un bâtiment en vue en coupe.
 
 const GROUP_OCCLUDER := "masque_camera"
+const META_HIDDEN := "cache_par_la_camera"
 const OUT_HEIGHT := 4.4  ## (ticket #116) au-dessus des toits des maisons (3,6 m), personnages de 1,4 m
 const OUT_DIST := 6.8
 const IN_HEIGHT := 5.8
@@ -15,7 +16,6 @@ var indoor := false
 var camera: Camera3D
 var _height := OUT_HEIGHT
 var _dist := OUT_DIST
-var _dragging := false
 var trauma := 0.0  ## secousse en cours (0 à 1), voir Feel.shake (ticket #252)
 var _shake_time := 0.0
 
@@ -36,14 +36,15 @@ func set_indoor(value: bool) -> void:
 	indoor = value
 
 
+const MOUSE_SPEED := 0.004  ## radians par pixel de souris (souris capturée, ticket #275)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	var button := event as InputEventMouseButton
-	if button != null and button.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
-		_dragging = button.pressed
-		return
+	if InputMode.modal_open():
+		return  # un écran ouvert garde la souris pour lui
 	var motion := event as InputEventMouseMotion
-	if motion != null and _dragging:
-		yaw -= motion.relative.x * 0.006
+	if motion != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		yaw -= motion.relative.x * MOUSE_SPEED
 		return
 	var drag := event as InputEventScreenDrag
 	if drag != null:
@@ -101,7 +102,14 @@ func _hide_occluders(from: Vector3, to: Vector3) -> void:
 			continue
 		if not node.has_meta("boite"):
 			node.set_meta("boite", box_of(node))  # (calculée une fois : ces décors ne bougent pas)
-		node.visible = not occludes(node.get_meta("boite"), from, to)
+		var hide := occludes(node.get_meta("boite"), from, to)
+		# on ne réaffiche que ce qu'on a caché soi-même : un toit caché par la vue en coupe reste caché (ticket #279)
+		if hide and node.visible:
+			node.visible = false
+			node.set_meta(META_HIDDEN, true)
+		elif not hide and node.has_meta(META_HIDDEN):
+			node.visible = true
+			node.remove_meta(META_HIDDEN)
 
 
 ## La boîte d'un décor, dans le repère du monde : celle de tous ses maillages.

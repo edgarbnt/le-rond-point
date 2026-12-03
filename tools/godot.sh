@@ -18,6 +18,7 @@
 #   tools/godot.sh journaux                    affiche le dernier journal de partie
 #   tools/godot.sh exports                      les jeux à partager : Linux, Windows, Mac (build/*.tar.gz, *.zip)
 #   tools/godot.sh film [dossier]              le joueur virtuel joue le début, filmé (vidéo, planches, rapport)
+#   tools/godot.sh son                          refait les sons : bruitages, voix, musique (assets/sons)
 #   tools/godot.sh import                       importe les ressources
 set -euo pipefail
 GODOT_VERSION="4.5-stable"
@@ -297,6 +298,13 @@ for k in range(0, len(frames), 12):
 print("Film :", out + "/partie.mp4", "·", len(frames), "images,", (len(frames) + 11) // 12, "planche(s)")
 PY
     fi ;;
+  son)
+    # les sons fabriqués par le code (tickets #281 à #283) : bruitages (synthèse), voix, musique (FluidSynth + FluidR3_GM)
+    command -v fluidsynth >/dev/null || { sudo=""; [ "$(id -u)" != "0" ] && sudo="sudo"; $sudo apt-get install -y -q fluidsynth fluid-soundfont-gm >/dev/null; }
+    python3 -c "import mido" 2>/dev/null || pip install -q mido
+    python3 "$ROOT/tools/audio/sfx.py" "$ROOT/assets/sons"
+    [ -f "$ROOT/tools/audio/voix.py" ] && python3 "$ROOT/tools/audio/voix.py" "$ROOT/assets/sons"
+    python3 "$ROOT/tools/audio/musique.py" "$ROOT/assets/sons" ;;
   audit-interface) ensure; import; python3 "$ROOT/tools/captures.py" audit "$@" ;;
   audit-shot)  # (appelé par captures.py) une capture sans écran : la vérification de l'interface seule
     out="$(realpath -m "$1")"; shift

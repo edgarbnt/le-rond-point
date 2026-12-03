@@ -26,6 +26,7 @@ var _buttons: Array[Button] = []
 
 
 func _ready() -> void:
+	add_to_group(InputMode.GROUP_MODAL)  # le curseur et les clics pour lui (ticket #275)
 	var dim := ColorRect.new()
 	dim.color = Color(0.16, 0.13, 0.09, 0.45)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)

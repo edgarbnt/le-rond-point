@@ -26,6 +26,7 @@ const CATCH_HIGH := 1.25  ## …à un peu au-dessus de la tête
 const SELF_CATCH_DELAY := 0.5  ## on ne rattrape pas ce qu'on vient de lancer
 const THROW_AHEAD := 0.25  ## l'objet part un peu devant la main ou la pile (pas dans son propre corps)
 
+var served_mailboxes := {}  ## (hôte) indices des boîtes aux lettres déjà servies (Village.house_mailboxes)
 var players_root: Node  ## nœud des joueurs (pour vérifier la portée et poser devant le joueur)
 var last_throw_id := ""  ## dernier objet lancé (tests réseau)
 var last_topple_ids: Array = []  ## documents de la dernière pile tombée (tests réseau)
@@ -231,6 +232,7 @@ func post(peer: int, index: int) -> Prop:
 	if village == null or index < 0 or index >= village.house_mailboxes.size() or stack.is_empty():
 		return null
 	var p := drop(peer, false)
+	served_mailboxes[index] = true  # (hôte) cette maison l'a reçu : la carte ne la montre plus (ticket #272)
 	p.teleport(Transform3D(Basis.IDENTITY, village.house_mailboxes[index] + Vector3.UP * 0.03))
 	Log.info("objets", "Joueur %d glisse %s dans la boîte aux lettres %d" % [peer, p.prop_id, index])
 	play_feel("glisser", peer, p.prop_id, village.house_mailboxes[index], index)
@@ -689,6 +691,7 @@ func _rpc_feel(event: String, peer: int, id: String, at: Vector3, extra: int) ->
 	var who := _player(peer)
 	var p := find(id)
 	var model: PersonModel = who.model if who != null else null
+	Audio.play({"attraper": "prendre", "eparpiller": "chute", "refuser": "poser", "montrer": "prendre"}.get(event, event), at)  # (#281)
 	match event:
 		"prendre", "attraper":  # l'objet saute dans les mains
 			if p != null:

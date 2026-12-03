@@ -14,7 +14,7 @@ signal letter_typed(speaker: Node3D, character: String)
 signal line_finished(speaker: Node3D)
 
 const DATA_PATH := "res://data/dialogues.json"
-const HEARING_DISTANCE := 8.0  ## mètres
+const HEARING_DISTANCE := 6.0  ## mètres (plus de voix au loin, ticket #276)
 const READ_TIME := 1.6  ## temps de lecture minimum après la frappe (secondes) ...
 const READ_TIME_PER_CHAR := 0.045  ## ... plus un peu par lettre, avant que la bulle se ferme seule
 const GAP := 6.0  ## (ticket #193) écart minimal entre deux bulles
@@ -58,8 +58,18 @@ static func say_line(speaker: Node3D, line_id: String, who := "", params := {}) 
 		Log.warn("dialogues", "Réplique inconnue : " + line_id)
 		return
 	var header := header_of(str(line.get("personnage", who)))
-	for text: String in line.get("lignes", []):
+	for text: String in to_say(line):
 		say(speaker, text.format(params), header)
+
+
+## Ce qu'une réplique fait dire : toutes ses lignes, l'une après l'autre (un discours) ; ou, avec « au_choix », une
+## seule tirée au hasard (des variantes : Calculo disait ses trois réactions d'affilée, la dernière quand le joueur
+## était déjà loin, film du joueur virtuel du 03/12).
+static func to_say(line: Dictionary) -> Array:
+	var all: Array = line.get("lignes", [])
+	if bool(line.get("au_choix", false)) and not all.is_empty():
+		return [all[randi() % all.size()]]
+	return all
 
 
 ## Comme say_line, mais seulement sur cet ordinateur et sans portée de voix (cinématiques, ticket #77).
@@ -72,7 +82,7 @@ static func say_line_local(speaker: Node3D, line_id: String) -> void:
 		Log.warn("dialogues", "Réplique inconnue : " + line_id)
 		return
 	var header := header_of(str(line.get("personnage", "")))
-	for text: String in line.get("lignes", []):
+	for text: String in to_say(line):
 		d._show(speaker, header, text)
 
 
@@ -91,6 +101,13 @@ static func interrupt(speaker: Node3D) -> void:
 	if d.multiplayer.has_multiplayer_peer() and not d.multiplayer.is_server():
 		return
 	d._interrupt.rpc(d.get_path_to(speaker))
+
+
+## Sur cet ordinateur seulement : ce personnage se tait (la conversation est finie : ses répliques en attente ne
+## continuent pas dans le dos du joueur, ticket #276).
+func hush_local(speaker: Node3D) -> void:
+	if speaker != null:
+		_interrupt(get_path_to(speaker))
 
 
 @rpc("authority", "call_local", "reliable")
@@ -311,6 +328,8 @@ func _next(speaker: Node3D) -> void:
 
 
 func _process(delta: float) -> void:
+	var ui := get_tree().get_first_node_in_group("interface") as Interface
+	visible = not (ui != null and ui.notebook != null and ui.notebook.visible)  # carnet ouvert : on lit (ticket #278)
 	for key: Variant in _bubbles.keys():  # (pas typé : un joueur qui part laisse une clé libérée)
 		if not is_instance_valid(key):
 			_close(_bubbles[key])

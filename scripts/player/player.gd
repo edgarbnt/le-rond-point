@@ -288,6 +288,7 @@ func _start_tumble(direction: Vector3, full: bool) -> void:
 ## ordinateur, lui, le sent (secousse, micro-arrêt).
 func _tumble_feel(full: bool) -> void:
 	Feel.burst("poussiere", global_position + Vector3.UP * 0.1)
+	Audio.play("chute", global_position)
 	if full:
 		Feel.burst("etincelles", global_position + Vector3.UP * 0.9)
 	if is_local():
@@ -307,6 +308,7 @@ func _check_landing(delta: float) -> void:
 		landings += 1
 		Feel.squash(model, Vector3.UP, clampf(_fall_time * 0.5, 0.12, 0.3))
 		Feel.burst("poussiere", global_position + Vector3.UP * 0.05)
+		Audio.play("atterrir", global_position)
 		if is_local():
 			Feel.shake(Feel.SHAKE_LIGHT)
 	if vy > -0.5:
@@ -469,6 +471,8 @@ func _physics_process(delta: float) -> void:
 		input = forced_input
 	var hands := get_node_or_null("Mains") as Hands
 	var talking := DialogueFocus.current() != null and DialogueFocus.current().is_open()  # en conversation (#259)
+	var ui := get_tree().get_first_node_in_group("interface") as Interface if is_local() else null
+	talking = talking or (ui != null and ui.notebook != null and ui.notebook.visible)  # on ne marche pas en lisant (#273)
 	if frozen or talking or (hands != null and hands.in_game()):
 		input = Vector2.ZERO  # pendant un mini-jeu, les flèches servent à choisir (ticket #60)
 	var yaw: float = camera_rig.yaw if camera_rig != null else 0.0
@@ -495,6 +499,7 @@ func _physics_process(delta: float) -> void:
 	if speed > 0.2 and down_time <= 0.0:
 		model.rotation.y = lerp_angle(model.rotation.y, atan2(velocity.x, velocity.z), 1.0 - exp(-TURN * delta))
 	_animate(speed, delta)
+	_footsteps(speed, delta)
 	_check_landing(delta)
 	_check_bumps(delta)
 	net_pos = global_position
@@ -527,3 +532,29 @@ func _animate(speed: float, delta: float) -> void:
 	var lift := Vehicles.current().seat_lift(peer_id) if Vehicles.current() != null else 0.0
 	model.position.y = lift  # assis sur la selle ou le siège (ticket #131)
 	model.animate_walk(_phase, 0.0 if lift > 0.0 else clampf(speed / 2.0, 0.0, 1.0))
+
+
+# ---------------------------------------------------------------- les pas (ticket #281)
+
+var _stride := 0.0
+const STEP_LENGTH := 0.62  ## mètres entre deux pas
+
+
+func _footsteps(speed: float, delta: float) -> void:
+	if not is_on_floor() or speed < 0.4:
+		_stride = STEP_LENGTH * 0.6
+		return
+	_stride += speed * delta
+	if _stride >= STEP_LENGTH:
+		_stride = 0.0
+		Audio.play(step_sound(global_position), global_position)
+
+
+## Le son d'un pas selon le sol (pur) : plancher dans la mairie, route ou place pavée, sinon l'herbe.
+static func step_sound(at: Vector3) -> String:
+	if at.x > Village.MAIRIE_MIN.x and at.x < Village.MAIRIE_MAX.x and at.z > Village.MAIRIE_MIN.z and at.z < Village.MAIRIE_MAX.z:
+		return "pas_bois"
+	var half := Village.ROAD_W / 2.0
+	if absf(at.z - Village.ROAD_Z) < half or absf(at.x - Village.ROAD_X) < half or Rect2(-5, -4.3, 10, 5.4).has_point(Vector2(at.x, at.z)):
+		return "pas_route"
+	return "pas_herbe"

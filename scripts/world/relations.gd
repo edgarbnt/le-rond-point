@@ -113,11 +113,24 @@ static func project_stance(sympathy: int, threshold := SUPPORT) -> String:
 	return "contre" if sympathy <= ANGRY else "hesite"
 
 
+## L'avis d'un habitant sur le rond-point : d'après sa meilleure sympathie envers l'équipe, mais selon son caractère
+## (ticket #277, « avis_projet » de data/habitants.json) : {"base": "contre", "pour_si": 75} : Jean-Pierre, l'opposant,
+## reste contre tant qu'on ne l'a pas vraiment conquis ; {"base": "pour"} : M. Calculo, qui a chiffré le projet.
+func stance(resident: String, threshold := SUPPORT) -> String:
+	var s := best_sympathy(resident)
+	var persona: Dictionary = Residents.by_id(resident).get("avis_projet", {})
+	if persona.is_empty():
+		return project_stance(s, threshold)
+	if s >= int(persona.get("pour_si", threshold)):
+		return "pour"
+	return str(persona.get("base", project_stance(s, threshold)))
+
+
 ## Les habitants qui soutiennent le projet (leurs identifiants) : condition de quête « soutien » (ticket #172).
 func supporters(threshold := SUPPORT) -> Array:
 	var out := []
 	for h: Dictionary in Residents.all():
-		if project_stance(best_sympathy(str(h["id"])), threshold) == "pour":
+		if stance(str(h["id"]), threshold) == "pour":
 			out.append(str(h["id"]))
 	return out
 
@@ -307,6 +320,22 @@ static func greeting_for(relation: Dictionary, cited: Dictionary, key: String) -
 	return {"replique": "salut_" + mood(int(relation.get("sympathie", 0))), "date": "", "souvenir": ""}
 
 
+## Une date dite par un habitant, par rapport à aujourd'hui (pur) : « tout à l'heure », « hier », « avant-hier »,
+## « il y a 4 jours », puis « le 14 septembre » (ticket #277 : « vous m'avez tamponné le 3 décembre » le jour même).
+static func relative_date(d: String, today_date: String) -> String:
+	if d == "" or today_date == "":
+		return short_date(d)
+	var days := GameState.days_between(d, today_date)
+	match days:
+		0:
+			return "tout à l'heure"
+		1:
+			return "hier"
+		2:
+			return "avant-hier"
+	return "il y a %d jours" % days if days > 2 and days <= 6 else "le " + short_date(d)
+
+
 ## « 14 septembre » (pur).
 static func short_date(d: String) -> String:
 	var p := d.split("-")
@@ -366,8 +395,14 @@ func _greet(npc: PersonModel, id: String, peer: int) -> void:
 	if not table.has("%s:%d" % [id, place]):
 		record(peer, id, "rencontre")  # désormais dans le carnet du joueur (ticket #127)
 	var h := Residents.by_id(id)
-	var text := str(lines[randi() % lines.size()]).format({"date": short_date(str(g["date"])), "qui": about,
+	var when := relative_date(str(g["date"]), _date())
+	var text := str(lines[randi() % lines.size()]).format({"date": short_date(str(g["date"])), "quand": when, "qui": about,
 		"montant": GameState.format_euros(int(donors.get(id, 0)))})
+	var att := Attention.current()
+	if att != null and not att.may_remark(id, peer, text):
+		return  # le régisseur de l'attention : pas maintenant (ticket #276)
+	if att != null:
+		att.remarked(id, peer, text)
 	Dialogue.say(npc, text, "%s · %s" % [h["nom"], h.get("metier", "")])
 
 
@@ -376,7 +411,7 @@ func _greet(npc: PersonModel, id: String, peer: int) -> void:
 func project_remark(id: String) -> String:
 	if not project_in_progress():
 		return ""
-	var line_id := "don_projet" if donate(id) > 0 else "avis_projet_" + project_stance(best_sympathy(id))
+	var line_id := "don_projet" if donate(id) > 0 else "avis_projet_" + stance(id)
 	var lines := Dialogue.lines_of(line_id)
 	if lines.is_empty():
 		return ""
@@ -388,7 +423,7 @@ func project_remark(id: String) -> String:
 func donate(resident: String) -> int:
 	var q := QuestEngine.current()
 	var amount := q.donation() if q != null else 0
-	if amount <= 0 or donors.has(resident) or project_stance(best_sympathy(resident)) != "pour":
+	if amount <= 0 or donors.has(resident) or stance(resident) != "pour":
 		return 0
 	donors[resident] = amount
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState

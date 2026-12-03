@@ -34,6 +34,7 @@ var npcs := {}  ## rôle -> PersonModel (secretaire, maire, entrepreneur, consei
 var all_npcs: Array[PersonModel] = []  ## tous les PNJ, dans l'ordre de création (le même sur tous les ordinateurs)
 var _rng := RandomNumberGenerator.new()
 var _tween: Tween
+var _roof_y := 0.0  ## la hauteur de repos du toit de la mairie
 
 
 func _init() -> void:
@@ -45,6 +46,7 @@ func _ready() -> void:
 	_rng.seed = 5
 	cutaway = _group("Murs de la mairie")
 	roof = _group("Toit de la mairie")
+	_roof_y = roof.position.y
 	facade = _group("Façade de la mairie")
 	_build_ground()
 	_build_roads()
@@ -56,6 +58,10 @@ func _ready() -> void:
 	_build_crossroads()
 	_build_cabane()
 	_build_new_places()
+	for n: Node3D in [roof, facade]:  # le toit et la façade de la mairie s'effacent s'ils cachent le joueur (ticket #274)
+		n.add_to_group(CameraRig.GROUP_OCCLUDER)
+	for b: Node3D in buildings.values():  # église, boulangerie, café : pareil
+		b.add_to_group(CameraRig.GROUP_OCCLUDER)
 	var grass := Grass.new()  # l'herbe au vent, là où rien ne couvre le sol (ticket #251)
 	add_child(grass)
 	grass.grow(self, [Rect2(MAIRIE_MIN.x - 0.3, MAIRIE_MIN.z - 0.3, MAIRIE_MAX.x - MAIRIE_MIN.x + 0.6, MAIRIE_MAX.z - MAIRIE_MIN.z + 0.6)])
@@ -149,6 +155,7 @@ func npc_bumped(index: int, direction: Vector3) -> void:
 	var before := npc.expression
 	npc.tumble(direction, Bump.DOWN_TIME, true)
 	Feel.burst("poussiere", npc.global_position + Vector3.UP * 0.1)  # le choc (ticket #252)
+	Audio.play("bousculer", npc.global_position)
 	Feel.burst("etincelles", npc.global_position + Vector3.UP * 0.9)
 	npc.set_expression("panique")
 	get_tree().create_timer(Bump.DOWN_TIME).timeout.connect(func() -> void:
@@ -212,9 +219,30 @@ func npc(role: String, pos: Vector3, rot_y: float, body: Color, hair := Color("5
 	all_npcs.append(p)
 	if not extra.get("marche", false):  # un habitant qui se déplace (ticket #129) n'a pas d'obstacle fixe
 		_solid(Vector3(0.45, PersonModel.HEIGHT, 0.45), pos + Vector3(0, PersonModel.HEIGHT / 2.0, 0)).add_to_group("obstacle_pnj")
+	else:
+		_walker_body(p)
 	if role != "":
 		npcs[role] = p
 	return p
+
+
+## Un habitant qui marche a un corps qui le suit : on le bouscule, on ne le traverse plus (le joueur entrait dans
+## M. Calculo et ne pouvait plus lui donner le projet, film du joueur virtuel du 03/12). Un cylindre : la grille des
+## chemins (NavGrid, des boîtes fixes) ne le compte pas comme un mur.
+func _walker_body(p: PersonModel) -> void:
+	var body := AnimatableBody3D.new()
+	body.name = "Corps"
+	body.sync_to_physics = false  # (il suit son habitant, déplacé par les horaires)
+	body.add_to_group("obstacle_pnj")
+	var shape := CylinderShape3D.new()
+	shape.radius = 0.24
+	shape.height = PersonModel.HEIGHT
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	col.position.y = PersonModel.HEIGHT / 2.0
+	body.add_child(col)
+	p.add_child(body)
+
 
 
 # ---------------------------------------------------------------- sol et routes
@@ -312,14 +340,17 @@ func set_inside(inside: bool) -> void:
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()
+	_tween.set_parallel(true)
 	_tween.tween_property(cutaway, "scale:y", 0.3 if inside else 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+	# le toit se soulève pendant que les murs s'abaissent, au lieu de disparaître d'un coup (ticket #279)
 	if inside:
-		roof.visible = false
 		facade.visible = false
+		_tween.tween_property(roof, "position:y", _roof_y + 3.0, 0.3).set_trans(Tween.TRANS_SINE)
+		_tween.chain().tween_callback(func() -> void: roof.visible = false)
 	else:
-		_tween.tween_callback(func() -> void:
-			roof.visible = true
-			facade.visible = true)
+		roof.visible = true
+		_tween.tween_property(roof, "position:y", _roof_y, 0.45).set_trans(Tween.TRANS_SINE)
+		_tween.chain().tween_callback(func() -> void: facade.visible = true)
 	_inside_local = inside
 	for l in room_labels:
 		l.visible = inside
@@ -486,10 +517,8 @@ func _build_place() -> void:
 	_bench(Vector3(3.4, 0, -1.2), 0.0)
 	_bench(Vector3(-1.7, 0, 0.6), PI)
 	_build_calculo()
-	npc("", Vector3(2.6, 0, -0.2), -2.4, Palette.ROOF, Color("c9c2b8"), {"hair_style": "bun"})
-	npc("", Vector3(3.3, 0, 0.1), -1.9, Color("6aa36f"))
-	npc("", Vector3(-8.6, 0, 4.6), 0.6, Color("d9a441"), Color("8a6a4c"), {"hair_style": "bob"})  # électeurs (fiche 01)
-	npc("", Vector3(4.6, 0, 9.0), -2.0, Color("9b6fa8"), Color("2f2a26"))
+	# (les quatre « électeurs » immobiles de l'ancienne campagne sont partis : ils encombraient la place de « Parler à »
+	# sans rien à dire, retour de l'auteur du 03/12, ticket #279)
 	_build_residents()  # les habitants nommés (data/habitants.json, ticket #123)
 	_build_notice_boards()
 	_build_salle_des_fetes()
@@ -506,7 +535,8 @@ func _build_place() -> void:
 func _build_calculo() -> void:
 	var van := Node3D.new()
 	van.name = "Camionnette"
-	van.position = Vector3(-3.9, 0, 0.05)
+	van.position = Vector3(-6.4, 0, 0.05)  # (loin du banc, avec un passage : elle le traversait puis le frôlait,
+	# retours de l'auteur du 03/12)
 	van.scale = Vector3.ONE * VAN_SCALE  # à l'échelle des personnages (ticket #116)
 	add_child(van)
 	VehicleStyle.van(van)  # visuel B : caisse arrondie, capot, phares, pare-chocs, roues à jante (ticket #154)
@@ -551,7 +581,7 @@ func _bench(pos: Vector3, rot_y: float) -> void:
 	g.position = pos
 	g.rotation.y = rot_y + PI  # (le modèle regarde +z ; le banc d'avant : le dossier vers -z)
 	add_child(g)
-	_solid(Vector3(1.1, 0.7, 0.4), pos + Vector3(0, 0.35, 0), rot_y)
+	_solid(Vector3(1.1, 0.46, 0.4), pos + Vector3(0, 0.23, 0), rot_y)  # l'assise : on y pose des feuilles (#279)
 
 
 func _lamp(pos: Vector3) -> void:

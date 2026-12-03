@@ -7,6 +7,9 @@ extends CanvasLayer
 
 signal closed
 
+var closed_at := -100000  ## (ms) fermeture : un appui juste après ne relance pas une conversation (ticket #277)
+const REOPEN_DELAY := 600
+
 const DIM := Color(0.03, 0.03, 0.07, 0.86)
 const PORTRAIT := Rect2(70, 120, 400, 560)  ## le personnage (base 1280 × 720) : en pied, de face, sans cadre
 const BUBBLE_AT := Vector2(500, 150)
@@ -30,6 +33,8 @@ var costs: Array = []
 var selected := 0
 var _on_choose: Callable
 var _cards: Control
+var _continue: Label
+var _blink := 0.0
 var _card_rects: Array[Rect2] = []
 var _dim: ColorRect
 var _frame: Control
@@ -57,6 +62,7 @@ static func current() -> DialogueFocus:
 
 func _ready() -> void:
 	add_to_group("dialogue_en_grand")
+	add_to_group(InputMode.GROUP_MODAL)  # (ouvert : is_open) le curseur et les clics pour lui (ticket #275)
 	_dim = ColorRect.new()
 	_dim.color = DIM
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -101,6 +107,14 @@ func _ready() -> void:
 	bubble.scale = Vector2.ONE * BUBBLE_SCALE
 	bubble.position = BUBBLE_AT
 	add_child(bubble)
+	_continue = Label.new()  # « [E] Continuer ▸ » : tant qu'il a quelque chose à dire, on sait quoi faire (ticket #277)
+	_continue.add_theme_font_override("font", Fonts.mono_bold())
+	_continue.add_theme_font_size_override("font_size", 18)
+	_continue.add_theme_color_override("font_color", Color("fff4b8"))
+	_continue.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	_continue.add_theme_constant_override("outline_size", 6)
+	_continue.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_continue)
 	_cards = Control.new()  # les cartes de réponse, sous la bulle
 	_cards.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_cards.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -133,6 +147,7 @@ func _show() -> void:
 	if _open:
 		return
 	_open = true
+	Audio.play("ui_entree")
 	visible = true
 	_gone = []
 	UiMotion.fade_in(_dim)
@@ -209,6 +224,10 @@ func close() -> void:
 		pick(-1)
 		return
 	_hide()
+	Audio.play("ui_sortie")
+	if Dialogue.current() != null and is_instance_valid(speaker):
+		Dialogue.current().hush_local(speaker)  # il ne continue pas de parler dans notre dos (ticket #276)
+	closed_at = Time.get_ticks_msec()
 	speaker = null
 	closed.emit()
 
@@ -235,6 +254,22 @@ func _process(delta: float) -> void:
 	if not choices.is_empty():
 		_cards.queue_redraw()  # la bulle grandit pendant la frappe : les cartes suivent
 	_follow()
+	_update_continue(delta)
+
+
+## Le rappel de ce qu'on peut faire : continuer tant qu'il parle, puis répondre (les cartes disent la suite).
+func _update_continue(delta: float) -> void:
+	_blink += delta
+	var talking := not choices_ready()
+	_continue.visible = talking
+	if not talking:
+		return
+	var d := Dialogue.current()
+	var more := bubble.is_typing() or (d != null and is_instance_valid(speaker) and d.queued(speaker) > 0)
+	_continue.text = "[E] ou clic : continuer ▸" if more or not choices.is_empty() else "[E] ou clic : fermer ▸"
+	var b := Rect2(bubble.position, bubble.size * BUBBLE_SCALE)
+	_continue.position = Vector2(b.end.x - _continue.get_minimum_size().x, b.end.y + 14)
+	_continue.modulate.a = 0.65 + 0.35 * sin(_blink * 4.0)
 
 
 ## Le double du personnage, de face, dans le petit monde de l'écran ; son nom (avant le « · ») au-dessus.

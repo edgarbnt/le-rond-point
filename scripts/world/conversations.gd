@@ -40,6 +40,7 @@ var _said := {}  ## (hôte) « habitant:place » -> lignes de bavardage déjà d
 var _check := 0.0
 
 
+var _told := {}  ## (hôte) « habitant:place » -> l'avis sur le projet qu'il nous a déjà donné ; « …:parle » : sa phrase dite
 const GOODBYE := "Au revoir"  ## la sortie polie, toujours proposée (ticket #259)
 const POLITE_LEAVE := -2  ## réponse « Au revoir » (-1 : partir sans répondre, Échap)
 
@@ -216,9 +217,17 @@ static func pick(all: Dictionary, resident: String, ctx: Dictionary, roll: float
 ## Renvoie {ligne, dites (la liste mise à jour)}.
 static func chatter_line(pool: Array, resident: String, ctx: Dictionary, said: Array, roll: float) -> Dictionary:
 	var lines: Array = []
+	var common: Array = []
 	for b: Dictionary in pool:
 		if concerns(b, resident) and matches(b.get("si", {}), ctx):
-			lines.append_array(b.get("lignes", []))
+			# ses phrases à lui d'abord ; les phrases de tout le monde seulement s'il n'en a pas (sinon tous les
+			# habitants disent la même chose : retour de l'auteur, 03/12, ticket #277)
+			if (b.get("habitants", []) as Array).has("tous"):
+				common.append_array(b.get("lignes", []))
+			else:
+				lines.append_array(b.get("lignes", []))
+	if lines.is_empty():
+		lines = common
 	if lines.is_empty():
 		return {"ligne": "", "dites": said}
 	var fresh := lines.filter(func(l: String) -> bool: return not said.has(l))
@@ -243,7 +252,7 @@ func context(resident: String, place: int) -> Dictionary:
 		ctx["confiance"] = r["confiance"]
 		ctx["dette"] = r["dette"]
 		ctx["humeur"] = Relations.mood(int(r["sympathie"]))
-		ctx["avis"] = Relations.project_stance(rel.best_sympathy(resident))
+		ctx["avis"] = rel.stance(resident)
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState if is_inside_tree() else null
 	if state != null:
 		ctx["heure"] = state.hour
@@ -339,17 +348,27 @@ func talk(peer: int, npc_index: int) -> String:
 	if rel != null and resident != "" and not rel.table.has("%s:%d" % [resident, place]):
 		rel.record(peer, resident, "rencontre")  # dans le carnet
 	Dialogue.interrupt(npc)  # il arrête de saluer pour vous parler
+	if Attention.current() != null and resident != "":
+		Attention.current().talked(resident, peer)  # il nous laissera tranquilles un moment après (ticket #276)
 	if SideQuests.current() != null:  # ses ennuis (quêtes « parler ») se découvrent quand on lui parle (ticket #269)
 		SideQuests.current().notify_talk(resident)
 	var opened := false
+	var key0 := "%s:%d" % [resident, place]
+	var knows_us := not (seen.get(key0, {}) as Dictionary).is_empty()  # il s'est déjà présenté (ticket #277)
 	var own := Residents.by_id(resident).get("parle", {}) as Dictionary if resident != "" else {}
-	if not own.is_empty() and Dialogue.has_line(str(own.get("replique", ""))):
-		Dialogue.say_line(npc, str(own["replique"]))
+	if knows_us and not own.is_empty() and Dialogue.has_line(str(own.get("replique", ""))) and not _told.has(key0 + ":parle"):
+		Dialogue.say_line(npc, str(own["replique"]))  # sa phrase à lui, une fois, après s'être présenté
+		_told[key0 + ":parle"] = true
 		opened = true
-	var remark := rel.project_remark(resident) if rel != null and resident != "" else ""
-	if remark != "":
-		Dialogue.say(npc, remark, header_of(npc))
-		opened = true
+	# son avis sur le rond-point : seulement s'il a changé depuis la dernière fois qu'il nous l'a dit (jamais « contre »
+	# puis « pour » sans raison, ticket #277)
+	var now_stance := rel.stance(resident) if rel != null and resident != "" and Relations.project_in_progress() else ""
+	if knows_us and now_stance != "" and str(_told.get(key0, "")) != now_stance:
+		var remark := rel.project_remark(resident)
+		if remark != "":
+			Dialogue.say(npc, remark, header_of(npc))
+			_told[key0] = now_stance
+			opened = true
 	var ctx := context(resident, place)
 	var t := pick(topics, resident, ctx, randf())
 	talks += 1

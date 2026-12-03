@@ -129,6 +129,9 @@ func test_nouveaux_lieux_visitables() -> String:
 	if msg == "":
 		var cafe: Node3D = v.buildings["Cafe"]
 		cafe.set_inside(true)
+		# le toit se soulève avec les murs (0,3 s) puis disparaît (ticket #279) : une vraie durée, car sans écran
+		# les images passent bien plus vite que 60 par seconde
+		await tree.create_timer(0.6).timeout
 		if cafe.get_node("Toit").visible:
 			msg = "dedans, le toit du café doit disparaître"
 	v.free()

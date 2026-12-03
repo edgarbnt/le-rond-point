@@ -18,7 +18,9 @@ const MAILBOX_REACH := 1.3  ## distance (à plat) à une boîte aux lettres pour
 var post_to := -1  ## boîte aux lettres (Village.house_mailboxes) où glisser le document du dessus, ou -1
 var give_to := -1  ## PNJ (Village.all_npcs) à qui le joueur local remettrait son document (ticket #61), ou -1
 var aiming := false  ## touche « lancer » maintenue : on charge et on vise
-var charge := 0.0  ## durée d'appui (secondes)
+var charge := 0.0  ## (ancien) durée d'appui
+var throw_power := 0.5  ## la force du lancer en cours de visée, 0 à 1 : molette pour doser (ticket #275)
+const POWER_STEP := 0.08
 var forced_power := -1.0  ## captures et tests : visée figée à cette force (0 à 1), sans touche
 var preview: AimPreview
 var game := {}  ## mini-jeu en cours sur le document ouvert (ticket #60), {} sinon
@@ -96,7 +98,7 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 	var c: Array[InteractionAction] = []
 	if aiming or forced_power >= 0.0:
 		if top != null:
-			var t := InteractionAction.make("lancer", "Lancer : relâcher", "throw", 100, "souffle", Callable())
+			var t := InteractionAction.make("lancer", "Lancer : relâcher · molette : force · clic droit : annuler", "throw", 100, "souffle", Callable())
 			c.append(t)
 		_publish(c, null, "")
 		return
@@ -162,7 +164,7 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 		c.append(InteractionAction.make("poser", "Poser", "drop", 20, "poussiere", func() -> void: props.request_drop()))
 		var throw := InteractionAction.make("viser", "Lancer", "throw", 20, "souffle", func() -> void:
 			aiming = true
-			charge = 0.0)
+			throw_power = 0.5)  # on part d'une force moyenne, la molette dose (ticket #275)
 		throw.hold = true
 		c.append(throw)
 	_publish(c, marked, marked_name)
@@ -231,10 +233,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_game_input(event, props)
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_released("throw") and aiming:
-		throw_now(ThrowMath.power(charge))
+	if aiming and _aim_input(event):
 		get_viewport().set_input_as_handled()
 		return
+	if event.is_action_released("throw") and aiming:
+		throw_now(throw_power)
+		get_viewport().set_input_as_handled()
+		return
+	var focus := DialogueFocus.current()
+	if focus != null and Time.get_ticks_msec() - focus.closed_at < DialogueFocus.REOPEN_DELAY:
+		return  # on vient de fermer une conversation : cet appui ne relance rien (ticket #277)
 	if event.is_pressed() and not event.is_echo():
 		_refresh_actions(props, props.carried_by(player.peer_id))  # la liste de cet instant (pas celle de l'image d'avant)
 	var a := Interactions.for_event(actions, event)
@@ -242,6 +250,32 @@ func _unhandled_input(event: InputEvent) -> void:
 		Log.info("actions", "%s (joueur %d)" % [a.describe(), player.peer_id])
 		a.run.call()
 		get_viewport().set_input_as_handled()
+
+
+## Pendant la visée : la molette dose la force, clic droit ou Échap annule (on se ravise). Vrai si l'évènement est pris.
+func _aim_input(event: InputEvent) -> bool:
+	var b := event as InputEventMouseButton
+	if b != null and b.pressed:
+		match b.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				throw_power = clampf(throw_power + POWER_STEP, 0.1, 1.0)
+				return true
+			MOUSE_BUTTON_WHEEL_DOWN:
+				throw_power = clampf(throw_power - POWER_STEP, 0.1, 1.0)
+				return true
+			MOUSE_BUTTON_RIGHT:
+				cancel_aim()
+				return true
+	if event.is_action_pressed("ui_cancel"):
+		cancel_aim()
+		return true
+	return false
+
+
+func cancel_aim() -> void:
+	aiming = false
+	preview.hide_arc()
+	Log.info("objets", "Lancer annulé")
 
 
 ## Ce que le joueur peut faire aux postes du décor (bureau de vote #79, ramette #38, véhicules, charges…) :
@@ -343,9 +377,7 @@ func aim(props: Props, force: float) -> Dictionary:
 
 func _update_aim(props: Props, held: Dictionary, delta: float) -> void:
 	var has_something: bool = held["outil"] != null or not (held["pile"] as Array).is_empty()
-	if aiming:
-		charge += delta
-	var force := forced_power if forced_power >= 0.0 else ThrowMath.power(charge)
+	var force := forced_power if forced_power >= 0.0 else throw_power
 	if (aiming or forced_power >= 0.0) and has_something:
 		var a := aim(props, force)
 		preview.show_arc(a["from"], a["vel"])

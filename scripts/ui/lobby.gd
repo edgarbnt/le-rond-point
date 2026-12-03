@@ -26,6 +26,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	add_to_group(InputMode.GROUP_MODAL)  # le curseur et les clics pour lui (ticket #275)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE

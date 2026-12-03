@@ -1,0 +1,278 @@
+{
+ "_description": "Les sons du jeu (ticket #281) : fabriqués par tools/audio/sfx.py (synthèse, aucun fichier venu d'ailleurs). nom -> {bus, volume (dB), variantes, hauteur (variation au hasard, ± part), boucle}.",
+ "sons": {
+  "prendre": {
+   "bus": "Effets",
+   "volume": 0.0,
+   "variantes": 4,
+   "hauteur": 0.06,
+   "boucle": false
+  },
+  "poser": {
+   "bus": "Effets",
+   "volume": 0.0,
+   "variantes": 4,
+   "hauteur": 0.06,
+   "boucle": false
+  },
+  "glisser": {
+   "bus": "Effets",
+   "volume": 0.0,
+   "variantes": 3,
+   "hauteur": 0.06,
+   "boucle": false
+  },
+  "donner": {
+   "bus": "Effets",
+   "volume": 0.0,
+   "variantes": 3,
+   "hauteur": 0.06,
+   "boucle": false
+  },
+  "lancer": {
+   "bus": "Effets",
+   "volume": 0.0,
+   "variantes": 4,
+   "hauteur": 0.06,
+   "boucle": false
+  },
+  "tamponner": {
+   "bus": "Effets",
+   "volume": 2.0,
+   "variantes": 4,
+   "hauteur": 0.06,
+   "boucle": false
+  },
+  "bousculer": {
+   "bus": "Effets",
+   "volume": 0.0,
+   "variantes": 4,
+   "hauteur": 0.06,
+   "boucle": false
+  },
+  "chute": {
+   "bus": "Effets",
+   "volume": 0.0,
+   "variantes": 3,
+   "hauteur": 0.06,
+   "boucle": false
+  },
+  "atterrir": {
+   "bus": "Effets",
+   "volume": -6.0,
+   "variantes": 4,
+   "hauteur": 0.06,
+   "boucle": false
+  },
+  "ballon": {
+   "bus": "Effets",
+   "volume": 0.0,
+   "variantes": 3,
+   "hauteur": 0.06,
+   "boucle": false
+  },
+  "pas_route": {
+   "bus": "Effets",
+   "volume": -12.0,
+   "variantes": 5,
+   "hauteur": 0.1,
+   "boucle": false
+  },
+  "pas_herbe": {
+   "bus": "Effets",
+   "volume": -16.0,
+   "variantes": 5,
+   "hauteur": 0.1,
+   "boucle": false
+  },
+  "pas_bois": {
+   "bus": "Effets",
+   "volume": -10.0,
+   "variantes": 5,
+   "hauteur": 0.1,
+   "boucle": false
+  },
+  "ui_entree": {
+   "bus": "Interface",
+   "volume": -14.0,
+   "variantes": 3,
+   "hauteur": 0.03,
+   "boucle": false
+  },
+  "ui_sortie": {
+   "bus": "Interface",
+   "volume": -16.0,
+   "variantes": 3,
+   "hauteur": 0.03,
+   "boucle": false
+  },
+  "ui_action": {
+   "bus": "Interface",
+   "volume": -18.0,
+   "variantes": 3,
+   "hauteur": 0.04,
+   "boucle": false
+  },
+  "notification": {
+   "bus": "Interface",
+   "volume": -8.0,
+   "variantes": 2,
+   "hauteur": 0.0,
+   "boucle": false
+  },
+  "carnet": {
+   "bus": "Interface",
+   "volume": -8.0,
+   "variantes": 3,
+   "hauteur": 0.05,
+   "boucle": false
+  },
+  "onglet": {
+   "bus": "Interface",
+   "volume": -12.0,
+   "variantes": 3,
+   "hauteur": 0.05,
+   "boucle": false
+  },
+  "epingle": {
+   "bus": "Interface",
+   "volume": -8.0,
+   "variantes": 2,
+   "hauteur": 0.02,
+   "boucle": false
+  },
+  "arrivee": {
+   "bus": "Interface",
+   "volume": -8.0,
+   "variantes": 2,
+   "hauteur": 0.0,
+   "boucle": false
+  },
+  "coche": {
+   "bus": "Interface",
+   "volume": -10.0,
+   "variantes": 3,
+   "hauteur": 0.04,
+   "boucle": false
+  },
+  "cloche": {
+   "bus": "Ambiance",
+   "volume": -6.0,
+   "variantes": 2,
+   "hauteur": 0.0,
+   "boucle": false
+  },
+  "oiseau": {
+   "bus": "Ambiance",
+   "volume": -14.0,
+   "variantes": 5,
+   "hauteur": 0.08,
+   "boucle": false
+  },
+  "amb_place": {
+   "bus": "Ambiance",
+   "volume": -12.0,
+   "variantes": 1,
+   "hauteur": 0.0,
+   "boucle": true
+  },
+  "amb_carrefour": {
+   "bus": "Ambiance",
+   "volume": -14.0,
+   "variantes": 1,
+   "hauteur": 0.0,
+   "boucle": true
+  },
+  "amb_nuit": {
+   "bus": "Ambiance",
+   "volume": -16.0,
+   "variantes": 1,
+   "hauteur": 0.0,
+   "boucle": true
+  },
+  "amb_mairie": {
+   "bus": "Ambiance",
+   "volume": -18.0,
+   "variantes": 1,
+   "hauteur": 0.0,
+   "boucle": true
+  },
+  "musique_explore": {
+   "bus": "Musique",
+   "volume": -12.0,
+   "variantes": 1,
+   "hauteur": 0.0,
+   "boucle": true
+  },
+  "musique_nuit": {
+   "bus": "Musique",
+   "volume": -14.0,
+   "variantes": 1,
+   "hauteur": 0.0,
+   "boucle": true
+  },
+  "musique_chantier": {
+   "bus": "Musique",
+   "volume": -12.0,
+   "variantes": 1,
+   "hauteur": 0.0,
+   "boucle": true
+  },
+  "musique_conseil": {
+   "bus": "Musique",
+   "volume": -13.0,
+   "variantes": 1,
+   "hauteur": 0.0,
+   "boucle": true
+  },
+  "musique_inauguration": {
+   "bus": "Musique",
+   "volume": -10.0,
+   "variantes": 1,
+   "hauteur": 0.0,
+   "boucle": true
+  },
+  "musique_titre": {
+   "bus": "Musique",
+   "volume": -8.0,
+   "variantes": 1,
+   "hauteur": 0.0,
+   "boucle": false
+  },
+  "voix_grave": {
+   "bus": "Voix",
+   "volume": -14.0,
+   "variantes": 16,
+   "hauteur": 0.05,
+   "boucle": false
+  },
+  "voix_medium": {
+   "bus": "Voix",
+   "volume": -14.0,
+   "variantes": 16,
+   "hauteur": 0.05,
+   "boucle": false
+  },
+  "voix_aigu": {
+   "bus": "Voix",
+   "volume": -14.0,
+   "variantes": 16,
+   "hauteur": 0.05,
+   "boucle": false
+  },
+  "voix_tres_aigu": {
+   "bus": "Voix",
+   "volume": -14.0,
+   "variantes": 16,
+   "hauteur": 0.05,
+   "boucle": false
+  },
+  "voix_chevrotant": {
+   "bus": "Voix",
+   "volume": -14.0,
+   "variantes": 16,
+   "hauteur": 0.05,
+   "boucle": false
+  }
+ }
+}

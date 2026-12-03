@@ -12,6 +12,7 @@ var gauge_card: GaugeCard
 var post_it: PostIt
 var ellipse_card: EllipseCard
 var secret_post_it: SecretPostIt
+var world_pin: WorldPin
 var action_list: ActionList  ## la liste des actions possibles (ticket #258)
 var arms_indicator: ArmsIndicator
 var document_view: DocumentView
@@ -115,6 +116,8 @@ func _init() -> void:
 	add_child(gauge_card)
 	action_list = ActionList.new()
 	add_child(action_list)
+	world_pin = WorldPin.new()  # l'épingle de la carte et du tuto (ticket #274)
+	add_child(world_pin)
 	arms_indicator = ArmsIndicator.new()
 	add_child(arms_indicator)
 	document_view = DocumentView.new()
@@ -218,12 +221,13 @@ func flash(id: String) -> void:
 func wants(id: String) -> bool:
 	if hud_hidden or not is_unlocked(id):
 		return false
-	var notebook_open := notebook != null and notebook.visible
+	if notebook != null and notebook.visible:
+		return false  # le carnet ouvert les contient tous (onglets Mission et Mairie, ticket #273)
 	match id:
 		"pense_bete":
 			return not post_it.lines_empty()
 		"ephemeride", "fiche":
-			return notebook_open or float(_flash.get(id, 0.0)) > 0.0
+			return float(_flash.get(id, 0.0)) > 0.0
 	return true
 
 

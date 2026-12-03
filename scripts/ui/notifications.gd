@@ -48,6 +48,7 @@ static func push(text: String, seconds := DEFAULT_TIME) -> void:
 	var n := tree.get_first_node_in_group("notifications") as Notifications if tree != null else null
 	if n != null:
 		n.add(text, seconds)
+		Audio.play("notification")
 	else:
 		Log.info("interface", "Notification (sans affichage) : " + text)
 

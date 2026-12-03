@@ -163,7 +163,7 @@ func intent(m: Dictionary) -> String:
 	if m.get("majorite", false):
 		return opinion(m["id"])
 	var rel := Relations.current()
-	var stance := Relations.project_stance(rel.best_sympathy(str(m["id"]))) if rel != null else ""
+	var stance := rel.stance(str(m["id"])) if rel != null else ""
 	var v := member_vote(m, int(gauges.get(m["id"], 50)), thresholds, stance)
 	return "hesite" if v == "abstention" else v
 
@@ -174,7 +174,7 @@ func hold_vote() -> Dictionary:
 	var rel := Relations.current()
 	for m: Dictionary in members:
 		if rel != null:
-			stances[m["id"]] = Relations.project_stance(rel.best_sympathy(str(m["id"])))
+			stances[m["id"]] = rel.stance(str(m["id"]))
 	var r := tally(members, gauges, thresholds, stances)
 	_since_vote = 0.0
 	last_vote = {"pour": r["pour"], "contre": r["contre"], "abstention": r["abstention"], "adopte": r["adopte"]}

@@ -164,7 +164,7 @@ func _deliver(kind: String, at: Array, n: int) -> void:
 func _finish() -> void:
 	var who := str((data.get("fontaine", {}) as Dictionary).get("habitant", ""))
 	var rel := Relations.current()
-	fountain = who != "" and rel != null and Relations.project_stance(rel.best_sympathy(who)) == "pour"
+	fountain = who != "" and rel != null and rel.stance(who) == "pour"
 	var props := Props.current()
 	if props != null:
 		for o in props.all():

@@ -33,6 +33,10 @@ var _given: Array[Node3D] = []  ## habitants à qui il a déjà donné le projet
 var _finished := false
 var _roam := Vector3.INF
 var _close_notebook_at := 0.0
+var _heard := {}  ## bulle (instance) déjà comptée
+var _texts := {}  ## phrase -> fois entendue
+var _unasked := 0  ## bulles d'habitants entendues sans rien avoir demandé (ni conversation ni remise depuis 4 s)
+var _repeats := 0
 var _nav: NavGrid
 var _route: Array[Vector3] = []  ## le chemin vers la cible en cours (NavGrid)
 var _route_to := Vector3.INF
@@ -65,6 +69,7 @@ func _physics_process(delta: float) -> void:
 		var f := DialogueFocus.current()
 		Log.info("essai", "à %.0f s : en (%.1f ; %.1f), commande %s, figé %s, conversation %s" % [_t, player.global_position.x,
 			player.global_position.z, player.forced_input, player.frozen, f != null and f.is_open()])
+	_listen()
 	if player.frozen:  # cinématique : on regarde
 		player.forced_input = Vector2.ZERO
 		return
@@ -149,6 +154,9 @@ func _post_or_fetch() -> void:
 		_fetch_sheet()
 		return
 	var box := _nearest_box()
+	var pin := WorldPin.current()
+	if pin != null and pin.has_pin():  # il suit l'épingle, comme un joueur (ticket #274)
+		box = pin.target
 	if _go_and_do_at(box, "glisser"):
 		_served_boxes.append(box)
 
@@ -242,7 +250,7 @@ func _route_dir(at: Vector3, dist: float) -> Vector3:
 	if _nav == null:
 		var village := get_tree().get_first_node_in_group("village")
 		if village != null:
-			_nav = NavGrid.build(village)
+			_nav = NavGrid.for_root(village)
 	if _nav == null or dist < 1.0:
 		return flat.normalized()
 	if _route_to == Vector3.INF or _route_to.distance_to(at) > 0.6 or _route.is_empty() or _since_closer > 1.5:
@@ -349,11 +357,31 @@ func _flat(at: Vector3) -> float:
 	return Vector2(at.x - player.global_position.x, at.z - player.global_position.z).length()
 
 
+## Le bruit du monde (ticket #276) : chaque nouvelle bulle d'un habitant, demandée ou non, répétée ou non.
+func _listen() -> void:
+	var d := Dialogue.current()
+	if d == null:
+		return
+	var focus := DialogueFocus.current()
+	for sp: Variant in d._bubbles.keys():
+		var b: SpeechBubble = d._bubbles[sp]
+		if not is_instance_valid(b) or _heard.has(b.get_instance_id()) or sp == player:
+			continue
+		_heard[b.get_instance_id()] = true
+		var asked := (focus != null and focus.is_open()) or _t - _last_press < 4.0
+		if not asked:
+			_unasked += 1
+			Log.info("essai", "Entendu sans rien demander à %.0f s : %s" % [_t, b.text.left(60)])
+		_texts[b.text] = int(_texts.get(b.text, 0)) + 1
+		if int(_texts[b.text]) == 2:
+			_repeats += 1
+
+
 func _finish(why: String) -> void:
 	_finished = true
 	player.forced_input = Vector2.ZERO
 	if _step_id != "":
 		_durations.append("%s %.0f s" % [_step_id, _t - _step_start])
-	Log.info("essai", "RAPPORT_ESSAI fin (%s) à %.0f s · étapes : %s · bloqué %d fois · défauts d'interface : %d" %
-		[why, _t, ", ".join(_durations), _stuck_events, _ui_defects])
+	Log.info("essai", "RAPPORT_ESSAI fin (%s) à %.0f s · étapes : %s · bloqué %d fois · défauts d'interface : %d · bulles non demandées : %d · phrases répétées : %d" %
+		[why, _t, ", ".join(_durations), _stuck_events, _ui_defects, _unasked, _repeats])
 	get_tree().create_timer(2.0).timeout.connect(func() -> void: get_tree().quit())

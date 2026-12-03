@@ -1,5 +1,5 @@
 {
-  "_description": "Répliques des personnages, par identifiant. « personnage » et « fonction » forment l'en-tête de la bulle. M. Calculo : fiche 02 (bureau d'études Calculo & Associés, tout est « à affiner ») ; réplique de la planche de DA. Répliques communes à tous les PNJ (sans « personnage ») : l'en-tête est celui du PNJ qui parle (rôle du village ; « conseil_2 » → « conseil »). {clés} : remplacées par le jeu. Répliques « voiture_* » : la cinématique d'ouverture (réécrites le 01/12/2026 : sans règle réelle). Répliques « salut_* » et « souvenir_* » (ticket #125) : ce que dit un habitant quand on s'approche, selon sa relation avec le joueur (une ligne tirée au hasard) ; {date} : la date du souvenir. « rumeur_* » (ticket #132) : ce qu'un habitant a entendu dire du joueur ; {qui} : l'habitant concerné. « avis_projet_* » (ticket #172) : pendant la quête du rond-point, ce que dit un habitant de l'idée quand on s'approche, selon son avis (pour, hésite, contre). « conseil_vote_* », « opposant_vote_* » (ticket #173) : le résultat du vote du conseil ; {pour}, {contre}, {abstention} : les voix. « don_projet » (ticket #174) : un habitant qui soutient le projet donne pour le rond-point ; {montant}.",
+  "_description": "Répliques des personnages, par identifiant. « personnage » et « fonction » forment l'en-tête de la bulle. M. Calculo : fiche 02 (bureau d'études Calculo & Associés, tout est « à affiner ») ; réplique de la planche de DA. Répliques communes à tous les PNJ (sans « personnage ») : l'en-tête est celui du PNJ qui parle (rôle du village ; « conseil_2 » → « conseil »). {clés} : remplacées par le jeu. Répliques « voiture_* » : la cinématique d'ouverture (réécrites le 01/12/2026 : sans règle réelle). Répliques « salut_* » et « souvenir_* » (ticket #125) : ce que dit un habitant quand on s'approche, selon sa relation avec le joueur (une ligne tirée au hasard) ; {quand} : quand c'était, dit comme un habitant (« tout à l'heure », « hier », « le 14 septembre », ticket #277). « rumeur_* » (ticket #132) : ce qu'un habitant a entendu dire du joueur ; {qui} : l'habitant concerné. « avis_projet_* » (ticket #172) : pendant la quête du rond-point, ce que dit un habitant de l'idée quand on s'approche, selon son avis (pour, hésite, contre). « conseil_vote_* », « opposant_vote_* » (ticket #173) : le résultat du vote du conseil ; {pour}, {contre}, {abstention} : les voix. « don_projet » (ticket #174) : un habitant qui soutient le projet donne pour le rond-point ; {montant}.",
   "personnages": {
     "calculo": {
       "nom": "M. Calculo",
@@ -65,8 +65,10 @@
       ]
     },
     "remise_pas_pour_moi": {
+      "au_choix": true,
       "lignes": [
-        "Ce n'est pas pour moi, ça."
+        "Ce papier ? Je ne saurais pas quoi en faire. Demandez plutôt à la mairie.",
+        "Ça ? Non, ce n'est pas pour moi. Voyez avec la secrétaire, elle sait tout."
       ]
     },
     "secretaire_estimation_recue": {
@@ -153,6 +155,7 @@
       ]
     },
     "salut_ami": {
+      "au_choix": true,
       "lignes": [
         "Ah, c'est vous ! Toujours un plaisir.",
         "Bonjour ! Vous passez prendre un café ?",
@@ -160,6 +163,7 @@
       ]
     },
     "salut_neutre": {
+      "au_choix": true,
       "lignes": [
         "Bonjour.",
         "Bonjour, bonjour.",
@@ -167,6 +171,7 @@
       ]
     },
     "salut_fache": {
+      "au_choix": true,
       "lignes": [
         "Hm.",
         "Vous, je vous ai à l'œil.",
@@ -174,23 +179,29 @@
       ]
     },
     "souvenir_bouscule": {
+      "au_choix": true,
       "lignes": [
-        "Vous m'avez renversé le {date}. Je m'en souviens, moi."
+        "Vous m'avez renversé {quand}. Je m'en souviens, moi.",
+        "Ah, c'est vous qui m'avez bousculé {quand}. Je boite encore un peu. Pour la forme."
       ]
     },
     "souvenir_tamponne": {
+      "au_choix": true,
       "lignes": [
-        "Le {date}, vous m'avez tamponné. J'ai frotté trois jours."
+        "Vous m'avez tamponné {quand}. Ça ne part pas, vous savez.",
+        "Regardez mon front : c'est votre tampon, {quand}. « VU ». Merci bien."
       ]
     },
     "souvenir_aide": {
+      "au_choix": true,
       "lignes": [
-        "Merci encore pour le {date}. Je vous dois un service."
+        "Merci encore pour {quand}. Je vous dois un service.",
+        "Vous m'avez bien aidé, {quand}. Je ne l'oublie pas."
       ]
     },
     "souvenir_convaincu": {
       "lignes": [
-        "Vous m'avez convaincu le {date}. N'en profitez pas."
+        "Vous m'avez convaincu {quand}. N'en profitez pas."
       ]
     },
     "remise_fache": {
@@ -244,6 +255,7 @@
       ]
     },
     "rumeur_bouscule": {
+      "au_choix": true,
       "lignes": [
         "Il paraît que vous avez renversé {qui}. Tout le monde en parle au café.",
         "Alors comme ça, on renverse {qui} ? Ça se sait, vous savez."
@@ -255,6 +267,7 @@
       ]
     },
     "rumeur_aide": {
+      "au_choix": true,
       "lignes": [
         "On dit que vous avez aidé {qui}. C'est bien, ça.",
         "{qui} ne parle que de vous. En bien !"
@@ -341,6 +354,7 @@
       ]
     },
     "habitant_projet": {
+      "au_choix": true,
       "lignes": [
         "Un rond-point au carrefour ? Ça, ce serait pas du luxe.",
         "Ah, enfin quelqu'un qui s'en occupe !",
@@ -349,6 +363,7 @@
       ]
     },
     "avis_projet_pour": {
+      "au_choix": true,
       "lignes": [
         "Le rond-point ? Je suis pour ! J'en ai parlé à ma sœur, elle aussi.",
         "Comptez sur moi. Vingt minutes au carrefour, ça suffit.",
@@ -356,6 +371,7 @@
       ]
     },
     "avis_projet_hesite": {
+      "au_choix": true,
       "lignes": [
         "Un rond-point… Pourquoi pas. Faut voir.",
         "J'hésite. Vous m'aideriez un peu, je dirais peut-être oui.",
@@ -363,6 +379,7 @@
       ]
     },
     "avis_projet_contre": {
+      "au_choix": true,
       "lignes": [
         "Votre rond-point, vous pouvez tourner autour tout seul.",
         "Ah, le rond-point. Non.",
@@ -406,6 +423,7 @@
       ]
     },
     "don_projet": {
+      "au_choix": true,
       "lignes": [
         "Tenez, {montant} pour votre rond-point. Faites-le rond.",
         "Pour le rond-point : {montant}. C'était pour un vélo d'appartement, mais bon.",
@@ -448,48 +466,56 @@
       ]
     },
     "souvenir_envoye_bouler": {
+      "au_choix": true,
       "lignes": [
-        "Le {date}, vous m'avez envoyé bouler. J'ai bonne mémoire, et mauvais caractère.",
-        "Tiens. Celui qui m'a envoyé promener le {date}. Bonjour quand même."
+        "Vous m'avez envoyé bouler {quand}. J'ai bonne mémoire, et mauvais caractère.",
+        "Tiens. Celui qui m'a envoyé promener {quand}. Bonjour quand même."
       ]
     },
     "souvenir_paye": {
+      "au_choix": true,
       "lignes": [
-        "Le {date}, vous avez sorti le carnet de chèques de la mairie pour moi. Je ne l'oublierai pas.",
-        "Grâce à vous, le {date}… Bon, je vous dois une fière chandelle."
+        "Vous avez sorti le carnet de chèques de la mairie pour moi, {quand}. Je ne l'oublierai pas.",
+        "Grâce à vous, {quand}… Bon, je vous dois une fière chandelle."
       ]
     },
     "souvenir_promesse_tenue": {
+      "au_choix": true,
       "lignes": [
         "Vous aviez promis, et vous l'avez fait. Ça ne m'était jamais arrivé avec une mairie.",
-        "Parole tenue, le {date}. Je l'ai noté dans mon agenda. En vert."
+        "Parole tenue. Je l'ai noté dans mon agenda. En vert."
       ]
     },
     "souvenir_promesse_non_tenue": {
+      "au_choix": true,
       "lignes": [
-        "Vous m'aviez promis. Je me souviens de la date : le {date}. Vous, visiblement, non.",
-        "Ah, la promesse du {date}… Elle est où, la promesse du {date} ?"
+        "Vous m'aviez promis quelque chose, {quand}. Vous, visiblement, vous ne vous en souvenez pas.",
+        "Ah, la promesse… Elle est où, la promesse ?"
       ]
     },
     "rumeur_envoye_bouler": {
+      "au_choix": true,
       "lignes": [
         "Il paraît que vous avez envoyé bouler {qui}. Ça se dit au café.",
         "On raconte que vous avez été désagréable avec {qui}. Je ne juge pas. Enfin, un peu."
       ]
     },
     "rumeur_paye": {
+      "au_choix": true,
       "lignes": [
         "On dit que vous avez payé de la poche de la commune pour {qui}. Et moi, alors ?",
         "Paraît que {qui} a eu droit à un coup de pouce de la mairie. Je note."
       ]
     },
     "rumeur_promesse_tenue": {
+      "au_choix": true,
       "lignes": [
         "{qui} raconte partout que vous tenez vos promesses. C'est rare, ici.",
         "Paraît que vous avez tenu parole avec {qui}. On commence à vous faire confiance, au village."
       ]
     },
     "rumeur_promesse_non_tenue": {
+      "au_choix": true,
       "lignes": [
         "{qui} dit que vous ne tenez pas vos promesses. Moi, je dis ça, je dis rien.",
         "Au café, on ne parle que de la promesse que vous avez faite à {qui}. Et pas tenue."
@@ -593,6 +619,45 @@
     "rampe_bravo": {
       "lignes": [
         "Pas mal pour un élu ! Page verte dans le carnet. Deux pages, même."
+      ]
+    },
+    "donner_projet_joueur": {
+      "au_choix": true,
+      "lignes": [
+        "Bonjour ! C'est le projet de la mairie : un rond-point au carrefour. Jetez-y un œil.",
+        "Tenez, le projet de rond-point pour le carrefour. Fini, les vingt minutes de bouchon !",
+        "Bonjour, on fait un rond-point au carrefour. Tout est expliqué là-dedans."
+      ]
+    },
+    "reaction_projet_pour": {
+      "au_choix": true,
+      "lignes": [
+        "Un rond-point au carrefour ? Enfin ! Vingt minutes de bouchon tous les matins, j'en peux plus.",
+        "Ah, enfin quelqu'un qui s'occupe de ce carrefour ! Vous pouvez compter sur moi.",
+        "Un rond-point ! Avec des fleurs au milieu, j'espère. Je suis pour."
+      ]
+    },
+    "reaction_projet_hesite": {
+      "au_choix": true,
+      "lignes": [
+        "Un rond-point… Pourquoi pas. Mais ça va coûter combien, votre affaire ?",
+        "Hmm. Ce carrefour est pénible, je le reconnais. Je vais lire ça tranquillement.",
+        "Un rond-point ? Si ça ne fait pas exploser les impôts, je veux bien voir."
+      ]
+    },
+    "reaction_projet_contre": {
+      "au_choix": true,
+      "lignes": [
+        "Un rond-point ? On a toujours fait sans. Je le lirai… peut-être.",
+        "Encore des travaux. Bon, je le garde, mais je ne promets rien.",
+        "Vous savez ce que j'en pense, des ronds-points. Mais merci quand même."
+      ]
+    },
+    "remise_projet_en_plus": {
+      "au_choix": true,
+      "lignes": [
+        "Le projet de rond-point ? On m'en a déjà parlé, merci ! Gardez-le pour les autres.",
+        "Je l'ai déjà vu passer, celui-là. Allez plutôt convaincre les voisins !"
       ]
     }
   }

@@ -51,7 +51,7 @@
     {
       "id": "carnet",
       "titre": "Le carnet",
-      "texte": "Le carnet : vos quêtes, le budget, la popularité, et ce que chaque habitant pense de vous. Ouvrez-le : [J].",
+      "texte": "Le carnet : vos quêtes, le budget, la popularité, et ce que chaque habitant pense de vous. Ouvrez-le : [Tab].",
       "ui": "carnet",
       "fin": "carnet"
     },

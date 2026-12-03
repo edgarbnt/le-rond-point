@@ -17,6 +17,27 @@ const HIGH := 1.4  ## ni un obstacle dont le bas est au-dessus (toits, branches)
 var grid := AStarGrid2D.new()
 var size := 0
 
+static var _shared: NavGrid
+static var _shared_root: Node
+
+
+## La grille du village, calculée une fois et partagée (joueur virtuel, carte du carnet).
+static func for_root(root: Node) -> NavGrid:
+	if _shared == null or not is_instance_valid(_shared_root) or _shared_root != root:
+		_shared = build(root)
+		_shared_root = root
+	return _shared
+
+
+## Le plan, en image (une case = un pixel) : les obstacles en `ink`, le reste transparent (carte du carnet).
+func plan_image(ink: Color) -> Image:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	for x in size:
+		for z in size:
+			if grid.is_point_solid(Vector2i(x, z)):
+				img.set_pixel(x, z, ink)
+	return img
+
 
 ## La grille d'un nœud (le village) : tous ses StaticBody3D à formes de boîte.
 static func build(root: Node) -> NavGrid:

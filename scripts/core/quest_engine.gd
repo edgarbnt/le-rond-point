@@ -38,6 +38,8 @@ var _reminded := false  ## (hôte) « secrétaire GÉNÉRALE de mairie » déjà
 var _counts := {}  ## (hôte) objectif -> nombre de fois réussi (conditions avec « nombre »)
 var _convinced := {}  ## (hôte) « objectif:PNJ » déjà servis (on ne convainc pas deux fois le même habitant)
 var _actor := 0  ## (hôte) le dernier joueur qui a fait avancer la quête (il reçoit les documents donnés)
+var targets := {}  ## où se font les objectifs de l'étape (ticket #272) : {objectif: [Vector3…]}, calculé par l'hôte
+var _targets_t := 0.0
 var secondary := false  ## une quête secondaire (ticket #127) : chez l'hôte seulement, menée par SideQuests
 
 
@@ -47,7 +49,7 @@ func _init(is_secondary := false) -> void:
 	if secondary:
 		return  # son état est envoyé aux autres par SideQuests
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":quest_id", ":step_index", ":done", ":progress"]:
+	for prop in [":quest_id", ":step_index", ":done", ":progress", ":targets"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
@@ -73,6 +75,29 @@ func _ready() -> void:
 static func current() -> QuestEngine:
 	var tree := Engine.get_main_loop() as SceneTree
 	return tree.get_first_node_in_group("quetes") as QuestEngine if tree != null else null
+
+
+## (hôte) Ce PNJ a-t-il déjà reçu le document de cet objectif ?
+func was_given(objective_id: String, npc_index: int) -> bool:
+	return _convinced.has("%s:%d" % [objective_id, npc_index])
+
+
+## (hôte) Les cibles des objectifs restants de l'étape, mises à jour chaque seconde (envoyées à tous).
+func _update_targets(delta: float) -> void:
+	_targets_t += delta
+	if _targets_t < 1.0:
+		return
+	_targets_t = 0.0
+	var next := {}
+	for o: Dictionary in current_step().get("objectifs", []):  # (les données, pas l'affichage)
+		var id := str(o.get("id", ""))
+		if done.has(id):
+			continue
+		var at := QuestTargets.of(o, self)
+		if not at.is_empty():
+			next[id] = at
+	if next != targets:
+		targets = next
 
 
 func is_authority() -> bool:
@@ -236,7 +261,9 @@ func _physics_process(delta: float) -> void:
 	if not is_authority() or quest.is_empty() or is_finished():
 		return
 	_step_time += delta
-	_stuck += delta
+	if not _guided():
+		_stuck += delta
+	_update_targets(delta)
 	if not secondary and _stuck >= hint_delay and _hint_index < (current_step().get("indices", []) as Array).size() and _someone_near_giver():
 		give_hint()
 	for o: Dictionary in current_step().get("objectifs", []):
@@ -420,6 +447,10 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 	if role == "":
 		role = "habitant"  # un électeur, un passant (ticket #78)
 	var speaker := role  # l'en-tête de sa bulle (son nom), même quand il compte comme « habitant »
+	if doc.doc_type == "projet_rond_point" and player != null:  # un petit moment (ticket #277) : le joueur présente
+		var pitch := Dialogue.lines_of("donner_projet_joueur")
+		if not pitch.is_empty():
+			Dialogue.say(player, str(pitch[randi() % pitch.size()]), Conversations.player_header(peer))
 	var objective := _objective_for(doc, role)
 	if objective.is_empty() and npc.has_meta("habitant") and not _objective_for(doc, "habitant").is_empty():
 		role = "habitant"  # un habitant nommé (Kévin, Nadia…) est aussi un habitant (ticket #178)
@@ -451,10 +482,16 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 		Dialogue.say_line(npc, "remise_fache", speaker)
 	elif result == "deja":
 		Dialogue.say_line(npc, "remise_deja", speaker)
+	elif result == "" and str(objective.get("reponse", "")) == "habitant_projet":
+		# sa réaction dit ce qu'il pense du projet, avec du contexte (ticket #277)
+		var st := Relations.current().stance(str(npc.get_meta("habitant", ""))) if Relations.current() != null and npc.has_meta("habitant") else "hesite"
+		Dialogue.say_line(npc, "reaction_projet_" + st, speaker)
 	elif result == "":
 		Dialogue.say_line(npc, str(objective.get("reponse", "remise_merci")), speaker)
 	elif result.begins_with("incomplet:"):
 		Dialogue.say_line(npc, "remise_incomplet", speaker, {"manque": result.trim_prefix("incomplet:")})
+	elif doc.doc_type == "projet_rond_point":
+		Dialogue.say_line(npc, "remise_projet_en_plus", speaker)  # (déjà assez de monde, ou un figurant à rôle) : il le prend
 	else:
 		Dialogue.say_line(npc, "remise_pas_pour_moi", speaker)
 	# ticket #252 : on tend la feuille ; l'habitant content fait des cœurs, perplexe un « ? » (fâché : rien)
@@ -531,9 +568,11 @@ func _act(a: Dictionary) -> void:
 			var props := Props.current()
 			var doc_type := str(a["document"])
 			var at: Array = a.get("position", [0, 0.3, 0])
-			for i in int(a.get("nombre", 1)):
+			var n := int(a.get("nombre", 1))
+			for i in n:  # côte à côte (une pile de six basculait et tout tombait par terre, ticket #279)
 				if props != null:
-					props.spawn_document(doc_type, Vector3(float(at[0]) + i * 0.05, float(at[1]) + i * 0.045, float(at[2])),
+					var dx := (i - (n - 1) / 2.0) * float(a.get("ecart", 0.17))
+					props.spawn_document(doc_type, Vector3(float(at[0]) + dx, float(at[1]), float(at[2])),
 						{}, str(a.get("famille", Documents.get_type(doc_type).get("famille", PropModels.DEFAULT_FAMILY))))
 		"dire":
 			var npc: PersonModel = village.npcs.get(a.get("pnj", ""), null) if village != null else null
@@ -646,6 +685,17 @@ func give_hint() -> void:
 	_reminded = true
 	Log.info("quetes", "Indice %d/%d : %s" % [_hint_index, hints.size(), last_hint])
 	hint_given.emit(last_hint)
+
+
+## Le joueur est-il déjà guidé (une cinématique, le tutoriel) ? Alors on ne compte pas le temps « sans progrès » :
+## la secrétaire donnait un indice cinq secondes après la cinématique d'ouverture, en plein tutoriel (film du joueur
+## virtuel du 03/12).
+func _guided() -> bool:
+	var cs := Cutscenes.current()
+	if cs != null and cs.playing != "":
+		return true
+	var tuto := Tutorial.current()
+	return tuto != null and tuto.index >= 0 and tuto.index < tuto.steps.size()
 
 
 ## Un joueur est-il à portée de voix de la secrétaire générale ? (Sans joueur ni village, par exemple en test : oui.)
