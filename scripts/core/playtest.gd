@@ -28,6 +28,7 @@ var _detour := 0.0
 var _detour_dir := 1.0
 var _audit_t := 0.0
 var _ui_defects := 0
+var _ui_detail_logged := false
 var _served_boxes: Array[Vector3] = []  ## boîtes aux lettres déjà servies
 var _given: Array[Node3D] = []  ## habitants à qui il a déjà donné le projet
 var _finished := false
@@ -62,6 +63,10 @@ func _physics_process(delta: float) -> void:
 		if n > 0:
 			_ui_defects += n
 			Log.warn("essai", "Interface à %.0f s : %s" % [_t, UiAudit.report_text(r)])
+			if not _ui_detail_logged:  # la première fois : tous les éléments et leur place (pour comprendre le défaut)
+				_ui_detail_logged = true
+				for e: Dictionary in r.get("elements", []):
+					Log.warn("essai", "  élément %s : %s" % [e.get("nom", ""), str(e.get("rect", []))])
 	if _t >= max_time:
 		_finish("temps écoulé")
 		return
@@ -423,6 +428,8 @@ var _chapter_steps: Array[String] = []
 var _quest_step := -1
 var _quest_step_t := 0.0
 var _fetching := false
+var _presses_here := 0  ## appuis faits à la cible en cours, sans progrès
+const MAX_PRESSES := 3
 
 
 func _chapter(q: QuestEngine) -> void:
@@ -446,11 +453,11 @@ func _chapter(q: QuestEngine) -> void:
 	if _needs_document(q) and not _holds_step_document(q) and _fetch_step_document(q):
 		return  # (une boîte aux lettres, une remise : il faut d'abord la feuille en main)
 	var a := _main_action()
-	if a != null:
+	if a != null and _presses_here < MAX_PRESSES:
 		_walk(Vector3.INF)
 		if _press(a.key):
+			_presses_here += 1
 			Log.info("essai", "« %s » pour « %s »" % [a.label, _goal_label])
-			_near_since = _t
 		return
 	if _t - _near_since > TRY_TIME * 0.5 and not _holds_step_document(q) and _fetch_step_document(q):
 		return
@@ -459,6 +466,12 @@ func _chapter(q: QuestEngine) -> void:
 		if not _tried.has(_key(_goal)):
 			Log.info("essai", "Rien à faire à « %s » (%.1f ; %.1f) à %.0f s ; la liste : %s" % [_goal_label, _goal.x, _goal.z, _t,
 				", ".join(_list_labels())])
+		_tried[_key(_goal)] = _t
+		_goal = Vector3.INF
+		return
+	if _presses_here >= MAX_PRESSES and _t - _near_since > TRY_TIME * 0.5:  # il a appuyé, rien n'a bougé : ailleurs
+		Log.info("essai", "Sans effet à « %s » (%.1f ; %.1f) après %d appuis ; la liste : %s" % [_goal_label, _goal.x, _goal.z,
+			_presses_here, ", ".join(_list_labels())])
 		_tried[_key(_goal)] = _t
 		_goal = Vector3.INF
 		return
@@ -488,6 +501,7 @@ func _goals(q: QuestEngine) -> Array:
 func _pick_goal(goals: Array) -> void:
 	_goal = Vector3.INF
 	_near_since = -1.0
+	_presses_here = 0
 	_best_dist = INF
 	for pass_ in 2:
 		for g: Array in goals:
@@ -512,9 +526,18 @@ func _main_action() -> InteractionAction:
 	var best: InteractionAction = null
 	for a in hands.actions:
 		var ride := a.id.contains("monter:") or a.id.contains("descendre")  # (un vélo garé là n'est pas la mission)
-		if a.enabled and not NOT_THE_TASK.has(a.id) and not ride and (best == null or a.priority > best.priority):
+		if not a.enabled or NOT_THE_TASK.has(a.id) or ride:
+			continue
+		if best == null or _score(a) > _score(best):
 			best = a
 	return best
+
+
+## Une action qui vise ce qui est à l'endroit de la cible (l'habitant épinglé) passe avant les autres.
+func _score(a: InteractionAction) -> float:
+	var aimed := a.target != null and is_instance_valid(a.target) and Vector2(a.target.global_position.x - _goal.x,
+		a.target.global_position.z - _goal.z).length() < 1.2
+	return a.priority + (1000.0 if aimed else 0.0)
 
 
 func _list_labels() -> Array[String]:
@@ -610,6 +633,8 @@ func _track_progress(q: QuestEngine) -> void:
 			_note_idle()
 		_progress_key = key
 		_progress_t = _t
+		_presses_here = 0
+		_near_since = _t
 
 
 func _note_idle() -> void:

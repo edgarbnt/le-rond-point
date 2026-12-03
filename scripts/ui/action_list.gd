@@ -85,20 +85,33 @@ func _layout() -> void:
 	var widest := 0.0
 	for line in shown:
 		widest = maxf(widest, line.natural_width)
-	var block := Rect2(screen.x - MARGIN.x - widest, top - GAP, widest, screen.y - top)
-	var left := false  # en bas à droite, sauf si cela recouvrirait un élément à éviter : alors en bas à gauche
-	var room := 0.0  # la place libre jusqu'à l'élément évité (0 : la règle d'écran)
 	var right_edge := screen.x - MARGIN.x
+	var band_top := top - GAP
+	var blockers: Array[Rect2] = []  # les éléments à éviter à la hauteur des lignes
 	for c in avoid:
-		if c == null or not c.is_visible_in_tree() or c.modulate.a <= 0.05 or not c.get_global_rect().intersects(block):
+		if c != null and c.is_visible_in_tree() and c.modulate.a > 0.05:
+			var r := c.get_global_rect()
+			if r.end.y > band_top and r.position.y < screen.y:
+				blockers.append(r)
+	# le côté : en bas à droite, sauf si un élément y laisse moins qu'une ligne lisible (la feuille ouverte, qui touche le
+	# bord droit) : alors en bas à gauche
+	var left := false
+	for r in blockers:
+		if r.end.x > right_edge - widest and right_edge - r.end.x - 12.0 < MIN_ROW_W:
+			left = true
+	# la place : les lignes s'abrègent pour s'arrêter avant chaque élément de ce côté (« Dans les bras » au centre, la
+	# feuille ouverte ; l'essai du chapitre les voyait se chevaucher, ticket #286)
+	var room := 0.0
+	for r in blockers:
+		var free := 0.0
+		if not left and r.end.x > right_edge - widest:
+			free = right_edge - r.end.x - 12.0
+		elif left and r.position.x < MARGIN.x + widest:
+			free = r.position.x - MARGIN.x - 12.0
+		else:
 			continue
-		var r := c.get_global_rect()
-		var beside := right_edge - r.end.x - 12.0  # à droite de l'élément : les lignes s'abrègent pour tenir
-		if beside >= MIN_ROW_W:
-			room = beside if room <= 0.0 else minf(room, beside)
-			continue
-		left = true  # (l'élément touche le bord droit : la feuille ouverte) la liste passe en bas à gauche
-		room = r.position.x - MARGIN.x - 10.0 if room <= 0.0 else minf(room, r.position.x - MARGIN.x - 10.0)
+		free = maxf(free, MIN_ROW_W * 0.5)
+		room = free if room <= 0.0 else minf(room, free)
 	for line in shown:
 		if not is_equal_approx(line.max_px, room):
 			line.max_px = room

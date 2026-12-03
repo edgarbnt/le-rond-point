@@ -92,3 +92,24 @@ func test_ephemeride_suit_l_heure_et_la_date() -> String:
 	var got := [e.month_text, e.day_text, e.weekday_text, e.hour_text, e.counter_text]
 	_free(p)
 	return "" if got == ["AVRIL 2027", "13", "Mardi", "12:15", "Pause déjeuner"] else str(got)
+
+
+## La liste des actions ne recouvre jamais « Dans les bras » (l'essai du chapitre les voyait se chevaucher, ticket #286).
+func test_liste_d_actions_a_cote_de_dans_les_bras() -> String:
+	var p := _make()
+	var ui: CanvasLayer = p[1]
+	UI.unlock_all()
+	UI.set_arms([Color.RED, Color.BLUE, Color.ORANGE, Color.GREEN, Color.YELLOW, Color.PURPLE], true)  # six : il est large
+	UI.set_actions([
+		{"id": "a", "touche": "E", "texte": "Donner la chemise orange à un conseiller municipal"},
+		{"id": "b", "touche": "T", "texte": "Parler à Thibault Calculo, du bureau d'études"},
+		{"id": "c", "touche": "V", "texte": "Lire le projet du rond-point"}])
+	await tree.create_timer(1.2).timeout
+	var r := UiAudit.audit(ui.get_viewport())
+	var msg := ""
+	for d: Dictionary in r.get("defauts", []):
+		var t := str(d)
+		if t.contains("DansLesBras"):
+			msg = "chevauchement : " + t.left(200)
+	_free(p)
+	return msg
