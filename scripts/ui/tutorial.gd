@@ -98,6 +98,10 @@ func finish() -> void:
 	cfg.set_value("tutoriel", "fait", true)
 	cfg.save(Controls.SETTINGS)
 	Interface.unlock_all()  # tuto fini ou passé : toute l'interface (ticket #260)
+	var pin := WorldPin.current()
+	if pin != null:  # la suite de la mission, épinglée d'office (ticket #274)
+		pin.clear()
+		pin.pin_nearest()
 	Log.info("tutoriel", "Tutoriel fini")
 
 
@@ -182,6 +186,16 @@ func _me() -> Player:
 
 func _update_marker(me: Player) -> void:
 	var target := _world_target(str(step().get("monde", "")), me)
+	var pin := WorldPin.current()
+	if pin != null:  # le même repère que l'épingle de la carte (ticket #274) : un seul code visuel à apprendre
+		if target == Vector3.INF:
+			if pin.has_pin() and not pin.follow_quest:
+				pin.clear()
+		else:
+			pin.pin(target, str(step().get("titre", "")), false)
+		if _marker != null:
+			_marker.visible = false
+		return
 	if target == Vector3.INF:
 		if _marker != null:
 			_marker.visible = false

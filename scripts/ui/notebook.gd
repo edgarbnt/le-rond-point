@@ -32,6 +32,7 @@ var _refresh := 0.0
 var tab := 0  ## onglet ouvert (TABS)
 var _plan: ImageTexture  ## le plan du village (calculé une fois, depuis la grille des chemins)
 var _pulse := 0.0
+var _hits: Array = []  ## les symboles dessinés sur la carte : [{rect, monde, texte}] (clic : épingler)
 
 
 func _init() -> void:
@@ -71,6 +72,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		for i in TABS.size():
 			if tab_rect(i).has_point(local):
 				set_tab(i)
+		if tab == 0:  # un symbole de la carte : l'épingler (ou désépingler)
+			for h: Dictionary in _hits:
+				if (h["rect"] as Rect2).has_point(local) and WorldPin.current() != null:
+					var pin := WorldPin.current()
+					if pin.has_pin() and pin.target.distance_to(h["monde"]) < 0.5:
+						pin.clear()
+					else:
+						pin.pin(h["monde"], str(h["texte"]))
+					queue_redraw()
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -177,7 +187,7 @@ func _draw() -> void:
 		3:
 			draw_string(Fonts.title(), Vector2(22, 44), "HABITANTS", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, BLUE)
 			_draw_residents(Vector2(22, 66))
-	draw_string(Fonts.mono(), Vector2(w - 260, PAGE.y - 10), "[1-4] onglets · [Tab] fermer", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MUTED)
+	draw_string(Fonts.mono(), Vector2(w - 400, PAGE.y - 10), "clic : épingler · [1-4] onglets · [Tab] fermer", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MUTED)
 
 
 # ---------------------------------------------------------------- la carte (ticket #273)
@@ -216,9 +226,16 @@ func _draw_map(area: Rect2) -> void:
 	var q := QuestEngine.current()
 	var goals := _goals()  # [{texte, cibles}] : un symbole et une couleur par objectif
 	var count := 0
+	_hits = []
+	var pin := WorldPin.current()
 	for gi in goals.size():
 		for at: Vector3 in goals[gi]["cibles"]:
-			_marker(map_point(at, area), gi, 1.0 + 0.25 * sin(_pulse * 4.0 + count))
+			var mp := map_point(at, area)
+			var pinned := pin != null and pin.has_pin() and Vector2(pin.target.x - at.x, pin.target.z - at.z).length() < 0.5
+			if pinned:  # l'épingle : un anneau autour du symbole
+				draw_arc(mp, 13.0, 0, TAU, 24, Color("2a2118"), 2.5)
+			_marker(mp, gi, (1.4 if pinned else 1.0) + 0.25 * sin(_pulse * 4.0 + count))
+			_hits.append({"rect": Rect2(mp - Vector2(12, 12), Vector2(24, 24)), "monde": at, "texte": goals[gi]["texte"]})
 			count += 1
 	for pl in get_tree().get_nodes_in_group("player"):
 		var player := pl as Player

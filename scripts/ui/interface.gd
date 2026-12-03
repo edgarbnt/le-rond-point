@@ -12,6 +12,7 @@ var gauge_card: GaugeCard
 var post_it: PostIt
 var ellipse_card: EllipseCard
 var secret_post_it: SecretPostIt
+var world_pin: WorldPin
 var action_list: ActionList  ## la liste des actions possibles (ticket #258)
 var arms_indicator: ArmsIndicator
 var document_view: DocumentView
@@ -115,6 +116,8 @@ func _init() -> void:
 	add_child(gauge_card)
 	action_list = ActionList.new()
 	add_child(action_list)
+	world_pin = WorldPin.new()  # l'épingle de la carte et du tuto (ticket #274)
+	add_child(world_pin)
 	arms_indicator = ArmsIndicator.new()
 	add_child(arms_indicator)
 	document_view = DocumentView.new()
