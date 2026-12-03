@@ -423,7 +423,14 @@ func _listen() -> void:
 			continue
 		_heard[b.get_instance_id()] = true
 		var asked := (focus != null and focus.is_open()) or _t - _last_press < 4.0
-		if not asked:
+		var q := QuestEngine.current()
+		# une conséquence de ce qu'il vient de faire (« Le rond-point est adopté ! », le merci d'une quête finie) ou un
+		# indice (il piétine : c'est l'aide prévue) : demandé, en somme ; compté à part
+		var answer := q != null and chapter and (b.text == q.last_hint or _t - _progress_t < 8.0
+			or _progress_signature(q) != _progress_key)
+		if not asked and answer:
+			_answers += 1
+		elif not asked:
 			_unasked += 1
 			Log.info("essai", "Entendu sans rien demander à %.0f s : %s" % [_t, b.text.left(60)])
 		_texts[b.text] = int(_texts.get(b.text, 0)) + 1
@@ -444,8 +451,9 @@ func _finish(why: String) -> void:
 		# 50 s) ; le seuil : une toutes les 3 minutes en moyenne
 		var allowed := int(_t / 180.0)
 		var ok := _longest_idle <= IDLE_LIMIT and _unasked <= allowed and _ui_defects == 0 and q != null and q.is_finished()
-		Log.info("essai", "RAPPORT_CHAPITRE %s · étape atteinte : %s · étapes du rond-point : %s · plus long temps sans progrès : %.0f s (%s) · bulles non demandées : %d (au plus %d) · défauts d'interface : %d" %
-			["OK" if ok else "ÉCHEC", reached, ", ".join(_chapter_steps), _longest_idle, _longest_idle_at, _unasked, allowed, _ui_defects])
+		Log.info("essai", "RAPPORT_CHAPITRE %s · étape atteinte : %s · étapes du rond-point : %s · plus long temps sans progrès : %.0f s (%s) · bulles non demandées : %d (au plus %d ; plus %d en réponse à un progrès ou indices) · défauts d'interface : %d" %
+			["OK" if ok else "ÉCHEC", reached, ", ".join(_chapter_steps), _longest_idle, _longest_idle_at, _unasked, allowed,
+			_answers, _ui_defects])
 	Log.info("essai", "RAPPORT_ESSAI fin (%s) à %.0f s · étapes : %s · bloqué %d fois · défauts d'interface : %d · bulles non demandées : %d · phrases répétées : %d" %
 		[why, _t, ", ".join(_durations), _stuck_events, _ui_defects, _unasked, _repeats])
 	get_tree().create_timer(2.0).timeout.connect(func() -> void: get_tree().quit())
@@ -482,6 +490,7 @@ var _near_since := -1.0
 var _tried := {}  ## « x;z » -> moment où il a renoncé
 var _progress_key := ""
 var _progress_t := 0.0
+var _answers := 0  ## bulles venues d'elles-mêmes mais en réponse à un progrès, ou un indice
 var _longest_idle := 0.0
 var _longest_idle_at := ""
 var _chapter_steps: Array[String] = []
@@ -1073,6 +1082,9 @@ func _fetch_step_document(q: QuestEngine) -> bool:
 			_fetching = false
 			_near_since = -1.0
 		return true
+	if _flat(best.global_position) < 2.5 and best.global_position.y > 0.5:
+		_approach(best.global_position, REACH_SHEET)  # sur un comptoir : une place libre au bord, face à elle (03/12)
+		return true
 	_walk(best.global_position)
 	return true
 
@@ -1087,13 +1099,7 @@ func _track_progress(q: QuestEngine) -> void:
 		_quest_step = q.step_index
 		_quest_step_t = _t
 		_tried.clear()
-	var key := "%d|%s|%s|%s" % [q.step_index, str(q.done), str(q.progress), str(q._counts)]
-	var sq := SideQuests.current()
-	if sq != null:
-		key += "|" + str(sq.states)
-	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
-	if state != null:
-		key += "|%d" % state.budget  # un don, une recette : c'est un progrès
+	var key := _progress_signature(q)
 	if key != _progress_key:
 		if _progress_key != "":
 			_note_idle()
@@ -1101,6 +1107,18 @@ func _track_progress(q: QuestEngine) -> void:
 		_progress_t = _t
 		_presses_here = 0
 		_near_since = _t
+
+
+## Ce qui change quand la partie avance : l'étape, les objectifs, les quêtes des habitants, le budget.
+func _progress_signature(q: QuestEngine) -> String:
+	var key := "%d|%s|%s|%s" % [q.step_index, str(q.done), str(q.progress), str(q._counts)]
+	var sq := SideQuests.current()
+	if sq != null:
+		key += "|" + str(sq.states)
+	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+	if state != null:
+		key += "|%d" % state.budget  # un don, une recette : c'est un progrès
+	return key
 
 
 func _note_idle() -> void:
