@@ -36,6 +36,15 @@ func test_ordre_stable_par_touche_et_quatre_lignes() -> String:
 	return ""
 
 
+func test_au_dela_de_quatre_on_garde_les_plus_importantes() -> String:
+	var a: Array[InteractionAction] = InteractionsScript.resolve([_a("donner", "interact", 70), _a("parler", "interact", 60, "use"),
+		_a("poser", "drop", 20), _a("viser", "throw", 20), _a("lire", "examine", 40)])
+	var ids := a.map(func(x: InteractionAction) -> String: return x.id)
+	if not ids.has("lire") or ids.has("viser"):
+		return "« Lire » (40) passe avant « Lancer » (20) : %s" % [ids]
+	return ""
+
+
 func test_hysteresis_de_la_cible() -> String:
 	if InteractionsScript.keep_target(-1.0, 0.5):
 		return "sans cible d'avant, on prend la nouvelle"

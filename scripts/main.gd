@@ -33,6 +33,8 @@ extends Node3D
 ##   --bavardage=1              (hôte) plusieurs habitants de la place parlent ensemble à 1 s (bulles, ticket #193)
 ##   --dialogue-en-grand=3      ouvre l'écran de dialogue sur la bulle la plus récente à 3 s (captures, ticket #193)
 ##   --expect-dialogue          avec --net-report : vérifie qu'une réplique est arrivée
+##   --essai[=SECONDES]         le joueur virtuel joue le tuto puis l'étape 1, comme un débutant (ticket #269 ; voir
+##                              tools/godot.sh film) ; il s'arrête au plus tard après SECONDES (300 par défaut)
 ##   --sans-interface           cache l'éphéméride et la fiche (captures du décor)
 ##   --expression=fier          expression du joueur local au départ
 ##   --expect-expression=fier   avec --net-report : vérifie que l'autre joueur a cette expression
@@ -199,6 +201,7 @@ var _spots_done := false
 var _reported_at := 0.0
 var _cinematic_played := false
 var _tutorial_started := false
+var _playtest: Playtest  ## le joueur virtuel (--essai, ticket #269)
 var _clock_after_cinematic := false
 var cinematic: Cinematic
 var _new_doc_done := false
@@ -977,6 +980,12 @@ func _physics_process(delta: float) -> void:
 		for p: Player in players.get_children():
 			if not p.is_local() and p.model.expression == str(_args["expect-expression"]):
 				_face_seen = true
+	if me != null and _args.has("essai") and _playtest == null:  # le joueur virtuel (ticket #269)
+		_playtest = Playtest.new()
+		_playtest.player = me
+		if str(_args["essai"]).is_valid_float():
+			_playtest.max_time = float(_args["essai"])
+		add_child(_playtest)
 	if me != null and _args.has("autowalk"):  # « 3 » : pendant 3 s ; « 2+6 » : à partir de 2 s, pendant 6 s
 		var aw := str(_args["autowalk"])
 		var from := float(aw.get_slice("+", 0)) if aw.contains("+") else 0.0

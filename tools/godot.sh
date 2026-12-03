@@ -17,6 +17,7 @@
 #                                               rien hors de l'écran ; échoue s'il y a un défaut
 #   tools/godot.sh journaux                    affiche le dernier journal de partie
 #   tools/godot.sh exports                      les jeux à partager : Linux, Windows, Mac (build/*.tar.gz, *.zip)
+#   tools/godot.sh film [dossier]              le joueur virtuel joue le début, filmé (vidéo, planches, rapport)
 #   tools/godot.sh import                       importe les ressources
 set -euo pipefail
 GODOT_VERSION="4.5-stable"
@@ -266,6 +267,36 @@ case "$cmd" in
     python3 "$ROOT/tools/captures.py" prendre "$dir"
     ls "$dir" ;;
   comparer) ensure; import; python3 "$ROOT/tools/captures.py" comparer "$@" ;;
+  film)
+    # le joueur virtuel joue le tuto et l'étape 1, filmé (ticket #269) : .tools/film/partie.avi, une vidéo à partager
+    # (partie.mp4) et des planches d'images (planche_*.png, une image toutes les 5 s) ; rapport dans partie.txt
+    ensure; import
+    out="$(realpath -m "${1:-$ROOT/.tools/film}")"; mkdir -p "$out"; rm -f "$out"/planche_*.png "$out"/image_*.png
+    shift || true
+    ensure_vulkan; xvfb-run -a -s "-screen 0 960x540x24" "$BIN" "${RENDER[@]}" --resolution 960x540 --fixed-fps 10 \
+      --write-movie "$out/partie.avi" --path "$ROOT" -- --solo --tutoriel --ecran-neuf --sans-cinematique --essai "$@" \
+      >"$out/partie.txt" 2>&1 || true
+    grep -E "\[essai\]|\[tutoriel\]|SCRIPT ERROR" "$out/partie.txt" | sed -E 's/^[0-9-]+ [0-9:.]+ //' | tail -40
+    if [ -f "$out/partie.avi" ]; then
+      ffmpeg -loglevel error -y -i "$out/partie.avi" -vf "scale=640:-2" -c:v libx264 -crf 30 -preset veryfast "$out/partie.mp4"
+      ffmpeg -loglevel error -y -i "$out/partie.avi" -vf "fps=1/5,scale=480:-2" "$out/image_%03d.png"
+      python3 - "$out" <<'PY'
+import sys, glob
+from PIL import Image, ImageDraw
+out = sys.argv[1]
+frames = sorted(glob.glob(out + "/image_*.png"))
+for k in range(0, len(frames), 12):
+    group = frames[k:k + 12]
+    ims = [Image.open(f) for f in group]
+    w, h = ims[0].size
+    sheet = Image.new("RGB", (w * 3, h * 4), "white")
+    for i, im in enumerate(ims):
+        sheet.paste(im, ((i % 3) * w, (i // 3) * h))
+        ImageDraw.Draw(sheet).text(((i % 3) * w + 6, (i // 3) * h + 4), "%d s" % ((k + i) * 5), fill="red")
+    sheet.save("%s/planche_%02d.png" % (out, k // 12))
+print("Film :", out + "/partie.mp4", "·", len(frames), "images,", (len(frames) + 11) // 12, "planche(s)")
+PY
+    fi ;;
   audit-interface) ensure; import; python3 "$ROOT/tools/captures.py" audit "$@" ;;
   audit-shot)  # (appelé par captures.py) une capture sans écran : la vérification de l'interface seule
     out="$(realpath -m "$1")"; shift

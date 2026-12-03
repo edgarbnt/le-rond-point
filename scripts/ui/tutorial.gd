@@ -107,7 +107,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		finish()
 		get_viewport().set_input_as_handled()
-	elif str(step().get("fin", "")) == "suite" and (event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")):
+
+
+## « Suite » (E) : pris ici, avant le jeu, pour qu'E ne fasse pas en plus l'action devant soi (trouvé par le joueur
+## virtuel, ticket #269 : il donnait son projet à la secrétaire en voulant continuer le tuto).
+func _input(event: InputEvent) -> void:
+	if active() and str(step().get("fin", "")) == "suite" and (event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")):
 		_go(index + 1)
 		get_viewport().set_input_as_handled()
 
