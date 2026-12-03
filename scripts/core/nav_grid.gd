@@ -1,0 +1,101 @@
+class_name NavGrid
+extends RefCounted
+## Les chemins dans le village (ticket #269) : une grille de cases de 25 cm, bouchées là où un obstacle solide est à
+## hauteur de personnage (murs, bancs, boîtes aux lettres, véhicules garés…), élargies de la largeur d'un personnage ;
+## le plus court chemin entre deux points par AStarGrid2D (diagonales permises quand elles ne coupent pas un coin).
+## Sert au joueur virtuel ; pourra servir aux habitants.
+##
+##   var nav := NavGrid.build(village)          (une fois : ~1 s)
+##   var points := nav.path(from, to)           [Vector3…] (vide : pas de chemin)
+
+const CELL := 0.25
+const HALF := 27.0  ## la grille couvre [-HALF, HALF] en x et en z
+const BODY := 0.3  ## demi-largeur d'un personnage : on élargit chaque obstacle d'autant
+const LOW := 0.15  ## un obstacle dont le haut est sous cette hauteur ne gêne pas (sol, routes)
+const HIGH := 1.4  ## ni un obstacle dont le bas est au-dessus (toits, branches)
+
+var grid := AStarGrid2D.new()
+var size := 0
+
+
+## La grille d'un nœud (le village) : tous ses StaticBody3D à formes de boîte.
+static func build(root: Node) -> NavGrid:
+	var nav := NavGrid.new()
+	nav.size = int(ceil(HALF * 2.0 / CELL))
+	nav.grid.region = Rect2i(0, 0, nav.size, nav.size)
+	nav.grid.cell_size = Vector2(CELL, CELL)
+	nav.grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	nav.grid.update()
+	var count := 0
+	for body in root.find_children("*", "StaticBody3D", true, false):
+		for shape_node in (body as Node).find_children("*", "CollisionShape3D", true, false):
+			var cs := shape_node as CollisionShape3D
+			var box := cs.shape as BoxShape3D
+			if box == null or cs.disabled:
+				continue
+			count += nav._block(cs.global_transform, box.size)
+	Log.info("chemins", "Grille des chemins : %d × %d cases, %d obstacles" % [nav.size, nav.size, count])
+	return nav
+
+
+## Bouche les cases couvertes par une boîte (transformée), élargie de BODY. Renvoie 1 si elle gêne, 0 sinon.
+func _block(t: Transform3D, s: Vector3) -> int:
+	var aabb := t * AABB(-s / 2.0, s)
+	if aabb.end.y < LOW or aabb.position.y > HIGH:
+		return 0
+	if aabb.size.x > HALF or aabb.size.z > HALF:
+		return 0  # (le sol entier, le bord du monde vu en grand : pas un obstacle de passage)
+	var inv := t.affine_inverse()
+	var half := s / 2.0 + Vector3(BODY, 0, BODY)
+	var c0 := cell_of(aabb.position - Vector3(BODY, 0, BODY))
+	var c1 := cell_of(aabb.end + Vector3(BODY, 0, BODY))
+	for cx in range(maxi(c0.x, 0), mini(c1.x, size - 1) + 1):
+		for cz in range(maxi(c0.y, 0), mini(c1.y, size - 1) + 1):
+			var w := center_of(Vector2i(cx, cz))
+			var local := inv * Vector3(w.x, t.origin.y, w.z)
+			if absf(local.x) <= half.x and absf(local.z) <= half.z:
+				grid.set_point_solid(Vector2i(cx, cz), true)
+	return 1
+
+
+func cell_of(at: Vector3) -> Vector2i:
+	return Vector2i(int(floor((at.x + HALF) / CELL)), int(floor((at.z + HALF) / CELL)))
+
+
+func center_of(c: Vector2i) -> Vector3:
+	return Vector3(c.x * CELL - HALF + CELL / 2.0, 0.0, c.y * CELL - HALF + CELL / 2.0)
+
+
+func is_free(at: Vector3) -> bool:
+	var c := cell_of(at)
+	return grid.is_in_boundsv(c) and not grid.is_point_solid(c)
+
+
+## La case libre la plus proche (en spirale, jusqu'à 2 m), ou la case elle-même.
+func nearest_free(at: Vector3) -> Vector2i:
+	var c := cell_of(at)
+	if grid.is_in_boundsv(c) and not grid.is_point_solid(c):
+		return c
+	for r in range(1, int(2.0 / CELL)):
+		for dx in range(-r, r + 1):
+			for dz in [-r, r]:
+				for p: Vector2i in [Vector2i(c.x + dx, c.y + dz), Vector2i(c.x + dz, c.y + dx)]:
+					if grid.is_in_boundsv(p) and not grid.is_point_solid(p):
+						return p
+	return c
+
+
+## Le chemin (points du monde, au sol), du départ à la case libre la plus proche de l'arrivée ; simplifié (on ne
+## garde que les points où la direction change). Vide si rien ne mène là.
+func path(from: Vector3, to: Vector3) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var a := nearest_free(from)
+	var b := nearest_free(to)
+	if not grid.is_in_boundsv(a) or not grid.is_in_boundsv(b):
+		return out
+	var ids := grid.get_id_path(a, b, true)
+	for i in ids.size():
+		var turn := i == 0 or i == ids.size() - 1 or (ids[i + 1] - ids[i]) != (ids[i] - ids[i - 1])
+		if turn:
+			out.append(center_of(ids[i]))
+	return out

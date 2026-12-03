@@ -27,8 +27,10 @@ static func resolve(candidates: Array[InteractionAction]) -> Array[InteractionAc
 		if a.key != "":
 			taken[a.key] = true
 			kept.append(a)
+	kept = kept.slice(0, MAX_LINES)  # les plus importantes d'abord (trouvé par le joueur virtuel, ticket #269 : « Lire »
+	# disparaissait devant un habitant, derrière « Lancer » et « Poser »), puis rangées par touche
 	kept.sort_custom(func(a: InteractionAction, b: InteractionAction) -> bool: return _rank(a.key) < _rank(b.key))
-	return kept.slice(0, MAX_LINES)
+	return kept
 
 
 static func _rank(key: String) -> int:

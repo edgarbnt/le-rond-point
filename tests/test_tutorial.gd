@@ -11,7 +11,9 @@ func test_les_etapes_du_tutoriel() -> String:
 	var steps: Array = d["etapes"]
 	if steps.size() < 8:
 		return "au moins 8 étapes"
-	var ends := ["bouger", "suite", "prendre_projet", "lire", "boite", "parler", "remettre", "carnet"]
+	if str(steps[1].get("fin", "")) != "parler_secretaire":
+		return "la mission vient de la secrétaire, juste après les premiers pas (ticket #261)"
+	var ends := ["bouger", "suite", "prendre_projet", "lire", "boite", "parler", "parler_secretaire", "remettre", "carnet"]
 	var seen := {}
 	for s: Dictionary in steps:
 		if str(s.get("texte", "")) == "" or str(s.get("titre", "")) == "":
@@ -20,7 +22,7 @@ func test_les_etapes_du_tutoriel() -> String:
 			return "%s : fin inconnue « %s »" % [s["id"], s.get("fin", "")]
 		if s.has("ui") and not ["ephemeride", "pense_bete", "fiche", "defi", "carnet"].has(str(s["ui"])):
 			return "%s : élément d'interface inconnu" % s["id"]
-		if s.has("monde") and not ["banc", "boite", "habitant"].has(str(s["monde"])):
+		if s.has("monde") and not ["banc", "boite", "habitant", "secretaire"].has(str(s["monde"])):
 			return "%s : repère inconnu" % s["id"]
 		seen[s["fin"]] = true
 	for want: String in ["prendre_projet", "lire", "boite", "remettre"]:  # la première étape du rond-point, guidée

@@ -4,7 +4,7 @@ extends Control
 ## douceur (courbe de UiMotion, plus lente qu'un élément d'interface : c'est le cadre de l'image qui change).
 ## Un fond voulu pour l'audit d'interface (UiAudit.VEIL) : les sous-titres et l'invite pour passer sont posés dessus.
 
-const FRACTION := 0.11  ## hauteur de chaque bande (part de la hauteur de l'écran)
+const FRACTION := 0.13  ## hauteur de chaque bande (part de la hauteur de l'écran)
 const ENTER_TIME := 0.9
 const LEAVE_TIME := 0.7
 const COLOR := Color("0d0b09")

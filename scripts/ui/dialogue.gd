@@ -21,7 +21,7 @@ const GAP := 6.0  ## (ticket #193) écart minimal entre deux bulles
 const MARGIN := 8.0  ## bord de l'écran
 const GLIDE := 14.0  ## vitesse à laquelle une bulle glisse vers sa place
 const SIDE_COST := 1.25  ## (ticket #253) un pas de côté compte un peu plus qu'un pas vers le haut ou le bas
-const OBSTACLES_EVERY := 0.15  ## (ticket #253) on relit la place de l'interface à éviter toutes les 0,15 s
+const OBSTACLES_EVERY := 0.05  ## (ticket #253) on relit la place de l'interface à éviter toutes les 0,15 s
 
 var chars_per_second := 40.0  ## vitesse de frappe (réglable)
 var muted := false  ## (local) la cinématique se joue : les bulles du village attendent (ticket #218)
@@ -354,7 +354,10 @@ func _arrange(delta: float) -> void:
 		var b := shown[i]
 		var target: Vector2 = at[i]
 		var placed := b.position - UiMotion.offset(b)  # (le glissement d'entrée s'ajoute à la place, ticket #252)
-		placed = target if b.position == Vector2.ZERO or placed.distance_to(target) > 400.0 else placed.lerp(target, k)
+		var covers := _obstacles.any(func(o: Rect2) -> bool: return o.intersects(Rect2(placed, b.size).grow(-2.0)))
+		# (un élément d'interface vient d'apparaître sous la bulle : elle saute à sa place libre au lieu de glisser,
+		# jamais une image de chevauchement, trouvé par le joueur virtuel, ticket #269)
+		placed = target if b.position == Vector2.ZERO or covers or placed.distance_to(target) > 400.0 else placed.lerp(target, k)
 		b.position = placed + UiMotion.offset(b)
 		b.z_index = 100 if b.hovered else i  # la plus récente devant ; survolée : au premier plan
 
