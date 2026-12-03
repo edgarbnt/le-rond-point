@@ -3,6 +3,12 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 03/12/2026 · Le joueur virtuel qui joue la partie et la filme (ticket #269)
+
+- Proposé à l'auteur, accepté : Claude voit enfin une partie. Le joueur virtuel (`--essai`) joue la cinématique, le tuto et l'étape 1 comme un débutant : il ne lit que ce qu'un joueur voit et n'appuie que sur les touches de la liste des actions ; il se déplace par la grille des chemins (`NavGrid`, A* sur les obstacles du village). `tools/godot.sh film` : la partie filmée (vidéo, planches d'images, rapport).
+- Trouvé et corrigé grâce à lui : le E de « suite » du tuto faisait aussi l'action devant soi ; « Lire » disparaissait de la liste ; Monique (et quatre autres) parlaient de leurs ennuis quand on passait à côté et la quête se déclenchait (« parler » = sur E désormais) ; des quêtes s'annonçaient pendant le tuto (plus rien pendant le tuto) ; l'écran « neuf » ne l'était pas ; le carnet recouvrait la liste ; bulle sur une fiche qui apparaît ; cinématique délavée, sous-titres minuscules, date incohérente avec « six semaines plus tard » ; cinq noms de pièces affichés d'un coup dans la mairie (en fondu de près) ; menu fragile quand une partie est enregistrée.
+- Résultat : tuto + étape 1 en 58 s de jeu (sans écran), 165 s filmées avec la cinématique ; 0 défaut d'interface sur tout le film. 345 tests, 0 échec.
+
 ## 02/12/2026 · Le tuto refait : la secrétaire donne la mission (ticket #261)
 
 - Retour de l'auteur : l'interface doit arriver progressivement avec les explications ; on apprend en jouant.
