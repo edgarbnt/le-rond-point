@@ -186,7 +186,11 @@ func act(peer: int, action: String) -> bool:
 
 ## « du tracteur », « de la pelleteuse », « du vélo » (et pas « de le »).
 static func de_nom(nom: String) -> String:
-	return "du " + nom.substr(3) if nom.begins_with("le ") else "de " + nom
+	if nom.begins_with("le "):
+		return "du " + nom.substr(3)
+	if nom.begins_with("les "):
+		return "des " + nom.substr(4)
+	return "de " + nom
 
 
 func bug_state() -> Dictionary:

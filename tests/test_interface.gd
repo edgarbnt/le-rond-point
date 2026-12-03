@@ -139,3 +139,31 @@ func test_liste_d_actions_a_cote_de_dans_les_bras() -> String:
 			msg = "chevauchement : " + t.left(200)
 	_free(p)
 	return msg
+
+
+## Pendant un geste (pousser le tracteur), la liste des actions ne recouvre jamais la carte du geste, même avec une
+## longue ligne (l'essai du chapitre les voyait se chevaucher de 27 px, ticket #286).
+func test_liste_d_actions_a_cote_d_un_geste() -> String:
+	var p := _make()
+	var ui: CanvasLayer = p[1]
+	var g: CanvasLayer = (load("res://scripts/ui/gestures.gd") as GDScript).new()
+	tree.root.add_child(g)
+	p.append(g)
+	UI.unlock_all()
+	g.start({"type": "sequence", "touches": 4}, "Pousser le tracteur", "", func(_ok: bool) -> void: pass)
+	UI.set_actions([
+		{"id": "a", "touche": "E", "texte": "Pousser le tracteur pour qu'il démarre (à deux)"},
+		{"id": "b", "touche": "R", "texte": "Poser"},
+		{"id": "c", "touche": "F", "texte": "Lancer"},
+		{"id": "d", "touche": "V", "texte": "Lire la feuille"}])
+	await tree.create_timer(1.2).timeout
+	var r := UiAudit.audit(ui.get_viewport())
+	var msg := ""
+	for d: Dictionary in r.get("defauts", []):
+		if str(d).contains("Gestes"):
+			msg = "chevauchement : " + str(d).left(200)
+	if msg == "" and not g.active():
+		msg = "le geste a commencé"
+	g.stop(false)
+	_free(p)
+	return msg

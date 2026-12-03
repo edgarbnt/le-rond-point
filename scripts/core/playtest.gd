@@ -468,6 +468,12 @@ const FETCH_LIMIT := 45.0  ## secondes pour atteindre une feuille à prendre
 var _fetch_target: Prop
 var _fetch_since := 0.0
 var _unreachable := {}
+const UNREACHABLE_FOR := 120.0  ## une feuille hors d'atteinte : il réessaie deux minutes plus tard (un habitant passait)
+
+
+func _out_of_reach(o: Object) -> bool:
+	return _unreachable.has(o) and _t - float(_unreachable[o]) < UNREACHABLE_FOR
+
 
 var chapter := false
 var _goal := Vector3.INF
@@ -487,6 +493,9 @@ var _presses_here := 0  ## appuis faits à la cible en cours, sans progrès
 const MAX_PRESSES := 3
 
 
+var _repick_t := -INF
+
+
 func _chapter(q: QuestEngine) -> void:
 	if q.is_finished():
 		_finish("chapitre fini")
@@ -500,6 +509,10 @@ func _chapter(q: QuestEngine) -> void:
 	var goals := _goals(q)
 	if _goal == Vector3.INF or not goals.any(func(g: Array) -> bool: return (g[0] as Vector3).distance_to(_goal) < 0.8) \
 			or _tried.has(_key(_goal)):
+		if _goal != Vector3.INF and _t - _repick_t > 30.0:  # (pourquoi il change de cible : le journal le dit, une fois)
+			_repick_t = _t
+			Log.info("essai", "Il quitte (%.1f ; %.1f) : %s" % [_goal.x, _goal.z, "déjà essayée" if _tried.has(_key(_goal))
+				else "plus sur la carte (cibles : %s)" % str(goals.map(func(g: Array) -> String: return _key(g[0])))])
 		_pick_goal(goals)
 	if _goal == Vector3.INF:
 		_walk(Vector3.INF)
@@ -655,7 +668,7 @@ func _convince_council() -> bool:
 		var sheet: Prop = null
 		if not on_top:
 			for p: Prop in props.all():
-				if p.doc_type == doc and p.carrier == 0 and p.visible and not _unreachable.has(p) \
+				if p.doc_type == doc and p.carrier == 0 and p.visible and not _out_of_reach(p) \
 						and (sheet == null or _flat(p.global_position) < _flat(sheet.global_position)):
 					sheet = p
 		if npc == null or not npc.visible or (not on_top and sheet == null):
@@ -765,7 +778,7 @@ func _chantier_lay() -> bool:
 		return true
 	var item: Prop = null
 	for o: Prop in props.all():
-		if o.kind != kind or o.is_carried() or not o.visible or _unreachable.has(o):
+		if o.kind != kind or o.is_carried() or not o.visible or _out_of_reach(o):
 			continue
 		var placed := false
 		for m: Vector2 in marks:
@@ -779,7 +792,8 @@ func _chantier_lay() -> bool:
 		_lay_since = _t
 	elif _t - _lay_since > FETCH_LIMIT:  # (posé trop haut, coincé) : il en prend un autre
 		Log.warn("essai", "Objet « %s » en (%.1f ; %.1f) hors d'atteinte : il en prend un autre" % [kind, item.global_position.x, item.global_position.z])
-		_unreachable[item] = true
+		_unreachable[item] = _t
+		_lay_item = null
 		return true
 	var take := _action("prendre")
 	if take != null and take.target == item:
@@ -1029,7 +1043,7 @@ func _fetch_step_document(q: QuestEngine) -> bool:
 		return false
 	var best: Prop = null
 	for p: Prop in props.all():
-		if _unreachable.has(p) or not p.visible or not p.is_inside_tree():
+		if _out_of_reach(p) or not p.visible or not p.is_inside_tree():
 			continue
 		if docs.has(p.doc_type) and p.carrier == 0 and (best == null or _flat(p.global_position) < _flat(best.global_position)):
 			best = p
@@ -1042,7 +1056,7 @@ func _fetch_step_document(q: QuestEngine) -> bool:
 	_fetching = true
 	if _t - _fetch_since > FETCH_LIMIT:  # hors d'atteinte (dans une boîte, derrière un mur) : il cherche ailleurs
 		Log.warn("essai", "« %s » hors d'atteinte après %.0f s : il abandonne cette feuille" % [best.display_name(), FETCH_LIMIT])
-		_unreachable[best] = true
+		_unreachable[best] = _t
 		_fetching = false
 		return false
 	var a := _action("prendre")

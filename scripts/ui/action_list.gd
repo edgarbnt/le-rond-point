@@ -89,11 +89,16 @@ func _layout() -> void:
 	var right_edge := screen.x - MARGIN.x
 	var band_top := top - GAP
 	var blockers: Array[Rect2] = []  # les éléments à éviter à la hauteur des lignes
+	var avoided: Array[Rect2] = []
 	for c in avoid:
 		if c != null and c.is_visible_in_tree() and c.modulate.a > 0.05:
-			var r := c.get_global_rect()
-			if r.end.y > band_top and r.position.y < screen.y:
-				blockers.append(r)
+			avoided.append(c.get_global_rect())
+	var gesture := Gestures.current()
+	if gesture != null and gesture.active():  # la carte d'un geste, en bas au centre (l'essai du chapitre, ticket #286)
+		avoided.append_array(gesture.screen_shapes())
+	for r in avoided:
+		if r.end.y > band_top and r.position.y < screen.y:
+			blockers.append(r)
 	# le côté : en bas à droite, sauf si un élément y laisse moins qu'une ligne lisible (la feuille ouverte, qui touche le
 	# bord droit) : alors en bas à gauche
 	var left := false
