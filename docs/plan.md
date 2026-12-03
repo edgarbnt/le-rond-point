@@ -36,7 +36,7 @@
 | R4 | Décor robuste : contrôle géométrique automatique, règles par type, construction par accroche | ✅ |
 | C1 | Chapitre 1 : le rond-point, jouable à 2 de bout en bout (décision du 01/12/2026) : parcours fait, la suite passe dans la refonte | ✅ |
 | **Q1** | **Image et sensations** : Forward+, réglages de qualité, lumière, `Feel`, `UiMotion`, tests d'interface | 🔄 |
-| Q2 | Prise en main : liste d'actions, conversations sur E, écran propre et interface progressive, ouverture et carton | ⏳ |
+| Q2 | Prise en main : liste d'actions, conversations sur E, écran propre et interface progressive, ouverture et carton (fait : #262) | 🔄 |
 | Q3 | Carnet du maire et carte : cibles de mission, popularité et budget hors de l'écran | ⏳ |
 | Q4 | Son : bruitages, ambiances, voix, musique | ⏳ |
 | Q5 | Le chapitre de bout en bout : 8 quêtes finies, rôles, conseil, chantier et inauguration mis en scène | ⏳ |

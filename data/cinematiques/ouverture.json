@@ -1,0 +1,166 @@
+{
+  "_description": "La cinématique d'ouverture (tickets #77, #218, #262 ; docs/systemes/08-mise-en-scene.md). Lundi 2 février, 7h52 : le bouchon au carrefour RD 12 / VC 3, quatre amis coincés dans la file ; « Et si on s'en occupait nous-mêmes ? » ; le titre ; « Six semaines plus tard… » ; l'arrivée à la mairie. Jouée par CutscenePlayer (scripts/cinematic/cutscene_player.gd). Format : voir l'en-tête de scripts/cinematic/cutscene_data.gd. Repères : x = 7,9 la voie qui descend vers le carrefour (cap -z), x = 6,1 celle d'en face (cap +z), z = 3,9 et 2,1 les deux voies de la RD 12 ; le STOP à z = 4,8 ; la porte de la mairie à z = -4.",
+  "id": "ouverture",
+  "acteurs": [
+    {"id": "voiture", "type": "voiture", "couleur": "2d55a5", "position": [7.9, 0, 31.0], "cap": "-z", "visible": false},
+    {"id": "maire", "type": "personne", "role": "maire", "dans": "voiture", "place": 0, "expression": "endormi"},
+    {"id": "adjoint", "type": "personne", "role": "adjoint", "dans": "voiture", "place": 1},
+    {"id": "secretaire", "type": "personne", "role": "secretaire", "dans": "voiture", "place": 2},
+    {"id": "agent", "type": "personne", "role": "agent", "dans": "voiture", "place": 3, "expression": "endormi"},
+    {"id": "file_nord", "type": "file", "nombre": 4, "position": [7.9, 0, 6.4], "pas": [0, 0, 3.6], "cap": "-z",
+      "couleurs": ["c8553d", "e9e1d2", "6aa36f", "d9a441"], "conducteurs": ["enerve", "endormi", "content", "enerve"]},
+    {"id": "derriere", "type": "voiture", "couleur": "9b6fa8", "position": [7.9, 0, 33.0], "cap": "-z", "conducteur": "enerve", "visible": false},
+    {"id": "file_sud", "type": "file", "nombre": 5, "position": [6.1, 0, -0.7], "pas": [0, 0, -3.6], "cap": "+z",
+      "couleurs": ["d9a441", "5b6b7a", "c8553d", "e9e1d2", "6aa36f"], "conducteurs": ["enerve", "endormi", "content", "enerve", "endormi"]},
+    {"id": "convoi_est", "type": "file", "nombre": 4, "position": [-9.2, 0, 3.9], "pas": [-4.5, 0, 0], "cap": "+x",
+      "types": ["tracteur", "voiture", "voiture", "voiture"], "couleurs": ["6aa36f", "e9e1d2", "c8553d", "5b6b7a"],
+      "conducteurs": ["content", "enerve", "endormi", "enerve"]},
+    {"id": "convoi_ouest", "type": "file", "nombre": 3, "position": [21.0, 0, 2.1], "pas": [5.0, 0, 0], "cap": "-x",
+      "types": ["camion", "voiture", "voiture"], "couleurs": ["e9e1d2", "d9a441", "6aa36f"], "conducteurs": ["content", "enerve", "endormi"]},
+    {"id": "tracteur_insert", "type": "tracteur", "couleur": "d9a441", "position": [3.0, 0, 3.9], "cap": "+x", "conducteur": "content", "visible": false},
+    {"id": "tracteur_final", "type": "tracteur", "couleur": "c8553d", "position": [-3.0, 0, 3.9], "cap": "+x", "conducteur": "endormi", "visible": false}
+  ],
+  "plans": [
+    {"id": "large", "duree": 7.0,
+      "camera": {"de": {"position": [12.0, 14.5, -8.5], "vise": [7.4, 0, 4.0]}, "a": {"position": [10.8, 11.5, -6.0], "vise": [7.4, 0, 5.0]}, "courbe": "douce", "respire": 0.03},
+      "evenements": [
+        {"t": 0.0, "voile": 0.0, "de": 1.0, "duree": 1.4},
+        {"t": 0.0, "ambiance": "moteurs"},
+        {"t": 0.0, "brouillard": 0.0035},
+        {"t": 0.0, "acteur": "convoi_est", "avancer": 70.0, "vitesse": 1.6},
+        {"t": 0.9, "carton": "lieu", "texte": "Bourg-les-Dossiers", "sous_titre": "Carrefour RD 12 / VC 3 · {date}, 7 h 52", "date": "2026-02-02", "duree": 4.8},
+        {"t": 3.0, "klaxon": "file_nord_0", "texte": "TÛÛÛT !", "son": "klaxon_voiture"},
+        {"t": 4.4, "klaxon": "file_sud_1", "texte": "Pouêt.", "son": "klaxon"},
+        {"t": 5.4, "acteur": "file_nord_1_conducteur", "emote": "raler"}
+      ]},
+    {"id": "teleobjectif", "duree": 4.4,
+      "camera": {"de": {"position": [5.3, 1.25, 6.4], "vise": [6.1, 0.9, -12.0], "fov": 22}, "a": {"position": [5.3, 1.3, 5.8], "vise": [6.1, 0.9, -12.0], "fov": 21}, "courbe": "lineaire", "respire": 0.015},
+      "evenements": [
+        {"t": 0.9, "acteur": "file_sud_0_conducteur", "emote": "raler"},
+        {"t": 2.5, "klaxon": "file_sud_2", "texte": "TÛT TÛT !", "son": "klaxon_voiture"}
+      ]},
+    {"id": "conducteurs", "duree": 4.2,
+      "camera": {"de": {"position": [5.9, 1.4, 7.0], "vise": [7.9, 0.9, 5.6]}, "a": {"position": [5.9, 1.4, 15.6], "vise": [7.9, 0.9, 14.2]}, "courbe": "lineaire", "respire": 0.02},
+      "evenements": [
+        {"t": 1.6, "acteur": "file_nord_2_conducteur", "emote": "raler"},
+        {"t": 2.8, "klaxon": "file_nord_3", "texte": "TÛÛT !", "son": "klaxon_voiture"}
+      ]},
+    {"id": "arrivee", "duree": 5.0,
+      "camera": {"position": {"acteur": "voiture", "decalage": [-4.2, 1.9, -1.2]}, "vise": {"acteur": "voiture", "decalage": [0, 0.7, -2.8]}, "respire": 0.02},
+      "evenements": [
+        {"t": 0.0, "acteur": "voiture", "visible": true},
+        {"t": 0.0, "acteur": "voiture", "aller": [7.9, 0, 20.8], "duree": 3.6, "courbe": "sortie"},
+        {"t": 2.4, "acteur": "derriere", "visible": true},
+        {"t": 2.4, "acteur": "derriere", "aller": [7.9, 0, 24.4], "duree": 2.2, "courbe": "sortie"}
+      ]},
+    {"id": "stop", "duree": 4.8,
+      "camera": {"de": {"position": [9.3, 4.4, 8.2], "vise": [5.4, 0.3, 2.0]}, "a": {"position": [9.1, 4.1, 7.8], "vise": [5.6, 0.3, 2.2]}, "courbe": "douce", "respire": 0.02},
+      "evenements": [
+        {"t": 0.0, "acteur": "convoi_ouest", "avancer": 45.0, "vitesse": 2.0},
+        {"t": 1.0, "klaxon": "file_nord_0", "texte": "TÛÛÛÛT !", "son": "klaxon_voiture"},
+        {"t": 2.7, "klaxon": "convoi_ouest_0", "texte": "PÔÔÔN !", "son": "klaxon_camion"}
+      ]},
+    {"id": "on_avance", "duree": 4.8,
+      "camera": {"position": [9.4, 2.2, 26.0], "vise": [7.9, 0.6, 8.4], "respire": 0.02},
+      "evenements": [
+        {"t": 0.8, "acteurs": ["file_nord", "voiture", "derriere"], "avancer": 1.0, "duree": 0.8, "courbe": "douce"},
+        {"t": 2.6, "klaxon": "derriere", "texte": "…"}
+      ]},
+    {"id": "voiture_1",
+      "camera": {"de": {"position": {"acteur": "voiture", "decalage": [-2.1, 1.3, -2.3]}, "vise": {"acteur": "maire", "decalage": [0, 1.0, 0]}, "fov": 42},
+        "a": {"position": {"acteur": "voiture", "decalage": [-1.9, 1.28, -2.05]}, "vise": {"acteur": "maire", "decalage": [0, 1.0, 0]}, "fov": 42}, "courbe": "douce", "respire": 0.012},
+      "evenements": [
+        {"t": 0.0, "acteur": "maire", "expression": "enerve"},
+        {"t": 0.3, "replique": "voiture_1", "acteur": "maire"}
+      ]},
+    {"id": "pare_brise", "duree": 3.0,
+      "camera": {"position": {"acteur": "voiture", "decalage": [0.0, 1.5, 0.5]}, "vise": [7.7, 0.9, 3.9], "fov": 30, "respire": 0.01},
+      "evenements": [
+        {"t": 0.0, "acteur": "tracteur_insert", "visible": true},
+        {"t": 0.0, "acteur": "tracteur_insert", "avancer": 30.0, "vitesse": 1.4}
+      ]},
+    {"id": "voiture_2",
+      "camera": {"position": {"acteur": "voiture", "decalage": [2.3, 1.8, -1.9]}, "vise": {"acteur": "agent", "decalage": [0, 1.0, 0]}, "fov": 34, "respire": 0.012},
+      "evenements": [
+        {"t": 0.0, "acteur": "agent", "expression": "content"},
+        {"t": 0.2, "acteur": "agent", "geste": "tendre"},
+        {"t": 0.3, "replique": "voiture_2", "acteur": "agent"}
+      ]},
+    {"id": "voiture_3",
+      "camera": {"de": {"position": {"acteur": "voiture", "decalage": [2.0, 1.3, -2.3]}, "vise": {"acteur": "adjoint", "decalage": [0, 1.0, 0]}, "fov": 42},
+        "a": {"position": {"acteur": "voiture", "decalage": [1.8, 1.3, -2.0]}, "vise": {"acteur": "adjoint", "decalage": [0, 1.0, 0]}, "fov": 40}, "courbe": "douce", "respire": 0.012},
+      "evenements": [
+        {"t": 0.3, "replique": "voiture_3", "acteur": "adjoint"}
+      ]},
+    {"id": "silence", "duree": 1.8,
+      "camera": {"position": {"acteur": "voiture", "decalage": [0.0, 1.75, -3.3]}, "vise": {"acteur": "voiture", "decalage": [0, 0.9, 0.2]}, "fov": 46, "respire": 0.01},
+      "evenements": [
+        {"t": 0.4, "acteurs": ["maire", "adjoint", "agent"], "regarder": "secretaire"}
+      ]},
+    {"id": "voiture_4",
+      "camera": {"position": {"acteur": "voiture", "decalage": [-2.3, 1.8, -1.9]}, "vise": {"acteur": "secretaire", "decalage": [0, 1.0, 0]}, "fov": 34, "respire": 0.012},
+      "evenements": [
+        {"t": 0.0, "acteur": "secretaire", "expression": "content"},
+        {"t": 0.2, "replique": "voiture_4", "acteur": "secretaire"}
+      ]},
+    {"id": "voiture_5",
+      "camera": {"de": {"position": {"acteur": "voiture", "decalage": [0.0, 1.7, -3.5]}, "vise": {"acteur": "voiture", "decalage": [-0.3, 0.95, 0.0]}, "fov": 46},
+        "a": {"position": {"acteur": "voiture", "decalage": [-0.3, 1.5, -2.7]}, "vise": {"acteur": "maire", "decalage": [0, 1.0, 0]}, "fov": 44}, "courbe": "douce", "respire": 0.01},
+      "evenements": [
+        {"t": 0.0, "acteur": "secretaire", "expression": "content"},
+        {"t": 0.0, "acteurs": ["maire", "adjoint", "agent"], "regarder": "devant"},
+        {"t": 0.2, "replique": "voiture_5", "acteur": "maire"},
+        {"t": 1.8, "acteur": "maire", "expression": "fier"},
+        {"t": 2.0, "acteur": "adjoint", "regarder": "maire"}
+      ]},
+    {"id": "voiture_6",
+      "camera": {"position": {"acteur": "voiture", "decalage": [-1.9, 1.7, -1.6]}, "vise": {"acteur": "secretaire", "decalage": [0, 1.0, 0]}, "fov": 30, "respire": 0.012},
+      "evenements": [
+        {"t": 0.0, "acteur": "secretaire", "expression": "fier"},
+        {"t": 0.2, "replique": "voiture_6", "acteur": "secretaire"}
+      ]},
+    {"id": "voiture_7",
+      "camera": {"position": {"acteur": "voiture", "decalage": [1.9, 1.7, -1.6]}, "vise": {"acteur": "agent", "decalage": [0, 1.0, 0]}, "fov": 30, "respire": 0.012},
+      "evenements": [
+        {"t": 0.0, "acteur": "agent", "expression": "fier"},
+        {"t": 0.2, "replique": "voiture_7", "acteur": "agent"}
+      ]},
+    {"id": "final", "duree": 5.2,
+      "camera": {"de": {"position": {"acteur": "voiture", "decalage": [0.8, 1.6, 4.0]}, "vise": {"acteur": "voiture", "decalage": [0, 1.0, -3.0]}},
+        "a": {"position": {"acteur": "voiture", "decalage": [2.6, 7.6, 8.2]}, "vise": [7.6, 0, 6.0]}, "courbe": "douce", "respire": 0.02},
+      "evenements": [
+        {"t": 0.0, "acteurs": ["maire", "adjoint", "agent"], "regarder": "devant"},
+        {"t": 0.2, "acteur": "tracteur_final", "visible": true},
+        {"t": 0.2, "acteur": "tracteur_final", "avancer": 30.0, "vitesse": 1.4},
+        {"t": 2.2, "klaxon": "derriere", "texte": "TÛÛÛT !", "son": "klaxon_voiture"},
+        {"t": 3.0, "klaxon": "file_nord_1", "texte": "TÛT !", "son": "klaxon"},
+        {"t": 4.4, "voile": 1.0, "duree": 0.8}
+      ]},
+    {"id": "titre", "duree": 3.6,
+      "camera": {"position": [12.0, 7.2, -2.2], "vise": [7.6, 0, 13.0]},
+      "evenements": [
+        {"t": 0.0, "ambiance": ""},
+        {"t": 0.0, "voile": 1.0, "couleur": "fbf8f0", "duree": 0.3},
+        {"t": 0.1, "carton": "titre", "duree": 3.3},
+        {"t": 0.1, "son": "fanfare"}
+      ]},
+    {"id": "carton", "duree": 7.2, "reprise": true,
+      "camera": {"position": [0.0, 11.0, 9.5], "vise": [0, 1.5, -4.5]},
+      "evenements": [
+        {"t": 0.0, "voile": 1.0, "couleur": "0d0b09", "duree": 0.4},
+        {"t": 0.0, "brouillard": 0.0},
+        {"t": 0.0, "ambiance": ""},
+        {"t": 0.0, "acteurs": "tous", "visible": false},
+        {"t": 0.0, "son": "ellipse"},
+        {"t": 0.5, "carton": "ellipse", "texte": "Six semaines plus tard…", "sous_titre": "Bourg-les-Dossiers a une nouvelle équipe municipale.", "generique": true, "duree": 6.4,
+          "roles": {"maire": "Maire", "adjoint": "Adjoint(e) au maire", "secretaire": "Secrétaire générale", "agent": "Agent technique"}}
+      ]},
+    {"id": "mairie", "duree": 6.2,
+      "camera": {"de": {"position": [0.0, 11.0, 9.5], "vise": [0, 1.5, -4.5]}, "a": {"position": [0.4, 2.7, 1.3], "vise": [-0.2, 1.0, -3.2]}, "courbe": "douce", "respire": 0.015},
+      "evenements": [
+        {"t": 0.0, "voile": 0.0, "duree": 1.2},
+        {"t": 2.3, "son": "porte"},
+        {"t": 2.5, "joueurs": [0.0, 0, -3.75], "marche": 1.6}
+      ]}
+  ]
+}

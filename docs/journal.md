@@ -11,6 +11,29 @@
 - CLAUDE.md : 2 ou 3 captures ciblées, pas de série complète ; une seule commande Godot lourde à la fois ; les fusions dans une copie de travail à part (accord de l'auteur).
 - 338 tests, 0 échec ; captures : écran vide au départ, carte du tuto seule ; flèche sur Brigitte.
 
+## 02/12/2026 · Mise en scène de l'ouverture : cinématique en données, carton « Six semaines plus tard » (ticket #262)
+
+- **Lecteur de cinématiques** (`scripts/cinematic/`) : `CutsceneData` (lecture, mise à plat, vérification de
+  `data/cinematiques/*.json`), `CutsceneCast` (acteurs : voitures, files, tracteurs, camions, passagers ; avancer,
+  aller, regarder, expression, geste, émote, klaxon), `CutscenePlayer` (plans, mouvements de caméra, travellings,
+  caméra à l'épaule, fondus, sous-titres, cartons, sons) joué d'après le temps de la cinématique : on saute en avant
+  et on retrouve la même scène. Bandes noires ; l'interface du jeu et les notifications se cachent.
+- **Passer** : maintenir Échap (ou B) 1 s, anneau qui se remplit ; en coop, une pastille par joueur, on passe quand
+  tous ont maintenu (`Cutscenes`, l'hôte compte les votes). On saute au carton, puis à la fin. La première fois, pas
+  avant le carton.
+- **Ouverture réécrite en données** (~90 s) : plus de voitures (files des deux côtés, convois au pas sur la RD 12, une
+  voiture qui se colle derrière eux), plans larges, téléobjectif, travelling sur les conducteurs qui râlent, avant les
+  répliques ; un plan par réplique ; répliques en sous-titres avec le prénom du joueur qui a le rôle. Textes inchangés.
+- **Carton** « Six semaines plus tard… », « Bourg-les-Dossiers a une nouvelle équipe municipale. » et le générique
+  (prénom et rôles de chaque joueur), lettrage Barlow condensé animé ; carton du lieu et de la date au début ; titre.
+- **Arrivée** : plan qui descend sur la mairie, la porte, les joueurs sortent sur le perron, la caméra rejoint celle
+  du jeu en douceur.
+- Sons provisoires fabriqués par le code (klaxons, moteurs, carton, fanfare, accord, porte) en attendant Q4.
+- `world/cinematic.gd` supprimé ; `days.cinematic` remplacé par le régisseur « Cinematiques ». La partie scriptée joue
+  l'ouverture en accéléré et commence après.
+- Partie scriptée : avec un engin, un point du chantier pas compté (le joueur poussé par un habitant) est refait ; il
+  manquait parfois un point de l'enrobé (« Chapitre 1 : ÉCHEC » une fois sur deux).
+
 ## 02/12/2026 · Écran propre : l'interface arrive quand elle sert (ticket #260)
 
 - Retour de l'auteur : « au début il ne faut pas d'interface, avant le tuto, que chaque chose arrive progressivement avec les explications » ; popularité et budget pas visibles tout le temps.
