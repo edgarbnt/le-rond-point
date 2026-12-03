@@ -21,6 +21,7 @@ var adopted := false  ## le projet du rond-point est voté (ticket #173)
 var last_vote := {}  ## le dernier vote : {pour, contre, abstention, adopte}
 
 var vote_again := VOTE_AGAIN
+var staged := true  ## le vote se joue en cinématique (data/cinematiques/conseil.json) ; (tests) sans
 var _since_vote := INF  ## (hôte) secondes depuis le dernier vote
 var _check := 0.0
 
@@ -177,13 +178,17 @@ func hold_vote() -> Dictionary:
 			stances[m["id"]] = rel.stance(str(m["id"]))
 	var r := tally(members, gauges, thresholds, stances)
 	_since_vote = 0.0
-	last_vote = {"pour": r["pour"], "contre": r["contre"], "abstention": r["abstention"], "adopte": r["adopte"]}
+	last_vote = {"pour": r["pour"], "contre": r["contre"], "abstention": r["abstention"], "adopte": r["adopte"],
+		"votes": r["votes"]}
 	if r["adopte"]:
 		adopted = true
 	Log.info("conseil", "Vote du projet : %d pour, %d contre, %d abstentions : %s" % [r["pour"], r["contre"],
 		r["abstention"], "adopté" if r["adopte"] else "rejeté"])
+	var cs := Cutscenes.current() if staged else null
+	if cs != null and cs.playing == "":  # la séance mise en scène, chez tout le monde (ticket #288)
+		cs.start("conseil", last_vote)
 	var village := get_tree().get_first_node_in_group("village") as Village if is_inside_tree() else null
-	if village != null:
+	if village != null and (cs == null or cs.playing != "conseil"):  # (sans cinématique : les bulles disent le résultat)
 		var params := {"pour": r["pour"], "contre": r["contre"], "abstention": r["abstention"]}
 		var doyen: PersonModel = village.npcs.get("conseil_0", null)
 		if doyen != null:

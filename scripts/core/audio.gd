@@ -196,12 +196,18 @@ func _process(delta: float) -> void:
 		_hour = h
 
 
+var _cutscene_music := {}  ## cinématique -> son morceau
+
+
 ## Le morceau du moment (ticket #283) : rien pendant une cinématique ; la nuit ; le conseil ; le chantier ;
 ## l'inauguration ; sinon la valse du village.
 func music_for(night: bool) -> String:
 	var cs := get_tree().get_first_node_in_group("cinematiques")
-	if cs != null and cs.get("playing"):
-		return ""
+	if cs != null and cs.get("playing"):  # la musique de la cinématique (« musique » de son fichier), sinon rien
+		var id := str(cs.get("playing"))
+		if not _cutscene_music.has(id):
+			_cutscene_music[id] = str(CutsceneData.read(id).get("musique", ""))
+		return _cutscene_music[id]
 	var q := QuestEngine.current()
 	var step := str(q.current_step().get("id", "")) if q != null and not q.quest.is_empty() else ""
 	if step == "conseil":

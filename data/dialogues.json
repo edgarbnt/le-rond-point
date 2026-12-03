@@ -39,6 +39,14 @@
     "habitant": {
       "nom": "Un habitant"
     },
+    "maire_seance": {
+      "nom": "Le maire",
+      "fonction": "préside la séance"
+    },
+    "doyen": {
+      "nom": "Gérard Pinçon",
+      "fonction": "doyen du conseil municipal"
+    },
     "opposant": {
       "nom": "Jean-Pierre Opposant",
       "fonction": "maire sortant"
@@ -403,6 +411,50 @@
         "Pour : {pour}. Contre : {contre}. Abstentions : {abstention}.",
         "Rejeté ! Convainquez-en quelques-uns et revenez."
       ]
+    },
+    "conseil_seance": {
+      "personnage": "maire_seance",
+      "lignes": ["La séance est ouverte. Un seul point à l'ordre du jour : le rond-point."]
+    },
+    "conseil_main_levee": {
+      "personnage": "opposant",
+      "lignes": ["Je demande le vote à main levée. Comme ça, on saura qui trahit."]
+    },
+    "conseil_qui_pour": {
+      "personnage": "maire_seance",
+      "lignes": ["Qui est pour ?"]
+    },
+    "conseil_qui_contre": {
+      "personnage": "maire_seance",
+      "lignes": ["Qui est contre ?"]
+    },
+    "conseil_qui_abstention": {
+      "personnage": "maire_seance",
+      "lignes": ["Qui s'abstient ?"]
+    },
+    "conseil_recompte": {
+      "personnage": "doyen",
+      "lignes": ["Attendez. Je recompte. Avec les doigts."]
+    },
+    "conseil_resultat": {
+      "personnage": "doyen",
+      "lignes": ["Pour : {pour}. Contre : {contre}. Abstentions : {abstention}."]
+    },
+    "conseil_adopte": {
+      "personnage": "doyen",
+      "lignes": ["Le rond-point est adopté ! Qui a les petits gâteaux ?"]
+    },
+    "conseil_rejete": {
+      "personnage": "doyen",
+      "lignes": ["Rejeté ! Convainquez-en quelques-uns et revenez."]
+    },
+    "conseil_fin_adopte": {
+      "personnage": "maire_seance",
+      "lignes": ["Merci à tous. Prochaine étape : trouver l'argent."]
+    },
+    "conseil_fin_rejete": {
+      "personnage": "maire_seance",
+      "lignes": ["On reviendra. Avec des arguments. Et des petits gâteaux."]
     },
     "opposant_vote_adopte": {
       "personnage": "opposant",

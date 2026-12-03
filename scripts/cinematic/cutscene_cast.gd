@@ -19,6 +19,8 @@ var hidden: Dictionary = {}  ## acteur -> vrai : caché par la cinématique (le 
 var _moves: Array[Dictionary] = []  ## {node, from, to, start, length, curve}
 var _turns: Array[Dictionary] = []  ## {node, from, to, start}
 var _rest_yaw: Dictionary = {}  ## personne -> son orientation de départ (regarder « devant »)
+var _stand_ins: Array[String] = []  ## les PNJ du village que jouent des acteurs (cachés pendant la cinématique)
+var _hidden_npcs: Dictionary = {}  ## PNJ caché -> sa visibilité d'avant
 
 
 func _init() -> void:
@@ -50,6 +52,11 @@ func build(specs: Array) -> void:
 					str(a.get("cap", "-z")), str(a.get("conducteur", "")), a.has("conducteur"))
 				if not bool(a.get("visible", true)):
 					set_shown(id, false)
+
+
+## (Après `build`, si les acteurs sont déjà dans l'arbre.)
+func hide_stand_ins() -> void:
+	_hide_stand_ins(true)
 
 
 ## Les acteurs que désigne un évènement : un id, une file, une liste, ou « tous ».
@@ -236,6 +243,9 @@ func _person(id: String, a: Dictionary) -> void:
 	p.name = id
 	if str(a.get("role", "")) != "":
 		p.apply_role(str(a["role"]))
+	if a.has("pnj"):
+		_dress_as(p, str(a["pnj"]))
+	p.rotation.y = float(a.get("angle", 0.0))
 	if a.has("expression"):
 		p.set_expression(str(a["expression"]))
 	var parent := actor(str(a.get("dans", "")))
@@ -248,6 +258,51 @@ func _person(id: String, a: Dictionary) -> void:
 		p.position = CutsceneData.vec(a.get("position"))
 		add_child(p)
 	actors[id] = p
+
+
+## Un habitant du village (data/habitants.json) joué par un acteur : son apparence ; le vrai se cache (ticket #288).
+func _dress_as(p: PersonModel, npc_role: String) -> void:
+	var h := Residents.by_npc(npc_role)
+	if h.is_empty():
+		Log.warn("cinematique", "Habitant inconnu : " + npc_role)
+		return
+	var look: Dictionary = h.get("apparence", {})
+	var o := Residents.look_options(h)
+	p.body_color = Color(str(look.get("corps", "2d55a5")))
+	p.hair_color = Color(str(look.get("cheveux", "5a3f2c")))
+	p.hair_style = str(o.get("hair_style", p.hair_style))
+	p.expression = str(o.get("expression", p.expression))
+	p.helmet = bool(o.get("helmet", false))
+	p.vest = bool(o.get("vest", false))
+	p.glasses = bool(o.get("glasses", false))
+	if o.has("pants"):
+		p.pants_color = o["pants"]
+	_stand_ins.append(npc_role)
+
+
+## Les vrais PNJ que jouent des acteurs se cachent pendant la cinématique, et reviennent après.
+func _enter_tree() -> void:
+	_hide_stand_ins(true)
+
+
+func _exit_tree() -> void:
+	_hide_stand_ins(false)
+
+
+func _hide_stand_ins(hide: bool) -> void:
+	var village := get_tree().get_first_node_in_group("village") as Village if is_inside_tree() else null
+	if village == null:
+		return
+	for role: String in _stand_ins:
+		var npc: Node3D = village.npcs.get(role, null)
+		if npc != null:
+			if hide and not _hidden_npcs.has(npc):
+				_hidden_npcs[npc] = npc.visible
+				npc.visible = false
+				npc.set_meta("en_scene", true)  # (les emplois du temps le laissent caché)
+			elif not hide and _hidden_npcs.has(npc):
+				npc.visible = bool(_hidden_npcs[npc])
+				npc.remove_meta("en_scene")
 
 
 ## La place d'un passager dans une voiture (0 conducteur, 1 passager, 2 et 3 à l'arrière), hanches sur l'assise.
