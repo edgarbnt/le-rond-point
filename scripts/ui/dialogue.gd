@@ -318,6 +318,8 @@ func _next(speaker: Node3D) -> void:
 
 
 func _process(delta: float) -> void:
+	var ui := get_tree().get_first_node_in_group("interface") as Interface
+	visible = not (ui != null and ui.notebook != null and ui.notebook.visible)  # carnet ouvert : on lit (ticket #278)
 	for key: Variant in _bubbles.keys():  # (pas typé : un joueur qui part laisse une clé libérée)
 		if not is_instance_valid(key):
 			_close(_bubbles[key])
