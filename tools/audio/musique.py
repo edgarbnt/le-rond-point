@@ -98,10 +98,10 @@ def compose(version, path):
             for k in (1, 2):  # … pa-pa
                 for n in CHORDS[ch]:
                     comp.append((m0 + k, 0.8, n + sh + 12))
-            if drums == [] or True:
-                drums.append((m0, 0.5, 36 if v["drums"] in ("caisse", "fanfare", "timbales") else None))
-                drums.append((m0 + 1, 0.5, 38 if v["drums"] in ("caisse", "fanfare") else (42 if v["drums"] == "balais" else None)))
-                drums.append((m0 + 2, 0.5, 38 if v["drums"] in ("caisse", "fanfare") else (42 if v["drums"] == "balais" else None)))
+            # la batterie : un temps fort, deux temps faibles
+            drums.append((m0, 0.5, 36 if v["drums"] in ("caisse", "fanfare", "timbales") else None))
+            drums.append((m0 + 1, 0.5, 38 if v["drums"] in ("caisse", "fanfare") else (42 if v["drums"] == "balais" else None)))
+            drums.append((m0 + 2, 0.5, 38 if v["drums"] in ("caisse", "fanfare") else (42 if v["drums"] == "balais" else None)))
         beat += 3 * len(chords)
     t = _track(0, v["lead"], "melodie")
     _notes(t, 0, lead, 100)
@@ -168,7 +168,8 @@ def build(out_dir, data_path):
                                                   "hauteur": 0.0, "boucle": True}
             print("Musique :", version, "%.0f s" % secs)
         mid = os.path.join(tmp, "titre.mid")
-        render(mid if sting(mid) else mid, os.path.join(out_dir, "musique_titre_0.ogg"), 0, loop=False)
+        sting(mid)
+        render(mid, os.path.join(out_dir, "musique_titre_0.ogg"), 0, loop=False)
         data["sons"]["musique_titre"] = {"bus": "Musique", "volume": -8.0, "variantes": 1, "hauteur": 0.0, "boucle": False}
     json.dump(data, open(data_path, "w"), ensure_ascii=False, indent=1)
     open(data_path, "a").write("\n")
