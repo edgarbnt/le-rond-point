@@ -3,6 +3,10 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 01/12/2026 · 03/12 · Flow et son réunis, build pour l'auteur
+
+Fusion du flow (t275) dans le son (t280). Le film du joueur virtuel a trouvé trois défauts, corrigés : les habitants qui marchent n'avaient pas de corps (on entrait dans M. Calculo et « Donner » disparaissait : 187 s bloqué) ; les répliques en variantes étaient dites toutes d'affilée (nouveau champ « au_choix » dans data/dialogues.json, 27 répliques) ; la secrétaire donnait un indice juste après la cinématique (le délai sans progrès s'arrête pendant cinématique et tuto). Camionnette reculée du banc (retour de l'auteur). Résultat : étape 1 finie en 148 s, 0 bulle non demandée, 352 tests, interface, coop et chapitre 1 OK. Builds Windows, Mac et Linux envoyés. CI GitHub toujours bloquée par la facturation.
+
 ## 03/12/2026 · Le joueur virtuel qui joue la partie et la filme (ticket #269)
 
 - Proposé à l'auteur, accepté : Claude voit enfin une partie. Le joueur virtuel (`--essai`) joue la cinématique, le tuto et l'étape 1 comme un débutant : il ne lit que ce qu'un joueur voit et n'appuie que sur les touches de la liste des actions ; il se déplace par la grille des chemins (`NavGrid`, A* sur les obstacles du village). `tools/godot.sh film` : la partie filmée (vidéo, planches d'images, rapport).
