@@ -498,6 +498,11 @@ func _chapter(q: QuestEngine) -> void:
 	if _goal == Vector3.INF:
 		_walk(Vector3.INF)
 		return
+	if _goal_kind == "vote" and _convince_council():  # (avant le vote : les conseillers qu'on peut convaincre)
+		return
+	if _goal_kind in ["vote", "poser"] and _holds_step_document(q) and _top_is_step_document():
+		_lay_on_goal()  # (le projet sur la table du conseil : il se coinçait derrière les conseillers, essai du 03/12)
+		return
 	if not _arrived() and not _fetching:
 		_near_since = -1.0
 		_walk(_goal)
@@ -530,6 +535,123 @@ func _chapter(q: QuestEngine) -> void:
 		_goal = Vector3.INF
 		return
 	_walk(_goal)  # tout près : il se tourne vers la cible (l'action n'apparaît que face à elle)
+
+
+const REACH_TABLE: Array[float] = [1.1, 1.25, 1.4, 1.55]  ## d'où l'on pose sur une table (la feuille tombe devant soi)
+const REACH_SHEET: Array[float] = [0.55, 0.75, 0.95, 1.15]  ## d'où l'on prend une feuille posée
+var _approach_for := Vector3.INF
+var _approach_at := Vector3.INF
+var _approach_back := false
+
+
+## Poser le document sur la cible (une table) : il va à une place libre au bord, se tourne vers le centre, pose.
+func _lay_on_goal() -> void:
+	if not _approach(_goal, REACH_TABLE):
+		return
+	var a := _action("poser")
+	if a != null and _press(a.key):
+		Log.info("essai", "« %s » pour « %s »" % [a.label, _goal_label])
+
+
+## S'approcher d'un point qu'on ne peut pas atteindre (sur une table, un bureau) : une place libre et atteignable à
+## l'une de ces distances, puis face à lui. Vrai quand il y est, tourné vers lui. (On ne se tourne qu'en marchant :
+## pousser contre un meuble ne fait pas pivoter ; il recule d'un pas et revient.)
+func _approach(at: Vector3, radii: Array[float]) -> bool:
+	if _approach_for.distance_to(at) > 0.3:
+		_approach_for = at
+		_approach_at = _reach_spot(at, radii)
+		_approach_back = false
+		Log.info("essai", "Il s'approche de (%.1f ; %.1f) par (%.1f ; %.1f)" % [at.x, at.z, _approach_at.x, _approach_at.z])
+	var back := _approach_at + (_approach_at - Vector3(at.x, _approach_at.y, at.z)).normalized() * 0.7
+	if _approach_back:
+		if _flat(back) > 0.3:
+			_walk(back)
+			return false
+		_approach_back = false
+	if _flat(_approach_at) > 0.3:
+		_walk(_approach_at)
+		return false
+	var to := at - player.global_position
+	to.y = 0.0
+	var facing := Vector3(sin(player.model.rotation.y), 0.0, cos(player.model.rotation.y))
+	if facing.angle_to(to) > 0.45:
+		_approach_back = true
+		return false
+	player.forced_input = Vector2.ZERO
+	return true
+
+
+## La place libre la plus proche du point (par distances croissantes), que le joueur peut atteindre, puis la plus
+## proche de lui. (La grille élargit les meubles et les habitants de la demi-largeur d'un corps.)
+func _reach_spot(at: Vector3, radii: Array[float]) -> Vector3:
+	for r: float in radii:
+		var best := Vector3.INF
+		for k in 24:
+			var c := at + Vector3(cos(k * TAU / 24.0), 0.0, sin(k * TAU / 24.0)) * r
+			c.y = player.global_position.y
+			if _nav != null:
+				if not _nav.is_free(c):
+					continue
+				var route := _nav.path(player.global_position, c)
+				if route.is_empty() or Vector2(route.back().x - c.x, route.back().z - c.z).length() > 0.4:
+					continue  # (une case libre, mais enfermée : derrière le bureau du maire)
+			if best == Vector3.INF or _flat(c) < _flat(best):
+				best = c
+		if best != Vector3.INF:
+			return best
+	return at
+
+
+var _convince_since := {}  ## conseiller -> quand il a commencé à le convaincre
+var _convince_given_up := {}
+
+
+## Avant le vote, comme un joueur qui a écouté les lubies : un conseiller qui ne votera pas pour et attend un document
+## qu'on peut trouver (data/conseillers.json, « convaincre ») ; il va chercher le document et le lui montre.
+## Faux s'il n'y a personne à convaincre.
+func _convince_council() -> bool:
+	var council := Council.current()
+	var village := get_tree().get_first_node_in_group("village") as Village
+	var props := Props.current()
+	if council == null or village == null or props == null:
+		return false
+	for m: Dictionary in council.members:
+		var c: Dictionary = m.get("convaincre", {})
+		var id := str(m["id"])
+		if c.is_empty() or council.intent(m) == "pour" or _convince_given_up.has(id) \
+				or council._shown.has("%s:%s" % [id, c.get("document", "")]):
+			continue
+		var npc: Node3D = village.npcs.get(str(m["pnj"]), null)
+		var doc := str(c.get("document", ""))
+		var pile: Array = props.carried_by(player.peer_id)["pile"]
+		var on_top := not pile.is_empty() and (pile.back() as Prop).doc_type == doc
+		var sheet: Prop = null
+		if not on_top:
+			for p: Prop in props.all():
+				if p.doc_type == doc and p.carrier == 0 and p.visible and not _unreachable.has(p) \
+						and (sheet == null or _flat(p.global_position) < _flat(sheet.global_position)):
+					sheet = p
+		if npc == null or not npc.visible or (not on_top and sheet == null):
+			continue
+		if not _convince_since.has(id):
+			_convince_since[id] = _t
+			Log.info("essai", "Il va convaincre %s avec « %s »" % [m["nom"], doc])
+		if _t - float(_convince_since[id]) > 90.0:
+			Log.warn("essai", "%s : pas convaincu en 90 s, il laisse tomber" % m["nom"])
+			_convince_given_up[id] = true
+			continue
+		if on_top:
+			if _go_and_do(npc, "donner"):
+				Log.info("essai", "Il montre « %s » à %s" % [doc, m["nom"]])
+			return true
+		var a := _action("prendre")
+		if a != null and a.target == sheet:
+			_walk(Vector3.INF)
+			_press(a.key)
+		elif _approach(sheet.global_position, REACH_SHEET) and a != null:
+			_press(a.key)  # (une autre feuille posée devant passe d'abord : il la prend aussi, comme un joueur)
+		return true
+	return false
 
 
 ## Arrivé : près de la cible, ou sur la case libre la plus proche d'elle (une table, un comptoir : on ne marche pas dessus).
