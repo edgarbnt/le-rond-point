@@ -33,6 +33,8 @@ var phase := -1  ## -1 : pas commencé ; = nombre de phases : fini
 var done: Array = []  ## les emplacements faits dans la phase en cours (indices)
 var fountain := false  ## la fontaine de Monique au centre (ticket #176)
 var inaugurated := false  ## le ruban est coupé (ticket #177)
+var staged := true  ## l'inauguration se joue en cinématique (data/cinematiques/inauguration.json) ; (tests) sans
+var _report_waits := false  ## (hôte) le bilan attend la fin de la scène d'inauguration
 var guide := 0  ## le joueur qui guide l'engin à pied (ticket #290 : à deux, ça va plus vite) ; 0 : personne
 var report := ""  ## le bilan du chapitre affiché chez tout le monde ("" : rien)
 var report_time := REPORT_TIME
@@ -210,6 +212,8 @@ func _process(delta: float) -> void:
 			report = ""
 	if finished() and not inaugurated and is_multiplayer_authority():
 		_check_ribbon()
+	if _report_waits and is_multiplayer_authority() and (Cutscenes.current() == null or Cutscenes.current().playing == ""):
+		_show_report()
 	if guide != _shown_guide:  # sur tous les ordinateurs : on dit qui guide, une fois par phase
 		_shown_guide = guide
 		if guide != 0 and not _guided_phases.has(phase):
@@ -268,6 +272,11 @@ func show_replay(phase_id: String, count: int) -> void:
 	view = {"phase": i, "faits": range(clampi(count if count >= 0 else n, 0, n))}
 
 
+## (Local) L'inauguration (ticket #291) : le rond-point fini, le ruban encore tendu (la scène le coupe).
+func show_ribbon() -> void:
+	view = {"phase": phases.size(), "faits": [], "fontaine": fountain, "ruban": true}
+
+
 func show_live() -> void:
 	view = {}
 
@@ -320,7 +329,8 @@ func _redraw() -> void:
 	if view.is_empty():
 		build_visual(_visual, phase, done, fountain, finished() and not inaugurated)
 	else:
-		build_visual(_visual, int(view["phase"]), view["faits"], false, false)
+		build_visual(_visual, int(view["phase"]), view["faits"], bool(view.get("fontaine", false)),
+			bool(view.get("ruban", false)))
 	for sign in get_tree().get_nodes_in_group("panneaux_stop"):  # le rond-point fini remplace les STOP
 		if sign is StaticBody3D:
 			(sign as StaticBody3D).process_mode = Node.PROCESS_MODE_DISABLED if finished() else Node.PROCESS_MODE_INHERIT
@@ -419,17 +429,45 @@ func cut_ribbon(peer: int) -> void:
 		return
 	inaugurated = true
 	Log.info("chantier", "Inauguration : le ruban est coupé par le joueur %d" % peer)
-	var props := Props.current()
-	var player := props._player(peer) if props != null else null
-	if player != null:
-		Dialogue.say_line(player, "discours_inauguration", "discours")
 	var stats := Stats.current()
 	if stats != null:
 		stats.add(peer, "rubans_coupes")
+	var cs := Cutscenes.current() if staged else null
+	if cs != null:  # la foule, le discours, le ruban, la première voiture (ticket #291), puis le bilan
+		cs.start("inauguration", inauguration_params())
+		_report_waits = true
+	else:
+		var props := Props.current()
+		var player := props._player(peer) if props != null else null
+		if player != null:
+			Dialogue.say_line(player, "discours_inauguration", "discours")
 	if QuestEngine.current() != null:
 		QuestEngine.current().notify("ruban_coupe", peer)
+	if not _report_waits:
+		_show_report()
+
+
+func _show_report() -> void:
+	_report_waits = false
 	report = chapter_report()
 	_report_left = report_time
+
+
+## Ce dont la scène d'inauguration a besoin : l'avis de chaque habitant, les rôles présents dans la partie.
+func inauguration_params() -> Dictionary:
+	var opinions := {}
+	var rel := Relations.current()
+	for h: Dictionary in Residents.all():
+		opinions[str(h["id"])] = rel.stance(str(h["id"])) if rel != null else "neutre"
+	var roles := ["maire"]
+	var roster := Roster.current()
+	if roster != null and not roster.members.is_empty():
+		roles = []
+		for k: String in roster.members:
+			for r: Variant in (roster.members[k] as Dictionary).get("roles", [roster.members[k].get("role", "")]):
+				if str(r) != "" and not roles.has(str(r)):
+					roles.append(str(r))
+	return {"avis": opinions, "roles": roles}
 
 
 ## Le bilan du chapitre : le titre, budget et popularité, et pour chacun ses trophées (drôles) déjà mérités.

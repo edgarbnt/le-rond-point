@@ -85,6 +85,25 @@ La première phase n'a pas d'accéléré ; la dernière n'a que le sien, juste a
 la phase va deux fois plus vite (`aide` dans `data/chantier.json`) ; tout le monde lit qui guide. Les bordures se
 portent à plusieurs depuis le Q2 (chacun la sienne) ; les moments propres à chaque rôle viennent avec #295.
 
+## L'inauguration mise en scène (#291)
+
+Quand un joueur coupe le ruban, la scène `inauguration` se joue chez tout le monde (une quarantaine de secondes,
+`data/cinematiques/inauguration.json`, complétée par `InaugurationCutscene` d'après l'avis de chaque habitant et les
+rôles de la partie), **puis** le bilan.
+
+| Plan | Ce qu'on voit, ce qu'on entend |
+|---|---|
+| Arrivée | Le rond-point fini, ruban tendu ; tout le village des deux côtés de la route, tourné vers le ruban (la route reste libre) ; carton de lieu ; murmure |
+| Discours | Le maire (le prénom du joueur sous la réplique) ; les rôles absents de la partie ne sont pas là |
+| Boudeurs | Seulement s'il y a des opposants : au fond, de dos, fâchés ; l'un d'eux bougonne |
+| Le ruban | Les ciseaux, le ruban tombe, **confettis**, fanfare, la foule acclame et applaudit |
+| La première voiture | Vue d'en haut : elle fait le tour du rond-point (dans le bon sens), klaxonne, repart ; les officiels se sont écartés |
+| Fin | Applaudissements, encore des confettis, fondu ; puis le bilan |
+
+Musique `musique_inauguration`. Nouveaux évènements de cinématique : `{"confettis": [x, y, z]}`,
+`{"chantier": "ruban"}` (le rond-point fini, ruban tendu) et `"tourner": true` sur « aller ».
+`--sans-cinematique` (essais, captures du jeu seul) : aucune scène de quête ne se joue, le bilan vient tout de suite.
+
 ## Le bilan (#292)
 
 Un rapport de mission administratif : un tampon « CHAPITRE CLOS », une note absurde (« 17,5/20 · Rond, mais
