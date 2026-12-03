@@ -15,6 +15,7 @@ const TITLE_SIZE := 26
 const ITEM_SIZE := 22
 const BOX := 18.0
 
+const HINT_H := 20.0  ## la ligne « [Tab] la carte et le carnet », en bas du papier
 var title := "Aujourd'hui"
 ## Chaque objectif : {"text": String, "done": bool, "done_at": float (secondes, -1 si pas fait)}
 var objectives: Array[Dictionary] = []
@@ -154,7 +155,7 @@ func _relayout(delta := 0.0) -> void:
 	var h := PAD.y + 34.0
 	for i in visible_indices(objectives, _time):
 		h += maxf(_paragraph(objectives[i]["text"]).get_size().y, BOX) + 6.0
-	h += PAD.y
+	h += PAD.y + HINT_H
 	if not is_equal_approx(h, _height):
 		_height = h if delta <= 0.0 or absf(h - _height) < 0.5 else lerpf(_height, h, 1.0 - exp(-14.0 * delta))
 		offset_bottom = offset_top + _height
@@ -169,6 +170,9 @@ func _draw() -> void:
 	draw_rect(r, PAPER)
 	draw_rect(Rect2(0, 0, WIDTH, 22), Color(1, 1, 1, 0.12))  # bande collante
 	draw_string(Fonts.hand(), Vector2(PAD.x, PAD.y + 24), title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, INK)
+	# où trouver la suite : le carnet et sa carte (retour de l'auteur, 03/12 : on ne savait pas comment l'ouvrir)
+	draw_string(Fonts.mono_bold(), Vector2(PAD.x, _height - PAD.y + 2.0), "[TAB] LA CARTE ET LE CARNET",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(INK, 0.55))
 	var y := PAD.y + 34.0
 	for i in visible_indices(objectives, _time):
 		var it := objectives[i]
@@ -180,7 +184,7 @@ func _draw() -> void:
 		else:  # un objectif qui arrive glisse en place en fondu (ticket #252)
 			fade = float(arrive["alpha"])
 		var slide: Vector2 = arrive["offset"]
-		if y + maxf(para.get_size().y, BOX) > _height - PAD.y + 4.0:
+		if y + maxf(para.get_size().y, BOX) > _height - PAD.y - HINT_H + 4.0:
 			break  # (le papier grandit encore : la ligne attend sa place)
 		var ink := Color(INK, (0.6 if it["done"] else 1.0) * fade)
 		var box := Rect2(PAD.x + slide.x, y + 5.0, BOX, BOX)

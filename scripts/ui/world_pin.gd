@@ -17,7 +17,12 @@ var label := ""
 var follow_quest := true  ## s'efface quand la cible n'est plus dans les cibles de la mission (faite)
 var _marker: Label3D
 var _t := 0.0
-var _arrow := {}  ## {at: Vector2, angle: float} quand la cible est hors champ, sinon {}
+var _arrow := {}
+var _arrived_at := Vector3.INF  ## la dernière destination atteinte (on attend que sa tâche soit faite)
+var _line: MeshInstance3D
+var _line_t := 0.0
+const LINE_WIDTH := 0.09  ## une fine ligne jaune au sol (retour de l'auteur, 03/12)
+const LINE_LIFT := 0.06  ## {at: Vector2, angle: float} quand la cible est hors champ, sinon {}
 
 
 func _init() -> void:
@@ -50,6 +55,7 @@ func pin(at: Vector3, text := "", from_quest := true) -> void:
 func clear() -> void:
 	target = Vector3.INF
 	_arrow = {}
+	_hide_line()
 	if _marker != null:
 		_marker.visible = false
 	queue_redraw()
@@ -83,25 +89,104 @@ func has_pin() -> bool:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if target == Vector3.INF:
-		return
 	var me := _me()
 	if me == null:
 		return
+	if target == Vector3.INF:
+		_watch_arrival(me)
+		_hide_line()
+		return
 	var d := Vector2(target.x - me.global_position.x, target.z - me.global_position.z).length()
-	if follow_quest and (d < ARRIVE or not _still_a_target()):
+	if follow_quest and not _still_a_target():  # la cible est faite (par un autre joueur, par exemple)
 		clear()
-		pin_nearest()  # la suite, tout de suite : le joueur sait toujours où aller (ticket #274)
+		pin_nearest()
+		return
+	if follow_quest and d < ARRIVE:
+		# arrivé (retour de l'auteur, 03/12) : une courte notification, et ce n'est plus la destination ; quand la tâche
+		# d'ici sera faite, la suivante sera proposée (_watch_arrival)
+		Notifications.push("Vous y êtes : %s" % label if label != "" else "Vous y êtes.", 2.5)
+		_arrived_at = target
+		clear()
 		return
 	if d < ARRIVE:  # (épingle du tuto) on y est : le repère se cache, l'étape dira la suite
 		if _marker != null:
 			_marker.visible = false
 		_arrow = {}
+		_hide_line()
 		queue_redraw()
 		return
 	_show_marker(d)
 	_update_arrow()
+	_update_line(me, delta)
 	queue_redraw()
+
+
+## Après une arrivée : quand la tâche de cet endroit est faite, la suivante devient la destination (on reste guidé) ;
+## si le joueur s'éloigne sans la faire, on n'insiste pas.
+func _watch_arrival(me: Player) -> void:
+	if _arrived_at == Vector3.INF:
+		return
+	if Vector2(_arrived_at.x - me.global_position.x, _arrived_at.z - me.global_position.z).length() > 8.0:
+		_arrived_at = Vector3.INF
+		return
+	target = _arrived_at
+	var still := _still_a_target()
+	target = Vector3.INF
+	if not still:
+		_arrived_at = Vector3.INF
+		pin_nearest()
+
+
+# ---------------------------------------------------------------- la ligne jaune au sol
+
+## Le chemin jusqu'à la destination, en fine ligne jaune posée au sol (grille des chemins ; recalculé quand on bouge).
+func _update_line(me: Player, delta: float) -> void:
+	_line_t += delta
+	if _line_t < 0.3 and _line != null and _line.visible:
+		return
+	_line_t = 0.0
+	var village := get_tree().get_first_node_in_group("village")
+	if village == null:
+		return
+	var points := NavGrid.for_root(village).path(me.global_position, target)
+	if points.size() < 2:
+		_hide_line()
+		return
+	points[0] = Vector3(me.global_position.x, 0, me.global_position.z)
+	if _line == null:
+		_line = MeshInstance3D.new()
+		_line.name = "LigneEpingle"
+		_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(COLOR, 0.85)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_line.material_override = m
+		get_tree().current_scene.add_child(_line)
+	_line.mesh = line_mesh(points, LINE_WIDTH, LINE_LIFT)
+	_line.visible = true
+
+
+func _hide_line() -> void:
+	if _line != null:
+		_line.visible = false
+
+
+## Un ruban plat qui suit ces points, au ras du sol (pur).
+static func line_mesh(points: Array[Vector3], width: float, lift: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in points.size() - 1:
+		var a := points[i]
+		var b := points[i + 1]
+		var dir := Vector3(b.x - a.x, 0, b.z - a.z).normalized()
+		var side := Vector3(-dir.z, 0, dir.x) * width / 2.0
+		var y := Vector3(0, lift, 0)
+		for v in [a - side + y, a + side + y, b + side + y, a - side + y, b + side + y, b - side + y]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(v)
+	return st.commit()
 
 
 func _still_a_target() -> bool:
