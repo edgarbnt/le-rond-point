@@ -160,6 +160,13 @@
           "phase": "baliser"
         },
         {
+          "type": "cinematique",
+          "id": "chantier",
+          "params": {
+            "suivante": "baliser"
+          }
+        },
+        {
           "type": "dire",
           "pnj": "secretaire",
           "replique": "secretaire_chantier"
@@ -188,6 +195,14 @@
         {
           "type": "chantier",
           "phase": "creuser"
+        },
+        {
+          "type": "cinematique",
+          "id": "chantier",
+          "params": {
+            "fini": "baliser",
+            "suivante": "creuser"
+          }
         }
       ],
       "objectifs": [
@@ -213,6 +228,14 @@
         {
           "type": "chantier",
           "phase": "bordures"
+        },
+        {
+          "type": "cinematique",
+          "id": "chantier",
+          "params": {
+            "fini": "creuser",
+            "suivante": "bordures"
+          }
         }
       ],
       "objectifs": [
@@ -238,6 +261,14 @@
         {
           "type": "chantier",
           "phase": "enrobe"
+        },
+        {
+          "type": "cinematique",
+          "id": "chantier",
+          "params": {
+            "fini": "bordures",
+            "suivante": "enrobe"
+          }
         }
       ],
       "objectifs": [
@@ -263,6 +294,14 @@
         {
           "type": "chantier",
           "phase": "centre"
+        },
+        {
+          "type": "cinematique",
+          "id": "chantier",
+          "params": {
+            "fini": "enrobe",
+            "suivante": "centre"
+          }
         }
       ],
       "objectifs": [
@@ -291,6 +330,13 @@
       "id": "inauguration",
       "titre": "L'inauguration",
       "au_debut": [
+        {
+          "type": "cinematique",
+          "id": "chantier",
+          "params": {
+            "fini": "centre"
+          }
+        },
         {
           "type": "dire",
           "pnj": "secretaire",

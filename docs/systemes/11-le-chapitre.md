@@ -69,6 +69,22 @@ Avec les dons des habitants qui sont pour (2 500 € chacun quand on les croise)
 Les quêtes peuvent lancer une scène (`{"type": "cinematique", "id"}` dans `au_debut` ou `a_la_fin`) ; une scène
 lancée pendant une autre attend son tour.
 
+## Le chantier mis en scène (#290)
+
+Entre deux phases, une seule scène (`data/cinematiques/chantier.json`, un modèle complété par `ChantierCutscene`
+d'après `{fini, suivante}`), lancée par la quête au début de chaque phase :
+
+| Plan | Ce qu'on voit |
+|---|---|
+| L'accéléré (si une phase vient de finir) | Vu d'en haut, la caméra tourne lentement ; le carrefour refait la phase finie sous nos yeux, emplacement par emplacement (évènement `{"chantier": "rejouer"}` : `Chantier.show_replay`, local), sur une horloge qui s'emballe ; puis le carrefour d'aujourd'hui (`{"chantier": "maintenant"}`) |
+| Le carton (si une phase commence) | « Trois jours plus tard… » et un sous-titre propres à la phase (`data/chantier.json`, « ellipse ») |
+| La découverte | La caméra de la phase (`camera`) montre la nouvelle tâche : les cônes livrés, la pelleteuse (le moment de l'agent), les bordures, le rouleau, les jardinières ; carton de lieu avec le titre de la phase |
+
+La première phase n'a pas d'accéléré ; la dernière n'a que le sien, juste avant l'inauguration.
+**À deux** : pendant une phase d'engin, un joueur à pied tout près de l'emplacement travaillé **guide l'engin** et
+la phase va deux fois plus vite (`aide` dans `data/chantier.json`) ; tout le monde lit qui guide. Les bordures se
+portent à plusieurs depuis le Q2 (chacun la sienne) ; les moments propres à chaque rôle viennent avec #295.
+
 ## Le bilan (#292)
 
 Un rapport de mission administratif : un tampon « CHAPITRE CLOS », une note absurde (« 17,5/20 · Rond, mais

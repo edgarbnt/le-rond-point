@@ -1,0 +1,31 @@
+{
+  "_description": "Le passage d'une phase du chantier à la suivante (ticket #290 ; docs/systemes/11-le-chapitre.md). Un modèle : ChantierCutscene (scripts/cinematic/chantier_cutscene.gd) le complète d'après {fini, suivante} (lancé par la quête du rond-point, action « cinematique » avec « params »). L'accéléré (si une phase vient de finir) : vu d'en haut, le carrefour refait la phase finie sous nos yeux, emplacement par emplacement, sur une horloge qui s'emballe, puis devient celui d'aujourd'hui. Le carton d'ellipse et la découverte de la nouvelle tâche (si une phase commence) : textes et caméra de la phase dans data/chantier.json (« ellipse », « camera »). Repère : le carrefour en (7 ; 3).",
+  "id": "chantier",
+  "musique": "musique_chantier",
+  "acteurs": [],
+  "plans": [
+    {"id": "accelere", "si": "fini", "duree": 4.2, "reprise": true,
+      "camera": {"de": {"position": [12.5, 8.5, 9.5], "vise": [7.0, 0.0, 3.0]}, "a": {"position": [3.5, 8.8, 10.5], "vise": [7.0, 0.0, 3.0]}, "courbe": "lineaire"},
+      "evenements": [
+        {"t": 0.0, "voile": 0.0, "de": 1.0, "duree": 0.5, "couleur": "15110d"},
+        {"t": 0.0, "chantier": "rejouer", "phase": "{fini}", "duree": 3.0},
+        {"t": 0.0, "son": "accelere"},
+        {"t": 0.0, "ambiance": "chantier"},
+        {"t": 3.4, "chantier": "maintenant"}
+      ]},
+    {"id": "carton", "si": "suivante", "duree": 4.0, "reprise": true,
+      "camera": {"position": [3.5, 8.8, 10.5], "vise": [7.0, 0.0, 3.0], "fov": 50},
+      "evenements": [
+        {"t": 0.0, "ambiance": ""},
+        {"t": 0.0, "voile": 1.0, "duree": 0.4, "couleur": "15110d"},
+        {"t": 0.4, "carton": "ellipse", "texte": "{ellipse}", "sous_titre": "{sous_titre}", "duree": 3.2},
+        {"t": 0.4, "son": "ellipse"},
+        {"t": 3.4, "voile": 0.0, "duree": 0.6}
+      ]},
+    {"id": "decouverte", "si": "suivante", "duree": 3.0,
+      "evenements": [
+        {"t": 0.0, "ambiance": "chantier"},
+        {"t": 0.3, "carton": "lieu", "texte": "{titre}", "sous_titre": "Le chantier du rond-point", "duree": 2.4}
+      ]}
+  ]
+}

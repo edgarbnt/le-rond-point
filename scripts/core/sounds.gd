@@ -36,7 +36,7 @@ static func honk() -> AudioStreamWAV:
 # Chaque cinématique les nomme (data/cinematiques/*.json) ; `named(nom)` les donne, `NAMES` les liste (tests).
 
 const NAMES := ["klaxon", "klaxon_voiture", "klaxon_camion", "moteurs", "carton", "fanfare", "ellipse", "porte",
-	"marteau", "applaudissements", "murmure"]
+	"marteau", "applaudissements", "murmure", "accelere", "chantier"]
 const RATE := 22050
 static var _named: Dictionary = {}
 
@@ -104,6 +104,20 @@ static func named(sound_name: String) -> AudioStream:
 			s = _render(2.0, func(t: float) -> float:
 				var swell := 0.5 + 0.5 * sin(t * TAU * 0.5)
 				return (_noise(t) * 0.05 + sin(t * TAU * (170.0 + 30.0 * sin(t * TAU * 3.0))) * 0.012) * (0.6 + 0.4 * swell), true)
+		"accelere":  # l'accéléré du chantier (ticket #290) : une horloge qui s'emballe sur un souffle qui monte
+			s = _render(3.6, func(t: float) -> float:
+				var rate := 4.0 + t * t * 2.2  # tic-tac de plus en plus rapide
+				var u := fmod(t * rate, 1.0) / rate
+				var tick := sin(u * TAU * (1900.0 if int(t * rate) % 2 == 0 else 1500.0)) * 0.22 * exp(-u * 260.0)
+				var whoosh := _noise(t) * 0.07 * minf(1.0, t / 2.5)
+				return (tick + whoosh) * clampf((3.6 - t) / 0.5, 0.0, 1.0))
+		"chantier":  # un chantier au loin, en boucle : un moteur qui tourne, un coup de pelle sur le métal
+			s = _render(3.0, func(t: float) -> float:
+				var chug := 0.6 + 0.4 * sin(t * TAU * 7.0)
+				var engine := (_saw(t * 52.0) * 0.08 + sin(t * TAU * 104.0) * 0.03) * chug
+				var u := fmod(t, 1.5)
+				var clank := sin(u * TAU * 820.0) * 0.12 * exp(-u * 30.0) + _noise(t) * 0.08 * exp(-u * 45.0)
+				return engine + clank, true)
 	if s != null:
 		_named[sound_name] = s
 	return s
