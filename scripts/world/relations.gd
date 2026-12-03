@@ -420,6 +420,12 @@ func project_remark(id: String) -> String:
 	return str(lines[randi() % lines.size()]).format({"montant": GameState.format_euros(int(donors.get(id, 0)))})
 
 
+## Hôte : il donnerait s'il en avait l'occasion (pour le projet, l'étape prévoit des dons, pas encore donné).
+func would_donate(resident: String) -> bool:
+	var q := QuestEngine.current()
+	return q != null and q.donation() > 0 and not donors.has(resident) and stance(resident) == "pour"
+
+
 ## Hôte : un habitant qui soutient le projet donne pour le rond-point, une fois, si l'étape en cours de la quête
 ## prévoit des dons. Renvoie le montant (0 : il ne donne pas).
 func donate(resident: String) -> int:

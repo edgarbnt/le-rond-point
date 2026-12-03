@@ -120,3 +120,33 @@ func test_variantes_une_seule_phrase() -> String:
 	if DL.to_say(rep["discours_inauguration"]).size() != (rep["discours_inauguration"]["lignes"] as Array).size():
 		return "le discours d'inauguration doit être dit en entier"
 	return ""
+
+
+## Une nouvelle bulle pousse l'ancienne : l'ancienne va à sa nouvelle place sans qu'on les voie jamais se recouvrir,
+## même une image (le joueur virtuel l'a vu sur tout le chapitre, ticket #286).
+func test_une_bulle_poussee_ne_recouvre_jamais_l_autre() -> String:
+	var n := _setup()
+	var other := Node3D.new()
+	tree.root.add_child(other)
+	n.append(other)
+	DL.say(n[1], "Alors, ce budget ? Vous en êtes à combien ?", "Gérard · retraité")
+	var old: SpeechBubble = n[0].bubble_of(n[1])
+	old.fixed = true
+	old.desired = Vector2(500, 300)
+	n[0]._arrange(1.0)
+	old.position = Vector2(500, 300)
+	DL.say(other, "On dit que vous avez aidé Monique Clocher.", "Nadia · factrice")
+	var young: SpeechBubble = n[0].bubble_of(other)
+	young.fixed = true
+	young.born = old.born + 1
+	young.desired = Vector2(520, 330)  # presque au même endroit : l'ancienne doit laisser la place
+	var msg := ""
+	for i in 30:
+		n[0]._arrange(1.0 / 60.0)
+		var a := Rect2(old.position - UiMotion.offset(old), old.size).grow(-2.0)
+		var b := Rect2(young.position - UiMotion.offset(young), young.size).grow(-2.0)
+		if a.intersects(b):
+			msg = "les bulles se recouvrent à l'image %d (%s / %s)" % [i, a, b]
+			break
+	_free(n)
+	return msg

@@ -461,6 +461,7 @@ const NEAR_GOAL := 2.2
 const TRY_TIME := 8.0  ## près d'une cible sans rien pouvoir y faire : il essaie ailleurs
 const RETRY_AFTER := 90.0  ## une cible essayée en vain : il y revient après ce temps
 const IDLE_LIMIT := 120.0  ## seuil du document 11-le-chapitre.md : jamais plus de 2 min sans progrès
+const GIVE_UP_IDLE := 600.0  ## dix minutes sans rien : l'essai s'arrête (échec), inutile d'attendre la fin du temps
 const NOT_THE_TASK: Array[String] = ["lancer", "viser", "lire", "poser", "se_lever", "s_asseoir", "prendre", "poste:photocopier"]
 var _gesture_cool := 0.0
 const FETCH_LIMIT := 45.0  ## secondes pour atteindre une feuille à prendre
@@ -491,12 +492,20 @@ func _chapter(q: QuestEngine) -> void:
 		_finish("chapitre fini")
 		return
 	_track_progress(q)
+	if _t - _progress_t > GIVE_UP_IDLE:
+		_finish("plus rien n'avance depuis %.0f s" % GIVE_UP_IDLE)
+		return
+	if q.donation() > 0 and _collect_donations():
+		return
 	var goals := _goals(q)
 	if _goal == Vector3.INF or not goals.any(func(g: Array) -> bool: return (g[0] as Vector3).distance_to(_goal) < 0.8) \
 			or _tried.has(_key(_goal)):
 		_pick_goal(goals)
 	if _goal == Vector3.INF:
 		_walk(Vector3.INF)
+		return
+	if _goal_kind == "chantier" and _goal_label != "" and not _side_titles.has(_goal_label) \
+			and (_chantier_lay() or _chantier_drive()):
 		return
 	if _goal_kind == "vote" and _convince_council():  # (avant le vote : les conseillers qu'on peut convaincre)
 		return
@@ -526,12 +535,14 @@ func _chapter(q: QuestEngine) -> void:
 			Log.info("essai", "Rien à faire à « %s » (%.1f ; %.1f) à %.0f s ; la liste : %s" % [_goal_label, _goal.x, _goal.z, _t,
 				", ".join(_list_labels())])
 		_tried[_key(_goal)] = _t
+		_note_side_fail()
 		_goal = Vector3.INF
 		return
 	if _presses_here >= MAX_PRESSES and _t - _near_since > TRY_TIME * 0.5:  # il a appuyé, rien n'a bougé : ailleurs
 		Log.info("essai", "Sans effet à « %s » (%.1f ; %.1f) après %d appuis ; la liste : %s" % [_goal_label, _goal.x, _goal.z,
 			_presses_here, ", ".join(_list_labels())])
 		_tried[_key(_goal)] = _t
+		_note_side_fail()
 		_goal = Vector3.INF
 		return
 	_walk(_goal)  # tout près : il se tourne vers la cible (l'action n'apparaît que face à elle)
@@ -542,6 +553,9 @@ const REACH_SHEET: Array[float] = [0.55, 0.75, 0.95, 1.15]  ## d'où l'on prend 
 var _approach_for := Vector3.INF
 var _approach_at := Vector3.INF
 var _approach_back := false
+var _approach_since := 0.0
+var _approach_avoid: Array[Vector3] = []  ## les places où il n'arrive pas (un habitant, une chaise) : il en prend une autre
+const APPROACH_LIMIT := 12.0
 
 
 ## Poser le document sur la cible (une table) : il va à une place libre au bord, se tourne vers le centre, pose.
@@ -557,8 +571,15 @@ func _lay_on_goal() -> void:
 ## l'une de ces distances, puis face à lui. Vrai quand il y est, tourné vers lui. (On ne se tourne qu'en marchant :
 ## pousser contre un meuble ne fait pas pivoter ; il recule d'un pas et revient.)
 func _approach(at: Vector3, radii: Array[float]) -> bool:
-	if _approach_for.distance_to(at) > 0.3:
+	var stuck := _approach_for.distance_to(at) <= 0.3 and _t - _approach_since > APPROACH_LIMIT
+	if stuck:
+		_approach_avoid.append(_approach_at)
+		Log.info("essai", "Il n'arrive pas en (%.1f ; %.1f) : il essaie une autre place" % [_approach_at.x, _approach_at.z])
+	if _approach_for.distance_to(at) > 0.3 or stuck:
+		if _approach_for.distance_to(at) > 0.3:
+			_approach_avoid.clear()
 		_approach_for = at
+		_approach_since = _t
 		_approach_at = _reach_spot(at, radii)
 		_approach_back = false
 		Log.info("essai", "Il s'approche de (%.1f ; %.1f) par (%.1f ; %.1f)" % [at.x, at.z, _approach_at.x, _approach_at.z])
@@ -589,6 +610,8 @@ func _reach_spot(at: Vector3, radii: Array[float]) -> Vector3:
 		for k in 24:
 			var c := at + Vector3(cos(k * TAU / 24.0), 0.0, sin(k * TAU / 24.0)) * r
 			c.y = player.global_position.y
+			if _approach_avoid.any(func(v: Vector3) -> bool: return _flat_between(v, c) < 0.3):
+				continue
 			if _nav != null:
 				if not _nav.is_free(c):
 					continue
@@ -600,6 +623,10 @@ func _reach_spot(at: Vector3, radii: Array[float]) -> Vector3:
 		if best != Vector3.INF:
 			return best
 	return at
+
+
+static func _flat_between(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 var _convince_since := {}  ## conseiller -> quand il a commencé à le convaincre
@@ -654,6 +681,177 @@ func _convince_council() -> bool:
 	return false
 
 
+var _donor_since := {}  ## habitant -> quand il est allé lui parler (pour son don)
+var _donor_target := ""
+
+
+## L'étape des dons (financer) : comme le dit l'indice, il va parler aux habitants qui sont pour le projet et n'ont
+## pas encore donné, le plus proche d'abord (40 s chacun au plus). Faux s'il n'y a plus personne à voir.
+func _collect_donations() -> bool:
+	var rel := Relations.current()
+	var village := get_tree().get_first_node_in_group("village") as Village
+	if rel == null or village == null:
+		return false
+	if _donor_target != "" and (rel.donors.has(_donor_target) or _t - float(_donor_since[_donor_target]) > 40.0):
+		if not rel.donors.has(_donor_target):
+			Log.info("essai", "Pas de don de « %s » : il passe au suivant" % _donor_target)
+		_donor_target = ""
+	var best: PersonModel = null
+	for npc: PersonModel in village.all_npcs:
+		var id := str(npc.get_meta("habitant", ""))
+		if id == "" or not npc.visible or rel.donors.has(id) or rel.stance(id) != "pour":
+			continue
+		if (_donor_target != "" and id != _donor_target) or (_donor_target == "" and _donor_since.has(id)):
+			continue
+		if best == null or _flat(npc.global_position) < _flat(best.global_position):
+			best = npc
+	if best == null:
+		return false
+	var who := str(best.get_meta("habitant"))
+	if _donor_target == "":
+		_donor_target = who
+		_donor_since[who] = _t
+		Log.info("essai", "Il va voir « %s », qui est pour le projet (les dons)" % who)
+	_go_and_do(best, "parler")
+	return true
+
+
+var _side_titles := {}  ## les titres des quêtes secondaires vues sur la carte
+var _side_fails := {}
+var _side_given_up := {}
+const SIDE_TRIES := 3  ## une quête secondaire où il échoue trois fois : il la laisse (elle est facultative)
+
+
+func _note_side_fail() -> void:
+	if not _side_titles.has(_goal_label):
+		return
+	_side_fails[_goal_label] = int(_side_fails.get(_goal_label, 0)) + 1
+	if int(_side_fails[_goal_label]) >= SIDE_TRIES:
+		_side_given_up[_goal_label] = true
+		Log.warn("essai", "« %s » : rien n'avance après %d essais, il laisse cette quête secondaire" % [_goal_label, SIDE_TRIES])
+
+
+## Une phase du chantier où l'on pose des objets (cônes, bordures, jardinières) : il prend un objet livré, va à la
+## marque libre la plus proche et le pose dessus (devant lui). Faux si la phase n'est pas de ce genre.
+var _lay_item: Prop = null
+var _lay_since := 0.0
+
+
+func _chantier_lay() -> bool:
+	var ch := Chantier.current()
+	var props := Props.current()
+	if ch == null or props == null or ch.phase < 0 or ch.finished():
+		return false
+	var p := ch.current_phase()
+	if str(p.get("action", "")) != "poser":
+		return false
+	if _get_off():
+		return true
+	var kind := str(p["objet"])
+	var marks: Array = ch.spots(ch.phase)
+	var pile: Array = props.carried_by(player.peer_id)["pile"]
+	if not pile.is_empty() and (pile.back() as Prop).kind == kind:
+		var best := Vector3.INF
+		for i in marks.size():
+			var m: Vector2 = marks[i]
+			if not ch.done.has(i) and (best == Vector3.INF or _flat(Vector3(m.x, 0, m.y)) < _flat(best)):
+				best = Vector3(m.x, 0, m.y)
+		if best == Vector3.INF:
+			return false
+		if _approach(best, [0.45, 0.6, 0.75]):
+			var a := _action("poser")
+			if a != null and _press(a.key):
+				Log.info("essai", "Il pose un objet « %s » sur la marque (%.1f ; %.1f)" % [kind, best.x, best.z])
+		return true
+	var item: Prop = null
+	for o: Prop in props.all():
+		if o.kind != kind or o.is_carried() or not o.visible or _unreachable.has(o):
+			continue
+		var placed := false
+		for m: Vector2 in marks:
+			placed = placed or Vector2(o.global_position.x, o.global_position.z).distance_to(m) <= float(p.get("portee", 0.5)) + 0.1
+		if not placed and (item == null or _flat(o.global_position) < _flat(item.global_position)):
+			item = o
+	if item == null:
+		return false
+	if item != _lay_item:
+		_lay_item = item
+		_lay_since = _t
+	elif _t - _lay_since > FETCH_LIMIT:  # (posé trop haut, coincé) : il en prend un autre
+		Log.warn("essai", "Objet « %s » en (%.1f ; %.1f) hors d'atteinte : il en prend un autre" % [kind, item.global_position.x, item.global_position.z])
+		_unreachable[item] = true
+		return true
+	var take := _action("prendre")
+	if take != null and take.target == item:
+		_walk(Vector3.INF)
+		_press(take.key)
+	elif _flat(item.global_position) > 1.6:
+		_walk(item.global_position)
+	elif _approach(item.global_position, REACH_SHEET) and take != null:
+		_press(take.key)
+	return true
+
+
+## Une phase d'engin (creuser à la pelleteuse, rouler l'enrobé) : il monte dans l'engin, puis s'arrête sur chaque
+## marque le temps qu'il faut. Faux si la phase n'est pas de ce genre.
+func _chantier_drive() -> bool:
+	var ch := Chantier.current()
+	var v := Vehicles.current()
+	if ch == null or v == null or ch.phase < 0 or ch.finished():
+		return false
+	var p := ch.current_phase()
+	if str(p.get("action", "")) != "engin":
+		return false
+	var vid := str(p.get("vehicule", ""))
+	var mine := v.driven_by(player.peer_id)
+	if mine != vid:
+		if mine != "" and _get_off():
+			return true
+		if not v.state.has(vid):
+			return false
+		var a := _action_with("monter:" + vid)
+		if a != null:
+			_walk(Vector3.INF)
+			if _press(a.key):
+				Log.info("essai", "Il monte : %s" % a.label)
+		else:
+			_walk(v.state[vid]["position"])
+		return true
+	var marks: Array = ch.spots(ch.phase)
+	var best := Vector3.INF
+	for i in marks.size():
+		var m: Vector2 = marks[i]
+		if not ch.done.has(i) and (best == Vector3.INF or _flat(Vector3(m.x, 0, m.y)) < _flat(best)):
+			best = Vector3(m.x, 0, m.y)
+	if best == Vector3.INF:
+		return false
+	_walk(best)  # (à moins de 35 cm, il s'arrête : l'engin travaille)
+	return true
+
+
+## Il descend de l'engin qu'il conduit (vrai tant qu'il est dessus).
+func _get_off() -> bool:
+	var v := Vehicles.current()
+	if v == null or v.driven_by(player.peer_id) == "":
+		return false
+	var a := _action_with("descendre")
+	_walk(Vector3.INF)
+	if a != null:
+		_press(a.key)
+	return true
+
+
+## La première action de la liste dont l'identifiant contient ce texte, ou null.
+func _action_with(part: String) -> InteractionAction:
+	var hands := player.get_node_or_null("Mains") as Hands
+	if hands == null:
+		return null
+	for a in hands.actions:
+		if a.enabled and a.id.contains(part):
+			return a
+	return null
+
+
 ## Arrivé : près de la cible, ou sur la case libre la plus proche d'elle (une table, un comptoir : on ne marche pas dessus).
 func _arrived() -> bool:
 	if _flat(_goal) <= NEAR_GOAL:
@@ -671,9 +869,12 @@ func _goals(q: QuestEngine) -> Array:
 	if sq != null:
 		for qid: String in sq.targets:
 			var entry: Dictionary = sq.targets[qid]
+			if _side_given_up.has(str(entry.get("titre", qid))):
+				continue
 			for oid: String in (entry.get("cibles", {}) as Dictionary):
 				for at: Vector3 in entry["cibles"][oid]:
 					side.append([at, str(entry.get("titre", qid))])
+					_side_titles[str(entry.get("titre", qid))] = true
 	var main: Array = []
 	for o: Dictionary in q.current_step().get("objectifs", []):  # dans l'ordre, comme l'épingle : le premier à faire
 		var id := str(o.get("id", ""))
@@ -687,6 +888,10 @@ func _goals(q: QuestEngine) -> Array:
 
 
 func _pick_goal(goals: Array) -> void:
+	var before := _goal
+	var before_label := _goal_label
+	var near_before := _near_since
+	var presses_before := _presses_here
 	_goal = Vector3.INF
 	_near_since = -1.0
 	_presses_here = 0
@@ -702,6 +907,11 @@ func _pick_goal(goals: Array) -> void:
 		if _goal != Vector3.INF:
 			break
 		_tried.clear()  # tout a été essayé : il recommence (le monde a pu changer)
+	if _goal != Vector3.INF and before != Vector3.INF and _goal_label == before_label \
+			and _flat_between(_goal, before) < 1.5 and not _tried.has(_key(before)):
+		_near_since = near_before  # la même cible qui a bougé (un habitant qui fait un pas) : on garde le compte des
+		_presses_here = presses_before  # appuis (il reparlait sans fin au même conseiller, essai du 03/12)
+		return
 	if _goal != Vector3.INF:
 		Log.info("essai", "Il va vers « %s » (%.1f ; %.1f)" % [_goal_label, _goal.x, _goal.z])
 
@@ -728,7 +938,17 @@ func _main_action() -> InteractionAction:
 func _score(a: InteractionAction) -> float:
 	var aimed := a.target != null and is_instance_valid(a.target) and Vector2(a.target.global_position.x - _goal.x,
 		a.target.global_position.z - _goal.z).length() < 1.2
-	return a.priority + (1000.0 if aimed else 0.0)
+	var talk := a.id.begins_with("parler") and _other_action_on(a)  # (devant Gérard : « Montrer le registre » avant
+	return a.priority + (1000.0 if aimed else 0.0) - (50.0 if talk else 0.0)  # « Parler » ; pas « Imprimer » à côté)
+
+
+## Une autre action de la liste vise-t-elle la même chose (la même personne) ?
+func _other_action_on(a: InteractionAction) -> bool:
+	var hands := player.get_node_or_null("Mains") as Hands
+	if hands == null or a.target == null:
+		return false
+	return hands.actions.any(func(o: InteractionAction) -> bool:
+		return o != a and o.enabled and o.target == a.target and not NOT_THE_TASK.has(o.id))
 
 
 func _list_labels() -> Array[String]:
@@ -850,6 +1070,9 @@ func _track_progress(q: QuestEngine) -> void:
 	var sq := SideQuests.current()
 	if sq != null:
 		key += "|" + str(sq.states)
+	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+	if state != null:
+		key += "|%d" % state.budget  # un don, une recette : c'est un progrès
 	if key != _progress_key:
 		if _progress_key != "":
 			_note_idle()

@@ -370,11 +370,19 @@ func _arrange(delta: float) -> void:
 		_obstacles_screen = screen
 	var at := resolve(rects, screen, _obstacles)
 	var k := minf(1.0, delta * GLIDE)
+	var targets: Array[Rect2] = []
+	for i in shown.size():
+		targets.append(Rect2(at[i], shown[i].size))
 	for i in shown.size():
 		var b := shown[i]
 		var target: Vector2 = at[i]
 		var placed := b.position - UiMotion.offset(b)  # (le glissement d'entrée s'ajoute à la place, ticket #252)
-		var covers := _obstacles.any(func(o: Rect2) -> bool: return o.intersects(Rect2(placed, b.size).grow(-2.0)))
+		var here := Rect2(placed.lerp(target, k), b.size).grow(-2.0)
+		var covers := _obstacles.any(func(o: Rect2) -> bool: return o.intersects(here))
+		# (une autre bulle prend sa place : elle va tout de suite à la sienne, pas d'image où elles se recouvrent,
+		# trouvé par le joueur virtuel sur tout le chapitre, ticket #286)
+		for j in targets.size():
+			covers = covers or (j != i and targets[j].intersects(here))
 		# (un élément d'interface vient d'apparaître sous la bulle : elle saute à sa place libre au lieu de glisser,
 		# jamais une image de chevauchement, trouvé par le joueur virtuel, ticket #269)
 		placed = target if b.position == Vector2.ZERO or covers or placed.distance_to(target) > 400.0 else placed.lerp(target, k)
