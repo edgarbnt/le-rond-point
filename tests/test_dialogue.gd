@@ -106,3 +106,17 @@ func test_calculo_ne_parle_pas_quand_on_passe() -> String:
 		return "M. Calculo et sa camionnette sont là, sans zone de parole"
 	var own: Dictionary = Residents.by_id("calculo").get("parle", {})
 	return "" if Dialogue.has_line(str(own.get("replique", ""))) else "sa réplique (« parle ») ouvre sa conversation"
+
+
+## Une réaction tirée parmi des variantes : une seule phrase, pas les trois d'affilée (film du joueur virtuel du 03/12).
+## Un discours (sans « au_choix ») : toutes ses lignes, dans l'ordre.
+func test_variantes_une_seule_phrase() -> String:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(DL.DATA_PATH))
+	var rep: Dictionary = data["repliques"]
+	for id: String in ["reaction_projet_pour", "reaction_projet_hesite", "reaction_projet_contre", "remise_projet_en_plus",
+			"remise_pas_pour_moi", "donner_projet_joueur"]:
+		if DL.to_say(rep[id]).size() != 1:
+			return id + " : plusieurs phrases d'affilée"
+	if DL.to_say(rep["discours_inauguration"]).size() != (rep["discours_inauguration"]["lignes"] as Array).size():
+		return "le discours d'inauguration doit être dit en entier"
+	return ""

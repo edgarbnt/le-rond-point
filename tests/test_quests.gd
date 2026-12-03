@@ -171,6 +171,27 @@ func test_sans_progres_la_secretaire_donne_les_indices_du_vague_au_precis() -> S
 	return msg
 
 
+
+## Pendant une cinématique, pas d'indice : le joueur est déjà guidé (film du joueur virtuel du 03/12).
+func test_pas_d_indice_pendant_une_cinematique() -> String:
+	var s := _scene()
+	var quests: Node = s["quests"]
+	var cs := Node.new()
+	cs.set_script(load("res://scripts/cinematic/cutscenes.gd"))
+	tree.root.add_child(cs)
+	cs.set("playing", "ouverture")
+	quests.hint_delay = 0.2
+	quests.start_data("essai", Essai.charger("essai"))
+	await tree.create_timer(0.4).timeout
+	var msg := "" if quests.last_hint == "" else "un indice en pleine cinématique"
+	cs.set("playing", "")
+	await tree.create_timer(0.35).timeout
+	if msg == "" and quests.last_hint == "":
+		msg = "la cinématique finie, le délai repart"
+	cs.queue_free()
+	await _free(s)
+	return msg
+
 # ---------------------------------------------------------------- soutien des habitants (ticket #172)
 
 const RelationsForQuests := preload("res://scripts/world/relations.gd")

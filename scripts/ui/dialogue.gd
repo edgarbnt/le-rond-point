@@ -58,8 +58,18 @@ static func say_line(speaker: Node3D, line_id: String, who := "", params := {}) 
 		Log.warn("dialogues", "Réplique inconnue : " + line_id)
 		return
 	var header := header_of(str(line.get("personnage", who)))
-	for text: String in line.get("lignes", []):
+	for text: String in to_say(line):
 		say(speaker, text.format(params), header)
+
+
+## Ce qu'une réplique fait dire : toutes ses lignes, l'une après l'autre (un discours) ; ou, avec « au_choix », une
+## seule tirée au hasard (des variantes : Calculo disait ses trois réactions d'affilée, la dernière quand le joueur
+## était déjà loin, film du joueur virtuel du 03/12).
+static func to_say(line: Dictionary) -> Array:
+	var all: Array = line.get("lignes", [])
+	if bool(line.get("au_choix", false)) and not all.is_empty():
+		return [all[randi() % all.size()]]
+	return all
 
 
 ## Comme say_line, mais seulement sur cet ordinateur et sans portée de voix (cinématiques, ticket #77).
@@ -72,7 +82,7 @@ static func say_line_local(speaker: Node3D, line_id: String) -> void:
 		Log.warn("dialogues", "Réplique inconnue : " + line_id)
 		return
 	var header := header_of(str(line.get("personnage", "")))
-	for text: String in line.get("lignes", []):
+	for text: String in to_say(line):
 		d._show(speaker, header, text)
 
 

@@ -261,7 +261,8 @@ func _physics_process(delta: float) -> void:
 	if not is_authority() or quest.is_empty() or is_finished():
 		return
 	_step_time += delta
-	_stuck += delta
+	if not _guided():
+		_stuck += delta
 	_update_targets(delta)
 	if not secondary and _stuck >= hint_delay and _hint_index < (current_step().get("indices", []) as Array).size() and _someone_near_giver():
 		give_hint()
@@ -684,6 +685,17 @@ func give_hint() -> void:
 	_reminded = true
 	Log.info("quetes", "Indice %d/%d : %s" % [_hint_index, hints.size(), last_hint])
 	hint_given.emit(last_hint)
+
+
+## Le joueur est-il déjà guidé (une cinématique, le tutoriel) ? Alors on ne compte pas le temps « sans progrès » :
+## la secrétaire donnait un indice cinq secondes après la cinématique d'ouverture, en plein tutoriel (film du joueur
+## virtuel du 03/12).
+func _guided() -> bool:
+	var cs := Cutscenes.current()
+	if cs != null and cs.playing != "":
+		return true
+	var tuto := Tutorial.current()
+	return tuto != null and tuto.index >= 0 and tuto.index < tuto.steps.size()
 
 
 ## Un joueur est-il à portée de voix de la secrétaire générale ? (Sans joueur ni village, par exemple en test : oui.)
