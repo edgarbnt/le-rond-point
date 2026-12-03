@@ -59,7 +59,7 @@ static func of(objective: Dictionary, engine: QuestEngine) -> Array[Vector3]:
 			var rel := Relations.current()
 			for npc: PersonModel in village.all_npcs:
 				var id := str(npc.get_meta("habitant", ""))
-				if id != "" and rel != null and Relations.project_stance(rel.best_sympathy(id)) != "pour":
+				if id != "" and rel != null and rel.stance(id) != "pour":
 					out.append(_ground(npc.global_position))
 		"vote":
 			out.append(Vector3(Council.TABLE.x, 0, Council.TABLE.y))

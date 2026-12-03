@@ -66,7 +66,8 @@
     },
     "remise_pas_pour_moi": {
       "lignes": [
-        "Ce n'est pas pour moi, ça."
+        "Ce papier ? Je ne saurais pas quoi en faire. Demandez plutôt à la mairie.",
+        "Ça ? Non, ce n'est pas pour moi. Voyez avec la secrétaire, elle sait tout."
       ]
     },
     "secretaire_estimation_recue": {
@@ -596,6 +597,40 @@
     "rampe_bravo": {
       "lignes": [
         "Pas mal pour un élu ! Page verte dans le carnet. Deux pages, même."
+      ]
+    },
+    "donner_projet_joueur": {
+      "lignes": [
+        "Bonjour ! C'est le projet de la mairie : un rond-point au carrefour. Jetez-y un œil.",
+        "Tenez, le projet de rond-point pour le carrefour. Fini, les vingt minutes de bouchon !",
+        "Bonjour, on fait un rond-point au carrefour. Tout est expliqué là-dedans."
+      ]
+    },
+    "reaction_projet_pour": {
+      "lignes": [
+        "Un rond-point au carrefour ? Enfin ! Vingt minutes de bouchon tous les matins, j'en peux plus.",
+        "Ah, enfin quelqu'un qui s'occupe de ce carrefour ! Vous pouvez compter sur moi.",
+        "Un rond-point ! Avec des fleurs au milieu, j'espère. Je suis pour."
+      ]
+    },
+    "reaction_projet_hesite": {
+      "lignes": [
+        "Un rond-point… Pourquoi pas. Mais ça va coûter combien, votre affaire ?",
+        "Hmm. Ce carrefour est pénible, c'est vrai. Je vais lire ça tranquillement.",
+        "Un rond-point ? Si ça ne fait pas exploser les impôts, je veux bien voir."
+      ]
+    },
+    "reaction_projet_contre": {
+      "lignes": [
+        "Un rond-point ? On a toujours fait sans. Je le lirai… peut-être.",
+        "Encore des travaux. Bon, je le garde, mais je ne promets rien.",
+        "Vous savez ce que j'en pense, des ronds-points. Mais merci quand même."
+      ]
+    },
+    "remise_projet_en_plus": {
+      "lignes": [
+        "Le projet de rond-point ? On m'en a déjà parlé, merci ! Gardez-le pour les autres.",
+        "Je l'ai déjà vu passer, celui-là. Allez plutôt convaincre les voisins !"
       ]
     }
   }

@@ -446,6 +446,10 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 	if role == "":
 		role = "habitant"  # un électeur, un passant (ticket #78)
 	var speaker := role  # l'en-tête de sa bulle (son nom), même quand il compte comme « habitant »
+	if doc.doc_type == "projet_rond_point" and player != null:  # un petit moment (ticket #277) : le joueur présente
+		var pitch := Dialogue.lines_of("donner_projet_joueur")
+		if not pitch.is_empty():
+			Dialogue.say(player, str(pitch[randi() % pitch.size()]), Conversations.player_header(peer))
 	var objective := _objective_for(doc, role)
 	if objective.is_empty() and npc.has_meta("habitant") and not _objective_for(doc, "habitant").is_empty():
 		role = "habitant"  # un habitant nommé (Kévin, Nadia…) est aussi un habitant (ticket #178)
@@ -477,10 +481,16 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 		Dialogue.say_line(npc, "remise_fache", speaker)
 	elif result == "deja":
 		Dialogue.say_line(npc, "remise_deja", speaker)
+	elif result == "" and str(objective.get("reponse", "")) == "habitant_projet":
+		# sa réaction dit ce qu'il pense du projet, avec du contexte (ticket #277)
+		var st := Relations.current().stance(str(npc.get_meta("habitant", ""))) if Relations.current() != null and npc.has_meta("habitant") else "hesite"
+		Dialogue.say_line(npc, "reaction_projet_" + st, speaker)
 	elif result == "":
 		Dialogue.say_line(npc, str(objective.get("reponse", "remise_merci")), speaker)
 	elif result.begins_with("incomplet:"):
 		Dialogue.say_line(npc, "remise_incomplet", speaker, {"manque": result.trim_prefix("incomplet:")})
+	elif doc.doc_type == "projet_rond_point":
+		Dialogue.say_line(npc, "remise_projet_en_plus", speaker)  # (déjà assez de monde, ou un figurant à rôle) : il le prend
 	else:
 		Dialogue.say_line(npc, "remise_pas_pour_moi", speaker)
 	# ticket #252 : on tend la feuille ; l'habitant content fait des cœurs, perplexe un « ? » (fâché : rien)

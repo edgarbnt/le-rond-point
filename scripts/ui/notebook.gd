@@ -147,7 +147,7 @@ static func known_residents(peer: int) -> Array:
 	for h: Dictionary in Residents.all():
 		if rel.table.has("%s:%d" % [h["id"], place]):
 			var r := rel.get_relation(str(h["id"]), place)
-			var stance := Relations.project_stance(rel.best_sympathy(str(h["id"]))) if Relations.project_in_progress() else ""
+			var stance := rel.stance(str(h["id"])) if Relations.project_in_progress() else ""
 			out.append({"nom": h["nom"], "metier": h.get("metier", ""), "humeur": Relations.mood(r["sympathie"]),
 				"projet": stance})
 	return out
