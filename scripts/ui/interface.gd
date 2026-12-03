@@ -189,7 +189,9 @@ static func _load_unlocked() -> void:
 		return
 	_unlock_known = true
 	var args := " ".join(OS.get_cmdline_user_args())
-	if (Controls._automated() and not args.contains("--ecran-neuf")) or Tutorial.already_done():
+	if args.contains("--ecran-neuf"):
+		return  # (essais et captures) une partie neuve, quoi qu'ait retenu cet ordinateur
+	if Controls._automated() or Tutorial.already_done():
 		for id in HUD_IDS:
 			unlocked[id] = true
 		return
@@ -255,7 +257,7 @@ func _update_hud(delta: float) -> void:
 			UiMotion.enter(c)
 		else:
 			UiMotion.leave(c)
-	action_list.visible = not hud_hidden
+	action_list.visible = not hud_hidden and not (notebook != null and notebook.visible)  # carnet ouvert : on lit
 
 
 ## La colonne de droite : la fiche cartonnée descend quand le pense-bête s'allonge (pas de chevauchement).

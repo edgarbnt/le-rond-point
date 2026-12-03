@@ -2,7 +2,9 @@ class_name SideQuests
 extends Node
 ## Les quêtes secondaires à découvrir (ticket #127, fiche 12), nœud « QuetesSecondaires ».
 ## Une quête secondaire est un fichier de data/quetes/ avec « secondaire »: true et une « decouverte » :
-##   {"type": "parler", "habitant": "monique"}                    un joueur s'approche de cet habitant ;
+##   {"type": "parler", "habitant": "monique"}                    un joueur parle à cet habitant (sur E ; avant le
+##                                                                 ticket #269 : s'en approcher, ce qui le faisait parler
+##                                                                 de son problème au passage) ;
 ##   {"type": "lieu", "position": [x, z], "rayon": 2, "heure_min": 13.1, "heure_max": 13.4}   au bon endroit
 ##                                                                 (et au bon moment : heures facultatives) ;
 ##   {"type": "relation", "habitant": "kevin", "sympathie": 40}   un habitant aime assez un joueur ;
@@ -74,13 +76,8 @@ func register(id: String, q: Dictionary) -> void:
 ## sympathie: {habitant: la meilleure sympathie envers un joueur}, evenement: nom ou ""}.
 static func triggered(trigger: Dictionary, ctx: Dictionary) -> bool:
 	match str(trigger.get("type", "")):
-		"parler":
-			var at: Variant = (ctx.get("habitants", {}) as Dictionary).get(str(trigger.get("habitant", "")), null)
-			if at == null:
-				return false
-			for p: Vector3 in ctx.get("joueurs", []):
-				if _flat(p).distance_to(_flat(at)) <= float(trigger.get("rayon", TALK_REACH)):
-					return true
+		"parler":  # on lui a parlé (Conversations.talk → notify_talk) ; jamais en passant à côté
+			return str(ctx.get("parle_a", "")) != "" and ctx["parle_a"] == trigger.get("habitant", "")
 		"lieu":
 			var h := float(ctx.get("heure", 0.0))
 			if h < float(trigger.get("heure_min", -1.0)) or h > float(trigger.get("heure_max", 99.0)):
@@ -117,6 +114,8 @@ func _process(delta: float) -> void:
 	if _check < CHECK_EVERY:
 		return
 	_check = 0.0
+	if _in_tutorial():
+		return  # pendant le tuto, rien d'autre ne s'annonce ni ne se découvre (le joueur apprend : ticket #269)
 	for id: String in discovered:  # sur tous les ordinateurs : on annonce chaque nouvelle quête
 		if not _announced.has(id):
 			_announced[id] = true
@@ -129,6 +128,22 @@ func _process(delta: float) -> void:
 		if not discovered.has(id) and triggered(defs[id].get("decouverte", {}), ctx):
 			discover(id)
 	_refresh_states()
+
+
+static func _in_tutorial() -> bool:
+	var t := Tutorial.current()
+	return t != null and t.active()
+
+
+## Hôte : un joueur vient d'engager la conversation avec cet habitant (sur E) : ses quêtes « parler » se découvrent.
+func notify_talk(resident: String) -> void:
+	if not is_multiplayer_authority() or resident == "" or _in_tutorial():
+		return
+	var ctx := _context("")
+	ctx["parle_a"] = resident
+	for id: String in defs:
+		if not discovered.has(id) and triggered(defs[id].get("decouverte", {}), ctx):
+			discover(id)
 
 
 ## Hôte : un événement du jeu peut faire découvrir une quête.

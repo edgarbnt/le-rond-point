@@ -339,6 +339,8 @@ func talk(peer: int, npc_index: int) -> String:
 	if rel != null and resident != "" and not rel.table.has("%s:%d" % [resident, place]):
 		rel.record(peer, resident, "rencontre")  # dans le carnet
 	Dialogue.interrupt(npc)  # il arrête de saluer pour vous parler
+	if SideQuests.current() != null:  # ses ennuis (quêtes « parler ») se découvrent quand on lui parle (ticket #269)
+		SideQuests.current().notify_talk(resident)
 	var opened := false
 	var own := Residents.by_id(resident).get("parle", {}) as Dictionary if resident != "" else {}
 	if not own.is_empty() and Dialogue.has_line(str(own.get("replique", ""))):

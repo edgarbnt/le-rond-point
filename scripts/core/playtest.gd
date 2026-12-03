@@ -32,6 +32,7 @@ var _served_boxes: Array[Vector3] = []  ## boîtes aux lettres déjà servies
 var _given: Array[Node3D] = []  ## habitants à qui il a déjà donné le projet
 var _finished := false
 var _roam := Vector3.INF
+var _close_notebook_at := 0.0
 var _nav: NavGrid
 var _route: Array[Vector3] = []  ## le chemin vers la cible en cours (NavGrid)
 var _route_to := Vector3.INF
@@ -67,6 +68,10 @@ func _physics_process(delta: float) -> void:
 	if player.frozen:  # cinématique : on regarde
 		player.forced_input = Vector2.ZERO
 		return
+	if _close_notebook_at > 0.0 and _t >= _close_notebook_at:
+		_close_notebook_at = 0.0
+		_last_press = -INF
+		_press("carnet")
 	_decide += delta
 	if _decide < DECIDE_EVERY:
 		return
@@ -119,6 +124,7 @@ func _think() -> void:
 		"carnet":
 			_walk(Vector3.INF)
 			_press("carnet")
+			_close_notebook_at = _t + 3.0  # il le lit, puis le referme
 		_:
 			_mission()
 

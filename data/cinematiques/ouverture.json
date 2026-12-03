@@ -26,9 +26,9 @@
       "evenements": [
         {"t": 0.0, "voile": 0.0, "de": 1.0, "duree": 1.4},
         {"t": 0.0, "ambiance": "moteurs"},
-        {"t": 0.0, "brouillard": 0.0035},
+        {"t": 0.0, "brouillard": 0.0},
         {"t": 0.0, "acteur": "convoi_est", "avancer": 70.0, "vitesse": 1.6},
-        {"t": 0.9, "carton": "lieu", "texte": "Bourg-les-Dossiers", "sous_titre": "Carrefour RD 12 / VC 3 · {date}, 7 h 52", "date": "2026-02-02", "duree": 4.8},
+        {"t": 0.9, "carton": "lieu", "texte": "Bourg-les-Dossiers", "sous_titre": "Carrefour RD 12 / VC 3 · {date}, 7 h 52", "date": "2026-02-02", "avant_jours": 42, "duree": 4.8},
         {"t": 3.0, "klaxon": "file_nord_0", "texte": "TÛÛÛT !", "son": "klaxon_voiture"},
         {"t": 4.4, "klaxon": "file_sud_1", "texte": "Pouêt.", "son": "klaxon"},
         {"t": 5.4, "acteur": "file_nord_1_conducteur", "emote": "raler"}
