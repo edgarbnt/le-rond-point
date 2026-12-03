@@ -76,7 +76,7 @@ func test_sympathie_bornee_et_equipe() -> String:
 	r.free()
 	if s != -100:
 		return "sympathie %d (bornée à -100)" % s
-	return "" if is_equal_approx(team, (-100.0 + 8.0) / 2.0) else "équipe : %.1f" % team
+	return "" if is_equal_approx(team, (-100.0 + 15.0) / 2.0) else "équipe : %.1f" % team  # (« aide » : +15, ticket #286)
 
 
 func test_habitant_inconnu_ignore() -> String:

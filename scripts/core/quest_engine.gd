@@ -473,7 +473,8 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 		return "montre"
 	var result := engine.give(peer, doc, role, npc_index)
 	if Relations.current() != null:  # un habitant qu'on aide s'en souvient (ticket #124)
-		Relations.current().record_npc(peer, npc_index, "aide" if result == "" else "document_montre")
+		Relations.current().record_npc(peer, npc_index, ("projet_presente" if doc.doc_type == "projet_rond_point" else "aide")
+			if result == "" else "document_montre")  # (présenter le projet n'est pas rendre service, ticket #286)
 	var angry := false  # un habitant fâché prend quand même le document (jamais bloquant), en grognant (ticket #125)
 	if Relations.current() != null and npc.has_meta("habitant"):
 		var place := int(Roster.current().member(peer).get("place", peer)) if Roster.current() != null else peer

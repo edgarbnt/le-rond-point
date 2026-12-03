@@ -40,8 +40,14 @@
       "une_fois_par_jour": true,
       "gout": "papier"
     },
+    "projet_presente": {
+      "sympathie": 3,
+      "confiance": 3,
+      "une_fois_par_jour": true,
+      "gout": "papier"
+    },
     "aide": {
-      "sympathie": 8,
+      "sympathie": 15,
       "confiance": 6,
       "dette": 1,
       "souvenir": "m'a aidé",

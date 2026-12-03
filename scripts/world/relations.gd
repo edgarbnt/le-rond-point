@@ -18,7 +18,9 @@ const FRIEND := 30  ## sympathie à partir de laquelle on est ami
 const ANGRY := -20  ## sympathie en dessous de laquelle on est fâché
 const WITNESS_REACH := 6.0  ## un habitant à moins de 6 m voit la scène (ticket #132)
 const RUMORS_MAX := 20
-const SUPPORT := 8  ## sympathie (avec au moins un joueur) à partir de laquelle un habitant soutient le projet (#172)
+const SUPPORT := 14  ## sympathie (avec au moins un joueur) à partir de laquelle un habitant soutient le projet (#172) :
+## une quête rendue (« aide », +15) suffit ; la remise du projet (+3) et quelques mots aimables, non (essai du chapitre,
+## ticket #286 : le soutien de cinq habitants s'obtenait en 54 s, sans aucune quête)
 const PROJECT_QUEST := "rond_point"  ## la quête principale du chapitre 1 : les habitants en parlent (ticket #172)
 
 ## État synchronisé (écrit par l'hôte) : « habitant:place » -> {s, c, d, m: [souvenirs]}.

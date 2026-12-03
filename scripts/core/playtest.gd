@@ -395,9 +395,12 @@ func _finish(why: String) -> void:
 		_note_idle()
 		var q := QuestEngine.current()
 		var reached := str(q.current_step().get("id", "fin")) if q != null and not q.is_finished() else "fin"
-		var ok := _longest_idle <= IDLE_LIMIT and _unasked == 0 and _ui_defects == 0 and q != null and q.is_finished()
-		Log.info("essai", "RAPPORT_CHAPITRE %s · étape atteinte : %s · étapes du rond-point : %s · plus long temps sans progrès : %.0f s (%s) · bulles non demandées : %d · défauts d'interface : %d" %
-			["OK" if ok else "ÉCHEC", reached, ", ".join(_chapter_steps), _longest_idle, _longest_idle_at, _unasked, _ui_defects])
+		# les remarques en passant sont permises, rares (régisseur Attention : pas avant 4 min, pas plus d'une toutes les
+		# 50 s) ; le seuil : une toutes les 3 minutes en moyenne
+		var allowed := int(_t / 180.0)
+		var ok := _longest_idle <= IDLE_LIMIT and _unasked <= allowed and _ui_defects == 0 and q != null and q.is_finished()
+		Log.info("essai", "RAPPORT_CHAPITRE %s · étape atteinte : %s · étapes du rond-point : %s · plus long temps sans progrès : %.0f s (%s) · bulles non demandées : %d (au plus %d) · défauts d'interface : %d" %
+			["OK" if ok else "ÉCHEC", reached, ", ".join(_chapter_steps), _longest_idle, _longest_idle_at, _unasked, allowed, _ui_defects])
 	Log.info("essai", "RAPPORT_ESSAI fin (%s) à %.0f s · étapes : %s · bloqué %d fois · défauts d'interface : %d · bulles non demandées : %d · phrases répétées : %d" %
 		[why, _t, ", ".join(_durations), _stuck_events, _ui_defects, _unasked, _repeats])
 	get_tree().create_timer(2.0).timeout.connect(func() -> void: get_tree().quit())
@@ -428,6 +431,7 @@ var _chapter_steps: Array[String] = []
 var _quest_step := -1
 var _quest_step_t := 0.0
 var _fetching := false
+var _goal_kind := ""  ## le type de condition de l'objectif suivi (vote, remettre…)
 var _presses_here := 0  ## appuis faits à la cible en cours, sans progrès
 const MAX_PRESSES := 3
 
@@ -444,7 +448,7 @@ func _chapter(q: QuestEngine) -> void:
 	if _goal == Vector3.INF:
 		_walk(Vector3.INF)
 		return
-	if _flat(_goal) > NEAR_GOAL and not _fetching:
+	if not _arrived() and not _fetching:
 		_near_since = -1.0
 		_walk(_goal)
 		return
@@ -478,6 +482,16 @@ func _chapter(q: QuestEngine) -> void:
 	_walk(_goal)  # tout près : il se tourne vers la cible (l'action n'apparaît que face à elle)
 
 
+## Arrivé : près de la cible, ou sur la case libre la plus proche d'elle (une table, un comptoir : on ne marche pas dessus).
+func _arrived() -> bool:
+	if _flat(_goal) <= NEAR_GOAL:
+		return true
+	if _nav == null:
+		return false
+	var stand := _nav.center_of(_nav.nearest_free(_goal))
+	return _flat(stand) < 0.6 and _flat(_goal) < NEAR_GOAL * 2.0
+
+
 ## Les cibles de la carte : celles des quêtes des habitants découvertes, puis celles de la mission.
 func _goals(q: QuestEngine) -> Array:
 	var side: Array = []
@@ -489,12 +503,14 @@ func _goals(q: QuestEngine) -> Array:
 				for at: Vector3 in entry["cibles"][oid]:
 					side.append([at, str(entry.get("titre", qid))])
 	var main: Array = []
-	for o: Dictionary in q.current_step().get("objectifs", []):
+	for o: Dictionary in q.current_step().get("objectifs", []):  # dans l'ordre, comme l'épingle : le premier à faire
 		var id := str(o.get("id", ""))
-		if q.done.has(id):
+		if q.done.has(id) or (q.targets.get(id, []) as Array).is_empty():
 			continue
-		for at: Vector3 in q.targets.get(id, []):
+		for at: Vector3 in q.targets[id]:
 			main.append([at, str(o.get("texte", id))])
+		_goal_kind = str((o.get("condition", {}) as Dictionary).get("type", ""))
+		break
 	return side + main if not side.is_empty() else main
 
 
@@ -526,7 +542,8 @@ func _main_action() -> InteractionAction:
 	var best: InteractionAction = null
 	for a in hands.actions:
 		var ride := a.id.contains("monter:") or a.id.contains("descendre")  # (un vélo garé là n'est pas la mission)
-		if not a.enabled or NOT_THE_TASK.has(a.id) or ride:
+		var lay := a.id == "poser" and _goal_kind in ["vote", "poser"]  # (poser le projet sur la table du conseil)
+		if not a.enabled or (NOT_THE_TASK.has(a.id) and not lay) or ride:
 			continue
 		if best == null or _score(a) > _score(best):
 			best = a
@@ -558,7 +575,7 @@ func _needs_document(q: QuestEngine) -> bool:
 			continue
 		var c: Dictionary = o.get("condition", {})
 		var kind := str(c.get("type", ""))
-		if kind == "remettre" or (kind == "evenement" and str(c.get("nom", "")).ends_with("_distribue")):
+		if kind in ["remettre", "vote", "poser"] or (kind == "evenement" and str(c.get("nom", "")).ends_with("_distribue")):
 			for at: Vector3 in q.targets[str(o.get("id", ""))]:
 				if at.distance_to(_goal) < 0.8:
 					return true
