@@ -14,7 +14,7 @@
 |---|---|
 | **Dernière mise à jour** | 03/12/2026 |
 | **Palier en cours** | **Refonte qualité** (décision de l'auteur du 02/12/2026) : grands chantiers Q1 à Q7, voir [`systemes/README.md`](systemes/README.md). L'échéance du 06/12 est abandonnée. |
-| **Prochaine action** | Q1 à Q4 et Q2b (le flow) faits, build envoyé à l'auteur le 03/12 ; Q5 (le chapitre de bout en bout, `systemes/11-le-chapitre.md`) commence par le joueur virtuel sur tout le chapitre (#286) ; nouveau chantier Q5b · Personnages vivants (`systemes/12-personnages-vivants.md`) |
+| **Prochaine action** | Q1 à Q4 et Q2b (le flow) faits, build envoyé à l'auteur le 03/12. Q5 (le chapitre de bout en bout) : finir le joueur virtuel sur tout le chapitre (#286). Puis **Q5a · La nouvelle image** (`systemes/13-nouvelle-image.md`, décision de l'auteur du 03/12 après les maquettes : grosses têtes, pâte à modeler peinte, village du Nord), puis Q5b · Personnages vivants. |
 | **Version du jeu** | 0.2.0 |
 | **État des tests** | 352 tests automatiques + test de coop + parties scriptées (chapitre 1 à 2) + audit d'interface + joueur virtuel (étape 1 en 148 s, 0 bulle non demandée) : tout passe |
 
