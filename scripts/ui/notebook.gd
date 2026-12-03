@@ -46,6 +46,7 @@ func _init() -> void:
 	rotation = deg_to_rad(-0.8)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # le plan, lissé
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -213,15 +214,12 @@ func _draw_map(area: Rect2) -> void:
 	_map_label(map_point(Vector3(0, 0, -6.5), area), "Mairie")
 	_map_label(map_point(Vector3(Village.ROAD_X, 0, Village.ROAD_Z + 1.6), area), "Le carrefour")
 	var q := QuestEngine.current()
+	var goals := _goals()  # [{texte, cibles}] : un symbole et une couleur par objectif
 	var count := 0
-	if q != null:
-		for id: String in q.targets:
-			for at: Vector3 in q.targets[id]:
-				var p := map_point(at, area)
-				var r := 5.0 + 1.5 * sin(_pulse * 4.0 + count)
-				draw_circle(p, r + 2.0, Color.WHITE)
-				draw_circle(p, r, TARGET)
-				count += 1
+	for gi in goals.size():
+		for at: Vector3 in goals[gi]["cibles"]:
+			_marker(map_point(at, area), gi, 1.0 + 0.25 * sin(_pulse * 4.0 + count))
+			count += 1
 	for pl in get_tree().get_nodes_in_group("player"):
 		var player := pl as Player
 		if player == null:
@@ -232,13 +230,49 @@ func _draw_map(area: Rect2) -> void:
 		draw_circle(p, 6.0, color)
 		if player.is_local():
 			draw_string(Fonts.heading(), p + Vector2(10, 5), "Vous", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, INK)
-	# la légende, en bas à gauche
+	# la légende, en bas à gauche : un objectif par ligne, avec son symbole
 	var lx := area.position.x + 8.0
-	var ly := area.end.y - 40.0
-	draw_circle(Vector2(lx + 6, ly), 5.0, TARGET)
-	var what := _current_goal()
-	draw_string(Fonts.hand(), Vector2(lx + 18, ly + 6), what if what != "" else "Rien à faire pour la mission : profitez-en !",
-		HORIZONTAL_ALIGNMENT_LEFT, area.size.x - 40, 19, INK)
+	var ly := area.end.y - 14.0 - 26.0 * maxf(goals.size() - 1, 0)
+	if goals.is_empty():
+		draw_string(Fonts.hand(), Vector2(lx + 18, ly + 6), "Rien à faire ici pour la mission : profitez-en !",
+			HORIZONTAL_ALIGNMENT_LEFT, area.size.x - 40, 19, INK)
+	for gi in goals.size():
+		_marker(Vector2(lx + 7, ly + 26.0 * gi), gi, 1.0)
+		draw_string(Fonts.hand(), Vector2(lx + 22, ly + 26.0 * gi + 6), str(goals[gi]["texte"]), HORIZONTAL_ALIGNMENT_LEFT,
+			PAGE.x - 60, 19, INK)
+
+
+const GOAL_COLORS: Array[Color] = [Color("e0a92e"), Color("d8402f"), Color("2d55a5")]
+
+
+## Le symbole d'un objectif : carré, rond, losange (et sa couleur), un peu plus gros quand il pulse.
+func _marker(at: Vector2, kind: int, scale: float) -> void:
+	var c := GOAL_COLORS[kind % GOAL_COLORS.size()]
+	var r := 5.0 * scale
+	match kind % 3:
+		0:
+			draw_rect(Rect2(at - Vector2(r + 2, r + 2), Vector2(r + 2, r + 2) * 2), Color.WHITE)
+			draw_rect(Rect2(at - Vector2(r, r), Vector2(r, r) * 2), c)
+		1:
+			draw_circle(at, r + 2.0, Color.WHITE)
+			draw_circle(at, r, c)
+		2:
+			var pts := PackedVector2Array([at + Vector2(0, -r - 2), at + Vector2(r + 2, 0), at + Vector2(0, r + 2), at + Vector2(-r - 2, 0)])
+			draw_colored_polygon(pts, Color.WHITE)
+			draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0)]), c)
+
+
+## Les objectifs pas encore faits de l'étape qui ont un lieu : [{texte, cibles}].
+func _goals() -> Array:
+	var out := []
+	var q := QuestEngine.current()
+	if q == null:
+		return out
+	for o: Dictionary in q.current_step().get("objectifs", []):
+		var id := str(o.get("id", ""))
+		if not q.done.has(id) and q.targets.has(id):
+			out.append({"texte": str(o.get("texte", "")), "cibles": q.targets[id]})
+	return out
 
 
 const PLAYER_COLORS: Array[Color] = [Color("2d55a5"), Color("c8372d"), Color("3f8a4f"), Color("d9a441")]
@@ -256,8 +290,9 @@ func _current_goal() -> String:
 	var q := QuestEngine.current()
 	if q == null:
 		return ""
-	for o: Dictionary in q.objectives():
-		if not o.get("fait", false) and q.targets.has(str(o.get("id", ""))):
+	for o: Dictionary in q.current_step().get("objectifs", []):
+		var id := str(o.get("id", ""))
+		if not q.done.has(id) and q.targets.has(id):
 			return str(o.get("texte", ""))
 	return ""
 

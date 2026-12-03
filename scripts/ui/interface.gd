@@ -218,12 +218,13 @@ func flash(id: String) -> void:
 func wants(id: String) -> bool:
 	if hud_hidden or not is_unlocked(id):
 		return false
-	var notebook_open := notebook != null and notebook.visible
+	if notebook != null and notebook.visible:
+		return false  # le carnet ouvert les contient tous (onglets Mission et Mairie, ticket #273)
 	match id:
 		"pense_bete":
 			return not post_it.lines_empty()
 		"ephemeride", "fiche":
-			return notebook_open or float(_flash.get(id, 0.0)) > 0.0
+			return float(_flash.get(id, 0.0)) > 0.0
 	return true
 
 

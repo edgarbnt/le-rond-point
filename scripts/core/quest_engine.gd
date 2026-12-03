@@ -89,7 +89,7 @@ func _update_targets(delta: float) -> void:
 		return
 	_targets_t = 0.0
 	var next := {}
-	for o: Dictionary in objectives():
+	for o: Dictionary in current_step().get("objectifs", []):  # (les données, pas l'affichage)
 		var id := str(o.get("id", ""))
 		if done.has(id):
 			continue
