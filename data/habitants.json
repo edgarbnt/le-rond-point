@@ -3,7 +3,6 @@
   "habitants": [
     {
       "id": "brigitte",
-      "avis_projet": {"base": "pour"},
       "nom": "Brigitte Fourneau",
       "pnj": "secretaire",
       "metier": "secrétaire générale de mairie (quand personne ne joue le rôle)",
@@ -16,7 +15,6 @@
     },
     {
       "id": "calculo",
-      "avis_projet": {"base": "pour"},
       "nom": "Thibault Calculo",
       "pnj": "calculo",
       "metier": "bureau d'études « Calculo & Associés »",
@@ -166,7 +164,6 @@
     },
     {
       "id": "dubeton",
-      "avis_projet": {"base": "pour"},
       "nom": "M. Dubéton",
       "pnj": "entrepreneur",
       "metier": "entreprise de travaux publics « TP Dubéton & Fils »",

@@ -132,7 +132,7 @@ func test_les_objets_se_posent_sur_les_surfaces_du_village() -> String:
 	var v: Node3D = (load("res://scripts/world/village.gd") as GDScript).new()
 	tree.root.add_child(v)
 	await tree.process_frame
-	var spots := {"place": [Vector3(2.76, 0.6, -0.85), 0.04], "plancher": [Vector3(1.3, 0.6, -4.7), 0.002],
+	var spots := {"place": [Vector3(2.45, 0.6, -0.55), 0.04], "plancher": [Vector3(1.3, 0.6, -4.7), 0.002],
 		"route": [Vector3(-3.0, 0.6, 3.0), 0.05]}
 	var props := {}
 	for where: String in spots:

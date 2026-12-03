@@ -129,6 +129,8 @@ func test_nouveaux_lieux_visitables() -> String:
 	if msg == "":
 		var cafe: Node3D = v.buildings["Cafe"]
 		cafe.set_inside(true)
+		for _f in 40:  # le toit se soulève avec les murs, puis disparaît (ticket #279)
+			await tree.process_frame
 		if cafe.get_node("Toit").visible:
 			msg = "dedans, le toit du café doit disparaître"
 	v.free()
