@@ -381,7 +381,7 @@ func _arrange(delta: float) -> void:
 		var b := shown[i]
 		var target: Vector2 = at[i]
 		var placed := b.position - UiMotion.offset(b)  # (le glissement d'entrée s'ajoute à la place, ticket #252)
-		var here := Rect2(placed.lerp(target, k), b.size).grow(-2.0)
+		var here := Rect2(placed.lerp(target, k), b.size).grow(-0.5)  # (l'audit tolère 2 px : on ne laisse rien passer)
 		var covers := _obstacles.any(func(o: Rect2) -> bool: return o.intersects(here))
 		# (une autre bulle prend sa place : elle va tout de suite à la sienne, pas d'image où elles se recouvrent,
 		# trouvé par le joueur virtuel sur tout le chapitre, ticket #286)
