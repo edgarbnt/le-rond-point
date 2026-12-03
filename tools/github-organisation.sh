@@ -40,6 +40,7 @@ milestone "Q2 · Prise en main" "Liste d'actions, conversations sur E, écran pr
 milestone "Q3 · Carnet et carte" "Carnet du maire, carte et cibles de mission, jauges hors de l'écran"
 milestone "Q4 · Son" "Bruitages, ambiances, voix, musique"
 milestone "Q5 · Le chapitre de bout en bout" "8 quêtes finies, rôles, conseil, chantier, inauguration"
+milestone "Q5a · La nouvelle image" "Grosses têtes en pâte à modeler peinte, proportions, matières, Grand-Place, lumière"
 milestone "Q5b · Personnages vivants" "Animation avec élan, visages qui réagissent, occupations, bêtises en chaîne, animaux"
 milestone "Q6 · Le village" "Plus grand, dense, vivant"
 milestone "Q7 · Menus et builds" "Menus, options, manette, builds Windows/Mac/Linux, réseau"

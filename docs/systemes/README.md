@@ -18,6 +18,7 @@
 | [`10-attention.md`](10-attention.md) | Le monde calme : la mission d'abord, rien ne parle sans qu'on demande | Q2b |
 | [`11-le-chapitre.md`](11-le-chapitre.md) | Le chapitre de bout en bout : rythme, carrefour vivant, moments forts, bilan | Q5 |
 | [`12-personnages-vivants.md`](12-personnages-vivants.md) | Mouvement avec élan, visages, occupations, bêtises en chaîne, animaux | Q5b |
+| [`13-nouvelle-image.md`](13-nouvelle-image.md) | Grosses têtes, pâte à modeler peinte, village du Nord | Q5a |
 
 Les systèmes qui existent déjà et restent valables : quêtes (`../quetes.md`), relations et conversations en données
 (`../conversations.md`), décor (`../kit.md`), qualité et journaux (`../qualite.md`).
@@ -35,6 +36,7 @@ suivant s'en sert), puis ce dont l'auteur s'est plaint en premier.
 | **Q3 · Carnet et carte** | Le carnet du maire ; la carte dessinée avec les cibles de la mission ; popularité et budget hors de l'écran ; marqueur de la cible épinglée. | Pour chaque objectif du chapitre, la carte montre où aller ; aucune jauge n'est affichée en permanence. |
 | **Q4 · Son** | Bus audio, bruitages de chaque action, ambiances par lieu et par heure, voix en charabia, musique. | Aucune action sans son ; une musique par moment de la partie. |
 | **Q5 · Le chapitre de bout en bout** | 8 quêtes secondaires finies ; moments forts des rôles ; conseil, fête, chantier et inauguration mis en scène ; bilan. | La partie d'une heure se joue à 2 sans accroc ni temps mort ; la partie scriptée la vérifie en CI. |
+| **Q5a · La nouvelle image** | Grosses têtes en pâte à modeler peinte ; proportions du monde à leur taille ; matières, brique et ardoise ; mairie à beffroi et Grand-Place ; lumière dorée et nuages (décision de l'auteur du 03/12/2026, après les maquettes). | Les captures du jeu tiennent la comparaison avec `docs/da/maquettes/` ; les performances visées sont tenues. |
 | **Q5b · Personnages vivants** (ajouté le 03/12/2026) | Mouvement procédural avec élan ; visages qui réagissent ; occupations des habitants ; bêtises en chaîne ; pigeons et chat. | Aucun habitant figé sans raison ; chaque bêtise a une suite drôle ; les captures avant/après montrent des corps qui ont du poids. |
 | **Q6 · Le village** | Village un peu plus grand et dense ; repères visibles de loin ; vie (habitants, animaux, véhicules). | Chaque rue a quelque chose à voir ou à faire. |
 | **Q7 · Menus et builds** | Menus complets, options, manette, reprise ; builds Windows, Mac et Linux ; robustesse du réseau. | Les trois builds se lancent et se rejoignent en réseau local ; toutes les options sont retenues. |
