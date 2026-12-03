@@ -4,6 +4,7 @@ extends Node3D
 ## (ou au stick droit), monte quand on entre dans un bâtiment en vue en coupe.
 
 const GROUP_OCCLUDER := "masque_camera"
+const META_HIDDEN := "cache_par_la_camera"
 const OUT_HEIGHT := 4.4  ## (ticket #116) au-dessus des toits des maisons (3,6 m), personnages de 1,4 m
 const OUT_DIST := 6.8
 const IN_HEIGHT := 5.8
@@ -101,7 +102,14 @@ func _hide_occluders(from: Vector3, to: Vector3) -> void:
 			continue
 		if not node.has_meta("boite"):
 			node.set_meta("boite", box_of(node))  # (calculée une fois : ces décors ne bougent pas)
-		node.visible = not occludes(node.get_meta("boite"), from, to)
+		var hide := occludes(node.get_meta("boite"), from, to)
+		# on ne réaffiche que ce qu'on a caché soi-même : un toit caché par la vue en coupe reste caché (ticket #279)
+		if hide and node.visible:
+			node.visible = false
+			node.set_meta(META_HIDDEN, true)
+		elif not hide and node.has_meta(META_HIDDEN):
+			node.visible = true
+			node.remove_meta(META_HIDDEN)
 
 
 ## La boîte d'un décor, dans le repère du monde : celle de tous ses maillages.

@@ -34,6 +34,7 @@ var npcs := {}  ## rôle -> PersonModel (secretaire, maire, entrepreneur, consei
 var all_npcs: Array[PersonModel] = []  ## tous les PNJ, dans l'ordre de création (le même sur tous les ordinateurs)
 var _rng := RandomNumberGenerator.new()
 var _tween: Tween
+var _roof_y := 0.0  ## la hauteur de repos du toit de la mairie
 
 
 func _init() -> void:
@@ -45,6 +46,7 @@ func _ready() -> void:
 	_rng.seed = 5
 	cutaway = _group("Murs de la mairie")
 	roof = _group("Toit de la mairie")
+	_roof_y = roof.position.y
 	facade = _group("Façade de la mairie")
 	_build_ground()
 	_build_roads()
@@ -316,14 +318,17 @@ func set_inside(inside: bool) -> void:
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()
+	_tween.set_parallel(true)
 	_tween.tween_property(cutaway, "scale:y", 0.3 if inside else 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+	# le toit se soulève pendant que les murs s'abaissent, au lieu de disparaître d'un coup (ticket #279)
 	if inside:
-		roof.visible = false
 		facade.visible = false
+		_tween.tween_property(roof, "position:y", _roof_y + 3.0, 0.3).set_trans(Tween.TRANS_SINE)
+		_tween.chain().tween_callback(func() -> void: roof.visible = false)
 	else:
-		_tween.tween_callback(func() -> void:
-			roof.visible = true
-			facade.visible = true)
+		roof.visible = true
+		_tween.tween_property(roof, "position:y", _roof_y, 0.45).set_trans(Tween.TRANS_SINE)
+		_tween.chain().tween_callback(func() -> void: facade.visible = true)
 	_inside_local = inside
 	for l in room_labels:
 		l.visible = inside
@@ -508,7 +513,7 @@ func _build_place() -> void:
 func _build_calculo() -> void:
 	var van := Node3D.new()
 	van.name = "Camionnette"
-	van.position = Vector3(-3.9, 0, 0.05)
+	van.position = Vector3(-4.6, 0, 0.05)  # (assez loin du banc : elle le traversait, retour de l'auteur du 03/12)
 	van.scale = Vector3.ONE * VAN_SCALE  # à l'échelle des personnages (ticket #116)
 	add_child(van)
 	VehicleStyle.van(van)  # visuel B : caisse arrondie, capot, phares, pare-chocs, roues à jante (ticket #154)
@@ -553,7 +558,7 @@ func _bench(pos: Vector3, rot_y: float) -> void:
 	g.position = pos
 	g.rotation.y = rot_y + PI  # (le modèle regarde +z ; le banc d'avant : le dossier vers -z)
 	add_child(g)
-	_solid(Vector3(1.1, 0.7, 0.4), pos + Vector3(0, 0.35, 0), rot_y)
+	_solid(Vector3(1.1, 0.46, 0.4), pos + Vector3(0, 0.23, 0), rot_y)  # l'assise : on y pose des feuilles (#279)
 
 
 func _lamp(pos: Vector3) -> void:

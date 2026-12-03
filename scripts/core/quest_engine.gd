@@ -567,9 +567,11 @@ func _act(a: Dictionary) -> void:
 			var props := Props.current()
 			var doc_type := str(a["document"])
 			var at: Array = a.get("position", [0, 0.3, 0])
-			for i in int(a.get("nombre", 1)):
+			var n := int(a.get("nombre", 1))
+			for i in n:  # côte à côte (une pile de six basculait et tout tombait par terre, ticket #279)
 				if props != null:
-					props.spawn_document(doc_type, Vector3(float(at[0]) + i * 0.05, float(at[1]) + i * 0.045, float(at[2])),
+					var dx := (i - (n - 1) / 2.0) * float(a.get("ecart", 0.17))
+					props.spawn_document(doc_type, Vector3(float(at[0]) + dx, float(at[1]), float(at[2])),
 						{}, str(a.get("famille", Documents.get_type(doc_type).get("famille", PropModels.DEFAULT_FAMILY))))
 		"dire":
 			var npc: PersonModel = village.npcs.get(a.get("pnj", ""), null) if village != null else null

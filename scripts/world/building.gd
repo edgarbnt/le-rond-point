@@ -20,6 +20,8 @@ var roof: Node3D  ## caché quand on est dedans
 var inside: Node3D  ## l'intérieur (toujours visible)
 var village: Village
 var _tween: Tween
+var _roof_y := 0.0  ## la hauteur de repos du toit
+const ROOF_LIFT := 3.0
 
 
 func _init(building_name: String, at: Vector3, yaw: float, footprint: Vector2, wall_h := 2.6) -> void:
@@ -34,6 +36,7 @@ func _init(building_name: String, at: Vector3, yaw: float, footprint: Vector2, w
 func build() -> void:
 	walls = _child("Murs")
 	roof = _child("Toit")
+	_roof_y = roof.position.y
 	inside = _child("Interieur")
 	var hw := size.x / 2.0
 	var hd := size.y / 2.0
@@ -98,9 +101,14 @@ func set_inside(is_in: bool) -> void:
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()
+	_tween.set_parallel(true)
 	_tween.tween_property(walls, "scale:y", 0.3 if is_in else 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+	# le toit se soulève en même temps que les murs s'abaissent (et redescend avec eux) : plus de toit qui saute
+	# après coup (retour de l'auteur, 03/12, ticket #279)
 	if is_in:
-		roof.visible = false
+		_tween.tween_property(roof, "position:y", _roof_y + ROOF_LIFT, 0.3).set_trans(Tween.TRANS_SINE)
+		_tween.chain().tween_callback(func() -> void: roof.visible = false)
 	else:
-		_tween.tween_callback(func() -> void: roof.visible = true)
+		roof.visible = true
+		_tween.tween_property(roof, "position:y", _roof_y, 0.45).set_trans(Tween.TRANS_SINE)
 	get_tree().call_group("camera_rig", "set_indoor", is_in)

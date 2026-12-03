@@ -227,7 +227,7 @@ func _world_target(kind: String, me: Player) -> Vector3:
 						best = p.global_position
 				if best != Vector3.INF:
 					return best - Vector3(0, 0.5, 0)
-			return Vector3(-1.7, 0.0, 0.95)
+			return Vector3(-1.7, 0.0, 0.62)
 		"boite":
 			if village == null:
 				return Vector3.INF
