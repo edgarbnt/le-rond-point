@@ -235,7 +235,7 @@ func _draw_map(area: Rect2) -> void:
 			var pinned := pin != null and pin.has_pin() and Vector2(pin.target.x - at.x, pin.target.z - at.z).length() < 0.5
 			if pinned:  # l'épingle : un anneau autour du symbole
 				draw_arc(mp, 13.0, 0, TAU, 24, Color("2a2118"), 2.5)
-			_marker(mp, gi, (1.4 if pinned else 1.0) + 0.25 * sin(_pulse * 4.0 + count))
+			_marker(mp, int(goals[gi]["forme"]), (1.4 if pinned else 1.0) + 0.25 * sin(_pulse * 4.0 + count))
 			_hits.append({"rect": Rect2(mp - Vector2(12, 12), Vector2(24, 24)), "monde": at, "texte": goals[gi]["texte"]})
 			count += 1
 	for pl in get_tree().get_nodes_in_group("player"):
@@ -255,7 +255,7 @@ func _draw_map(area: Rect2) -> void:
 		draw_string(Fonts.hand(), Vector2(lx + 18, ly + 6), "Rien à faire ici pour la mission : profitez-en !",
 			HORIZONTAL_ALIGNMENT_LEFT, area.size.x - 40, 19, INK)
 	for gi in goals.size():
-		_marker(Vector2(lx + 7, ly + 26.0 * gi), gi, 1.0)
+		_marker(Vector2(lx + 7, ly + 26.0 * gi), int(goals[gi]["forme"]), 1.0)
 		draw_string(Fonts.hand(), Vector2(lx + 22, ly + 26.0 * gi + 6), str(goals[gi]["texte"]), HORIZONTAL_ALIGNMENT_LEFT,
 			PAGE.x - 60, 19, INK)
 
@@ -280,17 +280,27 @@ func _marker(at: Vector2, kind: int, scale: float) -> void:
 			draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0)]), c)
 
 
-## Les objectifs pas encore faits de l'étape qui ont un lieu : [{texte, cibles}].
+## Les objectifs pas encore faits de l'étape qui ont un lieu : [{texte, cibles}] ; en dernier, les demandes des
+## habitants (quêtes secondaires découvertes), toutes ensemble sous un même symbole (losange bleu).
 func _goals() -> Array:
 	var out := []
 	var q := QuestEngine.current()
-	if q == null:
-		return out
-	for o: Dictionary in q.current_step().get("objectifs", []):
-		var id := str(o.get("id", ""))
-		if not q.done.has(id) and q.targets.has(id):
-			out.append({"texte": str(o.get("texte", "")), "cibles": q.targets[id]})
-	return out
+	if q != null:
+		for o: Dictionary in q.current_step().get("objectifs", []):
+			var id := str(o.get("id", ""))
+			if not q.done.has(id) and q.targets.has(id):
+				out.append({"texte": str(o.get("texte", "")), "cibles": q.targets[id], "forme": mini(out.size(), 1)})
+	var side := SideQuests.current()
+	var spots: Array = []
+	var names: Array = []
+	if side != null:
+		for id: String in side.targets:
+			names.append(str(side.targets[id]["titre"]))
+			for oid: String in side.targets[id]["cibles"]:
+				spots.append_array(side.targets[id]["cibles"][oid])
+	if not spots.is_empty():
+		out.append({"texte": "Les demandes des habitants : " + ", ".join(names), "cibles": spots, "forme": 2})
+	return out.filter(func(g: Dictionary) -> bool: return not (g["cibles"] as Array).is_empty())
 
 
 const PLAYER_COLORS: Array[Color] = [Color("2d55a5"), Color("c8372d"), Color("3f8a4f"), Color("d9a441")]

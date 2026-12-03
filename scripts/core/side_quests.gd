@@ -18,6 +18,7 @@ const CHECK_EVERY := 0.5
 const TALK_REACH := 2.2
 
 ## État synchronisé (écrit par l'hôte).
+var targets := {}  ## où avancer les quêtes découvertes (carte du carnet, ticket #278) : {quête: {titre, cibles: {objectif: [Vector3]}}}
 var discovered: Array = []  ## identifiants des quêtes découvertes, dans l'ordre
 var states := {}  ## identifiant -> {etape, faits, progression, finie}
 var used_spots: Array = []  ## postes « une fois » déjà utilisés (« quête:poste », QuestSpots, ticket #128)
@@ -32,7 +33,7 @@ func _init() -> void:
 	name = "QuetesSecondaires"
 	_load()
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":discovered", ":states", ":used_spots"]:
+	for prop in [":discovered", ":states", ":used_spots", ":targets"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
@@ -171,11 +172,16 @@ func discover(id: String, step := 0) -> void:
 
 func _refresh_states() -> void:
 	var next := {}
+	var where := {}
 	for id: String in _engines:
 		var e: QuestEngine = _engines[id]
 		next[id] = {"etape": e.step_index, "faits": e.done, "progression": e.progress, "finie": e.is_finished()}
+		if not e.is_finished() and not e.targets.is_empty():
+			where[id] = {"titre": str(defs[id].get("titre", id)), "cibles": e.targets}
 	if next != states:
 		states = next
+	if where != targets:
+		targets = where
 
 
 func _context(event_name: String) -> Dictionary:

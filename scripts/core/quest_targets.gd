@@ -50,6 +50,12 @@ static func of(objective: Dictionary, engine: QuestEngine) -> Array[Vector3]:
 					var ch := Chantier.current()
 					if ch != null:
 						out.append(Vector3(ch.center.x, 0, ch.center.y + Chantier.RIBBON_Z))
+				_:  # un poste de l'étape qui déclenche cet évènement (commander un café en terrasse…, ticket #278)
+					if engine != null:
+						for spot: Dictionary in engine.current_step().get("postes", []):
+							if str(spot.get("evenement", "")) == str(c.get("nom", "")):
+								var sp: Array = spot.get("position", [0, 0])
+								out.append(Vector3(float(sp[0]), 0, float(sp[1])))
 		"remettre":
 			for i in village.all_npcs.size():
 				var npc := village.all_npcs[i]

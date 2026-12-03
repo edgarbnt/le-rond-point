@@ -217,9 +217,17 @@ static func pick(all: Dictionary, resident: String, ctx: Dictionary, roll: float
 ## Renvoie {ligne, dites (la liste mise à jour)}.
 static func chatter_line(pool: Array, resident: String, ctx: Dictionary, said: Array, roll: float) -> Dictionary:
 	var lines: Array = []
+	var common: Array = []
 	for b: Dictionary in pool:
 		if concerns(b, resident) and matches(b.get("si", {}), ctx):
-			lines.append_array(b.get("lignes", []))
+			# ses phrases à lui d'abord ; les phrases de tout le monde seulement s'il n'en a pas (sinon tous les
+			# habitants disent la même chose : retour de l'auteur, 03/12, ticket #277)
+			if (b.get("habitants", []) as Array).has("tous"):
+				common.append_array(b.get("lignes", []))
+			else:
+				lines.append_array(b.get("lignes", []))
+	if lines.is_empty():
+		lines = common
 	if lines.is_empty():
 		return {"ligne": "", "dites": said}
 	var fresh := lines.filter(func(l: String) -> bool: return not said.has(l))
