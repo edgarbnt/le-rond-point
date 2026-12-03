@@ -136,6 +136,16 @@ func test_les_touches_prendre_et_poser_existent() -> String:
 
 
 func test_poser_face_a_un_bureau_le_pose_dessus() -> String:
+	return await _drop_before_desk(0.75)
+
+
+## Le joueur s'est arrêté un pas trop tôt devant la table du conseil : le projet se pose dessus, pas à son pied (il
+## glissait dessous, essai du chapitre, ticket #286).
+func test_poser_un_pas_trop_tot_le_pose_quand_meme_sur_la_table() -> String:
+	return await _drop_before_desk(1.3)
+
+
+func _drop_before_desk(desk_z: float) -> String:
 	var world := Node3D.new()
 	tree.root.add_child(world)
 	var desk := StaticBody3D.new()  # bureau de 75 cm devant le joueur (qui regarde vers +z)
@@ -144,7 +154,7 @@ func test_poser_face_a_un_bureau_le_pose_dessus() -> String:
 	var col := CollisionShape3D.new()
 	col.shape = shape
 	desk.add_child(col)
-	desk.position = Vector3(0, 0.375, 0.75)
+	desk.position = Vector3(0, 0.375, desk_z)
 	world.add_child(desk)
 	var players := Node3D.new()
 	world.add_child(players)

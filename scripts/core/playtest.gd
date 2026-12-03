@@ -518,6 +518,8 @@ const MAX_PRESSES := 3
 
 
 var _repick_t := -INF
+var _goal_since := 0.0  ## quand il a choisi sa cible (une nouvelle)
+const WALK_LIMIT := 60.0  ## une minute de marche sans arriver : la cible est hors d'atteinte, il essaie ailleurs
 
 
 func _chapter(q: QuestEngine) -> void:
@@ -551,6 +553,13 @@ func _chapter(q: QuestEngine) -> void:
 		return
 	if not _arrived() and not _fetching:
 		_near_since = -1.0
+		if _t - _goal_since > WALK_LIMIT:  # (il marchait vers une cible derrière un meuble, dix minutes, essai du 03/12)
+			Log.info("essai", "Il n'arrive pas à « %s » (%.1f ; %.1f) en %.0f s : il essaie ailleurs" % [_goal_label, _goal.x,
+				_goal.z, WALK_LIMIT])
+			_tried[_key(_goal)] = _t
+			_note_side_fail()
+			_goal = Vector3.INF
+			return
 		_walk(_goal)
 		return
 	if _near_since < 0.0:
@@ -958,6 +967,7 @@ func _pick_goal(goals: Array) -> void:
 		_presses_here = presses_before  # appuis (il reparlait sans fin au même conseiller, essai du 03/12)
 		return
 	if _goal != Vector3.INF:
+		_goal_since = _t
 		Log.info("essai", "Il va vers « %s » (%.1f ; %.1f)" % [_goal_label, _goal.x, _goal.z])
 
 
