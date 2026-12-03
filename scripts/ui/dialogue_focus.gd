@@ -57,6 +57,7 @@ static func current() -> DialogueFocus:
 
 func _ready() -> void:
 	add_to_group("dialogue_en_grand")
+	add_to_group(InputMode.GROUP_MODAL)  # (ouvert : is_open) le curseur et les clics pour lui (ticket #275)
 	_dim = ColorRect.new()
 	_dim.color = DIM
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)

@@ -48,6 +48,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # le plan, lissé
+	add_to_group(InputMode.GROUP_MODAL)  # ouvert : le curseur pour cliquer sur la carte (ticket #275)
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -58,7 +58,26 @@ func is_fullscreen() -> bool:
 	return DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
 
 
+## La souris suit la règle d'InputMode (ticket #275).
+func _process(_delta: float) -> void:
+	if _automated():
+		return
+	var want := InputMode.wanted_mode(InputMode.playing(), InputMode.released)
+	if Input.mouse_mode != want:
+		Input.mouse_mode = want
+
+
+func _input(event: InputEvent) -> void:
+	if _automated():
+		return
+	if InputMode.released and InputMode.playing() and event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		InputMode.released = false  # un clic dans le jeu reprend la souris (et ne fait rien d'autre)
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and InputMode.playing() and not _automated() and not event.is_echo():
+		InputMode.released = true  # Échap : la souris est libre (le tuto se passe en maintenant Échap)
 	if event.is_action_pressed("fullscreen") and not _automated():
 		set_fullscreen(not is_fullscreen())
 		get_viewport().set_input_as_handled()

@@ -15,7 +15,6 @@ var indoor := false
 var camera: Camera3D
 var _height := OUT_HEIGHT
 var _dist := OUT_DIST
-var _dragging := false
 var trauma := 0.0  ## secousse en cours (0 à 1), voir Feel.shake (ticket #252)
 var _shake_time := 0.0
 
@@ -36,14 +35,15 @@ func set_indoor(value: bool) -> void:
 	indoor = value
 
 
+const MOUSE_SPEED := 0.004  ## radians par pixel de souris (souris capturée, ticket #275)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	var button := event as InputEventMouseButton
-	if button != null and button.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
-		_dragging = button.pressed
-		return
+	if InputMode.modal_open():
+		return  # un écran ouvert garde la souris pour lui
 	var motion := event as InputEventMouseMotion
-	if motion != null and _dragging:
-		yaw -= motion.relative.x * 0.006
+	if motion != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		yaw -= motion.relative.x * MOUSE_SPEED
 		return
 	var drag := event as InputEventScreenDrag
 	if drag != null:

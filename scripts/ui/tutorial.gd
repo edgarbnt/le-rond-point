@@ -105,12 +105,8 @@ func finish() -> void:
 	Log.info("tutoriel", "Tutoriel fini")
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not active():
-		return
-	if event.is_action_pressed("ui_cancel"):
-		finish()
-		get_viewport().set_input_as_handled()
+const SKIP_HOLD := 1.0  ## maintenir Échap ce temps pour passer le tuto (un simple appui libère la souris, ticket #275)
+var _skip_hold := 0.0
 
 
 ## « Suite » (E) : pris ici, avant le jeu, pour qu'E ne fasse pas en plus l'action devant soi (trouvé par le joueur
@@ -125,6 +121,10 @@ func _input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if not active():
+		return
+	_skip_hold = _skip_hold + delta if Input.is_action_pressed("ui_cancel") else 0.0
+	if _skip_hold >= SKIP_HOLD:
+		finish()
 		return
 	_bob += delta
 	_step_time += delta
@@ -310,7 +310,7 @@ func _draw() -> void:
 	_card.draw_multiline_string(Fonts.text(), Vector2(x, r.position.y + 86), str(s.get("texte", "")), HORIZONTAL_ALIGNMENT_LEFT,
 		w, 15, -1, Color(INK, a))
 	var foot := "[Entrée] ou [E] : suite" if str(s.get("fin", "")) == "suite" else "À vous !"
-	_card.draw_string(Fonts.mono(), Vector2(x, r.end.y - 12), foot + "   ·   [Échap] passer le tutoriel", HORIZONTAL_ALIGNMENT_LEFT,
+	_card.draw_string(Fonts.mono(), Vector2(x, r.end.y - 12), foot + "   ·   maintenir [Échap] : passer le tuto", HORIZONTAL_ALIGNMENT_LEFT,
 		w, 12, Color(INK, 0.6 * a))
 	_card.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if target.size != Vector2.ZERO:  # la flèche, de la carte vers l'élément désigné
