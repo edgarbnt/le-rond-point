@@ -219,9 +219,30 @@ func npc(role: String, pos: Vector3, rot_y: float, body: Color, hair := Color("5
 	all_npcs.append(p)
 	if not extra.get("marche", false):  # un habitant qui se déplace (ticket #129) n'a pas d'obstacle fixe
 		_solid(Vector3(0.45, PersonModel.HEIGHT, 0.45), pos + Vector3(0, PersonModel.HEIGHT / 2.0, 0)).add_to_group("obstacle_pnj")
+	else:
+		_walker_body(p)
 	if role != "":
 		npcs[role] = p
 	return p
+
+
+## Un habitant qui marche a un corps qui le suit : on le bouscule, on ne le traverse plus (le joueur entrait dans
+## M. Calculo et ne pouvait plus lui donner le projet, film du joueur virtuel du 03/12). Un cylindre : la grille des
+## chemins (NavGrid, des boîtes fixes) ne le compte pas comme un mur.
+func _walker_body(p: PersonModel) -> void:
+	var body := AnimatableBody3D.new()
+	body.name = "Corps"
+	body.sync_to_physics = false  # (il suit son habitant, déplacé par les horaires)
+	body.add_to_group("obstacle_pnj")
+	var shape := CylinderShape3D.new()
+	shape.radius = 0.24
+	shape.height = PersonModel.HEIGHT
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	col.position.y = PersonModel.HEIGHT / 2.0
+	body.add_child(col)
+	p.add_child(body)
+
 
 
 # ---------------------------------------------------------------- sol et routes
@@ -514,7 +535,8 @@ func _build_place() -> void:
 func _build_calculo() -> void:
 	var van := Node3D.new()
 	van.name = "Camionnette"
-	van.position = Vector3(-4.6, 0, 0.05)  # (assez loin du banc : elle le traversait, retour de l'auteur du 03/12)
+	van.position = Vector3(-6.4, 0, 0.05)  # (loin du banc, avec un passage : elle le traversait puis le frôlait,
+	# retours de l'auteur du 03/12)
 	van.scale = Vector3.ONE * VAN_SCALE  # à l'échelle des personnages (ticket #116)
 	add_child(van)
 	VehicleStyle.van(van)  # visuel B : caisse arrondie, capot, phares, pare-chocs, roues à jante (ticket #154)

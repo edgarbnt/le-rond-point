@@ -23,7 +23,7 @@
       "deteste": ["approximations"],
       "apparence": {"corps": "f7f5ef", "cheveux": "8a6a4c", "pantalon": "4a5b78", "coiffure": "short", "lunettes": true},
       "lieu": {"position": [-3.2, 1.25], "angle": 0.0},
-      "nuit": {"part": 18.5, "revient": 7.5, "maison": [-5.4, 0.6]},
+      "nuit": {"part": 18.5, "revient": 7.5, "maison": [-6.2, 1.1]},
       "parle": {"replique": "calculo_estimation", "rayon": 2.0}
     },
     {
