@@ -38,6 +38,8 @@ var _reminded := false  ## (hôte) « secrétaire GÉNÉRALE de mairie » déjà
 var _counts := {}  ## (hôte) objectif -> nombre de fois réussi (conditions avec « nombre »)
 var _convinced := {}  ## (hôte) « objectif:PNJ » déjà servis (on ne convainc pas deux fois le même habitant)
 var _actor := 0  ## (hôte) le dernier joueur qui a fait avancer la quête (il reçoit les documents donnés)
+var targets := {}  ## où se font les objectifs de l'étape (ticket #272) : {objectif: [Vector3…]}, calculé par l'hôte
+var _targets_t := 0.0
 var secondary := false  ## une quête secondaire (ticket #127) : chez l'hôte seulement, menée par SideQuests
 
 
@@ -47,7 +49,7 @@ func _init(is_secondary := false) -> void:
 	if secondary:
 		return  # son état est envoyé aux autres par SideQuests
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":quest_id", ":step_index", ":done", ":progress"]:
+	for prop in [":quest_id", ":step_index", ":done", ":progress", ":targets"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
@@ -73,6 +75,29 @@ func _ready() -> void:
 static func current() -> QuestEngine:
 	var tree := Engine.get_main_loop() as SceneTree
 	return tree.get_first_node_in_group("quetes") as QuestEngine if tree != null else null
+
+
+## (hôte) Ce PNJ a-t-il déjà reçu le document de cet objectif ?
+func was_given(objective_id: String, npc_index: int) -> bool:
+	return _convinced.has("%s:%d" % [objective_id, npc_index])
+
+
+## (hôte) Les cibles des objectifs restants de l'étape, mises à jour chaque seconde (envoyées à tous).
+func _update_targets(delta: float) -> void:
+	_targets_t += delta
+	if _targets_t < 1.0:
+		return
+	_targets_t = 0.0
+	var next := {}
+	for o: Dictionary in objectives():
+		var id := str(o.get("id", ""))
+		if done.has(id):
+			continue
+		var at := QuestTargets.of(o, self)
+		if not at.is_empty():
+			next[id] = at
+	if next != targets:
+		targets = next
 
 
 func is_authority() -> bool:
@@ -237,6 +262,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_step_time += delta
 	_stuck += delta
+	_update_targets(delta)
 	if not secondary and _stuck >= hint_delay and _hint_index < (current_step().get("indices", []) as Array).size() and _someone_near_giver():
 		give_hint()
 	for o: Dictionary in current_step().get("objectifs", []):
