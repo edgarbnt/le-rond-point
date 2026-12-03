@@ -89,10 +89,15 @@ func _process(delta: float) -> void:
 	if me == null:
 		return
 	var d := Vector2(target.x - me.global_position.x, target.z - me.global_position.z).length()
-	if d < ARRIVE or (follow_quest and not _still_a_target()):
+	if follow_quest and (d < ARRIVE or not _still_a_target()):
 		clear()
-		if follow_quest:
-			pin_nearest()  # la suite, tout de suite : le joueur sait toujours où aller (ticket #274)
+		pin_nearest()  # la suite, tout de suite : le joueur sait toujours où aller (ticket #274)
+		return
+	if d < ARRIVE:  # (épingle du tuto) on y est : le repère se cache, l'étape dira la suite
+		if _marker != null:
+			_marker.visible = false
+		_arrow = {}
+		queue_redraw()
 		return
 	_show_marker(d)
 	_update_arrow()
