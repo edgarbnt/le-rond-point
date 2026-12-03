@@ -38,7 +38,11 @@ extends RefCounted
 ##   {"coupe": true}                          la mairie en vue en coupe (murs bas, sans toit) ; rétablie à la fin
 ##   {"mains": "pour", "pas": 0.85}           (le conseil) remplacé par CouncilCutscene : chacun lève la main à son tour
 ##   {"chantier": "rejouer", "phase": "creuser", "duree": 3}  l'accéléré : le carrefour pendant cette phase, ses
-##                                            emplacements faits un à un ; {"chantier": "maintenant"} : l'état réel
+##                                            emplacements faits un à un ; {"chantier": "maintenant"} : l'état réel ;
+##                                            {"chantier": "ruban"} : le rond-point fini, ruban tendu (l'inauguration)
+##   {"confettis": [x, y, z], "nombre": 160}  une pluie de confettis
+##   « aller » avec "tourner": true : il se tourne dans le sens de la marche (une voiture sur le rond-point)
+##   Un acteur « pnj » sans personnage dans la réplique : son nom d'habitant sous le sous-titre
 ## Un plan peut avoir « si » : « adopte », « rejete », ou une clé des voix (« abstention » : s'il y en a) ; le plan
 ## n'est joué que si c'est vrai (CouncilCutscene). Un fichier peut nommer sa « musique » (data/sons.json).
 
@@ -53,7 +57,7 @@ const ACTOR_TYPES := ["voiture", "tracteur", "camion", "personne", "file"]
 const ACTIONS := ["avancer", "aller", "regarder", "expression", "geste", "emote", "visible"]
 const CARDS := ["lieu", "titre", "ellipse"]
 const EVENT_KEYS := ["replique", "klaxon", "son", "ambiance", "carton", "voile", "brouillard", "joueurs", "coupe", "mains",
-	"chantier"]
+	"chantier", "confettis"]
 
 static var _lines: Dictionary = {}
 
@@ -229,8 +233,8 @@ static func _check_event(e: Dictionary, ids: Dictionary, where: String) -> Array
 			errors.append(where + " : son inconnu « %s »" % e[k])
 	if e.has("carton") and not CARDS.has(str(e["carton"])):
 		errors.append(where + " : carton inconnu « %s »" % e["carton"])
-	if e.has("chantier") and not ["rejouer", "maintenant"].has(str(e["chantier"])):
-		errors.append(where + " : chantier « rejouer » ou « maintenant » (pas « %s »)" % e["chantier"])
+	if e.has("chantier") and not ["rejouer", "maintenant", "ruban"].has(str(e["chantier"])):
+		errors.append(where + " : chantier « rejouer », « ruban » ou « maintenant » (pas « %s »)" % e["chantier"])
 	if e.has("courbe") and not CURVES.has(str(e["courbe"])):
 		errors.append(where + " : courbe inconnue « %s »" % e["courbe"])
 	var who: Array = []

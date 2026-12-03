@@ -56,6 +56,7 @@ var _handoff_from: Transform3D
 var _handoff_fov := 50.0
 var _previous_camera: Camera3D
 var _ambient: AudioStreamPlayer
+var _names: Dictionary = {}  ## acteur -> nom de l'habitant qu'il joue
 var _roles: Dictionary = {}  ## acteur -> rôle (le nom du joueur qui l'a dans les sous-titres)
 var _walk := {}  ## les joueurs qui sortent sur le perron {player, to}
 var _replay := {}  ## l'accéléré du chantier en cours : {phase, start, length} (ticket #290)
@@ -80,6 +81,8 @@ func load_cutscene(source: Variant) -> bool:
 	for a: Dictionary in data.get("acteurs", []):
 		if a.has("role"):
 			_roles[str(a["id"])] = str(a["role"])
+		elif a.has("pnj"):  # l'habitant joué : son nom sous ses répliques (une réplique sans personnage, ticket #291)
+			_names[str(a["id"])] = str(Residents.by_npc(str(a["pnj"])).get("nom", ""))
 	return true
 
 
@@ -124,6 +127,13 @@ func shot_start(shot_or_line: String) -> float:
 		if str(e.get("replique", "")) == shot_or_line:
 			return float(timeline["shots"][int(e["shot"])]["start"])
 	return 0.0
+
+
+## A-t-elle ce plan (ou cette réplique) ?
+func has_shot(shot_or_line: String) -> bool:
+	return (timeline.get("shots", []) as Array).any(func(s: Dictionary) -> bool: return s["id"] == shot_or_line) \
+		or (timeline.get("events", []) as Array).any(func(e: Dictionary) -> bool:
+			return str(e.get("replique", "")) == shot_or_line)
 
 
 ## L'indice du plan à l'instant t.
@@ -287,9 +297,16 @@ func _fire(e: Dictionary, at: float, silent: bool) -> void:
 		return
 	if e.has("mains"):  # (remplacé par CouncilCutscene avant de jouer)
 		return
+	if e.has("confettis"):  # une pluie de confettis (l'inauguration, ticket #291)
+		if not silent:
+			_confetti(CutsceneData.vec(e["confettis"]), int(e.get("nombre", 160)))
+		return
 	if e.has("chantier"):  # l'accéléré : la phase finie se refait sous nos yeux, puis le carrefour d'aujourd'hui
 		var ch := Chantier.current()
-		if str(e["chantier"]) == "rejouer":
+		if str(e["chantier"]) == "ruban" and ch != null:  # le rond-point fini, ruban encore tendu (on le coupe après)
+			_replay = {}
+			ch.show_ribbon()
+		elif str(e["chantier"]) == "rejouer":
 			_replay = {"phase": str(e.get("phase", "")), "start": at, "length": maxf(float(e.get("duree", 2.0)), 0.01)}
 			_update_replay()
 		elif ch != null:
@@ -307,7 +324,8 @@ func _fire(e: Dictionary, at: float, silent: bool) -> void:
 		var length := float(e["duree"]) if e.has("duree") else absf(d) / maxf(float(e.get("vitesse", 1.0)), 0.01)
 		cast.advance(who, d, at, length, str(e.get("courbe", "lineaire")))
 	if e.has("aller"):
-		cast.go_to(who, CutsceneData.vec(e["aller"]), at, float(e.get("duree", 1.0)), str(e.get("courbe", "douce")))
+		cast.go_to(who, CutsceneData.vec(e["aller"]), at, float(e.get("duree", 1.0)), str(e.get("courbe", "douce")),
+			bool(e.get("tourner", false)))
 	if e.has("regarder"):
 		cast.look(who, str(e["regarder"]), at)
 	if e.has("expression"):
@@ -328,6 +346,8 @@ func speaker_name(actor_id: String, line_id: String) -> String:
 			if str(m.get("role", "")) == role and str(m.get("prenom", "")) != "":
 				return str(m["prenom"])
 	var n := CutsceneData.character_name(CutsceneData.line_character(line_id))
+	if n == "" and str(_names.get(actor_id, "")) != "":
+		n = str(_names[actor_id])
 	return n if n != "" else actor_id.capitalize()
 
 
@@ -510,6 +530,41 @@ func _update_handoff() -> void:
 
 
 ## Fin (ou passée jusqu'au bout) : on rend la caméra, le brouillard, les joueurs ; on range tout.
+## Des confettis aux couleurs du village qui jaillissent puis retombent en voletant (une fois).
+func _confetti(at: Vector3, amount: int) -> void:
+	var c := CPUParticles3D.new()
+	c.name = "Confettis"
+	var paper := QuadMesh.new()
+	paper.size = Vector2(0.05, 0.035)
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paper.material = mat
+	c.mesh = paper
+	c.amount = maxi(amount, 1)
+	c.lifetime = 3.2
+	c.one_shot = true
+	c.explosiveness = 0.85
+	c.direction = Vector3.UP
+	c.spread = 55.0
+	c.initial_velocity_min = 2.2
+	c.initial_velocity_max = 4.0
+	c.gravity = Vector3(0, -2.4, 0)
+	c.damping_min = 1.2
+	c.damping_max = 2.0
+	c.angular_velocity_min = -360.0
+	c.angular_velocity_max = 360.0
+	c.particle_flag_rotate_y = true
+	var colors := Gradient.new()
+	colors.offsets = PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0])
+	colors.colors = PackedColorArray([Palette.ORANGE, Color("d9483b"), Color("f2c14e"), Color("4f8fc0"), Color("6aa84f")])
+	c.color_initial_ramp = colors
+	c.position = at
+	add_child(c)
+	c.emitting = true
+
+
 ## L'accéléré : les emplacements de la phase se font un à un, à intervalles réguliers, sur sa durée.
 func _update_replay() -> void:
 	var ch := Chantier.current()

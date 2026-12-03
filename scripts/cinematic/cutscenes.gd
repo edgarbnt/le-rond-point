@@ -14,6 +14,7 @@ var skips := 0  ## combien de fois on a passé (chaque passage saute à la repri
 var params := {}  ## ce dont la cinématique a besoin (le conseil : les votes de chacun, ticket #288)
 var runs := 0  ## combien de cinématiques lancées depuis le début de la partie (chacune se joue une fois)
 
+var disabled := false  ## (hôte) --sans-cinematique : aucune scène ne se joue (essais, captures du jeu seul)
 var participants_override: Array = []  ## (tests) les joueurs, sans réseau
 var _seen_skips := 0
 var _queue: Array = []  ## (hôte) les scènes qui attendent leur tour [[id, params]]
@@ -49,6 +50,9 @@ static func current() -> Cutscenes:
 
 ## Hôte : lance cette cinématique chez tout le monde.
 func start(id: String, with_params := {}) -> void:
+	if disabled:
+		Log.info("cinematique", "Cinématique « %s » passée (--sans-cinematique)" % id)
+		return
 	if playing != "":  # une scène à la fois : celle-ci attend la fin de l'autre
 		_queue.append([id, with_params])
 		return
@@ -68,6 +72,8 @@ static func source_for(id: String, with_params: Dictionary) -> Variant:
 		return CouncilCutscene.build(with_params)
 	if id == "chantier":
 		return ChantierCutscene.build(with_params)
+	if id == "inauguration":
+		return InaugurationCutscene.build(with_params)
 	return id
 
 
