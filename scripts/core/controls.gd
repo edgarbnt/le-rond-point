@@ -12,7 +12,7 @@ const KEYS := {
 	"throw": [KEY_R],  ## maintenir pour viser, relâcher pour lancer
 	"examine": [KEY_V],  ## regarder de près le document du dessus de la pile (ticket #59)
 	"use": [KEY_T],  ## utiliser l'outil tenu : tamponner (ticket #31)
-	"carnet": [KEY_J],  ## le carnet : quêtes et habitants (ticket #127)
+	"carnet": [KEY_TAB, KEY_J],  ## le carnet du maire : carte, mission, mairie, habitants (tickets #127, #273)  ## le carnet : quêtes et habitants (ticket #127)
 	"emote_applaudir": [KEY_1],  ## émotes (ticket #36)
 	"emote_raler": [KEY_2],
 	"emote_montrer": [KEY_3],

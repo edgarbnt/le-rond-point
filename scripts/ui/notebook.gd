@@ -1,10 +1,20 @@
 class_name Notebook
 extends Control
-## Le carnet (ticket #127, fiche 12), touche J : un carnet à spirale ouvert au milieu de l'écran.
-## Page de gauche : les quêtes (la quête principale, puis les quêtes secondaires découvertes, cochées au fil de
-## l'eau). Page de droite : les habitants qu'on a rencontrés, avec ce qu'ils pensent de nous. Le jeu continue derrière.
+## Le carnet du maire (tickets #127, #273 ; docs/systemes/04-carnet-et-carte.md), touches Tab ou J : un carnet à
+## spirale ouvert au milieu de l'écran, avec des intercalaires de couleur :
+##   Carte      le plan du village dessiné, les joueurs, et OÙ faire ce que demande la mission (QuestEngine.targets)
+##   Mission    les quêtes : la principale, puis les secondaires découvertes, cochées au fil de l'eau
+##   Mairie     budget, popularité, date et heure (ils ne sont plus à l'écran en permanence, ticket #260)
+##   Habitants  ceux qu'on a rencontrés et ce qu'ils pensent de nous
+## Changer d'onglet : 1 à 4, flèches gauche et droite, ou clic sur un intercalaire. Le jeu continue derrière, mais
+## on ne marche pas en lisant.
 
-const PAGE := Vector2(330, 420)
+const PAGE := Vector2(400, 470)
+const TABS: Array[String] = ["Carte", "Mission", "Mairie", "Habitants"]
+const TAB_COLORS: Array[Color] = [Color("e8b84a"), Color("8fb36a"), Color("e98a6a"), Color("7fa6d6")]
+const MAP_HALF := 26.0  ## la carte montre le village de -26 à 26 m (x et z)
+const PLAN_INK := Color("6d5f4d")
+const TARGET := Color("d8402f")
 const RING := 22.0
 const COVER := Color("c9a87c")  ## kraft (Palette.KRAFT)
 const PAPER := Color("fbf8f0")
@@ -19,6 +29,9 @@ const STANCES := {"pour": "pour le rond-point", "hesite": "hésite", "contre": "
 var quests: Array = []  ## [{titre, objectifs: [{texte, fait}], finie, principale}]
 var residents: Array = []  ## [{nom, metier, humeur}]
 var _refresh := 0.0
+var tab := 0  ## onglet ouvert (TABS)
+var _plan: ImageTexture  ## le plan du village (calculé une fois, depuis la grille des chemins)
+var _pulse := 0.0
 
 
 func _init() -> void:
@@ -39,6 +52,40 @@ func _unhandled_input(event: InputEvent) -> void:
 	var ui := get_tree().get_first_node_in_group("interface") as CanvasLayer
 	if event.is_action_pressed("carnet") and ui != null and ui.visible:
 		toggle()
+		get_viewport().set_input_as_handled()
+		return
+	if not visible or UiMotion.is_leaving(self):
+		return
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.physical_keycode >= KEY_1 and key.physical_keycode < KEY_1 + TABS.size():
+		set_tab(key.physical_keycode - KEY_1)
+	elif event.is_action_pressed("ui_right"):
+		set_tab((tab + 1) % TABS.size())
+	elif event.is_action_pressed("ui_left"):
+		set_tab((tab + TABS.size() - 1) % TABS.size())
+	elif event.is_action_pressed("ui_cancel"):
+		toggle()
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		var local: Vector2 = get_global_transform_with_canvas().affine_inverse() * (event as InputEventMouseButton).position
+		for i in TABS.size():
+			if tab_rect(i).has_point(local):
+				set_tab(i)
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func set_tab(i: int) -> void:
+	if i == tab:
+		return
+	tab = i
+	UiMotion.pulse(self, 1.01)
+	queue_redraw()
+
+
+## L'intercalaire d'un onglet, au-dessus des pages (repère du carnet).
+func tab_rect(i: int) -> Rect2:
+	return Rect2(Vector2(24 + i * 118, -38), Vector2(110, 34))
 
 
 ## Ouvre ou range le carnet : il arrive en glissant depuis le bas et repart de même (UiMotion, ticket #252).
@@ -53,6 +100,9 @@ func toggle() -> void:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	_pulse += delta
+	if tab == 0:
+		queue_redraw()  # (les cibles pulsent, les joueurs bougent)
 	_refresh += delta
 	if _refresh >= 0.5:
 		_refresh = 0.0
@@ -106,11 +156,134 @@ func _draw() -> void:
 		var cy := 24.0 + i * (PAGE.y - 48) / 11.0
 		draw_circle(Vector2(PAGE.x + RING / 2.0, cy), 6.0, Palette.METAL)
 		draw_circle(Vector2(PAGE.x + RING / 2.0, cy), 3.0, COVER)
-	draw_string(Fonts.title(), Vector2(22, 44), "QUÊTES", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, BLUE)
-	draw_string(Fonts.title(), Vector2(PAGE.x + RING + 22, 44), "HABITANTS", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, BLUE)
-	_draw_quests(Vector2(22, 66))
-	_draw_residents(Vector2(PAGE.x + RING + 22, 66))
-	draw_string(Fonts.mono(), Vector2(w - 120, PAGE.y - 10), "[J] fermer", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MUTED)
+	for i in TABS.size():  # les intercalaires (celui ouvert, plus haut et plus vif)
+		var r := tab_rect(i)
+		if i == tab:
+			r = r.grow_individual(0, 6, 0, 0)
+		draw_rect(r, TAB_COLORS[i] if i == tab else TAB_COLORS[i].darkened(0.18))
+		draw_string(Fonts.heading(), r.position + Vector2(10, 24), "%d  %s" % [i + 1, TABS[i].to_upper()], HORIZONTAL_ALIGNMENT_LEFT, -1, 18,
+			INK if i == tab else Color(INK, 0.6))
+	match tab:
+		0:
+			_draw_map(Rect2(Vector2(14, 14), Vector2(w - 28, PAGE.y - 28)))
+		1:
+			draw_string(Fonts.title(), Vector2(22, 44), "LA MISSION", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, BLUE)
+			_draw_quests(Vector2(22, 66))
+			draw_string(Fonts.title(), Vector2(PAGE.x + RING + 22, 44), "OÙ ALLER", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, BLUE)
+			_text(Fonts.hand(), Vector2(PAGE.x + RING + 22, 66), "Chaque point rouge de la carte (onglet 1) est un endroit où avancer la mission. Rien ne presse : les habitants aussi ont besoin de vous.", PAGE.x - 44, 19, INK)
+		2:
+			_draw_town_hall(w)
+		3:
+			draw_string(Fonts.title(), Vector2(22, 44), "HABITANTS", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, BLUE)
+			_draw_residents(Vector2(22, 66))
+	draw_string(Fonts.mono(), Vector2(w - 260, PAGE.y - 10), "[1-4] onglets · [Tab] fermer", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MUTED)
+
+
+# ---------------------------------------------------------------- la carte (ticket #273)
+
+## Le monde (x, z) vers la carte (pur).
+static func map_point(world: Vector3, area: Rect2) -> Vector2:
+	var side := minf(area.size.x, area.size.y)
+	var origin := area.position + (area.size - Vector2(side, side)) / 2.0
+	return origin + Vector2((world.x + MAP_HALF) / (2.0 * MAP_HALF), (world.z + MAP_HALF) / (2.0 * MAP_HALF)) * side
+
+
+func _draw_map(area: Rect2) -> void:
+	var village := get_tree().get_first_node_in_group("village") as Village
+	if village == null:
+		return
+	var side := minf(area.size.x, area.size.y)
+	var square := Rect2(area.position + (area.size - Vector2(side, side)) / 2.0, Vector2(side, side))
+	draw_circle(square.get_center(), side / 2.0 * 0.995, Color("efe6cf"))  # le village, rond comme sur un plan
+	var road := Color("c9bda3")
+	var rw := Village.ROAD_W / (2.0 * MAP_HALF) * side
+	var a := map_point(Vector3(-MAP_HALF, 0, Village.ROAD_Z), area)
+	var b := map_point(Vector3(MAP_HALF, 0, Village.ROAD_Z), area)
+	draw_line(a, b, road, rw)
+	draw_line(map_point(Vector3(Village.ROAD_X, 0, -MAP_HALF), area), map_point(Vector3(Village.ROAD_X, 0, MAP_HALF), area), road, rw)
+	if _plan == null:
+		var nav := NavGrid.for_root(village)
+		_plan = ImageTexture.create_from_image(nav.plan_image(PLAN_INK))
+	var plan_rect := Rect2(map_point(Vector3(-NavGrid.HALF, 0, -NavGrid.HALF), area), Vector2.ZERO)
+	plan_rect.end = map_point(Vector3(NavGrid.HALF, 0, NavGrid.HALF), area)
+	draw_texture_rect(_plan, plan_rect, false, Color(1, 1, 1, 0.75))
+	for n: String in village.buildings:  # les lieux, en toutes lettres
+		var bd: Node3D = village.buildings[n]
+		_map_label(map_point(bd.global_position, area), PLACE_NAMES.get(n, n))
+	_map_label(map_point(Vector3(0, 0, -6.5), area), "Mairie")
+	_map_label(map_point(Vector3(Village.ROAD_X, 0, Village.ROAD_Z + 1.6), area), "Le carrefour")
+	var q := QuestEngine.current()
+	var count := 0
+	if q != null:
+		for id: String in q.targets:
+			for at: Vector3 in q.targets[id]:
+				var p := map_point(at, area)
+				var r := 5.0 + 1.5 * sin(_pulse * 4.0 + count)
+				draw_circle(p, r + 2.0, Color.WHITE)
+				draw_circle(p, r, TARGET)
+				count += 1
+	for pl in get_tree().get_nodes_in_group("player"):
+		var player := pl as Player
+		if player == null:
+			continue
+		var p := map_point(player.global_position, area)
+		var color: Color = PLAYER_COLORS[player.slot % PLAYER_COLORS.size()]
+		draw_circle(p, 8.0, Color.WHITE)
+		draw_circle(p, 6.0, color)
+		if player.is_local():
+			draw_string(Fonts.heading(), p + Vector2(10, 5), "Vous", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, INK)
+	# la légende, en bas à gauche
+	var lx := area.position.x + 8.0
+	var ly := area.end.y - 40.0
+	draw_circle(Vector2(lx + 6, ly), 5.0, TARGET)
+	var what := _current_goal()
+	draw_string(Fonts.hand(), Vector2(lx + 18, ly + 6), what if what != "" else "Rien à faire pour la mission : profitez-en !",
+		HORIZONTAL_ALIGNMENT_LEFT, area.size.x - 40, 19, INK)
+
+
+const PLAYER_COLORS: Array[Color] = [Color("2d55a5"), Color("c8372d"), Color("3f8a4f"), Color("d9a441")]
+const PLACE_NAMES := {"Eglise": "Église", "Boulangerie": "Boulangerie", "Cafe": "Café-tabac"}
+
+
+func _map_label(at: Vector2, text: String) -> void:
+	var font := Fonts.heading()
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	draw_string(font, at - Vector2(w / 2.0, -4), text.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(INK, 0.8))
+
+
+## Le premier objectif pas encore fait de la mission (ce que montrent les points rouges).
+func _current_goal() -> String:
+	var q := QuestEngine.current()
+	if q == null:
+		return ""
+	for o: Dictionary in q.objectives():
+		if not o.get("fait", false) and q.targets.has(str(o.get("id", ""))):
+			return str(o.get("texte", ""))
+	return ""
+
+
+# ---------------------------------------------------------------- la mairie : budget, popularité, date
+
+func _draw_town_hall(w: float) -> void:
+	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+	draw_string(Fonts.title(), Vector2(22, 44), "LA MAIRIE", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, BLUE)
+	if state == null:
+		return
+	draw_string(Fonts.text_bold(), Vector2(22, 92), "Budget communal", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED)
+	draw_string(Fonts.title(), Vector2(22, 136), GameState.format_euros(state.budget), HORIZONTAL_ALIGNMENT_LEFT, -1, 40, INK)
+	draw_string(Fonts.text_bold(), Vector2(22, 192), "Popularité", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED)
+	draw_string(Fonts.title(), Vector2(22, 236), "%d %%" % roundi(state.popularity), HORIZONTAL_ALIGNMENT_LEFT, -1, 40,
+		DONE if state.popularity >= state.popularity_threshold else Palette.RED)
+	var bar := Rect2(Vector2(22, 252), Vector2(PAGE.x - 60, 14))
+	draw_rect(bar, Color("e8e0cc"))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(state.popularity / 100.0, 0, 1), bar.size.y)),
+		DONE if state.popularity >= state.popularity_threshold else Palette.RED)
+	var x := PAGE.x + RING + 22
+	draw_string(Fonts.title(), Vector2(x, 44), "AUJOURD'HUI", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, BLUE)
+	_text(Fonts.text_bold(), Vector2(x, 70), GameState.long_date(state.date).capitalize(), PAGE.x - 44, 20, INK)
+	draw_string(Fonts.title(), Vector2(x, 150), Ambiance.format_hour(state.hour), HORIZONTAL_ALIGNMENT_LEFT, -1, 40, INK)
+	var open := state.counter_state() == GameState.Counter.OPEN
+	_text(Fonts.hand(), Vector2(x, 170), "Le secrétariat est " + ("ouvert." if open else "fermé."), PAGE.x - 44, 19, MUTED)
 
 
 func _draw_quests(at: Vector2) -> void:

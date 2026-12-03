@@ -242,7 +242,7 @@ func _route_dir(at: Vector3, dist: float) -> Vector3:
 	if _nav == null:
 		var village := get_tree().get_first_node_in_group("village")
 		if village != null:
-			_nav = NavGrid.build(village)
+			_nav = NavGrid.for_root(village)
 	if _nav == null or dist < 1.0:
 		return flat.normalized()
 	if _route_to == Vector3.INF or _route_to.distance_to(at) > 0.6 or _route.is_empty() or _since_closer > 1.5:
