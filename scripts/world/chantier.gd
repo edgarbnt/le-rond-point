@@ -26,7 +26,7 @@ const KERB := Vector3(0.56, 0.14, 0.16)  ## une bordure : longueur, hauteur, ép
 const KERB_RING := 12
 const RIBBON_Z := 2.75  ## le ruban, en travers de la VC 3, au sud de l'anneau (z = centre + 2,75)
 const RIBBON_HALF := 1.1
-const REPORT_TIME := 9.0  ## secondes de bilan à l'écran
+const REPORT_TIME := 25.0  ## secondes de bilan à l'écran (chacun peut le ranger avant : Entrée, Échap)
 
 ## État synchronisé (écrit par l'hôte).
 var phase := -1  ## -1 : pas commencé ; = nombre de phases : fini
@@ -205,7 +205,7 @@ func mark_done(i: int) -> void:
 func _process(delta: float) -> void:
 	if report != _shown_report:  # sur tous les ordinateurs : le bilan du chapitre (ticket #177)
 		_shown_report = report
-		Interface.show_ellipse(report)
+		Interface.show_report(report)
 	if report != "" and is_multiplayer_authority():
 		_report_left -= delta
 		if _report_left <= 0.0:
@@ -470,23 +470,27 @@ func inauguration_params() -> Dictionary:
 	return {"avis": opinions, "roles": roles}
 
 
-## Le bilan du chapitre : le titre, budget et popularité, et pour chacun ses trophées (drôles) déjà mérités.
+## Le bilan du chapitre (ticket #292) : le rapport d'observations définitives, en JSON (ChapterSummary), affiché
+## chez tout le monde par ReportView.
 func chapter_report() -> String:
-	var lines := ["Fin du chapitre 1 !"]
+	return JSON.stringify(ChapterSummary.build(game_summary()))
+
+
+## Ce que le bilan retient de la partie : popularité, budget, fontaine, joueurs (prénom, rôles) et leurs compteurs.
+func game_summary() -> Dictionary:
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState if is_inside_tree() else null
-	if state != null:
-		lines.append("Le rond-point est inauguré%s" % (", avec la fontaine de Monique" if fountain else ""))
-		lines.append("Budget %s · Popularité %d %%" % [GameState.format_euros(state.budget), roundi(state.popularity)])
+	var people: Array = []
 	var roster := Roster.current()
 	var stats := Stats.current()
-	if roster != null and stats != null:
-		var people := []
+	if roster != null:
 		for k: String in roster.members:
-			var won: Array = stats.earned(int(k))
-			people.append("%s : %s" % [roster.members[k].get("prenom", "?"), ", ".join(won) if not won.is_empty() else "a survécu au chantier"])
-		lines.append_array(people)
-	lines.append("Le village continue : d'autres chantiers attendent.")
-	return "\n".join(lines)
+			var m: Dictionary = roster.members[k]
+			people.append({"id": k, "prenom": str(m.get("prenom", "?")), "roles": m.get("roles", [m.get("role", "")])})
+	elif stats != null:
+		for k: String in stats.table:
+			people.append({"id": k, "prenom": "Joueur %s" % k, "roles": []})
+	return {"popularite": state.popularity if state != null else 50.0, "budget": state.budget if state != null else 0,
+		"fontaine": fountain, "joueurs": people, "compteurs": stats.table.duplicate(true) if stats != null else {}}
 
 
 func _cone(root: Node3D, n: String, at: Vector3) -> void:

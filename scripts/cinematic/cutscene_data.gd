@@ -41,6 +41,7 @@ extends RefCounted
 ##                                            emplacements faits un à un ; {"chantier": "maintenant"} : l'état réel ;
 ##                                            {"chantier": "ruban"} : le rond-point fini, ruban tendu (l'inauguration)
 ##   {"confettis": [x, y, z], "nombre": 160}  une pluie de confettis
+##   {"photo": true}                          la photo souvenir du bilan (l'écran à cet instant, ticket #292)
 ##   « aller » avec "tourner": true : il se tourne dans le sens de la marche (une voiture sur le rond-point)
 ##   Un acteur « pnj » sans personnage dans la réplique : son nom d'habitant sous le sous-titre
 ## Un plan peut avoir « si » : « adopte », « rejete », ou une clé des voix (« abstention » : s'il y en a) ; le plan
@@ -57,7 +58,7 @@ const ACTOR_TYPES := ["voiture", "tracteur", "camion", "personne", "file"]
 const ACTIONS := ["avancer", "aller", "regarder", "expression", "geste", "emote", "visible"]
 const CARDS := ["lieu", "titre", "ellipse"]
 const EVENT_KEYS := ["replique", "klaxon", "son", "ambiance", "carton", "voile", "brouillard", "joueurs", "coupe", "mains",
-	"chantier", "confettis"]
+	"chantier", "confettis", "photo"]
 
 static var _lines: Dictionary = {}
 

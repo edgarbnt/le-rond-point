@@ -11,6 +11,7 @@ var notebook: Notebook  ## le carnet (J), ticket #127
 var gauge_card: GaugeCard
 var post_it: PostIt
 var ellipse_card: EllipseCard
+var report_view: ReportView  ## le bilan de fin de chapitre (ticket #292)
 var secret_post_it: SecretPostIt
 var world_pin: WorldPin
 var action_list: ActionList  ## la liste des actions possibles (ticket #258)
@@ -100,6 +101,13 @@ static func show_ellipse(text: String) -> void:
 		ui.ellipse_card.set_target(text)
 
 
+## Le bilan de fin de chapitre (ticket #292) : le JSON de ChapterSummary ; "" le range.
+static func show_report(json: String) -> void:
+	var ui := _current()
+	if ui != null:
+		ui.report_view.show_report(json)
+
+
 ## Le défi secret du joueur de cet ordinateur (ticket #37) ; "" le cache.
 static func show_secret(text: String, done: bool) -> void:
 	var ui := _current()
@@ -135,6 +143,8 @@ func _init() -> void:
 	action_list.avoid = [document_view, arms_indicator]
 	ellipse_card = EllipseCard.new()
 	add_child(ellipse_card)
+	report_view = ReportView.new()
+	add_child(report_view)
 	secret_post_it = SecretPostIt.new()
 	add_child(secret_post_it)
 	world_pin.avoid = [post_it, secret_post_it]  # la flèche du bord ne passe jamais sur un post-it (ticket #286)
@@ -230,8 +240,8 @@ func flash(id: String) -> void:
 
 ## Ce qui devrait être à l'écran maintenant (pur sur l'état de l'interface).
 func wants(id: String) -> bool:
-	if hud_hidden or not is_unlocked(id):
-		return false
+	if hud_hidden or not is_unlocked(id) or (report_view != null and report_view.is_shown()):
+		return false  # (le bilan de fin : on ne lit que lui)
 	if notebook != null and notebook.visible:
 		return false  # le carnet ouvert les contient tous (onglets Mission et Mairie, ticket #273)
 	match id:
@@ -272,7 +282,7 @@ func _update_hud(delta: float) -> void:
 			UiMotion.enter(c)
 		else:
 			UiMotion.leave(c)
-	action_list.visible = not hud_hidden and not (notebook != null and notebook.visible)  # carnet ouvert : on lit
+	action_list.visible = not hud_hidden and not (notebook != null and notebook.visible) and not report_view.is_shown()  # carnet ouvert : on lit
 
 
 ## La colonne de droite : la fiche cartonnée descend quand le pense-bête s'allonge (pas de chevauchement).

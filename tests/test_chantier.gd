@@ -175,7 +175,7 @@ func test_couper_le_ruban_inaugure_et_finit_le_chapitre() -> String:
 	c.cut_ribbon(1)
 	if msg == "" and (not c.inaugurated or not quests.is_finished()):
 		msg = "le ruban coupé : inauguré, quête finie (%s, %s)" % [c.inaugurated, quests.is_finished()]
-	if msg == "" and not str(c.report).begins_with("Fin du chapitre 1 !"):
+	if msg == "" and not str(c.report).contains("CHAPITRE CLOS"):  # (le rapport du bilan, en JSON : ticket #292)
 		msg = "le bilan du chapitre s'affiche : « %s »" % c.report
 	c.report_time = 0.0
 	c._report_left = 0.0

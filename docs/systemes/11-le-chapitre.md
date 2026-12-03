@@ -110,6 +110,17 @@ Un rapport de mission administratif : un tampon « CHAPITRE CLOS », une note ab
 perfectible »), les chiffres de la partie (`Stats`), **un trophée drôle par joueur** (en données), et la photo
 souvenir du ruban coupé.
 
+- **Données** : `data/bilan.json` (en-tête, barème de la note, mentions, une observation par critère, trophées de
+  secours) ; `ChapterSummary` le construit chez l'hôte, `Chantier.report` l'envoie (JSON), `ReportView` l'affiche.
+- **La note** : sur 20, au demi-point, d'après la popularité, la fontaine, le budget restant, les documents perdus
+  et les chutes ; la mention suit la note.
+- **Trophées** : ceux de `data/trophees.json` mérités (3 au plus) ; sinon celui de ce que le joueur a le plus fait
+  (« Bras armé de la République : a lancé 7 choses… ») ; sinon « Témoin de l'histoire ». Personne n'en a zéro.
+- **La photo** : prise pendant l'inauguration, juste après les confettis (évènement `photo`) ; sans la scène,
+  « (photo égarée par le service) ».
+- **À l'écran** : la feuille entre comme toute l'interface, le tampon s'abat 0,7 s après (son du tampon), le reste
+  de l'interface se range ; Entrée ou Échap la range chez soi ; elle part seule après 25 s.
+
 ## Les quêtes secondaires (#293, #294)
 
 Huit quêtes, au niveau de l'étape 1 : découverte en parlant (sur E), cible sur la carte, au moins une action à

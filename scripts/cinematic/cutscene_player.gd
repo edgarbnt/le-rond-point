@@ -297,6 +297,10 @@ func _fire(e: Dictionary, at: float, silent: bool) -> void:
 		return
 	if e.has("mains"):  # (remplacé par CouncilCutscene avant de jouer)
 		return
+	if e.has("photo"):  # la photo souvenir du bilan (ticket #292) : l'écran tel qu'il est, à la fin de l'image
+		if not silent:
+			_take_photo()
+		return
 	if e.has("confettis"):  # une pluie de confettis (l'inauguration, ticket #291)
 		if not silent:
 			_confetti(CutsceneData.vec(e["confettis"]), int(e.get("nombre", 160)))
@@ -530,6 +534,18 @@ func _update_handoff() -> void:
 
 
 ## Fin (ou passée jusqu'au bout) : on rend la caméra, le brouillard, les joueurs ; on range tout.
+func _take_photo() -> void:
+	await RenderingServer.frame_post_draw
+	if not is_inside_tree():
+		return
+	var img := get_viewport().get_texture().get_image()
+	if img == null or img.is_empty():
+		return
+	img.resize(560, roundi(560.0 * img.get_height() / maxf(img.get_width(), 1.0)), Image.INTERPOLATE_BILINEAR)
+	ReportView.photo = ImageTexture.create_from_image(img)
+	Log.info("cinematique", "Photo souvenir prise")
+
+
 ## Des confettis aux couleurs du village qui jaillissent puis retombent en voletant (une fois).
 func _confetti(at: Vector3, amount: int) -> void:
 	var c := CPUParticles3D.new()
