@@ -3,6 +3,12 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 03/12/2026 · Maquettes de la nouvelle image (ticket #302)
+
+- L'auteur trouvait que les graphismes ne rendaient pas hommage aux systèmes (personnages trop simples, décor plat, air de « jeu web »). Quatre questions, puis des maquettes rendues par le code (`tools/da/maquettes.py`, Blender et Cycles) : une Grand-Place de village du Nord (mairie à beffroi flamand, estaminet, tilleuls, fanions, pigeons, lumière dorée, nuages) et deux familles de personnages en volumes fondus, « caricature élancée » et « grosses têtes ».
+- **Décision de l'auteur : les grosses têtes**, dans ce rendu de pâte à modeler peinte ; c'est un chantier de plusieurs sessions, **Q5a**, placé après #286 et avant Q5b (on anime les nouveaux personnages). Document : `docs/systemes/13-nouvelle-image.md` (cible, proportions du monde, fabrication, 8 étapes, tests). Références : `docs/da/maquettes/`.
+- Leçons de Blender 5.3 sans écran : `transform_apply` applique aussi la position (une rotation posée ensuite tourne autour de l'origine) ; le disque solaire du ciel physique brûle tout si on garde aussi une lampe ; les couleurs « web » sont à convertir en linéaire.
+
 ## 01/12/2026 · 03/12 · Flow et son réunis, build pour l'auteur
 
 Fusion du flow (t275) dans le son (t280). Le film du joueur virtuel a trouvé trois défauts, corrigés : les habitants qui marchent n'avaient pas de corps (on entrait dans M. Calculo et « Donner » disparaissait : 187 s bloqué) ; les répliques en variantes étaient dites toutes d'affilée (nouveau champ « au_choix » dans data/dialogues.json, 27 répliques) ; la secrétaire donnait un indice juste après la cinématique (le délai sans progrès s'arrête pendant cinématique et tuto). Camionnette reculée du banc (retour de l'auteur). Résultat : étape 1 finie en 148 s, 0 bulle non demandée, 352 tests, interface, coop et chapitre 1 OK. Builds Windows, Mac et Linux envoyés. CI GitHub toujours bloquée par la facturation.
