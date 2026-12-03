@@ -490,10 +490,8 @@ func _build_place() -> void:
 	_bench(Vector3(3.4, 0, -1.2), 0.0)
 	_bench(Vector3(-1.7, 0, 0.6), PI)
 	_build_calculo()
-	npc("", Vector3(2.6, 0, -0.2), -2.4, Palette.ROOF, Color("c9c2b8"), {"hair_style": "bun"})
-	npc("", Vector3(3.3, 0, 0.1), -1.9, Color("6aa36f"))
-	npc("", Vector3(-8.6, 0, 4.6), 0.6, Color("d9a441"), Color("8a6a4c"), {"hair_style": "bob"})  # électeurs (fiche 01)
-	npc("", Vector3(4.6, 0, 9.0), -2.0, Color("9b6fa8"), Color("2f2a26"))
+	# (les quatre « électeurs » immobiles de l'ancienne campagne sont partis : ils encombraient la place de « Parler à »
+	# sans rien à dire, retour de l'auteur du 03/12, ticket #279)
 	_build_residents()  # les habitants nommés (data/habitants.json, ticket #123)
 	_build_notice_boards()
 	_build_salle_des_fetes()

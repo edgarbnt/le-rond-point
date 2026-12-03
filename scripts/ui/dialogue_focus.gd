@@ -7,6 +7,9 @@ extends CanvasLayer
 
 signal closed
 
+var closed_at := -100000  ## (ms) fermeture : un appui juste après ne relance pas une conversation (ticket #277)
+const REOPEN_DELAY := 600
+
 const DIM := Color(0.03, 0.03, 0.07, 0.86)
 const PORTRAIT := Rect2(70, 120, 400, 560)  ## le personnage (base 1280 × 720) : en pied, de face, sans cadre
 const BUBBLE_AT := Vector2(500, 150)
@@ -210,6 +213,9 @@ func close() -> void:
 		pick(-1)
 		return
 	_hide()
+	if Dialogue.current() != null and is_instance_valid(speaker):
+		Dialogue.current().hush_local(speaker)  # il ne continue pas de parler dans notre dos (ticket #276)
+	closed_at = Time.get_ticks_msec()
 	speaker = null
 	closed.emit()
 

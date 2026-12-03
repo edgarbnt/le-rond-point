@@ -307,6 +307,22 @@ static func greeting_for(relation: Dictionary, cited: Dictionary, key: String) -
 	return {"replique": "salut_" + mood(int(relation.get("sympathie", 0))), "date": "", "souvenir": ""}
 
 
+## Une date dite par un habitant, par rapport à aujourd'hui (pur) : « tout à l'heure », « hier », « avant-hier »,
+## « il y a 4 jours », puis « le 14 septembre » (ticket #277 : « vous m'avez tamponné le 3 décembre » le jour même).
+static func relative_date(d: String, today_date: String) -> String:
+	if d == "" or today_date == "":
+		return short_date(d)
+	var days := GameState.days_between(d, today_date)
+	match days:
+		0:
+			return "tout à l'heure"
+		1:
+			return "hier"
+		2:
+			return "avant-hier"
+	return "il y a %d jours" % days if days > 2 and days <= 6 else "le " + short_date(d)
+
+
 ## « 14 septembre » (pur).
 static func short_date(d: String) -> String:
 	var p := d.split("-")
@@ -366,8 +382,14 @@ func _greet(npc: PersonModel, id: String, peer: int) -> void:
 	if not table.has("%s:%d" % [id, place]):
 		record(peer, id, "rencontre")  # désormais dans le carnet du joueur (ticket #127)
 	var h := Residents.by_id(id)
-	var text := str(lines[randi() % lines.size()]).format({"date": short_date(str(g["date"])), "qui": about,
+	var when := relative_date(str(g["date"]), _date())
+	var text := str(lines[randi() % lines.size()]).format({"date": short_date(str(g["date"])), "quand": when, "qui": about,
 		"montant": GameState.format_euros(int(donors.get(id, 0)))})
+	var att := Attention.current()
+	if att != null and not att.may_remark(id, peer, text):
+		return  # le régisseur de l'attention : pas maintenant (ticket #276)
+	if att != null:
+		att.remarked(id, peer, text)
 	Dialogue.say(npc, text, "%s · %s" % [h["nom"], h.get("metier", "")])
 
 

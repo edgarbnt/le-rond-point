@@ -240,6 +240,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		throw_now(throw_power)
 		get_viewport().set_input_as_handled()
 		return
+	var focus := DialogueFocus.current()
+	if focus != null and Time.get_ticks_msec() - focus.closed_at < DialogueFocus.REOPEN_DELAY:
+		return  # on vient de fermer une conversation : cet appui ne relance rien (ticket #277)
 	if event.is_pressed() and not event.is_echo():
 		_refresh_actions(props, props.carried_by(player.peer_id))  # la liste de cet instant (pas celle de l'image d'avant)
 	var a := Interactions.for_event(actions, event)

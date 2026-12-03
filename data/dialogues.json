@@ -1,5 +1,5 @@
 {
-  "_description": "Répliques des personnages, par identifiant. « personnage » et « fonction » forment l'en-tête de la bulle. M. Calculo : fiche 02 (bureau d'études Calculo & Associés, tout est « à affiner ») ; réplique de la planche de DA. Répliques communes à tous les PNJ (sans « personnage ») : l'en-tête est celui du PNJ qui parle (rôle du village ; « conseil_2 » → « conseil »). {clés} : remplacées par le jeu. Répliques « voiture_* » : la cinématique d'ouverture (réécrites le 01/12/2026 : sans règle réelle). Répliques « salut_* » et « souvenir_* » (ticket #125) : ce que dit un habitant quand on s'approche, selon sa relation avec le joueur (une ligne tirée au hasard) ; {date} : la date du souvenir. « rumeur_* » (ticket #132) : ce qu'un habitant a entendu dire du joueur ; {qui} : l'habitant concerné. « avis_projet_* » (ticket #172) : pendant la quête du rond-point, ce que dit un habitant de l'idée quand on s'approche, selon son avis (pour, hésite, contre). « conseil_vote_* », « opposant_vote_* » (ticket #173) : le résultat du vote du conseil ; {pour}, {contre}, {abstention} : les voix. « don_projet » (ticket #174) : un habitant qui soutient le projet donne pour le rond-point ; {montant}.",
+  "_description": "Répliques des personnages, par identifiant. « personnage » et « fonction » forment l'en-tête de la bulle. M. Calculo : fiche 02 (bureau d'études Calculo & Associés, tout est « à affiner ») ; réplique de la planche de DA. Répliques communes à tous les PNJ (sans « personnage ») : l'en-tête est celui du PNJ qui parle (rôle du village ; « conseil_2 » → « conseil »). {clés} : remplacées par le jeu. Répliques « voiture_* » : la cinématique d'ouverture (réécrites le 01/12/2026 : sans règle réelle). Répliques « salut_* » et « souvenir_* » (ticket #125) : ce que dit un habitant quand on s'approche, selon sa relation avec le joueur (une ligne tirée au hasard) ; {quand} : quand c'était, dit comme un habitant (« tout à l'heure », « hier », « le 14 septembre », ticket #277). « rumeur_* » (ticket #132) : ce qu'un habitant a entendu dire du joueur ; {qui} : l'habitant concerné. « avis_projet_* » (ticket #172) : pendant la quête du rond-point, ce que dit un habitant de l'idée quand on s'approche, selon son avis (pour, hésite, contre). « conseil_vote_* », « opposant_vote_* » (ticket #173) : le résultat du vote du conseil ; {pour}, {contre}, {abstention} : les voix. « don_projet » (ticket #174) : un habitant qui soutient le projet donne pour le rond-point ; {montant}.",
   "personnages": {
     "calculo": {
       "nom": "M. Calculo",
@@ -175,22 +175,25 @@
     },
     "souvenir_bouscule": {
       "lignes": [
-        "Vous m'avez renversé le {date}. Je m'en souviens, moi."
+        "Vous m'avez renversé {quand}. Je m'en souviens, moi.",
+        "Ah, c'est vous qui m'avez bousculé {quand}. Je boite encore un peu. Pour la forme."
       ]
     },
     "souvenir_tamponne": {
       "lignes": [
-        "Le {date}, vous m'avez tamponné. J'ai frotté trois jours."
+        "Vous m'avez tamponné {quand}. Ça ne part pas, vous savez.",
+        "Regardez mon front : c'est votre tampon, {quand}. « VU ». Merci bien."
       ]
     },
     "souvenir_aide": {
       "lignes": [
-        "Merci encore pour le {date}. Je vous dois un service."
+        "Merci encore pour {quand}. Je vous dois un service.",
+        "Vous m'avez bien aidé, {quand}. Je ne l'oublie pas."
       ]
     },
     "souvenir_convaincu": {
       "lignes": [
-        "Vous m'avez convaincu le {date}. N'en profitez pas."
+        "Vous m'avez convaincu {quand}. N'en profitez pas."
       ]
     },
     "remise_fache": {
@@ -449,26 +452,26 @@
     },
     "souvenir_envoye_bouler": {
       "lignes": [
-        "Le {date}, vous m'avez envoyé bouler. J'ai bonne mémoire, et mauvais caractère.",
-        "Tiens. Celui qui m'a envoyé promener le {date}. Bonjour quand même."
+        "Vous m'avez envoyé bouler {quand}. J'ai bonne mémoire, et mauvais caractère.",
+        "Tiens. Celui qui m'a envoyé promener {quand}. Bonjour quand même."
       ]
     },
     "souvenir_paye": {
       "lignes": [
-        "Le {date}, vous avez sorti le carnet de chèques de la mairie pour moi. Je ne l'oublierai pas.",
-        "Grâce à vous, le {date}… Bon, je vous dois une fière chandelle."
+        "Vous avez sorti le carnet de chèques de la mairie pour moi, {quand}. Je ne l'oublierai pas.",
+        "Grâce à vous, {quand}… Bon, je vous dois une fière chandelle."
       ]
     },
     "souvenir_promesse_tenue": {
       "lignes": [
         "Vous aviez promis, et vous l'avez fait. Ça ne m'était jamais arrivé avec une mairie.",
-        "Parole tenue, le {date}. Je l'ai noté dans mon agenda. En vert."
+        "Parole tenue. Je l'ai noté dans mon agenda. En vert."
       ]
     },
     "souvenir_promesse_non_tenue": {
       "lignes": [
-        "Vous m'aviez promis. Je me souviens de la date : le {date}. Vous, visiblement, non.",
-        "Ah, la promesse du {date}… Elle est où, la promesse du {date} ?"
+        "Vous m'aviez promis quelque chose, {quand}. Vous, visiblement, vous ne vous en souvenez pas.",
+        "Ah, la promesse… Elle est où, la promesse ?"
       ]
     },
     "rumeur_envoye_bouler": {
