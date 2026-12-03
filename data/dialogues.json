@@ -39,6 +39,10 @@
     "habitant": {
       "nom": "Un habitant"
     },
+    "monique": {
+      "nom": "Monique Clocher",
+      "fonction": "comité des fêtes"
+    },
     "maire_seance": {
       "nom": "Le maire",
       "fonction": "préside la séance"
@@ -319,9 +323,18 @@
       ]
     },
     "fete_monique_demande": {
+      "personnage": "monique",
       "lignes": [
-        "Ce week-end, c'est la fête du village ! Il me faut des tables, des guirlandes et un podium. Et un discours !"
+        "C'est la fête du village ! Il me faut des tables, des guirlandes et un podium. Et un discours ! Et la recette, c'est pour votre rond-point."
       ]
+    },
+    "fete_recette_secretaire": {
+      "personnage": "secretaire",
+      "lignes": ["Quinze mille euros de gaufres, d'entrées et de tombola. Je n'ai jamais compté autant de pièces de vingt centimes."]
+    },
+    "fete_fin_monique": {
+      "personnage": "monique",
+      "lignes": ["La plus belle fête depuis 1987. Et j'étais là, en 1987."]
     },
     "fete_ouverte": {
       "lignes": [

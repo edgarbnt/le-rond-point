@@ -1,0 +1,34 @@
+{
+  "_description": "La fête du village se termine (ticket #289) : les stands ont rapporté, la place applaudit ; carton du budget du rond-point ({budget}) ; la secrétaire a compté la recette ; Monique est ravie. Lancée à la fin de la quête de la fête. Format : voir scripts/cinematic/cutscene_data.gd.",
+  "id": "fete_fin",
+  "musique": "musique_explore",
+  "acteurs": [
+    {"id": "secretaire", "type": "personne", "pnj": "secretaire", "position": [1.6, 0, -1.2], "angle": 0.2},
+    {"id": "monique", "type": "personne", "pnj": "conseil_1", "position": [-0.2, 0, -1.0], "angle": 0.4},
+    {"id": "kevin", "type": "personne", "pnj": "kevin", "position": [2.6, 0, -0.4], "angle": -2.0},
+    {"id": "bernard", "type": "personne", "pnj": "bernard", "position": [-1.4, 0, 0.3], "angle": 2.4},
+    {"id": "sylvie", "type": "personne", "pnj": "sylvie", "position": [1.0, 0, 0.7], "angle": 3.1},
+    {"id": "gerard", "type": "personne", "pnj": "conseil_0", "position": [2.3, 0, -2.6], "angle": -0.9}
+  ],
+  "plans": [
+    {"id": "place", "duree": 4.6, "reprise": true,
+      "camera": {"de": {"position": [3.2, 2.6, 2.6], "vise": [0.4, 0.8, -1.2]}, "a": {"position": [5.0, 4.2, 4.5], "vise": [0.6, 0.6, -1.4]}, "courbe": "douce", "respire": 0.02},
+      "evenements": [
+        {"t": 0.0, "son": "applaudissements"},
+        {"t": 0.0, "acteurs": ["monique", "kevin", "bernard", "sylvie", "gerard"], "emote": "applaudir"},
+        {"t": 0.0, "acteurs": ["monique", "kevin", "bernard", "sylvie", "gerard", "secretaire"], "expression": "content"},
+        {"t": 0.6, "carton": "lieu", "texte": "La fête du village", "sous_titre": "Budget du rond-point : {budget} € sur 285 000 €", "duree": 3.8}
+      ]},
+    {"id": "secretaire", "duree": 1.0,
+      "camera": {"position": [1.9, 1.3, 0.3], "vise": [1.55, 1.1, -1.2], "fov": 42, "respire": 0.015},
+      "evenements": [
+        {"t": 0.2, "replique": "fete_recette_secretaire", "acteur": "secretaire"}
+      ]},
+    {"id": "monique", "duree": 1.0,
+      "camera": {"position": [0.15, 1.3, 0.45], "vise": [-0.25, 1.1, -1.0], "fov": 42, "respire": 0.015},
+      "evenements": [
+        {"t": 0.0, "acteur": "monique", "expression": "fier"},
+        {"t": 0.2, "replique": "fete_fin_monique", "acteur": "monique"}
+      ]}
+  ]
+}

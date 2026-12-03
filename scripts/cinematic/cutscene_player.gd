@@ -354,6 +354,9 @@ func _format(text: String, e: Dictionary) -> String:
 			d = state.story_date(d)
 		var long := GameState.long_date(d)
 		text = text.replace("{date}", long.left(1).to_upper() + long.substr(1))
+	if text.contains("{budget}"):  # le budget communal (la recette de la fête, ticket #289)
+		var state := get_tree().get_first_node_in_group("etat_partie") as GameState
+		text = text.replace("{budget}", GameState.format_euros(state.budget if state != null else 0))
 	return text
 
 

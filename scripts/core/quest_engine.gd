@@ -19,7 +19,7 @@ const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "pose
 	"chantier", "accompagner"]
 const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
 const ACTIONS := ["donner_document", "poser_documents", "dire", "popularite", "budget", "evenement", "changer_date",
-	"fin_de_journee", "poser_objet", "relation", "liberer_objet", "chantier", "liberer_habitant"]
+	"fin_de_journee", "poser_objet", "relation", "liberer_objet", "chantier", "liberer_habitant", "cinematique"]
 
 ## État synchronisé (écrit par l'hôte).
 var quest_id := ""
@@ -41,6 +41,7 @@ var _actor := 0  ## (hôte) le dernier joueur qui a fait avancer la quête (il r
 var _near_carrier := 0  ## (hôte) le dernier porteur d'un objet compté par « poser » (celui qui l'a posé)
 var targets := {}  ## où se font les objectifs de l'étape (ticket #272) : {objectif: [Vector3…]}, calculé par l'hôte
 var _targets_t := 0.0
+var staged := true  ## les actions « cinematique » lancent leur scène ; (tests) sans
 var secondary := false  ## une quête secondaire (ticket #127) : chez l'hôte seulement, menée par SideQuests
 
 
@@ -644,6 +645,10 @@ func _act(a: Dictionary) -> void:
 		"liberer_habitant":  # l'habitant accompagné reprend sa journée : {habitant} (ticket #205)
 			if Schedules.current() != null:
 				Schedules.current().stop_escort(str(a.get("habitant", "")))
+		"cinematique":  # une scène chez tout le monde : {id} (data/cinematiques/<id>.json ; tickets #289 à #291)
+			var cs := Cutscenes.current()
+			if cs != null and staged:
+				cs.start(str(a.get("id", "")), {})
 		"chantier":  # le chantier passe à cette phase : {phase} (ticket #175)
 			if Chantier.current() != null:
 				Chantier.current().begin(str(a.get("phase", "")))

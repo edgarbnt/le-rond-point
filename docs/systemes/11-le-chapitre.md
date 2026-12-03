@@ -52,6 +52,23 @@ le conseil (#288), la fête (#289), les ellipses et accélérés du chantier (#2
 | Chantier | Poser la première pierre | Guider l'engin | Les autorisations | Conduire l'engin |
 | Inauguration | Couper le ruban | Le discours d'avant | Le carton d'invitation | La première voiture |
 
+## La fête du village (#289)
+
+L'étape « Financer » se joue à la fête : la quête de la fête (`data/quetes/fete_du_village.json`) se découvre dès
+que le rond-point en est à « financer » (déclencheur `{"type": "etape", "etape": "financer"}` ; hors du chapitre,
+elle reste une fête du week-end).
+
+| Moment | Ce qu'on voit, ce qu'on fait |
+|---|---|
+| Début | Scène `fete_debut` : carton « Le samedi suivant… », la place, Monique en sous-titre (pas de bulle) |
+| Préparer | Tables et guirlandes **à deux**, le podium (l'agent) |
+| La fête | Un stand par rôle : le discours (maire), les gaufres (adjoint), la caisse (secrétaire), la tombola (agent) ; chaque stand rapporte 5 000 € ; en solo, on cumule les rôles |
+| Fin | Scène `fete_fin` : la place applaudit, carton du budget du rond-point, la secrétaire a compté la recette |
+
+Avec les dons des habitants qui sont pour (2 500 € chacun quand on les croise), la fête paie le rond-point.
+Les quêtes peuvent lancer une scène (`{"type": "cinematique", "id"}` dans `au_debut` ou `a_la_fin`) ; une scène
+lancée pendant une autre attend son tour.
+
 ## Le bilan (#292)
 
 Un rapport de mission administratif : un tampon « CHAPITRE CLOS », une note absurde (« 17,5/20 · Rond, mais
