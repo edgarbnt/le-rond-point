@@ -463,6 +463,10 @@ const RETRY_AFTER := 90.0  ## une cible essayée en vain : il y revient après c
 const IDLE_LIMIT := 120.0  ## seuil du document 11-le-chapitre.md : jamais plus de 2 min sans progrès
 const NOT_THE_TASK: Array[String] = ["lancer", "viser", "lire", "poser", "se_lever", "s_asseoir", "prendre", "poste:photocopier"]
 var _gesture_cool := 0.0
+const FETCH_LIMIT := 45.0  ## secondes pour atteindre une feuille à prendre
+var _fetch_target: Prop
+var _fetch_since := 0.0
+var _unreachable := {}
 
 var chapter := false
 var _goal := Vector3.INF
@@ -591,6 +595,8 @@ func _main_action() -> InteractionAction:
 		var lay := a.id == "poser" and _goal_kind in ["vote", "poser"]  # (poser le projet sur la table du conseil)
 		if not a.enabled or (NOT_THE_TASK.has(a.id) and not lay) or ride:
 			continue
+		if a.id == "glisser" and not _top_is_step_document():  # (il postait le projet au lieu de la convocation)
+			continue
 		if best == null or _score(a) > _score(best):
 			best = a
 	return best
@@ -631,14 +637,36 @@ func _needs_document(q: QuestEngine) -> bool:
 ## Les documents que l'étape pose quelque part (projet, convocation…), et celui des remises.
 func _step_documents(q: QuestEngine) -> Array[String]:
 	var out: Array[String] = []
+	var laid: Array[String] = []
 	for a: Dictionary in q.current_step().get("au_debut", []):
 		if str(a.get("type", "")) == "poser_documents":
-			out.append(str(a.get("document", "")))
-	for o: Dictionary in q.current_step().get("objectifs", []):
+			laid.append(str(a.get("document", "")))
+	var objectives: Array = q.current_step().get("objectifs", [])
+	if laid.size() > 1 and laid.size() == objectives.size():  # un document par objectif, dans l'ordre (le conseil :
+		for i in objectives.size():  # la convocation, puis le projet) : celui de l'objectif à faire
+			if not q.done.has(str((objectives[i] as Dictionary).get("id", ""))):
+				out.append(laid[i])
+				break
+	else:
+		out = laid
+	for o: Dictionary in objectives:
 		var doc := str((o.get("condition", {}) as Dictionary).get("document", ""))
 		if doc != "" and not out.has(doc):
 			out.append(doc)
 	return out
+
+
+## Le document du dessus de la pile est-il l'un de ceux que l'étape demande ? (Sans demande précise : oui.)
+func _top_is_step_document() -> bool:
+	var props := Props.current()
+	var q := QuestEngine.current()
+	if props == null or q == null:
+		return true
+	var docs := _step_documents(q)
+	var pile: Array = props.carried_by(player.peer_id)["pile"]
+	if docs.is_empty() or pile.is_empty():
+		return true
+	return docs.has((pile[pile.size() - 1] as Prop).doc_type)
 
 
 func _holds_step_document(q: QuestEngine) -> bool:
@@ -659,13 +687,22 @@ func _fetch_step_document(q: QuestEngine) -> bool:
 		return false
 	var best: Prop = null
 	for p: Prop in props.all():
+		if _unreachable.has(p) or not p.visible or not p.is_inside_tree():
+			continue
 		if docs.has(p.doc_type) and p.carrier == 0 and (best == null or _flat(p.global_position) < _flat(best.global_position)):
 			best = p
 	if best == null:
 		return false
-	if not _fetching:
+	if not _fetching or best != _fetch_target:
 		Log.info("essai", "Il va chercher « %s » pour « %s »" % [best.display_name(), _goal_label])
+		_fetch_target = best
+		_fetch_since = _t
 	_fetching = true
+	if _t - _fetch_since > FETCH_LIMIT:  # hors d'atteinte (dans une boîte, derrière un mur) : il cherche ailleurs
+		Log.warn("essai", "« %s » hors d'atteinte après %.0f s : il abandonne cette feuille" % [best.display_name(), FETCH_LIMIT])
+		_unreachable[best] = true
+		_fetching = false
+		return false
 	var a := _action("prendre")
 	if a != null and a.target == best:
 		_walk(Vector3.INF)
