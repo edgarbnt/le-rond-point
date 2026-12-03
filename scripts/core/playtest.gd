@@ -149,6 +149,9 @@ func _post_or_fetch() -> void:
 		_fetch_sheet()
 		return
 	var box := _nearest_box()
+	var pin := WorldPin.current()
+	if pin != null and pin.has_pin():  # il suit l'épingle, comme un joueur (ticket #274)
+		box = pin.target
 	if _go_and_do_at(box, "glisser"):
 		_served_boxes.append(box)
 

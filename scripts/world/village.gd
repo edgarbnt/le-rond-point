@@ -56,6 +56,10 @@ func _ready() -> void:
 	_build_crossroads()
 	_build_cabane()
 	_build_new_places()
+	for n: Node3D in [roof, facade]:  # le toit et la façade de la mairie s'effacent s'ils cachent le joueur (ticket #274)
+		n.add_to_group(CameraRig.GROUP_OCCLUDER)
+	for b: Node3D in buildings.values():  # église, boulangerie, café : pareil
+		b.add_to_group(CameraRig.GROUP_OCCLUDER)
 	var grass := Grass.new()  # l'herbe au vent, là où rien ne couvre le sol (ticket #251)
 	add_child(grass)
 	grass.grow(self, [Rect2(MAIRIE_MIN.x - 0.3, MAIRIE_MIN.z - 0.3, MAIRIE_MAX.x - MAIRIE_MIN.x + 0.6, MAIRIE_MAX.z - MAIRIE_MIN.z + 0.6)])
