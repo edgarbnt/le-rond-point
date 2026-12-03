@@ -21,6 +21,8 @@ var _arrow := {}
 var _arrived_at := Vector3.INF  ## la dernière destination atteinte (on attend que sa tâche soit faite)
 var _line: MeshInstance3D
 var _line_t := 0.0
+var avoid: Array[Control] = []  ## éléments que la flèche du bord ne recouvre jamais (les post-its)
+const ARROW_CLEAR := 26.0
 const LINE_WIDTH := 0.09  ## une fine ligne jaune au sol (retour de l'auteur, 03/12)
 const LINE_LIFT := 0.06  ## {at: Vector2, angle: float} quand la cible est hors champ, sinon {}
 
@@ -241,7 +243,25 @@ func _update_arrow() -> void:
 		dir = Vector2(0, -1)
 	var half := center - Vector2(EDGE, EDGE)
 	var k := minf(half.x / maxf(absf(dir.x), 0.001), half.y / maxf(absf(dir.y), 0.001))
-	_arrow = {"at": center + dir * k, "angle": dir.angle()}
+	_arrow = {"at": _clear_of(center + dir * k, screen), "angle": dir.angle()}
+
+
+## La flèche glisse le long du bord pour ne jamais passer sur un élément à éviter (les post-its ; l'essai du chapitre
+## la voyait sur le défi secret, ticket #286) : sous l'élément s'il y a la place, sinon au-dessus.
+func _clear_of(at: Vector2, screen: Vector2) -> Vector2:
+	for c in avoid:
+		if c == null or not c.is_visible_in_tree() or c.modulate.a <= 0.05:
+			continue
+		var r := c.get_global_rect().grow(ARROW_CLEAR)
+		if not r.has_point(at):
+			continue
+		if r.end.y < screen.y - EDGE:
+			at.y = r.end.y
+		elif r.position.y > EDGE:
+			at.y = r.position.y
+		else:
+			at.x = r.position.x if at.x > screen.x / 2.0 else r.end.x
+	return at
 
 
 func _draw() -> void:

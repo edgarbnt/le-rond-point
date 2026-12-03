@@ -122,11 +122,14 @@ func _init() -> void:
 	add_child(arms_indicator)
 	document_view = DocumentView.new()
 	add_child(document_view)
-	action_list.avoid = [document_view]  # la feuille ouverte : la liste des actions passe à gauche
+	# la feuille ouverte : la liste passe à gauche ; « Dans les bras », au centre : la liste s'abrège à côté (l'essai du
+	# chapitre les voyait se chevaucher sur un écran de 1152 px, ticket #286)
+	action_list.avoid = [document_view, arms_indicator]
 	ellipse_card = EllipseCard.new()
 	add_child(ellipse_card)
 	secret_post_it = SecretPostIt.new()
 	add_child(secret_post_it)
+	world_pin.avoid = [post_it, secret_post_it]  # la flèche du bord ne passe jamais sur un post-it (ticket #286)
 	var top := CanvasLayer.new()  # le carnet passe devant les bulles de dialogue
 	top.name = "Dessus"
 	top.layer = 20

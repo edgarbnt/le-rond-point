@@ -268,6 +268,15 @@ case "$cmd" in
     python3 "$ROOT/tools/captures.py" prendre "$dir"
     ls "$dir" ;;
   comparer) ensure; import; python3 "$ROOT/tools/captures.py" comparer "$@" ;;
+  essai-chapitre)
+    # le joueur virtuel joue tout le chapitre sans écran, en suivant la mission comme un joueur (ticket #286) ;
+    # rapport : durée des étapes, plus long temps sans progrès (seuil 120 s), bulles non demandées, défauts d'interface
+    ensure; import
+    out="$ROOT/.tools/essai"; mkdir -p "$out"
+    timeout 3000 "$BIN" --headless --fixed-fps 60 --path "$ROOT" -- --solo --tutoriel --ecran-neuf --essai="${1:-3600}" --essai-chapitre \
+      >"$out/chapitre.txt" 2>&1 || true
+    grep -E "\[essai\]|SCRIPT ERROR" "$out/chapitre.txt" | grep -vE "à [0-9]+ s : en \(" | sed -E 's/^[0-9-]+ [0-9:.]+ //' | tail -60
+    grep -q "RAPPORT_CHAPITRE OK" "$out/chapitre.txt" && echo "Essai du chapitre : OK" || { echo "Essai du chapitre : ÉCHEC"; exit 1; } ;;
   film)
     # le joueur virtuel joue le tuto et l'étape 1, filmé (ticket #269) : .tools/film/partie.avi, une vidéo à partager
     # (partie.mp4) et des planches d'images (planche_*.png, une image toutes les 5 s) ; rapport dans partie.txt

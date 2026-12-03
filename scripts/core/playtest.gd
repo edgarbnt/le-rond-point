@@ -70,8 +70,9 @@ func _physics_process(delta: float) -> void:
 		Log.info("essai", "à %.0f s : en (%.1f ; %.1f), commande %s, figé %s, conversation %s" % [_t, player.global_position.x,
 			player.global_position.z, player.forced_input, player.frozen, f != null and f.is_open()])
 	_listen()
-	if player.frozen:  # cinématique : on regarde
+	if player.frozen:  # cinématique : on regarde (ce temps-là n'est pas un temps mort)
 		player.forced_input = Vector2.ZERO
+		_progress_t += delta
 		return
 	if _close_notebook_at > 0.0 and _t >= _close_notebook_at:
 		_close_notebook_at = 0.0
@@ -139,6 +140,9 @@ func _mission() -> void:
 	var quests := QuestEngine.current()
 	if quests == null or quests.quest.is_empty():
 		_finish("pas de mission")
+		return
+	if chapter:
+		_chapter(quests)
 		return
 	if quests.step_index > 0:
 		_finish("étape 1 du rond-point finie")
@@ -382,6 +386,239 @@ func _finish(why: String) -> void:
 	player.forced_input = Vector2.ZERO
 	if _step_id != "":
 		_durations.append("%s %.0f s" % [_step_id, _t - _step_start])
+	if chapter:
+		_note_idle()
+		var q := QuestEngine.current()
+		var reached := str(q.current_step().get("id", "fin")) if q != null and not q.is_finished() else "fin"
+		var ok := _longest_idle <= IDLE_LIMIT and _unasked == 0 and _ui_defects == 0 and q != null and q.is_finished()
+		Log.info("essai", "RAPPORT_CHAPITRE %s · étape atteinte : %s · étapes du rond-point : %s · plus long temps sans progrès : %.0f s (%s) · bulles non demandées : %d · défauts d'interface : %d" %
+			["OK" if ok else "ÉCHEC", reached, ", ".join(_chapter_steps), _longest_idle, _longest_idle_at, _unasked, _ui_defects])
 	Log.info("essai", "RAPPORT_ESSAI fin (%s) à %.0f s · étapes : %s · bloqué %d fois · défauts d'interface : %d · bulles non demandées : %d · phrases répétées : %d" %
 		[why, _t, ", ".join(_durations), _stuck_events, _ui_defects, _unasked, _repeats])
 	get_tree().create_timer(2.0).timeout.connect(func() -> void: get_tree().quit())
+
+
+# ---------------------------------------------------------------- tout le chapitre (ticket #286)
+# Après le tuto, il fait comme un joueur qui regarde sa carte : il va vers la cible de mission la plus proche (celles
+# du carnet : les quêtes des habitants découvertes d'abord, puis la mission), et, arrivé, il fait l'action principale
+# de la liste. S'il n'y a rien à faire là, il prend un document de l'étape et réessaie, puis il essaie ailleurs.
+# Ce qui le bloque est presque toujours ce qui bloquerait un joueur : le journal le dit (« rien à faire »).
+
+const NEAR_GOAL := 2.2
+const TRY_TIME := 8.0  ## près d'une cible sans rien pouvoir y faire : il essaie ailleurs
+const RETRY_AFTER := 90.0  ## une cible essayée en vain : il y revient après ce temps
+const IDLE_LIMIT := 120.0  ## seuil du document 11-le-chapitre.md : jamais plus de 2 min sans progrès
+const NOT_THE_TASK: Array[String] = ["lancer", "viser", "lire", "poser", "se_lever", "s_asseoir", "prendre"]
+
+var chapter := false
+var _goal := Vector3.INF
+var _goal_label := ""
+var _near_since := -1.0
+var _tried := {}  ## « x;z » -> moment où il a renoncé
+var _progress_key := ""
+var _progress_t := 0.0
+var _longest_idle := 0.0
+var _longest_idle_at := ""
+var _chapter_steps: Array[String] = []
+var _quest_step := -1
+var _quest_step_t := 0.0
+var _fetching := false
+
+
+func _chapter(q: QuestEngine) -> void:
+	if q.is_finished():
+		_finish("chapitre fini")
+		return
+	_track_progress(q)
+	var goals := _goals(q)
+	if _goal == Vector3.INF or not goals.any(func(g: Array) -> bool: return (g[0] as Vector3).distance_to(_goal) < 0.8) \
+			or _tried.has(_key(_goal)):
+		_pick_goal(goals)
+	if _goal == Vector3.INF:
+		_walk(Vector3.INF)
+		return
+	if _flat(_goal) > NEAR_GOAL and not _fetching:
+		_near_since = -1.0
+		_walk(_goal)
+		return
+	if _near_since < 0.0:
+		_near_since = _t
+	if _needs_document(q) and not _holds_step_document(q) and _fetch_step_document(q):
+		return  # (une boîte aux lettres, une remise : il faut d'abord la feuille en main)
+	var a := _main_action()
+	if a != null:
+		_walk(Vector3.INF)
+		if _press(a.key):
+			Log.info("essai", "« %s » pour « %s »" % [a.label, _goal_label])
+			_near_since = _t
+		return
+	if _t - _near_since > TRY_TIME * 0.5 and not _holds_step_document(q) and _fetch_step_document(q):
+		return
+	_fetching = false
+	if _t - _near_since > TRY_TIME:
+		if not _tried.has(_key(_goal)):
+			Log.info("essai", "Rien à faire à « %s » (%.1f ; %.1f) à %.0f s ; la liste : %s" % [_goal_label, _goal.x, _goal.z, _t,
+				", ".join(_list_labels())])
+		_tried[_key(_goal)] = _t
+		_goal = Vector3.INF
+		return
+	_walk(_goal)  # tout près : il se tourne vers la cible (l'action n'apparaît que face à elle)
+
+
+## Les cibles de la carte : celles des quêtes des habitants découvertes, puis celles de la mission.
+func _goals(q: QuestEngine) -> Array:
+	var side: Array = []
+	var sq := SideQuests.current()
+	if sq != null:
+		for qid: String in sq.targets:
+			var entry: Dictionary = sq.targets[qid]
+			for oid: String in (entry.get("cibles", {}) as Dictionary):
+				for at: Vector3 in entry["cibles"][oid]:
+					side.append([at, str(entry.get("titre", qid))])
+	var main: Array = []
+	for o: Dictionary in q.current_step().get("objectifs", []):
+		var id := str(o.get("id", ""))
+		if q.done.has(id):
+			continue
+		for at: Vector3 in q.targets.get(id, []):
+			main.append([at, str(o.get("texte", id))])
+	return side + main if not side.is_empty() else main
+
+
+func _pick_goal(goals: Array) -> void:
+	_goal = Vector3.INF
+	_near_since = -1.0
+	_best_dist = INF
+	for pass_ in 2:
+		for g: Array in goals:
+			var at: Vector3 = g[0]
+			if _tried.has(_key(at)) and _t - float(_tried[_key(at)]) < RETRY_AFTER:
+				continue
+			if _goal == Vector3.INF or _flat(at) < _flat(_goal):
+				_goal = at
+				_goal_label = str(g[1])
+		if _goal != Vector3.INF:
+			break
+		_tried.clear()  # tout a été essayé : il recommence (le monde a pu changer)
+	if _goal != Vector3.INF:
+		Log.info("essai", "Il va vers « %s » (%.1f ; %.1f)" % [_goal_label, _goal.x, _goal.z])
+
+
+## L'action principale de la liste (la plus prioritaire), sauf ce qui n'avance jamais une mission.
+func _main_action() -> InteractionAction:
+	var hands := player.get_node_or_null("Mains") as Hands
+	if hands == null:
+		return null
+	var best: InteractionAction = null
+	for a in hands.actions:
+		var ride := a.id.contains("monter:") or a.id.contains("descendre")  # (un vélo garé là n'est pas la mission)
+		if a.enabled and not NOT_THE_TASK.has(a.id) and not ride and (best == null or a.priority > best.priority):
+			best = a
+	return best
+
+
+func _list_labels() -> Array[String]:
+	var out: Array[String] = []
+	var hands := player.get_node_or_null("Mains") as Hands
+	if hands != null:
+		for a in hands.actions:
+			out.append(a.label)
+	if out.is_empty():
+		out.append("vide")
+	return out
+
+
+## La cible en cours demande-t-elle un document en main (boîtes aux lettres, remise) ?
+func _needs_document(q: QuestEngine) -> bool:
+	for o: Dictionary in q.current_step().get("objectifs", []):
+		if q.done.has(str(o.get("id", ""))) or not q.targets.has(str(o.get("id", ""))):
+			continue
+		var c: Dictionary = o.get("condition", {})
+		var kind := str(c.get("type", ""))
+		if kind == "remettre" or (kind == "evenement" and str(c.get("nom", "")).ends_with("_distribue")):
+			for at: Vector3 in q.targets[str(o.get("id", ""))]:
+				if at.distance_to(_goal) < 0.8:
+					return true
+	return false
+
+
+## Les documents que l'étape pose quelque part (projet, convocation…), et celui des remises.
+func _step_documents(q: QuestEngine) -> Array[String]:
+	var out: Array[String] = []
+	for a: Dictionary in q.current_step().get("au_debut", []):
+		if str(a.get("type", "")) == "poser_documents":
+			out.append(str(a.get("document", "")))
+	for o: Dictionary in q.current_step().get("objectifs", []):
+		var doc := str((o.get("condition", {}) as Dictionary).get("document", ""))
+		if doc != "" and not out.has(doc):
+			out.append(doc)
+	return out
+
+
+func _holds_step_document(q: QuestEngine) -> bool:
+	var props := Props.current()
+	if props == null:
+		return false
+	var docs := _step_documents(q)
+	for p: Prop in props.carried_by(player.peer_id)["pile"]:
+		if docs.has(p.doc_type):
+			return true
+	return false
+
+
+func _fetch_step_document(q: QuestEngine) -> bool:
+	var props := Props.current()
+	var docs := _step_documents(q)
+	if props == null or docs.is_empty():
+		return false
+	var best: Prop = null
+	for p: Prop in props.all():
+		if docs.has(p.doc_type) and p.carrier == 0 and (best == null or _flat(p.global_position) < _flat(best.global_position)):
+			best = p
+	if best == null:
+		return false
+	if not _fetching:
+		Log.info("essai", "Il va chercher « %s » pour « %s »" % [best.display_name(), _goal_label])
+	_fetching = true
+	var a := _action("prendre")
+	if a != null and a.target == best:
+		_walk(Vector3.INF)
+		if _press(a.key):
+			_fetching = false
+			_near_since = -1.0
+		return true
+	_walk(best.global_position)
+	return true
+
+
+## Le progrès : l'étape, les objectifs faits, les compteurs, les quêtes des habitants. Le plus long temps sans rien de
+## nouveau est le chiffre du rapport.
+func _track_progress(q: QuestEngine) -> void:
+	if q.step_index != _quest_step:
+		if _quest_step >= 0:
+			_chapter_steps.append("%s %.0f s" % [str(q.quest["etapes"][_quest_step].get("id", "")), _t - _quest_step_t])
+			Log.info("essai", "Étape du rond-point « %s » faite à %.0f s" % [str(q.quest["etapes"][_quest_step].get("id", "")), _t])
+		_quest_step = q.step_index
+		_quest_step_t = _t
+		_tried.clear()
+	var key := "%d|%s|%s|%s" % [q.step_index, str(q.done), str(q.progress), str(q._counts)]
+	var sq := SideQuests.current()
+	if sq != null:
+		key += "|" + str(sq.states)
+	if key != _progress_key:
+		if _progress_key != "":
+			_note_idle()
+		_progress_key = key
+		_progress_t = _t
+
+
+func _note_idle() -> void:
+	var idle := _t - _progress_t
+	if idle > _longest_idle:
+		_longest_idle = idle
+		var q := QuestEngine.current()
+		_longest_idle_at = "étape « %s », jusqu'à %.0f s" % [str(q.current_step().get("id", "")) if q != null and not q.is_finished() else "fin", _t]
+
+
+func _key(at: Vector3) -> String:
+	return "%.1f;%.1f" % [at.x, at.z]

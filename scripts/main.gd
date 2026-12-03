@@ -33,6 +33,7 @@ extends Node3D
 ##   --bavardage=1              (hôte) plusieurs habitants de la place parlent ensemble à 1 s (bulles, ticket #193)
 ##   --dialogue-en-grand=3      ouvre l'écran de dialogue sur la bulle la plus récente à 3 s (captures, ticket #193)
 ##   --expect-dialogue          avec --net-report : vérifie qu'une réplique est arrivée
+##   --essai-chapitre           (avec --essai) il joue tout le chapitre en suivant la mission (ticket #286)
 ##   --essai[=SECONDES]         le joueur virtuel joue le tuto puis l'étape 1, comme un débutant (ticket #269 ; voir
 ##                              tools/godot.sh film) ; il s'arrête au plus tard après SECONDES (300 par défaut)
 ##   --sans-interface           cache l'éphéméride et la fiche (captures du décor)
@@ -1008,6 +1009,7 @@ func _physics_process(delta: float) -> void:
 		_playtest.player = me
 		if str(_args["essai"]).is_valid_float():
 			_playtest.max_time = float(_args["essai"])
+		_playtest.chapter = _args.has("essai-chapitre")  # tout le chapitre, en suivant la mission (ticket #286)
 		add_child(_playtest)
 	if me != null and _args.has("autowalk"):  # « 3 » : pendant 3 s ; « 2+6 » : à partir de 2 s, pendant 6 s
 		var aw := str(_args["autowalk"])

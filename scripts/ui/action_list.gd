@@ -17,13 +17,15 @@ const PAD := Vector2(14, 7)
 const ROW_H := 32.0
 const GAP := 8.0
 const MARGIN := Vector2(26, 26)  ## distance au coin bas droit de l'écran
+const MIN_ROW_W := 200.0  ## une ligne plus étroite que ça n'est plus lisible : la liste change de côté
 const MAX_WIDTH := 0.36  ## une ligne ne dépasse pas ce morceau de la largeur de l'écran (le texte s'abrège : « … »)
 const SLIDE := Vector2(0, 10)  ## une ligne arrive d'un peu plus bas (jamais hors de l'écran)
 const PAD_NAMES := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
 	JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB"}
 
 var using_gamepad := false
-var avoid: Array[Control] = []  ## éléments à ne jamais recouvrir (la feuille ouverte) : la liste passe alors à gauche
+var avoid: Array[Control] = []  ## éléments à ne jamais recouvrir : la liste s'abrège à côté d'eux (« Dans les bras »),
+## ou passe à gauche s'ils touchent le bord droit (la feuille ouverte)
 var rows: Array[Dictionary] = []  ## ce qui est affiché (voir Interactions.to_rows)
 var _lines := {}  ## clé de ligne -> ActionRow
 
@@ -85,12 +87,18 @@ func _layout() -> void:
 		widest = maxf(widest, line.natural_width)
 	var block := Rect2(screen.x - MARGIN.x - widest, top - GAP, widest, screen.y - top)
 	var left := false  # en bas à droite, sauf si cela recouvrirait un élément à éviter : alors en bas à gauche
-	var room := 0.0  # à gauche : la place libre jusqu'à l'élément évité
+	var room := 0.0  # la place libre jusqu'à l'élément évité (0 : la règle d'écran)
+	var right_edge := screen.x - MARGIN.x
 	for c in avoid:
-		if c != null and c.is_visible_in_tree() and c.modulate.a > 0.05 and c.get_global_rect().intersects(block):
-			left = true
-			var r := c.get_global_rect()
-			room = r.position.x - MARGIN.x - 10.0 if room <= 0.0 else minf(room, r.position.x - MARGIN.x - 10.0)
+		if c == null or not c.is_visible_in_tree() or c.modulate.a <= 0.05 or not c.get_global_rect().intersects(block):
+			continue
+		var r := c.get_global_rect()
+		var beside := right_edge - r.end.x - 12.0  # à droite de l'élément : les lignes s'abrègent pour tenir
+		if beside >= MIN_ROW_W:
+			room = beside if room <= 0.0 else minf(room, beside)
+			continue
+		left = true  # (l'élément touche le bord droit : la feuille ouverte) la liste passe en bas à gauche
+		room = r.position.x - MARGIN.x - 10.0 if room <= 0.0 else minf(room, r.position.x - MARGIN.x - 10.0)
 	for line in shown:
 		if not is_equal_approx(line.max_px, room):
 			line.max_px = room
