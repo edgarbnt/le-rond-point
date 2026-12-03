@@ -91,6 +91,7 @@ func set_tab(i: int) -> void:
 	if i == tab:
 		return
 	tab = i
+	Audio.play("onglet")
 	UiMotion.pulse(self, 1.01)
 	queue_redraw()
 
@@ -102,6 +103,7 @@ func tab_rect(i: int) -> Rect2:
 
 ## Ouvre ou range le carnet : il arrive en glissant depuis le bas et repart de même (UiMotion, ticket #252).
 func toggle() -> void:
+	Audio.play("carnet")
 	if visible and not UiMotion.is_leaving(self):
 		UiMotion.leave(self, false, Vector2(0, 30))
 	else:

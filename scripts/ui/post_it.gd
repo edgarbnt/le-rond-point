@@ -109,6 +109,7 @@ func check(which: Variant) -> bool:
 				return false
 			it["done"] = true
 			it["done_at"] = _time
+			Audio.play("coche")  # le trait de crayon (#281)
 			Log.info("interface", "Objectif fait : " + str(it["text"]))
 			return true
 	Log.warn("interface", "Objectif inconnu : %s" % [which])

@@ -280,6 +280,7 @@ func _ready() -> void:
 	add_child(Chantier.new())  # « Chantier » : le rond-point en phases (tickets #175, #176)
 	add_child(Relations.new())  # « Relations » : ce que chaque habitant pense de chaque joueur (ticket #124)
 	add_child(Attention.new())  # « Attention » : qui a le droit de parler sans qu'on le lui demande (ticket #276)
+	add_child(Audio.new())  # « Audio » : bruitages, ambiances, cloche (tickets #280, #281)
 	add_child(Conversations.new())
 	add_child(Sleep.new())
 	add_child(Gestures.new())

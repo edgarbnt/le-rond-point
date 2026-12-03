@@ -172,6 +172,7 @@ func _rpc_mark(stamper: int, kind: String, id: String, pos: Vector3, normal: Vec
 ## légère et micro-arrêt), le collègue tamponné aussi. Sur chaque ordinateur ; la secousse, seulement chez le concerné.
 func _feel(mark: StampMark, ink: Color, stamper: Player, victim: Player) -> void:
 	Feel.burst("encre", mark.global_position, ink)
+	Audio.play("tamponner", mark.global_position)  # clac (#281)
 	Feel.pop(mark, 1.35)
 	if stamper != null and stamper.is_local():
 		Feel.shake(Feel.SHAKE_LIGHT)

@@ -47,6 +47,8 @@ func pin(at: Vector3, text := "", from_quest := true) -> void:
 		return
 	target = Vector3(at.x, 0, at.z)
 	label = text
+	if from_quest:
+		Audio.play("epingle")
 	follow_quest = from_quest
 	_t = 0.0
 	Log.info("carte", "Épingle : %s (%.1f ; %.1f)" % [text, at.x, at.z])
@@ -105,6 +107,7 @@ func _process(delta: float) -> void:
 		# arrivé (retour de l'auteur, 03/12) : une courte notification, et ce n'est plus la destination ; quand la tâche
 		# d'ici sera faite, la suivante sera proposée (_watch_arrival)
 		Notifications.push("Vous y êtes : %s" % label if label != "" else "Vous y êtes.", 2.5)
+		Audio.play("arrivee")
 		_arrived_at = target
 		clear()
 		return

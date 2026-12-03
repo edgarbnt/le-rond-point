@@ -155,6 +155,7 @@ func npc_bumped(index: int, direction: Vector3) -> void:
 	var before := npc.expression
 	npc.tumble(direction, Bump.DOWN_TIME, true)
 	Feel.burst("poussiere", npc.global_position + Vector3.UP * 0.1)  # le choc (ticket #252)
+	Audio.play("bousculer", npc.global_position)
 	Feel.burst("etincelles", npc.global_position + Vector3.UP * 0.9)
 	npc.set_expression("panique")
 	get_tree().create_timer(Bump.DOWN_TIME).timeout.connect(func() -> void:

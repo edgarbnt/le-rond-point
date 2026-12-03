@@ -47,6 +47,8 @@ func set_rows(new_rows: Array) -> void:
 			_lines.erase(k)
 			UiAudit.mark(gone, UiAudit.IGNORED)  # elle s'efface : elle ne compte plus (une autre prend sa place)
 			UiMotion.leave(gone, true, SLIDE, true)
+	if _lines.is_empty() and not wanted.is_empty():
+		Audio.play("ui_action")  # une action devient possible : un petit « tic » (#281)
 	for k: String in wanted:
 		if not _lines.has(k):
 			var line := ActionRow.new()

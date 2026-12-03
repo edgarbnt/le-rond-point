@@ -147,6 +147,7 @@ func _show() -> void:
 	if _open:
 		return
 	_open = true
+	Audio.play("ui_entree")
 	visible = true
 	_gone = []
 	UiMotion.fade_in(_dim)
@@ -223,6 +224,7 @@ func close() -> void:
 		pick(-1)
 		return
 	_hide()
+	Audio.play("ui_sortie")
 	if Dialogue.current() != null and is_instance_valid(speaker):
 		Dialogue.current().hush_local(speaker)  # il ne continue pas de parler dans notre dos (ticket #276)
 	closed_at = Time.get_ticks_msec()

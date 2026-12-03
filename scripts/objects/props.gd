@@ -691,6 +691,7 @@ func _rpc_feel(event: String, peer: int, id: String, at: Vector3, extra: int) ->
 	var who := _player(peer)
 	var p := find(id)
 	var model: PersonModel = who.model if who != null else null
+	Audio.play({"attraper": "prendre", "eparpiller": "chute", "refuser": "poser", "montrer": "prendre"}.get(event, event), at)  # (#281)
 	match event:
 		"prendre", "attraper":  # l'objet saute dans les mains
 			if p != null:
