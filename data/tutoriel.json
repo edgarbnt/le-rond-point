@@ -1,5 +1,5 @@
 {
-  "_description": "Le tutoriel (ticket #217) : la première fois, un guide pas à pas présente l'interface et fait faire la première étape du rond-point (distribuer les prospectus). Chaque étape : un texte ; « ui » : l'élément de l'interface désigné par une flèche (ephemeride, pense_bete, fiche, defi, carnet) ; « monde » : un repère au-dessus d'un endroit (banc, boite, habitant) ; « fin » : ce qui fait passer à la suite (bouger, suite : touche Entrée/E, prendre_projet, lire, boite, parler, remettre, carnet). Échap passe le tutoriel ; il ne revient pas (user://reglages.cfg).",
+  "_description": "Le tutoriel (ticket #217) : la première fois, un guide pas à pas présente l'interface et fait faire la première étape du rond-point (distribuer les prospectus). Chaque étape : un texte ; « ui » : l'élément de l'interface désigné par une flèche (ephemeride, pense_bete, fiche, defi, carnet) ; « monde » : un repère au-dessus d'un endroit (banc, boite, habitant) ; « fin » : ce qui fait passer à la suite (bouger, parler_secretaire : la conversation avec Brigitte est ouverte, suite : touche Entrée/E, prendre_projet, lire, boite, parler, remettre, carnet). Échap passe le tutoriel ; il ne revient pas (user://reglages.cfg). Ticket #261 : l'interface arrive avec les explications (écran propre, #260) ; la secrétaire donne la mission ; le carnet débloque la date et la fiche ; « secretaire » : repère sur Brigitte.",
   "etapes": [
     {
       "id": "bienvenue",
@@ -8,31 +8,17 @@
       "fin": "bouger"
     },
     {
-      "id": "ephemeride",
-      "titre": "L'éphéméride",
-      "texte": "La date et l'heure qui passe. Dessous : le guichet de la mairie, ouvert ou fermé. Les journées défilent : la nuit, les habitants rentrent chez eux.",
-      "ui": "ephemeride",
-      "fin": "suite"
+      "id": "accueil",
+      "titre": "La secrétaire de mairie",
+      "texte": "Brigitte, la secrétaire, vous attend à l'accueil de la mairie (la flèche). Approchez-vous et parlez-lui : [E].",
+      "monde": "secretaire",
+      "fin": "parler_secretaire"
     },
     {
       "id": "pense_bete",
       "titre": "Le pense-bête",
-      "texte": "Ce qu'il y a à faire aujourd'hui. Les cases se cochent toutes seules quand c'est fait.",
+      "texte": "Ce que Brigitte vous a noté : ce qu'il y a à faire. Les lignes se rayent toutes seules quand c'est fait.",
       "ui": "pense_bete",
-      "fin": "suite"
-    },
-    {
-      "id": "fiche",
-      "titre": "Budget et popularité",
-      "texte": "L'argent de la commune (le rond-point en coûte beaucoup) et ce que les habitants pensent de vous. Tout ce que vous faites les fait bouger.",
-      "ui": "fiche",
-      "fin": "suite"
-    },
-    {
-      "id": "defi",
-      "titre": "Le défi secret",
-      "texte": "Un petit défi rien que pour vous. Les autres joueurs ne le voient pas. Rien d'obligatoire.",
-      "ui": "defi",
       "fin": "suite"
     },
     {
@@ -56,13 +42,6 @@
       "fin": "boite"
     },
     {
-      "id": "parler",
-      "titre": "Les habitants",
-      "texte": "Parlez à un habitant : [E] devant lui, les mains vides. Il vous répond, et vous choisissez quoi dire. Ce que vous répondez compte !",
-      "monde": "habitant",
-      "fin": "parler"
-    },
-    {
       "id": "remettre",
       "titre": "Remettre en main propre",
       "texte": "Reprenez une feuille sur le banc et donnez-la à un habitant : [E] face à lui, la feuille en main.",
@@ -72,7 +51,7 @@
     {
       "id": "carnet",
       "titre": "Le carnet",
-      "texte": "Le carnet : vos quêtes, et ce que chaque habitant pense de vous. Ouvrez-le : [J].",
+      "texte": "Le carnet : vos quêtes, le budget, la popularité, et ce que chaque habitant pense de vous. Ouvrez-le : [J].",
       "ui": "carnet",
       "fin": "carnet"
     },

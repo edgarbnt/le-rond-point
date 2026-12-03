@@ -31,8 +31,20 @@ func test_ordre_stable_par_touche_et_quatre_lignes() -> String:
 		_a("prendre", "interact", 5), _a("viser", "throw", 3), _a("tamponner", "use", 2)])
 	if a.size() != InteractionsScript.MAX_LINES:
 		return "4 lignes au plus, obtenu %d" % a.size()
-	if a[0].key != "interact" or a[1].key != "use" or a[2].key != "drop":
-		return "l'ordre suit les touches (E, T, F, R, V), pas l'importance"
+	for i in range(1, a.size()):  # (les 4 plus importantes, puis rangées par touche)
+		if InteractionsScript.KEY_ORDER.find(a[i - 1].key) > InteractionsScript.KEY_ORDER.find(a[i].key):
+			return "l'ordre suit les touches (E, T, F, R, V), pas l'importance"
+	if a.map(func(x: InteractionAction) -> String: return x.id).has("poser"):
+		return "la moins importante (poser) part quand il y en a cinq"
+	return ""
+
+
+func test_au_dela_de_quatre_on_garde_les_plus_importantes() -> String:
+	var a: Array[InteractionAction] = InteractionsScript.resolve([_a("donner", "interact", 70), _a("parler", "interact", 60, "use"),
+		_a("poser", "drop", 20), _a("viser", "throw", 20), _a("lire", "examine", 40)])
+	var ids := a.map(func(x: InteractionAction) -> String: return x.id)
+	if not ids.has("lire") or ids.has("viser"):
+		return "« Lire » (40) passe avant « Lancer » (20) : %s" % [ids]
 	return ""
 
 

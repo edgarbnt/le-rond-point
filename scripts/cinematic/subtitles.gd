@@ -5,11 +5,11 @@ extends Control
 ## Ils entrent et sortent comme toute l'interface (UiMotion). Le lecteur de cinématique pilote leur temps (`elapsed`,
 ## `left`) : une capture au milieu d'une réplique est toujours la même.
 
-const TEXT_SIZE := 21
-const NAME_SIZE := 15
+const TEXT_SIZE := 27  ## (lisible de loin, sur une télé : retour du film du joueur virtuel, ticket #269)
+const NAME_SIZE := 18
 const LINE_GAP := 3.0
 const SIDE_RESERVE := 300.0  ## de chaque côté, la place de l'invite pour passer (pas de chevauchement)
-const MAX_WIDTH := 820.0
+const MAX_WIDTH := 980.0
 const NAME_COLOR := Color("f2c230")
 const TEXT_COLOR := Color("fbf8f0")
 

@@ -1,6 +1,41 @@
 {
- "_description": "Brigitte Fourneau (ticket #206) : la secrétaire générale qui a toujours raison ; la politesse, les piles de dossiers, la rivalité avec Nadia.",
+ "_description": "Brigitte Fourneau (ticket #206) : la secrétaire générale qui a toujours raison ; la politesse, les piles de dossiers, la rivalité avec Nadia. Ticket #261 : « brigitte_accueil » ouvre le tuto (la mission, puis le pense-bête).",
  "sujets": [
+  {
+   "id": "brigitte_accueil",
+   "habitants": [
+    "brigitte"
+   ],
+   "priorite": 50,
+   "si": {
+    "etapes": [
+     "idee"
+    ]
+   },
+   "dit": [
+    "Ah, vous voilà. Six semaines que vous êtes élus, et je n'ai toujours pas vu un seul dossier signé.",
+    "Le carrefour, tout le monde en parle. Alors on va faire un rond-point. Mais d'abord, il faut que le village le sache.",
+    "Les feuilles du projet sont sur le banc de la place. Une dans chaque boîte aux lettres jaune, et une ou deux en main propre. Je vous ai tout noté sur le pense-bête."
+   ],
+   "choix": [
+    {
+     "texte": "C'est parti, Brigitte !",
+     "ton": "flatte",
+     "reponse": "« C'est parti, Brigitte. » Vingt-trois ans que j'attends qu'un élu dise ça. Allez, allez.",
+     "effets": {
+      "sympathie": 3
+     }
+    },
+    {
+     "texte": "Et vous, vous ne pourriez pas les distribuer ?",
+     "ton": "esquive",
+     "reponse": "Moi, je tamponne. Vous, vous marchez. C'est ce qu'on appelle la démocratie.",
+     "effets": {
+      "confiance": -1
+     }
+    }
+   ]
+  },
   {
    "id": "brigitte_presentation",
    "habitants": [

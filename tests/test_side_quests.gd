@@ -21,7 +21,11 @@ const QUEST := {
 
 func test_declencheurs() -> String:
 	var ctx := {"joueurs": [Vector3(1, 0, 1)], "habitants": {"monique": Vector3(2, 0, 1)}, "heure": 13.2,
-		"sympathie": {"kevin": 45}, "evenement": "miaou"}
+		"sympathie": {"kevin": 45}, "evenement": "miaou", "parle_a": "monique"}
+	var near := ctx.duplicate()
+	near.erase("parle_a")
+	if SideScript.triggered({"type": "parler", "habitant": "monique"}, near):
+		return "passer à côté de Monique ne suffit pas : il faut lui parler (ticket #269)"
 	var checks := [
 		[{"type": "parler", "habitant": "monique"}, true],
 		[{"type": "parler", "habitant": "gerard"}, false],

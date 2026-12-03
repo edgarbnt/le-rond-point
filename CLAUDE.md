@@ -106,6 +106,11 @@ tools/godot.sh shot /chemin/capture.png --autowalk=3  # puis regarder l'image
 ```
 
 Options de capture (après le nom du fichier) : `--autowalk=SECONDES`, `--spawn=x,z`, `--yaw=RADIANS`, `--shot-at=SECONDES`.
-Pour tout changement visuel, faire une capture et la regarder avant de dire que c'est fait.
+Pour tout changement visuel, faire **2 ou 3 captures ciblées** et les regarder avant de dire que c'est fait.
+**Pas de série complète** (`captures` : plus d'une heure en rendu logiciel) : l'audit d'interface sans écran
+(`tools/godot.sh audit-interface`, aussi en CI) vérifie toutes les captures de référence ; le ressenti se juge sur le
+build que l'auteur joue en fin de chantier (décision de l'auteur, 02/12/2026).
+Une seule commande Godot lourde à la fois sur la machine ; une fusion de branche se fait dans une copie de travail à
+part (`git worktree`), jamais sous des tests qui tournent.
 Un nouvel écran ou une nouvelle mécanique visible : ajouter sa capture à `tools/captures.json`.
 Le rendu ici est logiciel et lent : juger le rendu sur la capture, pas la fluidité.

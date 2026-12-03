@@ -19,6 +19,9 @@ var logo: RoundaboutSign
 var folder: FolderPanel
 var _status: Label
 var _address: LineEdit
+var _solo: Button
+var _host: Button
+var _join: Button
 var _buttons: Array[Button] = []
 
 
@@ -41,8 +44,10 @@ func _ready() -> void:
 	col.add_child(_logo_row())
 	col.add_child(_spacer(6))
 	var solo := _button("Jouer seul", func() -> void: solo_requested.emit())
+	_solo = solo
 	col.add_child(solo)
 	var host := _button("Héberger une partie", func() -> void: host_requested.emit())
+	_host = host
 	col.add_child(host)
 	var resume: Button = null
 	if SaveGame.exists():  # une partie enregistrée : on la reprend (en hébergeant, les amis peuvent revenir)
@@ -64,6 +69,7 @@ func _ready() -> void:
 	_address.add_theme_stylebox_override("focus", _field(true))
 	row.add_child(_address)
 	var join := _button("Rejoindre", func() -> void: join_requested.emit(_address.text.strip_edges()))
+	_join = join
 	row.add_child(join)
 	col.add_child(row)
 	_status = _small(Net.last_message, RED, Fonts.typewriter(), 15)
@@ -107,10 +113,10 @@ func set_busy(busy: bool) -> void:
 ## Liste des contrôles atteignables, dans l'ordre de navigation (pour les tests).
 func focus_order() -> Array[Control]:
 	var out: Array[Control] = []
-	out.append(_buttons[0])
-	out.append(_buttons[1])
+	out.append(_solo)  # (par nom : « Reprendre » s'ajoute s'il y a une partie enregistrée, l'ordre des boutons change)
+	out.append(_host)
 	out.append(_address)
-	out.append(_buttons[2])
+	out.append(_join)
 	return out
 
 

@@ -137,8 +137,8 @@ func test_l_ouverture_se_joue_jusqu_au_bout_et_rend_la_main() -> String:
 		msg = "chaque sous-titre dit qui parle"
 	elif msg == "" and not bars_seen:
 		msg = "des bandes noires pendant la cinématique"
-	elif msg == "" and not fog_seen:
-		msg = "lundi 2 février, 7h52 : du brouillard"
+	elif msg == "" and fog_seen:
+		msg = "pas de brume ajoutée : elle délavait l'image (film du joueur virtuel, ticket #269)"
 	elif msg == "" and tree.root.get_viewport().get_camera_3d() != s["cam"]:
 		msg = "à la fin, la caméra du jeu revient"
 	elif msg == "" and not is_equal_approx(s["amb"].environment.fog_density, fog_before):

@@ -23,6 +23,8 @@ var cutaway: Node3D  ## murs de la mairie, abaissés quand on entre
 var roof: Node3D
 var facade: Node3D
 var room_labels: Array[Label3D] = []
+var _inside_local := false
+const ROOM_LABEL_REACH := 2.5  ## (mètres) un nom de pièce se lit à cette distance
 var house_mailboxes: Array[Vector3] = []  ## dessus des boîtes aux lettres des maisons (tracts, ticket #78)
 var mailbox_models: Array[Node3D] = []  ## les boîtes aux lettres elles-mêmes (elles sautent quand on y glisse un tract)
 var notice_boards: Array[Vector3] = []  ## pied des panneaux d'affichage devant la mairie
@@ -318,9 +320,30 @@ func set_inside(inside: bool) -> void:
 		_tween.tween_callback(func() -> void:
 			roof.visible = true
 			facade.visible = true)
+	_inside_local = inside
 	for l in room_labels:
 		l.visible = inside
+		l.modulate.a = 0.0  # chaque nom de pièce apparaît quand on s'en approche (_process)
+		l.outline_modulate.a = 0.0
 	get_tree().call_group("camera_rig", "set_indoor", inside)
+
+
+## Dans la mairie : le nom d'une pièce ne se lit que près d'elle (en fondu), pas tous à la fois (ticket #269 : le film
+## du joueur virtuel montrait cinq étiquettes, les bulles et la liste des actions en même temps).
+func _process(delta: float) -> void:
+	if not _inside_local:
+		return
+	var me: Node3D = null
+	for p in get_tree().get_nodes_in_group("player"):
+		if p is Player and (p as Player).is_local():
+			me = p
+	if me == null:
+		return
+	for l in room_labels:
+		var near := Vector2(l.global_position.x - me.global_position.x, l.global_position.z - me.global_position.z).length() < ROOM_LABEL_REACH
+		var a := move_toward(l.modulate.a, 1.0 if near else 0.0, delta / UiMotion.ENTER_TIME)
+		l.modulate.a = a
+		l.outline_modulate.a = a
 
 
 ## Le chevalet « FERMÉ » posé sur le comptoir, hors des horaires du guichet (ticket #199) : la mairie reste ouverte,
@@ -374,7 +397,7 @@ func _build_interior() -> void:
 	_furniture("drapeau_bureau", Vector3(2.85, 0, -8.6)).name = "Drapeau du maire"  # sur sa hampe, loin du mur
 	for info: Array in [["SECRÉTARIAT", Vector3(0, 1.9, -7.4)], ["SALLE DU CONSEIL", Vector3(-2.4, 1.9, -8.2)],
 			["BUREAU DU MAIRE", Vector3(2.4, 1.9, -8.4)], ["ORDINATEUR", Vector3(-1.0, 1.5, -5.2)], ["COURRIER", Vector3(1.35, 1.35, -6.9)]]:
-		var l := label(info[0], info[1], 40, Color.WHITE)
+		var l := label(info[0], info[1], 30, Color.WHITE)
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		l.no_depth_test = true
 		l.outline_size = 14

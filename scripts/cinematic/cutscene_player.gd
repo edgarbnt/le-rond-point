@@ -335,12 +335,15 @@ func _credits(e: Dictionary) -> Array:
 	return out
 
 
-## Les {clés} d'un texte : {date} (la date de l'évènement, décalée à la date réelle de la partie).
+## Les {clés} d'un texte : {date} (la date de l'évènement, décalée à la date réelle de la partie ; « avant_jours » : tant
+## de jours avant le jour de jeu, pour que « six semaines plus tard » tombe juste).
 func _format(text: String, e: Dictionary) -> String:
 	if text.contains("{date}"):
 		var d := str(e.get("date", ""))
 		var state := get_tree().get_first_node_in_group("etat_partie") as GameState
-		if state != null:
+		if state != null and e.has("avant_jours"):  # tant de jours avant le jour de jeu (« six semaines plus tard »)
+			d = GameState.shift_date(state.date, -int(e["avant_jours"]))
+		elif state != null:
 			d = state.story_date(d)
 		var long := GameState.long_date(d)
 		text = text.replace("{date}", long.left(1).to_upper() + long.substr(1))

@@ -122,13 +122,16 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 	if give_to >= 0 and QuestEngine.current() != null:
 		var doc_id := top.prop_id
 		var to := give_to
-		c.append(InteractionAction.make("donner", "Donner %s à %s" % [top.display_name(), _npc_name(give_to)], "interact", 70, "coeurs",
-			func() -> void: QuestEngine.current().request_give(doc_id, to)))
+		var give := InteractionAction.make("donner", "Donner %s à %s" % [top.display_name(), _npc_name(give_to)], "interact", 70, "coeurs",
+			func() -> void: QuestEngine.current().request_give(doc_id, to))
+		give.target = _village_npc(give_to)
+		c.append(give)
 	if talk_to >= 0:
 		var who := talk_to
 		var talk := InteractionAction.make("parler", Conversations.talk_label(_village_npc(talk_to)), "interact", 60, "bulle",
 			func() -> void: Conversations.current().request_talk(who))
 		talk.fallback_input = "use"  # (avec un document en main, E sert à le donner : on parle avec T)
+		talk.target = _village_npc(talk_to)
 		c.append(talk)
 	if front >= 0:
 		marked = _village_npc(front)
@@ -138,8 +141,10 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 		if target.kind == "chaise":
 			c.append(InteractionAction.make("s_asseoir", "S'asseoir", "interact", 50, "pop", func() -> void: props.request_sit(id)))
 		else:
-			c.append(InteractionAction.make("prendre", "Prendre " + target.display_name(), "interact", 65, "pop",
-				func() -> void: props.request_pick(id)))
+			var take := InteractionAction.make("prendre", "Prendre " + target.display_name(), "interact", 65, "pop",
+				func() -> void: props.request_pick(id))
+			take.target = target
+			c.append(take)
 		if marked == null:
 			marked = target
 	if Interface.shown_document() != null:

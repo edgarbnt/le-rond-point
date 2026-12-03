@@ -122,3 +122,22 @@ au-dessus d'elles (`UiAudit.obstacles`) : empilées, sinon la place libre la plu
 
 Les bugs sont des tickets GitHub avec l'étiquette `bug`. Un bug bloquant passe avant la suite du plan.
 Quand un bug est corrigé, on ajoute si possible un test qui l'aurait détecté.
+
+## Le joueur virtuel et le film d'une partie (ticket #269)
+
+Les tests vérifient le code ; le **joueur virtuel** vérifie ce que vit le joueur. Il joue la cinématique, le tuto et
+l'étape 1 du rond-point **comme un débutant** : il ne lit que ce qu'un joueur voit (étape du tuto et sa flèche,
+pense-bête, liste des actions, écran de conversation) et n'agit qu'en appuyant sur les touches que la liste affiche
+(vrais évènements de touche). Il se déplace par la grille des chemins (`scripts/core/nav_grid.gd`, A* sur les
+obstacles du village).
+
+- `--essai[=SECONDES]` : le lancer dans une partie (voir `scripts/core/playtest.gd`). Sans écran et à pas fixe, c'est
+  rapide (moins d'une minute) : `.tools/godot/… --headless --fixed-fps 10 --path . -- --solo --tutoriel --ecran-neuf
+  --sans-cinematique --essai=300`.
+- `tools/godot.sh film [dossier]` : la même partie, **filmée** en rendu complet logiciel (`.tools/film/partie.mp4`),
+  avec des planches d'images (une toutes les 5 s) à regarder, et le journal de la partie (`partie.txt`).
+- Son rapport (catégorie « essai », ligne `RAPPORT_ESSAI`) : durée de chaque étape, nombre de fois où il s'est
+  retrouvé bloqué, défauts d'interface vus pendant la partie (UiAudit toutes les 2 s).
+
+Ce qu'il a déjà trouvé (02/12/2026) : le E de « suite » du tuto faisait aussi l'action devant soi ; « Lire » disparaissait
+de la liste derrière « Lancer » et « Poser » ; une bulle passait un instant sur la fiche qui venait d'apparaître.
