@@ -274,7 +274,7 @@ case "$cmd" in
     out="$(realpath -m "${1:-$ROOT/.tools/film}")"; mkdir -p "$out"; rm -f "$out"/planche_*.png "$out"/image_*.png
     shift || true
     ensure_vulkan; xvfb-run -a -s "-screen 0 960x540x24" "$BIN" "${RENDER[@]}" --resolution 960x540 --fixed-fps 10 \
-      --write-movie "$out/partie.avi" --path "$ROOT" -- --solo --tutoriel --ecran-neuf --sans-cinematique --essai "$@" \
+      --write-movie "$out/partie.avi" --path "$ROOT" -- --solo --tutoriel --ecran-neuf --essai "$@" \
       >"$out/partie.txt" 2>&1 || true
     grep -E "\[essai\]|\[tutoriel\]|SCRIPT ERROR" "$out/partie.txt" | sed -E 's/^[0-9-]+ [0-9:.]+ //' | tail -40
     if [ -f "$out/partie.avi" ]; then

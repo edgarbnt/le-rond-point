@@ -64,6 +64,9 @@ func _physics_process(delta: float) -> void:
 		var f := DialogueFocus.current()
 		Log.info("essai", "à %.0f s : en (%.1f ; %.1f), commande %s, figé %s, conversation %s" % [_t, player.global_position.x,
 			player.global_position.z, player.forced_input, player.frozen, f != null and f.is_open()])
+	if player.frozen:  # cinématique : on regarde
+		player.forced_input = Vector2.ZERO
+		return
 	_decide += delta
 	if _decide < DECIDE_EVERY:
 		return
