@@ -299,6 +299,7 @@ func bubble_of(speaker: Node3D) -> SpeechBubble:
 func _close(b: SpeechBubble) -> void:
 	if is_instance_valid(b):
 		b.mouse_filter = Control.MOUSE_FILTER_IGNORE  # plus de clic sur une bulle qui part
+		UiAudit.mark(b, UiAudit.IGNORED)  # elle s'efface : la suivante peut prendre sa place (ticket #286)
 		UiMotion.leave(b, true, UiMotion.LEAVE_SLIDE * -1.0, true)
 
 

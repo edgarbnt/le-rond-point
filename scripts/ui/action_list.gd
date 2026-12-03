@@ -17,6 +17,7 @@ const PAD := Vector2(14, 7)
 const ROW_H := 32.0
 const GAP := 8.0
 const MARGIN := Vector2(26, 26)  ## distance au coin bas droit de l'écran
+const CLEARANCE := 20.0  ## l'écart avec un élément évité (les lignes sont un peu penchées)
 const MIN_ROW_W := 200.0  ## une ligne plus étroite que ça n'est plus lisible : la liste change de côté
 const MAX_WIDTH := 0.36  ## une ligne ne dépasse pas ce morceau de la largeur de l'écran (le texte s'abrège : « … »)
 const SLIDE := Vector2(0, 10)  ## une ligne arrive d'un peu plus bas (jamais hors de l'écran)
@@ -97,7 +98,7 @@ func _layout() -> void:
 	# bord droit) : alors en bas à gauche
 	var left := false
 	for r in blockers:
-		if r.end.x > right_edge - widest and right_edge - r.end.x - 12.0 < MIN_ROW_W:
+		if r.end.x > right_edge - widest and right_edge - r.end.x - CLEARANCE < MIN_ROW_W:
 			left = true
 	# la place : les lignes s'abrègent pour s'arrêter avant chaque élément de ce côté (« Dans les bras » au centre, la
 	# feuille ouverte ; l'essai du chapitre les voyait se chevaucher, ticket #286)
@@ -105,9 +106,9 @@ func _layout() -> void:
 	for r in blockers:
 		var free := 0.0
 		if not left and r.end.x > right_edge - widest:
-			free = right_edge - r.end.x - 12.0
+			free = right_edge - r.end.x - CLEARANCE
 		elif left and r.position.x < MARGIN.x + widest:
-			free = r.position.x - MARGIN.x - 12.0
+			free = r.position.x - MARGIN.x - CLEARANCE
 		else:
 			continue
 		free = maxf(free, MIN_ROW_W * 0.5)
