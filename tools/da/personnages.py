@@ -400,7 +400,7 @@ def chapeau(kind, a, head, r):
     return objs
 
 
-def paupiere(radius, at, cut, slope, m, parent):
+def paupiere(radius, at, cut, slope, m, parent, bas=False):
     """Une demi-sphère fermée : la sphère est coupée par le plan z = cut + slope·x (repère de l'œil), on garde le haut."""
     bpy.ops.mesh.primitive_uv_sphere_add(radius=radius, location=(0, 0, 0), segments=32, ring_count=16)
     o = bpy.context.object
@@ -408,6 +408,8 @@ def paupiere(radius, at, cut, slope, m, parent):
     bm = bmesh.new()
     bm.from_mesh(o.data)
     no = Vector((-slope, 0, 1)).normalized()
+    if bas:  # la paupière du bas : on garde ce qui est sous le plan
+        no = -no
     res = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, cut), plane_no=no,
                                  clear_inner=True)
     edges = [e for e in res["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
@@ -434,8 +436,22 @@ def visage(a, head, r, expr, skin_obj, hair_obj):
     lids = min(0.85, e["paupieres"] + a.get("paupieres", 0.0) * (0.0 if expr == "surpris" else 1.0))
     raise_, tilt = e["sourcils"]
     gx, gz = e["regard"]
+    targets = [o for o in (skin_obj, hair_obj) if o is not None]
+
+    def surf(x, z, objs=None):
+        best = None
+        for o in (objs or targets):
+            ok, loc, _n, _i = o.ray_cast(Vector((x, -2.0, z)), Vector((0, 1, 0)))
+            if ok and (best is None or loc.y < best):
+                best = loc.y
+        return best if best is not None else -r * 0.45
+
+    eye_fronts = []
     for k in (-1, 1):
-        ex, ey, ez = k * r * 0.34, -r * 0.8, r * 0.16
+        # l'œil est posé sur la surface réelle du visage (les métaballes rétrécissent le volume), enfoncé de moitié
+        ex, ez = k * r * 0.34, r * 0.16
+        ey = surf(ex, ez, [skin_obj]) + eye_r * 0.45
+        eye_fronts.append(ey - eye_r)
         boule("oeil", eye_r, (ex, ey, ez), white, head)
         pr = r * (0.07 if expr == "surpris" else 0.082)
         boule("pupille", pr, (ex * 0.95 + gx * r * 0.12, ey - eye_r * 0.86, ez - r * 0.01 + gz * r * 0.1), pup, head,
@@ -445,37 +461,34 @@ def visage(a, head, r, expr, skin_obj, hair_obj):
         cut = eye_r * (0.92 - 1.7 * lids)
         lt = tilt * 0.6 if expr != "hesitant" else -0.35
         paupiere(eye_r * 1.08, (ex, ey, ez), cut, k * lt, lid_m, head)
+        paupiere(eye_r * 1.07, (ex, ey, ez), -eye_r * 0.62, -k * 0.15, lid_m, head, bas=True)
         # le sourcil : épais et marqué (on le lit de loin)
         rz, tl = raise_, tilt
         if expr == "hesitant" and k == 1:  # l'hésitation : un sourcil monte, l'autre pas
             rz, tl = -0.02, 0.12
-        o = boule("sourcil", r * 0.15, (ex * 1.05, ey - r * 0.1, ez + r * (0.29 + rz)), brow_m, head, (2.0, 0.62, 0.62),
+        bz = ez + r * (0.29 + rz)
+        o = boule("sourcil", r * 0.15, (ex * 1.05, min(surf(ex * 1.05, bz, [skin_obj]), ey - eye_r * 0.5) + r * 0.02, bz), brow_m,
+                  head, (2.0, 0.62, 0.62),
                   (0, -k * tl, 0))
     # les lunettes
     lu = a.get("lunettes")
     if lu:
         m = lisse("2a2622", 0.3, 0.4)
-        if lu == "demi_lune":
+        if lu == "demi_lune":  # basses, on regarde par-dessus
+            gy = min(eye_fronts) - r * 0.03
             for k in (-1, 1):
-                anneau("lunette", r * 0.15, r * 0.025, (k * r * 0.2, -r * 1.2, -r * 0.03), m, head, (1.15, 1, 0.65),
+                anneau("lunette", r * 0.19, r * 0.026, (k * r * 0.32, gy, r * 0.02), m, head, (1.15, 1, 0.62),
                        (math.pi / 2, 0, 0))
-            tube("pont", (-r * 0.05, -r * 1.22, -r * 0.0), (r * 0.05, -r * 1.22, -r * 0.0), r * 0.018, m, head)
+                tube("branche", (k * r * 0.53, gy + r * 0.02, r * 0.04), (k * r * 0.86, gy + r * 0.5, r * 0.16), r * 0.018, m, head)
+            tube("pont", (-r * 0.11, gy - r * 0.03, r * 0.05), (r * 0.11, gy - r * 0.03, r * 0.05), r * 0.02, m, head)
         else:
             sc = (1.0, 1, 1.0) if lu == "rondes" else (1.18, 1, 0.82)
+            gy = min(eye_fronts) - r * 0.04
             for k in (-1, 1):
-                anneau("lunette", r * 0.25, r * 0.032, (k * r * 0.34, -r * 1.0, r * 0.16), m, head, sc, (math.pi / 2, 0, 0))
-                tube("branche", (k * r * 0.62, -r * 0.98, r * 0.18), (k * r * 0.9, -r * 0.2, r * 0.18), r * 0.02, m, head)
-            tube("pont", (-r * 0.1, -r * 1.04, r * 0.2), (r * 0.1, -r * 1.04, r * 0.2), r * 0.025, m, head)
+                anneau("lunette", r * 0.25, r * 0.032, (k * r * 0.34, gy, r * 0.16), m, head, sc, (math.pi / 2, 0, 0))
+                tube("branche", (k * r * 0.6, gy + r * 0.02, r * 0.18), (k * r * 0.88, gy + r * 0.55, r * 0.18), r * 0.02, m, head)
+            tube("pont", (-r * 0.1, gy - r * 0.02, r * 0.2), (r * 0.1, gy - r * 0.02, r * 0.2), r * 0.025, m, head)
     # la bouche : posée sur la surface (peau, barbe ou moustache), sous le nez
-    targets = [o for o in (skin_obj, hair_obj) if o is not None]
-
-    def surf(x, z):
-        best = None
-        for o in targets:
-            ok, loc, _n, _i = o.ray_cast(Vector((x, -2.0, z)), Vector((0, 1, 0)))
-            if ok and (best is None or loc.y < best):
-                best = loc.y
-        return best if best is not None else -r * 0.95
 
     mz = -r * (0.52 if a.get("moustache") else 0.47)
     if a.get("barbe"):
@@ -506,16 +519,16 @@ def tete(a, head, expr):
     skin.ell((0, -r * 0.25, -r * 0.45), r * 0.7, (0.9 + 0.1 * b, 0.95, 0.7))
     nez = a.get("nez", "rond")
     if nez == "rond":
-        skin.ell((0, -r * 0.95, -r * 0.08), r * 0.25, (0.85, 1.25, 0.9), 3.0)
+        skin.ell((0, -r * 0.6, -r * 0.08), r * 0.25, (0.85, 1.25, 0.9), 3.0)
     elif nez == "patate":
-        skin.ell((0, -r * 0.98, -r * 0.12), r * 0.31, (0.95, 1.25, 0.95), 3.0)
+        skin.ell((0, -r * 0.6, -r * 0.12), r * 0.31, (0.95, 1.2, 0.95), 3.0)
     elif nez == "long":
-        skin.ell((0, -r * 1.02, -r * 0.06), r * 0.22, (0.72, 1.9, 0.85), 3.0)
+        skin.ell((0, -r * 0.7, -r * 0.06), r * 0.22, (0.72, 1.8, 0.85), 3.0)
     elif nez == "pointu":
-        skin.ell((0, -r * 1.0, -r * 0.02), r * 0.2, (0.62, 1.8, 0.8), 4.0)
+        skin.ell((0, -r * 0.68, -r * 0.02), r * 0.21, (0.65, 1.7, 0.8), 3.0)
     elif nez == "crochu":
-        skin.ell((0, -r * 0.92, r * 0.02), r * 0.2, (0.6, 1.3, 1.1), 3.0)
-        skin.ell((0, -r * 1.12, -r * 0.12), r * 0.17, (0.75, 1.1, 1.0), 3.0)
+        skin.ell((0, -r * 0.58, r * 0.02), r * 0.21, (0.6, 1.3, 1.1), 3.0)
+        skin.ell((0, -r * 0.8, -r * 0.12), r * 0.18, (0.75, 1.1, 1.0), 3.0)
     for k in (-1, 1):
         skin.ell((k * r * 0.92, 0.02, 0), r * 0.2, (0.45, 0.8, 1.15), 3.0)
     hair = mq.Blob("cheveux", poil(a["cheveux"]), head)
@@ -523,15 +536,15 @@ def tete(a, head, expr):
     mo = a.get("moustache")
     if mo == "brosse":
         for k in (-1, 1):
-            hair.ell((k * r * 0.28, -r * 0.98, -r * 0.36), r * 0.28, (1.5, 0.6, 0.5), 3.0)
+            hair.ell((k * r * 0.26, -r * 0.6, -r * 0.36), r * 0.28, (1.5, 0.6, 0.5), 3.0)
     elif mo == "fine":
         for k in (-1, 1):
-            hair.ell((k * r * 0.24, -r * 1.0, -r * 0.34), r * 0.2, (1.7, 0.5, 0.38), 3.0)
+            hair.ell((k * r * 0.22, -r * 0.62, -r * 0.34), r * 0.2, (1.7, 0.5, 0.38), 3.0)
     if a.get("barbe"):
-        hair.ell((0, -r * 0.45, -r * 0.62), r * 0.55, (1.15, 0.85, 0.75))
+        hair.ell((0, -r * 0.3, -r * 0.62), r * 0.55, (1.15, 0.85, 0.75))
         for k in (-1, 1):
             hair.ell((k * r * 0.6, -r * 0.2, -r * 0.35), r * 0.35, (0.6, 1.0, 1.2))
-            hair.ell((k * r * 0.26, -r * 0.98, -r * 0.34), r * 0.24, (1.5, 0.6, 0.5), 3.0)
+            hair.ell((k * r * 0.24, -r * 0.6, -r * 0.34), r * 0.24, (1.5, 0.6, 0.5), 3.0)
     meshes = realiser([o for o in head.children if o.type == "META"])
     skin_o = next(o for o in meshes if "tete" in o.name)
     hair_o = next((o for o in meshes if "cheveux" in o.name), None)
