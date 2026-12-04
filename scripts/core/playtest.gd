@@ -811,8 +811,8 @@ var _convince_since := {}  ## conseiller -> quand il a commencé à le convaincr
 var _convince_given_up := {}
 var _convince_for := ""
 var _convince_sheet_since := 0.0
-const CONVINCE_LIMIT := 60.0  ## un conseiller qu'on n'arrive pas à convaincre : on passe au vote (90 s : la moitié du
-## seuil sans progrès, ticket #311)
+const CONVINCE_LIMIT := 40.0  ## un conseiller qu'on n'arrive pas à convaincre : on passe au vote (90 s : la moitié du
+## seuil sans progrès, ticket #311 ; 60 : Gérard, assis dans le coin de la ramette, en coûtait encore autant, #321)
 const SHEET_LIMIT := 30.0  ## pour atteindre la feuille qui le convaincra
 
 
