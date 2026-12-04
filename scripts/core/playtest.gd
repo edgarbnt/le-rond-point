@@ -1016,8 +1016,9 @@ func _main_action() -> InteractionAction:
 			continue
 		if a.id == "glisser" and not _top_is_step_document():  # (il postait le projet au lieu de la convocation)
 			continue
-		if a.id == "donner" and not _side_titles.has(_goal_label) and not _top_is_step_document():
-			continue  # (il tendait une chemise orange à tout le village au lieu du projet : 137 s, essai du 03/12)
+		if a.id == "donner" and not _side_titles.has(_goal_label) and not _top_is_main_document():
+			continue  # (il tendait une chemise orange à tout le village au lieu du projet : 137 s, essai du 03/12 ; et
+			# à l'étape « soutien », qui n'attend aucun document, au lieu de parler : 131 s, CI du 04/12)
 		if a.id == "donner" and _side_titles.has(_goal_label) and _top_is_main_document():
 			continue  # (il donnait la convocation à Kévin pour la fête du village, essai du 04/12)
 		if best == null or _score(a) > _score(best):
