@@ -52,6 +52,23 @@ le conseil (#288), la fête (#289), les ellipses et accélérés du chantier (#2
 | Chantier | Poser la première pierre | Guider l'engin | Les autorisations | Conduire l'engin |
 | Inauguration | Couper le ruban | Le discours d'avant | Le carton d'invitation | La première voiture |
 
+### Comment c'est construit (#295)
+
+Un moment est un **poste réservé à un rôle** (le mécanisme des quêtes secondaires : un endroit, un texte, un geste,
+souvent une réplique, un décor qui reste), regroupé par étape dans une **quête de moments**
+(`data/quetes/moments_<étape>.json`, `"moments": true`) découverte quand le rond-point arrive à cette étape. Quand
+l'étape a son mécanisme propre (le stand de la fête, guider l'engin), la quête de moments n'en double pas : elle
+l'annonce.
+
+- **Annoncé à chacun** : au début de l'étape, chaque joueur lit **son** moment (« Votre moment : présider la séance »),
+  une notification à son nom ; la carte et le carnet le montrent comme une cible de quête.
+- **Jamais bloquant** : aucun moment n'est un objectif du rond-point. Quand l'étape passe, sa quête de moments se
+  range sans bruit (ni « quête ratée », ni rappel) ; un moment manqué est simplement manqué.
+- **Les rôles cumulés** : en solo ou à deux, on a plusieurs rôles (`Roster.roles_of`) ; on a donc plusieurs moments
+  par étape, tous à soi.
+- **Une récompense visible** : une réplique ou une réaction, un décor qui reste (le procès-verbal tamponné, la
+  première pierre), parfois un peu de popularité ; le bilan compte les moments vécus par joueur.
+
 ## La fête du village (#289)
 
 L'étape « Financer » se joue à la fête : la quête de la fête (`data/quetes/fete_du_village.json`) se découvre dès
@@ -163,6 +180,8 @@ règles :
   d'une fois toutes les 3 minutes (le régulateur d'attention, `10-attention.md` : une rumeur de temps en temps est
   voulue ; ce qui répond à un progrès ou à un indice ne compte pas).
 - Chaque scène se joue jusqu'au bout (adoptée et rejetée pour le conseil).
+- Moments par rôle : à 1, 2, 3 et 4 joueurs, chaque joueur a au moins un moment par étape (d'après ses rôles), chaque
+  moment est faisable par lui seul ; une étape qui passe range sa quête de moments sans bloquer.
 - Le joueur virtuel passe la porte de la mairie jusqu'aux places du conseil ; un chemin n'arrive jamais derrière un
   mur ; il renonce à une cible où il ne se rapproche plus (`test_essai_porte`, `test_essai_degage`).
 - Le carrefour : file visible depuis la place à 8 h avant le projet ; déviation pendant le chantier ; aucune file
