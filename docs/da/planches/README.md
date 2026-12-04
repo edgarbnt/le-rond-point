@@ -119,3 +119,8 @@ Chaque question a une recommandation ; « OK » valide la recommandation.
     avec #317) ; à valider au build.*
 11. **La hauteur des étages** : les planches gardent celle de la maquette (2,8 m par étage, deux ou trois étages) ; le
     jeu actuel a des maisons basses (2,3 m de mur). *Recommandation : la maquette, à faire avec #317.*
+12. **La caricature des visages** : la nouvelle fabrique (essai validé sur le maire) donne des yeux un peu plus sages
+    que la maquette (des boules moins grosses), pour que rien ne flotte et que les lunettes se posent bien.
+    *Recommandation : garder ce dosage ; on pourra grossir les yeux au build si les humeurs se lisent mal de loin.*
+13. **Les vitrines le soir** (planche 10) : allumées, elles deviennent presque blanches. *Recommandation : une lumière
+    plus chaude et plus douce derrière les vitrines, réglée avec la lumière du soir (#317) ; pas de reprise ici.*

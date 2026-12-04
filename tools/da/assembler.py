@@ -178,7 +178,9 @@ def planche_silhouettes():
     ids = ROLES + HABITANTS
     sil = silhouette(al)
     p.image(sil, tag="EN NOIR")
-    p.add(*noms_sous(ids, W, len(ids)))
+    courts = ["Le maire", "L'adjoint", "La secrétaire", "L'agent", "Gérard", "Monique", "Nadia", "Jean-Pierre",
+              "Sylvie", "Kévin", "Bernard", "Calculo"]  # (les noms entiers se chevauchaient)
+    p.add(*noms_sous(ids, W, len(ids), courts))
     p.image(col, tag="EN COULEUR (mêmes poses)")
     p.text(["Ce qui fait la silhouette : le couvre-chef (béret, feutre, paille, casquettes), la coiffure (permanente, chignon, épis,",
             "carré), l'objet tenu (fontaine, fourche, pelle, canne, skate, baguettes, plan, dossier, tablette) et le geste (bras croisés,",
