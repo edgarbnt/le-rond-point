@@ -64,6 +64,7 @@ Huit quêtes, au niveau de l'étape 1 : découverte en parlant (sur E), cible su
 plusieurs, récompense visible (un habitant de plus pour le projet, de l'argent, un objet), une fin drôle.
 Les huit : chat de Monique, poules de Sylvie, café de Jean-Pierre, registre perdu, statue du fondateur, mariage de
 Kévin, nids-de-poule, cloche de 13 h 12. Les autres restent dans le jeu, sans être mises en avant.
+Fait pour les quatre premières (#293) : `tests/test_quetes_secondaires.gd` vérifie ces critères.
 
 ## Tests
 

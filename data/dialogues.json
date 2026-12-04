@@ -224,7 +224,8 @@
     },
     "chat_monique_merci": {
       "lignes": [
-        "Pompon ! Mon petit Pompon ! Je vous revaudrai ça, je vous le jure."
+        "Pompon ! Mon petit Pompon ! Je vous revaudrai ça, je vous le jure.",
+        "Pompon, dis merci à ces messieurs-dames. … Il ne dira pas merci. C'est un chat."
       ]
     },
     "nids_bernard_plainte": {
@@ -354,6 +355,16 @@
     "cafe_commande": {
       "lignes": [
         "Deux cafés, s'il vous plaît ! Dont un pour l'opposition."
+      ]
+    },
+    "chat_pompon_attrape": {
+      "lignes": [
+        "Pompon se laisse attraper. Puis il griffe. Puis il ronronne."
+      ]
+    },
+    "cafe_trinque": {
+      "lignes": [
+        "À la santé du rond-point ! … Enfin, à la vôtre. Le rond-point, je suis contre."
       ]
     },
     "cafe_jean_pierre_merci": {

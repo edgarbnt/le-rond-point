@@ -1,5 +1,5 @@
 {
-  "_description": "Quête secondaire (ticket #128, fiche 12) : Pompon, le chat de Monique Clocher, est coincé sur le toit de la maison à l'ouest de la mairie. On l'aide avec l'échelle de l'agent, puis on le lui rapporte. Récompense (ticket #174) : 5 000 € au budget communal.",
+  "_description": "Quête secondaire (ticket #128, fiche 12) : Pompon, le chat de Monique Clocher, est coincé sur le toit de la maison à l'ouest de la mairie. On l'aide avec l'échelle de l'agent, puis on le lui rapporte. Récompense (ticket #174) : 5 000 € au budget communal. Ticket #293 : on tient l'échelle à deux pour attraper Pompon (en solo, on y arrive, plus lentement).",
   "id": "chat_monique",
   "titre": "Le chat de Mme Clocher",
   "secondaire": true,
@@ -49,6 +49,46 @@
               -5.4
             ],
             "rayon": 2.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "grimper",
+      "titre": "Attraper Pompon",
+      "postes": [
+        {
+          "id": "grimper",
+          "position": [
+            -10.0,
+            -5.4
+          ],
+          "texte": "Monter à l'échelle (à deux : un qui tient, un qui grimpe)",
+          "une_fois": true,
+          "evenement": "pompon_attrape",
+          "dire": {
+            "pnj": "",
+            "replique": "chat_pompon_attrape"
+          },
+          "geste": {
+            "type": "maintenir",
+            "zone": [
+              0.6,
+              0.85
+            ],
+            "duree": 2.5
+          },
+          "rate": "L'échelle a glissé. Pompon vous regarde, l'air déçu.",
+          "a_deux": true
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "attrape",
+          "texte": "Monter à l'échelle et attraper Pompon (à deux, c'est plus sûr)",
+          "condition": {
+            "type": "evenement",
+            "nom": "pompon_attrape"
           }
         }
       ],

@@ -119,6 +119,10 @@
         {
           "id": "oeufs",
           "texte": "Parler à Sylvie : que faire de tous ces œufs ?",
+          "cibles": {
+            "type": "pnj",
+            "habitant": "sylvie"
+          },
           "condition": {
             "type": "evenement",
             "nom": "poules_oeufs"
