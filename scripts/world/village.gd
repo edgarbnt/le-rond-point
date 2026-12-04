@@ -408,13 +408,14 @@ func _build_interior() -> void:
 	prop_floor(Vector3(1.6, 0.05, 0.5), Vector3(0.3, 0.975 + gap, -6.85))  # les chemises (data/objets.json) se posent sur le comptoir
 	_closed_sign(gap)
 	_build_mail_trays()
-	# ordinateur (la plateforme en ligne)
-	_solid(Vector3(0.55, 0.75, 0.85), Vector3(-0.97, 0.375, -5.2))
-	_furniture("bureau_ordinateur", Vector3(-0.97, 0, -5.2))
-	prop_floor(Vector3(0.55, 0.02, 0.85), Vector3(-0.97, 0.74, -5.2))  # un document posé ici est déposé en ligne (Mail)
+	# ordinateur (la plateforme en ligne), contre la façade : à -5,2, il ne laissait que 67 cm pour entrer dans la salle
+	# du conseil (essai du chapitre, 04/12)
+	_solid(Vector3(0.55, 0.75, 0.85), Vector3(-0.97, 0.375, -4.7))
+	_furniture("bureau_ordinateur", Vector3(-0.97, 0, -4.7))
+	prop_floor(Vector3(0.55, 0.02, 0.85), Vector3(-0.97, 0.74, -4.7))  # un document posé ici est déposé en ligne (Mail)
 	var screen_y := 0.75 + 0.17 + 0.02  # (au-dessus du clavier : sur son petit pied)  # l'écran posé sur le bureau, la dalle contre sa face avant
-	box(Vector3(0.06, 0.34, 0.5), Vector3(-1.1, screen_y, -5.2), Color("2a2f3a"))
-	computer = box(Vector3(0.03, 0.28, 0.44), Vector3(-1.07 + 0.015 + gap, screen_y, -5.2), Color("8fc4e8"))
+	box(Vector3(0.06, 0.34, 0.5), Vector3(-1.1, screen_y, -4.7), Color("2a2f3a"))
+	computer = box(Vector3(0.03, 0.28, 0.44), Vector3(-1.07 + 0.015 + gap, screen_y, -4.7), Color("8fc4e8"))
 	# salle du conseil
 	_solid(Vector3(0.8, 0.72, 1.8), Vector3(-2.4, 0.36, -7.25))  # on en fait le tour (ticket #178)
 	_furniture("table_conseil", Vector3(-2.4, 0, -7.25))
@@ -427,7 +428,7 @@ func _build_interior() -> void:
 	npc("maire", Vector3(2.4, 0, -8.15), 0.0, Color("2f3a5c"), Color("c9c2b8"), {"sash": true, "pants": Color("2f3a5c"), "hair_style": "sides"})
 	_furniture("drapeau_bureau", Vector3(2.85, 0, -8.6)).name = "Drapeau du maire"  # sur sa hampe, loin du mur
 	for info: Array in [["SECRÉTARIAT", Vector3(0, 1.9, -7.4)], ["SALLE DU CONSEIL", Vector3(-2.4, 1.9, -8.2)],
-			["BUREAU DU MAIRE", Vector3(2.4, 1.9, -8.4)], ["ORDINATEUR", Vector3(-1.0, 1.5, -5.2)], ["COURRIER", Vector3(1.35, 1.35, -6.9)]]:
+			["BUREAU DU MAIRE", Vector3(2.4, 1.9, -8.4)], ["ORDINATEUR", Vector3(-1.0, 1.5, -4.7)], ["COURRIER", Vector3(1.35, 1.35, -6.9)]]:
 		var l := label(info[0], info[1], 30, Color.WHITE)
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		l.no_depth_test = true

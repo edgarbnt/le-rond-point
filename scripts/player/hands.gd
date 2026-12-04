@@ -10,6 +10,10 @@ extends Node
 
 const PANIC_TIME := 1.2  ## secondes de panique quand la pile tombe
 const GIVE_REACH := 1.8  ## distance pour remettre un document à un PNJ (par-dessus un comptoir)
+## distance pour parler à un habitant : par-dessus la table du conseil, Gérard et Nadia (au fond) sont à 1,9 m de la
+## place libre la plus proche ; à 1,8 m, personne ne pouvait leur parler (essai du chapitre, 04/12)
+const TALK_REACH := 2.2
+const SIGHT_HEIGHT := 1.2  ## hauteur du regard : au-dessus des tables, comptoirs et bureaux ; sous les murs
 
 var player: Player
 var target: Prop  ## objet que le joueur local prendrait en appuyant sur la touche d'action
@@ -105,7 +109,9 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 	_pick_target(props)
 	var front := _npc_in_front() if not seated else -1
 	post_to = _mailbox_near(stack) if not seated else -1
-	give_to = front if not stack.is_empty() and stack.back().is_document() else -1
+	var near_enough: bool = front >= 0 and Vector2(_village_npc(front).global_position.x - player.global_position.x,
+		_village_npc(front).global_position.z - player.global_position.z).length() < GIVE_REACH  # (on parle de plus loin)
+	give_to = front if near_enough and not stack.is_empty() and stack.back().is_document() else -1
 	talk_to = front if Conversations.current() != null and Conversations.can_talk(_village_npc(front)) else -1
 	var marked: Node3D = null
 	var marked_name := ""
@@ -309,7 +315,6 @@ func _village_npc(i: int) -> PersonModel:
 	return village.all_npcs[i] if village != null and i >= 0 and i < village.all_npcs.size() else null
 
 
-## Le PNJ le plus proche devant le joueur (indice dans Village.all_npcs), ou -1.
 ## La boîte aux lettres d'une maison à portée, si l'on tient en haut de la pile un document à distribuer : son indice.
 func _mailbox_near(stack: Array[Prop]) -> int:
 	if stack.is_empty() or not (stack.back() as Prop).doc_type in Mail.DISTRIBUTED:
@@ -332,27 +337,66 @@ func _npc_name(i: int) -> String:
 	return header.get_slice(" · ", 0) if header != "" else "cet habitant"
 
 
+## L'habitant que le joueur regarde, à portée de voix : parmi ceux qui sont devant lui (et pas derrière un mur), celui
+## qui est le plus dans l'axe de son regard, la distance départageant les autres. (Le plus proche gagnait : à la table
+## du conseil, Monique cachait Gérard, assis juste derrière.)
 func _npc_in_front() -> int:
 	var village := get_tree().get_first_node_in_group("village") as Village
 	if village == null:
 		return -1
 	var fwd := player.forward()
 	var best := -1
-	var best_d := GIVE_REACH
-	var prev_d := -1.0
+	var best_s := INF
+	var prev_s := -1.0
 	for i in village.all_npcs.size():
 		var to := village.all_npcs[i].global_position - player.global_position
 		to.y = 0.0
 		var d := to.length()
-		if d < GIVE_REACH and d > 0.01 and i == _front and fwd.dot(to / d) > 0.3:
-			prev_d = d  # celui qu'on regardait : gardé un peu plus largement (hystérésis, ticket #258)
-		if d < best_d and d > 0.01 and fwd.dot(to / d) > 0.5:  # un PNJ qui a un rôle, ou un habitant (ticket #78)
+		if d >= TALK_REACH or d < 0.01:
+			continue
+		var dot := fwd.dot(to / d)
+		if dot <= 0.3 or not in_sight(player, village.all_npcs[i].global_position):
+			continue
+		var s := front_score(dot, d)
+		if i == _front:
+			prev_s = s  # celui qu'on regardait : gardé un peu plus largement (hystérésis, ticket #258)
+		if dot > 0.5 and s < best_s:  # un PNJ qui a un rôle, ou un habitant (ticket #78)
 			best = i
-			best_d = d
-	if best != _front and Interactions.keep_target(prev_d, best_d if best >= 0 else -1.0):
+			best_s = s
+	if best != _front and Interactions.keep_target(prev_s, best_s if best >= 0 else -1.0):
 		return _front
 	_front = best
 	return best
+
+
+## Le score d'un habitant devant soi (plus petit : mieux) : l'écart à l'axe du regard d'abord, la distance ensuite.
+static func front_score(dot: float, distance: float) -> float:
+	return (1.0 - dot) + 0.05 * distance
+
+
+## Rien de haut (un mur, une cloison) entre le joueur et ce point, à hauteur de regard : les habitants, les objets et
+## les meubles bas (tables, comptoirs) ne cachent personne. (On parlait à Nadia à travers la cloison du conseil.)
+static func in_sight(from: Node3D, at: Vector3) -> bool:
+	return sight_clear(from.get_world_3d().direct_space_state, from.global_position, at)
+
+
+## (la même chose entre deux points quelconques : le joueur virtuel choisit d'où parler)
+static func sight_clear(space: PhysicsDirectSpaceState3D, from: Vector3, at: Vector3) -> bool:
+	var a := Vector3(from.x, SIGHT_HEIGHT, from.z)
+	var b := Vector3(at.x, SIGHT_HEIGHT, at.z)
+	var q := PhysicsRayQueryParameters3D.create(a, b)
+	q.collide_with_areas = false
+	var skip: Array[RID] = []
+	for _k in 8:
+		q.exclude = skip
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			return true
+		var c := hit["collider"] as Object
+		if c is StaticBody3D and not c is AnimatableBody3D and not (c as Node).is_in_group("obstacle_pnj"):
+			return false
+		skip.append(hit["rid"] as RID)
+	return true
 
 
 # ---------------------------------------------------------------- lancer (ticket #28)
