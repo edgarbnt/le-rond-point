@@ -804,7 +804,7 @@ func _solid_local(b: Building, size: Vector3, local: Vector3) -> void:
 
 
 ## Un chemin de pierre posé sur le sol, de la porte (`door` : le pied de la façade) jusqu'à z = `to_z`.
-func _path(door: Vector3, to_z: float, width := 1.36) -> void:
+func _path(door: Vector3, to_z: float, width := Proportions.DOOR_WIDTH - 0.04) -> void:  # (entre les piédroits)
 	var gap := HouseStyle.GAP
 	var from_z := door.z + gap * signf(to_z - door.z)
 	var p := box(Vector3(width, 0.04, absf(to_z - from_z)), Vector3(door.x, 0.02, (from_z + to_z) / 2.0), Palette.STONE)
