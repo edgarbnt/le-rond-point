@@ -552,6 +552,16 @@
         "Le rond-point est inauguré ! La fête est ouverte. Et on tourne autour, en chantant !"
       ]
     },
+    "inauguration_discours": {
+      "lignes": [
+        "Mesdames, messieurs, chers automobilistes… Ce carrefour avait un STOP. Il a désormais un destin."
+      ]
+    },
+    "inauguration_boudeur": {
+      "lignes": [
+        "Moi, je tournerai dans l'autre sens. Par principe."
+      ]
+    },
     "souvenir_envoye_bouler": {
       "au_choix": true,
       "lignes": [

@@ -1,0 +1,45 @@
+{
+  "_description": "Le bilan de fin de chapitre (ticket #292 ; docs/systemes/11-le-chapitre.md, fiche 11) : un rapport d'observations définitives, façon chambre des comptes inventée. Construit par ChapterSummary (scripts/core/chapter_summary.gd) d'après la partie : la note (sur 20, au demi-point) part de « base » et ajoute ou retire selon les « criteres » (popularité, fontaine, budget restant, documents perdus, chutes) ; la « mention » est la première dont « note_min » est atteinte ; les « observations » donnent une phrase par critère ({n}, {budget}, {pop} remplacés). Trophées : ceux de data/trophees.json mérités (dans l'ordre du fichier, 3 au plus) ; un joueur qui n'en a aucun reçoit le « secours » du compteur où il a fait le plus, sinon le dernier (« compteur » absent).",
+  "titre": "Rapport d'observations définitives",
+  "organisme": "Chambre intercommunale des comptes ronds",
+  "objet": "Objet : aménagement d'un giratoire au carrefour de la RD 12 et de la VC 3",
+  "tampon": "CHAPITRE CLOS",
+  "base": 11.0,
+  "criteres": {
+    "popularite_par_10": 0.6,
+    "fontaine": 1.5,
+    "budget_positif": 1.0,
+    "document_perdu": -0.25,
+    "documents_perdus_max": -3.0,
+    "chute": -0.1,
+    "chutes_max": -2.0
+  },
+  "mentions": [
+    {"note_min": 18.0, "texte": "Gestion exemplaire (la chambre est perplexe)"},
+    {"note_min": 15.0, "texte": "Gestion satisfaisante, rond compris"},
+    {"note_min": 12.0, "texte": "Rond, mais perfectible"},
+    {"note_min": 8.0, "texte": "Gestion créative"},
+    {"note_min": 0.0, "texte": "Mise sous tutelle recommandée (avec bienveillance)"}
+  ],
+  "observations": {
+    "popularite_haute": "La population exprime une satisfaction mesurée ({pop} %). Elle a même applaudi.",
+    "popularite_basse": "La population reste à convaincre ({pop} %). Elle a tout de même applaudi, par politesse.",
+    "fontaine": "La fontaine de Mme Clocher fonctionne. Personne ne sait d'où vient l'eau.",
+    "massif": "Un massif de fleurs remplace la fontaine promise. Mme Clocher en prend acte, par écrit.",
+    "budget": "Budget communal restant : {budget}. La chambre ne demandera pas où est passé le reste.",
+    "documents_perdus": "{n} documents ont disparu en cours de procédure. La chambre renonce à les chercher.",
+    "aucun_document_perdu": "Aucun document perdu. La chambre, inquiète, demande une contre-expertise.",
+    "chutes": "{n} chutes d'agents municipaux ont été constatées, toutes sans arrêt de travail.",
+    "aucune_chute": "Aucune chute constatée. Le chantier était-il vraiment ouvert ?"
+  },
+  "secours": [
+    {"compteur": "lancers", "nom": "Bras armé de la République", "condition": "A lancé {n} choses qui ne devaient pas l'être"},
+    {"compteur": "tampon_documents", "nom": "Main de fer, encre bleue", "condition": "A tamponné {n} documents"},
+    {"compteur": "piles_tombees", "nom": "Architecte des piles", "condition": "A fait tomber {n} piles de dossiers"},
+    {"compteur": "emote_applaudir", "nom": "Public idéal", "condition": "A applaudi {n} fois"},
+    {"compteur": "emote_raler", "nom": "Râleur assermenté", "condition": "A râlé {n} fois, toujours à raison"},
+    {"compteur": "distance_chaise", "nom": "Pilote de bureau", "condition": "A parcouru {n} m en chaise à roulettes"},
+    {"compteur": "chutes", "nom": "Gravité municipale", "condition": "Est tombé {n} fois"},
+    {"nom": "Témoin de l'histoire", "condition": "Était là du début à la fin. C'est déjà beaucoup."}
+  ]
+}

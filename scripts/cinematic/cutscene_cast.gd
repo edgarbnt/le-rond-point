@@ -98,14 +98,17 @@ func advance(who: Variant, distance: float, start: float, length: float, curve :
 
 
 ## Fait aller jusqu'à ce point.
-func go_to(who: Variant, to: Vector3, start: float, length: float, curve := "douce") -> void:
+## `turn` : il se tourne dans le sens de la marche (la première voiture qui fait le tour du rond-point, ticket #291).
+func go_to(who: Variant, to: Vector3, start: float, length: float, curve := "douce", turn := false) -> void:
 	for n in resolve(who):
-		_move(n, to, start, length, curve)
+		_move(n, to, start, length, curve, turn)
 
 
-func _move(n: Node3D, to: Vector3, start: float, length: float, curve: String) -> void:
+func _move(n: Node3D, to: Vector3, start: float, length: float, curve: String, turn := false) -> void:
+	var from := n.position
 	_moves = _moves.filter(func(m: Dictionary) -> bool: return m["node"] != n)  # le nouveau mouvement remplace l'ancien
-	_moves.append({"node": n, "from": n.position, "to": to, "start": start, "length": maxf(length, 0.001), "curve": curve})
+	_moves.append({"node": n, "from": from, "to": to, "start": start, "length": maxf(length, 0.001), "curve": curve,
+		"turn": turn})
 
 
 ## Une personne se tourne vers un acteur (« devant » : reprend sa place) ; une voiture ne se tourne pas.
@@ -191,6 +194,9 @@ func update(t: float) -> void:
 			continue
 		var k := (t - float(m["start"])) / float(m["length"])
 		n.position = (m["from"] as Vector3).lerp(m["to"], CutsceneData.ease(str(m["curve"]), k))
+		var dir: Vector3 = (m["to"] as Vector3) - (m["from"] as Vector3)
+		if bool(m.get("turn", false)) and Vector2(dir.x, dir.z).length() > 0.01:
+			n.rotation.y = atan2(dir.x, dir.z) if n is PersonModel else atan2(-dir.x, -dir.z)
 		if k >= 1.0:
 			done.append(m)
 		_show_if_inside(n)

@@ -85,11 +85,41 @@ La première phase n'a pas d'accéléré ; la dernière n'a que le sien, juste a
 la phase va deux fois plus vite (`aide` dans `data/chantier.json`) ; tout le monde lit qui guide. Les bordures se
 portent à plusieurs depuis le Q2 (chacun la sienne) ; les moments propres à chaque rôle viennent avec #295.
 
+## L'inauguration mise en scène (#291)
+
+Quand un joueur coupe le ruban, la scène `inauguration` se joue chez tout le monde (une quarantaine de secondes,
+`data/cinematiques/inauguration.json`, complétée par `InaugurationCutscene` d'après l'avis de chaque habitant et les
+rôles de la partie), **puis** le bilan.
+
+| Plan | Ce qu'on voit, ce qu'on entend |
+|---|---|
+| Arrivée | Le rond-point fini, ruban tendu ; tout le village des deux côtés de la route, tourné vers le ruban (la route reste libre) ; carton de lieu ; murmure |
+| Discours | Le maire (le prénom du joueur sous la réplique) ; les rôles absents de la partie ne sont pas là |
+| Boudeurs | Seulement s'il y a des opposants : au fond, de dos, fâchés ; l'un d'eux bougonne |
+| Le ruban | Les ciseaux, le ruban tombe, **confettis**, fanfare, la foule acclame et applaudit |
+| La première voiture | Vue d'en haut : elle fait le tour du rond-point (dans le bon sens), klaxonne, repart ; les officiels se sont écartés |
+| Fin | Applaudissements, encore des confettis, fondu ; puis le bilan |
+
+Musique `musique_inauguration`. Nouveaux évènements de cinématique : `{"confettis": [x, y, z]}`,
+`{"chantier": "ruban"}` (le rond-point fini, ruban tendu) et `"tourner": true` sur « aller ».
+`--sans-cinematique` (essais, captures du jeu seul) : aucune scène de quête ne se joue, le bilan vient tout de suite.
+
 ## Le bilan (#292)
 
 Un rapport de mission administratif : un tampon « CHAPITRE CLOS », une note absurde (« 17,5/20 · Rond, mais
 perfectible »), les chiffres de la partie (`Stats`), **un trophée drôle par joueur** (en données), et la photo
 souvenir du ruban coupé.
+
+- **Données** : `data/bilan.json` (en-tête, barème de la note, mentions, une observation par critère, trophées de
+  secours) ; `ChapterSummary` le construit chez l'hôte, `Chantier.report` l'envoie (JSON), `ReportView` l'affiche.
+- **La note** : sur 20, au demi-point, d'après la popularité, la fontaine, le budget restant, les documents perdus
+  et les chutes ; la mention suit la note.
+- **Trophées** : ceux de `data/trophees.json` mérités (3 au plus) ; sinon celui de ce que le joueur a le plus fait
+  (« Bras armé de la République : a lancé 7 choses… ») ; sinon « Témoin de l'histoire ». Personne n'en a zéro.
+- **La photo** : prise pendant l'inauguration, juste après les confettis (évènement `photo`) ; sans la scène,
+  « (photo égarée par le service) ».
+- **À l'écran** : la feuille entre comme toute l'interface, le tampon s'abat 0,7 s après (son du tampon), le reste
+  de l'interface se range ; Entrée ou Échap la range chez soi ; elle part seule après 25 s.
 
 ## Les quêtes secondaires (#293, #294)
 

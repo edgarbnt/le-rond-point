@@ -3,6 +3,29 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · Le bilan de fin de chapitre (ticket #292)
+
+- Après l'inauguration : un rapport d'observations définitives tamponné « CHAPITRE CLOS » (`ui/report_view.gd`),
+  avec une note absurde et sa mention, des observations tirées de la partie (`core/chapter_summary.gd`), la photo
+  souvenir du ruban coupé, et au moins un trophée drôle par joueur (`data/bilan.json`).
+- Tests : `test_bilan` ; capture de référence du rapport.
+- Inauguration et bilan partent dans une seule PR (branches empilées). Méthode (décision de l'auteur) : la taille des
+  tickets est écrite dans `CLAUDE.md` (un ticket = une fonctionnalité qui se juge seule ; petites corrections
+  groupées ; au plus une ou deux branches empilées ; un problème qui revient devient un ticket de système). Le joueur
+  virtuel, corrigé par morceaux dans chaque PR, devient le ticket #326.
+- Audit d'interface en CI : le défi secret sous la feuille du bilan (14 px). Cause : entre la fin de la scène
+  d'inauguration et l'arrivée du bilan, l'interface de jeu revenait quelques images. Désormais la scène et le bilan
+  font une seule séquence (l'interface attend le bilan, au plus 3 s) ; la feuille entre une fois l'interface rangée,
+  et l'interface revient une fois la feuille partie. La capture du bilan est prise 2 s plus tard (feuille posée).
+
+## 04/12/2026 · L'inauguration mise en scène (ticket #291)
+
+- La foule se place selon l'avis de chacun (les opposants boudent au fond), le discours, le ruban coupé sous les
+  confettis, la première voiture qui fait le tour du rond-point, puis le bilan (`InaugurationCutscene`, modèle
+  `data/cinematiques/inauguration.json` avec des groupes `@foule`, `@officiels`, `@boudeurs`).
+- `--sans-cinematique` passe aussi les scènes de quête.
+- Le validateur des cinématiques connaît les noms `@…` d'un modèle (remplis à la construction).
+
 ## 04/12/2026 · Le chantier mis en scène : ellipses et accélérés (ticket #290)
 
 - Chaque phase du chantier s'ouvre sur un carton d'ellipse (« Le lendemain… ») et la découverte de la nouvelle

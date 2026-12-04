@@ -1,0 +1,86 @@
+{
+  "_description": "L'inauguration du rond-point (ticket #291 ; docs/systemes/11-le-chapitre.md). Jouée quand un joueur coupe le ruban (Chantier.cut_ribbon), puis le bilan. Un modèle : InaugurationCutscene (scripts/cinematic/inauguration_cutscene.gd) y ajoute les habitants d'après leur avis (params « avis » : {habitant: pour | neutre | contre}) : la foule des deux côtés de la route, tournée vers le ruban ; les opposants qui boudent au fond, de dos. Dans les évènements : « @foule » (tous ceux de la foule), « @boudeurs », « @boudeur » (le premier), « @officiels » (les rôles présents) ; un plan « si »: \"boudeurs\" n'est joué que s'il y en a. Les rôles absents de la partie (params « roles ») sont retirés. Repères : le carrefour en (7 ; 3), anneau de 2,5 m ; le ruban en travers de la VC 3, en z = 5,75.",
+  "id": "inauguration",
+  "musique": "musique_inauguration",
+  "acteurs": [
+    {"id": "maire", "type": "personne", "role": "maire", "position": [7.0, 0, 6.25], "angle": 0.0, "expression": "fier"},
+    {"id": "adjoint", "type": "personne", "role": "adjoint", "position": [6.35, 0, 6.4], "angle": 0.25},
+    {"id": "secretaire", "type": "personne", "role": "secretaire", "position": [7.65, 0, 6.4], "angle": -0.25},
+    {"id": "agent", "type": "personne", "role": "agent", "position": [8.2, 0, 6.6], "angle": -0.5},
+    {"id": "premiere", "type": "voiture", "couleur": "e8c547", "position": [6.6, 0, 15.0], "cap": "-z", "conducteur": "content"}
+  ],
+  "plans": [
+    {"id": "arrivee", "duree": 6.0, "reprise": true,
+      "camera": {"de": {"position": [12.0, 5.0, 12.5], "vise": [7.0, 0.6, 5.5]}, "a": {"position": [10.5, 3.8, 11.0], "vise": [7.0, 0.8, 5.2]}, "courbe": "douce", "respire": 0.02},
+      "evenements": [
+        {"t": 0.0, "chantier": "ruban"},
+        {"t": 0.0, "voile": 0.0, "de": 1.0, "duree": 0.8, "couleur": "15110d"},
+        {"t": 0.0, "ambiance": "murmure"},
+        {"t": 0.0, "acteurs": "@foule", "regarder": "maire"},
+        {"t": 0.6, "carton": "lieu", "texte": "Inauguration du rond-point", "sous_titre": "Carrefour de la RD 12 et de la VC 3 · tout le village est venu (presque)", "duree": 3.8}
+      ]},
+    {"id": "discours", "duree": 4.0,
+      "camera": {"position": [8.7, 1.5, 8.3], "vise": [7.0, 1.15, 6.25], "fov": 42, "respire": 0.015},
+      "evenements": [
+        {"t": 0.0, "ambiance": ""},
+        {"t": 0.2, "replique": "inauguration_discours", "acteur": "maire"},
+        {"t": 0.2, "acteur": "maire", "emote": "montrer"}
+      ]},
+    {"id": "boudeurs", "si": "boudeurs", "duree": 3.0,
+      "camera": {"position": {"acteur": "@boudeur", "decalage": [1.1, 1.35, 1.5]}, "vise": {"acteur": "@boudeur", "decalage": [0.0, 1.0, 0.0]}, "fov": 40, "respire": 0.015},
+      "evenements": [
+        {"t": 0.0, "acteurs": "@boudeurs", "expression": "enerve"},
+        {"t": 0.3, "replique": "inauguration_boudeur", "acteur": "@boudeur"},
+        {"t": 0.3, "acteur": "@boudeur", "emote": "raler"}
+      ]},
+    {"id": "ruban", "duree": 4.2, "reprise": true,
+      "camera": {"position": [7.6, 1.2, 4.6], "vise": [7.0, 0.95, 6.1], "fov": 44, "respire": 0.01},
+      "evenements": [
+        {"t": 0.0, "acteurs": "@foule", "regarder": "maire"},
+        {"t": 0.1, "acteur": "maire", "aller": [7.0, 0, 5.9], "duree": 0.7},
+        {"t": 0.9, "acteur": "maire", "geste": "tendre"},
+        {"t": 1.0, "son": "ciseaux"},
+        {"t": 1.1, "chantier": "maintenant"},
+        {"t": 1.15, "confettis": [7.0, 2.0, 5.8], "nombre": 220},
+        {"t": 1.15, "son": "foule"},
+        {"t": 1.3, "son": "fanfare"},
+        {"t": 1.3, "acteurs": "@foule", "emote": "applaudir"},
+        {"t": 1.3, "acteurs": "@foule", "expression": "content"},
+        {"t": 1.3, "acteurs": "@officiels", "expression": "fier"},
+        {"t": 2.0, "photo": true}
+      ]},
+    {"id": "voiture", "duree": 9.0,
+      "camera": {"de": {"position": [11.5, 6.5, 9.5], "vise": [7.0, 0.0, 3.8]}, "a": {"position": [3.0, 6.8, 9.8], "vise": [7.0, 0.0, 3.5]}, "courbe": "douce"},
+      "evenements": [
+        {"t": 0.0, "acteur": "maire", "aller": [6.0, 0, 6.3], "duree": 1.0, "tourner": true},
+        {"t": 0.0, "acteur": "adjoint", "aller": [5.65, 0, 6.95], "duree": 1.0, "tourner": true},
+        {"t": 0.0, "acteur": "secretaire", "aller": [8.0, 0, 6.3], "duree": 1.0, "tourner": true},
+        {"t": 0.0, "acteur": "agent", "aller": [8.35, 0, 6.95], "duree": 1.0, "tourner": true},
+        {"t": 1.1, "acteurs": "@officiels", "regarder": "premiere"},
+        {"t": 0.6, "acteur": "premiere", "aller": [7.0, 0, 4.75], "duree": 2.4, "courbe": "entree", "tourner": true},
+        {"t": 3.0, "acteur": "premiere", "aller": [8.24, 0, 4.24], "duree": 0.45, "courbe": "lineaire", "tourner": true},
+        {"t": 3.45, "acteur": "premiere", "aller": [8.75, 0, 3.0], "duree": 0.45, "courbe": "lineaire", "tourner": true},
+        {"t": 3.9, "acteur": "premiere", "aller": [8.24, 0, 1.76], "duree": 0.45, "courbe": "lineaire", "tourner": true},
+        {"t": 4.35, "acteur": "premiere", "aller": [7.0, 0, 1.25], "duree": 0.45, "courbe": "lineaire", "tourner": true},
+        {"t": 4.8, "acteur": "premiere", "aller": [5.76, 0, 1.76], "duree": 0.45, "courbe": "lineaire", "tourner": true},
+        {"t": 5.25, "acteur": "premiere", "aller": [5.25, 0, 3.0], "duree": 0.45, "courbe": "lineaire", "tourner": true},
+        {"t": 5.7, "acteur": "premiere", "aller": [5.76, 0, 4.24], "duree": 0.45, "courbe": "lineaire", "tourner": true},
+        {"t": 6.15, "acteur": "premiere", "aller": [7.0, 0, 4.75], "duree": 0.45, "courbe": "lineaire", "tourner": true},
+        {"t": 6.6, "acteur": "premiere", "aller": [7.4, 0, 15.0], "duree": 2.4, "courbe": "sortie", "tourner": true},
+        {"t": 3.5, "klaxon": "premiere", "texte": "TÛT TÛT !", "son": "klaxon_voiture"},
+        {"t": 4.0, "acteurs": "@foule", "emote": "applaudir"},
+        {"t": 4.2, "son": "applaudissements"},
+        {"t": 6.4, "klaxon": "premiere", "texte": "TÛÛÛT !", "son": "klaxon_voiture"}
+      ]},
+    {"id": "fin", "duree": 4.5,
+      "camera": {"de": {"position": [7.0, 2.6, 12.5], "vise": [7.0, 1.0, 5.0]}, "a": {"position": [7.0, 4.2, 14.0], "vise": [7.0, 0.6, 3.5]}, "courbe": "douce"},
+      "evenements": [
+        {"t": 0.0, "acteurs": "@officiels", "regarder": "devant"},
+        {"t": 0.2, "replique": "fete_rond_point", "acteur": "maire"},
+        {"t": 0.3, "acteurs": "@foule", "emote": "applaudir"},
+        {"t": 0.3, "son": "foule"},
+        {"t": 0.8, "confettis": [7.0, 2.4, 3.0], "nombre": 260},
+        {"t": 3.6, "voile": 1.0, "duree": 0.9, "couleur": "15110d"}
+      ]}
+  ]
+}

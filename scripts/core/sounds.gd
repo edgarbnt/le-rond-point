@@ -36,7 +36,8 @@ static func honk() -> AudioStreamWAV:
 # Chaque cinématique les nomme (data/cinematiques/*.json) ; `named(nom)` les donne, `NAMES` les liste (tests).
 
 const NAMES := ["klaxon", "klaxon_voiture", "klaxon_camion", "moteurs", "carton", "fanfare", "ellipse", "porte",
-	"marteau", "applaudissements", "murmure", "accelere", "chantier"]
+	"marteau", "applaudissements", "murmure", "accelere", "chantier",
+	"ciseaux", "foule"]
 const RATE := 22050
 static var _named: Dictionary = {}
 
@@ -118,6 +119,25 @@ static func named(sound_name: String) -> AudioStream:
 				var u := fmod(t, 1.5)
 				var clank := sin(u * TAU * 820.0) * 0.12 * exp(-u * 30.0) + _noise(t) * 0.08 * exp(-u * 45.0)
 				return engine + clank, true)
+		"ciseaux":  # le ruban coupé (l'inauguration, ticket #291) : deux « clic » de lames, un « fssst » de tissu
+			s = _render(0.7, func(t: float) -> float:
+				var v := 0.0
+				for at: float in [0.0, 0.16]:
+					var u := t - at
+					if u >= 0.0:
+						v += (sin(u * TAU * 2600.0) * 0.25 + _noise(u) * 0.3) * exp(-u * 90.0)
+				var rip := _noise(t * 1.7) * 0.12 * clampf((t - 0.18) / 0.04, 0.0, 1.0) * exp(-maxf(t - 0.18, 0.0) * 9.0)
+				return v + rip)
+		"foule":  # la foule qui acclame : un « ouais ! » qui gonfle, des sifflets, puis qui retombe
+			s = _render(4.0, func(t: float) -> float:
+				var swell := minf(1.0, t / 0.35) * clampf((4.0 - t) / 2.0, 0.0, 1.0)
+				var crowd := _noise(t) * 0.16 + sin(t * TAU * (220.0 + 40.0 * sin(t * TAU * 2.3))) * 0.025
+				var whistle := 0.0
+				for k in 3:
+					var u := t - (0.4 + k * 0.9)
+					if u >= 0.0 and u < 0.55:
+						whistle += sin(u * TAU * (1800.0 + 600.0 * u + k * 150.0)) * 0.07 * sin(PI * u / 0.55)
+				return crowd * swell + whistle)
 	if s != null:
 		_named[sound_name] = s
 	return s

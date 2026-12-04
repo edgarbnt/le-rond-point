@@ -361,11 +361,6 @@
         {
           "type": "popularite",
           "delta": 5
-        },
-        {
-          "type": "dire",
-          "pnj": "conseil_1",
-          "replique": "fete_rond_point"
         }
       ]
     }

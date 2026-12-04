@@ -90,7 +90,8 @@ extends Node3D
 ##   --expect-equipe            avec --net-report : EQUIPE_TEST (l'équipe vue d'ici), comparée par coop-test
 ##   --sauvegarde=/chemin.json  le fichier de sauvegarde (sinon user://partie.json)
 ##   --reprendre                (hôte) reprend la partie enregistrée (test de coop)
-##   --sans-cinematique         (hôte) pas de cinématique d'ouverture à la journée 1
+##   --sans-cinematique         (hôte) pas de cinématique d'ouverture à la journée 1 ; les scènes de quête (conseil,
+##                              chantier, inauguration…) ne se jouent pas non plus
 ##   --horloge-arretee          (hôte) l'heure ne tourne pas (elle est toujours arrêtée pendant une capture)
 ##   --fin-de-journee=2         (hôte) il est 17h à 2 s : carton d'ellipse, puis journée suivante (captures, tests)
 ##   --quete=rond_point         (hôte) commence cette quête (data/quetes/rond_point.json) au départ (par défaut : celle
@@ -308,6 +309,7 @@ func _ready() -> void:
 	add_child(days)
 	days.day_started.connect(_on_day_started)
 	cutscenes = Cutscenes.new()
+	cutscenes.disabled = _args.has("sans-cinematique")
 	add_child(cutscenes)
 	days.day_ended.connect(_on_day_ended)
 	if _args.has("sauvegarde"):
@@ -541,6 +543,12 @@ func _play_cinematic(me: Player) -> void:
 		if multiplayer.is_server():
 			cutscenes.end()
 		return
+	var from := str(_args.get("cinematique-depuis", ""))
+	if from != "" and not cinematic.has_shot(from):  # (captures) on attend la scène qui a ce plan : les autres passent
+		cinematic.queue_free()
+		if multiplayer.is_server():
+			cutscenes.end()
+		return
 	cinematic.director = cutscenes
 	cinematic.first_time = not Controls._automated() and not CutscenePlayer.seen(cutscenes.playing)
 	if _args.has("scenario"):
@@ -555,8 +563,11 @@ func _play_cinematic(me: Player) -> void:
 	if notes != null:  # les notifications attendent aussi (ticket #262)
 		notes.visible = false
 		notes.process_mode = Node.PROCESS_MODE_DISABLED
+	var then_report := cutscenes.playing == "inauguration"  # le bilan suit : l'interface de jeu l'attend (ticket #292)
 	cinematic.finished.connect(func() -> void:
 		me.frozen = false
+		if then_report:
+			interface.hold_for_report()
 		interface.hud_hidden = false
 		interface.arms_indicator.suppress("cinematique", false)  # (ticket #253) visible seulement si on porte quelque chose
 		if notes != null:
@@ -565,7 +576,7 @@ func _play_cinematic(me: Player) -> void:
 		if multiplayer.is_server():
 			cutscenes.end()
 			days.running = _clock_after_cinematic)
-	cinematic.play(ambiance, str(_args.get("cinematique-depuis", "")))
+	cinematic.play(ambiance, from)
 
 
 ## Hôte : le décalage du calendrier de la partie (ticket #117). Une partie reprise garde le sien ; une nouvelle partie

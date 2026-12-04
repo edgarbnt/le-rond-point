@@ -26,13 +26,15 @@ const KERB := Vector3(0.56, 0.14, 0.16)  ## une bordure : longueur, hauteur, ép
 const KERB_RING := 12
 const RIBBON_Z := 2.75  ## le ruban, en travers de la VC 3, au sud de l'anneau (z = centre + 2,75)
 const RIBBON_HALF := 1.1
-const REPORT_TIME := 9.0  ## secondes de bilan à l'écran
+const REPORT_TIME := 25.0  ## secondes de bilan à l'écran (chacun peut le ranger avant : Entrée, Échap)
 
 ## État synchronisé (écrit par l'hôte).
 var phase := -1  ## -1 : pas commencé ; = nombre de phases : fini
 var done: Array = []  ## les emplacements faits dans la phase en cours (indices)
 var fountain := false  ## la fontaine de Monique au centre (ticket #176)
 var inaugurated := false  ## le ruban est coupé (ticket #177)
+var staged := true  ## l'inauguration se joue en cinématique (data/cinematiques/inauguration.json) ; (tests) sans
+var _report_waits := false  ## (hôte) le bilan attend la fin de la scène d'inauguration
 var guide := 0  ## le joueur qui guide l'engin à pied (ticket #290 : à deux, ça va plus vite) ; 0 : personne
 var report := ""  ## le bilan du chapitre affiché chez tout le monde ("" : rien)
 var report_time := REPORT_TIME
@@ -203,13 +205,15 @@ func mark_done(i: int) -> void:
 func _process(delta: float) -> void:
 	if report != _shown_report:  # sur tous les ordinateurs : le bilan du chapitre (ticket #177)
 		_shown_report = report
-		Interface.show_ellipse(report)
+		Interface.show_report(report)
 	if report != "" and is_multiplayer_authority():
 		_report_left -= delta
 		if _report_left <= 0.0:
 			report = ""
 	if finished() and not inaugurated and is_multiplayer_authority():
 		_check_ribbon()
+	if _report_waits and is_multiplayer_authority() and (Cutscenes.current() == null or Cutscenes.current().playing == ""):
+		_show_report()
 	if guide != _shown_guide:  # sur tous les ordinateurs : on dit qui guide, une fois par phase
 		_shown_guide = guide
 		if guide != 0 and not _guided_phases.has(phase):
@@ -268,6 +272,11 @@ func show_replay(phase_id: String, count: int) -> void:
 	view = {"phase": i, "faits": range(clampi(count if count >= 0 else n, 0, n))}
 
 
+## (Local) L'inauguration (ticket #291) : le rond-point fini, le ruban encore tendu (la scène le coupe).
+func show_ribbon() -> void:
+	view = {"phase": phases.size(), "faits": [], "fontaine": fountain, "ruban": true}
+
+
 func show_live() -> void:
 	view = {}
 
@@ -320,7 +329,8 @@ func _redraw() -> void:
 	if view.is_empty():
 		build_visual(_visual, phase, done, fountain, finished() and not inaugurated)
 	else:
-		build_visual(_visual, int(view["phase"]), view["faits"], false, false)
+		build_visual(_visual, int(view["phase"]), view["faits"], bool(view.get("fontaine", false)),
+			bool(view.get("ruban", false)))
 	for sign in get_tree().get_nodes_in_group("panneaux_stop"):  # le rond-point fini remplace les STOP
 		if sign is StaticBody3D:
 			(sign as StaticBody3D).process_mode = Node.PROCESS_MODE_DISABLED if finished() else Node.PROCESS_MODE_INHERIT
@@ -419,36 +429,68 @@ func cut_ribbon(peer: int) -> void:
 		return
 	inaugurated = true
 	Log.info("chantier", "Inauguration : le ruban est coupé par le joueur %d" % peer)
-	var props := Props.current()
-	var player := props._player(peer) if props != null else null
-	if player != null:
-		Dialogue.say_line(player, "discours_inauguration", "discours")
 	var stats := Stats.current()
 	if stats != null:
 		stats.add(peer, "rubans_coupes")
+	var cs := Cutscenes.current() if staged else null
+	if cs != null:  # la foule, le discours, le ruban, la première voiture (ticket #291), puis le bilan
+		cs.start("inauguration", inauguration_params())
+		_report_waits = true
+	else:
+		var props := Props.current()
+		var player := props._player(peer) if props != null else null
+		if player != null:
+			Dialogue.say_line(player, "discours_inauguration", "discours")
 	if QuestEngine.current() != null:
 		QuestEngine.current().notify("ruban_coupe", peer)
+	if not _report_waits:
+		_show_report()
+
+
+func _show_report() -> void:
+	_report_waits = false
 	report = chapter_report()
 	_report_left = report_time
 
 
-## Le bilan du chapitre : le titre, budget et popularité, et pour chacun ses trophées (drôles) déjà mérités.
+## Ce dont la scène d'inauguration a besoin : l'avis de chaque habitant, les rôles présents dans la partie.
+func inauguration_params() -> Dictionary:
+	var opinions := {}
+	var rel := Relations.current()
+	for h: Dictionary in Residents.all():
+		opinions[str(h["id"])] = rel.stance(str(h["id"])) if rel != null else "neutre"
+	var roles := ["maire"]
+	var roster := Roster.current()
+	if roster != null and not roster.members.is_empty():
+		roles = []
+		for k: String in roster.members:
+			for r: Variant in (roster.members[k] as Dictionary).get("roles", [roster.members[k].get("role", "")]):
+				if str(r) != "" and not roles.has(str(r)):
+					roles.append(str(r))
+	return {"avis": opinions, "roles": roles}
+
+
+## Le bilan du chapitre (ticket #292) : le rapport d'observations définitives, en JSON (ChapterSummary), affiché
+## chez tout le monde par ReportView.
 func chapter_report() -> String:
-	var lines := ["Fin du chapitre 1 !"]
+	return JSON.stringify(ChapterSummary.build(game_summary()))
+
+
+## Ce que le bilan retient de la partie : popularité, budget, fontaine, joueurs (prénom, rôles) et leurs compteurs.
+func game_summary() -> Dictionary:
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState if is_inside_tree() else null
-	if state != null:
-		lines.append("Le rond-point est inauguré%s" % (", avec la fontaine de Monique" if fountain else ""))
-		lines.append("Budget %s · Popularité %d %%" % [GameState.format_euros(state.budget), roundi(state.popularity)])
+	var people: Array = []
 	var roster := Roster.current()
 	var stats := Stats.current()
-	if roster != null and stats != null:
-		var people := []
+	if roster != null:
 		for k: String in roster.members:
-			var won: Array = stats.earned(int(k))
-			people.append("%s : %s" % [roster.members[k].get("prenom", "?"), ", ".join(won) if not won.is_empty() else "a survécu au chantier"])
-		lines.append_array(people)
-	lines.append("Le village continue : d'autres chantiers attendent.")
-	return "\n".join(lines)
+			var m: Dictionary = roster.members[k]
+			people.append({"id": k, "prenom": str(m.get("prenom", "?")), "roles": m.get("roles", [m.get("role", "")])})
+	elif stats != null:
+		for k: String in stats.table:
+			people.append({"id": k, "prenom": "Joueur %s" % k, "roles": []})
+	return {"popularite": state.popularity if state != null else 50.0, "budget": state.budget if state != null else 0,
+		"fontaine": fountain, "joueurs": people, "compteurs": stats.table.duplicate(true) if stats != null else {}}
 
 
 func _cone(root: Node3D, n: String, at: Vector3) -> void:
