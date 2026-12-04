@@ -306,11 +306,14 @@ def mairie_facade():
     gbox((dw, MH - 0.2 - dh - 0.02, 0.05), (0, (dh + MH - 0.2) / 2, face + 0.02), WINDOW, 0.01)  # l'imposte, au-dessus de la porte
     gbox((dw + 0.44, 0.2, 0.12), (0, MH - 0.1, face + 0.064), STONE, 0.03)  # le linteau
     gbox((1.3, 0.16, 0.02), (0, MH - 0.096, face + 0.124 + 0.01), WALL_IN, 0.006)  # la plaque (devant : le texte)
-    gbox((dw - 0.01, COTES["STEP"], 0.5), (0, COTES["STEP"] / 2, -3.65), STONE, 0.02)  # le seuil (une marche)
+    role("seuil")  # (une pièce à part : regroupé avec un côté de la façade, il en élargirait l'enveloppe)
+    gbox((dw - 0.06, COTES["STEP"], 0.5), (0, COTES["STEP"] / 2, -3.65), STONE, 0.02)  # le seuil (une marche), entre les piliers
+    role("drapeaux")  # (une pièce à part, plantée dans le mur : avec la façade, ils en avançaient l'enveloppe sur les jardinières)
     for s in (-1, 1):  # les drapeaux de la façade, sur leurs hampes
         cyl(0.02, 1.0, G(s * 1.25, 2.05, face + 0.25), "e9e4da", 6, rot=(math.radians(-35), 0, 0))
         for i, c in enumerate([BLUE, WHITE, RED]):
             gbox((0.14, 0.32, 0.02), (s * 1.25 + (i - 1) * 0.14, 2.32, face + 0.55), c, 0.003)
+    role("corps")
 
 
 def mairie_toit():
