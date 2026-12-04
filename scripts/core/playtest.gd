@@ -587,7 +587,7 @@ const GIVE_UP_IDLE := 600.0  ## dix minutes sans rien : l'essai s'arrête (éche
 const NOT_THE_TASK: Array[String] = ["lancer", "viser", "lire", "poser", "se_lever", "s_asseoir", "prendre", "poste:photocopier",
 	"poste:froisser"]  # (à la ramette, à côté de la table du conseil : il froissait en boucle, CI du 04/12, ticket #311)
 var _gesture_cool := 0.0
-const FETCH_LIMIT := 45.0  ## secondes pour atteindre une feuille à prendre
+const FETCH_LIMIT := 30.0  ## secondes pour atteindre une feuille à prendre (45 : trop près du seuil sans progrès, #311)
 var _fetch_target: Prop
 var _fetch_since := 0.0
 var _unreachable := {}
@@ -809,7 +809,7 @@ static func _flat_between(a: Vector3, b: Vector3) -> float:
 
 var _convince_since := {}  ## conseiller -> quand il a commencé à le convaincre
 var _convince_given_up := {}
-var _convince_sheet: Prop
+var _convince_for := ""
 var _convince_sheet_since := 0.0
 const CONVINCE_LIMIT := 60.0  ## un conseiller qu'on n'arrive pas à convaincre : on passe au vote (90 s : la moitié du
 ## seuil sans progrès, ticket #311)
@@ -854,14 +854,14 @@ func _convince_council() -> bool:
 			if _go_and_do(npc, "donner"):
 				Log.info("essai", "Il montre « %s » à %s" % [doc, m["nom"]])
 			return true
-		if sheet != _convince_sheet:
-			_convince_sheet = sheet
+		if id != _convince_for or on_top:  # (le chrono va par conseiller : deux feuilles à égale distance se passaient
+			_convince_for = id  # le relais et le remettaient à zéro, CI du 04/12)
 			_convince_sheet_since = _t
 		elif _t - _convince_sheet_since > SHEET_LIMIT:  # (sur l'étagère des archives, coin de la ramette : il tournait
 			# autour 90 s, ticket #311) : hors d'atteinte pour un moment, il en cherche une autre ou laisse tomber
 			Log.warn("essai", "« %s » hors d'atteinte en %s : il en cherche une autre" % [sheet.display_name(), _v3(sheet.global_position)])
 			_unreachable[sheet] = _t
-			_convince_sheet = null
+			_convince_sheet_since = _t
 			return true
 		var a := _action("prendre")
 		if a != null and a.target == sheet:
@@ -958,15 +958,22 @@ func _chantier_lay() -> bool:
 			if a != null and _press(a.key):
 				Log.info("essai", "Il pose un objet « %s » sur la marque (%.1f ; %.1f)" % [kind, best.x, best.z])
 		return true
-	var item: Prop = null
+	var free: Array[Prop] = []
 	for o: Prop in props.all():
-		if o.kind != kind or o.is_carried() or not o.visible or _out_of_reach(o):
-			continue
-		var placed := false  # (sur une marque faite ; à côté d'une marque pas encore faite, il le reprend : une bordure
-		for i in marks.size():  # tombée à 55 cm de sa marque l'y laissait plantée 288 s, essai du 04/12)
-			placed = placed or (ch.done.has(i) and Vector2(o.global_position.x, o.global_position.z).distance_to(marks[i]) \
-				<= float(p.get("portee", 0.5)) + 0.1)
-		if not placed and (item == null or _flat(o.global_position) < _flat(item.global_position)):
+		if o.kind == kind and not o.is_carried() and o.visible and not _out_of_reach(o):
+			free.append(o)
+	# Sur une marque faite, un objet (le plus proche) y est posé : un cône du balisage. Les autres sont libres : à côté
+	# d'une marque pas encore faite, il le reprend (une bordure tombée à 55 cm l'y laissait plantée 288 s, essai du
+	# 04/12) ; une bordure en trop sur une marque déjà faite aussi (220 s sans en trouver d'autre, CI du 04/12, #311).
+	for i in marks.size():
+		if ch.done.has(i):
+			var on := placed_on(free.map(func(o: Prop) -> Vector2: return Vector2(o.global_position.x, o.global_position.z)),
+				marks[i], float(p.get("portee", 0.5)) + 0.1)
+			if on >= 0:
+				free.remove_at(on)
+	var item: Prop = null
+	for o: Prop in free:
+		if item == null or _flat(o.global_position) < _flat(item.global_position):
 			item = o
 	if item == null:
 		return false
@@ -988,6 +995,16 @@ func _chantier_lay() -> bool:
 	elif _approach(item.global_position, REACH_SHEET) and take != null:
 		_press(take.key)
 	return true
+
+
+## L'objet posé sur une marque : le plus proche, à portée ; -1 si aucun (pur).
+static func placed_on(at: Array, mark: Vector2, reach: float) -> int:
+	var best := -1
+	for k in at.size():
+		var d := (at[k] as Vector2).distance_to(mark)
+		if d <= reach and (best < 0 or d < (at[best] as Vector2).distance_to(mark)):
+			best = k
+	return best
 
 
 ## Une phase d'engin (creuser à la pelleteuse, rouler l'enrobé) : il monte dans l'engin, puis s'arrête sur chaque

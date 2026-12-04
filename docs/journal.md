@@ -13,6 +13,10 @@
   proche de son chemin (`escape_direction`, testé).
 - Une feuille hors d'atteinte pour convaincre un conseiller (30 s) : il en cherche une autre ; un conseiller en
   60 s au plus. Essai local : chapitre fini, au plus 83 s sans progrès (avant : 243 s en CI).
+- En CI ensuite : une bordure en trop, tombée sur une marque déjà faite, passait pour posée (220 s à chercher la
+  dernière) : sur une marque faite, un seul objet compte comme posé (`placed_on`, testé) ; le chrono de la feuille
+  pour convaincre va par conseiller (deux feuilles à égale distance le remettaient à zéro) ; une feuille hors
+  d'atteinte, 30 s au lieu de 45.
 
 ## 04/12/2026 · Le carrefour vivant (ticket #287)
 

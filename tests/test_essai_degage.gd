@@ -1,5 +1,6 @@
 extends RefCounted
-## Le joueur virtuel se dégage d'un coin (ticket #311 : coincé 250 s près de la ramette, il « contournait » sans bouger).
+## Le joueur virtuel se dégage d'un coin et retrouve les objets en trop (ticket #311 : coincé 250 s près de la ramette ; une
+## bordure en trop sur une marque faite passait pour posée).
 
 const PlaytestScript := preload("res://scripts/core/playtest.gd")
 
@@ -18,3 +19,13 @@ func test_il_sort_d_un_coin_par_le_cote_libre() -> String:
 func test_mure_il_ne_bouge_pas() -> String:
 	return "" if PlaytestScript.escape_direction(func(_d: Vector3) -> bool: return false, Vector3.FORWARD) == Vector3.ZERO \
 		else "aucune direction libre : zéro"
+
+
+## Sur une marque faite, un seul objet est « posé » (le plus proche) : une bordure en trop à côté reste à prendre.
+func test_un_seul_objet_pose_par_marque() -> String:
+	var at := [Vector2(8.3, 2.4), Vector2(8.0, 2.5), Vector2(3.0, 3.0)]
+	if PlaytestScript.placed_on(at, Vector2(8.0, 2.4), 0.6) != 1:
+		return "le plus proche de la marque est le posé"
+	if PlaytestScript.placed_on(at, Vector2(0.0, 0.0), 0.6) != -1:
+		return "rien à portée : aucun"
+	return ""
