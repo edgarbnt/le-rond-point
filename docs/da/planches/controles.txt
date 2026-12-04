@@ -1,27 +1,55 @@
 Contrôles du kit sur les personnages prototypes (tools/da/planches.py, ticket #338)
 Table : scripts/core/proportions.gd ; hauteur 1.30 m, tête 0.51 m, main 0.45 m, tolérance 0.02 m.
 
-Le maire (maire)
-  ok  hauteur 1.300 m, cheveux compris, sans chapeau (table : 1.30 ± 0.02)
+L'adjoint (adjoint)
+  ok  hauteur 1.299 m, cheveux compris, sans chapeau (table : 1.30 ± 0.02)
   ok  tête 0.510 m, du menton au haut des cheveux (table : 0.51)
-  ok  main au repos à 0.450 m (table : 0.45 ± 0,03)
   ok  pied au sol : point le plus bas à 0.004 m
-  ok  maillages fermés (21 objets, 28657 faces)
+  ok  maillages fermés (26 objets, 244584 faces)
   ok  aucune face retournée
+  ok  rien ne flotte : chaque pièce touche le corps, de proche en proche (à 4 mm près)
 
-La secrétaire générale (secretaire)
+Gérard Pinçon (gerard)
   ok  hauteur 1.300 m, cheveux compris, sans chapeau (table : 1.30 ± 0.02)
   ok  tête 0.510 m, du menton au haut des cheveux (table : 0.51)
   ok  main au repos à 0.450 m (table : 0.45 ± 0,03)
   ok  pied au sol : point le plus bas à 0.004 m
-  ok  maillages fermés (27 objets, 25286 faces)
+  ok  maillages fermés (21 objets, 193530 faces)
   ok  aucune face retournée
+  ok  rien ne flotte : chaque pièce touche le corps, de proche en proche (à 4 mm près)
+
+Nadia Fibre (nadia)
+  ok  hauteur 1.300 m, cheveux compris, sans chapeau (table : 1.30 ± 0.02)
+  ok  tête 0.510 m, du menton au haut des cheveux (table : 0.51)
+  ok  main au repos à 0.450 m (table : 0.45 ± 0,03)
+  ok  pied au sol : point le plus bas à 0.004 m
+  ok  maillages fermés (22 objets, 286097 faces)
+  ok  aucune face retournée
+  ok  rien ne flotte : chaque pièce touche le corps, de proche en proche (à 4 mm près)
+
+Jean-Pierre Opposant (jean_pierre)
+  ok  hauteur 1.300 m, cheveux compris, sans chapeau (table : 1.30 ± 0.02)
+  ok  tête 0.510 m, du menton au haut des cheveux (table : 0.51)
+  ok  pied au sol : point le plus bas à 0.004 m
+  ok  maillages fermés (25 objets, 245922 faces)
+  ok  aucune face retournée
+  ok  rien ne flotte : chaque pièce touche le corps, de proche en proche (à 4 mm près)
 
 Kévin Dumoulin (kevin)
   ok  hauteur 1.300 m, cheveux compris, sans chapeau (table : 1.30 ± 0.02)
   ok  tête 0.510 m, du menton au haut des cheveux (table : 0.51)
   ok  pied au sol : point le plus bas à 0.004 m
-  ok  maillages fermés (25 objets, 26282 faces)
+  ok  maillages fermés (24 objets, 243874 faces)
   ok  aucune face retournée
+  ok  rien ne flotte : chaque pièce touche le corps, de proche en proche (à 4 mm près)
+
+Bernard Maillet (bernard)
+  ok  hauteur 1.300 m, cheveux compris, sans chapeau (table : 1.30 ± 0.02)
+  ok  tête 0.510 m, du menton au haut des cheveux (table : 0.51)
+  ok  main au repos à 0.450 m (table : 0.45 ± 0,03)
+  ok  pied au sol : point le plus bas à 0.004 m
+  ok  maillages fermés (25 objets, 255197 faces)
+  ok  aucune face retournée
+  ok  rien ne flotte : chaque pièce touche le corps, de proche en proche (à 4 mm près)
 
 Résultat : tout passe
