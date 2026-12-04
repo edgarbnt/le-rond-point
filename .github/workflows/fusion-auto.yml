@@ -14,7 +14,12 @@ permissions:
 
 jobs:
   fusion:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
+    # Seulement une PR dont la branche est dans ce dépôt : jamais celle d'une copie (fork), le dépôt étant public
+    # (ticket #284).
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Fusionner si la PR est prête
@@ -24,7 +29,8 @@ jobs:
           SHA: ${{ github.event.workflow_run.head_sha }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
-          pr=$(gh pr list -R "$REPO" --head "$BRANCH" --state open --json number,isDraft,headRefOid,labels --jq '.[0]')
+          pr=$(gh pr list -R "$REPO" --head "$BRANCH" --state open --json number,isDraft,headRefOid,labels,isCrossRepository \
+            --jq '[.[] | select(.isCrossRepository | not)] | .[0]')
           if [ -z "$pr" ] || [ "$pr" = "null" ]; then echo "Aucune PR ouverte pour $BRANCH"; exit 0; fi
           num=$(echo "$pr" | jq -r .number)
           if [ "$(echo "$pr" | jq -r .headRefOid)" != "$SHA" ]; then echo "PR #$num : de nouveaux commits attendent leurs tests"; exit 0; fi
