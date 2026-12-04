@@ -129,3 +129,9 @@ la date réelle** (décision de l'auteur, ticket #136) : les jours passés sans 
 | Popularité fondue dans les relations ? | **Oui** : la popularité est la moyenne des relations des habitants avec l'équipe. |
 | Première version | **10 quêtes secondaires + véhicules conduisibles** (vélo, voiture sans permis, tracteur de l'agent). |
 | Reprise un autre jour | **Date réelle** : en reprenant, l'éphéméride saute au jour réel ; les jours passés sans jouer passent dans le village. |
+
+## Idée en réserve : le photographe de la Gazette (04/12/2026)
+
+Proposée pendant la réflexion sur les moments forts ; l'auteur la garde comme idée, **hors des chantiers en cours**.
+Un photographe de la Gazette du village passe aux grands moments (un moment de rôle, l'inauguration) et prend la
+photo ; elle paraît dans la Gazette et au bilan. À reprendre quand on parlera de la Gazette ou du bilan.

@@ -1,8 +1,94 @@
 # Système · L'interface et la prise en main
 
-> Chantier Q2. Style : papeterie administrative (`../direction-artistique.md`), animée.
+> Chantier Q2, refondu le 04/12/2026 (décision de l'auteur, après les maquettes : piste C, « tout dans le monde »,
+> avec ses filets). Style : la charte `../direction-artistique.md` (3.10). La section « Version 2 » ci-dessous fait
+> autorité ; les sections suivantes restent valables tant qu'elles ne la contredisent pas (zones, entrées et sorties,
+> audit).
 
-## Le principe : un écran propre
+## Version 2 · Le monde dit, le papier retient, le jeu rattrape
+
+L'auteur trouvait l'interface « application web » (cadres à liseré, notifications qui couvrent le haut de l'écran).
+On vise un **écran presque vide** : l'information vient du monde. Le risque est un joueur qui oublie, passe un
+dialogue et perd le fil. Trois règles l'en protègent : le joueur reçoit l'information dans le monde, il ne peut
+jamais la perdre, et il n'est jamais perdu longtemps.
+
+### 1. Le monde dit
+
+| Information | D'où elle vient |
+|---|---|
+| La mission | Un habitant, un conseiller ou un collègue la dit (bulle) ; l'ordre de mission la retient (2) |
+| L'heure, le jour | L'horloge du beffroi, la cloche (chaque heure, le nombre de coups), le carton du matin ; en tête de l'ordre de mission |
+| Où aller | Les lieux se reconnaissent de loin (beffroi, enseignes, panneaux) ; la carte du carnet |
+| Ce qu'on peut faire ici | Une **pastille de touche** posée près de la chose ou de la personne (« E · Parler »), dans le monde, à la place de la liste en bas à droite |
+| Ce qu'on porte | La pile dans les bras, qu'on voit (plus d'étiquette « Dans les bras ») |
+| Budget, popularité | Les réactions des gens (applaudissements, râlements) et un « +3 » qui monte de la personne ; les chiffres sont dans le carnet |
+| Un moment pour son rôle | L'ordre de mission (une ligne étoilée pour soi), voir 4 |
+
+### 2. Le papier retient : l'ordre de mission
+
+- **Touche maintenue : A (AZERTY ; touche physique Q, `controls.gd` « mission »).** Le personnage sort son ordre de
+  mission et le regarde ; la feuille vient en grand devant la caméra, lisible d'un coup d'œil. On relâche, il le
+  range. On peut marcher pendant ce temps ; aucune pause.
+- **Ce qu'il porte** :
+  - en tête, la date et l'heure ;
+  - la mission du jour, ligne par ligne, rayée d'un coup de tampon quand c'est fait ;
+  - ses moments (une ligne étoilée par rôle qu'il tient) ;
+  - au dos, son défi secret.
+- **Il se met à jour dans le monde** : quand une ligne change, le personnage jette un œil à son papier pendant une
+  seconde (petite scène du haut du corps, sans arrêter la marche), le tampon s'abat, il le range. Plus de
+  notification au centre.
+- **Rien ne se perd** : la phrase utile d'un dialogue passé trop vite s'inscrit sur l'ordre de mission (« Mme Lemaire :
+  le conseil est à 9 h »), avec le même coup de tampon. Le carnet garde les conversations importantes, qu'on peut
+  relire (« Ce qu'on m'a dit »).
+
+### 3. Le jeu rattrape : une aide graduée
+
+Le jeu remarque qu'on est perdu et aide de plus en plus, doucement. Le compteur repart à chaque progrès.
+
+| Signal | Ce qui se passe |
+|---|---|
+| Retour de pause ; un dialogue passé en moins d'une seconde ; reprise de partie | La ligne du moment (« Convoquer le conseil, 3/9 ») apparaît 4 s en haut de l'écran, puis s'efface |
+| 60 s sans progrès | Un habitant proche ou un collègue en parle (réplique en données, une par objectif) |
+| 90 s sans progrès | Un repère discret dans le monde sur la cible la plus proche (fanion, flèche peinte au sol) |
+| 120 s sans progrès | L'indice de la secrétaire générale (le plus vague d'abord), comme aujourd'hui |
+
+Pendant une conversation, une cinématique ou une petite scène, le compteur s'arrête. Rien de tout ça ne coupe ce
+que fait le joueur ; une aide déjà vue ne revient pas avant le palier suivant.
+
+### 4. Les moments
+
+L'ordre de mission dit les trois choses que le joueur doit comprendre : **c'est pour moi** (à mon nom, mon rôle),
+**c'est facultatif** (« facultatif, mais très apprécié »), et **ce que c'est** (une ligne étoilée). Le moment vécu
+est tamponné sur le papier. La récompense en photo (la Gazette du Bourg, maquettes du 04/12) reste une question pour
+l'auteur.
+
+### 5. Ce qui reste à l'écran
+
+| Élément | Quand |
+|---|---|
+| La pastille de touche, près de la cible | Quand une action est possible ; les actions sur ce qu'on porte (poser, lancer, tamponner) en pastilles près du personnage, seulement les deux premières fois (tuto) |
+| L'ordre de mission en grand | Tant que A est maintenue |
+| La ligne de rattrapage | 4 s, aux signaux du tableau 3 |
+| Bulles, dialogue en grand, carnet, documents, cartons, bilan | Comme aujourd'hui, dans le style de la charte |
+
+Retirés de l'écran : le pense-bête, l'éphéméride, le post-it du défi secret, la liste des actions en bas à droite,
+« Dans les bras », les notifications au centre.
+
+### 6. Tests d'expérience
+
+- **Le joueur distrait** : le joueur virtuel passe tous les dialogues d'un coup, n'ouvre jamais le carnet et part
+  parfois dans la mauvaise direction. Il finit le chapitre **sans jamais plus de 120 s sans progrès**, seulement grâce
+  aux filets (en CI, à côté de l'essai du chapitre).
+- Chaque phrase utile d'un dialogue se retrouve sur l'ordre de mission (test sur les données des conversations).
+- L'écran est vide quand on marche sans rien faire après la mise en route (audit d'interface : aucun élément
+  visible hors des cas du tableau 5).
+- L'ordre de mission en grand est lisible en 1280×720 et ne cache jamais une bulle ni une pastille (audit).
+
+### 7. Mise en place
+
+D'abord un **prototype sur la première étape** du chapitre, avec un build pour l'auteur ; puis tout le chapitre.
+
+## Le principe : un écran propre (version 1)
 
 Au départ, **rien à l'écran**. Chaque élément d'interface est **débloqué** par le tuto au moment où il sert, avec une
 petite mise en scène (il arrive en glissant, une flèche le montre, le reste de l'écran s'assombrit une seconde).
