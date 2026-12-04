@@ -20,6 +20,8 @@ const PICK_HEIGHT := 1.35  ## on prend sur une table ou un comptoir, pas sur une
 const HOST_TOLERANCE := 1.2  ## marge de l'hôte sur la portée (le joueur a pu bouger pendant l'envoi)
 const DROP_AHEAD := 0.6
 const DROP_HEIGHT := 0.25
+const DROP_REACH_MORE := 0.7  ## une table qui commence jusqu'à 70 cm plus loin : on pose dessus, pas à son pied
+const SURFACE_MIN := 0.5  ## (au-dessus des pieds du joueur) un meuble (table, comptoir, bureau), pas le sol
 const CATCH_RADIUS := 0.6  ## un objet lancé qui passe à moins de 60 cm d'un joueur est attrapé (avant de rebondir sur son corps, à 46 cm)
 const CATCH_LOW := 0.15  ## hauteur du torse : des genoux…
 const CATCH_HIGH := 1.25  ## …à un peu au-dessus de la tête
@@ -661,14 +663,39 @@ func _release(p: Prop, peer: int) -> void:
 		return
 	var fwd := player.forward()
 	var pos := player.global_position + fwd * DROP_AHEAD + Vector3.UP * DROP_HEIGHT
-	# face à un bureau ou une pile : l'objet se pose dessus plutôt que dans le bois
-	var top := player.global_position + fwd * DROP_AHEAD + Vector3.UP * PICK_HEIGHT
-	var query := PhysicsRayQueryParameters3D.create(top, pos - Vector3.UP * DROP_HEIGHT, Prop.LAYER_WORLD | Prop.LAYER_PROPS)
-	query.exclude = [p.get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if not hit.is_empty() and not hit["collider"] is Player:
+	# face à un bureau ou une pile : l'objet se pose dessus plutôt que dans le bois ; une table qui commence un peu plus
+	# loin (le joueur s'est arrêté un pas trop tôt) : dessus aussi, pas par terre au pied de la table (essai du chapitre,
+	# le projet glissait sous la table du conseil, ticket #286)
+	var base := player.global_position
+	var hit := _surface_below(base + fwd * DROP_AHEAD, p)
+	if hit.is_empty() or float(hit["position"].y) - base.y < SURFACE_MIN:
+		for more: float in [DROP_REACH_MORE / 3.0, DROP_REACH_MORE * 2.0 / 3.0, DROP_REACH_MORE]:
+			var further := _surface_below(base + fwd * (DROP_AHEAD + more), p)
+			if not further.is_empty() and float(further["position"].y) - base.y >= SURFACE_MIN \
+					and _clear_between(base + Vector3.UP * PICK_HEIGHT, base + fwd * (DROP_AHEAD + more) + Vector3.UP * PICK_HEIGHT, p):
+				pos = base + fwd * (DROP_AHEAD + more) + Vector3.UP * DROP_HEIGHT
+				hit = further
+				break
+	if not hit.is_empty():
 		pos.y = maxf(pos.y, float(hit["position"].y) + PropModels.size(p.kind).y / 2.0 + 0.01)
 	p.release_at(Transform3D(Basis(Vector3.UP, atan2(fwd.x, fwd.z)), pos))
+
+
+## Rien du décor entre ces deux points (pas de pose à travers un mur).
+func _clear_between(a: Vector3, b: Vector3, p: Prop) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(a, b, Prop.LAYER_WORLD)
+	query.exclude = [p.get_rid()]
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+## Ce qu'il y a sous ce point, de la hauteur où l'on prend jusqu'au sol (un meuble, une pile, le sol), sauf un joueur.
+## `at` : à hauteur des pieds du joueur.
+func _surface_below(at: Vector3, p: Prop) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * PICK_HEIGHT, at - Vector3.UP * 0.05,
+		Prop.LAYER_WORLD | Prop.LAYER_PROPS)
+	query.exclude = [p.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return {} if hit.is_empty() or hit["collider"] is Player else hit
 
 
 # ---------------------------------------------------------------- les retours des gestes (ticket #252)

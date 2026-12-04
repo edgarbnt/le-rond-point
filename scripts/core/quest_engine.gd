@@ -38,6 +38,7 @@ var _reminded := false  ## (hôte) « secrétaire GÉNÉRALE de mairie » déjà
 var _counts := {}  ## (hôte) objectif -> nombre de fois réussi (conditions avec « nombre »)
 var _convinced := {}  ## (hôte) « objectif:PNJ » déjà servis (on ne convainc pas deux fois le même habitant)
 var _actor := 0  ## (hôte) le dernier joueur qui a fait avancer la quête (il reçoit les documents donnés)
+var _near_carrier := 0  ## (hôte) le dernier porteur d'un objet compté par « poser » (celui qui l'a posé)
 var targets := {}  ## où se font les objectifs de l'étape (ticket #272) : {objectif: [Vector3…]}, calculé par l'hôte
 var _targets_t := 0.0
 var secondary := false  ## une quête secondaire (ticket #127) : chez l'hôte seulement, menée par SideQuests
@@ -275,13 +276,19 @@ func _physics_process(delta: float) -> void:
 		elif c["type"] == "document_complet":
 			_reach(o, _count_complete(str(c["document"])))
 		elif c["type"] == "poser":
-			_reach(o, _count_near(c))
+			var n := _count_near(c)
+			if n >= int(c.get("nombre", 1)) and _near_carrier != 0:
+				_actor = _near_carrier  # (celui qui l'a posé : l'habitant aidé s'en souviendra, « relation » à la fin)
+			_reach(o, n)
 		elif c["type"] == "accompagner":  # un habitant nous suit jusque-là (ticket #205)
 			var sch := Schedules.current()
 			if sch != null:
 				var dest: Array = c["destination"]
 				sch.escort(str(c["habitant"]), Vector2(float(dest[0]), float(dest[1])), float(c.get("rayon", 1.8)))
 				if sch.escort_arrived(str(c["habitant"])):
+					var guide := _nearest_player(Vector3(float(dest[0]), 0, float(dest[1])))
+					if guide != 0:
+						_actor = guide  # (celui qui l'a ramené)
 					_complete(o["id"])
 		elif c["type"] == "soutien":
 			_reach(o, supporters_count(int(c.get("seuil", Relations.SUPPORT))))
@@ -367,12 +374,27 @@ func _count_near(c: Dictionary) -> int:
 	if props == null:
 		return 0
 	var at := Vector2(float(c["pres_de"][0]), float(c["pres_de"][1]))
+	_near_carrier = 0
 	for p in props.all():
 		var match_it := p.kind == str(c["objet"]) if c.has("objet") else p.doc_type == str(c.get("document", ""))
 		if match_it and not p.is_carried() \
 				and Vector2(p.global_position.x, p.global_position.z).distance_to(at) <= float(c.get("rayon", 1.0)):
 			n += 1
+			if p.last_carrier != 0:
+				_near_carrier = p.last_carrier
 	return n
+
+
+## Hôte : le joueur le plus proche de ce point (0 : aucun).
+func _nearest_player(at: Vector3) -> int:
+	var best := 0
+	var best_d := INF
+	for n in get_tree().get_nodes_in_group("player"):
+		var pl := n as Player
+		if pl != null and pl.global_position.distance_to(at) < best_d:
+			best_d = pl.global_position.distance_to(at)
+			best = pl.peer_id
+	return best
 
 
 ## Les cases qui manquent pour cette condition : toutes les cases, ou seulement `cases` si la condition les nomme.
@@ -473,7 +495,8 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 		return "montre"
 	var result := engine.give(peer, doc, role, npc_index)
 	if Relations.current() != null:  # un habitant qu'on aide s'en souvient (ticket #124)
-		Relations.current().record_npc(peer, npc_index, "aide" if result == "" else "document_montre")
+		Relations.current().record_npc(peer, npc_index, ("projet_presente" if doc.doc_type == "projet_rond_point" else "aide")
+			if result == "" else "document_montre")  # (présenter le projet n'est pas rendre service, ticket #286)
 	var angry := false  # un habitant fâché prend quand même le document (jamais bloquant), en grognant (ticket #125)
 	if Relations.current() != null and npc.has_meta("habitant"):
 		var place := int(Roster.current().member(peer).get("place", peer)) if Roster.current() != null else peer

@@ -50,6 +50,10 @@ sur une réplique drôle de l'habitant (règle « le fun d'abord »), jamais en 
   l'hôte. Il interrompt l'habitant, dit d'abord sa réplique propre (`parle` de `data/habitants.json` : M. Calculo, le
   maire sortant) et ce qu'il pense du rond-point ou son don (`Relations.project_remark`), puis un sujet (avec ses
   réponses) ou un bavardage.
+- **À qui l'on parle** : à l'habitant qu'on regarde, à 2,2 m au plus (`Hands.TALK_REACH` ; on remet un document à
+  1,8 m), le plus dans l'axe du regard l'emportant sur le plus proche, jamais à travers un mur (rayon à 1,2 m de haut :
+  tables et comptoirs ne cachent personne). Chaque habitant posté a une place atteignable d'où lui parler
+  (`tests/test_talk_reach.gd` ; les conseillers du fond de la table étaient hors de portée, 04/12).
 - **L'écran en grand** s'ouvre **à chaque fois** chez le joueur qui parle (`_show_choices`), avec toujours une
   dernière carte **« Au revoir »** (partir poliment, sans conséquence) ; Échap reste « partir sans répondre » (vexe).
 - **Les lignes attendent le joueur** : tant que l'écran est ouvert sur un habitant, ses bulles ne s'effacent pas

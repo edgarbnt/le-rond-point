@@ -12,7 +12,8 @@ extends Node
 ##   - la phrase n'a jamais été dite à ce joueur par cet habitant (jamais deux fois la même).
 
 const QUIET_START := 240.0  ## (secondes de jeu) aucune remarque au début de la partie
-const REMARK_GAP := 50.0  ## au plus une remarque en passant par joueur toutes les 50 s, tous habitants confondus
+const REMARK_GAP := 180.0  ## au plus une remarque en passant par joueur toutes les 3 min, tous habitants confondus
+## (50 s avant l'essai du chapitre, #286 : six remarques en 8 min ; le seuil de qualité : une toutes les 3 min)
 const NPC_GAP := 300.0  ## un même habitant ne refait une remarque au même joueur qu'après 5 min
 const AFTER_TALK := 120.0  ## après une conversation, il le laisse tranquille 2 min
 

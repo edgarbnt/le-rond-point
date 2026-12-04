@@ -2,7 +2,7 @@ extends SceneTree
 ## Lanceur de tests minimal, sans dépendance.
 ## Chaque fichier tests/test_*.gd expose des méthodes test_*() qui renvoient
 ## "" si tout va bien, ou un message d'échec.
-## Lancement : tools/godot.sh test
+## Lancement : tools/godot.sh test (TESTS=test_carry,test_dialogue : ces fichiers seulement)
 
 
 ## Compte les erreurs de script : une méthode typée qui plante renvoie quand même ""
@@ -24,8 +24,11 @@ func _initialize() -> void:
 	var count := 0
 	var failures := 0
 	var files := DirAccess.get_files_at("res://tests")
+	var only := OS.get_environment("TESTS")  # ex. TESTS=test_carry,test_dialogue tools/godot.sh test : ces fichiers seulement
 	for f in files:
 		if not (f.begins_with("test_") and f.ends_with(".gd")):
+			continue
+		if only != "" and not Array(only.split(",")).has(f.get_basename()):
 			continue
 		var script: GDScript = load("res://tests/" + f)
 		if script == null or not script.can_instantiate():

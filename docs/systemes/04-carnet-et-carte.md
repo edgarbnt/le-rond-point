@@ -39,6 +39,9 @@ Types de cibles : `boites_aux_lettres`, `habitants` (avec un filtre : « pas enc
 (un nom du village), `objet` (un type d'objet), `pnj` (un habitant nommé). Le moteur de quêtes les résout en
 positions (`QuestEngine.targets_of(objective) -> Array[Vector3]`), l'hôte les synchronise.
 
+Une étape qui ne fait que compter (réunir le budget) n'est jamais sans piste quand elle prévoit des dons : ses cibles
+sont les habitants pour le projet qui n'ont pas encore donné, puis ceux qu'il reste à convaincre (`QuestTargets`).
+
 ## Comment c'est construit
 
 - `MayorNotebook` (`scripts/ui/notebook/`) : le carnet, ses onglets (une scène par onglet, construite en code).

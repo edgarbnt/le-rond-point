@@ -11,6 +11,7 @@ const SWATCH := Vector2(26, 16)
 const GAP := 6.0
 const PAD := Vector2(12, 8)
 const FONT_SIZE := 15
+const SLOTS := 10  ## au-delà, les pastilles se serrent (une pile qui s'entasse) : la jauge garde sa largeur (#286)
 const BOTTOM := 96.0  ## distance au bas de l'écran (au-dessus de l'étiquette Dymo)
 
 var colors: Array = []
@@ -64,7 +65,7 @@ func count_text() -> String:
 
 func _relayout() -> void:
 	var w := PAD.x * 2.0 + _text_w(label_text(), Fonts.text_bold()) + GAP * 2.0 \
-		+ colors.size() * (SWATCH.x + 4.0) + _text_w(count_text(), Fonts.mono_bold())
+		+ colors.size() * _step() + (SWATCH.x + 4.0 - _step()) + _text_w(count_text(), Fonts.mono_bold())
 	var h := PAD.y * 2.0 + 18.0
 	offset_left = -w / 2.0
 	offset_right = w / 2.0
@@ -73,6 +74,12 @@ func _relayout() -> void:
 	size = Vector2(w, h)
 	pivot_offset = size / 2.0
 	queue_redraw()
+
+
+## Le pas entre deux pastilles : régulier jusqu'à SLOTS, puis serré pour tenir dans la même largeur.
+func _step() -> float:
+	var n := colors.size()
+	return SWATCH.x + 4.0 if n <= SLOTS else (SWATCH.x + 4.0) * SLOTS / float(n)
 
 
 func _text_w(t: String, font: Font) -> float:
@@ -97,8 +104,12 @@ func _draw() -> void:
 		var sw := StyleBoxFlat.new()
 		sw.bg_color = c
 		sw.set_corner_radius_all(3)
+		sw.border_color = CARD  # un liseré : serrées, les feuilles restent distinctes
+		sw.set_border_width_all(1 if colors.size() > SLOTS else 0)
 		draw_style_box(sw, Rect2(Vector2(x, PAD.y + 1.0), SWATCH))
-		x += SWATCH.x + 4.0
+		x += _step()
+	if colors.size() > SLOTS:
+		x += SWATCH.x + 4.0 - _step()  # la dernière pastille garde toute sa largeur
 	var over := colors.size() > COMFORT
 	draw_string(Fonts.mono_bold(), Vector2(x + 2.0, baseline), count_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
 		Palette.RED if over else INK)

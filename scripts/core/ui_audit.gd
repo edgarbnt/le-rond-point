@@ -143,7 +143,8 @@ static func audit(viewport: Viewport) -> Dictionary:
 
 
 ## Les éléments visibles, dans l'ordre où ils sont dessinés (couche par couche), avec leur plan.
-static func collect(viewport: Viewport) -> Array[Dictionary]:
+## `min_alpha` : en dessous, l'élément ne compte pas (les bulles évitent aussi ce qui commence son entrée : -1).
+static func collect(viewport: Viewport, min_alpha := MIN_ALPHA) -> Array[Dictionary]:
 	var layers: Array[CanvasLayer] = []
 	for n in viewport.find_children("*", "CanvasLayer", true, false):
 		var l := n as CanvasLayer
@@ -159,7 +160,7 @@ static func collect(viewport: Viewport) -> Array[Dictionary]:
 	for l in layers:
 		for c in l.get_children():
 			if c is Control:
-				_visit(c as Control, l, out, plane)
+				_visit(c as Control, l, out, plane, min_alpha)
 	return out
 
 
@@ -167,7 +168,9 @@ static func collect(viewport: Viewport) -> Array[Dictionary]:
 ## des éléments visibles dessinés au-dessus d'elles, dans le même plan (pas ceux posés sur un voile).
 static func obstacles(viewport: Viewport, bubble_layer: int) -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	var elements := collect(viewport)
+	# (un élément qui commence son entrée, encore transparent, compte déjà : la bulle s'écarte avant qu'il se voie ;
+	# la fiche cartonnée revenait sur une bulle après un dialogue en grand, essai du chapitre du 04/12)
+	var elements := collect(viewport, -1.0)
 	var plane := -1
 	for e: Dictionary in elements:
 		if str(e["type"]) == BUBBLE and int(e["couche"]) == bubble_layer:
@@ -277,8 +280,8 @@ static func _outline(image: Image, r: Rect2, color: Color) -> void:
 			image.fill_rect(clipped, color)
 
 
-static func _visit(c: Control, layer: CanvasLayer, out: Array[Dictionary], plane: Array) -> void:
-	if not c.is_visible_in_tree() or _alpha(c) < MIN_ALPHA:
+static func _visit(c: Control, layer: CanvasLayer, out: Array[Dictionary], plane: Array, min_alpha := MIN_ALPHA) -> void:
+	if not c.is_visible_in_tree() or _alpha(c) < min_alpha:
 		return
 	var kind := str(c.get_meta(META, ELEMENT))
 	if kind == IGNORED:
@@ -292,12 +295,12 @@ static func _visit(c: Control, layer: CanvasLayer, out: Array[Dictionary], plane
 	if kind == GROUP or (kind == ELEMENT and not has_shapes and _is_layout(c)):
 		for child in c.get_children():
 			if child is Control and not (child as Control).top_level:
-				_visit(child as Control, layer, out, plane)
+				_visit(child as Control, layer, out, plane, min_alpha)
 		return
 	if kind == VEIL and not has_shapes:
 		for child in c.get_children():  # ce qui est posé sur le voile
 			if child is Control:
-				_visit(child as Control, layer, out, plane)
+				_visit(child as Control, layer, out, plane, min_alpha)
 		return
 	if not has_shapes:
 		shapes = [Rect2(Vector2.ZERO, c.size)]

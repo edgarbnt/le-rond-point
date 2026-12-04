@@ -3,6 +3,53 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · Le joueur virtuel joue tout le chapitre (ticket #286)
+
+- `tools/godot.sh essai-chapitre` : le joueur virtuel joue de la cinématique à l'inauguration, sans écran, en suivant
+  l'épingle, le pense-bête et la liste des actions. Rapport : durée de chaque étape, plus long temps sans progrès
+  (seuil 120 s), bulles non demandées (au plus une rumeur toutes les 3 min, comme le veut le régulateur d'attention),
+  défauts d'interface, blocages. Lancé en CI, dans une tâche à part. `TESTS=fichier,…` pour ne lancer que certains tests.
+- Ce qu'il a trouvé dans le jeu, corrigé avec un test chacun :
+  - au volant du rouleau, entré dans la mairie, l'imprimante prenait E : impossible de descendre (« Descendre » passe
+    désormais avant tout, comme « Se lever ») ;
+  - une feuille tombée près de la corbeille ne se prenait plus (« Prendre » se replie sur T) ;
+  - un habitant « pour » le projet ne donnait jamais (il ne parlait que quand son avis changeait) ;
+  - bulles : une bulle poussée recouvrait l'autre pendant son glissement, une bulle pas encore placée apparaissait
+    dans le coin, le glissé d'entrée faisait chevaucher ; une bulle s'écarte maintenant d'un élément qui commence son
+    entrée (la fiche cartonnée revenait dessus après un dialogue en grand) ;
+  - la fiche cartonnée et le pense-bête : `UiMotion.place` déplace un élément même pendant son animation (elle restait
+    sous le pense-bête qui s'allongeait) ; elle suit sa taille visible (agrandi à son entrée) ;
+  - la carte des gestes recouvrait la liste des actions ; « de le serveur » (`Vehicles.de_nom`) ;
+  - les engins laissés sur le chantier bloquaient les jardinières (ils retournent à leur place) ;
+  - poser un pas trop tôt devant une table faisait tomber le projet à côté (on vise la table un peu plus loin) ;
+  - les rumeurs du village : une toutes les 3 min au plus (au lieu de 2).
+  - pris entre deux conseillers qui marchent, on restait coincé : on se faufile entre deux habitants qui marchent
+    après 1,5 s de poussée (pas à travers un habitant immobile ni un mur ; `12-personnages-vivants.md`) ;
+  - deux lignes de la liste des actions se chevauchaient pendant une entrée (glissé de 10 px pour 8 px d'écart) : elles
+    arrivent de côté ;
+  - le test du pop (`test_feel`) échouait lancé seul (une seule mesure, après une première image longue) : il relève
+    l'agrandissement image par image.
+  - les dons : l'épingle ne menait nulle part une fois le budget lancé (elle mène aux habitants « pour » qui n'ont pas
+    encore donné, puis à ceux qu'il reste à convaincre) ;
+  - une quête « poser » ou « accompagner » finie ne savait pas quel joueur l'avait faite (l'aide de Monique ne
+    comptait pour personne, le soutien n'arrivait jamais) ;
+  - la grille des chemins ignorait les habitants assis (cylindres) : le joueur virtuel marchait dans les conseillers ;
+    elle se recalcule toutes les 10 s, le plan du carnet ne les dessine pas ;
+  - personne ne pouvait parler aux conseillers du fond de la table (1,9 m de la place libre la plus proche, portée
+    1,8 m) et l'ordinateur de la mairie ne laissait que 67 cm pour entrer dans la salle du conseil. On parle désormais
+    à 2,2 m, à l'habitant qu'on regarde (et non au plus proche : Monique cachait Gérard), jamais à travers un mur ;
+    l'ordinateur est contre la façade. Test d'expérience : chaque habitant posté a une place atteignable d'où lui
+    parler (`test_talk_reach`).
+- Ce qui compte comme progrès dans l'essai : l'étape et ses compteurs, les avis des habitants, les sujets de
+  conversation vus et les promesses. Résultat (graine 1) : chapitre fini en 843 s, au plus 99 s sans progrès.
+- Le joueur virtuel lui-même : marche limitée à une minute vers une cible, places libres autour d'une table, plus de
+  boucle de choix, il descend de l'engin après sa phase, il ne pose le projet que pour l'étape ; il suit les cases de
+  la grille en visant la plus lointaine qu'il voit, et choisit sa place à portée de voix, en vue de l'habitant.
+- La partie scriptée du chapitre (`partie-chapitre1`) fait six quêtes d'habitants, escortes et objets posés compris.
+- En suspens : le test du tampon dans `test_carry` échoue quand un test de pose passe juste avant (ordre des tests ;
+  le test de pose est placé à la fin du fichier, la cause n'est pas trouvée) ; le chapitre à deux joueurs virtuels.
+- Fusion de main : la branche de Q3 (#301), puis la nouvelle image (#303).
+
 ## 03/12/2026 · Maquettes de la nouvelle image (ticket #302)
 
 - L'auteur trouvait que les graphismes ne rendaient pas hommage aux systèmes (personnages trop simples, décor plat, air de « jeu web »). Quatre questions, puis des maquettes rendues par le code (`tools/da/maquettes.py`, Blender et Cycles) : une Grand-Place de village du Nord (mairie à beffroi flamand, estaminet, tilleuls, fanions, pigeons, lumière dorée, nuages) et deux familles de personnages en volumes fondus, « caricature élancée » et « grosses têtes ».

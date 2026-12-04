@@ -363,7 +363,9 @@ func talk(peer: int, npc_index: int) -> String:
 	# son avis sur le rond-point : seulement s'il a changé depuis la dernière fois qu'il nous l'a dit (jamais « contre »
 	# puis « pour » sans raison, ticket #277)
 	var now_stance := rel.stance(resident) if rel != null and resident != "" and Relations.project_in_progress() else ""
-	if knows_us and now_stance != "" and str(_told.get(key0, "")) != now_stance:
+	# … ou s'il est pour et qu'on récolte les dons : il donne même s'il nous a déjà dit qu'il était pour (ticket #286)
+	var gives := now_stance == "pour" and rel.would_donate(resident)
+	if knows_us and now_stance != "" and (str(_told.get(key0, "")) != now_stance or gives):
 		var remark := rel.project_remark(resident)
 		if remark != "":
 			Dialogue.say(npc, remark, header_of(npc))

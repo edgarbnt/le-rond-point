@@ -219,6 +219,55 @@ func _check_bumps(delta: float) -> void:
 			stumble(v.normalized())
 
 
+## Se faufiler (essai du chapitre, 04/12) : un habitant revenu à sa place autour de la table du conseil enfermait
+## le joueur entre lui et la table. Qui pousse contre un habitant qui se déplace (sans courir) pendant SQUEEZE_TIME
+## passe à côté de lui : son corps ne le retient plus, jusqu'à ce qu'il s'en soit écarté. Jamais coincé par un
+## habitant. Pas un habitant qui reste à sa place (il ne peut enfermer personne : la grille des chemins le connaît),
+## ni, avant SQUEEZE_TALK_TIME, celui à qui l'on peut parler (on marchait vers Brigitte pour lui parler, on entrait
+## dedans : essai du 04/12) ; passé ce temps, lui aussi (entré dans le coin derrière Gérard pendant que les conseillers étaient
+## debout, on y restait enfermé une fois Gérard rassis : on lui faisait face, CI du 04/12).
+const SQUEEZE_TIME := 1.5
+const SQUEEZE_TALK_TIME := 3.75
+const SQUEEZE_CLEAR := 0.75  ## à cette distance (à plat) de l'habitant, son corps compte de nouveau
+var _squeeze_push := {}  ## corps d'habitant -> temps passé à pousser contre lui
+var _squeezing: Array[Node3D] = []
+
+
+## L'habitant à qui la liste des actions propose de parler (ou null).
+func _talk_target() -> Node:
+	var hands := get_node_or_null("Mains") as Hands
+	var village := get_tree().get_first_node_in_group("village") as Village
+	if hands == null or village == null or hands.talk_to < 0 or hands.talk_to >= village.all_npcs.size():
+		return null
+	return village.all_npcs[hands.talk_to]
+
+
+func _squeeze_past(want: Vector3, delta: float) -> void:
+	for b: Node3D in _squeezing.duplicate():
+		if not is_instance_valid(b):
+			_squeezing.erase(b)
+		elif Vector2(b.global_position.x - global_position.x, b.global_position.z - global_position.z).length() > SQUEEZE_CLEAR:
+			remove_collision_exception_with(b)
+			_squeezing.erase(b)
+	var pushed := {}
+	if want.length() > 0.1:
+		for i in get_slide_collision_count():
+			var c := get_slide_collision(i)
+			var b := c.get_collider() as Node3D
+			if b == null or not (b is AnimatableBody3D) or not b.is_in_group("obstacle_pnj") or _squeezing.has(b):
+				continue
+			if want.normalized().dot(-c.get_normal()) > 0.4:
+				pushed[b] = float(_squeeze_push.get(b, 0.0)) + delta
+	_squeeze_push = pushed
+	var talk := _talk_target()
+	for b: Node3D in pushed:
+		if float(pushed[b]) >= (SQUEEZE_TALK_TIME if b.get_parent() == talk else SQUEEZE_TIME):
+			add_collision_exception_with(b)
+			_squeezing.append(b)
+			_squeeze_push.erase(b)
+			Log.info("joueurs", "Le joueur %d se faufile à côté d'un habitant" % peer_id)
+
+
 ## Renverse ce joueur (c'est lui qui tombe, sur son ordinateur : il fait autorité sur son personnage). On trébuche.
 func bump(other: Player, direction: Vector3) -> void:
 	_bump_cooldown[other.peer_id] = Bump.COOLDOWN
@@ -495,6 +544,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= _gravity * delta
 	move_and_slide()
+	_squeeze_past(target, delta)
 	var speed := Vector2(velocity.x, velocity.z).length()
 	if speed > 0.2 and down_time <= 0.0:
 		model.rotation.y = lerp_angle(model.rotation.y, atan2(velocity.x, velocity.z), 1.0 - exp(-TURN * delta))

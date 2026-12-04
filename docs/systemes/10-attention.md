@@ -19,7 +19,7 @@ Une **remarque en passant** (salut, souvenir, rumeur) n'est dite que si :
 | La partie a commencé depuis | 4 min | Le joueur découvre le village et sa mission en paix |
 | Personne ne fait le tuto | — | On apprend sans être interrompu |
 | Le joueur n'est pas en conversation | — | Une voix à la fois |
-| Dernière remarque entendue par ce joueur | > 50 s | Le monde est calme |
+| Dernière remarque entendue par ce joueur | > 3 min (le seuil de qualité du chapitre, `11-le-chapitre.md`) | Le monde est calme |
 | Dernière remarque de cet habitant à ce joueur | > 5 min | Pas de « boucle » |
 | Dernière conversation avec cet habitant | > 2 min | On vient de le quitter : il nous laisse |
 | Cette phrase, déjà dite à ce joueur par lui | jamais | Jamais deux fois la même |

@@ -92,3 +92,126 @@ func test_ephemeride_suit_l_heure_et_la_date() -> String:
 	var got := [e.month_text, e.day_text, e.weekday_text, e.hour_text, e.counter_text]
 	_free(p)
 	return "" if got == ["AVRIL 2027", "13", "Mardi", "12:15", "Pause déjeuner"] else str(got)
+
+
+## La liste des actions ne recouvre jamais « Dans les bras » (l'essai du chapitre les voyait se chevaucher, ticket #286).
+## L'essai du chapitre (#286) : une pile de feuilles fait « Dans les bras » presque aussi large que l'écran ; les lignes
+## ne peuvent plus se mettre à côté : elles passent au-dessus.
+func test_liste_d_actions_au_dessus_d_une_grosse_pile() -> String:
+	var p := _make()
+	var ui: CanvasLayer = p[1]
+	UI.unlock_all()
+	var pile: Array = []
+	for i in 40:
+		pile.append(Color.WHITE if i % 2 else Color.ORANGE)
+	UI.set_arms(pile, true)
+	UI.set_actions([
+		{"id": "a", "touche": "E", "texte": "Photocopier (6 exemplaires)"},
+		{"id": "b", "touche": "R", "texte": "Poser"},
+		{"id": "c", "touche": "F", "texte": "Lancer"},
+		{"id": "d", "touche": "V", "texte": "Lire la feuille"}])
+	await tree.create_timer(1.2).timeout
+	var r := UiAudit.audit(ui.get_viewport())
+	var msg := ""
+	for d: Dictionary in r.get("defauts", []):
+		msg = "défaut : " + str(d).left(200)
+	if msg == "" and ui.arms_indicator.size.x > 520.0:
+		msg = "« Dans les bras » large de %d px pour 40 feuilles (la pile doit s'entasser)" % ui.arms_indicator.size.x
+	_free(p)
+	return msg
+
+
+func test_liste_d_actions_a_cote_de_dans_les_bras() -> String:
+	var p := _make()
+	var ui: CanvasLayer = p[1]
+	UI.unlock_all()
+	UI.set_arms([Color.RED, Color.BLUE, Color.ORANGE, Color.GREEN, Color.YELLOW, Color.PURPLE], true)  # six : il est large
+	UI.set_actions([
+		{"id": "a", "touche": "E", "texte": "Donner la chemise orange à un conseiller municipal"},
+		{"id": "b", "touche": "T", "texte": "Parler à Thibault Calculo, du bureau d'études"},
+		{"id": "c", "touche": "V", "texte": "Lire le projet du rond-point"}])
+	await tree.create_timer(1.2).timeout
+	var r := UiAudit.audit(ui.get_viewport())
+	var msg := ""
+	for d: Dictionary in r.get("defauts", []):
+		var t := str(d)
+		if t.contains("DansLesBras"):
+			msg = "chevauchement : " + t.left(200)
+	_free(p)
+	return msg
+
+
+## Pendant un geste (pousser le tracteur), la liste des actions ne recouvre jamais la carte du geste, même avec une
+## longue ligne (l'essai du chapitre les voyait se chevaucher de 27 px, ticket #286).
+func test_liste_d_actions_a_cote_d_un_geste() -> String:
+	var p := _make()
+	var ui: CanvasLayer = p[1]
+	var g: CanvasLayer = (load("res://scripts/ui/gestures.gd") as GDScript).new()
+	tree.root.add_child(g)
+	p.append(g)
+	UI.unlock_all()
+	g.start({"type": "sequence", "touches": 4}, "Pousser le tracteur", "", func(_ok: bool) -> void: pass)
+	UI.set_actions([
+		{"id": "a", "touche": "E", "texte": "Pousser le tracteur pour qu'il démarre (à deux)"},
+		{"id": "b", "touche": "R", "texte": "Poser"},
+		{"id": "c", "touche": "F", "texte": "Lancer"},
+		{"id": "d", "touche": "V", "texte": "Lire la feuille"}])
+	await tree.create_timer(1.2).timeout
+	var r := UiAudit.audit(ui.get_viewport())
+	var msg := ""
+	for d: Dictionary in r.get("defauts", []):
+		if str(d).contains("Gestes"):
+			msg = "chevauchement : " + str(d).left(200)
+	if msg == "" and not g.active():
+		msg = "le geste a commencé"
+	g.stop(false)
+	_free(p)
+	return msg
+
+
+## L'essai du chapitre (04/12) : au passage d'étape, le pense-bête arrive agrandi (118 %) ; la fiche cartonnée se
+## réglait sur sa taille de mise en page et il la recouvrait de 28 px.
+func test_la_fiche_reste_sous_le_pense_bete_qui_arrive_agrandi() -> String:
+	var p := _make()
+	var ui: CanvasLayer = p[1]
+	UI.unlock_all()
+	var texts: Array[String] = []
+	for i in 4:
+		texts.append("Poser les cônes sur les marques orange du carrefour, une par une, sans se faire renverser")
+	ui.post_it.set_objectives(texts)
+	await tree.process_frame
+	ui.post_it.scale = Vector2(1.18, 1.18)
+	ui.post_it.rotation = deg_to_rad(6.0)
+	await tree.process_frame
+	await tree.process_frame
+	var post: Rect2 = ui.post_it.get_global_transform() * Rect2(Vector2.ZERO, ui.post_it.size)
+	var card: Rect2 = ui.gauge_card.get_global_transform() * Rect2(Vector2.ZERO, ui.gauge_card.size)
+	_free(p)
+	return "" if post.end.y <= card.position.y + 2.0 else "le pense-bête descend à %d px, la fiche commence à %d px" % [post.end.y, card.position.y]
+
+
+## L'essai du chapitre (04/12) : quand le pense-bête s'allonge (nouvelle étape), il grandit en glissant ; la fiche se
+## réglait sur lui avec une image de retard et il la recouvrait de 33 px. Aucune image de chevauchement.
+func test_la_fiche_suit_le_pense_bete_qui_grandit_image_par_image() -> String:
+	var p := _make()
+	var ui: CanvasLayer = p[1]
+	UI.unlock_all()
+	var one: Array[String] = ["Rallier des habitants au projet"]
+	ui.post_it.set_objectives(one)
+	await tree.process_frame
+	await tree.process_frame
+	var texts: Array[String] = []
+	for i in 4:
+		texts.append("Poser les cônes sur les marques orange du carrefour, une par une, sans se faire renverser")
+	ui.post_it.set_objectives(texts)
+	await tree.process_frame  # (process_frame arrive avant les _process : on regarde chaque image une fois calculée)
+	var msg := ""
+	for i in 40:
+		await tree.process_frame
+		var post: Rect2 = ui.post_it.get_global_transform() * Rect2(Vector2.ZERO, ui.post_it.size)
+		var card: Rect2 = ui.gauge_card.get_global_transform() * Rect2(Vector2.ZERO, ui.gauge_card.size)
+		if post.end.y > card.position.y + 2.0:
+			msg = "image %d : le pense-bête descend à %d px, la fiche commence à %d px" % [i, post.end.y, card.position.y]
+			break
+	_free(p)
+	return msg

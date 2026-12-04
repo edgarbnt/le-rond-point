@@ -312,6 +312,14 @@ func message_rect() -> Rect2:
 	return Rect2(r.position.x + (CARD.x - mw) / 2.0, r.position.y - 40, mw, 30)
 
 
+## Ce qu'occupe la carte à l'écran (coordonnées d'interface) : la liste des actions s'en écarte.
+func screen_shapes() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for r: Rect2 in _shapes():
+		out.append(r)
+	return out
+
+
 func _shapes() -> Array:
 	var out := [card_rect()]
 	if _message_left > 0.0:

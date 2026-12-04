@@ -185,3 +185,30 @@ func test_couper_le_ruban_inaugure_et_finit_le_chapitre() -> String:
 	w["world"].queue_free()
 	await tree.process_frame
 	return msg
+
+
+## Entre deux phases, le rouleau laissé sur l'anneau retourne à sa place (il coinçait les jardinières, essai du chapitre,
+## ticket #286) ; un engin qu'on conduit, ou celui de la phase qui commence, ne bouge pas.
+func test_les_engins_laisses_sur_le_chantier_retournent_a_leur_place() -> String:
+	var v: Node = (load("res://scripts/world/vehicles.gd") as GDScript).new()
+	tree.root.add_child(v)
+	var site: Node3D = ChantierScript.new()
+	tree.root.add_child(site)
+	var copy: Dictionary = v.state.duplicate(true)
+	copy["rouleau"]["position"] = Vector3(8.7, 0, 3.7)
+	copy["pelleteuse"]["position"] = Vector3(6.0, 0, 2.0)
+	v.state = copy
+	site.phase = site.index_of("enrobe")
+	site.begin("enrobe")
+	var msg := ""
+	if (v.state["rouleau"]["position"] as Vector3).distance_to(Vector3(8.7, 0, 3.7)) > 0.01:
+		msg = "le rouleau de la phase qui commence ne bouge pas"
+	elif (v.state["pelleteuse"]["position"] as Vector3).distance_to(v.DEFS["pelleteuse"]["position"]) > 0.01:
+		msg = "la pelleteuse laissée sur le chantier retourne à sa place"
+	else:
+		site.begin("centre")
+		if (v.state["rouleau"]["position"] as Vector3).distance_to(v.DEFS["rouleau"]["position"]) > 0.01:
+			msg = "le rouleau laissé sur l'anneau retourne à sa place"
+	site.free()
+	v.free()
+	return msg

@@ -60,9 +60,13 @@ func test_pop_sur_un_noeud_revient_a_son_echelle() -> String:
 	tree.root.add_child(n)
 	FeelScript.pop(n)
 	FeelScript.pop(n)  # deux de suite : pas de dérive
-	await _wait(0.08)
-	var during := n.scale.x
-	await _wait(0.3)
+	# Le plus grand agrandissement, image par image : une seule mesure à 0,08 s tombait après le pop quand la
+	# première image du lanceur est longue (tests lancés seuls, TESTS=test_feel).
+	var during := 0.0
+	var until := Time.get_ticks_msec() + 400
+	while Time.get_ticks_msec() < until:
+		await tree.process_frame
+		during = maxf(during, n.scale.x)
 	var after := n.scale
 	n.queue_free()
 	if during <= 2.05:

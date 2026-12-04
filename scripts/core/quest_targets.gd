@@ -10,7 +10,10 @@ extends RefCounted
 ##   vote                             la table du conseil, dans la mairie
 ##   chantier (phase)                 les emplacements pas encore faits de la phase
 ##   evenement ruban_coupe            le ruban, au sud du rond-point
-##   budget                           « sans lieu » (des dons partout, des quêtes à aider)
+##   budget, avec dons                les habitants pour le projet qui n'ont pas encore donné ; quand ils ont tous
+##                                    donné, ceux qui ne sont pas encore pour (les convaincre : ils donneront). Sans
+##                                    cela, l'épingle restait vide 4 min (essai du chapitre en CI, 04/12)
+##   budget, sans dons                « sans lieu » (des quêtes à aider)
 ##
 ## « cibles » explicites : {"type": "lieu", "position": [x, z]} · {"type": "pnj", "habitant": "monique"} ·
 ## {"type": "aucune"} (sans lieu, volontairement).
@@ -67,6 +70,21 @@ static func of(objective: Dictionary, engine: QuestEngine) -> Array[Vector3]:
 				var id := str(npc.get_meta("habitant", ""))
 				if id != "" and rel != null and rel.stance(id) != "pour":
 					out.append(_ground(npc.global_position))
+		"budget":
+			var rel := Relations.current()
+			if rel == null or int(c.get("don", 0)) <= 0:
+				return out
+			var others: Array[Vector3] = []
+			for npc: PersonModel in village.all_npcs:
+				var id := str(npc.get_meta("habitant", ""))
+				if id == "" or rel.donors.has(id):
+					continue
+				if rel.stance(id) == "pour":
+					out.append(_ground(npc.global_position))
+				else:
+					others.append(_ground(npc.global_position))
+			if out.is_empty():
+				out = others
 		"vote":
 			out.append(Vector3(Council.TABLE.x, 0, Council.TABLE.y))
 		"chantier":
@@ -86,7 +104,8 @@ static func has_no_place(objective: Dictionary) -> bool:
 	var explicit: Dictionary = objective.get("cibles", {})
 	if str(explicit.get("type", "")) == NONE:
 		return true
-	return str((objective.get("condition", {}) as Dictionary).get("type", "")) == "budget"
+	var c: Dictionary = objective.get("condition", {})
+	return str(c.get("type", "")) == "budget" and int(c.get("don", 0)) <= 0
 
 
 static func _ground(at: Vector3) -> Vector3:

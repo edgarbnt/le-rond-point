@@ -299,6 +299,7 @@ func bubble_of(speaker: Node3D) -> SpeechBubble:
 func _close(b: SpeechBubble) -> void:
 	if is_instance_valid(b):
 		b.mouse_filter = Control.MOUSE_FILTER_IGNORE  # plus de clic sur une bulle qui part
+		UiAudit.mark(b, UiAudit.IGNORED)  # elle s'efface : la suivante peut prendre sa place (ticket #286)
 		UiMotion.leave(b, true, UiMotion.LEAVE_SLIDE * -1.0, true)
 
 
@@ -322,7 +323,9 @@ func _next(speaker: Node3D) -> void:
 	add_child(b)
 	move_child(b, get_child_count() - 1)
 	b.pivot_offset = b.tail_pivot()  # elle grandit depuis sa pointe
-	UiMotion.enter(b, UiMotion.ENTER_SLIDE, true)
+	# elle grandit depuis sa pointe, sans glisser : en glissant, elle passait quelques images sur la bulle d'en dessous
+	# (essai du chapitre, ticket #286)
+	UiMotion.enter(b, Vector2.ZERO, true)
 	_bubbles[speaker] = b
 	_linger[speaker] = READ_TIME + READ_TIME_PER_CHAR * String(line["text"]).length()
 
@@ -355,7 +358,11 @@ func _process(delta: float) -> void:
 func _arrange(delta: float) -> void:
 	var shown: Array[SpeechBubble] = []
 	for b: SpeechBubble in _bubbles.values():
-		if is_instance_valid(b) and b.is_inside_tree() and b.on_screen and b.desired != Vector2.ZERO:
+		if not is_instance_valid(b) or not b.is_inside_tree():
+			continue
+		var placed := b.on_screen and b.desired != Vector2.ZERO
+		b.visible = placed  # (pas encore placée : jamais une image dans le coin de l'écran, essai du chapitre, #286)
+		if placed:
 			shown.append(b)
 	shown.sort_custom(func(a: SpeechBubble, b: SpeechBubble) -> bool: return a.born < b.born)
 	var rects := []
@@ -369,11 +376,19 @@ func _arrange(delta: float) -> void:
 		_obstacles_screen = screen
 	var at := resolve(rects, screen, _obstacles)
 	var k := minf(1.0, delta * GLIDE)
+	var targets: Array[Rect2] = []
+	for i in shown.size():
+		targets.append(Rect2(at[i], shown[i].size))
 	for i in shown.size():
 		var b := shown[i]
 		var target: Vector2 = at[i]
 		var placed := b.position - UiMotion.offset(b)  # (le glissement d'entrée s'ajoute à la place, ticket #252)
-		var covers := _obstacles.any(func(o: Rect2) -> bool: return o.intersects(Rect2(placed, b.size).grow(-2.0)))
+		var here := Rect2(placed.lerp(target, k), b.size).grow(-0.5)  # (l'audit tolère 2 px : on ne laisse rien passer)
+		var covers := _obstacles.any(func(o: Rect2) -> bool: return o.intersects(here))
+		# (une autre bulle prend sa place : elle va tout de suite à la sienne, pas d'image où elles se recouvrent,
+		# trouvé par le joueur virtuel sur tout le chapitre, ticket #286)
+		for j in targets.size():
+			covers = covers or (j != i and targets[j].intersects(here))
 		# (un élément d'interface vient d'apparaître sous la bulle : elle saute à sa place libre au lieu de glisser,
 		# jamais une image de chevauchement, trouvé par le joueur virtuel, ticket #269)
 		placed = target if b.position == Vector2.ZERO or covers or placed.distance_to(target) > 400.0 else placed.lerp(target, k)

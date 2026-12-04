@@ -120,3 +120,76 @@ func test_variantes_une_seule_phrase() -> String:
 	if DL.to_say(rep["discours_inauguration"]).size() != (rep["discours_inauguration"]["lignes"] as Array).size():
 		return "le discours d'inauguration doit être dit en entier"
 	return ""
+
+
+## Une nouvelle bulle pousse l'ancienne : l'ancienne va à sa nouvelle place sans qu'on les voie jamais se recouvrir,
+## même une image (le joueur virtuel l'a vu sur tout le chapitre, ticket #286).
+func test_une_bulle_poussee_ne_recouvre_jamais_l_autre() -> String:
+	var n := _setup()
+	var other := Node3D.new()
+	tree.root.add_child(other)
+	n.append(other)
+	DL.say(n[1], "Alors, ce budget ? Vous en êtes à combien ?", "Gérard · retraité")
+	var old: SpeechBubble = n[0].bubble_of(n[1])
+	old.fixed = true
+	old.desired = Vector2(500, 300)
+	n[0]._arrange(1.0)
+	old.position = Vector2(500, 300)
+	DL.say(other, "On dit que vous avez aidé Monique Clocher.", "Nadia · factrice")
+	var young: SpeechBubble = n[0].bubble_of(other)
+	young.fixed = true
+	young.born = old.born + 1
+	young.desired = Vector2(520, 330)  # presque au même endroit : l'ancienne doit laisser la place
+	var msg := ""
+	for i in 30:
+		n[0]._arrange(1.0 / 60.0)
+		var a := Rect2(old.position - UiMotion.offset(old), old.size).grow(-2.0)
+		var b := Rect2(young.position - UiMotion.offset(young), young.size).grow(-2.0)
+		if a.intersects(b):
+			msg = "les bulles se recouvrent à l'image %d (%s / %s)" % [i, a, b]
+			break
+	_free(n)
+	return msg
+
+
+## Une bulle qui n'a pas encore trouvé sa place (au-dessus d'une tête) ne se montre pas : jamais une image dans le coin
+## de l'écran, où deux bulles nées ensemble se recouvraient (essai du chapitre, ticket #286).
+func test_une_bulle_pas_encore_placee_ne_se_montre_pas() -> String:
+	var n := _setup()
+	DL.say(n[1], "Bonjour.", "Dubéton · notaire")
+	var b: SpeechBubble = n[0].bubble_of(n[1])
+	b.fixed = true  # (personne à suivre : elle n'a pas de place)
+	n[0]._arrange(1.0 / 60.0)
+	var msg := "" if not b.visible else "la bulle se montre avant d'être placée"
+	b.desired = Vector2(400, 200)
+	n[0]._arrange(1.0 / 60.0)
+	if msg == "" and not b.visible:
+		msg = "placée, elle se montre"
+	_free(n)
+	return msg
+
+
+## L'essai du chapitre (04/12) : après un dialogue en grand, la fiche cartonnée revenait (entrée en fondu) sur une
+## bulle ; la bulle ne s'écartait qu'une fois la fiche déjà visible. Elle s'écarte dès que l'entrée commence.
+func test_la_bulle_s_ecarte_d_un_element_qui_commence_son_entree() -> String:
+	var n := _setup()
+	DL.say(n[1], "N'est-ce pas ? Avec des jets. Et des lumières. Et un petit dauphin.", "Monique · comité des fêtes")
+	var b: SpeechBubble = n[0].bubble_of(n[1])
+	b.fixed = true
+	b.desired = Vector2(500, 300)
+	n[0]._arrange(1.0)
+	var hud := CanvasLayer.new()
+	hud.layer = n[0].layer + 1
+	tree.root.add_child(hud)
+	n.append(hud)
+	var card := ColorRect.new()
+	card.position = Vector2(480, 280)
+	card.size = Vector2(260, 200)
+	card.modulate.a = 0.0  # (UiMotion.enter : visible, encore transparente)
+	hud.add_child(card)
+	n[0]._obstacles_age = INF
+	n[0]._arrange(1.0 / 60.0)
+	var here := Rect2(b.position - UiMotion.offset(b), b.size).grow(-2.0)
+	var msg := "" if not here.intersects(Rect2(card.position, card.size)) else "la bulle reste sous la fiche qui arrive (%s)" % here
+	_free(n)
+	return msg

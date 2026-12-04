@@ -1,0 +1,80 @@
+# Système · Le chapitre de bout en bout
+
+> Chantier Q5 (tickets #286 à #295). Le GDD (section 5) donne le déroulé d'une heure ; ce document dit comment on
+> le tient : **pas de temps mort, toujours savoir quoi faire, et voir le village changer grâce à soi**.
+
+## Le principe
+
+Une étape du rond-point est une petite histoire : **un début** (on l'annonce : carton, scène, épingle), **un milieu
+jouable** (des choses à faire, souvent à plusieurs, guidées par la carte), **une fin célébrée** (une scène, un son,
+le carrefour qui change). Entre deux étapes, une ellipse (« Trois jours plus tard… ») coupe ce qui serait ennuyeux.
+
+## Le rythme visé
+
+| Étape | Durée visée | Début | Ce qu'on fait | Fin |
+|---|---|---|---|---|
+| Faire connaître le projet | 8 min | Tuto, la secrétaire | Boîtes, remise en main propre | Le carnet s'ouvre |
+| Gagner le soutien | 15 min | La carte montre les habitants indécis | Quêtes des habitants (au choix) | « Le village est prêt » : le maire convoque le conseil |
+| Le conseil | 3 min | Carton « Le soir même, salle du conseil » | Présider, convaincre les derniers | Scène du vote (#288) |
+| Financer | 7 min | Carton, l'affiche de la fête | La fête du village (#289) | Le montant réuni |
+| Le chantier (5 phases) | 15 min | Carton d'ellipse par phase | Engins, bordures, enrobé, décor, à plusieurs | Accéléré du carrefour (#290) |
+| L'inauguration | 2 min | Le village rassemblé | Couper le ruban | Scène (#291), puis le bilan (#292) |
+
+**Seuil de qualité** : jamais plus de **2 minutes** de jeu sans progrès ni chose nouvelle à voir. Le joueur virtuel
+le mesure (#286).
+
+## Le carrefour vivant (#287)
+
+Le problème du chapitre se voit depuis la place, et il disparaît grâce aux joueurs. C'est la récompense visible.
+
+| Étape | Le carrefour |
+|---|---|
+| Avant le chantier | File de voitures au STOP de la VC 3, plus longue à 8 h et à 17 h ; un tracteur ; des klaxons, un conducteur qui râle (onomatopée) |
+| Pendant le chantier | Déviation : cônes, panneau « Route barrée (un peu) », les voitures font demi-tour en râlant ; la file se reforme ailleurs |
+| Après l'inauguration | Plus de file : les voitures tournent autour du rond-point, un conducteur fait deux tours pour le plaisir |
+
+Construit chez l'hôte à partir de **l'heure de la partie et de l'étape** (déjà synchronisées) : chaque ordinateur
+calcule les mêmes voitures aux mêmes places, sans flux réseau continu (comme le tracteur de `TrafficCount`).
+
+## Les moments forts
+
+Tous joués par le lecteur de cinématiques commun (`08-mise-en-scene.md`), écrits en données, passables à plusieurs :
+le conseil (#288), la fête (#289), les ellipses et accélérés du chantier (#290), l'inauguration (#291).
+
+**Un moment fort par rôle et par étape** (#295), sans jamais bloquer : en solo ou à deux, on cumule les rôles.
+
+| Étape | Maire | Adjoint | Secrétaire | Agent |
+|---|---|---|---|---|
+| Faire connaître | Remettre en main propre | Les boîtes du haut du village | Imprimer les feuilles | Le comptage du trafic |
+| Soutien | Convaincre Jean-Pierre | Les quêtes des habitants | Le registre perdu | Les nids-de-poule |
+| Conseil | Présider, le marteau | Compter les voix | Le procès-verbal, le tampon | Installer la salle |
+| Financer | Le discours de la fête | Le stand | La caisse | La tombola |
+| Chantier | Poser la première pierre | Guider l'engin | Les autorisations | Conduire l'engin |
+| Inauguration | Couper le ruban | Le discours d'avant | Le carton d'invitation | La première voiture |
+
+## Le bilan (#292)
+
+Un rapport de mission administratif : un tampon « CHAPITRE CLOS », une note absurde (« 17,5/20 · Rond, mais
+perfectible »), les chiffres de la partie (`Stats`), **un trophée drôle par joueur** (en données), et la photo
+souvenir du ruban coupé.
+
+## Les quêtes secondaires (#293, #294)
+
+Huit quêtes, au niveau de l'étape 1 : découverte en parlant (sur E), cible sur la carte, au moins une action à
+plusieurs, récompense visible (un habitant de plus pour le projet, de l'argent, un objet), une fin drôle.
+Les huit : chat de Monique, poules de Sylvie, café de Jean-Pierre, registre perdu, statue du fondateur, mariage de
+Kévin, nids-de-poule, cloche de 13 h 12. Les autres restent dans le jeu, sans être mises en avant.
+
+## Tests
+
+- **Joueur virtuel sur tout le chapitre** (`tools/godot.sh essai-chapitre`, en CI) : il suit l'épingle et le
+  pense-bête ; le rapport donne la durée de chaque étape et **le plus long temps sans progrès** (un progrès : un
+  objectif, un compteur, une quête d'habitant, le budget, un habitant qui change d'avis sur le projet, un sujet de conversation nouveau : un habitant dit
+  ce qu'il veut, une promesse) ; échec au-delà de
+  120 s, au premier défaut d'interface, si le chapitre n'est pas fini, ou si le village parle sans qu'on demande plus
+  d'une fois toutes les 3 minutes (le régulateur d'attention, `10-attention.md` : une rumeur de temps en temps est
+  voulue ; ce qui répond à un progrès ou à un indice ne compte pas).
+- Chaque scène se joue jusqu'au bout (adoptée et rejetée pour le conseil).
+- Le carrefour : file visible depuis la place à 8 h avant le projet ; déviation pendant le chantier ; aucune file
+  après l'inauguration.
+- Captures : le carrefour avant, pendant, après ; un plan de chaque scène ; le bilan.

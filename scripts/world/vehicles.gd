@@ -184,9 +184,29 @@ func act(peer: int, action: String) -> bool:
 	return true
 
 
+## Hôte : les engins du chantier que personne ne conduit retournent à leur place (sauf `except`, celui de la phase).
+func park_idle(except := "") -> void:
+	var copy := state.duplicate(true)
+	var moved := false
+	for id: String in DEFS:
+		if not DEFS[id].get("chantier", false) or id == except or int(copy[id]["conducteur"]) != 0:
+			continue
+		if (copy[id]["position"] as Vector3).distance_to(DEFS[id]["position"]) < 0.5:
+			continue
+		copy[id] = {"conducteur": 0, "position": DEFS[id]["position"], "angle": DEFS[id]["angle"]}
+		moved = true
+		Log.info("vehicules", "%s retourne à sa place" % str(DEFS[id]["nom"]))
+	if moved:
+		state = copy
+
+
 ## « du tracteur », « de la pelleteuse », « du vélo » (et pas « de le »).
 static func de_nom(nom: String) -> String:
-	return "du " + nom.substr(3) if nom.begins_with("le ") else "de " + nom
+	if nom.begins_with("le "):
+		return "du " + nom.substr(3)
+	if nom.begins_with("les "):
+		return "des " + nom.substr(4)
+	return "de " + nom
 
 
 func bug_state() -> Dictionary:

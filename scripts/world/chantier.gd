@@ -147,6 +147,10 @@ func begin(id: String) -> void:
 		done = []
 		_dig = {}
 	Log.info("chantier", "Phase : %s" % phases[i].get("titre", id))
+	# entre deux phases (l'ellipse les couvre), les ouvriers ramènent à sa place l'engin qu'on a laissé sur le chantier :
+	# un rouleau garé sur l'anneau coinçait les jardinières (essai du chapitre, ticket #286)
+	if Vehicles.current() != null:
+		Vehicles.current().park_idle(str(phases[i].get("vehicule", "")))
 	if phases[i]["action"] == "poser":
 		_deliver(str(phases[i]["objet"]), phases[i].get("depart", [center.x + 2.6, 0.2, center.y - 1.8]), spots(i).size())
 

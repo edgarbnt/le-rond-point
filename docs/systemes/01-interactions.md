@@ -49,7 +49,7 @@
 - **Les fournisseurs** : `player/hands.gd` rassemble les actions possibles à chaque image (`_refresh_actions`) :
   se lever, glisser dans une boîte aux lettres, les **postes** du décor (tout nœud du groupe « station » qui répond à
   `prompt_for(player)` : bureau de vote, ramette, véhicules, charges à deux, quêtes, sommeil, photocopieuse…),
-  donner, prendre, parler (repli sur T quand E sert à prendre ou à donner), s'asseoir, lire ou ranger la feuille,
+  donner, prendre (repli sur T quand un poste voisin prend E : une feuille tombée près de la corbeille reste à prendre), parler (repli sur T quand E sert à prendre ou à donner), s'asseoir, lire ou ranger la feuille,
   la remplir, tamponner, poser, lancer (à maintenir). Pendant un mini-jeu de document, la liste dit quoi faire.
   Un appui recalcule la liste de l'instant puis exécute l'action de sa touche : ce qui est listé marche, ce qui marche
   est listé.
@@ -57,7 +57,7 @@
   et sorties par UiMotion, glyphes clavier ou manette selon le dernier appareil utilisé.
 - **`TargetMarker`** (`scripts/interaction/target_marker.gd`) : le chevron et le prénom (joueur local).
 
-Priorités sur E : se lever 100 · glisser 90 · postes 80 · donner 70 · prendre 65 · parler 60 · s'asseoir 50.
+Priorités sur E : se lever et descendre d'un véhicule 100 (on n'est jamais coincé assis ni au volant) · glisser 90 · postes 80 · donner 70 · prendre 65 · parler 60 · s'asseoir 50.
 
 ## Ce qui a disparu
 

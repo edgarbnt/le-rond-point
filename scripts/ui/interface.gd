@@ -111,6 +111,7 @@ func _init() -> void:
 	ephemeride = Ephemeride.new()
 	add_child(ephemeride)
 	post_it = PostIt.new()
+	post_it.process_priority = -1  # il grandit avant que la fiche se règle sur lui (sinon une image de retard)
 	add_child(post_it)
 	gauge_card = GaugeCard.new()
 	add_child(gauge_card)
@@ -122,11 +123,14 @@ func _init() -> void:
 	add_child(arms_indicator)
 	document_view = DocumentView.new()
 	add_child(document_view)
-	action_list.avoid = [document_view]  # la feuille ouverte : la liste des actions passe à gauche
+	# la feuille ouverte : la liste passe à gauche ; « Dans les bras », au centre : la liste s'abrège à côté (l'essai du
+	# chapitre les voyait se chevaucher sur un écran de 1152 px, ticket #286)
+	action_list.avoid = [document_view, arms_indicator]
 	ellipse_card = EllipseCard.new()
 	add_child(ellipse_card)
 	secret_post_it = SecretPostIt.new()
 	add_child(secret_post_it)
+	world_pin.avoid = [post_it, secret_post_it]  # la flèche du bord ne passe jamais sur un post-it (ticket #286)
 	var top := CanvasLayer.new()  # le carnet passe devant les bulles de dialogue
 	top.name = "Dessus"
 	top.layer = 20
@@ -267,11 +271,22 @@ func _update_hud(delta: float) -> void:
 ## La colonne de droite : la fiche cartonnée descend quand le pense-bête s'allonge (pas de chevauchement).
 func _process(delta: float) -> void:
 	_update_hud(delta)
-	var top := maxf(CARD_TOP, post_it.offset_bottom + STACK_GAP)
-	if not is_equal_approx(top, gauge_card.offset_top):
-		var h := gauge_card.size.y
-		gauge_card.offset_top = top
-		gauge_card.offset_bottom = top + h
+	# (la fiche se gonfle quand le budget change : ce qui dépasse en haut s'ajoute à l'écart, essai du 04/12)
+	var swell := maxf(gauge_card.position.y - _visual_edge(gauge_card, false), 0.0)
+	var top := maxf(CARD_TOP, _visual_edge(post_it, true) + STACK_GAP + swell)
+	var rest := UiMotion.rest_position(gauge_card)
+	if not is_equal_approx(top, rest.y):
+		UiMotion.place(gauge_card, Vector2(rest.x, top))  # (même pendant son entrée : UiMotion la remettait en place)
+
+
+## Le bas (ou le haut) d'un élément tel qu'on le voit : agrandi et penché pendant son entrée (passage d'étape), il dépasse sa
+## taille de mise en page ; la fiche se règle sur ce qu'on voit (chevauchement de 28 px, essai du 04/12).
+func _visual_edge(c: Control, bottom: bool) -> float:
+	var t := c.get_transform()
+	var edge := -INF if bottom else INF
+	for corner: Vector2 in [Vector2.ZERO, Vector2(c.size.x, 0), Vector2(0, c.size.y), c.size]:
+		edge = maxf(edge, (t * corner).y) if bottom else minf(edge, (t * corner).y)
+	return edge
 
 
 func _unhandled_input(event: InputEvent) -> void:
