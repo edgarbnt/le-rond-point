@@ -12,6 +12,7 @@ const TROPHIES_PATH := "res://data/trophees.json"
 ## Compteurs par joueur. Les « documents perdus » : ceux qui sont tombés d'une pile (pile renversée ou joueur bousculé).
 const COUNTERS := {
 	"rubans_coupes": "Rubans coupés (inauguration, ticket #177)",
+	"moments": "Moments forts vécus (un par rôle et par étape, ticket #295)",
 	"lancers": "Lancers",
 	"passes": "Passes réussies (attrapées par un coéquipier)",
 	"chutes": "Chutes (bousculé)",

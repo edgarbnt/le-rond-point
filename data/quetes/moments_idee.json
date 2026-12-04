@@ -66,6 +66,7 @@
           "une_fois": true,
           "evenement": "moment_idee_maire",
           "vecu": "le bain de foule",
+          "rate": "Vous avez serré la main d'un lampadaire. Personne n'a rien vu. Presque.",
           "geste": {
             "type": "alterner",
             "coups": 12,
@@ -90,6 +91,7 @@
           "une_fois": true,
           "evenement": "moment_idee_adjoint",
           "vecu": "l'affiche est collée",
+          "rate": "L'affiche s'est collée à vous. Vous voilà projet de rond-point ambulant.",
           "geste": {
             "type": "maintenir",
             "zone": [
@@ -121,6 +123,7 @@
           "une_fois": true,
           "evenement": "moment_idee_secretaire",
           "vecu": "six tampons, droits",
+          "rate": "Un tampon de travers. Le formulaire est déclaré « penché ».",
           "geste": {
             "type": "sequence",
             "touches": 6
@@ -143,6 +146,7 @@
           "une_fois": true,
           "evenement": "moment_idee_agent",
           "vecu": "le comptage du trafic",
+          "rate": "Vous avez compté un pigeon comme une voiture. Les chiffres sont excellents.",
           "geste": {
             "type": "alterner",
             "coups": 16,

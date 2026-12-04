@@ -70,6 +70,7 @@
           "une_fois": true,
           "evenement": "moment_chantier_maire",
           "vecu": "la première pierre",
+          "rate": "La pierre a roulé. Elle est désormais la première pierre d'à côté.",
           "geste": {
             "type": "maintenir",
             "zone": [
@@ -102,6 +103,7 @@
           "une_fois": true,
           "evenement": "moment_chantier_adjoint",
           "vecu": "la circulation, d'une main de maître",
+          "rate": "Les deux sens ont démarré en même temps. On a frôlé l'œuvre d'art.",
           "geste": {
             "type": "alterner",
             "coups": 16,
@@ -125,6 +127,7 @@
           "une_fois": true,
           "evenement": "moment_chantier_secretaire",
           "vecu": "le permis affiché (en trois exemplaires)",
+          "rate": "Le permis est affiché à l'envers. Il reste valable dans l'hémisphère sud.",
           "geste": {
             "type": "sequence",
             "touches": 6
@@ -152,6 +155,7 @@
           "une_fois": true,
           "evenement": "moment_chantier_agent",
           "vecu": "la pelleteuse a démarré (du premier coup, ou presque)",
+          "rate": "La pelleteuse a calé. Elle tousse, elle réfléchit, elle repartira.",
           "geste": {
             "type": "alterner",
             "coups": 18,

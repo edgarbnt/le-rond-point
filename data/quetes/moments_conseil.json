@@ -66,6 +66,7 @@
           "une_fois": true,
           "evenement": "moment_conseil_maire",
           "vecu": "la séance est ouverte",
+          "rate": "Le marteau a glissé. La séance est ouverte, la table un peu moins.",
           "geste": {
             "type": "maintenir",
             "zone": [
@@ -92,6 +93,7 @@
           "une_fois": true,
           "evenement": "moment_conseil_adjoint",
           "vecu": "l'ordre du jour distribué",
+          "rate": "L'ordre du jour est distribué dans le désordre. Personne ne s'en plaint.",
           "geste": {
             "type": "sequence",
             "touches": 5
@@ -114,6 +116,7 @@
           "une_fois": true,
           "evenement": "moment_conseil_secretaire",
           "vecu": "le procès-verbal, tamponné d'avance",
+          "rate": "Le procès-verbal est tamponné à l'envers. Il fait foi quand même.",
           "geste": {
             "type": "sequence",
             "touches": 6
@@ -141,6 +144,7 @@
           "une_fois": true,
           "evenement": "moment_conseil_agent",
           "vecu": "les chaises du public",
+          "rate": "Une chaise de trop, une rangée de moins. Le public s'arrange.",
           "geste": {
             "type": "alterner",
             "coups": 14,

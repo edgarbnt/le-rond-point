@@ -66,6 +66,7 @@
           "une_fois": true,
           "evenement": "moment_soutien_maire",
           "vecu": "la poignée de main historique",
+          "rate": "Poignée de main ratée : vous avez serré le vide avec conviction.",
           "geste": {
             "type": "maintenir",
             "zone": [
@@ -96,6 +97,7 @@
           "une_fois": true,
           "evenement": "moment_soutien_adjoint",
           "vecu": "la pétition a douze signatures",
+          "rate": "La pétition s'est envolée. Une signature de plus : celle du vent.",
           "geste": {
             "type": "sequence",
             "touches": 6
@@ -123,6 +125,7 @@
           "une_fois": true,
           "evenement": "moment_soutien_secretaire",
           "vecu": "le courrier est classé",
+          "rate": "Les lettres sont classées par couleur d'enveloppe. C'est un choix.",
           "geste": {
             "type": "maintenir",
             "zone": [
@@ -149,6 +152,7 @@
           "une_fois": true,
           "evenement": "moment_soutien_agent",
           "vecu": "le passage piéton tout neuf",
+          "rate": "Une bande de travers. Le passage piéton fait désormais un petit virage.",
           "geste": {
             "type": "alterner",
             "coups": 14,

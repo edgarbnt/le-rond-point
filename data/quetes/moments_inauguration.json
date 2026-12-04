@@ -57,6 +57,7 @@
           "une_fois": true,
           "evenement": "moment_inauguration_adjoint",
           "vecu": "le micro marche (enfin)",
+          "rate": "Le micro siffle. Les chiens du village applaudissent.",
           "geste": {
             "type": "sequence",
             "touches": 5
@@ -79,6 +80,7 @@
           "une_fois": true,
           "evenement": "moment_inauguration_secretaire",
           "vecu": "les cartons d'invitation",
+          "rate": "Les cartons sont distribués. Celui de Jean-Pierre a une tache de café.",
           "geste": {
             "type": "sequence",
             "touches": 6
@@ -101,6 +103,7 @@
           "une_fois": true,
           "evenement": "moment_inauguration_agent",
           "vecu": "le rond-point balayé",
+          "rate": "Vous avez balayé la poussière… sous le rond-point. Ni vu ni connu.",
           "geste": {
             "type": "alterner",
             "coups": 14,
