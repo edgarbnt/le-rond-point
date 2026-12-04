@@ -167,6 +167,7 @@ static func current() -> Dialogue:
 func _init() -> void:
 	name = "Dialogues"
 	layer = 9  # sous l'interface (10) : document, pense-bête, cartons passent devant (ticket #245)
+	process_priority = 100  # les bulles se placent après l'interface de l'image (une ligne apparue juste avant compte)
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
 	if parsed is Dictionary:
 		_data = parsed

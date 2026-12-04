@@ -178,8 +178,25 @@ static func obstacles(viewport: Viewport, bubble_layer: int) -> Array[Rect2]:
 			break
 	for e: Dictionary in elements:
 		if str(e["type"]) != BUBBLE and int(e["couche"]) > bubble_layer and int(e["plan"]) == plane:
-			out.append(bounds(e["coins"]))
+			var r := bounds(e["coins"])
+			out.append(r)
+			# (un élément qui glisse encore vers sa place, UiMotion : la bulle évite aussi sa place d'arrivée ; une ligne
+			# de la liste des actions glissait sous une bulle placée juste avant, joueur virtuel, ticket #295)
+			var slide: Vector2 = e.get("glisse", Vector2.ZERO)
+			if slide != Vector2.ZERO:
+				out.append(Rect2(r.position - slide, r.size))
 	return out
+
+
+## Le glissement d'entrée ou de sortie en cours (UiMotion) d'un élément et de ses parents : sa place d'arrivée est à
+## sa position moins ce décalage.
+static func _sliding(c: CanvasItem) -> Vector2:
+	var total := Vector2.ZERO
+	var n: Node = c
+	while n is CanvasItem:
+		total += UiMotion.offset(n as CanvasItem)
+		n = n.get_parent()
+	return total
 
 
 ## Le rapport lisible : une ligne par défaut (vide : aucun défaut).
@@ -311,7 +328,7 @@ static func _visit(c: Control, layer: CanvasLayer, out: Array[Dictionary], plane
 		if r.size.x <= 0.0 or r.size.y <= 0.0:
 			continue
 		out.append({"nom": name + ("#%d" % k if shapes.size() > 1 else ""), "type": BUBBLE if kind == BUBBLE else ELEMENT,
-			"plan": plane[0], "couche": layer.layer, "coins": quad(xform, r)})
+			"plan": plane[0], "couche": layer.layer, "coins": quad(xform, r), "glisse": _sliding(c)})
 
 
 ## Un simple conteneur de mise en page (qui ne dessine rien lui-même) : on regarde ses enfants.
