@@ -61,11 +61,12 @@
             7.6,
             12.4
           ],
-          "texte": "Reboucher le nid-de-poule",
+          "texte": "Tasser le dernier nid-de-poule (à deux : l'un tient la plaque, l'autre tape)",
           "role": "agent",
           "une_fois": true,
           "decor": "nid_de_poule",
           "evenement": "nid_rebouche",
+          "a_deux": true,
           "geste": {
             "type": "marteler",
             "coups": 5,

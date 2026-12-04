@@ -265,7 +265,7 @@ func _update_together(delta: float) -> void:
 			v = maxf(v - delta * TOGETHER_DECAY, 0.0)
 		together[action] = v
 		if v >= 1.0:
-			var first: int = (efforts[action] as Dictionary).keys()[0]
+			var first := _doer(spot_def(action), (efforts[action] as Dictionary).keys())
 			efforts.erase(action)
 			together.erase(action)
 			act(first, action)
@@ -274,6 +274,15 @@ func _update_together(delta: float) -> void:
 			_progress.rpc(action, v, n)
 		if n == 0 and v <= 0.0:
 			efforts.erase(action)
+
+
+## Celui des joueurs qui forcent ensemble au nom duquel le poste sert : le premier qui en a le rôle (l'agent qui
+## tasse, l'autre tient la plaque : ticket #294), sinon le premier.
+static func _doer(spot: Dictionary, peers: Array) -> int:
+	for p: int in peers:
+		if not spot.has("role") or Props.may(p, str(spot["role"])):
+			return p
+	return peers[0]
 
 
 @rpc("authority", "call_local", "unreliable_ordered")
