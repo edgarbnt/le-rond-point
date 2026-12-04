@@ -246,15 +246,19 @@ func _walk(at: Vector3) -> void:
 		_since_closer = 0.0
 	else:
 		_since_closer += DECIDE_EVERY
-	if _since_closer > STUCK_TIME and _detour <= 0.0:
+	if _since_closer > STUCK_TIME and _detour <= 0.0 and _escape <= 0.0:
 		_stuck_events += 1
+		_note_stuck()
 		_detour = 1.2
 		_detour_dir = -_detour_dir
 		_since_closer = 0.0
 		_best_dist = left
 		Log.info("essai", "Bloqué vers (%.1f ; %.1f) à %.0f s : il contourne (en %s, contre %s ; la liste : %s)" % [at.x,
 			at.z, _t, _v3(player.global_position), _against(), ", ".join(_list_labels())])
-	if _detour > 0.0:
+	if _escape > 0.0:
+		_escape -= DECIDE_EVERY
+		dir = _escape_dir
+	elif _detour > 0.0:
 		_detour -= DECIDE_EVERY
 		dir = dir.rotated(Vector3.UP, _detour_dir * PI / 2.0)
 	if d < 0.35:
@@ -264,6 +268,49 @@ func _walk(at: Vector3) -> void:
 	var forward := Vector3(-sin(yaw), 0.0, -cos(yaw))
 	var right := Vector3(cos(yaw), 0.0, -sin(yaw))
 	player.forced_input = Vector2(dir.dot(right), dir.dot(forward)).limit_length(1.0)
+
+
+## Coincé : plusieurs détours de suite sans bouger (dans le coin de la ramette, entre deux meubles, 250 s, CI du
+## 04/12, ticket #311). Il essaie seize directions et part par celle qui est libre sur 60 cm, la plus proche de son
+## chemin ; une seconde et demie, puis il reprend sa route.
+const WEDGED_EVENTS := 3
+const ESCAPE_TIME := 1.5
+var _wedged_at := Vector3.INF
+var _wedged_count := 0
+var _escape := 0.0
+var _escape_dir := Vector3.ZERO
+
+
+func _note_stuck() -> void:
+	var here := player.global_position
+	if _wedged_at == Vector3.INF or _flat_between(here, _wedged_at) > 0.3:
+		_wedged_at = here
+		_wedged_count = 0
+	_wedged_count += 1
+	if _wedged_count < WEDGED_EVENTS:
+		return
+	_wedged_count = 0
+	var want := Vector3(_route[0].x - here.x, 0, _route[0].z - here.z).normalized() if not _route.is_empty() else Vector3.FORWARD
+	var dir := escape_direction(func(d: Vector3) -> bool: return not player.test_move(player.global_transform, d * 0.6), want)
+	if dir == Vector3.ZERO:
+		return
+	_escape_dir = dir
+	_escape = ESCAPE_TIME
+	_detour = 0.0
+	Log.info("essai", "Coincé en %s : il se dégage vers (%.1f ; %.1f)" % [_v3(here), dir.x, dir.z])
+
+
+## La direction libre (`free_dir(d)` : vrai si on peut y avancer) la plus proche de `want`, parmi seize ; zéro si
+## aucune (pur).
+static func escape_direction(free_dir: Callable, want: Vector3) -> Vector3:
+	var best := Vector3.ZERO
+	var best_dot := -INF
+	for i in 16:
+		var d := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 16.0)
+		if free_dir.call(d) and d.dot(want) > best_dot:
+			best = d
+			best_dot = d.dot(want)
+	return best
 
 
 ## La direction à suivre : vers le prochain point du chemin (recalculé si la cible bouge ou s'il est bloqué).
@@ -537,7 +584,8 @@ const TRY_TIME := 8.0  ## près d'une cible sans rien pouvoir y faire : il essai
 const RETRY_AFTER := 90.0  ## une cible essayée en vain : il y revient après ce temps
 const IDLE_LIMIT := 120.0  ## seuil du document 11-le-chapitre.md : jamais plus de 2 min sans progrès
 const GIVE_UP_IDLE := 600.0  ## dix minutes sans rien : l'essai s'arrête (échec), inutile d'attendre la fin du temps
-const NOT_THE_TASK: Array[String] = ["lancer", "viser", "lire", "poser", "se_lever", "s_asseoir", "prendre", "poste:photocopier"]
+const NOT_THE_TASK: Array[String] = ["lancer", "viser", "lire", "poser", "se_lever", "s_asseoir", "prendre", "poste:photocopier",
+	"poste:froisser"]  # (à la ramette, à côté de la table du conseil : il froissait en boucle, CI du 04/12, ticket #311)
 var _gesture_cool := 0.0
 const FETCH_LIMIT := 45.0  ## secondes pour atteindre une feuille à prendre
 var _fetch_target: Prop
@@ -1079,6 +1127,8 @@ func _main_action() -> InteractionAction:
 		# sur la table du conseil ; pas pour une quête d'habitant : il posait le projet chez Bernard, essai du 04/12)
 		if not a.enabled or (NOT_THE_TASK.has(a.id) and not lay) or ride:
 			continue
+		if a.id.begins_with("poste:saisir") and not _side_titles.has(_goal_label):
+			continue  # (une charge n'est que pour sa quête : il saisissait le piano pour convoquer le conseil, ticket #311)
 		if a.id == "glisser" and not _top_is_step_document():  # (il postait le projet au lieu de la convocation)
 			continue
 		if a.id == "donner" and not _side_titles.has(_goal_label) and not _top_is_main_document():

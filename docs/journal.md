@@ -3,6 +3,15 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · Essai du chapitre : froisser, saisir, se dégager (ticket #311)
+
+- En CI, le joueur virtuel finissait le chapitre mais restait plus de 240 s sans progrès (PR #308, #309). Le journal de
+  l'essai : il froissait des feuilles en boucle à la ramette (à côté de la table du conseil), saisissait le piano de
+  Monique pour aller convoquer le conseil, et restait coincé 250 s dans le coin de la ramette à « contourner ».
+- Il ne froisse plus et ne saisit une charge que pour la quête de cette charge.
+- Coincé (trois détours de suite sans bouger de 30 cm), il essaie seize directions et part par la libre la plus
+  proche de son chemin (`escape_direction`, testé).
+
 ## 04/12/2026 · Le carrefour vivant (ticket #287)
 
 - `world/crossroads_traffic.gd` (nœud « Carrefour ») : avant le chantier, la file au STOP de la VC 3 (jusqu'à
