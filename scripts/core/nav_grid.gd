@@ -119,15 +119,16 @@ func is_free(at: Vector3) -> bool:
 
 
 ## La case libre la plus proche (en spirale, jusqu'à 2 m), ou la case elle-même.
-func nearest_free(at: Vector3) -> Vector2i:
+func nearest_free(at: Vector3, accept := Callable()) -> Vector2i:
 	var c := cell_of(at)
-	if grid.is_in_boundsv(c) and not grid.is_point_solid(c):
+	if grid.is_in_boundsv(c) and not grid.is_point_solid(c) and (not accept.is_valid() or accept.call(center_of(c))):
 		return c
 	for r in range(1, int(2.0 / CELL)):
 		for dx in range(-r, r + 1):
 			for dz in [-r, r]:
 				for p: Vector2i in [Vector2i(c.x + dx, c.y + dz), Vector2i(c.x + dz, c.y + dx)]:
-					if grid.is_in_boundsv(p) and not grid.is_point_solid(p):
+					if grid.is_in_boundsv(p) and not grid.is_point_solid(p) \
+							and (not accept.is_valid() or accept.call(center_of(p))):
 						return p
 	return c
 
@@ -136,13 +137,21 @@ func nearest_free(at: Vector3) -> Vector2i:
 ## garde que les points où la direction change). Vide si rien ne mène là.
 ## `simplify` faux : toutes les cases (le joueur virtuel les suit en visant la plus lointaine qu'il voit, voir
 ## `segment_free`).
-func path(from: Vector3, to: Vector3, simplify := true) -> Array[Vector3]:
+## `sees(point) -> bool` (ticket #326) : l'arrivée doit voir la cible, pas la case libre la plus proche de l'autre côté
+## d'un mur (la salle du conseil pleine : le chemin menait derrière la façade, on poussait contre elle sans fin) ; et
+## si cette arrivée est hors d'atteinte, le chemin est vide plutôt que de mener au plus près à vol d'oiseau.
+## `starts(point) -> bool` : la case de départ doit être atteignable tout droit d'ici (coincé dans un recoin entre une
+## chaise et un habitant, la case libre la plus proche était derrière la chaise : chaque chemin l'y ramenait, 131 s
+## sans progrès, essai du 04/12).
+func path(from: Vector3, to: Vector3, simplify := true, sees := Callable(), starts := Callable()) -> Array[Vector3]:
 	var out: Array[Vector3] = []
-	var a := nearest_free(from)
-	var b := nearest_free(to)
-	if not grid.is_in_boundsv(a) or not grid.is_in_boundsv(b):
+	var a := nearest_free(from, starts)
+	var b := nearest_free(to, sees)
+	if not grid.is_in_boundsv(a) or not grid.is_in_boundsv(b) or grid.is_point_solid(b):
 		return out
-	var ids := grid.get_id_path(a, b, true)
+	var ids := grid.get_id_path(a, b, not sees.is_valid())
+	if sees.is_valid() and (ids.is_empty() or ids[ids.size() - 1] != b):
+		return out
 	for i in ids.size():
 		var turn := i == 0 or i == ids.size() - 1 or (ids[i + 1] - ids[i]) != (ids[i] - ids[i - 1])
 		if turn or not simplify:

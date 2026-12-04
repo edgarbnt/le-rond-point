@@ -31,12 +31,24 @@ func test_un_seul_objet_pose_par_marque() -> String:
 	return ""
 
 
-## Bloqué sans fin vers la même cible (d'un montant de porte à l'autre, 455 s, CI du 04/12) : il y renonce bien avant
-## le seuil de deux minutes sans progrès.
-func test_il_renonce_a_une_cible_ou_il_bute() -> String:
-	var worst := PlaytestScript.BUMP_LIMIT * (PlaytestScript.STUCK_TIME + 1.2)
-	return "" if worst < PlaytestScript.IDLE_LIMIT * 0.75 else "%d blocages : %.0f s, trop près du seuil" % [
-		PlaytestScript.BUMP_LIMIT, worst]
+## Une seule règle d'abandon (ticket #326, `Patience`) : il renonce quand il ne se rapproche plus et que rien n'avance,
+## même s'il bouge (d'un montant de porte à l'autre, 455 s, CI du 04/12) ou fait autre chose entre deux.
+func test_il_renonce_quand_il_ne_se_rapproche_plus() -> String:
+	var p := Patience.new()
+	p.watch(Vector3(-2.4, 0, -5.4), 12.0, 0.0)
+	for k in 20:  # il va et vient : 4,1 m, 3,9 m, 4,1 m… jamais mieux qu'à 0,5 m près
+		p.watch(Vector3(-2.4, 0, -5.4), 4.0 + 0.1 * (1 if k % 2 == 0 else -1), 10.0 + k * 3.0)
+	if p.exhausted(50.0, 0.0, 40.0):
+		return "il s'est rapproché à 4 m à 10 s : patient jusqu'à 50 s"
+	if not p.exhausted(75.0, 0.0, 40.0):
+		return "plus rapproché depuis 10 s, à 75 s : il renonce"
+	if p.exhausted(75.0, 60.0, 40.0):
+		return "un progrès dans la partie à 60 s : la patience repart"
+	p.watch(Vector3(8, 0, 4), 9.0, 75.0)
+	if p.exhausted(76.0, 0.0, 40.0):
+		return "une nouvelle cible : le compte repart"
+	var worst := PlaytestScript.GOAL_PATIENCE
+	return "" if worst < PlaytestScript.IDLE_LIMIT * 0.5 else "patience trop longue : %.0f s" % worst
 
 
 ## Bordures et jardinières disparaissent une fois posées : une bordure restée près d'une marque scellée est à prendre

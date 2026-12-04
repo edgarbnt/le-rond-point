@@ -42,6 +42,13 @@ reprend quand plus aucune raison ne le cache : « Dans les bras » se range pend
 cinématique ou un geste (dont la carte monte du bas de l'écran) ; lever une raison ne le rend pas si une autre le
 cache encore (`ArmsIndicator.suppress`).
 
+**Ce qui s'en va tient sa place jusqu'au bout.** Un élément qui se range (animation de sortie) occupe encore sa zone :
+rien ne s'y installe avant qu'il soit tout à fait parti, et rien ne part de dessous un élément qui entre. La liste des
+actions évite la carte d'un geste tant qu'elle est à l'écran (`Gestures.on_screen`), pas seulement pendant le geste,
+et « Dans les bras » ne revient qu'une fois cette carte partie ;
+le bilan attend que l'interface de jeu soit rangée pour entrer, et elle attend qu'il soit parti pour revenir. (Deux
+chevauchements de ce genre en un jour, essais et audit du 04/12 : la règle vaut pour tout nouvel élément.)
+
 ## Le tuto : apprendre en jouant
 
 1. Cinématique, carton « Six semaines plus tard… » (voir `08-mise-en-scene.md`).
