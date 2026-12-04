@@ -25,6 +25,7 @@ var _bottom_span := Vector2(PAD, SIZE.x - PAD)  ## bord gauche et droit des cadr
 
 
 func _init() -> void:
+	add_to_group(Notifications.FULL_VIEWS)  # les notifications attendent qu'elle soit rangée
 	name = "VueDocument"
 	anchor_left = 0.5
 	anchor_right = 0.5

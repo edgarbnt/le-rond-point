@@ -17,6 +17,12 @@
   bon moment » (six moments) et secours « Présent au rendez-vous » au bilan.
 - Tests : `test_moments` (chaque rôle à chaque étape, de 1 à 4 joueurs, seul et dit, atteignable à pied, chacun les
   siens, rangés quand l'étape passe, comptés au bilan) ; capture de référence `102-moments-conseil`.
+- Audit d'interface en CI : la notification des moments, plus haute (plusieurs lignes), passait sous la feuille d'un
+  document et sous le bilan. Système : une vue pleine passe avant, la notification se range et revient après
+  (`Notifications.FULL_VIEWS`, `test_notifications`).
+- Retour de l'auteur : le concept des « moments » n'est pas expliqué au joueur, et l'étiquette à liseré rouge fait
+  « application web ». On repense l'interface ensemble avant de changer son visuel ; l'explication des moments en fera
+  partie.
 - Q5 est fini : prochain build à jouer par l'auteur ; ensuite Q5a (la nouvelle image).
 
 ## 04/12/2026 · Le joueur virtuel fiabilisé : un système, pas des rustines (ticket #326)
