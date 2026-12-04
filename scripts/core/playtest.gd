@@ -1091,7 +1091,7 @@ func _goals(q: QuestEngine) -> Array:
 	if sq != null:
 		for qid: String in sq.targets:
 			var entry: Dictionary = sq.targets[qid]
-			if _side_given_up.has(str(entry.get("titre", qid))):
+			if _side_given_up.has(str(entry.get("titre", qid))) or _side_step_has_load(sq, qid):
 				continue
 			for oid: String in (entry.get("cibles", {}) as Dictionary):
 				for at: Vector3 in entry["cibles"][oid]:
@@ -1107,6 +1107,14 @@ func _goals(q: QuestEngine) -> Array:
 		_goal_kind = str((o.get("condition", {}) as Dictionary).get("type", ""))
 		break
 	return side + main if not side.is_empty() else main
+
+
+## L'étape en cours de cette quête d'habitant fait porter une charge (un piano, un tronc) : seul, on la traîne à
+## 28 % de la vitesse ; il ne s'y lance pas (il traînait le piano dans le village 600 s, CI du 04/12, ticket #311).
+static func _side_step_has_load(sq: SideQuests, qid: String) -> bool:
+	var steps: Array = (sq.defs.get(qid, {}) as Dictionary).get("etapes", [])
+	var i := int((sq.states.get(qid, {}) as Dictionary).get("etape", 0))
+	return i >= 0 and i < steps.size() and not ((steps[i] as Dictionary).get("charges", []) as Array).is_empty()
 
 
 ## Une cible essayée sans succès il y a moins de RETRY_AFTER : il n'y revient pas encore. (Le même test partout : une
@@ -1158,6 +1166,8 @@ func _main_action() -> InteractionAction:
 		# sur la table du conseil ; pas pour une quête d'habitant : il posait le projet chez Bernard, essai du 04/12)
 		if not a.enabled or (NOT_THE_TASK.has(a.id) and not lay) or ride:
 			continue
+		if a.id.begins_with("poste:lacher"):
+			continue  # (il lâchait la charge à deux pas de sa destination, puis la reprenait : ticket #311)
 		if a.id.begins_with("poste:saisir") and not _side_titles.has(_goal_label):
 			continue  # (une charge n'est que pour sa quête : il saisissait le piano pour convoquer le conseil, ticket #311)
 		if a.id == "glisser" and not _top_is_step_document():  # (il postait le projet au lieu de la convocation)

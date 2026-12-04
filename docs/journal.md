@@ -19,6 +19,8 @@
   d'atteinte, 30 s au lieu de 45.
 - Côté jeu : une charge à porter (le tronc de la VC 3) n'avait aucune cible sur la carte ; l'épingle mène
   maintenant à la charge, puis à sa destination quand on la porte (`QuestTargets`, `HeavyLoads.target_of`, testé).
+- Du coup, le joueur virtuel (seul) traînait le piano de Monique 600 s : il ne se lance plus dans une étape de charge
+  (c'est fait pour deux) et n'appuie jamais sur « Lâcher ».
 
 ## 04/12/2026 · Le carrefour vivant (ticket #287)
 
