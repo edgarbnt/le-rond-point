@@ -3,6 +3,14 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · La fête du village finance le rond-point (ticket #289)
+
+- La fête se découvre quand le rond-point en est à « financer » (hors du chapitre : le week-end, quand Monique
+  apprécie l'équipe). Elle commence et finit par une scène (`fete_debut`, `fete_fin`) ; on prépare la place (tables et
+  guirlandes à deux, podium pour l'agent), puis chaque rôle tient son stand : le discours du maire, les gaufres,
+  la caisse, la tombola ; chaque stand rapporte 5 000 € au budget (en solo, on cumule les rôles).
+- Une cinématique lancée pendant une autre attend son tour (`Cutscenes`).
+- Deux anciens tests suivent le nouveau déroulé (la recette vient des stands ; la fête finit après eux).
 ## 04/12/2026 · Le test du lancer sur un toit, stable (ticket #323)
 
 - `test_throw › test_un_objet_lance_sur_un_toit_y_reste` a échoué une fois en CI. Ce n'était pas un effet tunnel :
