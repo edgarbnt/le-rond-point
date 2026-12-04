@@ -3,6 +3,32 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · Le joueur virtuel joue tout le chapitre (ticket #286)
+
+- `tools/godot.sh essai-chapitre` : le joueur virtuel joue de la cinématique à l'inauguration, sans écran, en suivant
+  l'épingle, le pense-bête et la liste des actions. Rapport : durée de chaque étape, plus long temps sans progrès
+  (seuil 120 s), bulles non demandées (au plus une rumeur toutes les 3 min, comme le veut le régulateur d'attention),
+  défauts d'interface, blocages. Lancé en CI, dans une tâche à part. `TESTS=fichier,…` pour ne lancer que certains tests.
+- Ce qu'il a trouvé dans le jeu, corrigé avec un test chacun :
+  - au volant du rouleau, entré dans la mairie, l'imprimante prenait E : impossible de descendre (« Descendre » passe
+    désormais avant tout, comme « Se lever ») ;
+  - une feuille tombée près de la corbeille ne se prenait plus (« Prendre » se replie sur T) ;
+  - un habitant « pour » le projet ne donnait jamais (il ne parlait que quand son avis changeait) ;
+  - bulles : une bulle poussée recouvrait l'autre pendant son glissement, une bulle pas encore placée apparaissait
+    dans le coin, le glissé d'entrée faisait chevaucher ; une bulle s'écarte maintenant d'un élément qui commence son
+    entrée (la fiche cartonnée revenait dessus après un dialogue en grand) ;
+  - la fiche cartonnée et le pense-bête : `UiMotion.place` déplace un élément même pendant son animation (elle restait
+    sous le pense-bête qui s'allongeait) ; elle suit sa taille visible (agrandi à son entrée) ;
+  - la carte des gestes recouvrait la liste des actions ; « de le serveur » (`Vehicles.de_nom`) ;
+  - les engins laissés sur le chantier bloquaient les jardinières (ils retournent à leur place) ;
+  - poser un pas trop tôt devant une table faisait tomber le projet à côté (on vise la table un peu plus loin) ;
+  - les rumeurs du village : une toutes les 3 min au plus (au lieu de 2).
+- Le joueur virtuel lui-même : marche limitée à une minute vers une cible, places libres autour d'une table, plus de
+  boucle de choix, il descend de l'engin après sa phase, il ne pose le projet que pour l'étape.
+- En suspens : le test du tampon dans `test_carry` échoue quand un test de pose passe juste avant (ordre des tests ;
+  le test de pose est placé à la fin du fichier, la cause n'est pas trouvée) ; le chapitre à deux joueurs virtuels.
+- Fusion de main : la branche de Q3 (#301), puis la nouvelle image (#303).
+
 ## 03/12/2026 · Maquettes de la nouvelle image (ticket #302)
 
 - L'auteur trouvait que les graphismes ne rendaient pas hommage aux systèmes (personnages trop simples, décor plat, air de « jeu web »). Quatre questions, puis des maquettes rendues par le code (`tools/da/maquettes.py`, Blender et Cycles) : une Grand-Place de village du Nord (mairie à beffroi flamand, estaminet, tilleuls, fanions, pigeons, lumière dorée, nuages) et deux familles de personnages en volumes fondus, « caricature élancée » et « grosses têtes ».
