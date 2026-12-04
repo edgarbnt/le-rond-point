@@ -16,7 +16,7 @@
 | **Palier en cours** | **Refonte qualité** (décision de l'auteur du 02/12/2026) : grands chantiers Q1 à Q7, voir [`systemes/README.md`](systemes/README.md). L'échéance du 06/12 est abandonnée. |
 | **Prochaine action** | Q1 à Q4 et Q2b (le flow) faits. Q5 : le joueur virtuel joue tout le chapitre (#286, en CI), le carrefour vivant (#287) et le conseil mis en scène (#288) faits ; la fête, le chantier, l'inauguration, le bilan (#289 à #292) et les quatre premières quêtes secondaires (#293) en PR ; puis les quatre suivantes (#294) et un moment fort par rôle (#295). Puis **Q5a · La nouvelle image** (`systemes/13-nouvelle-image.md`), puis Q5b · Personnages vivants. |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 373 tests automatiques + test de coop + parties scriptées (chapitre 1 à 2) + audit d'interface + joueur virtuel sur tout le chapitre (fini en 15 min environ, au plus 83 s sans progrès, 0 défaut d'interface ; en CI) : tout passe |
+| **État des tests** | 390 tests automatiques + test de coop + parties scriptées (chapitre 1 à 2) + audit d'interface + joueur virtuel sur tout le chapitre (fini en 15 min environ, au plus 47 s sans progrès, 0 défaut d'interface ; en CI) : tout passe ; `test_throw` instable une fois (#323) |
 
 ## Vue d'ensemble
 
