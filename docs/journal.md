@@ -3,6 +3,18 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · Quatre quêtes secondaires finies et drôles (ticket #293)
+
+- Chat de Monique : on pose l'échelle, puis on la tient à deux pour attraper Pompon (« Puis il griffe. Puis il
+  ronronne. ») ; Monique remercie, Pompon non (« C'est un chat. »).
+- Café de Jean-Pierre : on commande, puis on trinque à deux sans renverser (raté : le café finit sur son pantalon,
+  il le note dans son carnet) ; il votera contre quand même, avec le sourire.
+- Registre perdu : on fouille les archives à deux (l'un tient la pile).
+- Poules de Sylvie : la dernière étape (« que faire de tous ces œufs ? ») mène à Sylvie sur la carte (elle n'avait
+  pas de cible).
+- En solo, les actions à deux se font quand même, plus lentement. Test d'expérience : `test_quetes_secondaires`
+  (découverte en parlant, une cible par objectif, une action à plusieurs, fin drôle et récompense, le café et le
+  registre joués jusqu'au bout).
 ## 04/12/2026 · Essai du chapitre : froisser, saisir, se dégager (ticket #311)
 
 - En CI, le joueur virtuel finissait le chapitre mais restait plus de 240 s sans progrès (PR #308, #309). Le journal de

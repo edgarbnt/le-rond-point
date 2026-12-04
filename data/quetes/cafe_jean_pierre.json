@@ -1,5 +1,5 @@
 {
-  "_description": "Quête secondaire (ticket #134) : Jean-Pierre Opposant, l'après-midi, accepterait bien un café. On le lui offre en terrasse du café-tabac. Il votera contre quand même, mais il s'en souviendra. Récompense (ticket #174) : 5 000 € au budget communal.",
+  "_description": "Quête secondaire (ticket #134) : Jean-Pierre Opposant, l'après-midi, accepterait bien un café. On le lui offre en terrasse du café-tabac. Il votera contre quand même, mais il s'en souviendra. Récompense (ticket #174) : 5 000 € au budget communal. Ticket #293 : puis on trinque, à deux, sans renverser.",
   "id": "cafe_jean_pierre",
   "titre": "Un café pour Jean-Pierre",
   "secondaire": true,
@@ -54,6 +54,46 @@
           "condition": {
             "type": "evenement",
             "nom": "cafe_offert"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trinquer",
+      "titre": "Trinquer avec Jean-Pierre",
+      "postes": [
+        {
+          "id": "trinquer",
+          "position": [
+            15.4,
+            4.0
+          ],
+          "texte": "Trinquer avec Jean-Pierre (à deux, sans renverser)",
+          "une_fois": true,
+          "evenement": "cafe_trinque",
+          "dire": {
+            "pnj": "opposant",
+            "replique": "cafe_trinque"
+          },
+          "geste": {
+            "type": "maintenir",
+            "zone": [
+              0.55,
+              0.8
+            ],
+            "duree": 2.0
+          },
+          "rate": "Le café a fini sur le pantalon de Jean-Pierre. Il le note dans son petit carnet.",
+          "a_deux": true
+        }
+      ],
+      "objectifs": [
+        {
+          "id": "trinque",
+          "texte": "Trinquer avec Jean-Pierre en terrasse (à deux, sans renverser)",
+          "condition": {
+            "type": "evenement",
+            "nom": "cafe_trinque"
           }
         }
       ],

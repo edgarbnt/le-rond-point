@@ -1,5 +1,5 @@
 {
-  "_description": "Quête secondaire (ticket #133) : Gérard Pinçon jure que son père a planté le tilleul de la place en 1952 ; le registre des délibérations le prouverait. On le retrouve dans les archives de la mairie. Récompense (ticket #174) : 5 000 € au budget communal.",
+  "_description": "Quête secondaire (ticket #133) : Gérard Pinçon jure que son père a planté le tilleul de la place en 1952 ; le registre des délibérations le prouverait. On le retrouve dans les archives de la mairie. Récompense (ticket #174) : 5 000 € au budget communal. Ticket #293 : on fouille à deux (l'un tient la pile).",
   "id": "registre_perdu",
   "titre": "Le registre perdu",
   "secondaire": true,
@@ -25,7 +25,7 @@
             3.1,
             -4.6
           ],
-          "texte": "Fouiller les archives",
+          "texte": "Fouiller les archives (à deux : un qui tient la pile, un qui cherche)",
           "une_fois": true,
           "evenement": "registre_trouve",
           "dire": {
@@ -37,13 +37,14 @@
             "coups": 22,
             "duree": 9.0
           },
-          "rate": "Une pile de dossiers de 1974 vous est tombée dessus. On recommence."
+          "rate": "Une pile de dossiers de 1974 vous est tombée dessus. On recommence.",
+          "a_deux": true
         }
       ],
       "objectifs": [
         {
           "id": "trouve",
-          "texte": "Retrouver le registre de 1952 dans les archives de la mairie",
+          "texte": "Retrouver le registre de 1952 dans les archives de la mairie (à deux, c'est moins dangereux)",
           "condition": {
             "type": "evenement",
             "nom": "registre_trouve"
