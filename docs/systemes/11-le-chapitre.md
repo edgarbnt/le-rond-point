@@ -143,6 +143,8 @@ règles :
    aucune case libre. La case d'arrivée est alors la plus proche **d'où l'on voit la cible** (pas de mur entre les
    deux, `Hands.sight_clear`), jamais celle de l'autre côté de la façade ; si aucune n'est atteignable, le chemin est
    vide. L'épingle de la carte suit la même règle (au plus près, s'il n'y a rien).
+   De même, **le chemin part d'où l'on peut aller tout droit** : coincé dans un recoin, la case libre la plus
+   proche peut être derrière une chaise, et chaque chemin l'y ramenait.
 2. **Une cible sans chemin, on s'en approche par une place.** Un habitant qu'aucun chemin n'atteint (assis au fond
    de la table) : il cherche une place à portée de voix, comme s'il était déjà à côté.
 3. **Une seule règle d'abandon** (`core/patience.gd`) : il renonce à une cible quand il ne s'en rapproche plus

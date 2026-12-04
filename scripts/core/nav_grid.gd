@@ -140,9 +140,12 @@ func nearest_free(at: Vector3, accept := Callable()) -> Vector2i:
 ## `sees(point) -> bool` (ticket #326) : l'arrivée doit voir la cible, pas la case libre la plus proche de l'autre côté
 ## d'un mur (la salle du conseil pleine : le chemin menait derrière la façade, on poussait contre elle sans fin) ; et
 ## si cette arrivée est hors d'atteinte, le chemin est vide plutôt que de mener au plus près à vol d'oiseau.
-func path(from: Vector3, to: Vector3, simplify := true, sees := Callable()) -> Array[Vector3]:
+## `starts(point) -> bool` : la case de départ doit être atteignable tout droit d'ici (coincé dans un recoin entre une
+## chaise et un habitant, la case libre la plus proche était derrière la chaise : chaque chemin l'y ramenait, 131 s
+## sans progrès, essai du 04/12).
+func path(from: Vector3, to: Vector3, simplify := true, sees := Callable(), starts := Callable()) -> Array[Vector3]:
 	var out: Array[Vector3] = []
-	var a := nearest_free(from)
+	var a := nearest_free(from, starts)
 	var b := nearest_free(to, sees)
 	if not grid.is_in_boundsv(a) or not grid.is_in_boundsv(b) or grid.is_point_solid(b):
 		return out

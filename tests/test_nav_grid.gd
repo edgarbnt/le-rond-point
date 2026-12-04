@@ -68,3 +68,23 @@ func test_un_habitant_immobile_bouche_le_chemin_pas_le_plan() -> String:
 		msg = "le plan sans habitants ne devrait pas le dessiner"
 	root.free()
 	return msg
+
+
+## Coincé dans un recoin bouché (essai du 04/12) : la case de départ est la plus proche **atteignable d'ici**, pas la
+## plus proche tout court, qui peut être de l'autre côté d'une chaise (chaque chemin l'y ramenait).
+func test_le_depart_est_atteignable() -> String:
+	var root := Node3D.new()
+	tree.root.add_child(root)
+	_wall(root, Vector3(0.2, 2.0, 4.0), Vector3(0, 1.0, 0))
+	await tree.process_frame
+	var nav: NavGrid = NavScript.build(root)
+	var here := Vector3(0.0, 0, 0)  # dans le mur élargi : aucune case libre sous les pieds
+	var to := Vector3(3, 0, 0)
+	var msg := ""
+	for side in [-1.0, 1.0]:
+		var accept := func(p: Vector3) -> bool: return p.x * side > 0.0
+		var route: Array[Vector3] = nav.path(here, to, false, Callable(), accept)
+		if msg == "" and (route.is_empty() or route[0].x * side < 0.0):
+			msg = "le départ doit respecter « starts » (côté %+.0f) : %s" % [side, route[0] if not route.is_empty() else "chemin vide"]
+	root.free()
+	return msg

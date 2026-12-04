@@ -331,7 +331,7 @@ func _route_dir(at: Vector3, dist: float) -> Vector3:
 		return flat.normalized()
 	if _route_to == Vector3.INF or _route_to.distance_to(at) > 0.6 or _route.is_empty() or _since_closer > 1.5:
 		_route_nav = _nav
-		_route = _nav.path(player.global_position, at, false, _sees_from(at))
+		_route = _nav.path(player.global_position, at, false, _sees_from(at), _reachable())
 		if _route.is_empty() and village != null:
 			# enfermé par des habitants (Gérard rassis devant le coin de Marianne : il poussait contre les murs, 600 s,
 			# CI du 04/12) : le chemin sans les habitants passe à travers eux ; il pousse contre l'un et se faufile
@@ -339,7 +339,7 @@ func _route_dir(at: Vector3, dist: float) -> Vector3:
 				_nav_free = NavGrid.build(village, false)
 				_nav_free_at = _t
 			_route_nav = _nav_free
-			_route = _nav_free.path(player.global_position, at, false, _sees_from(at))
+			_route = _nav_free.path(player.global_position, at, false, _sees_from(at), _reachable())
 			if _route_to.distance_to(at) > 0.6:  # (une fois par cible : le journal se répétait à chaque décision)
 				Log.info("essai", ("Enfermé par des habitants en %s : il passe entre eux (vers %.1f ; %.1f)" if not _route.is_empty()
 					else "Aucun chemin de %s jusqu'à un endroit d'où l'on voit (%.1f ; %.1f)") % [_v3(player.global_position), at.x, at.z])
@@ -814,6 +814,13 @@ func _sees(from: Vector3, at: Vector3) -> bool:
 ## Pour `NavGrid.path` : on arrive d'où l'on voit la cible (pas derrière un mur, ticket #326).
 func _sees_from(at: Vector3) -> Callable:
 	return func(p: Vector3) -> bool: return _sees(p, at)
+
+
+## Un point du sol où il peut aller tout droit d'où il est, sans rien heurter (le départ d'un chemin).
+func _reachable() -> Callable:
+	return func(p: Vector3) -> bool:
+		return not player.test_move(player.global_transform, Vector3(p.x - player.global_position.x, 0.0,
+			p.z - player.global_position.z))
 
 
 static func _flat_between(a: Vector3, b: Vector3) -> float:
