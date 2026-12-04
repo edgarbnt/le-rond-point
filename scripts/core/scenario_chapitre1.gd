@@ -16,7 +16,8 @@ extends Node
 ## `--serie=DOSSIER` (hôte, avec écran) : une capture à chaque étape, pour l'auteur.
 
 const TIMEOUT := 120.0
-const SIDE_QUESTS := ["nids_de_poule", "tracteur_sylvie", "registre_perdu", "mariage_kevin", "cafe_jean_pierre"]
+const SIDE_QUESTS := ["nids_de_poule", "tracteur_sylvie", "registre_perdu", "mariage_kevin", "cafe_jean_pierre", "chat_monique"]
+## (six : Jean-Pierre, l'opposant, reste contre même aidé ; cinq habitants aidés font les cinq soutiens, ticket #286)
 const PROJECT_TO := ["conseil_2", "conseil_1"]  ## Nadia et Monique : le client leur remet le projet
 const CELL := 0.25  ## pas de la grille d'exploration (m)
 
@@ -135,10 +136,68 @@ func _side_quests(me: Player, other: Player) -> void:
 				else (me.peer_id if Props.may(me.peer_id, role) else other.peer_id)
 			turn += 1
 			spots.act(peer, "%s:%s" % [o["quete"], o["poste"]["id"]])
+		await _escorts(me, side)
+		_side_lays(side)
 	var finished := 0
 	for id: String in SIDE_QUESTS:
 		finished += 1 if bool((side.states.get(id, {}) as Dictionary).get("finie", false)) else 0
 	Log.info("scenario", "Quêtes secondaires finies : %d/%d" % [finished, SIDE_QUESTS.size()])
+	var rel := Relations.current()
+	var minds := []
+	for h: Dictionary in Residents.all():
+		minds.append("%s %d %s" % [h["id"], rel.best_sympathy(str(h["id"])), rel.stance(str(h["id"]))])
+	Log.info("scenario", "Avis sur le projet : " + ", ".join(minds))
+
+
+## Hôte : une étape « poser » (l'échelle contre la maison, le chat rendu à Monique) : l'objet est posé là, comme un
+## joueur l'y porte.
+func _side_lays(side: SideQuests) -> void:
+	for id: String in SIDE_QUESTS:
+		var st: Dictionary = side.states.get(id, {})
+		var steps: Array = (side.defs.get(id, {}) as Dictionary).get("etapes", [])
+		var si := int(st.get("etape", -1))
+		if st.get("finie", false) or si < 0 or si >= steps.size():
+			continue
+		for o: Dictionary in (steps[si] as Dictionary).get("objectifs", []):
+			var c: Dictionary = o.get("condition", {})
+			if str(c.get("type", "")) != "poser":
+				continue
+			for p in objects.all():
+				if p.kind == str(c["objet"]) and not p.is_carried():
+					p.last_carrier = _me().peer_id  # (comme s'il l'avait porté là)
+					p.freeze = true
+					p.global_position = Vector3(float(c["pres_de"][0]), 0.3, float(c["pres_de"][1]))
+					Log.info("scenario", "%s posé pour « %s »" % [p.kind, id])
+					break
+
+
+## Hôte : une étape « accompagner » (ramener Sylvie à son tracteur) : le joueur de l'hôte marche jusqu'à la
+## destination, quelques pas devant l'habitant, qui le suit (Schedules) ; 40 s au plus.
+func _escorts(me: Player, side: SideQuests) -> void:
+	var sch := Schedules.current()
+	var village := get_tree().get_first_node_in_group("village") as Village
+	if sch == null or village == null:
+		return
+	for id: String in SIDE_QUESTS:
+		var st: Dictionary = side.states.get(id, {})
+		var steps: Array = (side.defs.get(id, {}) as Dictionary).get("etapes", [])
+		var si := int(st.get("etape", -1))
+		if st.get("finie", false) or si < 0 or si >= steps.size():
+			continue
+		for o: Dictionary in (steps[si] as Dictionary).get("objectifs", []):
+			var c: Dictionary = o.get("condition", {})
+			if str(c.get("type", "")) != "accompagner":
+				continue
+			var who := str(c["habitant"])
+			var dest := Vector3(float(c["destination"][0]), 0, float(c["destination"][1]))
+			var npc := Schedules._npc_of(village, who)
+			var until := _t + 40.0
+			while npc != null and not sch.escort_arrived(who) and _t < until:
+				var from := Vector3(npc.global_position.x, 0, npc.global_position.z)
+				var ahead := (dest - from).limit_length(2.0)  # deux pas devant elle, vers la destination
+				me.global_position = from + ahead + Vector3(0, 0.1, 0)
+				await get_tree().create_timer(0.5).timeout
+			Log.info("scenario", "%s accompagnée : %s" % [who, "arrivée" if sch.escort_arrived(who) else "pas arrivée"])
 
 
 ## Hôte : les objets livrés pour la phase en cours sont posés sur les emplacements (comme les joueurs les y portent).

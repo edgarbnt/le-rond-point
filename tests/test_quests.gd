@@ -292,3 +292,26 @@ func test_les_quetes_secondaires_rapportent() -> String:
 		if not rewarded:
 			return "%s ne rapporte rien au budget" % f
 	return ""
+
+
+## Rendre le chat, ramener Sylvie : l'habitant aidé se souvient du joueur qui a posé l'objet (« relation » à la fin
+## de l'étape). Sans cela, Monique ne devait rien à personne pour son chat (partie scriptée, ticket #286).
+func test_poser_un_objet_compte_pour_celui_qui_l_a_pose() -> String:
+	var s := _scene()
+	var rel: Node = RelationsForQuests.new()
+	s["world"].add_child(rel)
+	var plan: Prop = s["props"].find("plan")
+	plan.last_carrier = 1  # le joueur 1 l'a porté et posé là
+	var q := {"id": "t", "titre": "T", "etapes": [{"id": "p", "objectifs": [
+		{"id": "pose", "texte": "Poser", "condition": {"type": "poser", "document": "plan_situation", "pres_de": [0, 0],
+			"rayon": 1.0}}], "a_la_fin": [{"type": "relation", "habitant": "monique", "evenement": "aide"}]}]}
+	var before: int = rel.best_sympathy("monique")
+	s["quests"].start_data("t", q)
+	s["quests"]._physics_process(0.1)
+	var msg := ""
+	if not s["quests"].is_finished():
+		msg = "l'objet posé devrait finir l'étape"
+	elif rel.best_sympathy("monique") <= before:
+		msg = "Monique ne se souvient pas de l'aide (%d, avant %d)" % [rel.best_sympathy("monique"), before]
+	await _free(s)
+	return msg
