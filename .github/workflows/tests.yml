@@ -34,3 +34,9 @@ jobs:
           lfs: true
       - name: Le joueur virtuel joue tout le chapitre (temps morts, bulles non demandées, interface ; ticket #286)
         run: bash tools/godot.sh essai-chapitre
+      - name: Le journal complet de la partie (pour comprendre un échec)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: essai-chapitre
+          path: .tools/essai/chapitre.txt
