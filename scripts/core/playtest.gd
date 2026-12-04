@@ -1016,6 +1016,8 @@ func _main_action() -> InteractionAction:
 			continue
 		if a.id == "donner" and not _side_titles.has(_goal_label) and not _top_is_step_document():
 			continue  # (il tendait une chemise orange à tout le village au lieu du projet : 137 s, essai du 03/12)
+		if a.id == "donner" and _side_titles.has(_goal_label) and _top_is_main_document():
+			continue  # (il donnait la convocation à Kévin pour la fête du village, essai du 04/12)
 		if best == null or _score(a) > _score(best):
 			best = a
 	return best
@@ -1026,7 +1028,11 @@ func _score(a: InteractionAction) -> float:
 	var aimed := a.target != null and is_instance_valid(a.target) and Vector2(a.target.global_position.x - _goal.x,
 		a.target.global_position.z - _goal.z).length() < 1.2
 	var talk := a.id.begins_with("parler") and _other_action_on(a)  # (devant Gérard : « Montrer le registre » avant
-	return a.priority + (1000.0 if aimed else 0.0) - (50.0 if talk else 0.0)  # « Parler » ; pas « Imprimer » à côté)
+	# (le document de l'étape en main : le glisser ou le donner avant tout ; à la boîte de la convocation, il parlait à
+	# la conseillère qui se tient à côté, essai du 04/12)
+	var deliver := a.id in ["glisser", "donner"] and not _side_titles.has(_goal_label) and _top_is_main_document()
+	return a.priority + (1000.0 if aimed else 0.0) + (2000.0 if deliver else 0.0) - (50.0 if talk else 0.0)  # « Parler » ;
+	# pas « Imprimer » à côté)
 
 
 ## Une autre action de la liste vise-t-elle la même chose (la même personne) ?
@@ -1096,6 +1102,17 @@ func _top_is_step_document() -> bool:
 	if docs.is_empty() or pile.is_empty():
 		return true
 	return docs.has((pile[pile.size() - 1] as Prop).doc_type)
+
+
+## Le document du dessus de la pile est-il l'un de ceux que l'étape demande nommément ? (Sans demande : non.)
+func _top_is_main_document() -> bool:
+	var props := Props.current()
+	var q := QuestEngine.current()
+	if props == null or q == null:
+		return false
+	var docs := _step_documents(q)
+	var pile: Array = props.carried_by(player.peer_id)["pile"]
+	return not docs.is_empty() and not pile.is_empty() and docs.has((pile[pile.size() - 1] as Prop).doc_type)
 
 
 func _holds_step_document(q: QuestEngine) -> bool:

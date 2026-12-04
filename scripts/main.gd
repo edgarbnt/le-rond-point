@@ -34,6 +34,7 @@ extends Node3D
 ##   --dialogue-en-grand=3      ouvre l'écran de dialogue sur la bulle la plus récente à 3 s (captures, ticket #193)
 ##   --expect-dialogue          avec --net-report : vérifie qu'une réplique est arrivée
 ##   --essai-chapitre           (avec --essai) il joue tout le chapitre en suivant la mission (ticket #286)
+##   --graine=N                 le hasard de la partie fixé (la même partie à chaque fois)
 ##   --essai[=SECONDES]         le joueur virtuel joue le tuto puis l'étape 1, comme un débutant (ticket #269 ; voir
 ##                              tools/godot.sh film) ; il s'arrête au plus tard après SECONDES (300 par défaut)
 ##   --sans-interface           cache l'éphéméride et la fiche (captures du décor)
@@ -220,7 +221,9 @@ func _ready() -> void:
 	if _args.has("screenshot") and DisplayServer.get_name() == "headless":  # vérification sans écran (ticket #253)
 		var sizes := _audit_sizes()
 		get_window().size = UiAudit.parse_size(sizes[0] if not sizes.is_empty() else "1280x720")
-	if _args.has("screenshot"):
+	if _args.has("graine"):  # (essai du chapitre : la même partie à chaque fois, ticket #286)
+		seed(int(str(_args["graine"])))
+	elif _args.has("screenshot"):
 		seed(47)  # captures : le même hasard à chaque fois (animations des PNJ…), pour comparer avant / après
 	Fonts.apply_to_interface()  # polices de la planche pour toute l'interface
 	add_to_group("bug_state")
