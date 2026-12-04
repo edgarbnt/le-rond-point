@@ -69,7 +69,11 @@ func test_la_feuille_entre_tamponnee_et_sort() -> String:
 		msg = "elle arrive (pas posée d'un coup)"
 	if msg == "" and ViewScript.stamp_at(0.1) != 0.0:
 		msg = "le tampon attend que la feuille soit posée"
-	for i in 30:
+	v._process(0.05)
+	v._process(0.05)
+	if msg == "" and v._card != 0.0:
+		msg = "la feuille attend que l'interface de jeu soit rangée (rien n'entre sur ce qui sort)"
+	for i in 28:
 		v._process(0.05)
 	if msg == "" and (v._card < 1.0 or not v._stamped or ViewScript.stamp_at(v._clock) < 1.0):
 		msg = "après 1,5 s : posée et tamponnée"

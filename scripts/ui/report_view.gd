@@ -25,6 +25,7 @@ var summary := {}
 var _alpha := 0.0
 var _card := 0.0
 var _card_in := true
+const HUD_WAIT := UiMotion.LEAVE_TIME + 0.05  ## le temps que l'interface de jeu se range
 var _wanted := false
 var _clock := 0.0  ## depuis l'arrivée de la feuille
 var _stamped := false
@@ -70,7 +71,10 @@ func _process(delta: float) -> void:
 	var want := 1.0 if _wanted else 0.0
 	_alpha = move_toward(_alpha, want, delta / 0.35)
 	_card_in = want > 0.0
-	_card = move_toward(_card, want, delta / (UiMotion.ENTER_TIME if _card_in else UiMotion.LEAVE_TIME))
+	# la feuille attend que l'interface de jeu soit partie (le défi secret se décollait sous elle, audit d'interface du
+	# 04/12) : rien n'apparaît sur ce qui s'en va
+	var card_want := want if not (_wanted and _clock < HUD_WAIT) else 0.0
+	_card = move_toward(_card, card_want, delta / (UiMotion.ENTER_TIME if _card_in else UiMotion.LEAVE_TIME))
 	if _wanted:
 		_clock += delta
 		if not _stamped and _clock >= STAMP_DELAY + STAMP_TIME:

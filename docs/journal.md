@@ -13,6 +13,8 @@
   tickets est écrite dans `CLAUDE.md` (un ticket = une fonctionnalité qui se juge seule ; petites corrections
   groupées ; au plus une ou deux branches empilées ; un problème qui revient devient un ticket de système). Le joueur
   virtuel, corrigé par morceaux dans chaque PR, devient le ticket #326.
+- Audit d'interface en CI : la feuille du bilan entrait pendant que le défi secret se rangeait (14 px de
+  chevauchement) ; elle attend désormais que l'interface de jeu soit partie.
 
 ## 04/12/2026 · L'inauguration mise en scène (ticket #291)
 
