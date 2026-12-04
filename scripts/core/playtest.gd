@@ -41,6 +41,7 @@ var _repeats := 0
 var _nav: NavGrid
 var _route: Array[Vector3] = []  ## le chemin vers la cible en cours (NavGrid)
 var _route_to := Vector3.INF
+var _unreachable_at := Vector3.INF  ## la dernière cible qu'aucun chemin n'atteint (ticket #326)
 
 
 func _init() -> void:
@@ -211,7 +212,9 @@ func _go_and_do(target: Node3D, action_id: String) -> bool:
 		return _do(action_id)
 	# tout près : une place libre d'où on lui parle, tourné vers lui (assis à la table du conseil, il poussait la table,
 	# CI du 04/12) ; jusqu'à la portée de voix, jamais derrière une cloison (Gérard, au fond de la table, CI du 04/12)
-	if target is PersonModel and _flat(target.global_position) < 4.0:
+	# (ticket #326) loin, mais aucun chemin jusqu'à lui (assis au fond de la table du conseil) : une place d'où lui parler
+	var no_way := _flat_between(_unreachable_at, target.global_position) < 0.3
+	if target is PersonModel and (_flat(target.global_position) < 4.0 or no_way):
 		_approach(target.global_position, REACH_PERSON, true)
 	else:
 		_walk(target.global_position)
@@ -248,8 +251,6 @@ func _walk(at: Vector3) -> void:
 		_since_closer += DECIDE_EVERY
 	if _since_closer > STUCK_TIME and _detour <= 0.0 and _escape <= 0.0:
 		_stuck_events += 1
-		if at.distance_to(_goal) < 0.8:
-			_goal_bumps += 1
 		_note_stuck()
 		_detour = 1.2
 		_detour_dir = -_detour_dir
@@ -330,7 +331,7 @@ func _route_dir(at: Vector3, dist: float) -> Vector3:
 		return flat.normalized()
 	if _route_to == Vector3.INF or _route_to.distance_to(at) > 0.6 or _route.is_empty() or _since_closer > 1.5:
 		_route_nav = _nav
-		_route = _nav.path(player.global_position, at, false)
+		_route = _nav.path(player.global_position, at, false, _sees_from(at))
 		if _route.is_empty() and village != null:
 			# enfermé par des habitants (Gérard rassis devant le coin de Marianne : il poussait contre les murs, 600 s,
 			# CI du 04/12) : le chemin sans les habitants passe à travers eux ; il pousse contre l'un et se faufile
@@ -338,8 +339,12 @@ func _route_dir(at: Vector3, dist: float) -> Vector3:
 				_nav_free = NavGrid.build(village, false)
 				_nav_free_at = _t
 			_route_nav = _nav_free
-			_route = _nav_free.path(player.global_position, at, false)
-			Log.info("essai", "Enfermé par des habitants en %s : il passe entre eux" % _v3(player.global_position))
+			_route = _nav_free.path(player.global_position, at, false, _sees_from(at))
+			if _route_to.distance_to(at) > 0.6:  # (une fois par cible : le journal se répétait à chaque décision)
+				Log.info("essai", ("Enfermé par des habitants en %s : il passe entre eux" if not _route.is_empty() else
+					"Aucun chemin de %s jusqu'à un endroit d'où l'on voit (%.1f ; %.1f)") % [_v3(player.global_position), at.x, at.z])
+		# (ticket #326) une cible qu'aucun chemin n'atteint : on le sait, au lieu de pousser droit dessus contre un mur
+		_unreachable_at = at if _route.is_empty() else Vector3.INF
 		_route_to = at
 	while not _route.is_empty() and Vector2(_route[0].x - player.global_position.x, _route[0].z - player.global_position.z).length() < 0.35:
 		_route.pop_front()
@@ -620,14 +625,10 @@ const MAX_PRESSES := 3
 
 
 var _repick_t := -INF
-var _goal_since := 0.0  ## depuis quand il marche vers sa cible, sans rien faire d'autre
-var _walk_tick := -INF
-const WALK_LIMIT := 60.0  ## une minute de marche sans arriver : la cible est hors d'atteinte, il essaie ailleurs
-## Bloqué autant de fois vers la même cible : il y renonce, même s'il bouge encore (il allait et venait dans l'embrasure
-## de la porte de la mairie, d'un montant à l'autre, 455 s vers le mariage de Kévin, CI du 04/12 ; ni le dégagement ni
-## la minute de marche ne s'en apercevaient).
-const BUMP_LIMIT := 12
-var _goal_bumps := 0
+## La règle d'abandon d'une cible (ticket #326, `Patience`) : ni rapproché ni progrès depuis ce temps, il essaie
+## ailleurs. (Bien sous le seuil de deux minutes sans progrès : il lui reste le temps de faire autre chose.)
+const GOAL_PATIENCE := 40.0
+var _patience := Patience.new()
 
 
 func _chapter(q: QuestEngine) -> void:
@@ -651,14 +652,6 @@ func _chapter(q: QuestEngine) -> void:
 	if _goal == Vector3.INF:
 		_walk(Vector3.INF)
 		return
-	if _goal_bumps >= BUMP_LIMIT:
-		Log.info("essai", "Bloqué %d fois vers « %s » (%.1f ; %.1f) : il essaie ailleurs" % [_goal_bumps, _goal_label, _goal.x,
-			_goal.z])
-		_tried[_key(_goal)] = _t
-		_note_side_fail()
-		_goal = Vector3.INF
-		_goal_bumps = 0
-		return
 	if not _drive_phase() and _get_off():  # (la phase d'engin finie, il gardait le rouleau jusque dans la mairie, 04/12)
 		return
 	if _goal_kind == "chantier" and _goal_label != "" and not _side_titles.has(_goal_label) \
@@ -671,15 +664,15 @@ func _chapter(q: QuestEngine) -> void:
 		return
 	if not _arrived() and not _fetching:
 		_near_since = -1.0
-		if _t - _walk_tick > 1.0:  # (il faisait autre chose : convaincre, chercher une feuille) : la marche recommence
-			_goal_since = _t
-		_walk_tick = _t
-		if _t - _goal_since > WALK_LIMIT:  # (il marchait vers une cible derrière un meuble, dix minutes, essai du 03/12)
-			Log.info("essai", "Il n'arrive pas à « %s » (%.1f ; %.1f) en %.0f s : il essaie ailleurs" % [_goal_label, _goal.x,
-				_goal.z, WALK_LIMIT])
+		var left := _route_left(_flat(_goal)) if _route_to.distance_to(_goal) < 0.6 else _flat(_goal)
+		_patience.watch(_goal, left, _t)
+		if _patience.exhausted(_t, _progress_t, GOAL_PATIENCE):
+			Log.info("essai", "Plus rapproché de « %s » (%.1f ; %.1f) depuis %.0f s : il essaie ailleurs" % [_goal_label,
+				_goal.x, _goal.z, GOAL_PATIENCE])
 			_tried[_key(_goal)] = _t
 			_note_side_fail()
 			_goal = Vector3.INF
+			_patience.reset()
 			return
 		_walk(_goal)
 		return
@@ -816,6 +809,11 @@ var _approach_person := false
 
 func _sees(from: Vector3, at: Vector3) -> bool:
 	return Hands.sight_clear(player.get_world_3d().direct_space_state, from, at)
+
+
+## Pour `NavGrid.path` : on arrive d'où l'on voit la cible (pas derrière un mur, ticket #326).
+func _sees_from(at: Vector3) -> Callable:
+	return func(p: Vector3) -> bool: return _sees(p, at)
 
 
 static func _flat_between(a: Vector3, b: Vector3) -> float:
@@ -1179,8 +1177,7 @@ func _pick_goal(goals: Array) -> void:
 		_presses_here = presses_before  # appuis (il reparlait sans fin au même conseiller, essai du 03/12)
 		return
 	if _goal != Vector3.INF:
-		_goal_since = _t
-		_goal_bumps = 0
+		_patience.reset()
 		Log.info("essai", "Il va vers « %s » (%.1f ; %.1f)" % [_goal_label, _goal.x, _goal.z])
 
 

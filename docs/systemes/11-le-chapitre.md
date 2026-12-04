@@ -132,6 +132,25 @@ quatre de bout en bout (café, registre, cloche, nids-de-poule). Une découverte
 (`"ou"`) : la cloche s'entend depuis la place à 13 h 12, ou Gérard la raconte l'après-midi (il l'a réglée, en
 1987). Un poste « à deux » réservé à un rôle sert au nom du joueur qui a ce rôle (l'autre aide).
 
+## Le joueur virtuel : se déplacer et renoncer (#326)
+
+Le joueur virtuel (`core/playtest.gd`) ne fait que ce qu'un joueur peut faire (la liste des actions, l'épingle, le
+pense-bête, des touches). Pour qu'il mesure le **jeu** et pas ses propres maladresses, son déplacement suit trois
+règles :
+
+1. **Le chemin arrive d'où l'on voit la cible.** La grille des chemins (`core/nav_grid.gd`) élargit meubles et
+   habitants d'une demi-largeur de corps : une salle pleine (le conseil, ses chaises et ses conseillers) peut n'avoir
+   aucune case libre. La case d'arrivée est alors la plus proche **d'où l'on voit la cible** (pas de mur entre les
+   deux, `Hands.sight_clear`), jamais celle de l'autre côté de la façade ; si aucune n'est atteignable, le chemin est
+   vide. L'épingle de la carte suit la même règle (au plus près, s'il n'y a rien).
+2. **Une cible sans chemin, on s'en approche par une place.** Un habitant qu'aucun chemin n'atteint (assis au fond
+   de la table) : il cherche une place à portée de voix, comme s'il était déjà à côté.
+3. **Une seule règle d'abandon** (`core/patience.gd`) : il renonce à une cible quand il ne s'en rapproche plus
+   (d'au moins 0,5 m) **et** que rien n'avance dans la partie depuis 40 s, quelle qu'en soit la cause. Faire autre
+   chose entre deux ne remet pas le compte à zéro. Les délais propres à une tâche (une place d'où parler, une feuille
+   à prendre, un conseiller à convaincre) choisissent une autre façon de faire ; seule la patience fait renoncer à
+   une cible de la mission.
+
 ## Tests
 
 - **Joueur virtuel sur tout le chapitre** (`tools/godot.sh essai-chapitre`, en CI) : il suit l'épingle et le
@@ -142,6 +161,8 @@ quatre de bout en bout (café, registre, cloche, nids-de-poule). Une découverte
   d'une fois toutes les 3 minutes (le régulateur d'attention, `10-attention.md` : une rumeur de temps en temps est
   voulue ; ce qui répond à un progrès ou à un indice ne compte pas).
 - Chaque scène se joue jusqu'au bout (adoptée et rejetée pour le conseil).
+- Le joueur virtuel passe la porte de la mairie jusqu'aux places du conseil ; un chemin n'arrive jamais derrière un
+  mur ; il renonce à une cible où il ne se rapproche plus (`test_essai_porte`, `test_essai_degage`).
 - Le carrefour : file visible depuis la place à 8 h avant le projet ; déviation pendant le chantier ; aucune file
   après l'inauguration.
 - Captures : le carrefour avant, pendant, après ; un plan de chaque scène ; le bilan.

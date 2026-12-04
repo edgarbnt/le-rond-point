@@ -153,7 +153,13 @@ func _update_line(me: Player, delta: float) -> void:
 	var village := get_tree().get_first_node_in_group("village")
 	if village == null:
 		return
-	var points := NavGrid.for_root(village).path(me.global_position, target)
+	# (ticket #326) le chemin arrive d'où l'on voit la cible, pas derrière un mur ; s'il n'y en a pas, au plus près
+	var nav := NavGrid.for_root(village)
+	var space := me.get_world_3d().direct_space_state
+	var to := target
+	var points := nav.path(me.global_position, to, true, func(p: Vector3) -> bool: return Hands.sight_clear(space, p, to))
+	if points.is_empty():
+		points = nav.path(me.global_position, to)
 	if points.size() < 2:
 		_hide_line()
 		return
