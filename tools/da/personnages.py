@@ -297,6 +297,8 @@ def corps(a, root):
         if jupe:  # sous la jupe : des jambes en collant (la couleur du bas, assombrie)
             leg_m = mq.Blob("jambe", tissu(assombrir(a["bas"], 0.55)) if jupe is True else peau(a["peau"]), root, 1.3)
             leg_m.cap((k * 0.08, 0, 0.30), (k * 0.1, 0.0, 0.1), lr * 0.62)
+        elif a.get("manteau"):  # sous le long manteau, seul le bas des jambes dépasse (rien ne le traverse)
+            bas.cap((k * 0.1, 0.01, 0.2), (k * 0.105, 0.0, 0.1), lr * 0.8)
         else:
             bas.cap((k * 0.09, 0, leg), (k * 0.1, 0.01, leg * 0.52), lr)
             bas.cap((k * 0.1, 0.01, leg * 0.52), (k * 0.105, 0.0, 0.1), lr * 0.8)
@@ -306,7 +308,8 @@ def corps(a, root):
             bm_.ell((k * 0.105, -0.06, 0.055), 0.08, (0.95, 1.6, 0.7))
         else:
             boule("chaussure", 0.085, (k * 0.105, -0.06, 0.055), shoes, root, (0.85, 1.6, 0.6))
-    bas.ell((0, 0, leg + 0.02), 0.17, (1.0 * k_, 0.75, 0.6))
+    if not a.get("manteau"):
+        bas.ell((0, 0, leg + 0.02), 0.17, (1.0 * k_, 0.75, 0.6))
     if jupe:  # la jupe (ou la robe) : un cône doux de la taille au genou
         bottom = 0.24 if jupe is True else 0.17
         n = 5

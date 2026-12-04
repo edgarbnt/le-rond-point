@@ -291,13 +291,13 @@ PAUPIERES = {"neutre": 0.12, "content": 0.22, "fache": 0.35, "surpris": 0.0, "he
 EX = 0.45  # l'écart des yeux (de l'axe au centre de l'orbite) : les deux yeux ne se touchent pas, le nez passe entre
 
 NEZ = {  # le nez : (centre, rayons, amplitude, direction, forme) ; la forme 4 fait un bout rond et plein
-    "patate": [((0, -0.95, -0.12), (0.23, 0.34, 0.23), 0.58, (0, -1, -0.12), 4)],
-    "rond": [((0, -0.95, -0.1), (0.17, 0.3, 0.17), 0.4, (0, -1, -0.1), 4)],
-    "long": [((0, -0.95, -0.06), (0.13, 0.3, 0.16), 0.62, (0, -1, -0.05), 2),
-             ((0, -0.95, -0.12), (0.12, 0.3, 0.12), 0.3, (0, -1, -0.1), 4)],
-    "pointu": [((0, -0.95, -0.02), (0.12, 0.3, 0.17), 0.55, (0, -1, 0.15), 2)],
-    "crochu": [((0, -0.95, 0.06), (0.12, 0.3, 0.2), 0.45, (0, -1, 0.05), 2),
-               ((0, -0.95, -0.16), (0.12, 0.3, 0.1), 0.3, (0, -1, -0.5), 2)],
+    # (la saillie reste sous 0,45 R : de profil, un nez de caricature, pas un bec)
+    "patate": [((0, -0.95, -0.12), (0.23, 0.34, 0.23), 0.52, (0, -1, -0.12), 4)],
+    "rond": [((0, -0.95, -0.1), (0.18, 0.3, 0.18), 0.3, (0, -1, -0.1), 4)],
+    "long": [((0, -0.95, -0.06), (0.15, 0.3, 0.2), 0.34, (0, -1, -0.15), 4)],
+    "pointu": [((0, -0.95, -0.04), (0.14, 0.3, 0.19), 0.32, (0, -1, 0.05), 3)],
+    "crochu": [((0, -0.95, 0.04), (0.14, 0.3, 0.2), 0.3, (0, -1, 0.0), 3),
+               ((0, -0.95, -0.14), (0.12, 0.3, 0.1), 0.16, (0, -1, -0.6), 3)],
 }
 
 
@@ -363,19 +363,29 @@ def _hair_shell(style):
                 v = 0.06 + meches(c, 0.04)
             return 0.004 + max(0.0, v) * _lisse(w(c) / 0.2)
         return w, t
-    if style in ("couronne", "degarni"):  # le dessus chauve, une couronne autour
+    if style in ("couronne", "degarni"):  # le dessus chauve, une couronne autour : pas un bandeau
+        top, back = (0.5, 0.34) if style == "couronne" else (0.3, 0.06)
+
+        def edge(c):  # le bord haut : au-dessus des oreilles, plus bas sur la nuque, irrégulier (mèches)
+            side = abs(c.x) / max(0.2, math.hypot(c.x, c.y))
+            return back + (top - back) * side + 0.08 * math.sin(c.y * 9 + c.x * 6) + 0.05 * math.sin(c.x * 21 + c.y * 4)
+
         def w(c):
-            return min(0.42 - c.z + 0.04 * math.sin(c.y * 9), c.z + 0.32, c.y + 0.25, ear_d(c) - 0.3)
+            bottom = -0.25 - 0.6 * _lisse((c.y - 0.05) / 0.6)  # derrière, elle descend jusqu'au cou (pas de bandeau)
+            front = c.y + 0.08 + 0.04 * math.sin(c.z * 14)  # derrière la tempe (pas de touffe isolée devant l'oreille)
+            return min(edge(c) - c.z, c.z - bottom, front, ear_d(c) - 0.3)
 
         def t(c):
-            return 0.004 + (0.08 + meches(c, 0.03)) * _lisse(w(c) / 0.15)
+            v = 0.05 + 0.07 * math.exp(-((abs(c.x) - 0.8) ** 2 + (c.y - 0.1) ** 2 + (c.z - 0.1) ** 2) / 0.07)
+            v += meches(c, 0.04)
+            return 0.004 + max(0.0, v) * _lisse(w(c) / 0.3)
         return w, t
     if style == "carre":  # le carré : une frange haute (le front reste libre), les côtés jusqu'à la mâchoire
         def w(c):
             face = c.y < -0.45 and abs(c.x) < 0.62 and c.z < 0.68 + wob(c) * 0.5
             if face:
                 return -1
-            return min(c.z + 0.45, ear_d(c) - 0.25 if c.z < 0.3 else 1)
+            return c.z + 0.45  # (il couvre les oreilles)
 
         def t(c):
             v = 0.09 + 0.1 * _lisse((-c.z + 0.2) / 0.6) + meches(c, 0.02)
@@ -597,6 +607,55 @@ def gilet(a, root, info, torso):
     return o
 
 
+def tablier(a, root, info, body):
+    """Le tablier fariné : le devant du buste et des cuisses épaissi (il épouse le ventre) ; un liseré de la touche de
+    l'habitant en haut (peint par un attribut)."""
+    shoulder, waist = info["shoulder"], info["waist"]
+    touche = a.get("touche") or "3e5f8a"
+    mat = tablier_mat(touche)
+    for part, z0, z1 in (("haut_m", waist - 0.02, shoulder - 0.06), ("bas_m", 0.22, waist + 0.02)):
+        src = next((o for o in body if o.name.endswith(part)), None)
+        if src is None:
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(src.data)
+        bm.transform(src.matrix_basis)
+
+        def w(p, z0=z0, z1=z1):
+            if p.y > -0.02:
+                return -1
+            return min(p.z - z0, z1 - p.z, 0.15 - abs(p.x))
+
+        coque("tablier", bm, w, lambda p: 0.012, [mat], root, None, 0.004,
+              ("bande", lambda p: max(0.0, min(1.0, 0.5 + (p.z - (shoulder - 0.1)) / 0.02))))
+        bm.free()
+
+
+def tablier_mat(touche):
+    name = "tablier_" + touche
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m = mq.mat("tablier_base", "f0ece2", 0.9, noise=0.2, bump=0.2, scale=60).copy()
+    m.name = name
+    nt = m.node_tree
+    b = mq._bsdf(m)
+    src = next(l for l in nt.links if l.to_socket == b.inputs["Base Color"]).from_socket
+    att = nt.nodes.new("ShaderNodeAttribute")
+    att.attribute_name = "bande"
+    rng = nt.nodes.new("ShaderNodeMapRange")
+    rng.inputs["From Min"].default_value = 0.48
+    rng.inputs["From Max"].default_value = 0.52
+    nt.links.new(att.outputs["Fac"], rng.inputs["Value"])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    nt.links.new(rng.outputs["Result"], mix.inputs[0])
+    nt.links.new(src, mix.inputs[6])
+    mix.inputs[7].default_value = mq.hexrgb(touche)
+    nt.links.new(mix.outputs[2], b.inputs["Base Color"])
+    return m
+
+
 def bandes_gilet():
     m = bpy.data.materials.get("gilet_orange")
     if m:
@@ -649,10 +708,13 @@ def construire(pid="maire", x=0.0, y=0.0, rot=0.0, expr=None):
         echarpe(a, root, info, torso)
     if a.get("signe") == "gilet_orange":
         gilet(a, root, info, torso)
+    if a.get("tablier"):
+        tablier(a, root, info, body)
     held = set(bpy.data.objects)
     a2 = dict(a)
     if a2.get("signe") in ("echarpe", "gilet_orange"):
         a2["signe"] = None
+    a2["tablier"] = False
     P.signes(a2, root, info, body)
     for o in set(bpy.data.objects) - held:
         o["objet"] = True
