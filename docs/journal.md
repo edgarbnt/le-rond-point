@@ -3,6 +3,27 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · La charte de l'image : notre patte (ticket #331)
+
+- Demande de l'auteur : un document pour la DA, comme le GDD pour le jeu. `docs/direction-artistique.md` devient la
+  charte « notre patte » (version 2), qui fait autorité sur l'image juste après le GDD (`CLAUDE.md`). Elle contient :
+  - la phrase de l'identité et la façon de juger une image à côté des maquettes ;
+  - des règles vérifiables : formes douces, proportions, personnages, village du Nord, matières, couleurs, lumière,
+    densité et humour du décor, petites scènes, interface, son ;
+  - ce qu'on ne fait plus ;
+  - la fabrication sans bug : kit déterministe, noms de matière, matières dans l'espace du monde, contrôles à
+    l'export et à l'import, planches.
+- Malentendu corrigé : « patte » (notre main, notre identité), pas « pâte à modeler ». Le rendu visé est celui des
+  maquettes, réaliste et doux. `13-nouvelle-image.md`, le README des systèmes et le ticket #316 corrigés.
+- Nouvelle demande de l'auteur : bien plus de détails et des **petites scènes** de 2 s sans changement de caméra
+  (tendre le projet à un habitant…). Section « Les petites scènes » dans `12-personnages-vivants.md`, ticket #332
+  (Q5b).
+- Maquettes de l'interface présentées à l'auteur (inventaire, trois pistes, trois façons d'expliquer les moments).
+  **Décision de l'auteur : piste C, « tout dans le monde »**, avec trois filets pour ne jamais perdre le fil : le
+  monde dit, le papier retient (l'ordre de mission, touche A maintenue), le jeu rattrape (aide graduée de 4 s à
+  2 min). `03-interface.md` gagne sa « Version 2 » ; tickets #334 à #337, avec un « joueur distrait » en CI et un
+  build de la première étape pour l'auteur.
+
 ## 04/12/2026 · Le monde à la taille des grosses têtes (ticket #312, Q5a commence)
 
 - Une table unique des cotes (`scripts/core/proportions.gd`), relue par le kit Blender (`COTES`) : personnage 1,30 m
