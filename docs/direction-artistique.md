@@ -138,6 +138,15 @@ Parmi les propositions faites à l'auteur, celles qu'il garde comme marques de �
 | **L'heure dorée** | Le village est le plus beau en fin d'après-midi : lumière dorée, ombres longues. Les grands moments (inauguration, fête) tombent à cette heure-là | Capture de référence à l'heure dorée |
 | **Le village raconte ses habitants** | Linge qui sèche, vélo contre un mur, chat sur un rebord, chaise devant une porte : chaque maison montre qui y vit. Va avec les petites scènes (3.9) | Planche : devant chaque maison, au moins un signe de son habitant |
 | **Un détail par habitant** | Chaque habitant a un objet ou un geste à lui (lunettes au bout du nez, cabas, chien, montre qu'il vérifie) : on le reconnaît de loin, avant de voir son visage. L'auteur ne reconnaissait pas les gens dans l'ancienne version : c'est une priorité du générateur de personnages (#313) | Test : deux habitants n'ont jamais la même silhouette ; planche des habitants vus de la caméra de jeu |
+| **Une couleur par habitant, en touche discrète** | Chaque habitant a sa couleur, qu'on retrouve sur lui et chez lui (volets, porte, pot de fleurs) : on relie les gens à leur maison. Mais **une touche, pas un uniforme** : la couleur ne domine ni la personne ni la maison, et la rue garde l'harmonie de la palette (l'auteur ne veut pas de couleurs trop marquées ni qui monopolisent l'image) | Planche d'une rue : chaque maison a sa touche, aucune ne crie ; test : la couleur d'un habitant reste dans la palette |
+| **Les plaques de rue émaillées** | Plaques bleues émaillées à la française, aux noms inventés et drôles (« Rue du Formulaire Perdu », « Impasse de la Pièce Manquante ») ; elles servent aussi de repères | Test : chaque rue a sa plaque, lisible de la caméra de jeu ; noms dans un fichier de données |
+| **Le monde bouge au vent** | Linge, drapeaux, feuilles, papiers, herbe : rien n'est tout à fait immobile, même quand personne ne bouge | Test : sur la place, des choses bougent sans joueur ni habitant |
+| **Des animaux qui réagissent** | Les pigeons de la place s'envolent quand on court dedans, un chat suit le joueur puis se lasse ; drôle, jamais bloquant | Test d'expérience : courir dans les pigeons les fait s'envoler |
+| **Les fenêtres le soir** | Les lumières s'allument fenêtre par fenêtre, une silhouette derrière un rideau, une télé qui clignote ; intérieur chaud, dehors bleuté | Capture de référence du soir |
+| **Des visages lisibles de loin** | Sourcils et bouches marqués : de la caméra de jeu, on lit qu'un habitant est content ou fâché avant sa bulle | Planche des expressions vues de la caméra de jeu |
+| **Le village garde la mémoire de la partie** | Ce que les joueurs ont fait reste : passage piéton repeint, affiche du projet qui se délave, plans scotchés à la vitre de la mairie ; le village de fin de chapitre ne ressemble plus à celui du début | Test : après chaque étape, ses traces sont dans le décor ; capture début et fin de chapitre |
+
+Écartées pour l'instant : le papier comme fil rouge du décor, les couleurs de la papeterie, le jeu de sons « bureau de mairie », le flou de maquette sur les bords de l'image.
 
 ## 4. Ce qu'on ne fait pas
 
@@ -188,4 +197,4 @@ près.
 
 ## 7. Questions ouvertes
 
-- Ce que « notre patte » contient d'autre : une façon de bouger, un ton, une couleur fétiche (l'auteur y réfléchit).
+- D'autres signatures pourront s'ajouter à 3.12 au fil des builds.
