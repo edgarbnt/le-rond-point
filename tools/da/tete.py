@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import maquettes as mq  # noqa: E402
 import personnages as P  # noqa: E402
 
-N = 56  # quadrilatères par arête de la sphère (assez pour un nez de caricature)
+N = 72  # quadrilatères par arête de la sphère (assez pour un nez de caricature)
 
 
 # ---------------------------------------------------------------- la sphère et les déformations
@@ -173,8 +173,8 @@ def peau_bouche(h):
     att = nt.nodes.new("ShaderNodeAttribute")
     att.attribute_name = "bouche"
     ramp = nt.nodes.new("ShaderNodeMapRange")
-    ramp.inputs["From Min"].default_value = 0.45
-    ramp.inputs["From Max"].default_value = 0.55
+    ramp.inputs["From Min"].default_value = 0.48
+    ramp.inputs["From Max"].default_value = 0.52
     nt.links.new(att.outputs["Fac"], ramp.inputs["Value"])
     mix = nt.nodes.new("ShaderNodeMix")
     mix.data_type = "RGBA"
@@ -223,8 +223,42 @@ def _lisse(t):
 
 # ---------------------------------------------------------------- la tête du maire
 
-BOUCHES = {"neutre": [0.03, 0.0, -0.01, 0.0, 0.03], "content": [0.15, 0.03, 0.0, 0.03, 0.15],
-           "fache": [-0.1, -0.01, 0.03, -0.01, -0.1], "hesitant": [0.04, -0.03, 0.02, -0.04, -0.01]}
+class Bouche:
+    """La bouche est une forme pleine, entre la lèvre du haut et celle du bas, autour d'une ligne médiane qui monte aux
+    coins (sourire) ou descend (colère). champ(x, z) > 0 dedans, et varie linéairement près du bord : interpolé d'un
+    sommet à l'autre, son seuil donne un contour net et courbe. La moustache suit la lèvre du haut."""
+
+    FORMES = {  # largeur, coins, ouverture en haut, en bas, ondulation, penchée
+        "neutre": (0.26, 0.02, 0.022, 0.036, 0.0, 0.0),
+        "content": (0.34, 0.13, 0.025, 0.11, 0.0, 0.0),
+        "fache": (0.25, -0.1, 0.03, 0.045, 0.0, 0.0),
+        "hesitant": (0.27, 0.0, 0.022, 0.04, 0.015, 0.04),
+    }
+
+    def __init__(self, expr, mz=-0.72):
+        self.rond = expr == "surpris"
+        self.mz = mz
+        self.w, self.lift, self.top, self.bot, self.wave, self.tilt = self.FORMES.get(expr, self.FORMES["neutre"])
+
+    def milieu(self, x):
+        t = x / self.w
+        return self.mz + self.lift * min(t * t, 1.4) + self.wave * math.sin(x * 18) + self.tilt * max(-1, min(1, t))
+
+    def champ(self, x, z):
+        if self.rond:
+            return (1 - math.hypot(x / 0.1, (z - self.mz + 0.03) / 0.14)) * 0.1
+        t = min(1.0, abs(x) / self.w)
+        sh = 1 - t * t
+        c = self.milieu(x)
+        return min(c + self.top * sh - z, z - (c - self.bot * sh), (self.w - abs(x)) * 0.6)
+
+    def levre_haut(self, x):
+        if self.rond:
+            return self.mz + 0.12 + 0.05 * x * x
+        t = min(1.0, abs(x) / self.w)
+        return self.milieu(x) + self.top * (1 - t * t)
+
+
 SOURCILS = {"neutre": (0.0, 0.1), "content": (0.04, -0.15), "fache": (-0.06, 0.5), "surpris": (0.14, -0.1),
             "hesitant": (0.06, -0.4)}
 PAUPIERES = {"neutre": 0.12, "content": 0.22, "fache": 0.35, "surpris": 0.0, "hesitant": 0.25}
@@ -246,33 +280,24 @@ def tete_maire(a, head, expr="content"):
         S.add((k * 1.02, 0.0, 0.03), (0.08, 0.1, 0.16), -0.06, (k, 0, 0))  # le creux de l'oreille
     S.add((0, -0.97, 0.12), (0.11, 0.3, 0.22), 0.17, (0, -1, 0))  # l'arête du nez
     S.add((0, -0.95, -0.12), (0.23, 0.34, 0.23), 0.58, (0, -1, -0.12), 4)  # le nez en patate (de caricature)
-    mz = -0.68
-    prof = BOUCHES.get(expr, BOUCHES["neutre"])
-    mouth = [(-0.36 + i * 0.18, mz + dz) for i, dz in enumerate(prof)] if expr != "surpris" else None
+    B = Bouche(expr)
 
     bm = _sphere()
-    dirs = {}
+    dirs, fv = {}, {}
     for v in bm.verts:
         u = v.co.normalized()
         dirs[v.index] = u
         p = S.point(u)
-        if mouth is not None and u.y < -0.4:  # le sillon de la bouche, creusé
-            d = _distance_polyligne(p.x, p.z, mouth)
-            p += S.base(u)[1] * (-0.04 * _bosse(d / 0.07))
-        elif mouth is None and u.y < -0.4:  # surpris : la bouche ronde, creusée
-            d = math.hypot(p.x / 0.09, (p.z - mz + 0.04) / 0.12)
-            p += S.base(u)[1] * (-0.08 * _bosse(d))
+        fv[v.index] = -1.0
+        if u.y < -0.4:  # la bouche, creusée vers l'intérieur
+            f = B.champ(p.x, p.z)
+            fv[v.index] = f  # (la couleur se décide avant le creusement, qui déplace les points)
+            p += S.base(u)[1] * (-0.05 * _lisse(f / 0.04 + 0.5))
         v.co = p
     bm.normal_update()
 
-    def mouth_v(c):  # 1 dans la bouche, 0 dehors : une valeur douce par sommet, le bord est net et courbe
-        if c.y > -0.4:
-            return 0.0
-        if mouth is None:
-            d = math.hypot(c.x / 0.09, (c.z - mz + 0.04) / 0.13)
-            return 1 - _lisse((d - 0.8) / 0.4)
-        d = _distance_polyligne(c.x, c.z, mouth)
-        return 1 - _lisse((d - 0.03) / 0.03)
+    def mouth_v(c):  # 0,5 sur le contour, linéaire autour : le seuil donne un bord net et courbe
+        return max(0.0, min(1.0, 0.5 + c / 0.06))
     me = bpy.data.meshes.new("tete_peau")
     bm_copy = bm.copy()
     bm.to_mesh(me)
@@ -280,7 +305,7 @@ def tete_maire(a, head, expr="content"):
         p.use_smooth = True
     att = me.color_attributes.new("bouche", "FLOAT_COLOR", "POINT")
     for v in me.vertices:
-        m_ = mouth_v(v.co)
+        m_ = mouth_v(fv[v.index]) if fv[v.index] > -1 else 0.0
         att.data[v.index].color = (m_, m_, m_, 1)
     me.materials.append(peau_bouche(a["peau"]))
     skin = bpy.data.objects.new("tete_peau", me)
@@ -333,12 +358,17 @@ def tete_maire(a, head, expr="content"):
 
         coque("sourcil", bm_copy, brow_w, lambda c, f=brow_w: 0.006 + 0.09 * math.sqrt(max(0, f(c))), [brow_m], head)
 
-    # la moustache en brosse : sous le nez, qui retombe un peu aux bouts
+    # la moustache en brosse : posée sur la lèvre du haut, elle en suit la courbe (remonte quand il sourit, retombe
+    # quand il est fâché) et en couvre le bord : la bouche pointe dessous
     def must_w(c):
-        if c.y > -0.3:
+        if c.y > -0.3 or abs(c.x) > 0.44:
             return -1
-        return 1 - (c.x / 0.46) ** 2 - ((c.z - (-0.42 - 0.16 * c.x * c.x)) / 0.1) ** 2
-    coque("moustache", bm_copy, must_w, lambda c: 0.006 + 0.12 * math.sqrt(max(0, must_w(c))), [hair_m], head)
+        # (elle ne suit qu'un tiers du mouvement des coins : une moustache bouge peu ; son bord bas effleure la lèvre)
+        m = B.mz + 0.17 + 0.33 * (B.levre_haut(max(-0.4, min(0.4, c.x))) - B.mz) - 0.06 * c.x * c.x
+        return 1 - (c.x / 0.44) ** 2 - ((c.z - m) / 0.085) ** 2
+    lip_m = P.poil(P.assombrir(a["cheveux"], 0.78))
+    coque("moustache", bm_copy, must_w, lambda c: 0.006 + 0.11 * math.sqrt(max(0, must_w(c))) * (1 + 0.15 * math.sin(c.x * 40)),
+          [lip_m], head)
 
     # les yeux, logés dans leurs orbites
     white = mq.mat("oeil", "f5f3ee", 0.15, noise=0, bump=0)
