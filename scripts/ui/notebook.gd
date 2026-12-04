@@ -36,6 +36,7 @@ var _hits: Array = []  ## les symboles dessinés sur la carte : [{rect, monde, t
 
 
 func _init() -> void:
+	add_to_group(Notifications.FULL_VIEWS)  # les notifications attendent qu'il soit refermé
 	name = "Carnet"
 	set_anchors_preset(Control.PRESET_CENTER)
 	var w := PAGE.x * 2 + RING
