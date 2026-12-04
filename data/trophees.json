@@ -8,6 +8,12 @@
       "seuil": 1
     },
     {
+      "nom": "Toujours là au bon moment",
+      "condition": "A vécu au moins six moments forts de son rôle",
+      "compteur": "moments",
+      "seuil": 6
+    },
+    {
       "nom": "Tamponneur fou",
       "condition": "A tamponné au moins 4 collègues",
       "compteur": "tampon_collegues",

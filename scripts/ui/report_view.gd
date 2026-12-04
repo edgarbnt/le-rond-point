@@ -32,6 +32,7 @@ var _stamped := false
 
 
 func _init() -> void:
+	add_to_group(Notifications.FULL_VIEWS)  # les notifications attendent qu'elle soit rangée
 	name = "Bilan"
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

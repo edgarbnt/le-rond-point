@@ -1,0 +1,173 @@
+{
+  "_description": "Les moments forts de l'étape « chantier » du rond-point, un par rôle (ticket #295, docs/systemes/11-le-chapitre.md) : jamais bloquants, rangés quand l'étape passe.",
+  "id": "moments_chantier",
+  "titre": "Vos moments : le chantier",
+  "secondaire": true,
+  "moments": true,
+  "decouverte": {
+    "type": "etape",
+    "etape": "baliser"
+  },
+  "pendant": [
+    "baliser",
+    "creuser",
+    "bordures",
+    "enrobe",
+    "centre"
+  ],
+  "etapes": [
+    {
+      "id": "moments",
+      "titre": "Vos moments : le chantier",
+      "objectifs": [
+        {
+          "id": "maire",
+          "texte": "Poser la première pierre (le maire)",
+          "role": "maire",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_chantier_maire"
+          }
+        },
+        {
+          "id": "adjoint",
+          "texte": "Faire la circulation (l'adjoint)",
+          "role": "adjoint",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_chantier_adjoint"
+          }
+        },
+        {
+          "id": "secretaire",
+          "texte": "Afficher le permis de construire (la secrétaire)",
+          "role": "secretaire",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_chantier_secretaire"
+          }
+        },
+        {
+          "id": "agent",
+          "texte": "Démarrer la pelleteuse (l'agent)",
+          "role": "agent",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_chantier_agent"
+          }
+        }
+      ],
+      "postes": [
+        {
+          "id": "maire",
+          "position": [
+            3.4,
+            4.2
+          ],
+          "texte": "Poser la première pierre du rond-point",
+          "role": "maire",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_chantier_maire",
+          "vecu": "la première pierre",
+          "rate": "La pierre a roulé. Elle est désormais la première pierre d'à côté.",
+          "geste": {
+            "type": "maintenir",
+            "zone": [
+              0.62,
+              0.8
+            ],
+            "duree": 2.0
+          },
+          "dire": {
+            "pnj": "",
+            "replique": "moment_chantier_maire"
+          },
+          "decor_fait": "premiere_pierre",
+          "popularite": 1,
+          "decor_fait_position": [
+            3.4,
+            4.75
+          ],
+          "annonce": "Poser la première pierre"
+        },
+        {
+          "id": "adjoint",
+          "position": [
+            7.0,
+            7.6
+          ],
+          "texte": "Faire la circulation avec le panneau STOP / ROULEZ",
+          "role": "adjoint",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_chantier_adjoint",
+          "vecu": "la circulation, d'une main de maître",
+          "rate": "Les deux sens ont démarré en même temps. On a frôlé l'œuvre d'art.",
+          "geste": {
+            "type": "alterner",
+            "coups": 16,
+            "duree": 7.0
+          },
+          "dire": {
+            "pnj": "",
+            "replique": "moment_chantier_adjoint"
+          },
+          "annonce": "Faire la circulation"
+        },
+        {
+          "id": "secretaire",
+          "position": [
+            3.4,
+            1.6
+          ],
+          "texte": "Afficher le permis de construire sur la palissade",
+          "role": "secretaire",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_chantier_secretaire",
+          "vecu": "le permis affiché (en trois exemplaires)",
+          "rate": "Le permis est affiché à l'envers. Il reste valable dans l'hémisphère sud.",
+          "geste": {
+            "type": "sequence",
+            "touches": 6
+          },
+          "dire": {
+            "pnj": "",
+            "replique": "moment_chantier_secretaire"
+          },
+          "decor_fait": "permis_affiche",
+          "decor_fait_position": [
+            3.4,
+            1.05
+          ],
+          "annonce": "Afficher le permis de construire"
+        },
+        {
+          "id": "agent",
+          "position": [
+            10.9,
+            3.0
+          ],
+          "texte": "Démarrer la pelleteuse à la manivelle",
+          "role": "agent",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_chantier_agent",
+          "vecu": "la pelleteuse a démarré (du premier coup, ou presque)",
+          "rate": "La pelleteuse a calé. Elle tousse, elle réfléchit, elle repartira.",
+          "geste": {
+            "type": "alterner",
+            "coups": 18,
+            "duree": 7.0
+          },
+          "dire": {
+            "pnj": "",
+            "replique": "moment_chantier_agent"
+          },
+          "annonce": "Démarrer la pelleteuse"
+        }
+      ]
+    }
+  ]
+}

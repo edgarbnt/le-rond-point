@@ -14,6 +14,11 @@ extends Node
 ## Jamais sur une carte avec un point d'exclamation : on les trouve en vivant dans le village.
 ## L'hôte découvre les quêtes et mène chacune avec son propre QuestEngine (secondaire) ; l'état de toutes est envoyé
 ## aux autres ordinateurs (`discovered`, `states`) pour le carnet.
+##
+## Les quêtes de moments (ticket #295, docs/systemes/11-le-chapitre.md) : « moments »: true, des postes réservés à un
+## rôle (« moment »: true), découvertes avec une étape du rond-point et rangées sans bruit quand elle passe
+## (« pendant » : les étapes où elles restent ouvertes, sinon celle de la découverte). Chaque joueur lit son moment au
+## début de l'étape ; le carnet ne lui montre que les siens.
 
 const CHECK_EVERY := 0.5
 const TALK_REACH := 2.2
@@ -23,18 +28,20 @@ var targets := {}  ## où avancer les quêtes découvertes (carte du carnet, tic
 var discovered: Array = []  ## identifiants des quêtes découvertes, dans l'ordre
 var states := {}  ## identifiant -> {etape, faits, progression, finie}
 var used_spots: Array = []  ## postes « une fois » déjà utilisés (« quête:poste », QuestSpots, ticket #128)
+var retired: Array = []  ## quêtes de moments rangées : leur étape du rond-point est passée (ticket #295)
 
 var defs := {}  ## identifiant -> quête (données), les quêtes secondaires seulement
 var _check := 0.0
 var _engines := {}  ## (hôte) identifiant -> QuestEngine
 var _announced := {}
+var _moments_told := {}  ## « quête:étape » dont les moments ont été annoncés sur cet ordinateur
 
 
 func _init() -> void:
 	name = "QuetesSecondaires"
 	_load()
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":discovered", ":states", ":used_spots", ":targets"]:
+	for prop in [":discovered", ":states", ":used_spots", ":targets", ":retired"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
@@ -125,15 +132,111 @@ func _process(delta: float) -> void:
 	for id: String in discovered:  # sur tous les ordinateurs : on annonce chaque nouvelle quête
 		if not _announced.has(id):
 			_announced[id] = true
-			if defs.has(id):
+			if defs.has(id) and not is_moments(defs[id]):  # (les moments : chacun lit les siens, ci-dessous)
 				Notifications.push("Nouvelle quête dans le carnet (J) : %s" % defs[id].get("titre", id), 5.0)
+	_tell_moments()
 	if not is_multiplayer_authority():
 		return
 	var ctx := _context("")
 	for id: String in defs:
 		if not discovered.has(id) and triggered(defs[id].get("decouverte", {}), ctx):
 			discover(id)
+	_retire_moments(str(ctx.get("etape_principale", "")))
 	_refresh_states()
+
+
+# ---------------------------------------------------------------- les moments par rôle (ticket #295)
+
+static func is_moments(q: Dictionary) -> bool:
+	return bool(q.get("moments", false))
+
+
+## Les étapes du rond-point pendant lesquelles une quête de moments reste ouverte (pur).
+static func moment_steps(q: Dictionary) -> Array:
+	var during: Array = q.get("pendant", [])
+	if not during.is_empty():
+		return during
+	return _step_triggers(q.get("decouverte", {}))
+
+
+## Les étapes du rond-point nommées dans une découverte, même dans un « ou » (la fête : à « financer », ou un
+## week-end où Monique vous aime bien).
+static func _step_triggers(trigger: Dictionary) -> Array:
+	match str(trigger.get("type", "")):
+		"etape":
+			return [str(trigger.get("etape", ""))]
+		"et", "ou":
+			var out := []
+			for c: Dictionary in trigger.get("conditions", []):
+				out.append_array(_step_triggers(c))
+			return out
+	return []
+
+
+## Les moments de cette étape d'une quête pour ces rôles (pur) : les textes des postes « moment » réservés à l'un
+## d'eux, puis ceux des « annonces » (un moment qu'un autre mécanisme fait vivre : le stand de la fête, le ruban).
+## `who` : le rôle en clair à la suite (« Ouvrir la séance (le maire) »), quand on en cumule plusieurs.
+static func moments_for(step: Dictionary, roles: Array, who := false) -> Array:
+	var out := []
+	var items: Array = (step.get("postes", []) as Array).filter(func(s: Dictionary) -> bool: return s.get("moment", false))
+	items.append_array(step.get("annonces", []))
+	for s: Dictionary in items:
+		var r := str(s.get("role", ""))
+		if roles.has(r):
+			var text := str(s.get("annonce", s.get("texte", "")))
+			out.append("%s (%s)" % [text, ROLE_NAMES.get(r, r)] if who else text)
+	return out
+
+
+const ROLE_NAMES := {"maire": "le maire", "adjoint": "l'adjoint", "secretaire": "la secrétaire", "agent": "l'agent"}
+
+
+## Les rôles du joueur de cet ordinateur (sans équipe, en test : tous).
+static func my_roles() -> Array:
+	var roster := Roster.current()
+	var tree := Engine.get_main_loop() as SceneTree
+	var me := tree.root.multiplayer.get_unique_id() if tree != null else 1
+	if roster == null or roster.member(me).is_empty():
+		return Roster.ROLES.duplicate()
+	return roster.roles_of(me)
+
+
+## Sur tous les ordinateurs : au début d'une étape qui a des moments, chacun lit les siens, une seule fois.
+func _tell_moments() -> void:
+	for id: String in discovered:
+		if retired.has(id) or not defs.has(id):
+			continue
+		var st: Dictionary = states.get(id, {})
+		if st.is_empty() or st.get("finie", false):
+			continue
+		var i := int(st.get("etape", 0))
+		var steps: Array = defs[id].get("etapes", [])
+		var key := "%s:%d" % [id, i]
+		if _moments_told.has(key) or i < 0 or i >= steps.size():
+			continue
+		_moments_told[key] = true
+		var roles := my_roles()
+		var mine := moments_for(steps[i], roles, roles.size() > 1)
+		if not mine.is_empty():
+			var title := "Votre moment, à vivre quand vous voulez" if mine.size() == 1 else "Vos moments, à vivre quand vous voulez"
+			Notifications.push(title + "\n• " + "\n• ".join(mine), 7.0 + mine.size())
+			Log.info("quetes", "Moments annoncés (%s) : %s" % [key, " · ".join(mine)])
+
+
+## Hôte : les quêtes de moments dont l'étape du rond-point est passée se rangent (ni ratées, ni rappelées).
+func _retire_moments(main_step: String) -> void:
+	var next := retired.duplicate()
+	for id: String in discovered:
+		if not next.has(id) and defs.has(id) and is_moments(defs[id]) and not moment_steps(defs[id]).has(main_step):
+			next.append(id)
+			Log.info("quetes", "Moments rangés : %s (étape « %s »)" % [defs[id].get("titre", id), main_step])
+	if next != retired:
+		retired = next
+
+
+## Ce joueur voit-il cet objectif ? Un objectif de moment ne se montre qu'à qui en a le rôle (pur).
+static func objective_shown(o: Dictionary, roles: Array) -> bool:
+	return not o.has("role") or roles.has(str(o["role"]))
 
 
 static func _in_tutorial() -> bool:
@@ -180,8 +283,9 @@ func _refresh_states() -> void:
 	var where := {}
 	for id: String in _engines:
 		var e: QuestEngine = _engines[id]
-		next[id] = {"etape": e.step_index, "faits": e.done, "progression": e.progress, "finie": e.is_finished()}
-		if not e.is_finished() and not e.targets.is_empty():
+		next[id] = {"etape": e.step_index, "faits": e.done, "progression": e.progress, "finie": e.is_finished(),
+			"rangee": retired.has(id)}
+		if not e.is_finished() and not retired.has(id) and not e.targets.is_empty():
 			where[id] = {"titre": str(defs[id].get("titre", id)), "cibles": e.targets}
 	if next != states:
 		states = next
@@ -223,14 +327,16 @@ func _main_step() -> String:
 func entries() -> Array:
 	var out := []
 	for id: String in discovered:
+		if retired.has(id):
+			continue  # (un moment manqué est simplement manqué : ticket #295)
 		var q: Dictionary = defs.get(id, {})
 		var st: Dictionary = states.get(id, {})
-		out.append(entry_for(q, st))
+		out.append(entry_for(q, st, my_roles()))
 	return out
 
 
 ## Une quête du carnet (pur) : son titre, les objectifs de l'étape en cours (cochés), terminée ou non.
-static func entry_for(q: Dictionary, st: Dictionary) -> Dictionary:
+static func entry_for(q: Dictionary, st: Dictionary, roles: Array = Roster.ROLES) -> Dictionary:
 	var steps: Array = q.get("etapes", [])
 	var i := int(st.get("etape", 0))
 	var done: Array = st.get("faits", [])
@@ -238,6 +344,8 @@ static func entry_for(q: Dictionary, st: Dictionary) -> Dictionary:
 	var objectives := []
 	if not st.get("finie", false) and i >= 0 and i < steps.size():
 		for o: Dictionary in steps[i].get("objectifs", []):
+			if not objective_shown(o, roles):
+				continue
 			var text := str(o["texte"])
 			if str(progress.get(o["id"], "")) != "":
 				text += " (%s)" % progress[o["id"]]

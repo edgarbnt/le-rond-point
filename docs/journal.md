@@ -17,6 +17,28 @@
 - Tests : `test_proportions` (le kit lit la table, chaque meuble, chaque porte et un chemin jusque dans chaque
   bâtiment, les mains, les objets posés) ; il a trouvé le meuble du courrier dont la surface dépassait de 2 cm.
 
+## 04/12/2026 · Un moment fort par rôle, à chaque étape (ticket #295)
+
+- Cinq quêtes « de moments » (`data/quetes/moments_*.json`), une par étape du rond-point (le chantier couvre ses cinq
+  phases), plus les quatre stands de la fête : chaque rôle (maire, adjoint, secrétaire, agent) a son moment à chaque
+  étape ; avec moins de quatre joueurs, les rôles cumulés donnent à chacun les siens. Un moment se fait seul, d'un
+  geste, avec une réplique d'habitant (19 nouvelles) et parfois un décor qui reste (affiche du projet, passage piéton
+  repeint, procès-verbal, première pierre et sa truelle, permis affiché).
+- Jamais bloquant : rien à valider, et la quête se range sans bruit quand l'étape passe (`SideQuests.retired`) ; pas de
+  « Nouvelle quête » mais une notification sur plusieurs lignes (« Vos moments, à vivre quand vous voulez ») qui ne
+  liste que les siens ; le carnet et la carte ne montrent à chacun que ses moments (étoile orange, « Vos moments »).
+- Un moment vécu : un son de cloche (`moment`), « Moment vécu : … », le compteur `moments` ; trophée « Toujours là au
+  bon moment » (six moments) et secours « Présent au rendez-vous » au bilan.
+- Tests : `test_moments` (chaque rôle à chaque étape, de 1 à 4 joueurs, seul et dit, atteignable à pied, chacun les
+  siens, rangés quand l'étape passe, comptés au bilan) ; capture de référence `102-moments-conseil`.
+- Audit d'interface en CI : la notification des moments, plus haute (plusieurs lignes), passait sous la feuille d'un
+  document et sous le bilan. Système : une vue pleine passe avant, la notification se range et revient après
+  (`Notifications.FULL_VIEWS`, `test_notifications`).
+- Retour de l'auteur : le concept des « moments » n'est pas expliqué au joueur, et l'étiquette à liseré rouge fait
+  « application web ». On repense l'interface ensemble avant de changer son visuel ; l'explication des moments en fera
+  partie.
+- Q5 est fini : prochain build à jouer par l'auteur ; ensuite Q5a (la nouvelle image).
+
 ## 04/12/2026 · Le joueur virtuel fiabilisé : un système, pas des rustines (ticket #326)
 
 - Déplacement en trois règles (`docs/systemes/11-le-chapitre.md`) : le chemin arrive d'où l'on voit la cible (la salle

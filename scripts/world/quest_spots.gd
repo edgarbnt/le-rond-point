@@ -13,7 +13,8 @@ extends Node3D
 
 const REACH := 1.4
 const DECORS := ["nid_de_poule", "haie", "echelle_posee", "podium", "guirlande", "tables", "arche", "tracteur_panne", "lettre",
-	"enclos", "enclos_troue", "tronc_couche", "rampe", "rampe_montee", "statue_sale", "baie_serveur"]
+	"enclos", "enclos_troue", "tronc_couche", "rampe", "rampe_montee", "statue_sale", "baie_serveur",
+	"affiche_projet", "passage_pieton", "proces_verbal", "premiere_pierre", "permis_affiche"]  # (moments, #295)
 
 var _built := {}  ## « quête:poste » ou « quête:decor:i » -> Node3D
 ## Gestes à deux (ticket #207). (hôte) action -> {joueur: moment du dernier effort} ; action -> jauge (0 → 1)
@@ -47,8 +48,8 @@ static func open_spots(defs: Dictionary, discovered: Array, states: Dictionary, 
 	var out := []
 	for id: String in discovered:
 		var st: Dictionary = states.get(id, {})
-		if st.get("finie", false) or not defs.has(id):
-			continue
+		if st.get("finie", false) or st.get("rangee", false) or not defs.has(id):
+			continue  # (une quête de moments rangée : son étape du rond-point est passée, ticket #295)
 		var steps: Array = defs[id].get("etapes", [])
 		var i := int(st.get("etape", 0))
 		if i < 0 or i >= steps.size():
@@ -127,8 +128,38 @@ func _build(shape: String, at: Array) -> Node3D:
 			for i in 3:
 				_box(n, Vector3(0.3, 0.3, 0.3) * (1.0 + i * 0.4), Vector3(0.25 + i * 0.1, 1.9 + i * 0.45, 0.6), Palette.METAL.lightened(0.3 + i * 0.15))
 		"lettre":  # une enveloppe oubliée sur le meuble du courrier
-			_box(n, Vector3(0.3, 0.02, 0.2), Vector3(0, 0.83, 0), Palette.PAPER, 0.3)
-			_box(n, Vector3(0.06, 0.022, 0.05), Vector3(0.08, 0.84, 0.05), Palette.RED, 0.3)
+			_box(n, Vector3(0.3, 0.02, 0.2), Vector3(0, Proportions.CABINET_TOP + 0.01, 0), Palette.PAPER, 0.3)
+			_box(n, Vector3(0.06, 0.022, 0.05), Vector3(0.08, Proportions.CABINET_TOP + 0.02, 0.05), Palette.RED, 0.3)
+		# ---- ce qui reste d'un moment fort (ticket #295)
+		"affiche_projet":  # l'affiche du projet sur un panneau de bois, un peu de travers (c'est voulu)
+			for x in [-0.42, 0.42]:
+				_box(n, Vector3(0.07, 1.6, 0.07), Vector3(x, 0.8, 0), Palette.WOOD_DARK)
+			_box(n, Vector3(1.0, 0.75, 0.05), Vector3(0, 1.25, 0), Palette.WOOD)
+			var poster := _box(n, Vector3(0.5, 0.66, 0.012), Vector3(0.03, 1.25, 0.032), Palette.PAPER)
+			poster.rotation.z = 0.06
+			_ring(n, Vector3(0.03, 1.3, 0.04), 0.13, Palette.RED)
+			_box(n, Vector3(0.36, 0.05, 0.004), Vector3(0.03, 1.05, 0.04), Palette.INK)
+		"passage_pieton":  # cinq bandes blanches toutes neuves (ne pas marcher dessus avant mardi)
+			for i in 5:
+				_box(n, Vector3(0.34, 0.06, 2.2), Vector3(-1.2 + i * 0.6, 0.03, 0), Palette.ROAD_LINE)  # (comme les routes)
+		"proces_verbal":  # le procès-verbal sur la table du conseil, tamponné d'avance
+			_box(n, Vector3(0.24, 0.02, 0.32), Vector3(0, Proportions.TABLE_TOP + 0.01, 0), Palette.PAPER, 0.2)
+			_box(n, Vector3(0.07, 0.022, 0.07), Vector3(0.05, Proportions.TABLE_TOP + 0.021, 0.08), Palette.STAMP_INK, 0.2)
+		"premiere_pierre":  # la première pierre sur son lit de mortier, sa plaque en laiton, la truelle oubliée dessus
+			_box(n, Vector3(0.7, 0.06, 0.52), Vector3(0, 0.03, 0), Palette.ROAD)
+			_box(n, Vector3(0.56, 0.38, 0.4), Vector3(0, 0.25, 0), Palette.STONE.darkened(0.06))
+			_box(n, Vector3(0.5, 0.04, 0.34), Vector3(0, 0.46, 0), Palette.STONE)
+			for side in [-1.0, 1.0]:  # la plaque, des deux côtés (on la lit d'où qu'on arrive)
+				_box(n, Vector3(0.32, 0.17, 0.012), Vector3(0, 0.25, side * 0.206), Palette.YELLOW)
+				_box(n, Vector3(0.22, 0.02, 0.014), Vector3(0, 0.27, side * 0.207), Palette.INK)
+			_box(n, Vector3(0.16, 0.012, 0.11), Vector3(0.06, 0.486, 0.02), Palette.METAL, 0.5)  # la truelle
+			_box(n, Vector3(0.11, 0.035, 0.035), Vector3(-0.07, 0.5, -0.04), Palette.WOOD, 0.5)
+		"permis_affiche":  # le permis de construire sur la palissade, en trois exemplaires
+			for x in [-0.6, 0.6]:
+				_box(n, Vector3(0.08, 1.3, 0.08), Vector3(x, 0.65, 0), Palette.WOOD_DARK)
+			_box(n, Vector3(1.4, 0.9, 0.04), Vector3(0, 0.75, 0), Palette.ORANGE)
+			for i in 3:
+				_box(n, Vector3(0.3, 0.4, 0.01), Vector3(-0.38 + i * 0.38, 0.85, 0.028), Palette.PAPER, 0.0)
 		"echelle_posee":  # l'échelle contre le mur
 			var l := PropModels.build("echelle")
 			l.rotation = Vector3(-1.25, 0, 0)
@@ -137,7 +168,7 @@ func _build(shape: String, at: Array) -> Node3D:
 	return n
 
 
-func _box(parent: Node3D, s: Vector3, pos: Vector3, color: Color, rot_y := 0.0) -> void:
+func _box(parent: Node3D, s: Vector3, pos: Vector3, color: Color, rot_y := 0.0) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = s
@@ -145,6 +176,21 @@ func _box(parent: Node3D, s: Vector3, pos: Vector3, color: Color, rot_y := 0.0) 
 	m.material_override = Painted.material(color)
 	m.position = pos
 	m.rotation.y = rot_y
+	parent.add_child(m)
+	return m
+
+
+## Un anneau dessiné (le rond-point sur l'affiche) : un tore aplati, face à +z.
+func _ring(parent: Node3D, pos: Vector3, radius: float, color: Color) -> void:
+	var m := MeshInstance3D.new()
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = radius * 0.7
+	mesh.outer_radius = radius
+	m.mesh = mesh
+	m.material_override = Painted.material(color)
+	m.position = pos
+	m.rotation.x = PI / 2.0
+	m.scale = Vector3(1, 0.15, 1)
 	parent.add_child(m)
 
 
@@ -328,8 +374,26 @@ func act(peer: int, action: String) -> bool:
 		if quests != null and s.has("evenement"):
 			quests.notify(str(s["evenement"]), peer)
 		Log.info("quetes", "Joueur %d : %s" % [peer, s["texte"]])
+		if s.get("moment", false):  # un moment fort de son rôle (ticket #295) : compté pour le bilan, et fêté chez lui
+			if Stats.current() != null:
+				Stats.current().add(peer, "moments")
+			if peer == multiplayer.get_unique_id():
+				_moment_lived(str(s.get("vecu", s["texte"])))
+			else:
+				_rpc_moment_lived.rpc_id(peer, str(s.get("vecu", s["texte"])))
 		return true
 	return false
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_moment_lived(text: String) -> void:
+	_moment_lived(text)
+
+
+## Chez le joueur qui l'a vécu : une petite fanfare et une ligne qui le dit (« Moment vécu : la séance est ouverte »).
+func _moment_lived(text: String) -> void:
+	Audio.play("moment")
+	Notifications.push("Moment vécu : %s" % text, 4.0)
 
 
 static func _list(v: Variant) -> Array:

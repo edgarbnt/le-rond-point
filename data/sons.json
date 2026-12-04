@@ -273,6 +273,13 @@
    "variantes": 16,
    "hauteur": 0.05,
    "boucle": false
+  },
+  "moment": {
+   "bus": "Interface",
+   "volume": -7.0,
+   "variantes": 2,
+   "hauteur": 0.0,
+   "boucle": false
   }
  }
 }

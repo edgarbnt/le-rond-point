@@ -95,7 +95,9 @@ func start(gesture: Dictionary, what: String, failure: String, on_done: Callable
 	Interface.suppress_arms("geste", true)
 	_arms_held = true  # la carte monte là où est « Dans les bras » (chevauchement, CI du 04/12)
 	_card.pivot_offset = _card.get_viewport_rect().size * Vector2(0.5, 1.0)  # la carte monte du bas de l'écran
-	UiMotion.enter(_card, Vector2(0, 24))  # (ticket #252)
+	# elle descend vers sa place (ticket #252) : « Dans les bras », juste dessous, tient la sienne le temps de partir ;
+	# en montant du bas, la carte y entrait (3 px, joueur virtuel, ticket #295 ; règle de 03-interface.md)
+	UiMotion.enter(_card, Vector2(0, -16))
 	Log.info("gestes", "%s : %s%s" % [title, gesture.get("type", "?"), " (à deux)" if together else ""])
 
 
