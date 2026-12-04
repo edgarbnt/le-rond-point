@@ -341,8 +341,8 @@ func _route_dir(at: Vector3, dist: float) -> Vector3:
 			_route_nav = _nav_free
 			_route = _nav_free.path(player.global_position, at, false, _sees_from(at))
 			if _route_to.distance_to(at) > 0.6:  # (une fois par cible : le journal se répétait à chaque décision)
-				Log.info("essai", ("Enfermé par des habitants en %s : il passe entre eux" if not _route.is_empty() else
-					"Aucun chemin de %s jusqu'à un endroit d'où l'on voit (%.1f ; %.1f)") % [_v3(player.global_position), at.x, at.z])
+				Log.info("essai", ("Enfermé par des habitants en %s : il passe entre eux (vers %.1f ; %.1f)" if not _route.is_empty()
+					else "Aucun chemin de %s jusqu'à un endroit d'où l'on voit (%.1f ; %.1f)") % [_v3(player.global_position), at.x, at.z])
 		# (ticket #326) une cible qu'aucun chemin n'atteint : on le sait, au lieu de pousser droit dessus contre un mur
 		_unreachable_at = at if _route.is_empty() else Vector3.INF
 		_route_to = at
