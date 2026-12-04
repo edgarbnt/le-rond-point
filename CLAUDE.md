@@ -12,9 +12,11 @@
 ## Les documents qui font autorité
 
 1. **`docs/gdd.md`** : la vision, les piliers, la **barre de qualité**. Il l'emporte sur tout le reste.
-2. **`docs/systemes/`** : comment marche chaque grand système. Écrits **avant** le code, mis à jour avec lui.
-3. `docs/cadrage.md` et `docs/fiches/` : décisions passées et réserve d'idées, valables tant qu'ils ne contredisent
-   pas les deux premiers.
+2. **`docs/direction-artistique.md`** : la charte de l'image, « notre patte » (formes, personnages, village du Nord,
+   matières, lumière, petites scènes). Elle fait autorité sur l'image ; seul le GDD l'emporte sur elle.
+3. **`docs/systemes/`** : comment marche chaque grand système. Écrits **avant** le code, mis à jour avec lui.
+4. `docs/cadrage.md` et `docs/fiches/` : décisions passées et réserve d'idées, valables tant qu'ils ne contredisent
+   pas les trois premiers.
 
 ## Viser la qualité (décision de l'auteur, 02/12/2026)
 
@@ -83,8 +85,8 @@ souvent « OK ».
    un chapitre par grand chantier (chapitre 1 : le rond-point).
 3. **Tout est pilotable par le code.** Les scènes se construisent en GDScript ; les fichiers `.tscn` restent minimaux.
    Les contenus (quêtes, dialogues, procédures) vont dans des fichiers de données, pas en dur dans le code.
-4. **Style visuel** : volumes simples du kit Blender (`docs/kit.md`), couleurs chaudes et matière peinte, sans
-   contour, rendu complet (Forward+) avec réglages de qualité (`docs/systemes/05-image.md`).
+4. **Style visuel** : la charte « notre patte » (`docs/direction-artistique.md`) : grosses têtes, village du Nord,
+   volumes doux du kit Blender (`docs/kit.md`), matières réalistes et douces, sans contour, rendu complet (Forward+) avec réglages de qualité (`docs/systemes/05-image.md`).
    Couleurs dans `scripts/core/palette.gd`, matière dans `scripts/core/painted.gd`.
 5. **Un écran propre** : aucune interface qui ne serve à l'instant ; rien n'apparaît ni ne disparaît d'un coup ;
    deux éléments d'interface ne se chevauchent jamais (`docs/systemes/03-interface.md`).

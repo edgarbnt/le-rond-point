@@ -3,7 +3,8 @@
 > Chantier Q5a (décision de l'auteur du 03/12/2026, ticket #302 et suivants). L'auteur trouvait que l'image ne
 > rendait pas hommage aux systèmes : personnages trop simples, décor vide ou plat, un air de « jeu web ». Après des
 > maquettes (`docs/da/maquettes/`, script `tools/da/maquettes.py`), il a choisi **les grosses têtes** dans un rendu
-> de **pâte à modeler peinte**, en **village du Nord chaleureux**. Placé après #286 et **avant Q5b** : on anime les
+> **réaliste et doux**, en **village du Nord chaleureux** (« notre patte » : la charte `../direction-artistique.md` fait
+> autorité sur l'image ; le mot « pâte à modeler » venait d'un malentendu, corrigé le 04/12/2026). Placé après #286 et **avant Q5b** : on anime les
 > nouveaux personnages, pas les anciens.
 
 ## La cible
@@ -16,7 +17,7 @@ Une capture du jeu se juge **à côté de la maquette** : même lecture des volu
 |---|---|---|
 | Personnages | Grosse tête (≈ 40 % de la hauteur, 1,3 m en tout), corps court et rond, volumes **fondus** (une pièce, pas des cubes collés) ; nez, oreilles, sourcils de caricature ; un signe par rôle (écharpe, lunettes et dossier, casquette, cabas) | Des blocs empilés, des visages plats |
 | Visages | Yeux en volume (blanc, pupille), sourcils et moustaches en relief ; les expressions jouent sur les sourcils, les paupières et la bouche (#297) | Un visage peint qui ne bouge pas |
-| Matière | « Pâte à modeler peinte » : couleur franche, rugosité forte, un grain léger, un peu de transluscence sur la peau | Le plastique lisse, l'aplat uniforme |
+| Matière | Réaliste et douce : couleur franche, rugosité forte, peu de reflets, un peu de transluscence sur la peau ; un nom de matière par surface, les matières répétitives calculées dans l'espace du monde (charte, 3.5) | Le plastique lisse, l'aplat uniforme |
 | Architecture | Brique rouge-brun à joints clairs, chaînages et encadrements de pierre, ardoise et tuile mécanique, portes peintes (vert, bleu, rouge) ; la mairie à **beffroi flamand** (tourelles, bulbe, lanternon, horloge) | Des murs d'une seule couleur, des boîtes |
 | Végétation | Tilleuls taillés : houppier de touffes bosselées, branches visibles | Les boules lisses |
 | Vie du décor | Fanions entre les arbres, pigeons, terrasse de l'estaminet, vélo, camionnette, panneaux et affiches drôles | Une place vide |
@@ -44,7 +45,7 @@ par le jeu.
   maquettes (métaballes), **converti en maillage** et exporté en glTF avec des **os simples** (bassin, buste, tête,
   bras, avant-bras, jambes) pour l'animation procédurale de Q5b. Un modèle par rôle et par habitant, en données
   (`data/apparences.json` : couleurs, coiffure, nez, ventre, signe).
-- **Matières** : `scripts/core/painted.gd` gagne les matières « pâte » (peau, tissu, cheveux), la brique à joints,
+- **Matières** : `scripts/core/painted.gd` gagne les matières des personnages (peau, tissu, cheveux), la brique à joints,
   l'ardoise, le pavé ; une seule bibliothèque, réglée en qualité (`05-image.md`).
 - **Décor** : la place refaite autour de la mairie à beffroi ; les maisons du kit reçoivent briques, chaînages et
   encadrements ; tilleuls refaits ; petits objets de vie.
@@ -57,7 +58,7 @@ par le jeu.
 2. Le générateur de personnages et les quatre rôles, avec leur planche.
 3. Les habitants (données d'apparence) et le remplacement dans le jeu (réseau, porter, s'asseoir inchangés).
 4. Les visages en volume et leurs expressions de base.
-5. Les matières « pâte », la brique, l'ardoise, le pavé.
+5. Les matières : peau, tissu, cheveux, brique, ardoise, pavé.
 6. La mairie à beffroi et la Grand-Place (fanions, terrasse, pigeons posés).
 7. Les maisons, les tilleuls et le reste du village.
 8. La lumière de référence, les nuages, l'occlusion ; vérification des performances (60 i/s en « haut » sur la

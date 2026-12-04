@@ -3,6 +3,24 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · La charte de l'image : notre patte (ticket #331)
+
+- Demande de l'auteur : un document pour la DA, comme le GDD pour le jeu. `docs/direction-artistique.md` devient la
+  charte « notre patte » (version 2), qui fait autorité sur l'image juste après le GDD (`CLAUDE.md`). Elle contient :
+  - la phrase de l'identité et la façon de juger une image à côté des maquettes ;
+  - des règles vérifiables : formes douces, proportions, personnages, village du Nord, matières, couleurs, lumière,
+    densité et humour du décor, petites scènes, interface, son ;
+  - ce qu'on ne fait plus ;
+  - la fabrication sans bug : kit déterministe, noms de matière, matières dans l'espace du monde, contrôles à
+    l'export et à l'import, planches.
+- Malentendu corrigé : « patte » (notre main, notre identité), pas « pâte à modeler ». Le rendu visé est celui des
+  maquettes, réaliste et doux. `13-nouvelle-image.md`, le README des systèmes et le ticket #316 corrigés.
+- Nouvelle demande de l'auteur : bien plus de détails et des **petites scènes** de 2 s sans changement de caméra
+  (tendre le projet à un habitant…). Section « Les petites scènes » dans `12-personnages-vivants.md`, ticket #332
+  (Q5b).
+- Maquettes de l'interface présentées à l'auteur (inventaire, trois pistes, trois façons d'expliquer les moments) ;
+  on attend son choix avant de toucher au visuel de l'interface.
+
 ## 04/12/2026 · Un moment fort par rôle, à chaque étape (ticket #295)
 
 - Cinq quêtes « de moments » (`data/quetes/moments_*.json`), une par étape du rond-point (le chantier couvre ses cinq
