@@ -47,6 +47,7 @@ var _effort: Callable
 var _done_cb: Callable
 var _card: Control
 var _was_frozen := false
+var _arms_held := false  ## « Dans les bras » rangé pour la carte (jusqu'à ce qu'elle soit partie)
 var auto_play := false  ## tests (--geste-auto) : un bon geste toutes les 0,15 s
 var _auto := 0.0
 
@@ -91,7 +92,8 @@ func start(gesture: Dictionary, what: String, failure: String, on_done: Callable
 		_was_frozen = me.frozen
 		me.frozen = true  # les flèches servent au geste
 	visible = true
-	Interface.suppress_arms("geste", true)  # la carte monte là où est « Dans les bras » (chevauchement, CI du 04/12)
+	Interface.suppress_arms("geste", true)
+	_arms_held = true  # la carte monte là où est « Dans les bras » (chevauchement, CI du 04/12)
 	_card.pivot_offset = _card.get_viewport_rect().size * Vector2(0.5, 1.0)  # la carte monte du bas de l'écran
 	UiMotion.enter(_card, Vector2(0, 24))  # (ticket #252)
 	Log.info("gestes", "%s : %s%s" % [title, gesture.get("type", "?"), " (à deux)" if together else ""])
@@ -114,7 +116,7 @@ func stop(ok: bool) -> void:
 	if not active():
 		return
 	def = {}
-	Interface.suppress_arms("geste", false)
+	# (« Dans les bras » revient une fois la carte rangée, pas pendant qu'elle part : `_process`)
 	UiMotion.leave(_card, false, Vector2(0, 18))  # la carte s'en va (son dernier dessin reste le temps de partir)
 	var me := _me()
 	if me != null:
@@ -174,6 +176,9 @@ func _process(delta: float) -> void:
 	if _message_left > 0.0:
 		_message_left -= delta
 	if not active():
+		if _arms_held and not on_screen():
+			_arms_held = false
+			Interface.suppress_arms("geste", false)  # la carte partie, « Dans les bras » reprend sa place (essai du 04/12)
 		return
 	t += delta
 	match str(def.get("type", "")):

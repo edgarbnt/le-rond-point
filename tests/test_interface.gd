@@ -243,3 +243,30 @@ func test_dans_les_bras_cede_sa_place_a_un_geste() -> String:
 		msg = "plus rien ne la cache : elle revient"
 	arms.free()
 	return msg
+
+
+## À la fin d'un geste, « Dans les bras » attend que la carte soit rangée pour revenir (il revenait pendant qu'elle
+## partait : 3 px de chevauchement, essai du 04/12 ; règle « ce qui s'en va tient sa place », 03-interface.md).
+func test_dans_les_bras_attend_que_la_carte_du_geste_soit_partie() -> String:
+	var p := _make()
+	var ui: CanvasLayer = p[1]
+	var g: CanvasLayer = (load("res://scripts/ui/gestures.gd") as GDScript).new()
+	tree.root.add_child(g)
+	p.append(g)
+	UI.unlock_all()
+	g.start({"type": "sequence", "touches": 4}, "Monter le podium", "", func(_ok: bool) -> void: pass)
+	await tree.create_timer(0.5).timeout
+	var msg := ""
+	if not ui.arms_indicator.suppressed:
+		msg = "pendant le geste, « Dans les bras » est rangé"
+	g.stop(true)
+	await tree.process_frame
+	if msg == "" and g.on_screen() and not ui.arms_indicator.suppressed:
+		msg = "la carte se range : « Dans les bras » attend encore"
+	await tree.create_timer(0.6).timeout
+	if msg == "" and g.on_screen():
+		msg = "la carte finit par partir"
+	if msg == "" and ui.arms_indicator.suppressed:
+		msg = "la carte partie, « Dans les bras » reprend sa place"
+	_free(p)
+	return msg

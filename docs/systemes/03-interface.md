@@ -44,7 +44,8 @@ cache encore (`ArmsIndicator.suppress`).
 
 **Ce qui s'en va tient sa place jusqu'au bout.** Un élément qui se range (animation de sortie) occupe encore sa zone :
 rien ne s'y installe avant qu'il soit tout à fait parti, et rien ne part de dessous un élément qui entre. La liste des
-actions évite la carte d'un geste tant qu'elle est à l'écran (`Gestures.on_screen`), pas seulement pendant le geste ;
+actions évite la carte d'un geste tant qu'elle est à l'écran (`Gestures.on_screen`), pas seulement pendant le geste,
+et « Dans les bras » ne revient qu'une fois cette carte partie ;
 le bilan attend que l'interface de jeu soit rangée pour entrer, et elle attend qu'il soit parti pour revenir. (Deux
 chevauchements de ce genre en un jour, essais et audit du 04/12 : la règle vaut pour tout nouvel élément.)
 

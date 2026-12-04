@@ -9,7 +9,8 @@
   du conseil pleine envoyait derrière la façade ; l'épingle avait le même défaut) et part d'une case atteignable tout
   droit (coincé dans un recoin, chaque chemin l'y ramenait) ; une cible sans chemin, on l'approche par une place ; une
   seule règle d'abandon, la patience (`core/patience.gd`), à la place de la minute de marche et des douze blocages.
-- Interface : la liste des actions évite la carte d'un geste jusqu'à ce qu'elle soit rangée ; règle générale écrite
+- Interface : la liste des actions évite la carte d'un geste jusqu'à ce qu'elle soit rangée, et « Dans les bras »
+  attend qu'elle soit partie pour revenir (essai en CI) ; règle générale écrite
   dans `03-interface.md` (« ce qui s'en va tient sa place jusqu'au bout »).
 - Tests : `test_essai_porte` (de la place à la table du conseil, places des essais, pas de chemin derrière un mur),
   `test_nav_grid` (départ atteignable), `test_essai_degage` (patience), `test_interface` (carte qui se range).
