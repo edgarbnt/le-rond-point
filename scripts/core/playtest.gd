@@ -619,6 +619,8 @@ var _chapter_steps: Array[String] = []
 var _quest_step := -1
 var _quest_step_t := 0.0
 var _fetching := false
+var _goal_action := ""  ## l'action qui fait la cible, quand on la connaît (un poste : « poste:quete:poste ») ; ""
+## sinon (il choisit la plus probable, _main_action)
 var _goal_kind := ""  ## le type de condition de l'objectif suivi (vote, remettre…)
 var _presses_here := 0  ## appuis faits à la cible en cours, sans progrès
 const MAX_PRESSES := 3
@@ -1129,7 +1131,7 @@ func _goals(q: QuestEngine) -> Array:
 				continue
 			for oid: String in (entry.get("cibles", {}) as Dictionary):
 				for at: Vector3 in entry["cibles"][oid]:
-					side.append([at, str(entry.get("titre", qid))])
+					side.append([at, str(entry.get("titre", qid)), _spot_action(sq, qid, oid)])
 					_side_titles[str(entry.get("titre", qid))] = true
 	var main: Array = []
 	for o: Dictionary in q.current_step().get("objectifs", []):  # dans l'ordre, comme l'épingle : le premier à faire
@@ -1141,6 +1143,27 @@ func _goals(q: QuestEngine) -> Array:
 		_goal_kind = str((o.get("condition", {}) as Dictionary).get("type", ""))
 		break
 	return side + main if not side.is_empty() else main
+
+
+## L'action d'un objectif qu'un poste accomplit (son évènement) : « poste:quete:poste » ; "" si ce n'est pas un poste.
+## Le joueur virtuel appuie sur celle-là, pas sur la première venue (aux moments du conseil, il imprimait le plan de
+## situation en boucle jusqu'à faire tomber sa pile, CI du 04/12, ticket #295).
+static func _spot_action(sq: SideQuests, qid: String, oid: String) -> String:
+	var steps: Array = (sq.defs.get(qid, {}) as Dictionary).get("etapes", [])
+	var i := int((sq.states.get(qid, {}) as Dictionary).get("etape", 0))
+	if i < 0 or i >= steps.size():
+		return ""
+	var step: Dictionary = steps[i]
+	var event := ""
+	for o: Dictionary in step.get("objectifs", []):
+		if str(o.get("id", "")) == oid and str((o.get("condition", {}) as Dictionary).get("type", "")) == "evenement":
+			event = str(o["condition"].get("nom", ""))
+	if event == "":
+		return ""
+	for spot: Dictionary in step.get("postes", []):
+		if str(spot.get("evenement", "")) == event and not spot.get("a_deux", false):
+			return "poste:%s:%s" % [qid, spot.get("id", "")]
+	return ""
 
 
 ## L'étape en cours de cette quête d'habitant fait porter une charge (un piano, un tronc) : seul, on la traîne à
@@ -1164,6 +1187,7 @@ func _pick_goal(goals: Array) -> void:
 	var near_before := _near_since
 	var presses_before := _presses_here
 	_goal = Vector3.INF
+	_goal_action = ""
 	_near_since = -1.0
 	_presses_here = 0
 	_best_dist = INF
@@ -1175,6 +1199,7 @@ func _pick_goal(goals: Array) -> void:
 			if _goal == Vector3.INF or _flat(at) < _flat(_goal):
 				_goal = at
 				_goal_label = str(g[1])
+				_goal_action = str(g[2]) if g.size() > 2 else ""
 		if _goal != Vector3.INF:
 			break
 		_tried.clear()  # tout a été essayé : il recommence (le monde a pu changer)
@@ -1192,6 +1217,11 @@ func _pick_goal(goals: Array) -> void:
 func _main_action() -> InteractionAction:
 	var hands := player.get_node_or_null("Mains") as Hands
 	if hands == null:
+		return null
+	if _goal_action != "":  # la cible dit quelle action la fait : celle-là ou rien (il se tourne, s'approche)
+		for a in hands.actions:
+			if a.id == _goal_action and a.enabled:
+				return a
 		return null
 	var best: InteractionAction = null
 	for a in hands.actions:

@@ -217,3 +217,18 @@ func test_un_moment_vecu_compte_pour_le_bilan() -> String:
 		if players.is_empty() or not str(players[0].get("trophees", [])).contains("Toujours là au bon moment"):
 			msg = "sept moments vécus : le trophée « Toujours là au bon moment » au bilan"
 	return msg
+
+
+## Le joueur virtuel sait quelle action fait un moment (le poste de son objectif) : il appuie sur celle-là (il imprimait
+## le plan de situation en boucle aux moments du conseil, CI du 04/12).
+func test_le_joueur_virtuel_sait_quelle_action_fait_un_moment() -> String:
+	var main: Node = QuestScript.new()
+	tree.root.add_child(main)
+	var side: Node = SideScript.new()
+	tree.root.add_child(side)
+	side.discover("moments_conseil")
+	var PlaytestScript: GDScript = load("res://scripts/core/playtest.gd")
+	var got := str(PlaytestScript.call("_spot_action", side, "moments_conseil", "secretaire"))
+	side.free()
+	main.free()
+	return "" if got == "poste:moments_conseil:secretaire" else "action attendue : poste:moments_conseil:secretaire (vu : %s)" % got
