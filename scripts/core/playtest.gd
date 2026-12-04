@@ -634,7 +634,15 @@ func _approach(at: Vector3, radii: Array[float]) -> bool:
 			_approach_avoid.clear()
 		_approach_for = at
 		_approach_since = _t
-		_approach_at = _reach_spot(at, radii)
+		var here := Vector3(player.global_position.x, player.global_position.y, player.global_position.z)
+		var d_here := _flat_between(here, at)
+		# déjà à bonne distance : il reste là et se tourne, plutôt que chercher une place de l'autre côté du meuble
+		# (il tournait autour de la table du conseil, à 30 cm de son bord, essai du 04/12)
+		if d_here >= radii[0] - 0.25 and d_here <= radii.back() and not _approach_avoid.any(
+				func(v: Vector3) -> bool: return _flat_between(v, here) < 0.3):
+			_approach_at = here
+		else:
+			_approach_at = _reach_spot(at, radii)
 		_approach_back = false
 		Log.info("essai", "Il s'approche de (%.1f ; %.1f) par (%.1f ; %.1f)" % [at.x, at.z, _approach_at.x, _approach_at.z])
 	var back := _approach_at + (_approach_at - Vector3(at.x, _approach_at.y, at.z)).normalized() * 0.7

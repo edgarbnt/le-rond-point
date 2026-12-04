@@ -274,7 +274,14 @@ case "$cmd" in
     ensure; import
     out="$ROOT/.tools/essai"; mkdir -p "$out"
     timeout 3000 "$BIN" --headless --fixed-fps 60 --path "$ROOT" -- --solo --tutoriel --ecran-neuf --essai="${1:-3600}" --essai-chapitre \
-      >"$out/chapitre.txt" 2>&1 || true
+      >"$out/chapitre.txt" 2>&1 &
+    pid=$!
+    # un script qui ne se charge pas : le jeu attendrait sans rien faire jusqu'à la limite ; on arrête tout de suite
+    while kill -0 "$pid" 2>/dev/null; do
+      if grep -qE "Parse Error|Failed to load script" "$out/chapitre.txt"; then kill "$pid"; break; fi
+      sleep 2
+    done
+    wait "$pid" || true
     grep -E "\[essai\]|SCRIPT ERROR" "$out/chapitre.txt" | grep -vE "à [0-9]+ s : en \(" | sed -E 's/^[0-9-]+ [0-9:.]+ //' | tail -60
     grep -q "RAPPORT_CHAPITRE OK" "$out/chapitre.txt" && echo "Essai du chapitre : OK" || { echo "Essai du chapitre : ÉCHEC"; exit 1; } ;;
   film)
