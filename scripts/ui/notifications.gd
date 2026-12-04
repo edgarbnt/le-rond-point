@@ -5,6 +5,8 @@ extends CanvasLayer
 ## un peu vers le bas et en apparaissant, repart de même ; elle reste toujours dans l'écran.
 ##
 ##   Notifications.push("Nouvelle quête dans le carnet (J) : Le chat de Mme Clocher")
+##   Notifications.push("Vos moments\n★ Ouvrir la séance\n★ Le procès-verbal")   (plusieurs lignes : la première
+##                                                                              en gras, les autres dessous, ticket #295)
 
 const TOP := 22.0  ## distance au haut de l'écran
 const MAX_WIDTH := 560.0
@@ -20,7 +22,8 @@ var queue: Array[Dictionary] = []  ## [{text, seconds}] en attente
 var current := ""  ## le texte affiché ("" : rien)
 var _left := 0.0
 var _tag: Control
-var _line: TextLine
+var _lines: Array[TextLine] = []
+const LINE_GAP := 3.0
 var _tween: Tween
 
 
@@ -78,12 +81,19 @@ func _next() -> void:
 	var q: Dictionary = queue.pop_front()
 	current = q["text"]
 	_left = float(q["seconds"])
-	_line = TextLine.new()
-	_line.add_string(current, Fonts.text_bold(), FONT_SIZE)
-	_line.width = MAX_WIDTH - PAD.x * 2.0 - BAND
-	_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var w := minf(_line.get_size().x, _line.width) + PAD.x * 2.0 + BAND
-	var h := _line.get_size().y + PAD.y * 2.0
+	_lines.clear()
+	var inner := 0.0
+	var h := PAD.y * 2.0
+	var parts := current.split("\n")
+	for i in parts.size():
+		var line := TextLine.new()
+		line.add_string(parts[i], Fonts.text_bold() if i == 0 else Fonts.text(), FONT_SIZE if i == 0 else FONT_SIZE - 1)
+		line.width = MAX_WIDTH - PAD.x * 2.0 - BAND
+		line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		inner = maxf(inner, minf(line.get_size().x, line.width))
+		h += line.get_size().y + (LINE_GAP if i > 0 else 0.0)
+		_lines.append(line)
+	var w := inner + PAD.x * 2.0 + BAND
 	_tag.offset_left = -w / 2.0
 	_tag.offset_right = w / 2.0
 	_tag.size = Vector2(w, h)
@@ -121,11 +131,14 @@ func _set_top(top: float, h: float) -> void:
 
 
 func _draw_tag() -> void:
-	if _line == null:
+	if _lines.is_empty():
 		return
 	var r := Rect2(Vector2.ZERO, _tag.size)
 	_tag.draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Color(0, 0, 0, 0.18))  # ombre
 	_tag.draw_rect(r, PAPER)
 	_tag.draw_rect(Rect2(r.position, Vector2(BAND, r.size.y)), Palette.RED)
 	_tag.draw_rect(r, Color(INK, 0.25), false, 1.0)
-	_line.draw(_tag.get_canvas_item(), Vector2(BAND + PAD.x, PAD.y), INK)
+	var y := PAD.y
+	for i in _lines.size():
+		_lines[i].draw(_tag.get_canvas_item(), Vector2(BAND + PAD.x, y), INK if i == 0 else Color(INK, 0.85))
+		y += _lines[i].get_size().y + LINE_GAP

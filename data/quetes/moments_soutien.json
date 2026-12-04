@@ -1,0 +1,172 @@
+{
+  "_description": "Les moments forts de l'étape « soutien » du rond-point, un par rôle (ticket #295, docs/systemes/11-le-chapitre.md) : jamais bloquants, rangés quand l'étape passe.",
+  "id": "moments_soutien",
+  "titre": "Vos moments : gagner le soutien",
+  "secondaire": true,
+  "moments": true,
+  "decouverte": {
+    "type": "etape",
+    "etape": "soutien"
+  },
+  "pendant": [
+    "soutien"
+  ],
+  "etapes": [
+    {
+      "id": "moments",
+      "titre": "Vos moments : gagner le soutien",
+      "objectifs": [
+        {
+          "id": "maire",
+          "texte": "Serrer la main de Jean-Pierre (le maire)",
+          "role": "maire",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_soutien_maire"
+          }
+        },
+        {
+          "id": "adjoint",
+          "texte": "Faire signer la pétition (l'adjoint)",
+          "role": "adjoint",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_soutien_adjoint"
+          }
+        },
+        {
+          "id": "secretaire",
+          "texte": "Classer les lettres des habitants (la secrétaire)",
+          "role": "secretaire",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_soutien_secretaire"
+          }
+        },
+        {
+          "id": "agent",
+          "texte": "Repeindre le passage piéton (l'agent)",
+          "role": "agent",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_soutien_agent"
+          }
+        }
+      ],
+      "postes": [
+        {
+          "id": "maire",
+          "position": [
+            -1.1,
+            -2.5
+          ],
+          "texte": "Serrer la main de Jean-Pierre (l'opposant)",
+          "role": "maire",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_soutien_maire",
+          "vecu": "la poignée de main historique",
+          "geste": {
+            "type": "maintenir",
+            "zone": [
+              0.6,
+              0.78
+            ],
+            "duree": 2.0
+          },
+          "dire": {
+            "pnj": "opposant",
+            "replique": "moment_soutien_maire"
+          },
+          "relation": {
+            "habitant": "jean_pierre",
+            "evenement": "aide"
+          },
+          "annonce": "Serrer la main de Jean-Pierre"
+        },
+        {
+          "id": "adjoint",
+          "position": [
+            0.2,
+            2.1
+          ],
+          "texte": "Faire signer la pétition pour le rond-point",
+          "role": "adjoint",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_soutien_adjoint",
+          "vecu": "la pétition a douze signatures",
+          "geste": {
+            "type": "sequence",
+            "touches": 6
+          },
+          "dire": {
+            "pnj": "kevin",
+            "replique": "moment_soutien_adjoint"
+          },
+          "relation": {
+            "habitant": "kevin",
+            "evenement": "aide"
+          },
+          "popularite": 1,
+          "annonce": "La pétition"
+        },
+        {
+          "id": "secretaire",
+          "position": [
+            1.2,
+            -6.0
+          ],
+          "texte": "Classer les lettres des habitants (par ordre d'humeur)",
+          "role": "secretaire",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_soutien_secretaire",
+          "vecu": "le courrier est classé",
+          "geste": {
+            "type": "maintenir",
+            "zone": [
+              0.5,
+              0.72
+            ],
+            "duree": 2.2
+          },
+          "dire": {
+            "pnj": "",
+            "replique": "moment_soutien_secretaire"
+          },
+          "annonce": "Classer les lettres des habitants"
+        },
+        {
+          "id": "agent",
+          "position": [
+            0.0,
+            -2.7
+          ],
+          "texte": "Repeindre le passage piéton devant la mairie",
+          "role": "agent",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_soutien_agent",
+          "vecu": "le passage piéton tout neuf",
+          "geste": {
+            "type": "alterner",
+            "coups": 14,
+            "duree": 7.0
+          },
+          "dire": {
+            "pnj": "",
+            "replique": "moment_soutien_agent"
+          },
+          "decor_fait": "passage_pieton",
+          "popularite": 1,
+          "decor_fait_position": [
+            0.0,
+            -2.7
+          ],
+          "annonce": "Repeindre le passage piéton"
+        }
+      ]
+    }
+  ]
+}

@@ -262,14 +262,24 @@ func _draw_map(area: Rect2) -> void:
 			PAGE.x - 60, 19, INK)
 
 
-const GOAL_COLORS: Array[Color] = [Color("e0a92e"), Color("d8402f"), Color("2d55a5")]
+const GOAL_COLORS: Array[Color] = [Color("e0a92e"), Color("d8402f"), Color("2d55a5"), Color("e8712a")]
 
 
 ## Le symbole d'un objectif : carré, rond, losange (et sa couleur), un peu plus gros quand il pulse.
 func _marker(at: Vector2, kind: int, scale: float) -> void:
 	var c := GOAL_COLORS[kind % GOAL_COLORS.size()]
 	var r := 5.0 * scale
-	match kind % 3:
+	match kind:
+		3:  # un moment de son rôle (ticket #295) : une étoile orange
+			var outer := PackedVector2Array()
+			var inner := PackedVector2Array()
+			for i in 10:
+				var a := -PI / 2.0 + i * PI / 5.0
+				var k := 1.0 if i % 2 == 0 else 0.45
+				outer.append(at + Vector2(cos(a), sin(a)) * (r + 3.0) * k * 1.25)
+				inner.append(at + Vector2(cos(a), sin(a)) * (r + 1.0) * k * 1.25)
+			draw_colored_polygon(outer, Color.WHITE)
+			draw_colored_polygon(inner, c)
 		0:
 			draw_rect(Rect2(at - Vector2(r + 2, r + 2), Vector2(r + 2, r + 2) * 2), Color.WHITE)
 			draw_rect(Rect2(at - Vector2(r, r), Vector2(r, r) * 2), c)
@@ -295,13 +305,21 @@ func _goals() -> Array:
 	var side := SideQuests.current()
 	var spots: Array = []
 	var names: Array = []
+	var moments: Array = []
 	if side != null:
 		for id: String in side.targets:
+			if SideQuests.is_moments(side.defs.get(id, {})):  # ses moments à lui (ticket #295), sous une étoile
+				for oid: String in side.targets[id]["cibles"]:
+					if _side_objective_mine(side, id, oid):
+						moments.append_array(side.targets[id]["cibles"][oid])
+				continue
 			names.append(str(side.targets[id]["titre"]))
 			for oid: String in side.targets[id]["cibles"]:
 				spots.append_array(side.targets[id]["cibles"][oid])
 	if not spots.is_empty():
 		out.append({"texte": "Les demandes des habitants : " + ", ".join(names), "cibles": spots, "forme": 2})
+	if not moments.is_empty():
+		out.append({"texte": "Vos moments", "cibles": moments, "forme": 3})
 	return out.filter(func(g: Dictionary) -> bool: return not (g["cibles"] as Array).is_empty())
 
 
@@ -399,3 +417,11 @@ func _draw_residents(at: Vector2) -> void:
 			line += " · " + str(STANCES.get(r["projet"], ""))
 		y += _text(Fonts.hand(), Vector2(at.x + 10, y), line, PAGE.x - 54, 17, color)
 		y += 6.0
+
+
+static func _side_objective_mine(side: SideQuests, quest: String, objective: String) -> bool:
+	for st: Dictionary in (side.defs.get(quest, {}) as Dictionary).get("etapes", []):
+		for o: Dictionary in st.get("objectifs", []):
+			if str(o.get("id", "")) == objective:
+				return SideQuests.objective_shown(o, SideQuests.my_roles())
+	return true

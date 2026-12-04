@@ -1,0 +1,124 @@
+{
+  "_description": "Les moments forts de l'étape « inauguration » du rond-point, un par rôle (ticket #295, docs/systemes/11-le-chapitre.md) : jamais bloquants, rangés quand l'étape passe.",
+  "id": "moments_inauguration",
+  "titre": "Vos moments : l'inauguration",
+  "secondaire": true,
+  "moments": true,
+  "decouverte": {
+    "type": "etape",
+    "etape": "inauguration"
+  },
+  "pendant": [
+    "inauguration"
+  ],
+  "etapes": [
+    {
+      "id": "moments",
+      "titre": "Vos moments : l'inauguration",
+      "objectifs": [
+        {
+          "id": "adjoint",
+          "texte": "Tester le micro (l'adjoint)",
+          "role": "adjoint",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_inauguration_adjoint"
+          }
+        },
+        {
+          "id": "secretaire",
+          "texte": "Distribuer les cartons d'invitation (la secrétaire)",
+          "role": "secretaire",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_inauguration_secretaire"
+          }
+        },
+        {
+          "id": "agent",
+          "texte": "Passer le balai (l'agent)",
+          "role": "agent",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_inauguration_agent"
+          }
+        }
+      ],
+      "postes": [
+        {
+          "id": "adjoint",
+          "position": [
+            5.4,
+            7.0
+          ],
+          "texte": "Tester le micro du discours (un, deux, un, deux)",
+          "role": "adjoint",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_inauguration_adjoint",
+          "vecu": "le micro marche (enfin)",
+          "geste": {
+            "type": "sequence",
+            "touches": 5
+          },
+          "dire": {
+            "pnj": "",
+            "replique": "moment_inauguration_adjoint"
+          },
+          "annonce": "Tester le micro"
+        },
+        {
+          "id": "secretaire",
+          "position": [
+            0.8,
+            0.2
+          ],
+          "texte": "Distribuer les cartons d'invitation",
+          "role": "secretaire",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_inauguration_secretaire",
+          "vecu": "les cartons d'invitation",
+          "geste": {
+            "type": "sequence",
+            "touches": 6
+          },
+          "dire": {
+            "pnj": "conseil_1",
+            "replique": "moment_inauguration_secretaire"
+          },
+          "annonce": "Les cartons d'invitation"
+        },
+        {
+          "id": "agent",
+          "position": [
+            9.2,
+            6.8
+          ],
+          "texte": "Passer un dernier coup de balai sur le rond-point",
+          "role": "agent",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_inauguration_agent",
+          "vecu": "le rond-point balayé",
+          "geste": {
+            "type": "alterner",
+            "coups": 14,
+            "duree": 6.0
+          },
+          "dire": {
+            "pnj": "",
+            "replique": "moment_inauguration_agent"
+          },
+          "annonce": "Le dernier coup de balai"
+        }
+      ],
+      "annonces": [
+        {
+          "role": "maire",
+          "texte": "Couper le ruban"
+        }
+      ]
+    }
+  ]
+}

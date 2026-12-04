@@ -135,6 +135,14 @@
           "texte": "Ouvrir la fête (discours)",
           "role": "maire",
           "une_fois": true,
+          "moment": true,
+          "annonce": "Le discours de la fête",
+          "vecu": "le discours de la fête",
+          "geste": {
+            "type": "sequence",
+            "touches": 5
+          },
+          "rate": "Le micro siffle. On reprend depuis « Chers administrés ».",
           "evenement": "fete_ouverte",
           "dire": {
             "pnj": "conseil_1",
@@ -154,6 +162,9 @@
           "texte": "Tenir le stand de gaufres",
           "role": "adjoint",
           "une_fois": true,
+          "moment": true,
+          "annonce": "Le stand de gaufres",
+          "vecu": "le stand de gaufres",
           "evenement": "fete_recette",
           "budget": 5000,
           "geste": {
@@ -171,6 +182,9 @@
           "texte": "Tenir la caisse des entrées",
           "role": "secretaire",
           "une_fois": true,
+          "moment": true,
+          "annonce": "La caisse des entrées",
+          "vecu": "la caisse des entrées",
           "evenement": "fete_recette",
           "budget": 5000,
           "geste": {
@@ -189,6 +203,9 @@
           "texte": "Tirer la tombola",
           "role": "agent",
           "une_fois": true,
+          "moment": true,
+          "annonce": "La tombola",
+          "vecu": "le tirage de la tombola",
           "evenement": "fete_recette",
           "budget": 5000,
           "geste": {

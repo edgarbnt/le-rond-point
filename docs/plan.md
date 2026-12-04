@@ -14,7 +14,7 @@
 |---|---|
 | **Dernière mise à jour** | 04/12/2026 |
 | **Palier en cours** | **Refonte qualité** (décision de l'auteur du 02/12/2026) : grands chantiers Q1 à Q7, voir [`systemes/README.md`](systemes/README.md). L'échéance du 06/12 est abandonnée. |
-| **Prochaine action** | Q1 à Q4 et Q2b (le flow) faits. Q5 : le joueur virtuel joue tout le chapitre (#286, en CI), le carrefour vivant (#287), le conseil (#288), la fête du village (#289), le chantier (#290), l'inauguration (#291), le bilan (#292) et les huit quêtes secondaires (#293, #294), le joueur virtuel fiabilisé (#326) faits ; reste un moment fort par rôle (#295). Puis **Q5a · La nouvelle image** (`systemes/13-nouvelle-image.md`), puis Q5b · Personnages vivants. |
+| **Prochaine action** | Q1 à Q4 et Q2b (le flow) faits. Q5 : le joueur virtuel joue tout le chapitre (#286, en CI), le carrefour vivant (#287), le conseil (#288), la fête du village (#289), le chantier (#290), l'inauguration (#291), le bilan (#292) et les huit quêtes secondaires (#293, #294), le joueur virtuel fiabilisé (#326) et un moment fort par rôle à chaque étape (#295) faits : **Q5 est fini**, build à jouer par l'auteur. Ensuite **Q5a · La nouvelle image** (`systemes/13-nouvelle-image.md`), puis Q5b · Personnages vivants. |
 | **Version du jeu** | 0.2.0 |
 | **État des tests** | 390 tests automatiques + test de coop + parties scriptées (chapitre 1 à 2) + audit d'interface + joueur virtuel sur tout le chapitre (fini en 15 min environ, au plus 47 s sans progrès, 0 défaut d'interface ; en CI) : tout passe |
 
@@ -39,7 +39,7 @@
 | Q2 | Prise en main : liste d'actions, conversations sur E, écran propre et interface progressive, ouverture et carton (fait : #262) | 🔄 |
 | Q3 | Carnet du maire et carte : cibles de mission, popularité et budget hors de l'écran | ⏳ |
 | Q4 | Son : bruitages, ambiances, voix, musique | ⏳ |
-| Q5 | Le chapitre de bout en bout : 8 quêtes finies, rôles, conseil, chantier et inauguration mis en scène | 🔄 |
+| Q5 | Le chapitre de bout en bout : 8 quêtes finies, rôles, conseil, chantier et inauguration mis en scène | ✅ |
 | Q6 | Le village : un peu plus grand, dense, vivant | ⏳ |
 | Q7 | Menus, options, manette, builds Windows, Mac et Linux, robustesse du réseau | ⏳ |
 | P8 | Acte « Le projet » (journées 2 – 3) : remplacé par C1 | ⏸ |

@@ -1,0 +1,158 @@
+{
+  "_description": "Les moments forts de l'étape « conseil » du rond-point, un par rôle (ticket #295, docs/systemes/11-le-chapitre.md) : jamais bloquants, rangés quand l'étape passe.",
+  "id": "moments_conseil",
+  "titre": "Vos moments : le conseil",
+  "secondaire": true,
+  "moments": true,
+  "decouverte": {
+    "type": "etape",
+    "etape": "conseil"
+  },
+  "pendant": [
+    "conseil"
+  ],
+  "etapes": [
+    {
+      "id": "moments",
+      "titre": "Vos moments : le conseil",
+      "objectifs": [
+        {
+          "id": "maire",
+          "texte": "Ouvrir la séance (le maire)",
+          "role": "maire",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_conseil_maire"
+          }
+        },
+        {
+          "id": "adjoint",
+          "texte": "Distribuer l'ordre du jour (l'adjoint)",
+          "role": "adjoint",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_conseil_adjoint"
+          }
+        },
+        {
+          "id": "secretaire",
+          "texte": "Préparer le procès-verbal (la secrétaire)",
+          "role": "secretaire",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_conseil_secretaire"
+          }
+        },
+        {
+          "id": "agent",
+          "texte": "Installer les chaises du public (l'agent)",
+          "role": "agent",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_conseil_agent"
+          }
+        }
+      ],
+      "postes": [
+        {
+          "id": "maire",
+          "position": [
+            -2.4,
+            -6.0
+          ],
+          "texte": "Ouvrir la séance d'un coup de marteau",
+          "role": "maire",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_conseil_maire",
+          "vecu": "la séance est ouverte",
+          "geste": {
+            "type": "maintenir",
+            "zone": [
+              0.7,
+              0.86
+            ],
+            "duree": 1.6
+          },
+          "dire": {
+            "pnj": "conseil_1",
+            "replique": "moment_conseil_maire"
+          },
+          "annonce": "Ouvrir la séance, au marteau"
+        },
+        {
+          "id": "adjoint",
+          "position": [
+            -1.0,
+            -6.3
+          ],
+          "texte": "Distribuer l'ordre du jour aux conseillers",
+          "role": "adjoint",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_conseil_adjoint",
+          "vecu": "l'ordre du jour distribué",
+          "geste": {
+            "type": "sequence",
+            "touches": 5
+          },
+          "dire": {
+            "pnj": "conseil_2",
+            "replique": "moment_conseil_adjoint"
+          },
+          "annonce": "L'ordre du jour"
+        },
+        {
+          "id": "secretaire",
+          "position": [
+            -1.0,
+            -7.7
+          ],
+          "texte": "Préparer le procès-verbal (et le tamponner d'avance)",
+          "role": "secretaire",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_conseil_secretaire",
+          "vecu": "le procès-verbal, tamponné d'avance",
+          "geste": {
+            "type": "sequence",
+            "touches": 6
+          },
+          "dire": {
+            "pnj": "",
+            "replique": "moment_conseil_secretaire"
+          },
+          "decor_fait": "proces_verbal",
+          "decor_fait_position": [
+            -2.35,
+            -6.6
+          ],
+          "annonce": "Le procès-verbal"
+        },
+        {
+          "id": "agent",
+          "position": [
+            -1.0,
+            -5.0
+          ],
+          "texte": "Installer les chaises du public",
+          "role": "agent",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_conseil_agent",
+          "vecu": "les chaises du public",
+          "geste": {
+            "type": "alterner",
+            "coups": 14,
+            "duree": 7.0
+          },
+          "dire": {
+            "pnj": "",
+            "replique": "moment_conseil_agent"
+          },
+          "annonce": "Les chaises du public"
+        }
+      ]
+    }
+  ]
+}

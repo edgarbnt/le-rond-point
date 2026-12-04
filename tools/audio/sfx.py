@@ -148,6 +148,15 @@ def _arrivee(v):
     return place(1.0, [(i * 0.09, 0.7 * bell(f, 0.6, ((1, 1), (2.0, 0.2)), 0.5)) for i, f in enumerate(notes)])
 
 
+@sound("moment", bus="Interface", db=-7.0, variants=2, pitch=0.0)
+def _moment(v):
+    """Un moment fort vécu (ticket #295) : une petite fanfare de cloches, ta-ta-ta-taaa, la dernière tenue."""
+    notes = [(0.0, 523, 0.35), (0.12, 659, 0.35), (0.24, 784, 0.35), (0.40, 1047, 1.1)] if v == 0 else \
+        [(0.0, 587, 0.35), (0.12, 740, 0.35), (0.24, 880, 0.35), (0.40, 1175, 1.1)]
+    return place(1.6, [(at, (0.55 if d < 1 else 0.8) * bell(f, d, ((1, 1), (2.0, 0.3), (3.0, 0.12)), d * 0.8))
+                       for at, f, d in notes])
+
+
 @sound("coche", bus="Interface", db=-10.0, variants=3, pitch=0.04)
 def _coche(v):
     """Le pense-bête qu'on raye : un trait de crayon."""

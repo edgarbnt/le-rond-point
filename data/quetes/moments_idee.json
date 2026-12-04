@@ -1,0 +1,160 @@
+{
+  "_description": "Les moments forts de l'étape « idee » du rond-point, un par rôle (ticket #295, docs/systemes/11-le-chapitre.md) : jamais bloquants, rangés quand l'étape passe.",
+  "id": "moments_idee",
+  "titre": "Vos moments : faire connaître le projet",
+  "secondaire": true,
+  "moments": true,
+  "decouverte": {
+    "type": "etape",
+    "etape": "idee"
+  },
+  "pendant": [
+    "idee"
+  ],
+  "etapes": [
+    {
+      "id": "moments",
+      "titre": "Vos moments : faire connaître le projet",
+      "objectifs": [
+        {
+          "id": "maire",
+          "texte": "Prendre un bain de foule (le maire)",
+          "role": "maire",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_idee_maire"
+          }
+        },
+        {
+          "id": "adjoint",
+          "texte": "Coller l'affiche du projet (l'adjoint)",
+          "role": "adjoint",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_idee_adjoint"
+          }
+        },
+        {
+          "id": "secretaire",
+          "texte": "Tamponner les feuilles du projet (la secrétaire)",
+          "role": "secretaire",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_idee_secretaire"
+          }
+        },
+        {
+          "id": "agent",
+          "texte": "Compter les voitures au STOP (l'agent)",
+          "role": "agent",
+          "condition": {
+            "type": "evenement",
+            "nom": "moment_idee_agent"
+          }
+        }
+      ],
+      "postes": [
+        {
+          "id": "maire",
+          "position": [
+            1.6,
+            -0.6
+          ],
+          "texte": "Prendre un bain de foule sur la place",
+          "role": "maire",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_idee_maire",
+          "vecu": "le bain de foule",
+          "geste": {
+            "type": "alterner",
+            "coups": 12,
+            "duree": 6.0
+          },
+          "dire": {
+            "pnj": "",
+            "replique": "moment_idee_maire"
+          },
+          "popularite": 1,
+          "annonce": "Un bain de foule sur la place"
+        },
+        {
+          "id": "adjoint",
+          "position": [
+            2.6,
+            -3.4
+          ],
+          "texte": "Coller l'affiche du projet sur le panneau de la mairie",
+          "role": "adjoint",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_idee_adjoint",
+          "vecu": "l'affiche est collée",
+          "geste": {
+            "type": "maintenir",
+            "zone": [
+              0.55,
+              0.8
+            ],
+            "duree": 1.8
+          },
+          "dire": {
+            "pnj": "",
+            "replique": "moment_idee_adjoint"
+          },
+          "decor_fait": "affiche_projet",
+          "decor_fait_position": [
+            2.6,
+            -3.88
+          ],
+          "annonce": "L'affiche du projet"
+        },
+        {
+          "id": "secretaire",
+          "position": [
+            0.9,
+            -7.0
+          ],
+          "texte": "Tamponner la pile des feuilles du projet",
+          "role": "secretaire",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_idee_secretaire",
+          "vecu": "six tampons, droits",
+          "geste": {
+            "type": "sequence",
+            "touches": 6
+          },
+          "dire": {
+            "pnj": "secretaire",
+            "replique": "moment_idee_secretaire"
+          },
+          "annonce": "Tamponner les feuilles du projet"
+        },
+        {
+          "id": "agent",
+          "position": [
+            7.0,
+            -1.3
+          ],
+          "texte": "Compter les voitures au STOP (compteur à main)",
+          "role": "agent",
+          "moment": true,
+          "une_fois": true,
+          "evenement": "moment_idee_agent",
+          "vecu": "le comptage du trafic",
+          "geste": {
+            "type": "alterner",
+            "coups": 16,
+            "duree": 7.0
+          },
+          "dire": {
+            "pnj": "",
+            "replique": "moment_idee_agent"
+          },
+          "annonce": "Compter les voitures au STOP"
+        }
+      ]
+    }
+  ]
+}
