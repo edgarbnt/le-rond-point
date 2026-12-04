@@ -13,6 +13,7 @@
 - Deux anciens tests suivent le nouveau déroulé (la recette vient des stands ; la fête finit après eux).
 - Essai du chapitre : bloqué douze fois vers la même cible, le joueur virtuel y renonce (il allait et venait 455 s
   dans l'embrasure de la mairie vers le mariage de Kévin, CI).
+
 ## 04/12/2026 · Le test du lancer sur un toit, stable (ticket #323)
 
 - `test_throw › test_un_objet_lance_sur_un_toit_y_reste` a échoué une fois en CI. Ce n'était pas un effet tunnel :
