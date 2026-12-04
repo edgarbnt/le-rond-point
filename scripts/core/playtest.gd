@@ -793,6 +793,7 @@ func _note_side_fail() -> void:
 ## marque libre la plus proche et le pose dessus (devant lui). Faux si la phase n'est pas de ce genre.
 var _lay_item: Prop = null
 var _lay_since := 0.0
+var _lay_at := Vector3.ZERO
 
 
 func _chantier_lay() -> bool:
@@ -832,9 +833,10 @@ func _chantier_lay() -> bool:
 			item = o
 	if item == null:
 		return false
-	if item != _lay_item:
-		_lay_item = item
+	if item != _lay_item or _flat_between(item.global_position, _lay_at) > 2.0:
+		_lay_item = item  # (un objet projeté puis remis à sa place : le délai repart, essai du 04/12)
 		_lay_since = _t
+	_lay_at = item.global_position
 	elif _t - _lay_since > FETCH_LIMIT:  # (posé trop haut, coincé) : il en prend un autre
 		Log.warn("essai", "Objet « %s » en (%.1f ; %.1f) hors d'atteinte : il en prend un autre" % [kind, item.global_position.x, item.global_position.z])
 		_unreachable[item] = _t
