@@ -1171,7 +1171,7 @@ func _track_progress(q: QuestEngine) -> void:
 
 
 ## Ce qui change quand la partie avance : l'étape, les objectifs, les quêtes des habitants, le budget, l'avis des
-## habitants sur le projet.
+## habitants sur le projet, un sujet de conversation nouveau, une promesse.
 func _progress_signature(q: QuestEngine) -> String:
 	var key := "%d|%s|%s|%s" % [q.step_index, str(q.done), str(q.progress), str(q._counts)]
 	var sq := SideQuests.current()
@@ -1184,6 +1184,12 @@ func _progress_signature(q: QuestEngine) -> String:
 	if rel != null:  # un habitant qui change d'avis (contre, hésite, pour) : ça se voit, c'est un progrès (essai du 04/12)
 		for h: Dictionary in Residents.all():
 			key += "|" + rel.stance(str(h.get("id", "")))
+	var conv := Conversations.current()
+	if conv != null:  # un sujet nouveau (un habitant dit ce qu'il veut, une quête se découvre) : on apprend quelque chose
+		var n := 0
+		for k: String in conv.seen:
+			n += (conv.seen[k] as Dictionary).size()
+		key += "|%d|%d" % [n, conv.promises.size()]
 	return key
 
 
