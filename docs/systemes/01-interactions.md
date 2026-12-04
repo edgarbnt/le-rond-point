@@ -57,7 +57,7 @@
   et sorties par UiMotion, glyphes clavier ou manette selon le dernier appareil utilisé.
 - **`TargetMarker`** (`scripts/interaction/target_marker.gd`) : le chevron et le prénom (joueur local).
 
-Priorités sur E : se lever 100 · glisser 90 · postes 80 · donner 70 · prendre 65 · parler 60 · s'asseoir 50.
+Priorités sur E : se lever et descendre d'un véhicule 100 (on n'est jamais coincé assis ni au volant) · glisser 90 · postes 80 · donner 70 · prendre 65 · parler 60 · s'asseoir 50.
 
 ## Ce qui a disparu
 

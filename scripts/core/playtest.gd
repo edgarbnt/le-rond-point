@@ -544,6 +544,8 @@ func _chapter(q: QuestEngine) -> void:
 	if _goal == Vector3.INF:
 		_walk(Vector3.INF)
 		return
+	if not _drive_phase() and _get_off():  # (la phase d'engin finie, il gardait le rouleau jusque dans la mairie, 04/12)
+		return
 	if _goal_kind == "chantier" and _goal_label != "" and not _side_titles.has(_goal_label) \
 			and (_chantier_lay() or _chantier_drive()):
 		return
@@ -884,6 +886,13 @@ func _chantier_drive() -> bool:
 		return false
 	_walk(best)  # (à moins de 35 cm, il s'arrête : l'engin travaille)
 	return true
+
+
+## Il suit une phase d'engin du chantier (creuser, rouler) : il garde l'engin.
+func _drive_phase() -> bool:
+	var ch := Chantier.current()
+	return ch != null and ch.phase >= 0 and not ch.finished() and str(ch.current_phase().get("action", "")) == "engin" \
+			and _goal_kind == "chantier" and not _side_titles.has(_goal_label)
 
 
 ## Il descend de l'engin qu'il conduit (vrai tant qu'il est dessus).

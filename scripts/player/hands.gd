@@ -89,7 +89,7 @@ func _physics_process(delta: float) -> void:
 
 ## Ce que le joueur peut faire ici, maintenant : toutes les actions candidates, puis Interactions.resolve (une touche
 ## par action, ordre stable). L'interface les affiche en bas à droite ; un appui exécute celle de sa touche.
-## Priorités (en cas de même touche) : se lever 100 · glisser 90 · postes 80 · donner 70 · prendre 65 · parler 60
+## Priorités (en cas de même touche) : se lever, descendre d'un véhicule 100 · glisser 90 · postes 80 · donner 70 · prendre 65 · parler 60
 ## (parler passe alors sur T) · s'asseoir 50.
 func _refresh_actions(props: Props, held: Dictionary) -> void:
 	var stack: Array[Prop] = held["pile"]
@@ -119,7 +119,10 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 		var st: Dictionary = stations[i]
 		var node: Node = st["noeud"]
 		var what := str(st["action"])
-		c.append(InteractionAction.make("poste:" + what, str(st["texte"]), "interact", 80 - i, "pop",
+		# descendre d'un véhicule passe avant tout, comme se lever : sinon l'imprimante de la mairie prenait la touche
+		# et on restait coincé au volant du rouleau (essai du chapitre, 04/12)
+		var prio := 100 if what.begins_with("descendre") else 80 - i
+		c.append(InteractionAction.make("poste:" + what, str(st["texte"]), "interact", prio, "pop",
 			func() -> void: node.call("request", what)))
 	if give_to >= 0 and QuestEngine.current() != null:
 		var doc_id := top.prop_id

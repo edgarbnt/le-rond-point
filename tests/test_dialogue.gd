@@ -167,3 +167,29 @@ func test_une_bulle_pas_encore_placee_ne_se_montre_pas() -> String:
 		msg = "placée, elle se montre"
 	_free(n)
 	return msg
+
+
+## L'essai du chapitre (04/12) : après un dialogue en grand, la fiche cartonnée revenait (entrée en fondu) sur une
+## bulle ; la bulle ne s'écartait qu'une fois la fiche déjà visible. Elle s'écarte dès que l'entrée commence.
+func test_la_bulle_s_ecarte_d_un_element_qui_commence_son_entree() -> String:
+	var n := _setup()
+	DL.say(n[1], "N'est-ce pas ? Avec des jets. Et des lumières. Et un petit dauphin.", "Monique · comité des fêtes")
+	var b: SpeechBubble = n[0].bubble_of(n[1])
+	b.fixed = true
+	b.desired = Vector2(500, 300)
+	n[0]._arrange(1.0)
+	var hud := CanvasLayer.new()
+	hud.layer = n[0].layer + 1
+	tree.root.add_child(hud)
+	n.append(hud)
+	var card := ColorRect.new()
+	card.position = Vector2(480, 280)
+	card.size = Vector2(260, 200)
+	card.modulate.a = 0.0  # (UiMotion.enter : visible, encore transparente)
+	hud.add_child(card)
+	n[0]._obstacles_age = INF
+	n[0]._arrange(1.0 / 60.0)
+	var here := Rect2(b.position - UiMotion.offset(b), b.size).grow(-2.0)
+	var msg := "" if not here.intersects(Rect2(card.position, card.size)) else "la bulle reste sous la fiche qui arrive (%s)" % here
+	_free(n)
+	return msg
