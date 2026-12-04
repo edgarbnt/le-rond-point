@@ -15,7 +15,7 @@
       "fin": "parler_secretaire"
     },
     {
-      "id": "mission",
+      "id": "ordre_de_mission",
       "titre": "L'ordre de mission",
       "texte": "Ce que Brigitte vous a confié est écrit sur votre ordre de mission, dans votre poche. Maintenez [A] pour le relire (on peut marcher en même temps) : les lignes se tamponnent quand c'est fait.",
       "ui": "mission",
