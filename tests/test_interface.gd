@@ -188,3 +188,30 @@ func test_la_fiche_reste_sous_le_pense_bete_qui_arrive_agrandi() -> String:
 	var card: Rect2 = ui.gauge_card.get_global_transform() * Rect2(Vector2.ZERO, ui.gauge_card.size)
 	_free(p)
 	return "" if post.end.y <= card.position.y + 2.0 else "le pense-bête descend à %d px, la fiche commence à %d px" % [post.end.y, card.position.y]
+
+
+## L'essai du chapitre (04/12) : quand le pense-bête s'allonge (nouvelle étape), il grandit en glissant ; la fiche se
+## réglait sur lui avec une image de retard et il la recouvrait de 33 px. Aucune image de chevauchement.
+func test_la_fiche_suit_le_pense_bete_qui_grandit_image_par_image() -> String:
+	var p := _make()
+	var ui: CanvasLayer = p[1]
+	UI.unlock_all()
+	var one: Array[String] = ["Rallier des habitants au projet"]
+	ui.post_it.set_objectives(one)
+	await tree.process_frame
+	await tree.process_frame
+	var texts: Array[String] = []
+	for i in 4:
+		texts.append("Poser les cônes sur les marques orange du carrefour, une par une, sans se faire renverser")
+	ui.post_it.set_objectives(texts)
+	await tree.process_frame  # (process_frame arrive avant les _process : on regarde chaque image une fois calculée)
+	var msg := ""
+	for i in 40:
+		await tree.process_frame
+		var post: Rect2 = ui.post_it.get_global_transform() * Rect2(Vector2.ZERO, ui.post_it.size)
+		var card: Rect2 = ui.gauge_card.get_global_transform() * Rect2(Vector2.ZERO, ui.gauge_card.size)
+		if post.end.y > card.position.y + 2.0:
+			msg = "image %d : le pense-bête descend à %d px, la fiche commence à %d px" % [i, post.end.y, card.position.y]
+			break
+	_free(p)
+	return msg

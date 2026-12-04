@@ -111,6 +111,7 @@ func _init() -> void:
 	ephemeride = Ephemeride.new()
 	add_child(ephemeride)
 	post_it = PostIt.new()
+	post_it.process_priority = -1  # il grandit avant que la fiche se règle sur lui (sinon une image de retard)
 	add_child(post_it)
 	gauge_card = GaugeCard.new()
 	add_child(gauge_card)
@@ -270,21 +271,22 @@ func _update_hud(delta: float) -> void:
 ## La colonne de droite : la fiche cartonnée descend quand le pense-bête s'allonge (pas de chevauchement).
 func _process(delta: float) -> void:
 	_update_hud(delta)
-	var top := maxf(CARD_TOP, _visual_bottom(post_it) + STACK_GAP)
-	if not is_equal_approx(top, gauge_card.offset_top):
-		var h := gauge_card.size.y
-		gauge_card.offset_top = top
-		gauge_card.offset_bottom = top + h
+	# (la fiche se gonfle quand le budget change : ce qui dépasse en haut s'ajoute à l'écart, essai du 04/12)
+	var swell := maxf(gauge_card.position.y - _visual_edge(gauge_card, false), 0.0)
+	var top := maxf(CARD_TOP, _visual_edge(post_it, true) + STACK_GAP + swell)
+	var rest := UiMotion.rest_position(gauge_card)
+	if not is_equal_approx(top, rest.y):
+		UiMotion.place(gauge_card, Vector2(rest.x, top))  # (même pendant son entrée : UiMotion la remettait en place)
 
 
-## Le bas du pense-bête tel qu'on le voit : agrandi et penché pendant son entrée (passage d'étape), il dépasse sa
+## Le bas (ou le haut) d'un élément tel qu'on le voit : agrandi et penché pendant son entrée (passage d'étape), il dépasse sa
 ## taille de mise en page ; la fiche se règle sur ce qu'on voit (chevauchement de 28 px, essai du 04/12).
-func _visual_bottom(c: Control) -> float:
+func _visual_edge(c: Control, bottom: bool) -> float:
 	var t := c.get_transform()
-	var bottom := -INF
+	var edge := -INF if bottom else INF
 	for corner: Vector2 in [Vector2.ZERO, Vector2(c.size.x, 0), Vector2(0, c.size.y), c.size]:
-		bottom = maxf(bottom, (t * corner).y)
-	return bottom
+		edge = maxf(edge, (t * corner).y) if bottom else minf(edge, (t * corner).y)
+	return edge
 
 
 func _unhandled_input(event: InputEvent) -> void:

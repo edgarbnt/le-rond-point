@@ -8,6 +8,7 @@ extends RefCounted
 ##   UiMotion.leave(carte)                     s'en va (0,15 s, en accélérant) puis se cache ; leave(b, true) : libéré
 ##   UiMotion.pulse(carte)                     mise en avant : un petit gonflement (0,3 s)
 ##   UiMotion.count(self, "shown_budget", 120000.0, 95000.0)   un nombre qui défile (0,6 s)
+##   UiMotion.place(carte, Vector2(x, y))      la mise en page le déplace, même pendant un mouvement
 ##
 ## Un élément qui se place lui-même à chaque image (une bulle qui suit une tête) ne se laisse pas déplacer : il lit
 ## `UiMotion.offset(self)` et l'ajoute à sa place (`self_placed`). Les autres glissent par leur `position`.
@@ -205,6 +206,23 @@ static func _stop(c: CanvasItem) -> void:
 	if c is Control and c.has_meta(META_SCALE):
 		(c as Control).scale = c.get_meta(META_SCALE)
 		c.remove_meta(META_SCALE)
+
+
+## La mise en page déplace un élément, même pendant son entrée ou sa sortie : sa place de repos change, le glissement
+## en cours s'y ajoute (sans cela, l'animation le remettait chaque image à son ancienne place : la fiche cartonnée
+## restait sous le pense-bête qui s'allongeait, essai du chapitre du 04/12).
+static func place(c: Control, at: Vector2) -> void:
+	if c.has_meta(META_REST):
+		var off := c.position - (c.get_meta(META_REST) as Vector2)
+		c.set_meta(META_REST, at)
+		c.position = at + off
+	else:
+		c.position = at
+
+
+## La place de repos d'un élément (sans le glissement d'une entrée ou d'une sortie en cours).
+static func rest_position(c: Control) -> Vector2:
+	return c.get_meta(META_REST) if c.has_meta(META_REST) else c.position
 
 
 static func _apply(c: CanvasItem, s: Dictionary, self_placed: bool) -> void:
