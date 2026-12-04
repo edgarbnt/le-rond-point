@@ -139,12 +139,6 @@ func test_poser_face_a_un_bureau_le_pose_dessus() -> String:
 	return await _drop_before_desk(0.75)
 
 
-## Le joueur s'est arrêté un pas trop tôt devant la table du conseil : le projet se pose dessus, pas à son pied (il
-## glissait dessous, essai du chapitre, ticket #286).
-func test_poser_un_pas_trop_tot_le_pose_quand_meme_sur_la_table() -> String:
-	return await _drop_before_desk(1.3)
-
-
 func _drop_before_desk(desk_z: float) -> String:
 	var world := Node3D.new()
 	tree.root.add_child(world)
@@ -173,6 +167,10 @@ func _drop_before_desk(desk_z: float) -> String:
 	var y := dropped.global_position.y
 	world.queue_free()
 	await tree.process_frame  # le personnage doit avoir disparu avant le test suivant
+	for i in 30:  # (le micro-arrêt de la pose ralentit le temps : il doit être fini avant le test suivant)
+		if is_equal_approx(Engine.time_scale, 1.0):
+			break
+		await tree.create_timer(0.05, true, false, true).timeout
 	var top := 0.75 + PropModelsScript.size("chemise").y / 2.0
 	return "" if y >= top - 0.005 and y < top + 0.1 else "la chemise est posée à y = %.2f au lieu de sur le bureau (%.2f)" % [y, top]
 
@@ -215,3 +213,9 @@ func test_la_pile_passe_devant_le_visage_et_l_outil_est_dans_la_main() -> String
 	players.queue_free()
 	await tree.process_frame
 	return msg
+
+
+## Le joueur s'est arrêté un pas trop tôt devant la table du conseil : le projet se pose dessus, pas à son pied (il
+## glissait dessous, essai du chapitre, ticket #286).
+func test_poser_un_pas_trop_tot_le_pose_quand_meme_sur_la_table() -> String:
+	return await _drop_before_desk(1.3)
