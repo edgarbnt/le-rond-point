@@ -570,7 +570,9 @@ func _chapter(q: QuestEngine) -> void:
 		return
 	if _near_since < 0.0:
 		_near_since = _t
-	if _needs_document(q) and not _holds_step_document(q) and _fetch_step_document(q):
+	var main := not _side_titles.has(_goal_label)  # (les documents de l'étape : pas pour une quête d'habitant ; il
+	# portait le projet au mariage de Kévin et faisait tomber sa pile, essai du 04/12)
+	if main and _needs_document(q) and not _holds_step_document(q) and _fetch_step_document(q):
 		return  # (une boîte aux lettres, une remise : il faut d'abord la feuille en main)
 	var a := _main_action()
 	if a != null and _presses_here < MAX_PRESSES:
@@ -579,7 +581,7 @@ func _chapter(q: QuestEngine) -> void:
 			_presses_here += 1
 			Log.info("essai", "« %s » pour « %s »" % [a.label, _goal_label])
 		return
-	if _t - _near_since > TRY_TIME * 0.5 and not _holds_step_document(q) and _fetch_step_document(q):
+	if main and _t - _near_since > TRY_TIME * 0.5 and not _holds_step_document(q) and _fetch_step_document(q):
 		return
 	_fetching = false
 	if _t - _near_since > TRY_TIME:

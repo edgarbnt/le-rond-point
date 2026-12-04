@@ -20,7 +20,9 @@ const MARGIN := Vector2(26, 26)  ## distance au coin bas droit de l'écran
 const CLEARANCE := 20.0  ## l'écart avec un élément évité (les lignes sont un peu penchées)
 const MIN_ROW_W := 200.0  ## une ligne plus étroite que ça n'est plus lisible : la liste change de côté
 const MAX_WIDTH := 0.36  ## une ligne ne dépasse pas ce morceau de la largeur de l'écran (le texte s'abrège : « … »)
-const SLIDE := Vector2(0, 10)  ## une ligne arrive d'un peu plus bas (jamais hors de l'écran)
+## Une ligne arrive de côté : glissée de bas en haut (10 px pour 8 px d'écart), elle mordait sur sa
+## voisine (essai du chapitre du 04/12). Jamais hors de l'écran : la marge est plus large.
+const SLIDE := Vector2(12, 0)
 const PAD_NAMES := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
 	JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB"}
 
