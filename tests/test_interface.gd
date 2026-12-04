@@ -165,6 +165,13 @@ func test_liste_d_actions_a_cote_d_un_geste() -> String:
 	if msg == "" and not g.active():
 		msg = "le geste a commencé"
 	g.stop(false)
+	# la carte se range : la liste l'évite encore (32 px de chevauchement à la fin d'un geste, essai du 04/12)
+	for i in 3:
+		await tree.process_frame
+		r = UiAudit.audit(ui.get_viewport())
+		for d: Dictionary in r.get("defauts", []):
+			if msg == "" and str(d).contains("Gestes"):
+				msg = "la carte se range, la liste l'évite encore : " + str(d).left(200)
 	_free(p)
 	return msg
 

@@ -3,6 +3,19 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · Le joueur virtuel fiabilisé : un système, pas des rustines (ticket #326)
+
+- Déplacement en trois règles (`docs/systemes/11-le-chapitre.md`) : le chemin arrive d'où l'on voit la cible (la salle
+  du conseil pleine envoyait derrière la façade ; l'épingle avait le même défaut) et part d'une case atteignable tout
+  droit (coincé dans un recoin, chaque chemin l'y ramenait) ; une cible sans chemin, on l'approche par une place ; une
+  seule règle d'abandon, la patience (`core/patience.gd`), à la place de la minute de marche et des douze blocages.
+- Interface : la liste des actions évite la carte d'un geste jusqu'à ce qu'elle soit rangée ; règle générale écrite
+  dans `03-interface.md` (« ce qui s'en va tient sa place jusqu'au bout »).
+- Tests : `test_essai_porte` (de la place à la table du conseil, places des essais, pas de chemin derrière un mur),
+  `test_nav_grid` (départ atteignable), `test_essai_degage` (patience), `test_interface` (carte qui se range).
+- Cinq essais du chapitre en local après correction : tous au bout, au plus 99 s sans progrès (seuil 120 s) ; un
+  défaut d'interface (corrigé ci-dessus) ; un dernier passage à refaire en CI.
+
 ## 04/12/2026 · Le bilan de fin de chapitre (ticket #292)
 
 - Après l'inauguration : un rapport d'observations définitives tamponné « CHAPITRE CLOS » (`ui/report_view.gd`),

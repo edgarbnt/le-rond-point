@@ -96,7 +96,7 @@ func _layout() -> void:
 		if c != null and c.is_visible_in_tree() and c.modulate.a > 0.05:
 			avoided.append(c.get_global_rect())
 	var gesture := Gestures.current()
-	if gesture != null and gesture.active():  # la carte d'un geste, en bas au centre (l'essai du chapitre, ticket #286)
+	if gesture != null and gesture.on_screen():  # la carte d'un geste, en bas au centre (l'essai du chapitre, ticket #286)
 		avoided.append_array(gesture.screen_shapes())
 	for r in avoided:
 		if r.end.y > band_top and r.position.y < screen.y:

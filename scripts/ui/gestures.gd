@@ -315,6 +315,12 @@ func message_rect() -> Rect2:
 
 
 ## Ce qu'occupe la carte à l'écran (coordonnées d'interface) : la liste des actions s'en écarte.
+## La carte est-elle à l'écran ? Pendant le geste, et le temps qu'elle se range après (la liste des actions l'évite
+## jusqu'au bout : elle s'étendait sur la carte qui partait, 32 px, essai du 04/12).
+func on_screen() -> bool:
+	return active() or (_card != null and _card.visible)
+
+
 func screen_shapes() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for r: Rect2 in _shapes():
