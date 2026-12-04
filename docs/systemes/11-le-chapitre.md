@@ -23,7 +23,7 @@ le carrefour qui change). Entre deux étapes, une ellipse (« Trois jours plus t
 **Seuil de qualité** : jamais plus de **2 minutes** de jeu sans progrès ni chose nouvelle à voir. Le joueur virtuel
 le mesure (#286).
 
-## Le carrefour vivant (#287)
+## Le carrefour vivant (#287, fait : `world/crossroads_traffic.gd`)
 
 Le problème du chapitre se voit depuis la place, et il disparaît grâce aux joueurs. C'est la récompense visible.
 

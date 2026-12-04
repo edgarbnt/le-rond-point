@@ -3,6 +3,14 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · Le carrefour vivant (ticket #287)
+
+- `world/crossroads_traffic.gd` (nœud « Carrefour ») : avant le chantier, la file au STOP de la VC 3 (jusqu'à
+  7 voitures à 8 h et à 17 h) avance d'une place toutes les 6 s, klaxonne, un conducteur râle ; pendant le chantier,
+  la barrière « Route barrée (un peu) » et des voitures qui font demi-tour en râlant ; après l'inauguration, deux
+  voitures tournent autour du rond-point (l'une fait deux tours pour le plaisir).
+- Tout se calcule de l'heure de la partie et de l'état du chantier, déjà synchronisés : aucun flux réseau.
+- Tests d'expérience (`test_carrefour`) et trois captures de référence (44 à 46).
 ## 04/12/2026 · Le conseil municipal mis en scène (ticket #288)
 
 - Poser le projet sur la table du conseil lance la séance chez tout le monde, construite d'après le vrai vote

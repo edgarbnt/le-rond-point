@@ -282,6 +282,7 @@ func _ready() -> void:
 	if _args.has("mode"):  # partie libre ou d'une heure (ticket #135)
 		roster.mode = str(_args["mode"])
 	add_child(TrafficCount.new())
+	add_child(CrossroadsTraffic.new())  # le carrefour vivant : la file, la déviation, le rond-point (ticket #287)
 	add_child(Photocopier.new())
 	add_child(Council.new())  # « Conseil » : les conseillers municipaux et leurs jauges (ticket #103)
 	add_child(Chantier.new())  # « Chantier » : le rond-point en phases (tickets #175, #176)
