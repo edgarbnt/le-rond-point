@@ -1,6 +1,7 @@
 extends RefCounted
 ## Écran propre (ticket #260, docs/systemes/03-interface.md) : partie neuve sans tuto fait = rien à l'écran ; un
-## élément débloqué n'apparaît que quand il sert (l'éphéméride et la fiche quelques secondes après un changement).
+## élément débloqué n'apparaît que quand il sert (l'ordre de mission tant qu'on maintient A, ticket #334 ; la fiche
+## quelques secondes après un changement).
 
 const UI := preload("res://scripts/ui/interface.gd")
 
@@ -27,14 +28,15 @@ func test_un_element_debloque_ne_se_montre_que_quand_il_sert() -> String:
 	var ui: CanvasLayer = UI.new()
 	tree.root.add_child(ui)
 	var msg := ""
-	if ui.wants("pense_bete"):
-		msg = "le pense-bête vide ne s'affiche pas"
 	var one: Array[String] = ["Glisser le projet"]
 	ui.post_it.set_objectives(one)
-	if msg == "" and not ui.wants("pense_bete"):
-		msg = "le pense-bête s'affiche quand il y a une mission"
-	if msg == "" and (ui.wants("fiche") or ui.wants("ephemeride")):
-		msg = "budget, popularité et date ne restent pas affichés en permanence"
+	if ui.wants("mission"):
+		msg = "l'ordre de mission reste en poche tant qu'on ne maintient pas A"
+	Input.action_press("mission")
+	if msg == "" and not ui.wants("mission"):
+		msg = "A maintenue : l'ordre de mission vient en main"
+	if msg == "" and ui.wants("fiche"):
+		msg = "budget et popularité ne restent pas affichés en permanence"
 	ui.flash("fiche")
 	if msg == "" and not ui.wants("fiche"):
 		msg = "la fiche se montre quand le budget change"
@@ -42,7 +44,8 @@ func test_un_element_debloque_ne_se_montre_que_quand_il_sert() -> String:
 	if msg == "" and ui.wants("fiche"):
 		msg = "puis se range quelques secondes après"
 	ui.hud_hidden = true
-	if msg == "" and ui.wants("pense_bete"):
+	if msg == "" and ui.wants("mission"):
 		msg = "pendant une cinématique, rien"
+	Input.action_release("mission")
 	ui.free()
 	return msg

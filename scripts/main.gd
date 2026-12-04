@@ -390,6 +390,8 @@ func _close_menu() -> void:
 	interface.visible = not _args.has("vitrine") and not _args.has("sans-interface")
 	for i in int(_args.get("cocher", 0)):  # captures : objectifs déjà cochés
 		interface.post_it.check_next()
+	if _args.has("ordre-de-mission"):  # captures : l'ordre de mission tenu en main (touche A maintenue, ticket #334)
+		Input.action_press("mission")
 	if _args.has("action"):  # captures : étiquette d'action affichée
 		Interface.show_action(str(_args["action"]))
 

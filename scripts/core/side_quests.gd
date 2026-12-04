@@ -133,7 +133,7 @@ func _process(delta: float) -> void:
 		if not _announced.has(id):
 			_announced[id] = true
 			if defs.has(id) and not is_moments(defs[id]):  # (les moments : chacun lit les siens, ci-dessous)
-				Notifications.push("Nouvelle quête dans le carnet (J) : %s" % defs[id].get("titre", id), 5.0)
+				Interface.mission_note_add("Nouvelle quête : %s" % defs[id].get("titre", id), MissionNote.CARNET)
 	_tell_moments()
 	if not is_multiplayer_authority():
 		return
@@ -217,9 +217,7 @@ func _tell_moments() -> void:
 		_moments_told[key] = true
 		var roles := my_roles()
 		var mine := moments_for(steps[i], roles, roles.size() > 1)
-		if not mine.is_empty():
-			var title := "Votre moment, à vivre quand vous voulez" if mine.size() == 1 else "Vos moments, à vivre quand vous voulez"
-			Notifications.push(title + "\n• " + "\n• ".join(mine), 7.0 + mine.size())
+		if not mine.is_empty():  # (ils s'écrivent sur l'ordre de mission, qui les annonce lui-même : ticket #334)
 			Log.info("quetes", "Moments annoncés (%s) : %s" % [key, " · ".join(mine)])
 
 

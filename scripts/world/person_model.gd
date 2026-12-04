@@ -29,7 +29,8 @@ const STAMP_GESTURE := 0.3
 ## Gestes d'interaction (docs/systemes/06-sensations.md) et leur durée : se pencher pour prendre ou poser, tendre le
 ## bras pour donner, enfoncer une feuille dans une boîte aux lettres, l'élan du lancer.
 const GESTURES := {"pencher": 0.5, "tendre": 0.75, "enfoncer": 0.6, "lancer": 0.4,
-	"lever_main": 3.4, "lever_deux_mains": 3.4, "hausser": 1.6}  ## (les trois derniers : le vote du conseil, #288)
+	"lever_main": 3.4, "lever_deux_mains": 3.4, "hausser": 1.6,  ## (ces trois-là : le vote du conseil, #288)
+	"regarder_papier": 1.4}  ## un coup d'œil à son ordre de mission quand il change (ticket #334)
 const EMOTES := ["applaudir", "raler", "montrer", "klaxon"]  ## ticket #36
 const EMOTE_TIME := 1.6
 const EXTRA_HEIGHT := 0.45  ## nuage ou onomatopée bien au-dessus de la grosse tête
@@ -448,6 +449,8 @@ func _apply_gesture(delta: float) -> void:
 	gesture_time += delta
 	var d: float = GESTURES[gesture]
 	if gesture_time >= d or tumble_time >= 0.0:
+		if _paper != null:
+			_paper.visible = false
 		gesture = ""
 		_body.position = Vector3(0, _body.position.y, 0)
 		return
@@ -487,6 +490,12 @@ func _apply_gesture(delta: float) -> void:
 			for i in arms.size():
 				arms[i].rotation = arms[i].rotation.lerp(Vector3(-0.35, 0, (-1.0 if i == 0 else 1.0) * 0.55), w)
 				elbows[i].rotation.x = lerpf(elbows[i].rotation.x, -1.1, w)
+		"regarder_papier":  # la feuille sort de la poche, on baisse les yeux dessus, on la range (le haut du corps seul)
+			if hold < 2:  # (bras pris par une pile : la feuille reste en poche, on baisse seulement les yeux)
+				arms[0].rotation = arms[0].rotation.lerp(Vector3(-1.05, 0, -0.35), w)
+				elbows[0].rotation.x = lerpf(elbows[0].rotation.x, -1.25, w)
+			head.rotation.x += 0.32 * w
+			_paper_sheet().visible = w > 0.15 and hold < 2
 		"lancer":  # l'élan : le bras part en arrière, puis fouette vers l'avant
 			var whip := smoothstep(0.25, 0.5, k)
 			bend = (-0.08 + 0.3 * whip) * w
@@ -497,6 +506,24 @@ func _apply_gesture(delta: float) -> void:
 	var hip := Vector3(0, PersonDetails.HIP, 0)
 	var shift := hip - Basis(Vector3.RIGHT, bend) * hip
 	_body.position = Vector3(shift.x, _body.position.y + shift.y, shift.z)
+
+
+var _paper: MeshInstance3D  ## l'ordre de mission dans la main (créé au premier coup d'œil)
+
+
+## La feuille de l'ordre de mission, au bout du bras droit (cachée hors du geste).
+func _paper_sheet() -> MeshInstance3D:
+	if _paper == null:
+		_paper = MeshInstance3D.new()
+		_paper.name = "OrdreDeMission"
+		var quad := BoxMesh.new()
+		quad.size = Vector3(0.21, 0.004, 0.27) * Proportions.PAPER / SCALE
+		_paper.mesh = quad
+		_paper.material_override = Painted.material(Palette.PAPER)
+		_paper.position = Vector3(0, -0.15 * PersonDetails.ARMS - 0.05, 0.08)  # (comme right_hand : repère de la planche)
+		_paper.rotation = Vector3(-0.9, 0, 0)
+		elbows[0].add_child(_paper)
+	return _paper
 
 
 ## Chute en poupée de chiffon (ou simple trébuchement) vers `direction` (horizontale, repère du monde).
