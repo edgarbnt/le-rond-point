@@ -977,15 +977,10 @@ func _chantier_lay() -> bool:
 	for o: Prop in props.all():
 		if o.kind == kind and not o.is_carried() and o.visible and not _out_of_reach(o):
 			free.append(o)
-	# Sur une marque faite, un objet (le plus proche) y est posé : un cône du balisage. Les autres sont libres : à côté
-	# d'une marque pas encore faite, il le reprend (une bordure tombée à 55 cm l'y laissait plantée 288 s, essai du
-	# 04/12) ; une bordure en trop sur une marque déjà faite aussi (220 s sans en trouver d'autre, CI du 04/12, #311).
-	for i in marks.size():
-		if ch.done.has(i):
-			var on := placed_on(free.map(func(o: Prop) -> Vector2: return Vector2(o.global_position.x, o.global_position.z)),
-				marks[i], float(p.get("portee", 0.5)) + 0.1)
-			if on >= 0:
-				free.remove_at(on)
+	# (les objets libres : `free_items`)
+	var left := free_items(free.map(func(o: Prop) -> Vector2: return Vector2(o.global_position.x, o.global_position.z)),
+		marks, ch.done, float(p.get("portee", 0.5)) + 0.1, bool(p.get("integre", false)))
+	free.assign(left.map(func(k: int) -> Prop: return free[k]))
 	var item: Prop = null
 	for o: Prop in free:
 		if item == null or _flat(o.global_position) < _flat(item.global_position):
@@ -1010,6 +1005,25 @@ func _chantier_lay() -> bool:
 	elif _approach(item.global_position, REACH_SHEET) and take != null:
 		_press(take.key)
 	return true
+
+
+## Les objets encore à poser (leurs indices dans `at`, pur). Sur une marque faite, un objet (le plus proche) y est
+## posé : un cône du balisage. Les autres sont libres : à côté d'une marque pas encore faite, il le reprend (une bordure
+## tombée à 55 cm l'y laissait plantée 288 s, essai du 04/12) ; une bordure en trop sur une marque déjà faite aussi
+## (220 s sans en trouver d'autre, CI du 04/12, #311). Dans une phase « intégrée » (bordures, jardinières), l'objet
+## posé devient le décor et disparaît : tout ce qui reste est libre (la dernière bordure, tombée près d'une marque
+## scellée, passait pour posée : 167 s sans rien trouver, CI du 04/12).
+static func free_items(at: Array, marks: Array, done: Array, reach: float, integrated: bool) -> Array[int]:
+	var left: Array[int] = []
+	left.assign(range(at.size()))
+	if integrated:
+		return left
+	for i in marks.size():
+		if done.has(i):
+			var on := placed_on(left.map(func(k: int) -> Vector2: return at[k]), marks[i], reach)
+			if on >= 0:
+				left.remove_at(on)
+	return left
 
 
 ## L'objet posé sur une marque : le plus proche, à portée ; -1 si aucun (pur).

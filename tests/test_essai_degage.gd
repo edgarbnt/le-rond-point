@@ -37,3 +37,15 @@ func test_il_renonce_a_une_cible_ou_il_bute() -> String:
 	var worst := PlaytestScript.BUMP_LIMIT * (PlaytestScript.STUCK_TIME + 1.2)
 	return "" if worst < PlaytestScript.IDLE_LIMIT * 0.75 else "%d blocages : %.0f s, trop près du seuil" % [
 		PlaytestScript.BUMP_LIMIT, worst]
+
+
+## Bordures et jardinières disparaissent une fois posées : une bordure restée près d'une marque scellée est à prendre
+## (167 s sans la trouver, CI du 04/12) ; un cône sur sa marque faite, non.
+func test_une_bordure_pres_d_une_marque_scellee_reste_a_poser() -> String:
+	var at := [Vector2(7.2, 1.9), Vector2(3.0, 3.0)]
+	var marks := [Vector2(7.0, 1.9), Vector2(6.0, 2.5)]
+	if PlaytestScript.free_items(at, marks, [0], 0.6, true) != [0, 1]:
+		return "phase intégrée : tout ce qui reste est libre"
+	if PlaytestScript.free_items(at, marks, [0], 0.6, false) != [1]:
+		return "cônes : celui de la marque faite y est posé"
+	return ""

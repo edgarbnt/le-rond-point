@@ -58,6 +58,7 @@ var _previous_camera: Camera3D
 var _ambient: AudioStreamPlayer
 var _roles: Dictionary = {}  ## acteur -> rôle (le nom du joueur qui l'a dans les sous-titres)
 var _walk := {}  ## les joueurs qui sortent sur le perron {player, to}
+var _replay := {}  ## l'accéléré du chantier en cours : {phase, start, length} (ticket #290)
 var _cutaway_before := -1  ## la vue en coupe de la mairie avant la cinématique (-1 : pas touchée)
 
 
@@ -199,6 +200,7 @@ func advance(dt: float) -> void:
 		return
 	t += dt
 	_fire_until(t, false)
+	_update_replay()
 	cast.update(t)
 	_update_walk()
 	_shot = shot_at(t)
@@ -216,6 +218,7 @@ func _seek(target: float) -> void:
 	_seeking_to = target
 	_fire_until(target, true, true)
 	t = target
+	_update_replay()
 	cast.update(t)
 	_shot = shot_at(t)
 	step = current_shot_id()
@@ -283,6 +286,15 @@ func _fire(e: Dictionary, at: float, silent: bool) -> void:
 		_set_cutaway(bool(e["coupe"]))
 		return
 	if e.has("mains"):  # (remplacé par CouncilCutscene avant de jouer)
+		return
+	if e.has("chantier"):  # l'accéléré : la phase finie se refait sous nos yeux, puis le carrefour d'aujourd'hui
+		var ch := Chantier.current()
+		if str(e["chantier"]) == "rejouer":
+			_replay = {"phase": str(e.get("phase", "")), "start": at, "length": maxf(float(e.get("duree", 2.0)), 0.01)}
+			_update_replay()
+		elif ch != null:
+			_replay = {}
+			ch.show_live()
 		return
 	if e.has("joueurs"):
 		_players_out(CutsceneData.vec(e["joueurs"]), float(e.get("marche", 1.5)), silent)
@@ -498,6 +510,20 @@ func _update_handoff() -> void:
 
 
 ## Fin (ou passée jusqu'au bout) : on rend la caméra, le brouillard, les joueurs ; on range tout.
+## L'accéléré : les emplacements de la phase se font un à un, à intervalles réguliers, sur sa durée.
+func _update_replay() -> void:
+	var ch := Chantier.current()
+	if _replay.is_empty() or ch == null:
+		return
+	var i := ch.index_of(str(_replay["phase"]))
+	if i < 0:
+		return
+	var k := clampf((t - float(_replay["start"])) / float(_replay["length"]), 0.0, 1.0)
+	var count := int(floor(k * ch.spots(i).size() + 0.001))
+	if ch.view.get("phase", -1) != i or (ch.view.get("faits", []) as Array).size() != count:
+		ch.show_replay(str(_replay["phase"]), count)
+
+
 ## La vue en coupe de la mairie pendant la cinématique ; à la fin, celle que demande la place du joueur.
 func _set_cutaway(on: bool) -> void:
 	var village := get_tree().get_first_node_in_group("village") as Village
@@ -517,6 +543,9 @@ func finish() -> void:
 	if village != null and _cutaway_before >= 0 and village._inside_local != (_cutaway_before == 1):
 		village.set_inside(_cutaway_before == 1)
 	step = "fin"
+	_replay = {}
+	if Chantier.current() != null:
+		Chantier.current().show_live()
 	if Dialogue.current() != null:
 		Dialogue.current().muted = false
 	if ambiance != null:

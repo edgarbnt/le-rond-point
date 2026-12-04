@@ -1,9 +1,11 @@
 {
-  "_description": "Le chantier du rond-point (tickets #175, #176), en phases jouables au carrefour RD 12 / VC 3. centre : [x, z] du carrefour. Chaque phase a ses emplacements (« points » [x, z] relatifs au centre, ou un cercle : « nombre », « rayon », « decalage » en radians) et sa façon de s'accomplir : « poser » (un objet « objet » posé à moins de « portee » m d'un emplacement ; ces objets sont livrés en « depart » [x, y, z] au début de la phase ; avec « integre », l'objet posé disparaît et devient le décor) ; « engin » (le conducteur du véhicule « vehicule » reste « duree » s à moins de « portee » m de l'emplacement). Le carrefour change de forme à chaque phase (scripts/world/chantier.gd). fontaine : la décoration du centre se termine par la fontaine de Monique Clocher si elle soutient le projet (sinon un massif de fleurs).",
+  "_description": "Le chantier du rond-point (tickets #175, #176), en phases jouables au carrefour RD 12 / VC 3. centre : [x, z] du carrefour. Chaque phase a ses emplacements (« points » [x, z] relatifs au centre, ou un cercle : « nombre », « rayon », « decalage » en radians) et sa façon de s'accomplir : « poser » (un objet « objet » posé à moins de « portee » m d'un emplacement ; ces objets sont livrés en « depart » [x, y, z] au début de la phase ; avec « integre », l'objet posé disparaît et devient le décor) ; « engin » (le conducteur du véhicule « vehicule » reste « duree » s à moins de « portee » m de l'emplacement ; avec « aide », un joueur à pied à moins de « rayon » m qui guide fait aller « facteur » fois plus vite, ticket #290). Le carrefour change de forme à chaque phase (scripts/world/chantier.gd). Chaque phase a son « ellipse » (le carton qui l'ouvre : texte, sous_titre) et la « camera » qui découvre la nouvelle tâche (ticket #290, data/cinematiques/chantier.json). fontaine : la décoration du centre se termine par la fontaine de Monique Clocher si elle soutient le projet (sinon un massif de fleurs).",
   "centre": [7.0, 3.0],
   "phases": [
     {
       "id": "baliser",
+      "ellipse": {"texte": "Lundi, 7 h 30…", "sous_titre": "Le chantier commence. Les cônes sont livrés, la pelleteuse aussi."},
+      "camera": {"de": {"position": [13.0, 3.2, 5.5], "vise": [9.6, 0.4, 1.2]}, "a": {"position": [12.0, 2.6, 4.2], "vise": [9.6, 0.4, 1.2]}, "courbe": "douce"},
       "titre": "Baliser le chantier",
       "action": "poser",
       "objet": "cone",
@@ -14,9 +16,12 @@
     },
     {
       "id": "creuser",
+      "ellipse": {"texte": "Le lendemain…", "sous_titre": "La pelleteuse a son conducteur : l'agent technique a mis son gilet."},
+      "camera": {"de": {"position": [13.6, 1.6, 3.6], "vise": [11.4, 1.0, 1.0]}, "a": {"position": [12.9, 1.3, 2.9], "vise": [11.4, 1.0, 1.0]}, "courbe": "douce"},
       "titre": "Creuser l'anneau",
       "action": "engin",
       "vehicule": "pelleteuse",
+      "aide": {"rayon": 1.6, "facteur": 2.0},
       "nombre": 4,
       "rayon": 1.7,
       "decalage": 0.0,
@@ -25,6 +30,8 @@
     },
     {
       "id": "bordures",
+      "ellipse": {"texte": "Trois jours plus tard…", "sous_titre": "Le trou est fait. Les bordures sont livrées (en retard, mais livrées)."},
+      "camera": {"de": {"position": [12.8, 2.8, 8.0], "vise": [10.2, 0.3, 5.0]}, "a": {"position": [12.0, 2.3, 7.2], "vise": [10.2, 0.3, 5.0]}, "courbe": "douce"},
       "titre": "Poser les bordures",
       "action": "poser",
       "objet": "bordure",
@@ -37,9 +44,12 @@
     },
     {
       "id": "enrobe",
+      "ellipse": {"texte": "Le jeudi suivant…", "sous_titre": "L'enrobé arrive chaud. Il ne le restera pas longtemps."},
+      "camera": {"de": {"position": [15.0, 1.6, 3.6], "vise": [12.9, 1.0, 1.0]}, "a": {"position": [14.3, 1.3, 2.9], "vise": [12.9, 1.0, 1.0]}, "courbe": "douce"},
       "titre": "Couler l'enrobé",
       "action": "engin",
       "vehicule": "rouleau",
+      "aide": {"rayon": 1.6, "facteur": 2.0},
       "nombre": 8,
       "rayon": 1.8,
       "decalage": 0.39,
@@ -48,6 +58,8 @@
     },
     {
       "id": "centre",
+      "ellipse": {"texte": "Une semaine plus tard…", "sous_titre": "Il ne manque que des fleurs. Et peut-être une fontaine."},
+      "camera": {"de": {"position": [1.0, 2.8, 8.2], "vise": [3.2, 0.3, 5.0]}, "a": {"position": [1.6, 2.3, 7.4], "vise": [3.2, 0.3, 5.0]}, "courbe": "douce"},
       "titre": "Décorer le centre",
       "action": "poser",
       "objet": "fleurs",

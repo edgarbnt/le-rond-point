@@ -62,10 +62,12 @@ func start(id: String, with_params := {}) -> void:
 
 
 ## Ce que joue le lecteur : le fichier de la cinématique, ou ses données construites d'après la partie (le conseil :
-## d'après les votes, ticket #288).
+## d'après les votes, ticket #288 ; le chantier : d'après la phase finie et la suivante, ticket #290).
 static func source_for(id: String, with_params: Dictionary) -> Variant:
 	if id == "conseil":
 		return CouncilCutscene.build(with_params)
+	if id == "chantier":
+		return ChantierCutscene.build(with_params)
 	return id
 
 

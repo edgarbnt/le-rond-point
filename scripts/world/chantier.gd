@@ -33,10 +33,13 @@ var phase := -1  ## -1 : pas commencé ; = nombre de phases : fini
 var done: Array = []  ## les emplacements faits dans la phase en cours (indices)
 var fountain := false  ## la fontaine de Monique au centre (ticket #176)
 var inaugurated := false  ## le ruban est coupé (ticket #177)
+var guide := 0  ## le joueur qui guide l'engin à pied (ticket #290 : à deux, ça va plus vite) ; 0 : personne
 var report := ""  ## le bilan du chapitre affiché chez tout le monde ("" : rien)
 var report_time := REPORT_TIME
 var _report_left := 0.0
 var _shown_report := ""
+var _shown_guide := 0
+var _guided_phases := {}  ## (local) les phases où l'on a déjà dit que quelqu'un guide
 
 var data := {}
 var phases: Array = []
@@ -46,6 +49,7 @@ var _begun := {}  ## (hôte) phases commencées (leurs objets livrés)
 var _check := 0.0
 var _shown := ""  ## l'état dessiné (on ne redessine que s'il change)
 var _visual: Node3D
+var view := {}  ## (local) l'état montré par une cinématique (l'accéléré, ticket #290) : {phase, faits} ; {} : le vrai
 
 
 func _init() -> void:
@@ -59,7 +63,7 @@ func _init() -> void:
 	else:
 		Log.error("chantier", "Fichier illisible : " + DATA_PATH)
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":phase", ":done", ":fountain", ":inaugurated", ":report"]:
+	for prop in [":phase", ":done", ":fountain", ":inaugurated", ":report", ":guide"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
@@ -189,6 +193,7 @@ func mark_done(i: int) -> void:
 		phase += 1
 		done = []
 		_dig = {}
+		guide = 0
 		if finished():
 			_finish()
 		if QuestEngine.current() != null:
@@ -205,7 +210,12 @@ func _process(delta: float) -> void:
 			report = ""
 	if finished() and not inaugurated and is_multiplayer_authority():
 		_check_ribbon()
-	var sig := "%d:%s:%s:%s" % [phase, done, fountain, inaugurated]
+	if guide != _shown_guide:  # sur tous les ordinateurs : on dit qui guide, une fois par phase
+		_shown_guide = guide
+		if guide != 0 and not _guided_phases.has(phase):
+			_guided_phases[phase] = true
+			Notifications.push("%s guide l'engin : à deux, ça va deux fois plus vite." % player_name(guide), 4.0)
+	var sig := "%d:%s:%s:%s:%s" % [phase, done, fountain, inaugurated, view]
 	if sig != _shown:
 		_shown = sig
 		_redraw()
@@ -236,11 +246,58 @@ func _process(delta: float) -> void:
 			if found == null:
 				return
 			var at: Vector3 = found
+			var helper := 0
 			for i in where.size():
 				if not done.has(i) and Vector2(at.x, at.z).distance_to(where[i]) <= float(p.get("portee", 0.9)):
-					_dig[i] = float(_dig.get(i, 0.0)) + dt
+					helper = helper_near(where[i], p, _driver_peer(str(p.get("vehicule", ""))))
+					var help: Dictionary = p.get("aide", {})
+					_dig[i] = float(_dig.get(i, 0.0)) + dt * (float(help.get("facteur", 1.0)) if helper != 0 else 1.0)
 					if float(_dig[i]) >= float(p.get("duree", 1.5)):
 						mark_done(i)
+			if helper != guide:
+				guide = helper
+
+
+## (Local) L'accéléré d'une phase finie (ticket #290) : le carrefour tel qu'il était pendant cette phase, avec ses
+## `count` premiers emplacements faits (`count` < 0 : tous). Le vrai état revient avec `show_live`.
+func show_replay(phase_id: String, count: int) -> void:
+	var i := index_of(phase_id)
+	if i < 0:
+		return
+	var n := spots(i).size()
+	view = {"phase": i, "faits": range(clampi(count if count >= 0 else n, 0, n))}
+
+
+func show_live() -> void:
+	view = {}
+
+
+## Le joueur à pied qui guide l'engin sur cet emplacement (à moins de « aide.rayon » m ; 0 : personne).
+func helper_near(spot: Vector2, p: Dictionary, driver: int) -> int:
+	var help: Dictionary = p.get("aide", {})
+	if help.is_empty():
+		return 0
+	for pl in get_tree().get_nodes_in_group("player"):
+		var who := pl as Player
+		if who.peer_id != driver and Vector2(who.global_position.x, who.global_position.z).distance_to(spot) \
+				<= float(help.get("rayon", 1.6)):
+			return who.peer_id
+	return 0
+
+
+func _driver_peer(vehicle: String) -> int:
+	var v := Vehicles.current()
+	return int(v.state[vehicle]["conducteur"]) if v != null and v.state.has(vehicle) else 0
+
+
+## Le prénom d'un joueur (son étiquette), « Quelqu'un » sinon.
+func player_name(peer: int) -> String:
+	for pl in get_tree().get_nodes_in_group("player"):
+		if (pl as Player).peer_id == peer:
+			var tag := pl.get_node_or_null("Etiquette") as Label3D
+			if tag != null and tag.text != "":
+				return tag.text
+	return "Quelqu'un"
 
 
 ## La position du conducteur d'un véhicule (null : personne ne le conduit).
@@ -260,7 +317,10 @@ func _redraw() -> void:
 	_visual = Node3D.new()
 	_visual.name = "Visuel"
 	add_child(_visual)
-	build_visual(_visual, phase, done, fountain, finished() and not inaugurated)
+	if view.is_empty():
+		build_visual(_visual, phase, done, fountain, finished() and not inaugurated)
+	else:
+		build_visual(_visual, int(view["phase"]), view["faits"], false, false)
 	for sign in get_tree().get_nodes_in_group("panneaux_stop"):  # le rond-point fini remplace les STOP
 		if sign is StaticBody3D:
 			(sign as StaticBody3D).process_mode = Node.PROCESS_MODE_DISABLED if finished() else Node.PROCESS_MODE_INHERIT

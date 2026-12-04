@@ -37,6 +37,11 @@ relatives à la taille de l'écran (16:9, 16:10, 21:9) et à l'échelle d'interf
 Les bulles des habitants restent dans le monde, **sous** l'interface, et s'écartent les unes des autres (pas de
 chevauchement entre bulles : on les empile verticalement si besoin).
 
+Quand un élément passager prend une zone déjà tenue, l'occupant **cède sa place** pour une raison nommée et la
+reprend quand plus aucune raison ne le cache : « Dans les bras » se range pendant la lecture d'une feuille, une
+cinématique ou un geste (dont la carte monte du bas de l'écran) ; lever une raison ne le rend pas si une autre le
+cache encore (`ArmsIndicator.suppress`).
+
 ## Le tuto : apprendre en jouant
 
 1. Cinématique, carton « Six semaines plus tard… » (voir `08-mise-en-scene.md`).

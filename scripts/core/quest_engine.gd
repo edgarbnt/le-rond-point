@@ -645,10 +645,10 @@ func _act(a: Dictionary) -> void:
 		"liberer_habitant":  # l'habitant accompagné reprend sa journée : {habitant} (ticket #205)
 			if Schedules.current() != null:
 				Schedules.current().stop_escort(str(a.get("habitant", "")))
-		"cinematique":  # une scène chez tout le monde : {id} (data/cinematiques/<id>.json ; tickets #289 à #291)
+		"cinematique":  # une scène chez tout le monde : {id, params} (data/cinematiques/<id>.json ; tickets #289 à #291)
 			var cs := Cutscenes.current()
 			if cs != null and staged:
-				cs.start(str(a.get("id", "")), {})
+				cs.start(str(a.get("id", "")), (a.get("params", {}) as Dictionary).duplicate())
 		"chantier":  # le chantier passe à cette phase : {phase} (ticket #175)
 			if Chantier.current() != null:
 				Chantier.current().begin(str(a.get("phase", "")))

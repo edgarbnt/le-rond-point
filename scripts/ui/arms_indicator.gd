@@ -16,11 +16,23 @@ const BOTTOM := 96.0  ## distance au bas de l'écran (au-dessus de l'étiquette 
 
 var colors: Array = []
 var readable := false  ## le document du dessus se lit : « [V] lire » (ticket #204)
-## (ticket #253) caché pendant qu'on lit un document : la feuille prend la place (pas de chevauchement)
-var suppressed := false:
-	set(v):
-		suppressed = v
-		refresh_visibility()
+## Caché tant qu'autre chose tient sa place, chacun pour sa raison : un document qu'on lit (la feuille prend la place,
+## ticket #253), une cinématique, un geste (sa carte monte du bas de l'écran, CI du 04/12). Une raison levée ne
+## rend pas la jauge si une autre la cache encore.
+var _hidden_by := {}
+var suppressed: bool:
+	get:
+		return not _hidden_by.is_empty()
+
+
+func suppress(reason: String, on: bool) -> void:
+	if on == _hidden_by.has(reason):
+		return
+	if on:
+		_hidden_by[reason] = true
+	else:
+		_hidden_by.erase(reason)
+	refresh_visibility()
 
 
 func _init() -> void:
