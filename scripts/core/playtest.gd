@@ -836,12 +836,12 @@ func _chantier_lay() -> bool:
 	if item != _lay_item or _flat_between(item.global_position, _lay_at) > 2.0:
 		_lay_item = item  # (un objet projeté puis remis à sa place : le délai repart, essai du 04/12)
 		_lay_since = _t
-	_lay_at = item.global_position
 	elif _t - _lay_since > FETCH_LIMIT:  # (posé trop haut, coincé) : il en prend un autre
 		Log.warn("essai", "Objet « %s » en (%.1f ; %.1f) hors d'atteinte : il en prend un autre" % [kind, item.global_position.x, item.global_position.z])
 		_unreachable[item] = _t
 		_lay_item = null
 		return true
+	_lay_at = item.global_position
 	var take := _action("prendre")
 	if take != null and take.target == item:
 		_walk(Vector3.INF)
