@@ -220,12 +220,23 @@ func _check_bumps(delta: float) -> void:
 
 
 ## Se faufiler (essai du chapitre, 04/12) : un habitant revenu à sa place autour de la table du conseil enfermait
-## le joueur entre lui et la table. Qui pousse contre un habitant (sans courir) pendant SQUEEZE_TIME passe à côté
-## de lui : son corps ne le retient plus, jusqu'à ce qu'il s'en soit écarté. Jamais coincé par un habitant.
-const SQUEEZE_TIME := 0.8
+## le joueur entre lui et la table. Qui pousse contre un habitant qui se déplace (sans courir) pendant SQUEEZE_TIME
+## passe à côté de lui : son corps ne le retient plus, jusqu'à ce qu'il s'en soit écarté. Jamais coincé par un
+## habitant. Pas un habitant qui reste à sa place (il ne peut enfermer personne : la grille des chemins le connaît),
+## ni celui à qui l'on peut parler (on marchait vers Brigitte pour lui parler, on entrait dedans : essai du 04/12).
+const SQUEEZE_TIME := 1.5
 const SQUEEZE_CLEAR := 0.75  ## à cette distance (à plat) de l'habitant, son corps compte de nouveau
 var _squeeze_push := {}  ## corps d'habitant -> temps passé à pousser contre lui
 var _squeezing: Array[Node3D] = []
+
+
+## L'habitant à qui la liste des actions propose de parler (ou null).
+func _talk_target() -> Node:
+	var hands := get_node_or_null("Mains") as Hands
+	var village := get_tree().get_first_node_in_group("village") as Village
+	if hands == null or village == null or hands.talk_to < 0 or hands.talk_to >= village.all_npcs.size():
+		return null
+	return village.all_npcs[hands.talk_to]
 
 
 func _squeeze_past(want: Vector3, delta: float) -> void:
@@ -240,7 +251,8 @@ func _squeeze_past(want: Vector3, delta: float) -> void:
 		for i in get_slide_collision_count():
 			var c := get_slide_collision(i)
 			var b := c.get_collider() as Node3D
-			if b == null or not b.is_in_group("obstacle_pnj") or _squeezing.has(b):
+			if b == null or not (b is AnimatableBody3D) or not b.is_in_group("obstacle_pnj") or _squeezing.has(b) \
+					or b.get_parent() == _talk_target():
 				continue
 			if want.normalized().dot(-c.get_normal()) > 0.4:
 				pushed[b] = float(_squeeze_push.get(b, 0.0)) + delta

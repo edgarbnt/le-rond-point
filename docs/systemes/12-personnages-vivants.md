@@ -34,9 +34,10 @@ Monique arrose ses fleurs, Calculo mesure tout au mètre, Sylvie charge son trac
 occupation s'interrompt quand on lui parle (il pose l'objet, se tourne) et reprend après. **Aucun habitant ne reste
 figé plus de 30 s sans raison.**
 
-**On n'est jamais coincé par un habitant** (fait, essai du chapitre du 04/12) : qui pousse contre un habitant, sans
-courir, pendant 0,8 s se faufile à côté de lui (`Player._squeeze_past`) ; son corps compte de nouveau dès qu'on s'en
-est écarté. Un habitant revenu à sa place autour de la table du conseil enfermait le joueur. Reste à faire avec #298 :
+**On n'est jamais coincé par un habitant** (fait, essai du chapitre du 04/12) : qui pousse contre un habitant qui se
+déplace, sans courir, pendant 1,5 s se faufile à côté de lui (`Player._squeeze_past`) ; son corps compte de nouveau dès
+qu'on s'en est écarté. Jamais à côté d'un habitant qui reste à sa place (il n'enferme personne), ni de celui à qui
+l'on peut parler (on venait parler à Brigitte et on entrait dedans). Un habitant revenu à sa place autour de la table du conseil enfermait le joueur. Reste à faire avec #298 :
 qu'il s'écarte lui-même, en le disant (« Pardon ! »), plutôt qu'on passe à travers.
 
 ## Les bêtises en chaîne (#299)
