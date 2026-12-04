@@ -9,6 +9,10 @@
   avec une note absurde et sa mention, des observations tirées de la partie (`core/chapter_summary.gd`), la photo
   souvenir du ruban coupé, et au moins un trophée drôle par joueur (`data/bilan.json`).
 - Tests : `test_bilan` ; capture de référence du rapport.
+- Inauguration et bilan partent dans une seule PR (branches empilées). Méthode (décision de l'auteur) : la taille des
+  tickets est écrite dans `CLAUDE.md` (un ticket = une fonctionnalité qui se juge seule ; petites corrections
+  groupées ; au plus une ou deux branches empilées ; un problème qui revient devient un ticket de système). Le joueur
+  virtuel, corrigé par morceaux dans chaque PR, devient le ticket #326.
 
 ## 04/12/2026 · L'inauguration mise en scène (ticket #291)
 

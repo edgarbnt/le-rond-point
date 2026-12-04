@@ -42,6 +42,19 @@ joueur. Il préfère un travail ambitieux en plusieurs itérations à une soluti
 - **Fusion automatique** : l'action « Fusion automatique » fusionne la PR (squash) dès que les tests sont verts.
   Elle ne fusionne pas une PR en brouillon ni une PR étiquetée `à décider` ou `ne pas fusionner`.
 - Si les tests échouent : corriger sur la même branche. Ne jamais désactiver ou contourner un test.
+
+### Taille des tickets (décision de l'auteur, 04/12/2026)
+
+Chaque PR paie un coût fixe (environ 40 min de CI, un essai du chapitre) : on découpe juste ce qu'il faut.
+
+- **Un ticket = une fonctionnalité ou un système qui se juge seul**, faisable en une session (ex. « la fête du
+  village », « le chantier mis en scène »). Ni plus gros (une PR impossible à relire), ni plus petit.
+- **Les toutes petites corrections** (un test instable, un réglage, une coquille) vont dans le ticket en cours ou sont
+  groupées dans une même PR, pas une PR chacune.
+- **Pas plus d'une ou deux branches empilées** : au-delà, chaque fusion oblige à tout rebaser. Des tickets qui
+  dépendent l'un de l'autre et sont déjà faits peuvent partir dans **une seule PR** (une ligne `Closes #N` par ticket).
+- **Un problème qui revient d'une PR à l'autre devient un ticket de système** (document, puis code), au lieu d'être
+  corrigé par morceaux dans chaque PR.
 - Étiquettes et jalons sont décrits dans `tools/github-organisation.sh` (synchronisés par l'action « Organisation »).
 
 ## Droits de décision
