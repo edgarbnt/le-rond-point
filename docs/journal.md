@@ -11,6 +11,8 @@
 - À deux, l'un guide l'engin et la phase va deux fois plus vite.
 - Le plan de découverte du modèle a sa propre caméra (remplacée par celle de la phase) : un plan sans caméra ne se
   validait pas (`test_cinematic`).
+- Essai du chapitre : une bordure restée près d'une marque scellée est à poser (la bordure posée disparaît dans le
+  décor) ; le joueur virtuel la croyait posée et cherchait 167 s (CI).
 
 ## 04/12/2026 · La fête du village finance le rond-point (ticket #289)
 
