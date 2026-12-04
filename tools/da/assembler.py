@@ -79,7 +79,7 @@ class Planche:
                 d.text((x + 24, y + 16), tag, font=TAG, fill=INK)
             if label:
                 d.text((x, y + im.height + 8), label, font=LABEL, fill=INK)
-        return draw, h
+        self.add(draw, h)
 
     def row(self, items, gap=24, labels=None, tags=None):
         """Plusieurs images côte à côte, à la même hauteur."""
