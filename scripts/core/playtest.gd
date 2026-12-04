@@ -274,12 +274,21 @@ func _route_dir(at: Vector3, dist: float) -> Vector3:
 	if _nav == null or dist < 1.0:
 		return flat.normalized()
 	if _route_to == Vector3.INF or _route_to.distance_to(at) > 0.6 or _route.is_empty() or _since_closer > 1.5:
-		_route = _nav.path(player.global_position, at)
+		_route = _nav.path(player.global_position, at, false)
 		_route_to = at
 	while not _route.is_empty() and Vector2(_route[0].x - player.global_position.x, _route[0].z - player.global_position.z).length() < 0.35:
 		_route.pop_front()
 	if _route.is_empty():
 		return flat.normalized()
+	# la case la plus lointaine qu'il voit sans obstacle (au plus 12 devant) : viser un virage lointain en ligne droite
+	# frôlait les coins (coincé entre la cloison et la photocopieuse, CI du 04/12)
+	var see := 0
+	for k in range(mini(_route.size(), 12) - 1, 0, -1):
+		if _nav.segment_free(player.global_position, _route[k]):
+			see = k
+			break
+	for k in see:
+		_route.pop_front()
 	var next := _route[0]
 	return Vector3(next.x - player.global_position.x, 0, next.z - player.global_position.z).normalized()
 

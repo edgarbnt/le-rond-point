@@ -108,7 +108,9 @@ func nearest_free(at: Vector3) -> Vector2i:
 
 ## Le chemin (points du monde, au sol), du départ à la case libre la plus proche de l'arrivée ; simplifié (on ne
 ## garde que les points où la direction change). Vide si rien ne mène là.
-func path(from: Vector3, to: Vector3) -> Array[Vector3]:
+## `simplify` faux : toutes les cases (le joueur virtuel les suit en visant la plus lointaine qu'il voit, voir
+## `segment_free`).
+func path(from: Vector3, to: Vector3, simplify := true) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var a := nearest_free(from)
 	var b := nearest_free(to)
@@ -117,6 +119,20 @@ func path(from: Vector3, to: Vector3) -> Array[Vector3]:
 	var ids := grid.get_id_path(a, b, true)
 	for i in ids.size():
 		var turn := i == 0 or i == ids.size() - 1 or (ids[i + 1] - ids[i]) != (ids[i] - ids[i - 1])
-		if turn:
+		if turn or not simplify:
 			out.append(center_of(ids[i]))
 	return out
+
+
+## La ligne droite de `from` à `to` ne traverse-t-elle que des cases libres ? (Les premiers `skip` mètres ne comptent
+## pas : on peut être collé à un mur, dans sa marge.)
+func segment_free(from: Vector3, to: Vector3, skip := 0.3) -> bool:
+	var a := Vector3(from.x, 0, from.z)
+	var b := Vector3(to.x, 0, to.z)
+	var length := a.distance_to(b)
+	var steps := int(ceil(length / (CELL * 0.5)))
+	for i in range(1, steps + 1):
+		var at := a.lerp(b, float(i) / float(steps))
+		if a.distance_to(at) >= skip and not is_free(at):
+			return false
+	return true
