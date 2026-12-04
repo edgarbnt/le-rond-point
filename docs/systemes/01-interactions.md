@@ -49,7 +49,7 @@
 - **Les fournisseurs** : `player/hands.gd` rassemble les actions possibles à chaque image (`_refresh_actions`) :
   se lever, glisser dans une boîte aux lettres, les **postes** du décor (tout nœud du groupe « station » qui répond à
   `prompt_for(player)` : bureau de vote, ramette, véhicules, charges à deux, quêtes, sommeil, photocopieuse…),
-  donner, prendre, parler (repli sur T quand E sert à prendre ou à donner), s'asseoir, lire ou ranger la feuille,
+  donner, prendre (repli sur T quand un poste voisin prend E : une feuille tombée près de la corbeille reste à prendre), parler (repli sur T quand E sert à prendre ou à donner), s'asseoir, lire ou ranger la feuille,
   la remplir, tamponner, poser, lancer (à maintenir). Pendant un mini-jeu de document, la liste dit quoi faire.
   Un appui recalcule la liste de l'instant puis exécute l'action de sa touche : ce qui est listé marche, ce qui marche
   est listé.

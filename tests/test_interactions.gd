@@ -135,3 +135,34 @@ func test_au_volant_descendre_garde_toujours_sa_touche() -> String:
 		n.queue_free()
 	await tree.process_frame
 	return "" if labels.has("Descendre du rouleau (interact)") else "liste : %s" % str(labels)
+
+
+## L'essai du chapitre (04/12) : une convocation tombée derrière le comptoir, près de la corbeille ; « Froisser une
+## feuille » prenait E et « Prendre » n'était plus proposé : la feuille était perdue. Elle se prend sur T.
+func test_une_feuille_pres_d_un_poste_se_prend_quand_meme() -> String:
+	var ui := Interface.new()
+	tree.root.add_child(ui)
+	var bin := _station("Froisser une feuille", "froisser")
+	tree.root.add_child(bin)
+	var players := Node3D.new()
+	tree.root.add_child(players)
+	var props: Node3D = PropsScript.new()
+	tree.root.add_child(props)
+	props.players_root = players
+	var me := Player.new()
+	me.name = "1"
+	me.peer_id = 1
+	players.add_child(me)
+	props.add_child(PropsScript.make_prop({"id": "convoc", "type": "chemise", "famille": "vert", "document": "convocation", "position": [0, 0, 0.4]}))
+	await tree.process_frame
+	var hands: Hands = me.get_node("Mains")
+	hands._refresh_actions(props, props.carried_by(1))
+	var labels: Array[String] = []
+	var ok := false
+	for a in hands.actions:
+		labels.append("%s (%s)" % [a.label, a.key])
+		ok = ok or a.id == "prendre"
+	for n: Node in [ui, bin, players, props]:
+		n.queue_free()
+	await tree.process_frame
+	return "" if ok else "liste : %s" % str(labels)

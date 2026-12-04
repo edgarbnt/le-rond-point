@@ -149,6 +149,7 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 			var take := InteractionAction.make("prendre", "Prendre " + target.display_name(), "interact", 65, "pop",
 				func() -> void: props.request_pick(id))
 			take.target = target
+			take.fallback_input = "use"  # (un poste à côté prend E, la corbeille : la feuille reste à prendre, sur T ; essai du 04/12)
 			c.append(take)
 		if marked == null:
 			marked = target
