@@ -3,6 +3,18 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · Les quatre quêtes secondaires suivantes (ticket #294)
+
+- La cloche de 13 h 12 : on l'entend sonner midi depuis la place, ou Gérard la raconte l'après-midi ; au clocher,
+  l'étiquette « Réglé par G. Pinçon, 1987 » ; on la remet à l'heure à deux (l'un tient le balancier). Gérard a le mot
+  de la fin : « Trente-neuf ans que je déjeune à midi, à 13 h 12. »
+- Le mariage de Kévin : il le demande quand on lui parle (et qu'il apprécie l'équipe), plus en passant.
+- Les nids-de-poule : le dernier se tasse à deux (l'un tient la plaque, l'agent tape).
+- La statue : Jean-Pierre est sur la carte pour « qui était le fondateur ? ».
+- Moteur : condition de découverte `"ou"` ; un poste « à deux » réservé à un rôle sert au nom de celui qui l'a (avant :
+  au nom du premier qui forçait, et l'agent pouvait se voir refuser son propre poste).
+- Tests : les critères (découverte en parlant, cibles, action à plusieurs, fin drôle et récompense) pour les huit ;
+  cloche et nids joués de bout en bout.
 ## 04/12/2026 · Essai du chapitre : le comptoir et le coin de Gérard (ticket #321)
 
 - En CI (#310), 124 s sans progrès à l'étape « conseil » : le projet et la convocation réimprimés étaient posés au

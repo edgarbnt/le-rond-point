@@ -9,7 +9,8 @@ extends Node
 ##                                                                 (et au bon moment : heures facultatives) ;
 ##   {"type": "relation", "habitant": "kevin", "sympathie": 40}   un habitant aime assez un joueur ;
 ##   {"type": "evenement", "nom": "plainte_nids_de_poule"}         un événement du jeu (QuestEngine.notify) ;
-##   {"type": "conversation"}                                      seulement par une réponse en conversation (#206).
+##   {"type": "conversation"}                                      seulement par une réponse en conversation (#206) ;
+##   {"type": "et" | "ou", "conditions": [...]}                    toutes, ou l'une d'elles.
 ## Jamais sur une carte avec un point d'exclamation : on les trouve en vivant dans le village.
 ## L'hôte découvre les quêtes et mène chacune avec son propre QuestEngine (secondaire) ; l'état de toutes est envoyé
 ## aux autres ordinateurs (`discovered`, `states`) pour le carnet.
@@ -92,6 +93,8 @@ static func triggered(trigger: Dictionary, ctx: Dictionary) -> bool:
 				if not triggered(c, ctx):
 					return false
 			return not (trigger.get("conditions", []) as Array).is_empty()
+		"ou":  # l'une des conditions (ticket #294) : {"type": "ou", "conditions": [...]}
+			return (trigger.get("conditions", []) as Array).any(func(c: Dictionary) -> bool: return triggered(c, ctx))
 		"heure":  # à partir d'une heure (et jusqu'à une autre) : {"type": "heure", "min": 15.0, "max": 17.0}
 			var h := float(ctx.get("heure", 0.0))
 			return h >= float(trigger.get("min", 0.0)) and h <= float(trigger.get("max", 99.0))

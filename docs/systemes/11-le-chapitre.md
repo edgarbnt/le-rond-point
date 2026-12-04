@@ -64,7 +64,10 @@ Huit quêtes, au niveau de l'étape 1 : découverte en parlant (sur E), cible su
 plusieurs, récompense visible (un habitant de plus pour le projet, de l'argent, un objet), une fin drôle.
 Les huit : chat de Monique, poules de Sylvie, café de Jean-Pierre, registre perdu, statue du fondateur, mariage de
 Kévin, nids-de-poule, cloche de 13 h 12. Les autres restent dans le jeu, sans être mises en avant.
-Fait pour les quatre premières (#293) : `tests/test_quetes_secondaires.gd` vérifie ces critères.
+Fait pour les huit (#293, #294) : `tests/test_quetes_secondaires.gd` vérifie ces critères pour chacune et en joue
+quatre de bout en bout (café, registre, cloche, nids-de-poule). Une découverte peut avoir plusieurs chemins
+(`"ou"`) : la cloche s'entend depuis la place à 13 h 12, ou Gérard la raconte l'après-midi (il l'a réglée, en
+1987). Un poste « à deux » réservé à un rôle sert au nom du joueur qui a ce rôle (l'autre aide).
 
 ## Tests
 

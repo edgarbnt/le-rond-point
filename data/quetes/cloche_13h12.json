@@ -1,10 +1,10 @@
 {
-  "_description": "Quête secondaire (ticket #133, fiche 12) : la cloche de l'église sonne midi… à 13h12. On la découvre en étant près du clocher à ce moment-là ; l'agent technique remet l'horloge à l'heure. Récompense (ticket #174) : 5 000 € au budget communal.",
+  "_description": "Quête secondaire (ticket #133, fiche 12) : la cloche de l'église sonne midi… à 13h12. On la découvre en étant près du clocher à ce moment-là ; ou en parlant à Gérard après 13h12 (c'est lui qui l'a réglée, en 1987) ; l'agent technique remet l'horloge à l'heure, à deux (ticket #294). Récompense (ticket #174) : 5 000 € au budget communal.",
   "id": "cloche_13h12",
   "titre": "La cloche de 13h12",
   "secondaire": true,
   "decouverte": {
-    "type": "et",
+    "type": "ou",
     "conditions": [
       {
         "type": "lieu",
@@ -15,6 +15,19 @@
         "rayon": 14.0,
         "heure_min": 13.15,
         "heure_max": 13.45
+      },
+      {
+        "type": "et",
+        "conditions": [
+          {
+            "type": "parler",
+            "habitant": "gerard"
+          },
+          {
+            "type": "heure",
+            "min": 13.2
+          }
+        ]
       }
     ]
   },
@@ -22,6 +35,13 @@
     {
       "id": "monter",
       "titre": "Monter au clocher",
+      "au_debut": [
+        {
+          "type": "dire",
+          "pnj": "",
+          "replique": "cloche_entendue"
+        }
+      ],
       "postes": [
         {
           "id": "monter",
@@ -59,7 +79,7 @@
             -14.9,
             -12.9
           ],
-          "texte": "Remettre l'horloge à l'heure",
+          "texte": "Remettre l'horloge à l'heure (à deux : l'un tient le balancier)",
           "role": "agent",
           "une_fois": true,
           "evenement": "horloge_reglee",
@@ -71,7 +91,8 @@
             "type": "sequence",
             "touches": 5
           },
-          "rate": "Le balancier est reparti à l'envers. Midi sonnera à 11h48."
+          "rate": "Le balancier est reparti à l'envers. Midi sonnera à 11h48.",
+          "a_deux": true
         }
       ],
       "objectifs": [
@@ -85,6 +106,11 @@
         }
       ],
       "a_la_fin": [
+        {
+          "type": "dire",
+          "pnj": "gerard",
+          "replique": "cloche_gerard"
+        },
         {
           "type": "popularite",
           "delta": 1

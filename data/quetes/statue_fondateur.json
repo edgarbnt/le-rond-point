@@ -86,6 +86,10 @@
         {
           "id": "qui",
           "texte": "Demander à Jean-Pierre qui était le fondateur",
+          "cibles": {
+            "type": "pnj",
+            "habitant": "jean_pierre"
+          },
           "condition": {
             "type": "evenement",
             "nom": "statue_histoire"
