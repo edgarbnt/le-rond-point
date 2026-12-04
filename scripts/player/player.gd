@@ -219,6 +219,40 @@ func _check_bumps(delta: float) -> void:
 			stumble(v.normalized())
 
 
+## Se faufiler (essai du chapitre, 04/12) : un habitant revenu à sa place autour de la table du conseil enfermait
+## le joueur entre lui et la table. Qui pousse contre un habitant (sans courir) pendant SQUEEZE_TIME passe à côté
+## de lui : son corps ne le retient plus, jusqu'à ce qu'il s'en soit écarté. Jamais coincé par un habitant.
+const SQUEEZE_TIME := 0.8
+const SQUEEZE_CLEAR := 0.75  ## à cette distance (à plat) de l'habitant, son corps compte de nouveau
+var _squeeze_push := {}  ## corps d'habitant -> temps passé à pousser contre lui
+var _squeezing: Array[Node3D] = []
+
+
+func _squeeze_past(want: Vector3, delta: float) -> void:
+	for b: Node3D in _squeezing.duplicate():
+		if not is_instance_valid(b):
+			_squeezing.erase(b)
+		elif Vector2(b.global_position.x - global_position.x, b.global_position.z - global_position.z).length() > SQUEEZE_CLEAR:
+			remove_collision_exception_with(b)
+			_squeezing.erase(b)
+	var pushed := {}
+	if want.length() > 0.1:
+		for i in get_slide_collision_count():
+			var c := get_slide_collision(i)
+			var b := c.get_collider() as Node3D
+			if b == null or not b.is_in_group("obstacle_pnj") or _squeezing.has(b):
+				continue
+			if want.normalized().dot(-c.get_normal()) > 0.4:
+				pushed[b] = float(_squeeze_push.get(b, 0.0)) + delta
+	_squeeze_push = pushed
+	for b: Node3D in pushed:
+		if float(pushed[b]) >= SQUEEZE_TIME:
+			add_collision_exception_with(b)
+			_squeezing.append(b)
+			_squeeze_push.erase(b)
+			Log.info("joueurs", "Le joueur %d se faufile à côté d'un habitant" % peer_id)
+
+
 ## Renverse ce joueur (c'est lui qui tombe, sur son ordinateur : il fait autorité sur son personnage). On trébuche.
 func bump(other: Player, direction: Vector3) -> void:
 	_bump_cooldown[other.peer_id] = Bump.COOLDOWN
@@ -495,6 +529,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= _gravity * delta
 	move_and_slide()
+	_squeeze_past(target, delta)
 	var speed := Vector2(velocity.x, velocity.z).length()
 	if speed > 0.2 and down_time <= 0.0:
 		model.rotation.y = lerp_angle(model.rotation.y, atan2(velocity.x, velocity.z), 1.0 - exp(-TURN * delta))

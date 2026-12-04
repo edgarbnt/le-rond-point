@@ -133,3 +133,51 @@ func test_la_touche_courir_existe() -> String:
 		key = key or ev is InputEventKey
 		pad = pad or ev is InputEventJoypadButton or ev is InputEventJoypadMotion
 	return "" if key and pad else "« courir » doit avoir une touche du clavier et une commande de manette"
+
+
+## Une boîte solide (sol ou habitant), au calque du décor.
+func _box(size: Vector3, at: Vector3, group := "") -> StaticBody3D:
+	var b := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	cs.shape = shape
+	b.add_child(cs)
+	b.position = at
+	if group != "":
+		b.add_to_group(group)
+	tree.root.add_child(b)
+	return b
+
+
+## L'essai du chapitre (04/12) : un habitant revenu à sa place enfermait le joueur contre la table du conseil. Qui
+## pousse contre un habitant passe à côté de lui au bout d'un moment ; un mur, lui, ne se traverse jamais.
+func test_on_se_faufile_a_cote_d_un_habitant_mais_pas_d_un_mur() -> String:
+	var floor_box := _box(Vector3(20, 1, 20), Vector3(0, -0.5, 0))
+	var npc := _box(Vector3(0.45, 1.8, 0.45), Vector3(0, 0.9, -1.0), "obstacle_pnj")
+	var wall := _box(Vector3(4, 2, 0.3), Vector3(0, 1, 1.5))
+	var players := Node3D.new()
+	tree.root.add_child(players)
+	var me := Player.new()
+	me.name = "1"
+	me.peer_id = 1
+	players.add_child(me)
+	me.global_position = Vector3(0, 0.05, 0)
+	await tree.physics_frame
+	me.forced_input = Vector2(0, 1)  # vers -z : droit sur l'habitant
+	for i in 150:
+		await tree.physics_frame
+	var npc_z := me.global_position.z
+	var passed := npc_z < -1.4
+	me.global_position = Vector3(0, 0.05, 0.6)
+	me.forced_input = Vector2(0, -1)  # vers +z : droit sur le mur
+	for i in 150:
+		await tree.physics_frame
+	var through_wall := me.global_position.z > 1.5
+	var at := me.global_position
+	for n: Node in [floor_box, npc, wall, players]:
+		n.queue_free()
+	await tree.process_frame
+	if not passed:
+		return "en poussant contre l'habitant, on reste bloqué (z = %.2f)" % npc_z
+	return "on traverse un mur (z = %.2f)" % at.z if through_wall else ""
