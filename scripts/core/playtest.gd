@@ -209,7 +209,10 @@ func _go_and_do(target: Node3D, action_id: String) -> bool:
 	if a != null and a.target == target:  # la bonne personne (pas celle qu'on croise en chemin)
 		_walk(Vector3.INF)
 		return _do(action_id)
-	_walk(target.global_position)
+	if target is PersonModel and _flat(target.global_position) < 2.5:  # tout près : une place libre à côté de lui, tourné vers lui (assis à la
+		_approach(target.global_position, [0.8, 1.1, 1.4])  # table du conseil, il poussait la table, CI du 04/12)
+	else:
+		_walk(target.global_position)
 	return false
 
 
@@ -247,7 +250,8 @@ func _walk(at: Vector3) -> void:
 		_detour_dir = -_detour_dir
 		_since_closer = 0.0
 		_best_dist = left
-		Log.info("essai", "Bloqué vers (%.1f ; %.1f) à %.0f s : il contourne" % [at.x, at.z, _t])
+		Log.info("essai", "Bloqué vers (%.1f ; %.1f) à %.0f s : il contourne (en %s, contre %s ; la liste : %s)" % [at.x,
+			at.z, _t, _v3(player.global_position), _against(), ", ".join(_list_labels())])
 	if _detour > 0.0:
 		_detour -= DECIDE_EVERY
 		dir = dir.rotated(Vector3.UP, _detour_dir * PI / 2.0)
@@ -278,6 +282,16 @@ func _route_dir(at: Vector3, dist: float) -> Vector3:
 		return flat.normalized()
 	var next := _route[0]
 	return Vector3(next.x - player.global_position.x, 0, next.z - player.global_position.z).normalized()
+
+
+## Ce que le personnage touche en ce moment (pour comprendre un blocage dans le journal).
+func _against() -> String:
+	var names: Array[String] = []
+	for i in player.get_slide_collision_count():
+		var c := player.get_slide_collision(i).get_collider() as Node
+		if c != null and not names.has(str(c.name)):
+			names.append("%s/%s" % [c.get_parent().name if c.get_parent() != null else "", c.name])
+	return "rien" if names.is_empty() else ", ".join(names)
 
 
 ## La longueur du chemin qui reste jusqu'à la cible (la distance `straight` s'il n'y a pas de chemin).
@@ -762,18 +776,20 @@ func _convince_council() -> bool:
 	return false
 
 
+const DONOR_PATIENCE := 25.0  ## un joueur n'insiste pas plus pour croiser un habitant (40 s : trois habitants hors
+## d'atteinte faisaient deux minutes sans rien, CI du 04/12)
 var _donor_since := {}  ## habitant -> quand il est allé lui parler (pour son don)
 var _donor_target := ""
 
 
 ## L'étape des dons (financer) : comme le dit l'indice, il va parler aux habitants qui sont pour le projet et n'ont
-## pas encore donné, le plus proche d'abord (40 s chacun au plus). Faux s'il n'y a plus personne à voir.
+## pas encore donné, le plus proche d'abord (DONOR_PATIENCE chacun au plus). Faux s'il n'y a plus personne à voir.
 func _collect_donations() -> bool:
 	var rel := Relations.current()
 	var village := get_tree().get_first_node_in_group("village") as Village
 	if rel == null or village == null:
 		return false
-	if _donor_target != "" and (rel.donors.has(_donor_target) or _t - float(_donor_since[_donor_target]) > 40.0):
+	if _donor_target != "" and (rel.donors.has(_donor_target) or _t - float(_donor_since[_donor_target]) > DONOR_PATIENCE):
 		if not rel.donors.has(_donor_target):
 			Log.info("essai", "Pas de don de « %s » : il passe au suivant" % _donor_target)
 		_donor_target = ""
