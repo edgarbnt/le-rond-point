@@ -167,3 +167,24 @@ func test_liste_d_actions_a_cote_d_un_geste() -> String:
 	g.stop(false)
 	_free(p)
 	return msg
+
+
+## L'essai du chapitre (04/12) : au passage d'étape, le pense-bête arrive agrandi (118 %) ; la fiche cartonnée se
+## réglait sur sa taille de mise en page et il la recouvrait de 28 px.
+func test_la_fiche_reste_sous_le_pense_bete_qui_arrive_agrandi() -> String:
+	var p := _make()
+	var ui: CanvasLayer = p[1]
+	UI.unlock_all()
+	var texts: Array[String] = []
+	for i in 4:
+		texts.append("Poser les cônes sur les marques orange du carrefour, une par une, sans se faire renverser")
+	ui.post_it.set_objectives(texts)
+	await tree.process_frame
+	ui.post_it.scale = Vector2(1.18, 1.18)
+	ui.post_it.rotation = deg_to_rad(6.0)
+	await tree.process_frame
+	await tree.process_frame
+	var post: Rect2 = ui.post_it.get_global_transform() * Rect2(Vector2.ZERO, ui.post_it.size)
+	var card: Rect2 = ui.gauge_card.get_global_transform() * Rect2(Vector2.ZERO, ui.gauge_card.size)
+	_free(p)
+	return "" if post.end.y <= card.position.y + 2.0 else "le pense-bête descend à %d px, la fiche commence à %d px" % [post.end.y, card.position.y]

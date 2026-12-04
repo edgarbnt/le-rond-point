@@ -1090,6 +1090,10 @@ func _holds_step_document(q: QuestEngine) -> bool:
 	return false
 
 
+func _v3(v: Vector3) -> String:
+	return "(%.1f ; %.1f ; %.1f)" % [v.x, v.y, v.z]
+
+
 func _fetch_step_document(q: QuestEngine) -> bool:
 	var props := Props.current()
 	var docs := _step_documents(q)
@@ -1104,12 +1108,12 @@ func _fetch_step_document(q: QuestEngine) -> bool:
 	if best == null:
 		return false
 	if not _fetching or best != _fetch_target:
-		Log.info("essai", "Il va chercher « %s » pour « %s »" % [best.display_name(), _goal_label])
+		Log.info("essai", "Il va chercher « %s » pour « %s », en %s" % [best.display_name(), _goal_label, _v3(best.global_position)])
 		_fetch_target = best
 		_fetch_since = _t
 	_fetching = true
 	if _t - _fetch_since > FETCH_LIMIT:  # hors d'atteinte (dans une boîte, derrière un mur) : il cherche ailleurs
-		Log.warn("essai", "« %s » hors d'atteinte après %.0f s : il abandonne cette feuille" % [best.display_name(), FETCH_LIMIT])
+		Log.warn("essai", "« %s » hors d'atteinte après %.0f s, en %s (lui en %s) : il abandonne cette feuille ; la liste : %s" % [best.display_name(), FETCH_LIMIT, _v3(best.global_position), _v3(player.global_position), ", ".join(_list_labels())])
 		_unreachable[best] = _t
 		_fetching = false
 		return false

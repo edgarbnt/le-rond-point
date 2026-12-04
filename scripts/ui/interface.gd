@@ -270,11 +270,21 @@ func _update_hud(delta: float) -> void:
 ## La colonne de droite : la fiche cartonnée descend quand le pense-bête s'allonge (pas de chevauchement).
 func _process(delta: float) -> void:
 	_update_hud(delta)
-	var top := maxf(CARD_TOP, post_it.offset_bottom + STACK_GAP)
+	var top := maxf(CARD_TOP, _visual_bottom(post_it) + STACK_GAP)
 	if not is_equal_approx(top, gauge_card.offset_top):
 		var h := gauge_card.size.y
 		gauge_card.offset_top = top
 		gauge_card.offset_bottom = top + h
+
+
+## Le bas du pense-bête tel qu'on le voit : agrandi et penché pendant son entrée (passage d'étape), il dépasse sa
+## taille de mise en page ; la fiche se règle sur ce qu'on voit (chevauchement de 28 px, essai du 04/12).
+func _visual_bottom(c: Control) -> float:
+	var t := c.get_transform()
+	var bottom := -INF
+	for corner: Vector2 in [Vector2.ZERO, Vector2(c.size.x, 0), Vector2(0, c.size.y), c.size]:
+		bottom = maxf(bottom, (t * corner).y)
+	return bottom
 
 
 func _unhandled_input(event: InputEvent) -> void:
