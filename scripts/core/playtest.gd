@@ -233,8 +233,11 @@ func _walk(at: Vector3) -> void:
 	var to := at - player.global_position
 	to.y = 0.0
 	var d := to.length()
-	if d < _best_dist - 0.3:
-		_best_dist = d
+	var dir := _route_dir(at, d)
+	var left := _route_left(d)  # (le chemin qui reste, pas la distance à vol d'oiseau : pour sortir de la mairie, on
+	# s'éloigne d'abord de la cible vers la porte ; il se croyait bloqué et contournait contre le mur, CI du 04/12)
+	if left < _best_dist - 0.3:
+		_best_dist = left
 		_since_closer = 0.0
 	else:
 		_since_closer += DECIDE_EVERY
@@ -243,9 +246,8 @@ func _walk(at: Vector3) -> void:
 		_detour = 1.2
 		_detour_dir = -_detour_dir
 		_since_closer = 0.0
-		_best_dist = d
+		_best_dist = left
 		Log.info("essai", "Bloqué vers (%.1f ; %.1f) à %.0f s : il contourne" % [at.x, at.z, _t])
-	var dir := _route_dir(at, d)
 	if _detour > 0.0:
 		_detour -= DECIDE_EVERY
 		dir = dir.rotated(Vector3.UP, _detour_dir * PI / 2.0)
@@ -276,6 +278,17 @@ func _route_dir(at: Vector3, dist: float) -> Vector3:
 		return flat.normalized()
 	var next := _route[0]
 	return Vector3(next.x - player.global_position.x, 0, next.z - player.global_position.z).normalized()
+
+
+## La longueur du chemin qui reste jusqu'à la cible (la distance `straight` s'il n'y a pas de chemin).
+func _route_left(straight: float) -> float:
+	if _route.is_empty():
+		return straight
+	var here := Vector3(player.global_position.x, 0, player.global_position.z)
+	var total := here.distance_to(Vector3(_route[0].x, 0, _route[0].z))
+	for i in range(1, _route.size()):
+		total += Vector3(_route[i].x, 0, _route[i].z).distance_to(Vector3(_route[i - 1].x, 0, _route[i - 1].z))
+	return total
 
 
 ## L'action de ce type dans la liste affichée (Hands.actions : ce que montre la liste en bas à droite), ou null.
