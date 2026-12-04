@@ -1,8 +1,10 @@
 class_name Interface
 extends CanvasLayer
-## Interface « papeterie administrative » posée sur le jeu (planche de DA, section 3) :
-## éphéméride (date, heure, guichet), fiche cartonnée (budget, popularité), post-it du pense-bête,
-## liste des actions possibles en bas à droite (étiquettes Dymo, ticket #258).
+## L'interface posée sur le jeu (docs/systemes/03-interface.md, « Version 2 », ticket #334) : presque rien à l'écran.
+## L'ordre de mission (touche A maintenue) dit la mission, l'heure, ses moments et son défi secret ; la fiche cartonnée
+## (budget, popularité) passe quand ils changent ; la liste des actions possibles en bas à droite (ticket #258).
+## Le pense-bête, l'éphéméride et le post-it du défi secret ne s'affichent plus : ils restent les sources de l'ordre
+## de mission (objectifs suivis, date, défi).
 ##
 ##   Interface.set_actions(Interactions.to_rows(actions))   (voir player/hands.gd)
 
@@ -17,11 +19,17 @@ var world_pin: WorldPin
 var action_list: ActionList  ## la liste des actions possibles (ticket #258)
 var arms_indicator: ArmsIndicator
 var document_view: DocumentView
+var mission_order: MissionOrder  ## l'ordre de mission, touche A maintenue (ticket #334)
+var mission_note: MissionNote  ## la ligne du moment : ce qui vient de changer sur l'ordre de mission
+var _lines_seen := {}  ## lignes de l'ordre de mission déjà vues : clé -> faite
+var _lines_known := false
+var _state: GameState
 ## Écran propre (ticket #260, docs/systemes/03-interface.md) : au début d'une partie neuve, rien. Un élément n'apparaît
 ## que débloqué (par le tuto, quand il l'explique ; tout l'est une fois le tuto fait ou passé), puis seulement quand il
-## sert : le pense-bête tant qu'il y a une mission ; l'éphéméride et la fiche (budget, popularité) quelques secondes
-## quand elles changent (nouvelle journée, argent dépensé, popularité qui bouge) ou quand le carnet est ouvert.
-const HUD_IDS: Array[String] = ["ephemeride", "pense_bete", "fiche", "defi"]
+## sert : l'ordre de mission tant que A est maintenue ; la fiche (budget, popularité) quelques secondes quand elle
+## change (argent dépensé, popularité qui bouge).
+const HUD_IDS: Array[String] = ["mission", "fiche"]
+const FICHE_TOP := 22.0  ## la fiche cartonnée, en haut à droite (le pense-bête n'y est plus)
 const FLASH_TIME := 4.0  ## secondes d'affichage d'une jauge qui vient de changer
 static var unlocked := {}  ## id -> true (ce joueur, cet ordinateur)
 static var _unlock_known := false
@@ -34,8 +42,6 @@ const REPORT_HOLD := 3.0
 var _flash := {}  ## id -> secondes restantes
 var _shown := {}  ## id -> affiché (pour n'animer qu'au changement)
 var _seen_state := {}  ## dernières valeurs vues (journée, budget, popularité)
-const CARD_TOP := 281.0  ## la fiche cartonnée, sous le pense-bête…
-const STACK_GAP := 16.0  ## … et jamais dessus quand le pense-bête s'allonge (ticket #253)
 
 
 ## La liste des actions possibles (sur l'interface de cet ordinateur) : voir Interactions.to_rows.
@@ -113,6 +119,13 @@ static func show_report(json: String) -> void:
 		ui.report_view.show_report(json)
 
 
+## Une ligne en haut de l'écran : ce qui vient de changer sur l'ordre de mission (ou au carnet), voir MissionNote.
+static func mission_note_add(text: String, kind := MissionNote.MISSION) -> void:
+	var ui := _current()
+	if ui != null:
+		ui.mission_note.add(text, kind)
+
+
 ## Le défi secret du joueur de cet ordinateur (ticket #37) ; "" le cache.
 static func show_secret(text: String, done: bool) -> void:
 	var ui := _current()
@@ -128,10 +141,11 @@ static func _current() -> Interface:
 func _init() -> void:
 	name = "Interface"
 	layer = 10
-	ephemeride = Ephemeride.new()
+	ephemeride = Ephemeride.new()  # (plus à l'écran : la date et l'heure de l'ordre de mission, ticket #334)
+	ephemeride.visible = false
 	add_child(ephemeride)
-	post_it = PostIt.new()
-	post_it.process_priority = -1  # il grandit avant que la fiche se règle sur lui (sinon une image de retard)
+	post_it = PostIt.new()  # (plus à l'écran : il suit la quête pour l'ordre de mission)
+	post_it.visible = false
 	add_child(post_it)
 	gauge_card = GaugeCard.new()
 	add_child(gauge_card)
@@ -146,13 +160,17 @@ func _init() -> void:
 	# la feuille ouverte : la liste passe à gauche ; « Dans les bras », au centre : la liste s'abrège à côté (l'essai du
 	# chapitre les voyait se chevaucher sur un écran de 1152 px, ticket #286)
 	action_list.avoid = [document_view, arms_indicator]
+	mission_note = MissionNote.new()
+	add_child(mission_note)
+	mission_order = MissionOrder.new()
+	add_child(mission_order)
 	ellipse_card = EllipseCard.new()
 	add_child(ellipse_card)
 	report_view = ReportView.new()
 	add_child(report_view)
-	secret_post_it = SecretPostIt.new()
+	secret_post_it = SecretPostIt.new()  # (plus à l'écran : le défi est au dos de l'ordre de mission)
+	secret_post_it.muted = true
 	add_child(secret_post_it)
-	world_pin.avoid = [post_it, secret_post_it]  # la flèche du bord ne passe jamais sur un post-it (ticket #286)
 	var top := CanvasLayer.new()  # le carnet passe devant les bulles de dialogue
 	top.name = "Dessus"
 	top.layer = 20
@@ -168,6 +186,7 @@ func _ready() -> void:
 
 ## Branche l'affichage sur l'état de la partie (mis à jour à chaque changement).
 func bind(state: GameState) -> void:
+	_state = state
 	ephemeride.bind(state)
 	gauge_card.bind(state)
 	state.changed.connect(func() -> void: _on_state(state))
@@ -178,8 +197,6 @@ func bind(state: GameState) -> void:
 func _on_state(state: GameState) -> void:
 	var now := {"date": state.date, "budget": state.budget, "popularite": roundi(state.popularity)}
 	if not _seen_state.is_empty():
-		if now["date"] != _seen_state["date"]:
-			flash("ephemeride")
 		if now["budget"] != _seen_state["budget"] or now["popularite"] != _seen_state["popularite"]:
 			flash("fiche")
 	_seen_state = now
@@ -227,7 +244,7 @@ static func _load_unlocked() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(Controls.SETTINGS)
 	for id: String in cfg.get_value("interface", "debloque", []):
-		unlocked[id] = true
+		unlocked["mission" if id == "pense_bete" else id] = true  # (le pense-bête est devenu l'ordre de mission)
 
 
 ## Oublie l'état (tests).
@@ -251,19 +268,15 @@ func wants(id: String) -> bool:
 	if notebook != null and notebook.visible:
 		return false  # le carnet ouvert les contient tous (onglets Mission et Mairie, ticket #273)
 	match id:
-		"pense_bete":
-			return not post_it.lines_empty()
-		"ephemeride", "fiche":
+		"mission":  # tenue en main tant que la touche est maintenue (pas par-dessus une feuille ouverte)
+			return Input.is_action_pressed("mission") and not document_view.is_shown()
+		"fiche":
 			return float(_flash.get(id, 0.0)) > 0.0
 	return true
 
 
 func _node_of(id: String) -> CanvasItem:
 	match id:
-		"ephemeride":
-			return ephemeride
-		"pense_bete":
-			return post_it
 		"fiche":
 			return gauge_card
 	return null
@@ -276,8 +289,8 @@ func _update_hud(delta: float) -> void:
 			_flash.erase(id)
 	for id in HUD_IDS:
 		var want := wants(id)
-		if id == "defi":
-			secret_post_it.muted = not want  # il attend qu'on puisse le montrer
+		if id == "mission":
+			mission_order.held = want  # (elle monte et descend toute seule)
 			continue
 		var c := _node_of(id)
 		if c == null or bool(_shown.get(id, not want)) == want and c.visible == want:
@@ -302,22 +315,100 @@ func _process(delta: float) -> void:
 	if _report_hold > 0.0:
 		_report_hold = 0.0 if report_view.visible else _report_hold - delta  # (il est là : il la tient lui-même)
 	_update_hud(delta)
-	# (la fiche se gonfle quand le budget change : ce qui dépasse en haut s'ajoute à l'écart, essai du 04/12)
-	var swell := maxf(gauge_card.position.y - _visual_edge(gauge_card, false), 0.0)
-	var top := maxf(CARD_TOP, _visual_edge(post_it, true) + STACK_GAP + swell)
+	var content := mission_content()
+	mission_order.set_content(content)
+	_notice_changes(content)
+	mission_note.visible = mission_note.visible and not hud_hidden
 	var rest := UiMotion.rest_position(gauge_card)
-	if not is_equal_approx(top, rest.y):
-		UiMotion.place(gauge_card, Vector2(rest.x, top))  # (même pendant son entrée : UiMotion la remettait en place)
+	if not is_equal_approx(FICHE_TOP, rest.y):
+		UiMotion.place(gauge_card, Vector2(rest.x, FICHE_TOP))
 
 
-## Le bas (ou le haut) d'un élément tel qu'on le voit : agrandi et penché pendant son entrée (passage d'étape), il dépasse sa
-## taille de mise en page ; la fiche se règle sur ce qu'on voit (chevauchement de 28 px, essai du 04/12).
-func _visual_edge(c: Control, bottom: bool) -> float:
-	var t := c.get_transform()
-	var edge := -INF if bottom else INF
-	for corner: Vector2 in [Vector2.ZERO, Vector2(c.size.x, 0), Vector2(0, c.size.y), c.size]:
-		edge = maxf(edge, (t * corner).y) if bottom else minf(edge, (t * corner).y)
-	return edge
+## L'ordre de mission a changé : une nouvelle ligne s'annonce en haut de l'écran ; le personnage jette un œil à son
+## papier ; une ligne faite reçoit son coup de tampon (on l'entend). Pendant une cinématique, on attend la fin.
+func _notice_changes(content: Dictionary) -> void:
+	if hud_hidden or not is_unlocked("mission"):
+		return
+	var lines := {}
+	var kinds := {}
+	for key: String in ["mission", "moments"]:
+		for o: Dictionary in content.get(key, []):
+			var k := key + ":" + line_key(str(o["texte"]))
+			lines[k] = bool(o["fait"])
+			kinds[k] = [str(o["texte"]), MissionNote.MOMENT if key == "moments" else MissionNote.MISSION]
+	if _lines_known:
+		var glance := false
+		var fresh := {MissionNote.MISSION: [], MissionNote.MOMENT: []}  # les nouvelles lignes, par sorte
+		for k: String in lines:
+			if not _lines_seen.has(k) and not lines[k]:
+				(fresh[kinds[k][1]] as Array).append(kinds[k][0])
+				glance = true
+			elif _lines_seen.has(k) and lines[k] and not _lines_seen[k]:
+				Audio.play("tamponner")  # la ligne faite : le coup de tampon sur l'ordre de mission
+				glance = true
+		for kind: String in fresh:  # plusieurs lignes à la fois : une seule annonce (la première, et combien d'autres)
+			var new_lines: Array = fresh[kind]
+			if not new_lines.is_empty():
+				mission_note.add(note_text(new_lines, kind), kind)
+		if glance:
+			_glance()
+	_lines_seen = lines
+	_lines_known = true
+
+
+## L'annonce de nouvelles lignes (pur) : la première, puis combien d'autres (« …, et 3 autres moments »).
+static func note_text(new_lines: Array, kind: String) -> String:
+	var first := str(new_lines[0])
+	var more := new_lines.size() - 1
+	if more <= 0:
+		return first
+	var what := ("moment" if kind == MissionNote.MOMENT else "ligne") + ("s" if more > 1 else "")
+	return "%s, et %d autre%s %s" % [first, more, "s" if more > 1 else "", what]
+
+
+## Une ligne sans son avancement (« Convoquer le conseil (3/9) » est la même ligne que « … (4/9) »).
+static func line_key(text: String) -> String:
+	var re := RegEx.create_from_string("\\s*\\(\\d+/\\d+\\)\\s*$")
+	return re.sub(text, "")
+
+
+## Le personnage de ce joueur jette un œil à son ordre de mission (sans s'arrêter).
+func _glance() -> void:
+	for p in get_tree().get_nodes_in_group("player"):
+		if p is Player and (p as Player).is_local() and (p as Player).model != null and (p as Player).model.gesture == "":
+			(p as Player).model.play_gesture("regarder_papier")
+
+
+## Ce que porte l'ordre de mission de ce joueur (voir MissionOrder.content).
+func mission_content() -> Dictionary:
+	var objectives := []  # la mission du jour : les objectifs de l'étape en cours
+	var quests := QuestEngine.current()
+	if quests != null and not quests.quest.is_empty():
+		objectives = quests.objectives()
+	else:  # (captures et tests sans quête : ce qu'on a écrit sur le pense-bête)
+		for o: Dictionary in post_it.objectives:
+			objectives.append({"texte": o["text"], "fait": o["done"]})
+	var moments := []
+	var side := SideQuests.current()
+	if side != null:
+		var roles := SideQuests.my_roles()
+		for id: String in side.discovered:
+			if side.retired.has(id) or not SideQuests.is_moments(side.defs.get(id, {})):
+				continue
+			moments.append_array(SideQuests.entry_for(side.defs[id], side.states.get(id, {}), roles)["objectifs"])
+	var who := {"roles": SideQuests.my_roles()}
+	var roster := Roster.current()
+	if roster != null and is_inside_tree():
+		var me := roster.member(multiplayer.get_unique_id())
+		who["prenom"] = str(me.get("prenom", ""))
+		if me.is_empty():
+			who["roles"] = SideQuests.my_roles()
+	var when := {}
+	if _state != null:
+		when = {"jour": "%s %s" % [_state.weekday_name().capitalize(), ephemeride.day_text + " " + _state.month_name()],
+			"heure": Ambiance.format_hour(_state.hour), "guichet": ephemeride.counter_text}
+	var secret := {"texte": secret_post_it.text, "fait": secret_post_it.done} if secret_post_it._active else {}
+	return MissionOrder.content(objectives, moments, who, when, secret)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -329,17 +420,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			post_it.check_next()
 
 
-## Le post-it se colle quand l'interface apparaît (il arrive un peu grand et penché, puis se plaque).
+## L'interface rangée (cinématique, menu) : le carnet se ferme.
 func _on_visibility_changed() -> void:
 	if not visible and notebook != null:
 		notebook.visible = false
-	if not visible or not is_inside_tree():
-		return
-	post_it.scale = Vector2(1.18, 1.18)
-	post_it.modulate.a = 0.0
-	var rest := post_it.rotation
-	post_it.rotation = rest + deg_to_rad(6.0)
-	var t := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_property(post_it, "scale", Vector2.ONE, 0.35)
-	t.tween_property(post_it, "rotation", rest, 0.35)
-	t.tween_property(post_it, "modulate:a", 1.0, 0.15)
+

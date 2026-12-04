@@ -157,6 +157,14 @@ def _moment(v):
                        for at, f, d in notes])
 
 
+@sound("papier", bus="Interface", db=-9.0, variants=3, pitch=0.05)
+def _papier(v):
+    """L'ordre de mission qu'on sort de sa poche (ticket #334) : un froissement court, puis la feuille qui se déplie."""
+    rustle = paper(0.16, 80, 3200) * env(0.16, 0.005, 0.12) * 0.7
+    unfold = paper(0.22, 45, 2000 + v * 150) * env(0.22, 0.02, 0.16)
+    return place(0.42, [(0.0, rustle), (0.13, unfold)])
+
+
 @sound("coche", bus="Interface", db=-10.0, variants=3, pitch=0.04)
 def _coche(v):
     """Le pense-bête qu'on raye : un trait de crayon."""

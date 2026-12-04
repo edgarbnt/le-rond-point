@@ -14,7 +14,7 @@
 |---|---|
 | **Dernière mise à jour** | 04/12/2026 |
 | **Palier en cours** | **Refonte qualité** (décision de l'auteur du 02/12/2026) : grands chantiers Q1 à Q7, voir [`systemes/README.md`](systemes/README.md). L'échéance du 06/12 est abandonnée. |
-| **Prochaine action** | Q1 à Q5 faits (build à jouer par l'auteur). **Q5a · La nouvelle image** en cours : les proportions (#312) et la charte de l'image, « notre patte » (#331, `direction-artistique.md`) faites. Ensuite l'interface v2, « tout dans le monde » (décision de l'auteur du 04/12, `systemes/03-interface.md`) : l'ordre de mission (#334), la pastille de touche (#335), le rattrapage (#336), le joueur distrait et le build de la première étape (#337) ; puis le générateur de personnages (#313). Puis Q5b · Personnages vivants, avec les petites scènes (#332). |
+| **Prochaine action** | Q1 à Q5 faits (build à jouer par l'auteur). **Q5a · La nouvelle image** en cours : les proportions (#312) et la charte de l'image, « notre patte » (#331, `direction-artistique.md`) faites. L'interface v2, « tout dans le monde » (décision de l'auteur du 04/12, `systemes/03-interface.md`) : l'ordre de mission (#334) fait ; ensuite la pastille de touche (#335), le rattrapage (#336), le joueur distrait et le build de la première étape (#337) ; puis le générateur de personnages (#313). Puis Q5b · Personnages vivants, avec les petites scènes (#332). |
 | **Version du jeu** | 0.2.0 |
 | **État des tests** | 439 tests automatiques + test de coop + parties scriptées (chapitre 1 à 2) + audit d'interface + joueur virtuel sur tout le chapitre (fini en 15 min environ, au plus 47 s sans progrès, 0 défaut d'interface ; en CI) : tout passe |
 

@@ -12,6 +12,7 @@ const KEYS := {
 	"throw": [KEY_R],  ## maintenir pour viser, relâcher pour lancer
 	"examine": [KEY_V],  ## regarder de près le document du dessus de la pile (ticket #59)
 	"use": [KEY_T],  ## utiliser l'outil tenu : tamponner (ticket #31)
+	"mission": [KEY_Q],  ## maintenir : relire son ordre de mission (A en AZERTY, ticket #334)
 	"carnet": [KEY_TAB, KEY_J],  ## le carnet du maire : carte, mission, mairie, habitants (tickets #127, #273)  ## le carnet : quêtes et habitants (ticket #127)
 	"emote_applaudir": [KEY_1],  ## émotes (ticket #36)
 	"emote_raler": [KEY_2],
@@ -136,6 +137,7 @@ func _enter_tree() -> void:
 	var rb := InputEventJoypadButton.new()
 	rb.button_index = JOY_BUTTON_RIGHT_SHOULDER
 	InputMap.action_add_event("throw", rb)
+	_pad_button("mission", JOY_BUTTON_LEFT_SHOULDER)  # maintenir : l'ordre de mission (ticket #334)
 	# menus à la manette : le moteur ne branche pas de bouton sur ui_accept / ui_cancel
 	_pad_button("ui_accept", JOY_BUTTON_A)
 	_pad_button("ui_cancel", JOY_BUTTON_B)

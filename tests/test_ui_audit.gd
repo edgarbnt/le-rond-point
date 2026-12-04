@@ -154,7 +154,6 @@ func test_interface_et_bulles_sans_chevauchement() -> String:
 	root.free()
 	if bubbles.size() != wants.size():
 		return "%d bulles vues sur %d : %s" % [bubbles.size(), wants.size(), names]
-	for n in ["Interface/PostIt", "Notifications/Notification"]:
-		if not names.has(n):
-			return "%s absent des éléments vus : %s" % [n, names]
+	if not names.has("Notifications/Notification") or not names.any(func(n: String) -> bool: return n.begins_with("Interface/")):
+		return "la notification et l'interface parmi les éléments vus : %s" % [names]
 	return "" if (r["defauts"] as Array).is_empty() else Audit.report_text(r)

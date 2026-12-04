@@ -80,8 +80,7 @@ func _go(i: int) -> void:
 	Log.info("tutoriel", "Étape : %s" % step().get("id", ""))
 	if str(step().get("ui", "")) != "":
 		Interface.unlock(str(step()["ui"]))  # l'élément arrive à l'écran quand on l'explique (ticket #260)
-	if str(step().get("ui", "")) == "carnet":  # le carnet montre la date, le budget et la popularité (ticket #261)
-		Interface.unlock("ephemeride")
+	if str(step().get("ui", "")) == "carnet":  # le carnet montre le budget et la popularité (ticket #261)
 		Interface.unlock("fiche")
 	_card.queue_redraw()
 
@@ -172,6 +171,9 @@ func done_now(kind: String, me: Player) -> bool:
 		"carnet":
 			var ui := get_tree().get_first_node_in_group("interface") as Interface
 			return ui != null and ui.notebook != null and ui.notebook.visible
+		"mission":  # l'ordre de mission relu (touche maintenue jusqu'à ce que la feuille soit en main, ticket #334)
+			var ui := get_tree().get_first_node_in_group("interface") as Interface
+			return ui != null and ui.mission_order.is_up()
 	return false
 
 
@@ -259,13 +261,12 @@ func _ui_rect(kind: String) -> Rect2:
 	var ui := get_tree().get_first_node_in_group("interface") as Interface
 	if ui == null:
 		return Rect2()
-	var c: Control = null
 	match kind:
-		"ephemeride": c = ui.ephemeride
-		"pense_bete": c = ui.post_it
-		"fiche": c = ui.gauge_card
-		"defi": c = ui.secret_post_it
-	return c.get_global_rect() if c != null and c.visible else Rect2()
+		"mission":  # la feuille tenue en main (rien tant que la touche n'est pas maintenue)
+			return ui.mission_order.sheet_rect() if ui.mission_order.is_up() else Rect2()
+		"fiche":
+			return ui.gauge_card.get_global_rect() if ui.gauge_card.visible else Rect2()
+	return Rect2()
 
 
 ## Le voile (pur) : quatre rectangles qui couvrent l'écran sauf le trou.

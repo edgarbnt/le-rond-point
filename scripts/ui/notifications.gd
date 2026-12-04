@@ -77,7 +77,14 @@ func blocked() -> bool:
 	for v in get_tree().get_nodes_in_group(FULL_VIEWS):
 		if v is CanvasItem and (v as CanvasItem).is_visible_in_tree():
 			return true
+		if v.has_method("holds_top") and bool(v.call("holds_top")):
+			return true  # la ligne du moment (MissionNote) a la place, même avant d'entrer
 	return false
+
+
+## Une notification est-elle à l'écran (entrée, affichée ou en train de sortir) ?
+func showing() -> bool:
+	return _tag.visible and _tag.modulate.a > 0.0
 
 
 func _process(delta: float) -> void:
