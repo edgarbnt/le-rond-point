@@ -165,6 +165,17 @@ func _holders(k: String) -> Dictionary:
 	return _state[k][2] if _state.has(k) else {}
 
 
+## Où la carte mène pour cette charge (ticket #311) : la charge elle-même tant que personne ne la porte, sa
+## destination dès qu'on la porte.
+func target_of(quest_id: String, charge: Dictionary) -> Vector3:
+	var k := "%s:charge:%s" % [quest_id, charge.get("id", "")]
+	if not _holders(k).is_empty():
+		var to: Array = charge.get("destination", [0, 0])
+		return Vector3(float(to[0]), 0.0, float(to[1]))
+	var at: Vector3 = _pose(k, charge)[0]
+	return Vector3(at.x, 0.0, at.z)
+
+
 ## [position, angle] de la charge, telle que connue ici.
 func _pose(k: String, c: Dictionary) -> Array:
 	if is_multiplayer_authority() and loads.has(k):

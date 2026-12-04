@@ -17,6 +17,8 @@
   dernière) : sur une marque faite, un seul objet compte comme posé (`placed_on`, testé) ; le chrono de la feuille
   pour convaincre va par conseiller (deux feuilles à égale distance le remettaient à zéro) ; une feuille hors
   d'atteinte, 30 s au lieu de 45.
+- Côté jeu : une charge à porter (le tronc de la VC 3) n'avait aucune cible sur la carte ; l'épingle mène
+  maintenant à la charge, puis à sa destination quand on la porte (`QuestTargets`, `HeavyLoads.target_of`, testé).
 
 ## 04/12/2026 · Le carrefour vivant (ticket #287)
 
