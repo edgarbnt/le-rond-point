@@ -18,8 +18,25 @@
 - Nouvelle demande de l'auteur : bien plus de détails et des **petites scènes** de 2 s sans changement de caméra
   (tendre le projet à un habitant…). Section « Les petites scènes » dans `12-personnages-vivants.md`, ticket #332
   (Q5b).
-- Maquettes de l'interface présentées à l'auteur (inventaire, trois pistes, trois façons d'expliquer les moments) ;
-  on attend son choix avant de toucher au visuel de l'interface.
+- Maquettes de l'interface présentées à l'auteur (inventaire, trois pistes, trois façons d'expliquer les moments).
+  **Décision de l'auteur : piste C, « tout dans le monde »**, avec trois filets pour ne jamais perdre le fil : le
+  monde dit, le papier retient (l'ordre de mission, touche A maintenue), le jeu rattrape (aide graduée de 4 s à
+  2 min). `03-interface.md` gagne sa « Version 2 » ; tickets #334 à #337, avec un « joueur distrait » en CI et un
+  build de la première étape pour l'auteur.
+
+## 04/12/2026 · Le monde à la taille des grosses têtes (ticket #312, Q5a commence)
+
+- Une table unique des cotes (`scripts/core/proportions.gd`), relue par le kit Blender (`COTES`) : personnage 1,30 m
+  (tête 0,51 m), main à 0,45 m, table et guichet à 0,55 m, meuble bas à 0,66 m, assise à 0,30 m, porte 1,9 × 0,95 m
+  (deux battants : 1,9 m), marche 0,12 m, papiers ×1,2.
+- Meubles du kit refaits sur la table (comptoir, bureaux, table du conseil, bancs, chaises, boîtes aux lettres, table
+  de bistrot) ; un seul constructeur de meuble à plateau dans le village (collision, modèle et surface à la même cote) ;
+  portes de la mairie, de l'église, des commerces, des maisons, du clocher et de la cabane aux cotes.
+- Le personnage actuel passe aux grosses têtes en attendant #313 (hauteur et tête tirées de la table, bras plus
+  courts) ; la pile se tient bras tendus, devant le visage.
+- Les objets de départ se posent sur la surface sous eux (plus de hauteur écrite dans `data/objets.json`).
+- Tests : `test_proportions` (le kit lit la table, chaque meuble, chaque porte et un chemin jusque dans chaque
+  bâtiment, les mains, les objets posés) ; il a trouvé le meuble du courrier dont la surface dépassait de 2 cm.
 
 ## 04/12/2026 · Un moment fort par rôle, à chaque étape (ticket #295)
 

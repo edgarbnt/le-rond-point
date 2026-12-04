@@ -19,7 +19,8 @@ func test_chaque_objet_des_donnees_se_cree() -> String:
 	if list.size() < 10:
 		return "seulement %d objets dans data/objets.json" % list.size()
 	var ids := {}
-	for d: Dictionary in list:
+	for raw: Dictionary in list:
+		var d: Dictionary = PropsScript.placed(raw, null)  # (posé sur le sol : sans village)
 		var p: Node = PropsScript.make_prop(d)
 		tree.root.add_child(p)
 		var msg := ""

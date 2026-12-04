@@ -12,10 +12,10 @@ const DEFAULT_FAMILY := "kraft"
 
 ## Boîte de collision de chaque type d'objet (mètres).
 const SIZES := {
-	"chemise": Vector3(0.38, 0.04, 0.29),
+	"chemise": Vector3(0.38 * Proportions.PAPER, 0.04, 0.29 * Proportions.PAPER),  ## (agrandie : Proportions.PAPER)
 	"tampon": Vector3(0.12, 0.16, 0.08),
 	"stylo": Vector3(0.24, 0.03, 0.03),
-	"chaise": Vector3(0.5, 0.5, 0.5),  ## pied et assise ; le dossier dépasse (sans collision)
+	"chaise": Vector3(0.5, Proportions.SEAT, 0.5),  ## pied et assise, jusqu'au dessus de l'assise ; le dossier dépasse (sans collision)
 	"boule": Vector3(0.16, 0.16, 0.16),  ## diamètre (une sphère)
 	"cochonnet": Vector3(0.07, 0.07, 0.07),
 	"boulette": Vector3(0.11, 0.11, 0.11),
@@ -29,7 +29,7 @@ const SIZES := {
 }
 const MASSES := {"chemise": 0.4, "tampon": 0.35, "stylo": 0.05, "chaise": 8.0, "boule": 0.7, "cochonnet": 0.05,
 	"boulette": 0.02, "tuyau": 0.6, "echelle": 4.0, "chat": 3.5, "cone": 1.2, "bordure": 5.0, "fleurs": 3.0, "poule": 2.0}
-const SEAT_HEIGHT := 0.48  ## dessus de l'assise, depuis le sol
+const SEAT_HEIGHT := Proportions.SEAT  ## dessus de l'assise, depuis le sol
 
 
 static func size(kind: String) -> Vector3:
@@ -142,7 +142,7 @@ static func _build_folder(root: Node3D, family: String) -> void:
 	var picto := MeshInstance3D.new()
 	picto.name = "Pictogramme"
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.25, 0.25 * FolderArt.VIEW.y / FolderArt.VIEW.x)  # environ les deux tiers de la chemise : lisible de loin
+	quad.size = Vector2(0.25, 0.25 * FolderArt.VIEW.y / FolderArt.VIEW.x) * Proportions.PAPER  # environ les deux tiers de la chemise : lisible de loin
 	picto.mesh = quad
 	picto.rotation.x = -PI / 2.0  # à plat sur le dessus, lisible depuis la caméra
 	picto.position = Vector3(0, s.y / 2.0 + 0.002, 0.01)

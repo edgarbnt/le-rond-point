@@ -16,7 +16,7 @@ signal knocked(peer: int)  ## (hôte) un joueur renversé par une chaise
 const DATA_PATH := "res://data/objets.json"
 const PICK_REACH := 0.75  ## portée pour prendre : autour d'un point juste devant le joueur
 const PICK_AHEAD := 0.35
-const PICK_HEIGHT := 1.35  ## on prend sur une table ou un comptoir, pas sur une armoire
+const PICK_HEIGHT := Proportions.CHARACTER_HEIGHT + 0.05  ## on prend sur une table ou un comptoir, pas sur une armoire
 const HOST_TOLERANCE := 1.2  ## marge de l'hôte sur la portée (le joueur a pu bouger pendant l'envoi)
 const DROP_AHEAD := 0.6
 const DROP_HEIGHT := 0.25
@@ -24,7 +24,7 @@ const DROP_REACH_MORE := 0.7  ## une table qui commence jusqu'à 70 cm plus loin
 const SURFACE_MIN := 0.5  ## (au-dessus des pieds du joueur) un meuble (table, comptoir, bureau), pas le sol
 const CATCH_RADIUS := 0.6  ## un objet lancé qui passe à moins de 60 cm d'un joueur est attrapé (avant de rebondir sur son corps, à 46 cm)
 const CATCH_LOW := 0.15  ## hauteur du torse : des genoux…
-const CATCH_HIGH := 1.25  ## …à un peu au-dessus de la tête
+const CATCH_HIGH := Proportions.CHARACTER_HEIGHT - 0.05  ## …à un peu au-dessus de la tête
 const SELF_CATCH_DELAY := 0.5  ## on ne rattrape pas ce qu'on vient de lancer
 const THROW_AHEAD := 0.25  ## l'objet part un peu devant la main ou la pile (pas dans son propre corps)
 
@@ -65,12 +65,32 @@ func spawn_all() -> void:
 	if count() > 0:
 		return
 	var list := load_data()
+	var village := get_tree().get_first_node_in_group("village") as Village
 	for d: Dictionary in list:
-		spawner.spawn(d)
+		spawner.spawn(placed(d, village))
 	Log.info("objets", "%d objets posés dans le village" % list.size())
 
 
-## Les objets de départ : [{id, type, famille, position: [x, y, z], angle}] (angle en degrés autour de la verticale).
+## Un objet de départ posé sur sa surface (ticket #312) : sa position [x, z] devient [x, y, z], y le dessus de la
+## surface de pose sous lui (Village.surface_top : table, comptoir, plancher, sol), plus son rang dans la pile
+## (« pile » : 0 posé dessus, 1 sur le premier…). Les cotes du mobilier ne sont écrites qu'une fois (Proportions).
+static func placed(d: Dictionary, village: Village) -> Dictionary:
+	var pos: Array = d.get("position", [0, 0])
+	if pos.size() != 2:
+		return d
+	var x := float(pos[0])
+	var z := float(pos[1])
+	var h := PropModels.size(str(d.get("type", "chemise"))).y
+	var top := village.surface_top(x, z) if village != null else 0.0
+	var out := d.duplicate()
+	out["position"] = [x, top + int(d.get("pile", 0)) * (h + STACK_GAP) + h / 2.0 + STACK_GAP, z]
+	return out
+
+
+const STACK_GAP := 0.003  ## jeu entre deux objets empilés (ils ne s'interpénètrent pas)
+
+
+## Les objets de départ : [{id, type, famille, position: [x, z], pile, angle}] (angle en degrés autour de la verticale).
 static func load_data(path := DATA_PATH) -> Array:
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not d is Dictionary or not (d as Dictionary).get("objets") is Array:

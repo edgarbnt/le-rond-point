@@ -113,8 +113,10 @@ Une seule table (`scripts/core/proportions.gd`, ticket #312) pour le jeu et le k
 
 ### 3.10 Interface
 
-- **À repenser avec l'auteur** avant tout changement de visuel. Maquettes du 04/12/2026 : inventaire, trois pistes
-  (papiers du bureau, en volume, tout dans le monde), l'explication des moments.
+- **Décision de l'auteur (04/12/2026), après les maquettes : piste C, « tout dans le monde »**, avec ses filets : le
+  monde dit, le papier retient (l'ordre de mission, touche A maintenue), le jeu rattrape (aide graduée). Les papiers
+  de la piste A pour l'ordre de mission et le carnet ; la pastille de touche de la piste B pour les actions.
+  Détail : `systemes/03-interface.md`, « Version 2 ».
 - Ce qui ne change pas : un écran propre (`systemes/03-interface.md`), rien qui n'apparaisse d'un coup, rien qui se
   chevauche ; **rien qui fasse « application web »** (pas de cadre à liseré, pas de bouton plat d'application).
 - Le monde parle d'abord (habitants, cloche, beffroi, panneaux) ; ce qui reste à l'écran est un vrai objet du jeu.
@@ -174,5 +176,4 @@ près.
 ## 7. Questions ouvertes
 
 - Ce que « notre patte » contient d'autre : une façon de bouger, un ton, une couleur fétiche (l'auteur y réfléchit).
-- L'interface : la piste retenue après les maquettes.
 - Le degré d'usure du village : propret ou un peu vécu (mousse, traces d'humidité).
