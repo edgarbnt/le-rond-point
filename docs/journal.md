@@ -40,6 +40,9 @@
     à 2,2 m, à l'habitant qu'on regarde (et non au plus proche : Monique cachait Gérard), jamais à travers un mur ;
     l'ordinateur est contre la façade. Test d'expérience : chaque habitant posté a une place atteignable d'où lui
     parler (`test_talk_reach`).
+  - une bulle mordait de 6 px sur la fiche cartonnée qui glissait (lue une image trop tôt) : les bulles gardent 8 px
+    autour de l'interface ; enfermé derrière Gérard rassis, on se faufile aussi à côté de celui à qui l'on parlerait
+    (après 3,75 s de poussée).
 - Ce qui compte comme progrès dans l'essai : l'étape et ses compteurs, les avis des habitants, les sujets de
   conversation vus et les promesses. Résultat (graine 1) : chapitre fini en 843 s, au plus 99 s sans progrès.
 - Le joueur virtuel lui-même : marche limitée à une minute vers une cible, places libres autour d'une table, plus de
