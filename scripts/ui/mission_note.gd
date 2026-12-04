@@ -35,12 +35,23 @@ func _init() -> void:
 	anchor_right = 0.5
 
 
+## Elle partage le haut de l'écran avec les notifications : tant qu'elle a quelque chose à dire, elles se rangent et
+## attendent (Notifications.blocked), et elle attend qu'elles soient parties pour entrer.
+func _ready() -> void:
+	add_to_group(Notifications.FULL_VIEWS)
+
+
+## Le haut de l'écran lui revient : une ligne affichée ou en attente.
+func holds_top() -> bool:
+	return text != "" or not queue.is_empty()
+
+
 ## Une ligne de plus (si elle n'est pas déjà affichée ou en attente).
 func add(line: String, line_kind := MISSION) -> void:
 	if line == text or queue.any(func(q: Dictionary) -> bool: return q["text"] == line):
 		return
 	queue.append({"text": line, "kind": line_kind})
-	if text == "":
+	if text == "" and not _top_busy():
 		_next()
 
 
@@ -73,12 +84,24 @@ func _next() -> void:
 	queue_redraw()
 
 
+## Une feuille ouverte (document, bilan, ordre de mission) ou une notification encore là : la ligne attend.
+func _top_busy() -> bool:
+	if not is_inside_tree():
+		return false
+	for v in get_tree().get_nodes_in_group(Notifications.FULL_VIEWS):
+		if v != self and v is CanvasItem and (v as CanvasItem).is_visible_in_tree():
+			return true
+	var n := get_tree().get_first_node_in_group("notifications") as Notifications
+	return n != null and n.showing()
+
+
 func _process(delta: float) -> void:
 	if text == "":
+		if not queue.is_empty() and not _top_busy():
+			_next()
 		return
-	for v in get_tree().get_nodes_in_group(Notifications.FULL_VIEWS):
-		if v is CanvasItem and (v as CanvasItem).is_visible_in_tree():
-			return  # une feuille ouverte (document, bilan, ordre de mission) : la ligne attend
+	if _top_busy():
+		return
 	_left -= delta
 	if _left <= 0.0:
 		_next()

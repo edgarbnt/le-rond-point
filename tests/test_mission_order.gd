@@ -5,6 +5,7 @@ extends RefCounted
 const UI := preload("res://scripts/ui/interface.gd")
 const GS := preload("res://scripts/core/game_state.gd")
 const OrderScript := preload("res://scripts/ui/mission_order.gd")
+const NotesScript := preload("res://scripts/ui/notifications.gd")
 
 var tree: SceneTree
 
@@ -157,3 +158,36 @@ func test_plusieurs_lignes_une_seule_annonce() -> String:
 	if two != "Convoquer le conseil, et 1 autre ligne":
 		return "deux lignes : « %s »" % two
 	return "" if UI.note_text(["Seule"], MissionNote.MISSION) == "Seule" else "une ligne : telle quelle"
+
+
+## La ligne du moment et les notifications partagent le haut de l'écran : jamais ensemble. La ligne passe d'abord, la
+## notification interrompue se range et revient après elle.
+func test_la_ligne_et_les_notifications_ne_se_montrent_jamais_ensemble() -> String:
+	var p := _make()
+	var ui: CanvasLayer = p[1]
+	var notes: Notifications = NotesScript.new()
+	tree.root.add_child(notes)
+	var msg := ""
+	notes.add("Qualité de l'image : moyen", 30.0)
+	for i in 10:
+		await tree.process_frame
+	ui.mission_note.add("Glisser le projet dans les boîtes aux lettres")
+	var saw_note := false
+	for i in 60:
+		await tree.process_frame
+		var strip: bool = ui.mission_note.visible and ui.mission_note.modulate.a > 0.0
+		saw_note = saw_note or strip
+		if strip and notes.showing():
+			msg = "les deux à l'écran ensemble (image %d)" % i
+			break
+	if msg == "" and not saw_note:
+		msg = "la ligne du moment passe d'abord"
+	ui.mission_note.queue.clear()
+	ui.mission_note._next()
+	for i in 40:
+		await tree.process_frame
+	if msg == "" and notes.current != "Qualité de l'image : moyen":
+		msg = "la notification revient après la ligne (vu : « %s »)" % notes.current
+	notes.free()
+	_free(p)
+	return msg
