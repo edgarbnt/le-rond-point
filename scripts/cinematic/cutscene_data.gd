@@ -150,6 +150,20 @@ static func compile(data: Dictionary) -> Dictionary:
 	return {"shots": shots, "events": events, "length": cursor}
 
 
+## Les noms « @… » d'un modèle de scène (un groupe ou un acteur choisi à la construction : l'inauguration, #291).
+static func _placeholders(v: Variant) -> Array[String]:
+	var out: Array[String] = []
+	if v is String and (v as String).begins_with("@"):
+		out.append(v)
+	elif v is Array:
+		for x: Variant in v:
+			out.append_array(_placeholders(x))
+	elif v is Dictionary:
+		for x: Variant in (v as Dictionary).values():
+			out.append_array(_placeholders(x))
+	return out
+
+
 ## Les identifiants d'acteurs d'un fichier (les files donnent aussi leurs véhicules et conducteurs).
 static func actor_ids(data: Dictionary) -> Dictionary:
 	var ids := {}
@@ -172,6 +186,8 @@ static func validate(data: Dictionary) -> Array[String]:
 	if data.is_empty():
 		return ["fichier vide ou illisible"]
 	var ids := actor_ids(data)
+	for k: String in _placeholders(data.get("plans", [])):  # (« @boudeur » : la scène le remplace en la construisant)
+		ids[k] = "personne"
 	for a: Dictionary in data.get("acteurs", []):
 		var type := str(a.get("type", ""))
 		if not ACTOR_TYPES.has(type):
@@ -239,7 +255,8 @@ static func _check_event(e: Dictionary, ids: Dictionary, where: String) -> Array
 		errors.append(where + " : courbe inconnue « %s »" % e["courbe"])
 	var who: Array = []
 	if e.has("acteurs"):
-		who = [] if str(e["acteurs"]) == "tous" else (e["acteurs"] as Array)
+		# « tous », ou un groupe « @foule » que le constructeur de la scène remplit (l'inauguration, ticket #291)
+		who = [] if e["acteurs"] is String else (e["acteurs"] as Array)
 	elif e.has("acteur") and not e.has("replique") and not e.has("son"):
 		who = [e["acteur"]]
 	elif e.has("son") and e.has("acteur"):
