@@ -286,6 +286,8 @@ func test_les_quetes_secondaires_rapportent() -> String:
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(QuestScript.DIR.path_join(f)))
 		if not d is Dictionary or not (d as Dictionary).get("secondaire", false):
 			continue
+		if (d as Dictionary).get("moments", false):  # (les moments d'une étape ne sont pas des missions : on les vit,
+			continue  # ils comptent au bilan, test_moments)
 		var rewarded := false
 		for a: Dictionary in (d["etapes"] as Array).back().get("a_la_fin", []):
 			rewarded = rewarded or (a["type"] == "budget" and int(a["delta"]) > 0)

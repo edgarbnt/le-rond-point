@@ -36,6 +36,7 @@
     {"compteur": "lancers", "nom": "Bras armé de la République", "condition": "A lancé {n} choses qui ne devaient pas l'être"},
     {"compteur": "tampon_documents", "nom": "Main de fer, encre bleue", "condition": "A tamponné {n} documents"},
     {"compteur": "piles_tombees", "nom": "Architecte des piles", "condition": "A fait tomber {n} piles de dossiers"},
+    {"compteur": "moments", "nom": "Présent au rendez-vous", "condition": "A vécu {n} moments forts de son rôle"},
     {"compteur": "emote_applaudir", "nom": "Public idéal", "condition": "A applaudi {n} fois"},
     {"compteur": "emote_raler", "nom": "Râleur assermenté", "condition": "A râlé {n} fois, toujours à raison"},
     {"compteur": "distance_chaise", "nom": "Pilote de bureau", "condition": "A parcouru {n} m en chaise à roulettes"},

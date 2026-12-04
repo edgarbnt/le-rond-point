@@ -756,6 +756,25 @@
         "Le projet de rond-point ? On m'en a déjà parlé, merci ! Gardez-le pour les autres.",
         "Je l'ai déjà vu passer, celui-là. Allez plutôt convaincre les voisins !"
       ]
-    }
+    },
+    "moment_idee_maire": {"au_choix": true, "lignes": ["Bonjour ! Un rond-point, ça vous dirait ? … Je prends ça pour un oui.", "Merci, merci. Oui, c'est bien moi sur l'affiche. En mieux.", "Douze mains serrées, trois bébés salués, un chien qui m'a reconnu."]},
+    "moment_idee_adjoint": {"lignes": ["L'affiche tient. Elle est un peu de travers : c'est voulu, ça attire l'œil."]},
+    "moment_idee_secretaire": {"personnage": "secretaire", "lignes": ["Six feuilles, six tampons, tous droits. Je n'ai rien lu, mais c'est conforme."]},
+    "moment_idee_agent": {"au_choix": true, "lignes": ["Trente-sept voitures, deux tracteurs, un chien. Le chien ne compte pas, mais il attendait aussi.", "Quarante et une voitures en dix minutes. Dont trois fois la même : elle cherchait à se garer."]},
+    "moment_soutien_maire": {"personnage": "opposant", "lignes": ["… Bon. Je vous serre la main. Mais je garde mon avis. Et je me lave la main après."]},
+    "moment_soutien_adjoint": {"lignes": ["Douze signatures ! Dont une en double, mais c'est la même personne, deux fois convaincue."]},
+    "moment_soutien_secretaire": {"lignes": ["Classées par ordre d'humeur : les contents à gauche, les mécontents à droite, Jean-Pierre à part."]},
+    "moment_soutien_agent": {"lignes": ["Passage piéton repeint. Ne marchez pas dessus avant mardi. Ni à côté, par précaution."]},
+    "moment_conseil_maire": {"personnage": "monique", "lignes": ["La séance est ouverte ! … Monsieur le maire, c'était un marteau de cuisine, non ?"]},
+    "moment_conseil_adjoint": {"lignes": ["Point 1 : le rond-point. Point 2 : le rond-point, encore. Point 3 : questions diverses (sur le rond-point)."]},
+    "moment_conseil_secretaire": {"lignes": ["Le procès-verbal est prêt, tamponné d'avance. Il ne reste plus qu'à tenir la séance comme il est écrit."]},
+    "moment_conseil_agent": {"lignes": ["Chaises installées. Trois sont bancales : c'est la tradition, on ne touche pas."]},
+    "moment_chantier_maire": {"lignes": ["Je pose cette première pierre au nom de la commune… Elle est lourde, la commune. Quelqu'un peut tenir l'autre bout ?"]},
+    "moment_chantier_adjoint": {"au_choix": true, "lignes": ["STOP ! … ROULEZ ! … Non, pas vous, l'autre. … Bon, tout le monde STOP.", "On roule au pas, on sourit, on ne klaxonne pas l'adjoint."]},
+    "moment_chantier_secretaire": {"lignes": ["Permis de construire affiché, en trois exemplaires : un pour la palissade, un pour la pluie, un pour le vent."]},
+    "moment_chantier_agent": {"lignes": ["Elle a démarré ! Du premier coup. Enfin, du quatorzième, mais le premier comptait pour du beurre."]},
+    "moment_inauguration_adjoint": {"lignes": ["Un, deux… un, deux… Le micro marche. On l'entend jusqu'à la boulangerie. Pardon, la boulangerie."]},
+    "moment_inauguration_secretaire": {"personnage": "monique", "lignes": ["Un carton d'invitation ! Pour moi ? Je l'encadre. À côté de celui de 1987."]},
+    "moment_inauguration_agent": {"lignes": ["Rond-point balayé. Il brille. Personne n'aura le droit d'y rouler, j'espère."]}
   }
 }
