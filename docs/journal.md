@@ -29,10 +29,23 @@
     arrivent de côté ;
   - le test du pop (`test_feel`) échouait lancé seul (une seule mesure, après une première image longue) : il relève
     l'agrandissement image par image.
+  - les dons : l'épingle ne menait nulle part une fois le budget lancé (elle mène aux habitants « pour » qui n'ont pas
+    encore donné, puis à ceux qu'il reste à convaincre) ;
+  - une quête « poser » ou « accompagner » finie ne savait pas quel joueur l'avait faite (l'aide de Monique ne
+    comptait pour personne, le soutien n'arrivait jamais) ;
+  - la grille des chemins ignorait les habitants assis (cylindres) : le joueur virtuel marchait dans les conseillers ;
+    elle se recalcule toutes les 10 s, le plan du carnet ne les dessine pas ;
+  - personne ne pouvait parler aux conseillers du fond de la table (1,9 m de la place libre la plus proche, portée
+    1,8 m) et l'ordinateur de la mairie ne laissait que 67 cm pour entrer dans la salle du conseil. On parle désormais
+    à 2,2 m, à l'habitant qu'on regarde (et non au plus proche : Monique cachait Gérard), jamais à travers un mur ;
+    l'ordinateur est contre la façade. Test d'expérience : chaque habitant posté a une place atteignable d'où lui
+    parler (`test_talk_reach`).
 - Ce qui compte comme progrès dans l'essai : l'étape et ses compteurs, les avis des habitants, les sujets de
   conversation vus et les promesses. Résultat (graine 1) : chapitre fini en 843 s, au plus 99 s sans progrès.
 - Le joueur virtuel lui-même : marche limitée à une minute vers une cible, places libres autour d'une table, plus de
-  boucle de choix, il descend de l'engin après sa phase, il ne pose le projet que pour l'étape.
+  boucle de choix, il descend de l'engin après sa phase, il ne pose le projet que pour l'étape ; il suit les cases de
+  la grille en visant la plus lointaine qu'il voit, et choisit sa place à portée de voix, en vue de l'habitant.
+- La partie scriptée du chapitre (`partie-chapitre1`) fait six quêtes d'habitants, escortes et objets posés compris.
 - En suspens : le test du tampon dans `test_carry` échoue quand un test de pose passe juste avant (ordre des tests ;
   le test de pose est placé à la fin du fichier, la cause n'est pas trouvée) ; le chapitre à deux joueurs virtuels.
 - Fusion de main : la branche de Q3 (#301), puis la nouvelle image (#303).
