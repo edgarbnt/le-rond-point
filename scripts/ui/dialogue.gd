@@ -30,6 +30,9 @@ var _data: Dictionary = {}
 var _queues: Dictionary = {}  ## personnage -> répliques en attente [{header, text}]
 var _bubbles: Dictionary = {}  ## personnage -> SpeechBubble affichée
 var _linger: Dictionary = {}  ## personnage -> temps restant avant fermeture automatique
+## (un élément qui glisse, lu une image trop tôt, mordait de 6 px sur la bulle de Brigitte : la fiche cartonnée,
+## essai du chapitre en CI, 04/12 ; la bulle garde ses distances)
+const OBSTACLE_MARGIN := 8.0
 var _obstacles: Array[Rect2] = []  ## (ticket #253) l'interface au-dessus des bulles : elles l'évitent
 var _obstacles_age := INF
 var _obstacles_screen := Vector2.ZERO
@@ -371,7 +374,9 @@ func _arrange(delta: float) -> void:
 	var screen := get_viewport().get_visible_rect().size
 	_obstacles_age += delta
 	if not shown.is_empty() and (_obstacles_age >= OBSTACLES_EVERY or screen != _obstacles_screen):
-		_obstacles = UiAudit.obstacles(get_viewport(), layer)
+		_obstacles.clear()
+		for o: Rect2 in UiAudit.obstacles(get_viewport(), layer):
+			_obstacles.append(o.grow(OBSTACLE_MARGIN))
 		_obstacles_age = 0.0
 		_obstacles_screen = screen
 	var at := resolve(rects, screen, _obstacles)
