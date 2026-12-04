@@ -216,7 +216,7 @@ func _draw_map(area: Rect2) -> void:
 	draw_line(a, b, road, rw)
 	draw_line(map_point(Vector3(Village.ROAD_X, 0, -MAP_HALF), area), map_point(Vector3(Village.ROAD_X, 0, MAP_HALF), area), road, rw)
 	if _plan == null:
-		var nav := NavGrid.for_root(village)
+		var nav := NavGrid.build(village, false)  # (sans les habitants : un plan, pas une photo)
 		_plan = ImageTexture.create_from_image(nav.plan_image(PLAN_INK))
 	var plan_rect := Rect2(map_point(Vector3(-NavGrid.HALF, 0, -NavGrid.HALF), area), Vector2.ZERO)
 	plan_rect.end = map_point(Vector3(NavGrid.HALF, 0, NavGrid.HALF), area)

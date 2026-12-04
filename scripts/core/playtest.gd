@@ -267,10 +267,9 @@ func _walk(at: Vector3) -> void:
 ## La direction à suivre : vers le prochain point du chemin (recalculé si la cible bouge ou s'il est bloqué).
 func _route_dir(at: Vector3, dist: float) -> Vector3:
 	var flat := Vector3(at.x - player.global_position.x, 0, at.z - player.global_position.z)
-	if _nav == null:
-		var village := get_tree().get_first_node_in_group("village")
-		if village != null:
-			_nav = NavGrid.for_root(village)
+	var village := get_tree().get_first_node_in_group("village")
+	if village != null:
+		_nav = NavGrid.for_root(village)  # (recalculée de temps en temps : les habitants changent de place)
 	if _nav == null or dist < 1.0:
 		return flat.normalized()
 	if _route_to == Vector3.INF or _route_to.distance_to(at) > 0.6 or _route.is_empty() or _since_closer > 1.5:

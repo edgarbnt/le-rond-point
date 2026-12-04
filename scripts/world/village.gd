@@ -227,8 +227,8 @@ func npc(role: String, pos: Vector3, rot_y: float, body: Color, hair := Color("5
 
 
 ## Un habitant qui marche a un corps qui le suit : on le bouscule, on ne le traverse plus (le joueur entrait dans
-## M. Calculo et ne pouvait plus lui donner le projet, film du joueur virtuel du 03/12). Un cylindre : la grille des
-## chemins (NavGrid, des boîtes fixes) ne le compte pas comme un mur.
+## M. Calculo et ne pouvait plus lui donner le projet, film du joueur virtuel du 03/12). La grille des chemins
+## (NavGrid, recalculée toutes les 10 s) le compte là où il se tient ; le plan du carnet, non.
 func _walker_body(p: PersonModel) -> void:
 	var body := AnimatableBody3D.new()
 	body.name = "Corps"

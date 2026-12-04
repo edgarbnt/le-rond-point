@@ -19,13 +19,18 @@ var size := 0
 
 static var _shared: NavGrid
 static var _shared_root: Node
+static var _built_at := 0
+const REFRESH := 10.0
 
 
-## La grille du village, calculée une fois et partagée (joueur virtuel, carte du carnet).
+## La grille du village, partagée (joueur virtuel, carte du carnet, épingle) ; recalculée toutes les REFRESH secondes
+## au plus : les habitants immobiles changent de place au fil de la journée (conseillers assis, invités d'un mariage).
 static func for_root(root: Node) -> NavGrid:
-	if _shared == null or not is_instance_valid(_shared_root) or _shared_root != root:
+	var now := Time.get_ticks_msec()
+	if _shared == null or not is_instance_valid(_shared_root) or _shared_root != root or now - _built_at > REFRESH * 1000.0:
 		_shared = build(root)
 		_shared_root = root
+		_built_at = now
 	return _shared
 
 
@@ -39,8 +44,9 @@ func plan_image(ink: Color) -> Image:
 	return img
 
 
-## La grille d'un nœud (le village) : tous ses StaticBody3D à formes de boîte.
-static func build(root: Node) -> NavGrid:
+## La grille d'un nœud (le village) : tous ses StaticBody3D (boîtes ; cylindres, capsules et sphères comptés en carré).
+## `people` faux : sans les habitants (obstacle_pnj), pour le plan de la carte du carnet.
+static func build(root: Node, people := true) -> NavGrid:
 	var nav := NavGrid.new()
 	nav.size = int(ceil(HALF * 2.0 / CELL))
 	nav.grid.region = Rect2i(0, 0, nav.size, nav.size)
@@ -49,14 +55,34 @@ static func build(root: Node) -> NavGrid:
 	nav.grid.update()
 	var count := 0
 	for body in root.find_children("*", "StaticBody3D", true, false):
+		if not people and (body as Node).is_in_group("obstacle_pnj"):
+			continue
 		for shape_node in (body as Node).find_children("*", "CollisionShape3D", true, false):
 			var cs := shape_node as CollisionShape3D
-			var box := cs.shape as BoxShape3D
-			if box == null or cs.disabled:
+			if cs.disabled or cs.shape == null:
 				continue
-			count += nav._block(cs.global_transform, box.size)
+			var size := _footprint(cs.shape)
+			if size != Vector3.ZERO:
+				count += nav._block(cs.global_transform, size)
 	Log.info("chemins", "Grille des chemins : %d × %d cases, %d obstacles" % [nav.size, nav.size, count])
 	return nav
+
+
+## L'encombrement (boîte) d'une forme : une boîte telle quelle ; un cylindre, une capsule (les habitants immobiles),
+## une sphère : le carré de leur rayon. Vecteur nul : forme ignorée.
+static func _footprint(shape: Shape3D) -> Vector3:
+	if shape is BoxShape3D:
+		return (shape as BoxShape3D).size
+	if shape is CylinderShape3D:
+		var c := shape as CylinderShape3D
+		return Vector3(c.radius * 2.0, c.height, c.radius * 2.0)
+	if shape is CapsuleShape3D:
+		var k := shape as CapsuleShape3D
+		return Vector3(k.radius * 2.0, k.height, k.radius * 2.0)
+	if shape is SphereShape3D:
+		var r := (shape as SphereShape3D).radius
+		return Vector3(r, r, r) * 2.0
+	return Vector3.ZERO
 
 
 ## Bouche les cases couvertes par une boîte (transformée), élargie de BODY. Renvoie 1 si elle gêne, 0 sinon.

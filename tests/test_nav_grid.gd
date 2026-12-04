@@ -42,3 +42,29 @@ func test_la_ligne_droite_a_travers_un_mur_est_refusee() -> String:
 				msg = "le chemin passe par une case bouchée en (%.2f ; %.2f)" % [p.x, p.z]
 	root.free()
 	return msg
+
+
+## Un habitant immobile (un corps en cylindre) bouche le chemin ; le plan du carnet, lui, ne le dessine pas (le joueur
+## virtuel passait à travers les conseillers assis, CI du 04/12).
+func test_un_habitant_immobile_bouche_le_chemin_pas_le_plan() -> String:
+	var root := Node3D.new()
+	tree.root.add_child(root)
+	var body := AnimatableBody3D.new()
+	body.add_to_group("obstacle_pnj")
+	var cs := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = 0.24
+	cyl.height = 1.4
+	cs.shape = cyl
+	cs.position.y = 0.7
+	body.add_child(cs)
+	body.position = Vector3(1, 0, 1)
+	root.add_child(body)
+	await tree.process_frame
+	var msg := ""
+	if NavScript.build(root).is_free(Vector3(1, 0, 1)):
+		msg = "l'habitant devrait boucher sa case"
+	elif not NavScript.build(root, false).is_free(Vector3(1, 0, 1)):
+		msg = "le plan sans habitants ne devrait pas le dessiner"
+	root.free()
+	return msg
