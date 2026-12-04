@@ -10,16 +10,24 @@
 - Tout est construit par le code, dans Blender (module Python), avec la chaîne des maquettes de référence :
   - `tools/da/apparences.json` : les personnages **en données** (couleurs, morphologie, coiffure, couvre-chef, signe,
     touche de couleur, expression habituelle) ; prototype de `data/apparences.json` pour #313 ;
-  - `tools/da/personnages.py` : le **générateur prototype** (volumes fondus en métaballes, convertis en maillage), les
-    visages à expressions, les **tirages** d'un habitant type, et les **contrôles du kit** ;
+  - `tools/da/tete.py` : la **fabrique des personnages** (`../../systemes/14-fabrique-des-personnages.md`, choisie par
+    l'auteur après l'essai sur le maire, [essai-tete-maire.png](essai-tete-maire.png)) : la tête est une seule forme
+    sculptée (nez, oreilles, orbites, bouche) ; cheveux, sourcils, moustache, barbe, écharpe et gilet sont des zones
+    de peau ou de buste épaissies, collées à elles ; les humeurs règlent la même forme ;
+  - `tools/da/personnages.py` : le corps, les objets tenus, les **tirages** d'un habitant type, et les **contrôles du
+    kit** ;
   - `tools/da/lieux.py` : la mairie à beffroi et la Grand-Place (reprises des maquettes), le carrefour, les signatures ;
   - `tools/da/planches.py` : les rendus (Cycles, processeur) ; `tools/da/assembler.py` : la mise en page, chaque
     planche à côté de sa maquette de référence.
 - **Aux cotes de la table** (`scripts/core/proportions.gd`) : chaque personnage fait 1,30 m cheveux compris, sa tête
   0,51 m du menton au haut des cheveux, la main au repos tombe à 0,45 m ; les portes font 1,9 × 0,95 m (la mairie :
   deux battants de 1,9 m), les marches 0,12 m, les assises 0,30 m, les tables 0,55 m.
-- **Contrôles du kit** sur les douze personnages : cotes, pied au sol, maillages fermés, aucune face retournée.
-  Rapport : [`controles.txt`](controles.txt) (tout passe).
+- **Contrôles du kit** sur les douze personnages : cotes, pied au sol, maillages fermés, aucune face retournée, et
+  **rien ne flotte** (chaque pièce touche le corps de proche en proche, à 4 mm près). Rapport :
+  [`controles.txt`](controles.txt) (tout passe).
+- **Rien ne flotte dans le décor non plus** : chaque pièce des lieux touche le sol ou une chose qui le touche (à 2 cm
+  près) ; ce qui n'avait pas de support en a reçu un (potences, tige de selle, hampes scellées…). Place et carrefour :
+  0 pièce flottante.
 - **Lumière de référence** : celle des maquettes (fin d'après-midi dorée, soleil rasant, ciel du Nord) ; le soir :
   l'heure bleue, fenêtres et lanternes allumées.
 - **Caméra de jeu** reproduite à l'identique (`scripts/player/camera_rig.gd` : 4,4 m au-dessus du joueur, 6,8 m
