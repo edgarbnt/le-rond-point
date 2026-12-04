@@ -117,3 +117,34 @@ func test_l_interface_attend_que_le_bilan_soit_parti() -> String:
 		msg = "le bilan parti, l'interface revient"
 	ui.free()
 	return msg
+
+
+## Après la scène d'inauguration, l'interface de jeu attend le bilan qui suit (elle revenait quelques images entre les
+## deux, audit d'interface du 04/12) ; sans bilan, elle revient quand même au bout de quelques secondes.
+func test_l_interface_ne_revient_pas_entre_la_scene_et_le_bilan() -> String:
+	var UI: GDScript = load("res://scripts/ui/interface.gd")
+	UI.reset_unlocked(true)
+	var ui: CanvasLayer = UI.new()
+	tree.root.add_child(ui)
+	var msg := ""
+	ui.hold_for_report()
+	ui._process(0.1)
+	if ui.wants("defi"):
+		msg = "la scène finie, le bilan va suivre : l'interface de jeu l'attend"
+	ui.report_view.show_report(JSON.stringify(SummaryScript.build(GAME)))
+	ui._process(0.1)
+	if msg == "" and ui.wants("defi"):
+		msg = "le bilan est là : l'interface reste rangée"
+	ui.report_view.show_report("")
+	for i in 20:
+		ui.report_view._process(0.05)
+		ui._process(0.05)
+	if msg == "" and not ui.wants("defi"):
+		msg = "le bilan parti, l'interface revient"
+	ui.hold_for_report()
+	for i in 40:
+		ui._process(0.1)
+	if msg == "" and not ui.wants("defi"):
+		msg = "sans bilan, l'interface revient au bout de quelques secondes"
+	ui.free()
+	return msg

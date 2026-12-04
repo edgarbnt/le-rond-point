@@ -26,6 +26,11 @@ const FLASH_TIME := 4.0  ## secondes d'affichage d'une jauge qui vient de change
 static var unlocked := {}  ## id -> true (ce joueur, cet ordinateur)
 static var _unlock_known := false
 var hud_hidden := false  ## cinématique : toute l'interface de jeu se range
+## Après la scène d'inauguration, le bilan suit (ticket #292) : l'interface de jeu ne revient pas entre les deux (elle
+## revenait quelques images, le temps que le bilan arrive, et le défi secret se recollait sous la feuille : audit
+## d'interface du 04/12). Au plus REPORT_HOLD secondes, si aucun bilan n'arrive.
+var _report_hold := 0.0
+const REPORT_HOLD := 3.0
 var _flash := {}  ## id -> secondes restantes
 var _shown := {}  ## id -> affiché (pour n'animer qu'au changement)
 var _seen_state := {}  ## dernières valeurs vues (journée, budget, popularité)
@@ -240,7 +245,7 @@ func flash(id: String) -> void:
 
 ## Ce qui devrait être à l'écran maintenant (pur sur l'état de l'interface).
 func wants(id: String) -> bool:
-	if hud_hidden or not is_unlocked(id) or (report_view != null and report_view.visible):
+	if hud_hidden or _report_hold > 0.0 or not is_unlocked(id) or (report_view != null and report_view.visible):
 		return false  # (le bilan de fin : on ne lit que lui ; l'interface revient quand il est tout à fait parti, pas
 		# pendant qu'il s'en va : le défi secret se recollait sous la feuille, audit d'interface du 04/12)
 	if notebook != null and notebook.visible:
@@ -283,11 +288,19 @@ func _update_hud(delta: float) -> void:
 			UiMotion.enter(c)
 		else:
 			UiMotion.leave(c)
-	action_list.visible = not hud_hidden and not (notebook != null and notebook.visible) and not report_view.is_shown()  # carnet ouvert : on lit
+	action_list.visible = not hud_hidden and not (notebook != null and notebook.visible) and not report_view.visible \
+		and _report_hold <= 0.0  # carnet ouvert : on lit ; le bilan aussi
 
 
 ## La colonne de droite : la fiche cartonnée descend quand le pense-bête s'allonge (pas de chevauchement).
+## Le bilan va suivre (fin de la scène d'inauguration) : l'interface de jeu l'attend.
+func hold_for_report() -> void:
+	_report_hold = REPORT_HOLD
+
+
 func _process(delta: float) -> void:
+	if _report_hold > 0.0:
+		_report_hold = 0.0 if report_view.visible else _report_hold - delta  # (il est là : il la tient lui-même)
 	_update_hud(delta)
 	# (la fiche se gonfle quand le budget change : ce qui dépasse en haut s'ajoute à l'écart, essai du 04/12)
 	var swell := maxf(gauge_card.position.y - _visual_edge(gauge_card, false), 0.0)

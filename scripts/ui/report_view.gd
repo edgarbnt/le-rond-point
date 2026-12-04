@@ -37,8 +37,9 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 	UiAudit.mark(self, UiAudit.VEIL)  # l'écran assombri, voulu ; la feuille par-dessus
+	# (la feuille comptée quand elle est dessinée : pas pendant qu'elle attend d'entrer)
 	UiAudit.set_shapes(self, func() -> Array:
-		return [UiAudit.bounds(UiAudit.quad(_sheet_transform(), sheet_rect()))] if not summary.is_empty() else [])
+		return [UiAudit.bounds(UiAudit.quad(_sheet_transform(), sheet_rect()))] if not summary.is_empty() and _card > 0.0 else [])
 
 
 ## Affiche ce bilan (le JSON de ChapterSummary) ; "" le range.

@@ -13,10 +13,10 @@
   tickets est écrite dans `CLAUDE.md` (un ticket = une fonctionnalité qui se juge seule ; petites corrections
   groupées ; au plus une ou deux branches empilées ; un problème qui revient devient un ticket de système). Le joueur
   virtuel, corrigé par morceaux dans chaque PR, devient le ticket #326.
-- Audit d'interface en CI : la feuille du bilan entrait pendant que le défi secret se rangeait (14 px de
-  chevauchement) : la feuille attend que l'interface de jeu soit partie pour entrer, et l'interface attend que la
-  feuille soit tout à fait partie pour revenir (le bilan se range seul après 25 s ; c'était là que le post-it
-  se recollait dessous).
+- Audit d'interface en CI : le défi secret sous la feuille du bilan (14 px). Cause : entre la fin de la scène
+  d'inauguration et l'arrivée du bilan, l'interface de jeu revenait quelques images. Désormais la scène et le bilan
+  font une seule séquence (l'interface attend le bilan, au plus 3 s) ; la feuille entre une fois l'interface rangée,
+  et l'interface revient une fois la feuille partie. La capture du bilan est prise 2 s plus tard (feuille posée).
 
 ## 04/12/2026 · L'inauguration mise en scène (ticket #291)
 

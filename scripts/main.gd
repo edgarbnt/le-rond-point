@@ -563,8 +563,11 @@ func _play_cinematic(me: Player) -> void:
 	if notes != null:  # les notifications attendent aussi (ticket #262)
 		notes.visible = false
 		notes.process_mode = Node.PROCESS_MODE_DISABLED
+	var then_report := cutscenes.playing == "inauguration"  # le bilan suit : l'interface de jeu l'attend (ticket #292)
 	cinematic.finished.connect(func() -> void:
 		me.frozen = false
+		if then_report:
+			interface.hold_for_report()
 		interface.hud_hidden = false
 		interface.arms_indicator.suppress("cinematique", false)  # (ticket #253) visible seulement si on porte quelque chose
 		if notes != null:
