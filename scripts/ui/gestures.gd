@@ -91,6 +91,7 @@ func start(gesture: Dictionary, what: String, failure: String, on_done: Callable
 		_was_frozen = me.frozen
 		me.frozen = true  # les flèches servent au geste
 	visible = true
+	Interface.suppress_arms("geste", true)  # la carte monte là où est « Dans les bras » (chevauchement, CI du 04/12)
 	_card.pivot_offset = _card.get_viewport_rect().size * Vector2(0.5, 1.0)  # la carte monte du bas de l'écran
 	UiMotion.enter(_card, Vector2(0, 24))  # (ticket #252)
 	Log.info("gestes", "%s : %s%s" % [title, gesture.get("type", "?"), " (à deux)" if together else ""])
@@ -113,6 +114,7 @@ func stop(ok: bool) -> void:
 	if not active():
 		return
 	def = {}
+	Interface.suppress_arms("geste", false)
 	UiMotion.leave(_card, false, Vector2(0, 18))  # la carte s'en va (son dernier dessin reste le temps de partir)
 	var me := _me()
 	if me != null:

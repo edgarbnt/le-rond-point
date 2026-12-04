@@ -57,11 +57,18 @@ static func hide_action() -> void:
 	set_actions([])
 
 
+## « Dans les bras » cède sa place tant que `reason` le demande (un geste, une cinématique).
+static func suppress_arms(reason: String, on: bool) -> void:
+	var ui := _current()
+	if ui != null:
+		ui.arms_indicator.suppress(reason, on)
+
+
 ## Vue rapprochée d'un document (null : la ranger).
 static func show_document(doc: Prop) -> void:
 	var ui := _current()
 	if ui != null:
-		ui.arms_indicator.suppressed = doc != null  # la feuille prend la place de « Dans les bras » (ticket #253)
+		ui.arms_indicator.suppress("lecture", doc != null)  # la feuille prend la place de « Dans les bras » (ticket #253)
 		if doc == null:
 			ui.document_view.hide_document()
 		else:

@@ -13,6 +13,8 @@
   validait pas (`test_cinematic`).
 - Essai du chapitre : une bordure restée près d'une marque scellée est à poser (la bordure posée disparaît dans le
   décor) ; le joueur virtuel la croyait posée et cherchait 167 s (CI).
+- « Dans les bras » cède sa place à la carte d'un geste (chevauchement de 3 px pendant qu'elle monte, CI) : chaque
+  occupant d'une zone se range pour une raison nommée (lecture, cinématique, geste), `docs/systemes/03-interface.md`.
 
 ## 04/12/2026 · La fête du village finance le rond-point (ticket #289)
 

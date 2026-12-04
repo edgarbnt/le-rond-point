@@ -550,7 +550,7 @@ func _play_cinematic(me: Player) -> void:
 		days.running = false
 	me.frozen = true
 	interface.hud_hidden = true  # l'interface de jeu se range (le défi secret attend aussi, ticket #260)
-	interface.arms_indicator.suppressed = true
+	interface.arms_indicator.suppress("cinematique", true)
 	var notes := get_tree().get_first_node_in_group("notifications") as Notifications
 	if notes != null:  # les notifications attendent aussi (ticket #262)
 		notes.visible = false
@@ -558,7 +558,7 @@ func _play_cinematic(me: Player) -> void:
 	cinematic.finished.connect(func() -> void:
 		me.frozen = false
 		interface.hud_hidden = false
-		interface.arms_indicator.suppressed = false  # (ticket #253) visible seulement si on porte quelque chose
+		interface.arms_indicator.suppress("cinematique", false)  # (ticket #253) visible seulement si on porte quelque chose
 		if notes != null:
 			notes.visible = true
 			notes.process_mode = Node.PROCESS_MODE_INHERIT

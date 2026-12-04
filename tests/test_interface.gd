@@ -215,3 +215,24 @@ func test_la_fiche_suit_le_pense_bete_qui_grandit_image_par_image() -> String:
 			break
 	_free(p)
 	return msg
+
+
+## « Dans les bras » cède sa place à un geste (sa carte monte du bas de l'écran : chevauchement, CI du 04/12) ; la
+## fin du geste ne la rend pas pendant qu'on lit encore une feuille.
+func test_dans_les_bras_cede_sa_place_a_un_geste() -> String:
+	var arms := ArmsIndicator.new()
+	tree.root.add_child(arms)
+	var msg := ""
+	arms.set_colors([Color.RED], true)
+	arms.suppress("geste", true)
+	if not arms.suppressed:
+		msg = "pendant un geste, la jauge se range"
+	arms.suppress("lecture", true)
+	arms.suppress("geste", false)
+	if msg == "" and not arms.suppressed:
+		msg = "la feuille lue tient encore la place"
+	arms.suppress("lecture", false)
+	if msg == "" and arms.suppressed:
+		msg = "plus rien ne la cache : elle revient"
+	arms.free()
+	return msg
