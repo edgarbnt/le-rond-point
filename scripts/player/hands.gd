@@ -13,7 +13,7 @@ const GIVE_REACH := 1.8  ## distance pour remettre un document à un PNJ (par-de
 ## distance pour parler à un habitant : par-dessus la table du conseil, Gérard et Nadia (au fond) sont à 1,9 m de la
 ## place libre la plus proche ; à 1,8 m, personne ne pouvait leur parler (essai du chapitre, 04/12)
 const TALK_REACH := 2.2
-const SIGHT_HEIGHT := 1.2  ## hauteur du regard : au-dessus des tables, comptoirs et bureaux ; sous les murs
+const SIGHT_HEIGHT := Proportions.CHARACTER_HEIGHT - 0.1  ## hauteur du regard : au-dessus des tables, comptoirs et bureaux ; sous les murs
 
 var player: Player
 var target: Prop  ## objet que le joueur local prendrait en appuyant sur la touche d'action

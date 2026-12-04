@@ -11,18 +11,20 @@ POSTE = "f2c230"
 
 
 def bench():
-    """Le banc de la place : pieds en fonte moulurés, assise et dossier en lattes ; 1,1 m, assise à 0,36 m."""
+    """Le banc de la place : pieds en fonte moulurés, assise et dossier en lattes ; 1,1 m, assise à COTES["SEAT"]."""
+    f = (COTES["SEAT"] - 0.025) / 0.36  # les pieds, à la hauteur de l'assise
+    d = COTES["SEAT"] - 0.385  # le dossier et les accoudoirs suivent l'assise
     for x in (-0.46, 0.46):
-        box((0.06, 0.34, 0.05), (x, 0, 0.32), FONTE, 0.015)  # la traverse sous l'assise
+        box((0.06, 0.34, 0.05), (x, 0, 0.32 * f), FONTE, 0.015)  # la traverse sous l'assise
         for s in (-1, 1):
-            box((0.05, 0.05, 0.4), (x, s * 0.1, 0.18), FONTE, 0.015, rot=(s * 0.35, 0, 0))
-        box((0.05, 0.05, 0.42), (x, 0.19, 0.55), FONTE, 0.015, rot=(0.22, 0, 0))  # le montant du dossier
-        cyl(0.035, 0.3, (x, -0.02, 0.58), FONTE, 10, rot=(math.pi / 2, 0, 0))  # l'accoudoir
-        cyl(0.045, 0.05, (x, -0.17, 0.58), FONTE, 10, rot=(math.pi / 2, 0, 0))
+            box((0.05, 0.05, 0.4 * f), (x, s * 0.1, 0.18 * f), FONTE, 0.015, rot=(s * 0.35, 0, 0))
+        box((0.05, 0.05, 0.42), (x, 0.19, 0.55 + d), FONTE, 0.015, rot=(0.22, 0, 0))  # le montant du dossier
+        cyl(0.035, 0.3, (x, -0.02, 0.58 + d), FONTE, 10, rot=(math.pi / 2, 0, 0))  # l'accoudoir
+        cyl(0.045, 0.05, (x, -0.17, 0.58 + d), FONTE, 10, rot=(math.pi / 2, 0, 0))
     for k in range(3):
-        box((1.12, 0.09, 0.05), (0, 0.1 - k * 0.1, 0.36), WOOD, 0.015)
+        box((1.12, 0.09, 0.05), (0, 0.1 - k * 0.1, COTES["SEAT"] - 0.025), WOOD, 0.015)
     for k in range(3):
-        box((1.12, 0.035, 0.08), (0, 0.2 + k * 0.03, 0.5 + k * 0.11), WOOD, 0.012, rot=(0.22, 0, 0))
+        box((1.12, 0.035, 0.08), (0, 0.2 + k * 0.03, 0.5 + d + k * 0.11), WOOD, 0.012, rot=(0.22, 0, 0))
 
 
 def lamp():
@@ -44,24 +46,27 @@ def lamp():
 
 
 def mailbox_place():
-    """La boîte aux lettres de la place (jaune, sur pied) : 0,4 × 0,32 m, dessus à 0,7 m (on y pose les chemises)."""
-    box((0.3, 0.24, 0.12), (0, 0, 0.06), "4a4f58", 0.02)  # le pied
-    box((0.4, 0.32, 0.56), (0, 0, 0.4), POSTE, 0.06, segments=3)
-    box((0.42, 0.34, 0.03), (0, 0, 0.685), "d9a72a", 0.01)  # le dessus plat
-    box((0.22, 0.02, 0.03), (0, -0.17, 0.53), INK, 0.005)  # la fente
-    box((0.26, 0.015, 0.12), (0, -0.165, 0.32), BLUE, 0.005)  # la plaque des levées
+    """La boîte aux lettres de la place (jaune, sur pied) : 0,4 × 0,32 m, dessus plat à COTES["CABINET_TOP"] (on y pose
+    les chemises)."""
+    f = COTES["CABINET_TOP"] / 0.7
+    box((0.3, 0.24, 0.12 * f), (0, 0, 0.06 * f), "4a4f58", 0.02)  # le pied
+    box((0.4, 0.32, 0.56 * f), (0, 0, 0.4 * f), POSTE, 0.06, segments=3)
+    box((0.42, 0.34, 0.03), (0, 0, COTES["CABINET_TOP"] - 0.015), "d9a72a", 0.01)  # le dessus plat
+    box((0.22, 0.02, 0.03), (0, -0.17, 0.53 * f), INK, 0.005)  # la fente
+    box((0.26, 0.015, 0.12), (0, -0.165, 0.32 * f), BLUE, 0.005)  # la plaque des levées
     for k in range(3):
-        box((0.2, 0.01, 0.015), (0, -0.172, 0.29 + k * 0.03), WHITE, 0.002)
+        box((0.2, 0.01, 0.015), (0, -0.172, 0.32 * f - 0.03 + k * 0.03), WHITE, 0.002)
 
 
 def mailbox_house():
-    """La boîte aux lettres d'une maison : sur un poteau de bois ; boîte jaune (dessus à 0,82 m)."""
-    box((0.06, 0.06, 0.62), (0, 0, 0.31), WOOD_D, 0.01)
-    box((0.34, 0.26, 0.2), (0, 0, 0.71), POSTE, 0.05, segments=3)
-    cyl(0.13, 0.32, (0, 0, 0.79), POSTE, 12, rot=(0, math.pi / 2, 0), bevel=0.01)  # le dessus arrondi
-    box((0.32, 0.24, 0.02), (0, 0, 0.815), "d9a72a", 0.005)
-    box((0.16, 0.015, 0.025), (0, -0.135, 0.74), INK, 0.004)
-    box((0.04, 0.03, 0.1), (0.18, 0, 0.77), RED, 0.005)  # le petit drapeau
+    """La boîte aux lettres d'une maison : sur un poteau de bois ; boîte jaune (dessus à COTES["CABINET_TOP"])."""
+    d = COTES["CABINET_TOP"] - 0.825  # la boîte descend avec le dessus ; le poteau raccourcit d'autant
+    box((0.06, 0.06, 0.62 + d), (0, 0, (0.62 + d) / 2.0), WOOD_D, 0.01)
+    box((0.34, 0.26, 0.2), (0, 0, 0.71 + d), POSTE, 0.05, segments=3)
+    cyl(0.13, 0.32, (0, 0, 0.79 + d), POSTE, 12, rot=(0, math.pi / 2, 0), bevel=0.01)  # le dessus arrondi
+    box((0.32, 0.24, 0.02), (0, 0, 0.815 + d), "d9a72a", 0.005)
+    box((0.16, 0.015, 0.025), (0, -0.135, 0.74 + d), INK, 0.004)
+    box((0.04, 0.03, 0.1), (0.18, 0, 0.77 + d), RED, 0.005)  # le petit drapeau
 
 
 def notice_board():
@@ -124,22 +129,25 @@ def monument():
 
 
 def cafe_table():
-    """La table de bistrot : pied en fonte, plateau rond."""
+    """La table de bistrot : pied en fonte, plateau rond à COTES["TABLE_TOP"]."""
+    T = COTES["TABLE_TOP"]
     cyl(0.2, 0.04, (0, 0, 0.02), FONTE, 12, bevel=0.01)
-    cyl(0.035, 0.68, (0, 0, 0.38), FONTE, 10)
-    cyl(0.38, 0.04, (0, 0, 0.74), WHITE, 20, bevel=0.012)
-    cyl(0.39, 0.02, (0, 0, 0.715), "d9d1c2", 20, bevel=0.004)
+    cyl(0.035, T - 0.08, (0, 0, (T - 0.08) / 2.0 + 0.02), FONTE, 10)
+    cyl(0.38, 0.04, (0, 0, T - 0.02), WHITE, 20, bevel=0.012)
+    cyl(0.39, 0.02, (0, 0, T - 0.045), "d9d1c2", 20, bevel=0.004)
 
 
 def cafe_chair():
-    """La chaise de bistrot bleue : quatre pieds, assise, dossier arrondi (même encombrement qu'avant : 0,36 m)."""
+    """La chaise de bistrot bleue : quatre pieds, assise à COTES["SEAT"], dossier arrondi (encombrement : 0,36 m)."""
+    S = COTES["SEAT"]
+    d = S - 0.44  # le dossier suit l'assise
     for x in (-0.14, 0.14):
         for y in (-0.14, 0.14):
-            cyl(0.018, 0.4, (x, y, 0.2), FONTE, 6)
-    box((0.36, 0.36, 0.04), (0, 0, 0.42), BLUE, 0.015)
+            cyl(0.018, S - 0.04, (x, y, (S - 0.04) / 2.0), FONTE, 6)
+    box((0.36, 0.36, 0.04), (0, 0, S - 0.02), BLUE, 0.015)
     for x in (-0.15, 0.15):
-        cyl(0.018, 0.36, (x, 0.16, 0.6), FONTE, 6)
-    box((0.34, 0.04, 0.16), (0, 0.17, 0.72), BLUE, 0.015)
+        cyl(0.018, 0.36, (x, 0.16, 0.6 + d), FONTE, 6)
+    box((0.34, 0.04, 0.16), (0, 0.17, 0.72 + d), BLUE, 0.015)
 
 
 run({"banc": bench, "lampadaire": lamp, "boite_poste": mailbox_place, "boite_maison": mailbox_house,

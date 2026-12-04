@@ -5,7 +5,7 @@ extends Node3D
 
 const GROUP_OCCLUDER := "masque_camera"
 const META_HIDDEN := "cache_par_la_camera"
-const OUT_HEIGHT := 4.4  ## (ticket #116) au-dessus des toits des maisons (3,6 m), personnages de 1,4 m
+const OUT_HEIGHT := 4.4  ## (ticket #116) au-dessus des toits des maisons (3,6 m), personnages de 1,30 m (Proportions)
 const OUT_DIST := 6.8
 const IN_HEIGHT := 5.8
 const IN_DIST := 5.4

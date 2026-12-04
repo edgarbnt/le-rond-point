@@ -99,9 +99,13 @@ def roof_over(W, D, H, color, dark, pitch=36, wall=WALL, along_z=False):
 
 
 def door_frame(hd, door_w, H, color=STONE):
-    """Les piédroits de la porte (dans les murs) ; le linteau est dans le toit."""
+    """Les piédroits de la porte (dans les murs), à COTES["DOOR_HEIGHT"], et le dessus de l'ouverture fermé jusqu'au
+    linteau du toit (à H - 0,45)."""
+    dh = COTES["DOOR_HEIGHT"]
     for s in (-1, 1):
-        gbox((0.16, H - 0.45, 0.12), (s * (door_w / 2 + 0.08), (H - 0.45) / 2, hd + T / 2 + 0.06), color, 0.03)
+        gbox((0.16, dh, 0.12), (s * (door_w / 2 + 0.08), dh / 2, hd + T / 2 + 0.06), color, 0.03)
+    if H - 0.45 > dh + 0.01:
+        gbox((door_w + 0.32, H - 0.45 - dh, T + 0.12), (0, (dh + H - 0.45) / 2, hd), color, 0.02)
 
 
 # ------------------------------------------------------------------ l'église
@@ -111,10 +115,11 @@ E = (5.5, 7.5, 3.4)
 
 def eglise_murs():
     W, D, H = E
-    walls_ring(W, D, H, 1.4, "e6dccb")
-    plinth_ring(W, D, 1.4)
+    dw = COTES["DOUBLE_DOOR_WIDTH"]
+    walls_ring(W, D, H, dw, "e6dccb")
+    plinth_ring(W, D, dw)
     corners(W, D, H, "d6ccb8")
-    door_frame(D / 2, 1.4, H)
+    door_frame(D / 2, dw, H)
     for s in (-1, 1):  # les contreforts et, entre eux, les fenêtres hautes, sur les côtés
         for z in (-3.0, -1.0, 1.0, 3.0):
             gbox((0.3, H - 0.4, 0.4), (s * (W / 2 + T / 2 + 0.15), (H - 0.4) / 2, z), "d6ccb8", 0.04)
@@ -126,13 +131,13 @@ def eglise_murs():
         gwindow(s * 1.75, 1.9, D / 2 + T / 2 + 0.04, "+z", None, False, 0.5, 1.2)
     # la porte, à double vantail, en bois clouté (ouverte : on entre)
     for s in (-1, 1):
-        gbox((0.08, 2.0, 0.7), (s * 0.66, 1.0, D / 2 + T / 2 + 0.33), WOOD_D, 0.02, rot_y=s * 0.0)
+        gbox((0.08, COTES["DOOR_HEIGHT"], dw / 2), (s * (dw / 2 - 0.04), COTES["DOOR_HEIGHT"] / 2, D / 2 + T / 2 + dw / 4 - 0.02), WOOD_D, 0.02)
 
 
 def eglise_toit():
     W, D, H = E
     top = roof_over(W, D, H, ROOF_D, "a33f2c", 42, "e6dccb", along_z=True)
-    gbox((1.72, 0.3, 0.14), (0, H - 0.3, D / 2 + T / 2 + 0.07), "d6ccb8", 0.03)  # le linteau
+    gbox((COTES["DOUBLE_DOOR_WIDTH"] + 0.32, 0.3, 0.14), (0, H - 0.3, D / 2 + T / 2 + 0.07), "d6ccb8", 0.03)  # le linteau
     cyl(0.55, 0.12, G(0, H + 0.95, D / 2 + T / 2 + 0.02), "d6ccb8", 24, rot=(math.pi / 2, 0, 0))  # la rosace, dans le pignon
     cyl(0.45, 0.14, G(0, H + 0.95, D / 2 + T / 2 + 0.03), WINDOW, 24, rot=(math.pi / 2, 0, 0))
     for k in range(4):  # les meneaux de la rosace, en étoile
@@ -148,10 +153,11 @@ B = (5.0, 4.0, 2.6)
 
 def boulangerie_murs():
     W, D, H = B
-    walls_ring(W, D, H, 1.4, "f3e2c4")
-    plinth_ring(W, D, 1.4)
+    dw = COTES["DOOR_WIDTH"]
+    walls_ring(W, D, H, dw, "f3e2c4")
+    plinth_ring(W, D, dw)
     corners(W, D, H)
-    door_frame(D / 2, 1.4, H)
+    door_frame(D / 2, dw, H)
     hd = D / 2 + T / 2
     for s in (-1, 1):  # les deux vitrines : grand vitrage, châssis de bois peint
         gbox((1.35, 1.25, 0.06), (s * 1.5, 1.2, hd + 0.03), "6d5f4d", 0.02)
@@ -171,7 +177,7 @@ def boulangerie_toit():
     roof_over(W, D, H, ROOF, ROOF_D, 36, "f3e2c4")
     hd = D / 2 + T / 2
     role("enseigne")  # le linteau et le fond de l'enseigne : une pièce à part, devant le mur
-    gbox((1.72, 0.45, 0.14), (0, H - 0.22, hd + 0.07), "f3e2c4", 0.03)  # le linteau
+    gbox((COTES["DOOR_WIDTH"] + 0.32, 0.45, 0.14), (0, H - 0.22, hd + 0.07), "f3e2c4", 0.03)  # le linteau
     gbox((max(1.4, 11 * 0.16) + 0.1, 0.36, 0.06), (0, H - 0.22, hd + 0.15), "6d5f4d", 0.02)  # le fond de l'enseigne
     role("store")  # (une pièce à part : le contrôle du décor la voit comme une plaque)
     for s in (-1, 1):  # les stores bannes, rayés rouge et blanc, accrochés au mur
@@ -188,10 +194,11 @@ C = (5.5, 4.2, 2.6)
 
 def cafe_murs():
     W, D, H = C
-    walls_ring(W, D, H, 1.4, "dfe8d0")
-    plinth_ring(W, D, 1.4)
+    dw = COTES["DOOR_WIDTH"]
+    walls_ring(W, D, H, dw, "dfe8d0")
+    plinth_ring(W, D, dw)
     corners(W, D, H)
-    door_frame(D / 2, 1.4, H)
+    door_frame(D / 2, dw, H)
     hd = D / 2 + T / 2
     for s in (-1, 1):  # les fenêtres de la salle, larges, et leurs petits rideaux
         gbox((1.3, 1.0, 0.06), (s * 1.7, 1.3, hd + 0.03), "3f6b4f", 0.02)
@@ -208,7 +215,7 @@ def cafe_toit():
     roof_over(W, D, H, ROOF, ROOF_D, 34, "dfe8d0")
     hd = D / 2 + T / 2
     role("enseigne")  # le linteau et le fond de l'enseigne : une pièce à part, devant le mur
-    gbox((1.72, 0.45, 0.14), (0, H - 0.22, hd + 0.07), "dfe8d0", 0.03)
+    gbox((COTES["DOOR_WIDTH"] + 0.32, 0.45, 0.14), (0, H - 0.22, hd + 0.07), "dfe8d0", 0.03)
     gbox((max(1.4, 12 * 0.16) + 0.1, 0.36, 0.06), (0, H - 0.22, hd + 0.15), "3f6b4f", 0.02)
     role("store")  # (une pièce à part : le contrôle du décor la voit comme une plaque)
     for k in range(11):  # le store, vert et crème, sur toute la façade, accroché au mur
@@ -229,7 +236,8 @@ def clocher():
                 a = k % 2 == 0
                 gbox((0.34 if a else 0.2, 0.25, 0.2 if a else 0.34), (sx * (1.1 - (0.15 if a else 0.08) + 0.03), 0.5 + k * 0.36, sz * (1.1 - (0.08 if a else 0.15) + 0.03)), "d6ccb8", 0.03)
     face = 1.1 + 0.004
-    for (y, w, h, c) in [(0.0, 1.0, 1.5, WOOD_D), (4.75, 0.7, 0.7, INK)]:  # la porte, l'abat-son
+    dw = COTES["DOOR_WIDTH"]
+    for (y, w, h, c) in [(0.0, dw, COTES["DOOR_HEIGHT"] - dw / 2, WOOD_D), (4.75, 0.7, 0.7, INK)]:  # la porte, l'abat-son
         gbox((w + 0.24, h + 0.12, 0.06), (0, y + (h + 0.12) / 2, face + 0.02), "d6ccb8", 0.02)
         cyl(w / 2 + 0.12, 0.06, G(0, y + h + 0.06, face + 0.02), "d6ccb8", 18, rot=(math.pi / 2, 0, 0))
         gbox((w, h, 0.06), (0, y + h / 2, face + 0.05), c, 0.02)
@@ -256,8 +264,9 @@ MX0, MX1, MZ0, MZ1, MH = -3.5, 3.5, -9.0, -4.0, 2.4
 def mairie_murs():
     """Les murs de la mairie (abaissés quand on entre) : façade de part et d'autre de la porte, côtés, fond, et les
     deux cloisons intérieures ; soubassement et chaînes d'angle."""
-    wall(MX0, MZ1, -0.75, MZ1, WALL)
-    wall(0.75, MZ1, MX1, MZ1, WALL)
+    dw = COTES["DOUBLE_DOOR_WIDTH"]  # la porte à deux battants
+    wall(MX0, MZ1, -dw / 2, MZ1, WALL)
+    wall(dw / 2, MZ1, MX1, MZ1, WALL)
     wall(MX0, MZ0, MX1, MZ0, WALL)
     wall(MX0, MZ0, MX0, MZ1, WALL)
     wall(MX1, MZ0, MX1, MZ1, WALL)
@@ -288,13 +297,16 @@ def mairie_facade():
     face = MZ1 + 0.08
     for wx in (-2.7, -1.8, 1.8, 2.7):
         gwindow(wx, 1.15, face, "+z", None, False, 0.56, 0.7)
+    dw, dh = COTES["DOUBLE_DOOR_WIDTH"], COTES["DOOR_HEIGHT"]
+    pier = dw / 2 + 0.11  # les piliers, de part et d'autre de la porte
     for s in (-1, 1):
-        gbox((0.22, MH - 0.2, 0.12), (s * 0.86, (MH - 0.2) / 2, face + 0.064), STONE, 0.03)
-        gbox((2.53, 0.35, 0.06), (s * (0.97 + 2.53 / 2), 0.175, face + 0.034), STONE, 0.015)
-    half_disc(0.75, 0.06, G(0, MH - 0.95, MZ1), WINDOW)  # l'imposte, au-dessus de la porte
-    gbox((1.94, 0.2, 0.12), (0, MH - 0.1, face + 0.064), STONE, 0.03)  # le linteau
+        gbox((0.22, MH - 0.2, 0.12), (s * pier, (MH - 0.2) / 2, face + 0.064), STONE, 0.03)
+        seg = MX1 - (pier + 0.11)
+        gbox((seg, 0.35, 0.06), (s * (pier + 0.11 + seg / 2), 0.175, face + 0.034), STONE, 0.015)
+    gbox((dw, MH - 0.2 - dh - 0.02, 0.05), (0, (dh + MH - 0.2) / 2, face + 0.02), WINDOW, 0.01)  # l'imposte, au-dessus de la porte
+    gbox((dw + 0.44, 0.2, 0.12), (0, MH - 0.1, face + 0.064), STONE, 0.03)  # le linteau
     gbox((1.3, 0.16, 0.02), (0, MH - 0.096, face + 0.124 + 0.01), WALL_IN, 0.006)  # la plaque (devant : le texte)
-    gbox((1.49, 0.1, 0.5), (0, 0.05, -3.65), STONE, 0.02)  # le seuil
+    gbox((dw - 0.01, COTES["STEP"], 0.5), (0, COTES["STEP"] / 2, -3.65), STONE, 0.02)  # le seuil (une marche)
     for s in (-1, 1):  # les drapeaux de la façade, sur leurs hampes
         cyl(0.02, 1.0, G(s * 1.25, 2.05, face + 0.25), "e9e4da", 6, rot=(math.radians(-35), 0, 0))
         for i, c in enumerate([BLUE, WHITE, RED]):
@@ -368,8 +380,8 @@ def cabane():
     K.gable_roof(2.6, 1.3, 2.0, 30, 0.2, "ece6da", ROOF, ROOF_D, 0.15)
     gbox((0.5, 0.45, 0.04), (0.8, 1.3, 0.67), WINDOW, 0.01)
     gbox((0.6, 0.55, 0.03), (0.8, 1.3, 0.655), WOOD_D, 0.01)
-    gbox((0.6, 1.5, 0.05), (-0.85, 0.75, 0.665), "6d5f4d", 0.02)  # la porte
-    gbox((1.55, 0.32, 0.02), (-0.5, 1.3, 0.665), BLUE, 0.005)  # le panneau (texte devant, à z + 0,68)
+    gbox((COTES["DOOR_WIDTH"], COTES["DOOR_HEIGHT"], 0.05), (-0.8, COTES["DOOR_HEIGHT"] / 2, 0.665), "6d5f4d", 0.02)  # la porte
+    gbox((1.3, 0.3, 0.02), (0.55, 1.75, 0.665), BLUE, 0.005)  # le panneau, au-dessus de la fenêtre (texte devant, à z + 0,68)
     bpy.ops.mesh.primitive_cone_add(radius1=0.7, radius2=0.1, depth=0.6, vertices=10, location=G(2.3, 0.3, 0.2))  # le sable
     K._finish(bpy.context.object, "d9c08a", 0.05)
     for k in range(2):  # deux palettes

@@ -14,9 +14,9 @@ const SHOE_DARK := Color("3a2f28")  ## chaussures (brun très foncé, proche de 
 const SOLE := Color("e9dfcf")  ## semelle claire (le fond de la palette)
 
 
-const LEGS := 2.0  ## proportions par rapport à la planche de DA : jambes ×2, buste ×1,45, bras ×1,5
+const LEGS := 2.0  ## proportions par rapport à la planche de DA : jambes ×2, buste ×1,45, bras ×1,1
 const TORSO := 1.45
-const ARMS := 1.5
+const ARMS := 1.1  ## (bras raccourcis sous la grosse tête : la main tombe à Proportions.HAND_HEIGHT, ticket #312)
 const HIP := 0.27 * LEGS  ## hauteur des hanches
 const TORSO_TOP := HIP + 0.11 + 0.36 * TORSO  ## haut du buste
 

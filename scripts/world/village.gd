@@ -166,9 +166,14 @@ func npc_bumped(index: int, direction: Vector3) -> void:
 					npc.set_expression(before)))
 
 
+var surfaces: Array[AABB] = []  ## les surfaces de pose (prop_floor), pour poser les objets de départ
+
+
 ## Surface sur laquelle se posent les objets (calque des objets seulement) : les joueurs ne la sentent pas,
-## les chemises ne s'enfoncent pas dans un plancher ou une route qui dépassent un peu du sol.
+## les chemises ne s'enfoncent pas dans un plancher ou une route qui dépassent un peu du sol. Gardée dans `surfaces`
+## (son dessus) : les objets de départ se posent dessus (Props.spawn_all, ticket #312).
 func prop_floor(size: Vector3, pos: Vector3) -> void:
+	surfaces.append(AABB(pos - size / 2.0, size))
 	var body := StaticBody3D.new()
 	body.name = "SolDesObjets"
 	body.collision_layer = Prop.LAYER_PROPS
@@ -183,6 +188,40 @@ func prop_floor(size: Vector3, pos: Vector3) -> void:
 	col.shape = shape
 	body.add_child(col)
 	add_child(body)
+
+
+## Le dessus de la plus haute surface de pose en (x, z) (0 : le sol), sous `below` : on cherche la table sous
+## l'objet, pas l'étagère au-dessus.
+func surface_top(x: float, z: float, below := INF) -> float:
+	var best := 0.0
+	for a: AABB in surfaces:
+		var top := a.end.y
+		if x >= a.position.x and x <= a.end.x and z >= a.position.z and z <= a.end.z and top < below:
+			best = maxf(best, top)
+	return best
+
+
+## Un meuble à plateau (table, bureau, comptoir, meuble bas) : sa collision, son modèle du kit et sa surface de pose,
+## tous au dessus `top`, une cote de Proportions (ticket #312). `footprint` : l'emprise (x, z) du corps ; `plateau` :
+## celle du plateau, s'il déborde. Rangé dans le groupe GROUP_FURNITURE (meta « plateau »), que les tests vérifient.
+const GROUP_FURNITURE := "meubles"
+
+
+func _desk(model: String, at: Vector3, footprint: Vector2, top: float, plateau := Vector2.ZERO) -> Node3D:
+	var surface := plateau if plateau != Vector2.ZERO else footprint
+	_solid(Vector3(footprint.x, top, footprint.y), at + Vector3(0, top / 2.0, 0))
+	var m := _furniture(model, at)
+	prop_floor(Vector3(surface.x, 0.02, surface.y), at + Vector3(0, top - 0.01, 0))
+	_mark_furniture(m, top)
+	return m
+
+
+func _mark_furniture(n: Node3D, top: float, kind := "plateau") -> void:
+	n.set_meta(kind, top)
+	n.add_to_group(GROUP_FURNITURE)
+	if kind == "plateau" and n is MeshInstance3D:  # une boîte (comptoir, autel…) : son dessus compte comme surface de pose
+		var a: AABB = n.global_transform * (n as MeshInstance3D).get_aabb()
+		surfaces.append(AABB(Vector3(a.position.x, top - 0.02, a.position.z), Vector3(a.size.x, 0.02, a.size.z)))
 
 
 ## Texte posé dans le décor. Par défaut en Barlow Condensed (enseignes, panneaux).
@@ -295,8 +334,8 @@ func _build_mairie() -> void:
 	DecorCheck.embed(floor_m, "Murs", 0.07)
 	prop_floor(Vector3(7, 0.06, 5), Vector3(0, -0.028, -6.5))
 	DecorCheck.weld(cutaway)  # les murs de la mairie : un seul objet (ils se rejoignent aux angles)
-	_wall(x0, z1, -0.75, z1)
-	_wall(0.75, z1, x1, z1)
+	_wall(x0, z1, -Proportions.DOUBLE_DOOR_WIDTH / 2.0, z1)  # la porte à deux battants
+	_wall(Proportions.DOUBLE_DOOR_WIDTH / 2.0, z1, x1, z1)
 	_wall(x0, z0, x1, z0)
 	_wall(x0, z0, x0, z1)
 	_wall(x1, z0, x1, z1)
@@ -382,7 +421,7 @@ func _process(delta: float) -> void:
 func _closed_sign(gap: float) -> void:
 	closed_sign = Node3D.new()
 	closed_sign.name = "ChevaletFerme"
-	closed_sign.position = Vector3(-0.05, 1.0 + 2.0 * gap, -6.78)
+	closed_sign.position = Vector3(-0.05, Proportions.COUNTER_TOP + 2.0 * gap, -6.78)
 	closed_sign.visible = false
 	add_child(closed_sign)
 	var board := box(Vector3(0.5, 0.26, 0.03), Vector3(0, 0.14, 0), Palette.WHITE, false, closed_sign)
@@ -403,28 +442,25 @@ func _build_interior() -> void:
 	# secrétariat
 	var gap := 0.004  # chaque meuble est posé, sans traverser son voisin (ticket #167)
 	# le comptoir laisse un passage à gauche (77 cm) : on peut passer derrière, côté secrétaire (ticket #178)
-	_solid(Vector3(1.5, 0.95, 0.42), Vector3(0.3, 0.475, -6.85))
-	_furniture("comptoir_mairie", Vector3(0.3, 0, -6.85))  # le comptoir, son plateau, le tamponnier (kit Blender)
-	prop_floor(Vector3(1.6, 0.05, 0.5), Vector3(0.3, 0.975 + gap, -6.85))  # les chemises (data/objets.json) se posent sur le comptoir
+	# le comptoir, son plateau, le tamponnier (kit Blender) ; les chemises (data/objets.json) se posent sur le plateau,
+	# les tampons sur la plaque du tamponnier
+	_desk("comptoir_mairie", Vector3(0.3, 0, -6.85), Vector2(1.5, 0.42), Proportions.COUNTER_TOP, Vector2(1.6, 0.5))
+	prop_floor(Vector3(0.4, 0.06, 0.3), Vector3(0.62, Proportions.COUNTER_TOP + 0.03, -6.95))
 	_closed_sign(gap)
 	_build_mail_trays()
 	# ordinateur (la plateforme en ligne), contre la façade : à -5,2, il ne laissait que 67 cm pour entrer dans la salle
 	# du conseil (essai du chapitre, 04/12)
-	_solid(Vector3(0.55, 0.75, 0.85), Vector3(-0.97, 0.375, -4.7))
-	_furniture("bureau_ordinateur", Vector3(-0.97, 0, -4.7))
-	prop_floor(Vector3(0.55, 0.02, 0.85), Vector3(-0.97, 0.74, -4.7))  # un document posé ici est déposé en ligne (Mail)
-	var screen_y := 0.75 + 0.17 + 0.02  # (au-dessus du clavier : sur son petit pied)  # l'écran posé sur le bureau, la dalle contre sa face avant
+	_desk("bureau_ordinateur", Vector3(-0.97, 0, -4.7), Vector2(0.55, 0.85), Proportions.TABLE_TOP)  # un document posé ici est déposé en ligne (Mail)
+	var screen_y := Proportions.TABLE_TOP + 0.17 + 0.02  # (au-dessus du clavier : sur son petit pied)  # l'écran posé sur le bureau, la dalle contre sa face avant
 	box(Vector3(0.06, 0.34, 0.5), Vector3(-1.1, screen_y, -4.7), Color("2a2f3a"))
 	computer = box(Vector3(0.03, 0.28, 0.44), Vector3(-1.07 + 0.015 + gap, screen_y, -4.7), Color("8fc4e8"))
 	# salle du conseil
-	_solid(Vector3(0.8, 0.72, 1.8), Vector3(-2.4, 0.36, -7.25))  # on en fait le tour (ticket #178)
-	_furniture("table_conseil", Vector3(-2.4, 0, -7.25))
+	_desk("table_conseil", Vector3(-2.4, 0, -7.25), Vector2(0.8, 1.8), Proportions.TABLE_TOP)  # on en fait le tour (ticket #178)
 	# les conseillers assis autour de la table : data/habitants.json (Gérard, Monique, Nadia, un conseiller)
 	_solid(Vector3(0.4, 0.9, 0.4), Vector3(-3.05, 0.45, -8.6))
 	_furniture("marianne", Vector3(-3.05, 0, -8.6)).name = "Marianne"  # Marianne sur sa colonne
 	# bureau du maire
-	_solid(Vector3(0.95, 0.75, 0.6), Vector3(2.4, 0.375, -7.45))  # on passe derrière (#178)
-	_furniture("bureau_maire", Vector3(2.4, 0, -7.45))
+	_desk("bureau_maire", Vector3(2.4, 0, -7.45), Vector2(0.95, 0.6), Proportions.TABLE_TOP)  # on passe derrière (#178)
 	npc("maire", Vector3(2.4, 0, -8.15), 0.0, Color("2f3a5c"), Color("c9c2b8"), {"sash": true, "pants": Color("2f3a5c"), "hair_style": "sides"})
 	_furniture("drapeau_bureau", Vector3(2.85, 0, -8.6)).name = "Drapeau du maire"  # sur sa hampe, loin du mur
 	for info: Array in [["SECRÉTARIAT", Vector3(0, 1.9, -7.4)], ["SALLE DU CONSEIL", Vector3(-2.4, 1.9, -8.2)],
@@ -472,8 +508,9 @@ func _build_salle_des_fetes() -> void:
 	box(Vector3(1.3, 0.8, 0.04), Vector3(1.55, 1.05, 5.6), Palette.WHITE, false, easel)
 	for x: float in [1.0, 2.1]:
 		box(Vector3(0.05, 1.45, 0.05), Vector3(x, 0.72, 5.63), Palette.WOOD_DARK, false, easel)
-	box(Vector3(1.6, 0.74, 0.6), HALL_TABLE + Vector3(0, 0.37, 0), Palette.WOOD, true)  # la grande table
-	prop_floor(Vector3(1.6, 0.02, 0.6), HALL_TABLE + Vector3(0, 0.75, 0))
+	var hall_table := box(Vector3(1.6, Proportions.TABLE_TOP, 0.6), HALL_TABLE + Vector3(0, Proportions.TABLE_TOP / 2.0, 0), Palette.WOOD, true)  # la grande table
+	prop_floor(Vector3(1.6, 0.02, 0.6), HALL_TABLE + Vector3(0, Proportions.TABLE_TOP - 0.01, 0))
+	_mark_furniture(hall_table, Proportions.TABLE_TOP)
 
 
 ## Les panneaux d'affichage devant la mairie : on y colle des affiches (le projet, la fête…).
@@ -491,8 +528,9 @@ func _build_notice_boards() -> void:
 ## Le meuble du courrier, au bout du comptoir (ticket #62) : bannette « départ » (devant) et « arrivée » (derrière).
 ## Positions lues par le courrier (Mail.TRAYS).
 func _build_mail_trays() -> void:
-	box(Vector3(0.42, 0.8, 0.92), Vector3(1.35, 0.4, -6.9), Palette.WOOD_DARK, true)
-	prop_floor(Vector3(0.42, 0.02, 0.92), Vector3(1.35, 0.81, -6.9))
+	var cabinet := box(Vector3(0.42, Proportions.CABINET_TOP, 0.92), Vector3(1.35, Proportions.CABINET_TOP / 2.0, -6.9), Palette.WOOD_DARK, true)
+	prop_floor(Vector3(0.42, 0.02, 0.92), Vector3(1.35, Proportions.CABINET_TOP - 0.01, -6.9))
+	_mark_furniture(cabinet, Proportions.CABINET_TOP)
 	for t: Array in [["DÉPART", Mail.TRAYS["depart"]], ["ARRIVÉE", Mail.TRAYS["arrivee"]]]:
 		var at: Vector3 = t[1]
 		var tray := Node3D.new()
@@ -526,8 +564,9 @@ func _build_place() -> void:
 	var post := Models.instance("boite_poste")  # la boîte aux lettres de la place (kit Blender) : on pose dessus
 	post.position = Vector3(-5.6, 0, 1.5)
 	add_child(post)
-	_solid(Vector3(0.4, 0.7, 0.32), Vector3(-5.6, 0.35, 1.5))
-	prop_floor(Vector3(0.4, 0.02, 0.32), Vector3(-5.6, 0.69, 1.5))  # une chemise posée dessus part au courrier
+	_solid(Vector3(0.4, Proportions.CABINET_TOP, 0.32), Vector3(-5.6, Proportions.CABINET_TOP / 2.0, 1.5))
+	prop_floor(Vector3(0.4, 0.02, 0.32), Vector3(-5.6, Proportions.CABINET_TOP - 0.01, 1.5))  # une chemise posée dessus part au courrier
+	_mark_furniture(post, Proportions.CABINET_TOP)
 	for lx: Array in [[-13.0, 1.8], [-8.0, 4.2], [-3.0, 1.8], [2.0, 4.2], [12.0, 1.8], [5.7, -4.0], [8.3, 9.0]]:
 		_lamp(Vector3(lx[0], 0, lx[1]))
 
@@ -582,7 +621,8 @@ func _bench(pos: Vector3, rot_y: float) -> void:
 	g.position = pos
 	g.rotation.y = rot_y + PI  # (le modèle regarde +z ; le banc d'avant : le dossier vers -z)
 	add_child(g)
-	_solid(Vector3(1.1, 0.46, 0.4), pos + Vector3(0, 0.23, 0), rot_y)  # l'assise : on y pose des feuilles (#279)
+	_solid(Vector3(1.1, Proportions.SEAT, 0.4), pos + Vector3(0, Proportions.SEAT / 2.0, 0), rot_y)  # l'assise : on y pose des feuilles (#279)
+	_mark_furniture(g, Proportions.SEAT, "assise")
 
 
 func _lamp(pos: Vector3) -> void:
@@ -638,9 +678,10 @@ func _build_houses() -> void:
 		mbox.position = mb
 		add_child(mbox)
 		mailbox_models.append(mbox)
-		_solid(Vector3(0.34, 0.22, 0.26), mb + Vector3(0, 0.71, 0))
-		prop_floor(Vector3(0.34, 0.02, 0.26), mb + Vector3(0, 0.81, 0))
-		house_mailboxes.append(mb + Vector3(0, 0.82, 0))
+		_solid(Vector3(0.34, 0.22, 0.26), mb + Vector3(0, Proportions.CABINET_TOP - 0.11, 0))
+		prop_floor(Vector3(0.34, 0.02, 0.26), mb + Vector3(0, Proportions.CABINET_TOP - 0.01, 0))
+		house_mailboxes.append(mb + Vector3(0, Proportions.CABINET_TOP, 0))
+		_mark_furniture(mbox, Proportions.CABINET_TOP)
 
 
 func _build_crossroads() -> void:
@@ -672,7 +713,7 @@ func _build_cabane() -> void:
 	shed.position = Vector3(10.8, 0, -1.6)
 	add_child(shed)
 	_solid(Vector3(2.6, 2.1, 1.3), Vector3(10.8, 1.05, -1.6))
-	label("TP DUBÉTON & FILS", Vector3(10.3, 1.3, -0.92), 30, Color.WHITE)
+	label("TP DUBÉTON & FILS", Vector3(11.35, 1.75, -0.92), 26, Color.WHITE)
 	_solid(Vector3(1, 0.6, 1), Vector3(13.1, 0.3, -1.4))
 	_solid(Vector3(0.9, 0.3, 0.9), Vector3(12.8, 0.15, 0.2))
 
@@ -686,25 +727,29 @@ var buildings := {}  ## nom -> Building (église, boulangerie, café-tabac)
 ## chemins de pierre jusqu'aux portes. Tout est visitable (vue en coupe), à l'échelle des personnages.
 func _build_new_places() -> void:
 	# l'église, porte vers le village (au sud)
-	var church := _building("Eglise", Vector3(-11.0, 0, -17.5), 0.0, Vector2(5.5, 7.5), 3.4, Color("e6dccb"), Palette.ROOF_DARK, "")
+	var church := _building("Eglise", Vector3(-11.0, 0, -17.5), 0.0, Vector2(5.5, 7.5), 3.4, Color("e6dccb"), Palette.ROOF_DARK, "", true)
 	for row in 5:  # les bancs, de part et d'autre de l'allée
 		for s: float in [-1.0, 1.0]:
-			box(Vector3(1.8, 0.45, 0.4), Vector3(s * 1.5, 0.225, -1.6 + row * 1.1), Palette.WOOD_DARK, false, church.inside)
-	box(Vector3(1.6, 0.9, 0.8), Vector3(0, 0.45, -3.0), Palette.STONE, false, church.inside)  # l'autel
+			_mark_furniture(box(Vector3(1.8, Proportions.SEAT, 0.4), Vector3(s * 1.5, Proportions.SEAT / 2.0, -1.6 + row * 1.1),
+				Palette.WOOD_DARK, false, church.inside), Proportions.SEAT, "assise")
+	var altar_top := Proportions.COUNTER_TOP + 0.06  # l'autel et sa nappe
+	_mark_furniture(box(Vector3(1.6, Proportions.COUNTER_TOP, 0.8), Vector3(0, Proportions.COUNTER_TOP / 2.0, -3.0), Palette.STONE, false,
+		church.inside), Proportions.COUNTER_TOP)
 	var gap := HouseStyle.GAP  # chaque pièce posée sur son support (ticket #167)
-	box(Vector3(1.9, 0.06, 1.0), Vector3(0, 0.93 + gap, -3.0), Palette.WHITE, false, church.inside)
+	box(Vector3(1.9, 0.06, 1.0), Vector3(0, Proportions.COUNTER_TOP + 0.03 + gap, -3.0), Palette.WHITE, false, church.inside)
 	for x: float in [-1.0, 1.0]:  # deux cierges, sur la nappe
-		cylinder(0.04, 0.04, 0.3, 6, Vector3(x * 0.6, 0.96 + 2.0 * gap + 0.15, -3.0), Palette.PAPER, church.inside)
-	_solid(Vector3(1.6, 0.9, 0.8), Vector3(-11.0, 0.45, -20.5))
+		cylinder(0.04, 0.04, 0.3, 6, Vector3(x * 0.6, altar_top + 2.0 * gap + 0.15, -3.0), Palette.PAPER, church.inside)
+	_solid(Vector3(1.6, Proportions.COUNTER_TOP, 0.8), Vector3(-11.0, Proportions.COUNTER_TOP / 2.0, -20.5))
 	_church_tower(Vector3(-15.75, 0, -14.6))  # le clocher, à côté de la façade, hors de l'avancée du toit
 	var church_face := -17.5 + 3.75 + Building.WALL_T / 2.0
 	_path(Vector3(-11.0, 0, church_face), -9.0, 1.2)  # (entre les deux battants ouverts) le chemin jusqu'au village
 	# la boulangerie, porte vers la RD 12
 	var bakery := _building("Boulangerie", Vector3(-17.0, 0, 7.0), PI, Vector2(5.0, 4.0), 2.6, Color("f3e2c4"), Palette.ROOF, "BOULANGERIE")
-	box(Vector3(3.0, 0.95, 0.6), Vector3(0, 0.475, 0.2), Palette.WOOD, false, bakery.inside)  # le comptoir
-	box(Vector3(3.0, 0.05, 0.65), Vector3(0, 0.975 + gap, 0.2), Color("e3cda5"), false, bakery.inside)
+	var counter := Proportions.COUNTER_TOP - 0.05  # le comptoir, sous son plateau
+	_mark_furniture(box(Vector3(3.0, counter, 0.6), Vector3(0, counter / 2.0, 0.2), Palette.WOOD, false, bakery.inside), Proportions.COUNTER_TOP)
+	box(Vector3(3.0, 0.05, 0.65), Vector3(0, Proportions.COUNTER_TOP - 0.025 + gap, 0.2), Color("e3cda5"), false, bakery.inside)
 	for i in 6:  # baguettes et pains sur le comptoir
-		var bread := box(Vector3(0.5 if i % 2 == 0 else 0.22, 0.08, 0.1 if i % 2 == 0 else 0.22), Vector3(-1.2 + i * 0.48, 1.0 + 2.0 * gap + 0.04, 0.2),
+		var bread := box(Vector3(0.5 if i % 2 == 0 else 0.22, 0.08, 0.1 if i % 2 == 0 else 0.22), Vector3(-1.2 + i * 0.48, Proportions.COUNTER_TOP + 2.0 * gap + 0.04, 0.2),
 			Color("d9a441"), false, bakery.inside)
 		bread.rotation.y = 0.3 * (i % 3)
 	var shelf := box(Vector3(4.2, 1.6, 0.35), Vector3(0, 0.8, -1.7), Palette.WOOD_DARK, false, bakery.inside)  # l'étagère du fond
@@ -713,13 +758,14 @@ func _build_new_places() -> void:
 		var stick := box(Vector3(0.12, 0.6, 0.12), Vector3(-1.75 + i * 0.5, 1.6 + 0.24, -1.7), Color("d9a441"), false, bakery.inside)
 		stick.rotation.z = 0.25
 		DecorCheck.embed(stick, "Etagere", 0.12)
-	_solid_local(bakery, Vector3(3.0, 0.95, 0.6), Vector3(0, 0.475, 0.2))
+	_solid_local(bakery, Vector3(3.0, Proportions.COUNTER_TOP, 0.6), Vector3(0, Proportions.COUNTER_TOP / 2.0, 0.2))
 	_path(Vector3(-17.0, 0, 7.0 - 2.0 - Building.WALL_T / 2.0), 3.9)
 	# le café-tabac, porte vers la RD 12, et sa terrasse
 	var cafe := _building("Cafe", Vector3(17.0, 0, 7.2), PI, Vector2(5.5, 4.2), 2.6, Color("dfe8d0"), Palette.ROOF, "CAFÉ · TABAC")
-	box(Vector3(0.5, 1.05, 3.0), Vector3(-2.0, 0.525, -0.2), Palette.WOOD_DARK, false, cafe.inside)  # le zinc
-	box(Vector3(0.6, 0.05, 3.1), Vector3(-2.0, 1.075 + gap, -0.2), Palette.METAL.lightened(0.4), false, cafe.inside)
-	_solid_local(cafe, Vector3(0.5, 1.05, 3.0), Vector3(-2.0, 0.525, -0.2))
+	var bar := Proportions.COUNTER_TOP - 0.05  # le zinc, sous son plateau
+	_mark_furniture(box(Vector3(0.5, bar, 3.0), Vector3(-2.0, bar / 2.0, -0.2), Palette.WOOD_DARK, false, cafe.inside), Proportions.COUNTER_TOP)
+	box(Vector3(0.6, 0.05, 3.1), Vector3(-2.0, Proportions.COUNTER_TOP - 0.025 + gap, -0.2), Palette.METAL.lightened(0.4), false, cafe.inside)
+	_solid_local(cafe, Vector3(0.5, Proportions.COUNTER_TOP, 3.0), Vector3(-2.0, Proportions.COUNTER_TOP / 2.0, -0.2))
 	for t: Vector2 in [Vector2(0.6, -0.8), Vector2(1.6, 0.8)]:  # deux tables dedans
 		_cafe_table(Vector3(t.x, 0, t.y), cafe.inside)
 	var cafe_face := 7.2 - 2.1 - Building.WALL_T / 2.0  # la façade du café regarde vers -z
@@ -738,9 +784,11 @@ func _build_new_places() -> void:
 		_extra_tree(Vector3(tr[0], 0, tr[1]))
 
 
-func _building(n: String, at: Vector3, yaw: float, footprint: Vector2, h: float, wall: Color, roof_c: Color, sign: String) -> Building:
+func _building(n: String, at: Vector3, yaw: float, footprint: Vector2, h: float, wall: Color, roof_c: Color, sign: String,
+		double_door := false) -> Building:
 	var b := Building.new(n, at, yaw, footprint, h)
 	b.village = self
+	b.door_width = Proportions.DOUBLE_DOOR_WIDTH if double_door else Proportions.DOOR_WIDTH  # (comme le kit)
 	b.wall_color = wall
 	b.roof_color = roof_c
 	b.sign_text = sign

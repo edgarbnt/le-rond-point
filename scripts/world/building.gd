@@ -9,7 +9,7 @@ const WALL_T := 0.16
 
 var size := Vector2(5, 4)  ## largeur (x), profondeur (z)
 var height := 2.6
-var door_width := 1.4
+var door_width := Proportions.DOOR_WIDTH  ## (Proportions : DOUBLE_DOOR_WIDTH pour l'église)
 var wall_color := Palette.WALL
 var roof_color := Palette.ROOF
 var sign_text := ""

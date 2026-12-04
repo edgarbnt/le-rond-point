@@ -4,7 +4,7 @@ Chaque script de famille (maisons.py, nature.py…) construit ses objets avec ce
 assets/modeles/<nom>.glb. Règles :
 - couleurs de la palette du jeu (scripts/core/palette.gd) : chaque matériau s'appelle « c_<hex> », le jeu le remplace
   par la matière peinte de cette couleur ;
-- à l'échelle des personnages (1,4 m) ; le sol est à z = 0 ; l'avant de l'objet regarde -y (Blender), soit +z dans le
+- à l'échelle des personnages : les cotes viennent de scripts/core/proportions.gd (COTES["TABLE_TOP"]…, ticket #312) ; le sol est à z = 0 ; l'avant de l'objet regarde -y (Blender), soit +z dans le
   jeu ;
 - les pièces sont fusionnées par « rôle » : « corps » (tout ce qui est fixe), « feuillage_0/1/2 » (recoloré selon la
   saison, nuance gardée), « branches » (arbres nus, cachées par défaut), « accent » (fleurs et fruits de saison).
@@ -14,6 +14,21 @@ import bpy, bmesh, math, os, sys
 from mathutils import Vector
 
 OUT = os.environ.get("KIT_OUT", os.path.join(os.path.dirname(__file__), "..", "..", "assets", "modeles"))
+
+
+def _proportions():
+	"""La table des cotes du jeu (scripts/core/proportions.gd), relue telle quelle : « const NOM := nombre »."""
+	import re
+	path = os.path.join(os.path.dirname(__file__), "..", "..", "scripts", "core", "proportions.gd")
+	out = {}
+	for line in open(path, encoding="utf-8"):
+		m = re.match(r"const (\w+) := (-?[0-9.]+)", line)
+		if m:
+			out[m.group(1)] = float(m.group(2))
+	return out
+
+
+COTES = _proportions()  # COTES["TABLE_TOP"], COTES["SEAT"], COTES["DOOR_HEIGHT"]…
 
 # la palette du jeu (scripts/core/palette.gd)
 WALL = "efe2c8"; WALL_IN = "f5ead4"; STONE = "d8ccb5"; STONE_D = "c2b59c"; ROOF = "c8553d"; ROOF_D = "b84a35"
@@ -180,8 +195,11 @@ def window(x, y, z, face, shutter=None, planter=False, w=0.62, h=0.72):
             blob(0.07, P(-w * 0.38 + k * w * 0.19, -h / 2 - 0.1, 0.15), FLOWERS[k % 3], sub=1)
 
 
-def door(x, y, face=-1, color=WOOD_D, w=0.74, h=1.62, awning=True):
-    """Une porte en arche, son encadrement de pierre, sa marche, sa poignée ; une marquise de tuiles."""
+def door(x, y, face=-1, color=WOOD_D, w=None, h=None, awning=True):
+    """Une porte en arche, son encadrement de pierre, sa marche, sa poignée ; une marquise de tuiles. Par défaut, la
+    porte de la table des cotes : COTES["DOOR_WIDTH"] de large, COTES["DOOR_HEIGHT"] sous la clé de l'arche."""
+    w = COTES["DOOR_WIDTH"] if w is None else w
+    h = COTES["DOOR_HEIGHT"] - w / 2 - 0.06 if h is None else h  # la partie droite, sous l'arche
     f = face
     box((w + 0.22, 0.1, h + 0.1), (x, y + f * 0.03, h / 2 + 0.05), STONE, 0.02)
     cyl(w / 2 + 0.11, 0.1, (x, y + f * 0.03, h + 0.05), STONE, 24, rot=(math.pi / 2, 0, 0))
@@ -190,7 +208,7 @@ def door(x, y, face=-1, color=WOOD_D, w=0.74, h=1.62, awning=True):
     for k in range(3):
         box((0.02, 0.09, h - 0.2), (x - w / 3 + k * w / 3, y + f * 0.08, h / 2), WOOD, 0.005)
     cyl(0.04, 0.05, (x + w * 0.32, y + f * 0.12, h * 0.55), YELLOW, 10, rot=(math.pi / 2, 0, 0))
-    box((w + 0.45, 0.45, 0.12), (x, y + f * 0.25, 0.06), STONE, 0.03)
+    box((w + 0.45, 0.45, COTES["STEP"]), (x, y + f * 0.25, COTES["STEP"] / 2), STONE, 0.03)
     if awning:
         box((w + 0.6, 0.55, 0.08), (x, y + f * 0.27, h + 0.62), ROOF, 0.03, rot=(f * -0.3, 0, 0))
 
