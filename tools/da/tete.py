@@ -288,6 +288,8 @@ SOURCILS = {"neutre": (0.0, 0.1), "content": (0.04, -0.15), "fache": (-0.06, 0.5
 PAUPIERES = {"neutre": 0.12, "content": 0.22, "fache": 0.35, "surpris": 0.0, "hesitant": 0.25}
 
 
+EX = 0.45  # l'écart des yeux (de l'axe au centre de l'orbite) : les deux yeux ne se touchent pas, le nez passe entre
+
 NEZ = {  # le nez : (centre, rayons, amplitude, direction, forme) ; la forme 4 fait un bout rond et plein
     "patate": [((0, -0.95, -0.12), (0.23, 0.34, 0.23), 0.58, (0, -1, -0.12), 4)],
     "rond": [((0, -0.95, -0.1), (0.17, 0.3, 0.17), 0.4, (0, -1, -0.1), 4)],
@@ -391,8 +393,8 @@ def tete(a, head, expr="content"):
     S.add((0, -0.8, -0.78), 0.32, 0.06)
     for k in (-1, 1):
         S.add((k * 0.47, -0.72, -0.18), 0.27, 0.06 + 0.04 * jowl)
-        S.add((k * 0.38, -0.9, 0.2), (0.27, 0.36, 0.22), -0.15)  # l'orbite
-        S.add((k * 0.37, -0.88, 0.43), (0.26, 0.3, 0.12), 0.05)  # l'arcade
+        S.add((k * EX, -0.9, 0.2), (0.25, 0.36, 0.22), -0.15)  # l'orbite
+        S.add((k * EX, -0.88, 0.43), (0.25, 0.3, 0.12), 0.05)  # l'arcade
         S.add((k * 0.12, -0.93, -0.2), 0.1, 0.09, (k * 0.3, -1, 0))  # l'aile du nez
         S.add((k * 0.9, 0.06, 0.02), (0.12, 0.17, 0.27), 0.27, (k, 0.25, 0), 4)  # l'oreille
         S.add((k * 1.02, 0.0, 0.03), (0.08, 0.1, 0.16), -0.06, (k, 0, 0))
@@ -455,7 +457,7 @@ def tete(a, head, expr="content"):
         rz, tl = raise_, tilt
         if expr == "hesitant" and k == 1:
             rz, tl = -0.02, 0.1
-        cx, cz = k * 0.39, 0.53 + rz * 1.0
+        cx, cz = k * (EX + 0.01), 0.53 + rz * 1.0
         ang = -k * tl * 1.0  # (bien penchés : l'humeur se lit de loin)
 
         def brow_w(c, cx=cx, cz=cz, ang=ang):
@@ -490,10 +492,10 @@ def tete(a, head, expr="content"):
     white = mq.mat("oeil", "f5f3ee", 0.15, noise=0, bump=0)
     pup = mq.mat("pupille", "1a1614", 0.1, noise=0, bump=0)
     lids = min(0.85, PAUPIERES.get(expr, 0.12) + a.get("paupieres", 0.0) * (0 if expr == "surpris" else 1))
-    eye_r = 0.26
+    eye_r = 0.235
     eyes = []
     for k in (-1, 1):
-        u = Vector((k * 0.38, -0.9, 0.2)).normalized()
+        u = Vector((k * EX, -0.9, 0.2)).normalized()
         surf = S.point(u)
         n = S.base(u)[1]
         c = surf - n * (eye_r * 0.42)
@@ -524,8 +526,11 @@ def lunettes(kind, eyes, eye_r, S, head):
     """Les lunettes : chaque verre posé devant son œil, appuyé sur la pommette ; le pont sur le nez ; les branches
     vont jusqu'à la tête, au-dessus de l'oreille (tout touche)."""
     m = P.lisse("2a2622", 0.3, 0.4)
-    ring = {"rondes": (0.25, (1, 1, 1)), "carrees": (0.23, (1.12, 1, 0.85)), "demi_lune": (0.22, (1.1, 1, 0.62))}[kind]
-    eyes = [Vector((c.x * 1.12, c.y, c.z)) for c in eyes]  # (un peu plus larges que les yeux : le pont passe sur le nez)
+    ring = {"rondes": (0.21, (1, 1, 1)), "carrees": (0.2, (1.12, 1, 0.85)), "demi_lune": (0.19, (1.1, 1, 0.62))}[kind]
+    # les verres sont écartés : entre leurs bords intérieurs, au moins GAP (le nez passe, ils ne se touchent jamais)
+    GAP = 0.3
+    half = ring[0] * ring[1][0] + 0.045
+    eyes = [Vector((k * max(abs(c.x), half + GAP / 2), c.y, c.z)) for k, c in zip((-1, 1), eyes)]
     low = -0.12 if kind == "demi_lune" else 0.0
     ys = []
     for k, c in zip((-1, 1), eyes):  # le verre se pose devant la peau tout autour de lui (pas seulement devant l'œil)
@@ -540,8 +545,11 @@ def lunettes(kind, eyes, eye_r, S, head):
         ear = S.point(Vector((k * 0.95, 0.0, 0.3)).normalized())
         P.tube("branche", center + Vector((k * ring[0] * ring[1][0], 0.02, 0)), ear + Vector((-k * 0.03, 0, 0)), 0.03, m, head)
     nose = S.point(Vector((0, -1, 0.18 + low)).normalized())
-    P.tube("pont", Vector((-0.2, cy, eyes[0].z + low + 0.02)), Vector((0.2, cy, eyes[0].z + low + 0.02)), 0.035, m, head)
-    P.tube("appui_nez", Vector((0, cy, eyes[0].z + low + 0.02)), nose, 0.03, m, head)
+    # le pont : un petit arc d'un bord intérieur à l'autre, qui passe au-dessus du nez (il ne traverse pas les verres)
+    zb = eyes[0].z + low + 0.03
+    xi = abs(eyes[0].x) - ring[0] * ring[1][0] + 0.01
+    P.courbe("pont", [Vector((-xi, cy, zb)), Vector((0, cy - 0.02, zb + 0.06)), Vector((xi, cy, zb))], 0.032, m, head)
+    P.tube("appui_nez", Vector((0, cy - 0.01, zb + 0.05)), nose, 0.025, m, head)
 
 
 def echarpe(a, root, info, torso):
