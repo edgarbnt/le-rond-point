@@ -62,6 +62,26 @@ Fait au ticket #262 :
 | Le titre et le carton (~11 s) | Grue qui monte derrière la voiture, fondu ; le titre ; « Six semaines plus tard… », la phrase, le générique. |
 | L'arrivée (~6 s) | Plan qui descend sur la mairie ; la porte ; les joueurs sortent sur le perron ; la main est rendue. |
 
+### Le conseil municipal (`data/cinematiques/conseil.json`, ~30 s, ticket #288)
+
+Quand le projet est posé sur la table du conseil, `Council.hold_vote` compte les voix puis lance la séance chez
+tout le monde, avec le vote de chacun (`Cutscenes.start("conseil", vote)` : `params` part avec `playing`, dans le
+même envoi). Chaque ordinateur construit la même cinématique d'après ce vote (`CouncilCutscene.build`, pur) :
+
+| Plans | Ce qu'on voit |
+|---|---|
+| La salle | Plan large en vue en coupe, carton « Salle du conseil municipal · séance extraordinaire », la salle murmure |
+| La séance | Coup de marteau ; le maire (le joueur) : « La séance est ouverte. » ; Jean-Pierre demande le vote à main levée |
+| Pour, contre, abstention | « Qui est pour ? » : les élus puis chaque conseiller qui a voté pour lèvent la main **un par un**, de plus en plus lentement (le suspense) ; contre : Jean-Pierre lève les deux bras ; on s'abstient en haussant les épaules (plan seulement s'il y a des abstentions) |
+| Le résultat | Gérard recompte « avec les doigts », puis annonce les voix ; **adopté** : applaudissements, Jean-Pierre râle, le maire annonce la suite ; **rejeté** : Jean-Pierre applaudit tout seul, le maire promet de revenir (le projet s'envole de la table, on peut revenir convaincre) |
+
+- Les conseillers sont des **acteurs** à la ressemblance des habitants (`"pnj"` : `data/habitants.json`) ; les vrais
+  PNJ se cachent le temps de la scène (les emplois du temps les laissent cachés) et reviennent après.
+- Gestes ajoutés aux personnages : `lever_main`, `lever_deux_mains`, `hausser`. Sons fabriqués : `marteau`,
+  `applaudissements`, `murmure`. La musique du conseil joue pendant la séance (`"musique"` du fichier).
+- On peut passer : la première reprise est au début, la suivante au résultat (on ne rate jamais le résultat).
+- L'heure s'arrête pendant la séance et repart après.
+
 ## Tests
 
 - Chaque fichier de cinématique se lit sans erreur, tous les acteurs et sons existent (`tests/test_cinematic.gd`).
@@ -70,3 +90,6 @@ Fait au ticket #262 :
   maintenu.
 - La partie scriptée joue les cinématiques en accéléré.
 - Captures : un plan de chaque cinématique, le carton, l'arrivée.
+- Le conseil (`tests/test_conseil_scene.gd`) : la cinématique se lit sans erreur adoptée comme rejetée ; la fin suit
+  le résultat ; les mains levées sont exactement celles du vote, dans l'ordre, de plus en plus espacées ; le plan
+  attend la dernière main ; jouée jusqu'au bout, elle annonce les vraies voix et rend la caméra ; le vote la lance.

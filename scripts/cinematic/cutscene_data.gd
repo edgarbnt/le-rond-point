@@ -9,6 +9,8 @@ extends RefCounted
 ##   {"id", "type": "voiture" | "tracteur" | "camion", "couleur": "2d55a5", "position": [x, y, z], "cap": "-z",
 ##    "conducteur": "enerve", "visible": false}
 ##   {"id", "type": "personne", "role": "maire", "dans": "voiture", "place": 0 (0 conducteur … 3), "expression"}
+##   {"id", "type": "personne", "pnj": "conseil_0", "position", "angle": 1.57} : l'habitant de ce PNJ
+##    (data/habitants.json), à sa ressemblance ; le vrai PNJ du village se cache le temps de la cinématique
 ##   {"id", "type": "file", "nombre": 4, "position", "pas": [0, 0, 3.6], "cap", "types": [...], "couleurs": [...],
 ##    "conducteurs": [...]} : des véhicules « id_0 », « id_1 »… et leurs conducteurs « id_0_conducteur »… ;
 ##    « id » désigne alors toute la file.
@@ -22,7 +24,8 @@ extends RefCounted
 ##   {"acteur": "voiture", "decalage": [x, y, z]} (suivi à chaque image : travelling).
 ##   Courbes : « lineaire », « douce », « sortie » (arrive en douceur), « entree » (part en douceur).
 ## Évènements (`evenements`, chacun à son instant `t` dans le plan) :
-##   {"replique": "voiture_1", "acteur": "maire"}              sous-titre (data/dialogues.json), nom de qui parle
+##   {"replique": "voiture_1", "acteur": "maire"}              sous-titre (data/dialogues.json), nom de qui parle ;
+##    "valeurs": {"pour": 7} remplace les {clés} du texte
 ##   {"klaxon": "file_nord_0", "texte": "TÛÛT !", "son": "klaxon_voiture"}
 ##   {"son": "fanfare"} ; {"son": "…", "acteur": "…"} (dans l'espace) ; {"ambiance": "moteurs"} (en boucle ; "" l'arrête)
 ##   {"carton": "lieu" | "titre" | "ellipse", "texte", "sous_titre", "duree", "date", "generique", "roles"}
@@ -31,6 +34,10 @@ extends RefCounted
 ##   {"acteur": id | "acteurs": [ids] | "tous", puis une action : "avancer": mètres (+ "duree" ou "vitesse"),
 ##    "aller": [x, y, z] (+ "duree"), "regarder": id | "devant", "expression", "geste", "emote", "visible"}
 ##   {"joueurs": [x, y, z], "marche": 1.4}    les joueurs sortent sur le perron (chacun le sien)
+##   {"coupe": true}                          la mairie en vue en coupe (murs bas, sans toit) ; rétablie à la fin
+##   {"mains": "pour", "pas": 0.85}           (le conseil) remplacé par CouncilCutscene : chacun lève la main à son tour
+## Un plan peut avoir « si » : « adopte », « rejete », ou une clé des voix (« abstention » : s'il y en a) ; le plan
+## n'est joué que si c'est vrai (CouncilCutscene). Un fichier peut nommer sa « musique » (data/sons.json).
 
 const DIR := "res://data/cinematiques/"
 const DIALOGUES := "res://data/dialogues.json"
@@ -42,7 +49,7 @@ const HEADINGS := {"-z": Vector3(0, 0, -1), "+z": Vector3(0, 0, 1), "+x": Vector
 const ACTOR_TYPES := ["voiture", "tracteur", "camion", "personne", "file"]
 const ACTIONS := ["avancer", "aller", "regarder", "expression", "geste", "emote", "visible"]
 const CARDS := ["lieu", "titre", "ellipse"]
-const EVENT_KEYS := ["replique", "klaxon", "son", "ambiance", "carton", "voile", "brouillard", "joueurs"]
+const EVENT_KEYS := ["replique", "klaxon", "son", "ambiance", "carton", "voile", "brouillard", "joueurs", "coupe", "mains"]
 
 static var _lines: Dictionary = {}
 
@@ -78,6 +85,12 @@ static func line_text(line_id: String) -> String:
 	return str(lines[0]) if not lines.is_empty() else ""
 
 
+## Le texte d'un évènement « replique », ses {clés} remplacées par ses « valeurs ».
+static func event_text(e: Dictionary) -> String:
+	var values: Variant = e.get("valeurs", {})
+	return line_text(str(e.get("replique", ""))).format(values if values is Dictionary else {})
+
+
 ## Le nom d'un personnage de data/dialogues.json (« Le futur maire »), "" s'il n'existe pas.
 static func character_name(character: String) -> String:
 	line_text("")  # (charge le fichier)
@@ -109,7 +122,7 @@ static func compile(data: Dictionary) -> Dictionary:
 			var t := float(e.get("t", 0.0))
 			var end := t
 			if e.has("replique"):
-				end = t + reading_time(line_text(str(e["replique"])))
+				end = t + reading_time(event_text(e))
 				spoken = true
 			elif e.has("carton") or e.has("voile"):
 				end = t + float(e.get("duree", 0.0))
@@ -157,6 +170,8 @@ static func validate(data: Dictionary) -> Array[String]:
 			errors.append("acteur %s : type inconnu « %s »" % [a.get("id", "?"), type])
 		if a.has("cap") and not HEADINGS.has(str(a["cap"])):
 			errors.append("acteur %s : cap inconnu « %s »" % [a.get("id", "?"), a["cap"]])
+		if a.has("pnj") and Residents.by_npc(str(a["pnj"])).is_empty():
+			errors.append("acteur %s : habitant inconnu « %s »" % [a.get("id", "?"), a["pnj"]])
 		if type == "personne" and a.has("dans") and not ids.has(str(a["dans"])):
 			errors.append("acteur %s : dans un acteur inconnu « %s »" % [a.get("id", "?"), a["dans"]])
 		for k: String in ["expression", "conducteur"]:

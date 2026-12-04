@@ -3,6 +3,16 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · Le conseil municipal mis en scène (ticket #288)
+
+- Poser le projet sur la table du conseil lance la séance chez tout le monde, construite d'après le vrai vote
+  (`CouncilCutscene.build`, `data/cinematiques/conseil.json`) : carton, marteau, mains levées une par une de plus en
+  plus lentement, Jean-Pierre les deux bras, abstentions en haussant les épaules, Gérard qui recompte avec les doigts,
+  fin adoptée (applaudissements) ou rejetée (Jean-Pierre applaudit seul, on peut revenir convaincre).
+- Les conseillers sont joués par des acteurs à la ressemblance des habitants ; gestes `lever_main`,
+  `lever_deux_mains`, `hausser` ; sons `marteau`, `applaudissements`, `murmure` ; musique du conseil. L'heure s'arrête
+  pendant la séance. Document : `08-mise-en-scene.md`. Tests : `test_conseil_scene`.
+
 ## 04/12/2026 · Le joueur virtuel joue tout le chapitre (ticket #286)
 
 - `tools/godot.sh essai-chapitre` : le joueur virtuel joue de la cinématique à l'inauguration, sans écran, en suivant

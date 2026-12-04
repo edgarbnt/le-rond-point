@@ -58,6 +58,7 @@ var _previous_camera: Camera3D
 var _ambient: AudioStreamPlayer
 var _roles: Dictionary = {}  ## acteur -> rôle (le nom du joueur qui l'a dans les sous-titres)
 var _walk := {}  ## les joueurs qui sortent sur le perron {player, to}
+var _cutaway_before := -1  ## la vue en coupe de la mairie avant la cinématique (-1 : pas touchée)
 
 
 func _init() -> void:
@@ -74,6 +75,7 @@ func load_cutscene(source: Variant) -> bool:
 	cast = CutsceneCast.new()
 	add_child(cast)
 	cast.build(data.get("acteurs", []))
+	cast.hide_stand_ins()
 	for a: Dictionary in data.get("acteurs", []):
 		if a.has("role"):
 			_roles[str(a["id"])] = str(a["role"])
@@ -242,7 +244,7 @@ func _fire_until(until: float, silent: bool, strict := false) -> void:
 func _fire(e: Dictionary, at: float, silent: bool) -> void:
 	if e.has("replique"):
 		if not silent:
-			var text := CutsceneData.line_text(str(e["replique"]))
+			var text := CutsceneData.event_text(e)
 			_line = {"speaker": speaker_name(str(e.get("acteur", "")), str(e["replique"])), "text": text,
 				"start": at, "end": at + CutsceneData.reading_time(text)}
 			subtitles.show_line(str(_line["speaker"]), text)
@@ -276,6 +278,11 @@ func _fire(e: Dictionary, at: float, silent: bool) -> void:
 	if e.has("brouillard"):
 		if ambiance != null:
 			ambiance.extra_fog = float(e["brouillard"])
+		return
+	if e.has("coupe"):
+		_set_cutaway(bool(e["coupe"]))
+		return
+	if e.has("mains"):  # (remplacé par CouncilCutscene avant de jouer)
 		return
 	if e.has("joueurs"):
 		_players_out(CutsceneData.vec(e["joueurs"]), float(e.get("marche", 1.5)), silent)
@@ -488,10 +495,24 @@ func _update_handoff() -> void:
 
 
 ## Fin (ou passée jusqu'au bout) : on rend la caméra, le brouillard, les joueurs ; on range tout.
+## La vue en coupe de la mairie pendant la cinématique ; à la fin, celle que demande la place du joueur.
+func _set_cutaway(on: bool) -> void:
+	var village := get_tree().get_first_node_in_group("village") as Village
+	if village == null:
+		return
+	if _cutaway_before < 0:
+		_cutaway_before = 1 if village._inside_local else 0
+	if village._inside_local != on:
+		village.set_inside(on)
+
+
 func finish() -> void:
 	if done:
 		return
 	done = true
+	var village := get_tree().get_first_node_in_group("village") as Village
+	if village != null and _cutaway_before >= 0 and village._inside_local != (_cutaway_before == 1):
+		village.set_inside(_cutaway_before == 1)
 	step = "fin"
 	if Dialogue.current() != null:
 		Dialogue.current().muted = false

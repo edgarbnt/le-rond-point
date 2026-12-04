@@ -80,6 +80,8 @@ extends Node3D
 ##   --cinematique              avec --jour=1 et une capture : joue quand même la cinématique d'ouverture
 ##   --cinematique-depuis=carton avec --cinematique : commence à ce plan de data/cinematiques/ouverture.json (« large »,
 ##                              « titre », « carton », « mairie »…) ou au plan d'une réplique (« voiture_4 ») (captures)
+##   --voter=0.3                (hôte) à 0,3 s, le conseil vote le projet : la séance mise en scène (captures, #288) ;
+##                              avec --cinematique-depuis=pour : à partir de ce plan de data/cinematiques/conseil.json
 ##   --petanque=5               (hôte) à 5 s, la caisse de boules sort et l'hôte lance les 6 boules (test de coop, captures)
 ##   --expect-petanque          avec --net-report : PETANQUE_TEST (position d'une boule, ardoise), comparée par coop-test
 ##   --lobby                    (hôte) le lobby avant la partie, même sans passer par le menu (captures)
@@ -189,6 +191,7 @@ var _examined := false
 var _quest_started := false
 var _quest_advanced := false
 var _mail_sent := false
+var _voted := false
 var _platform_done := false
 var _day_ended := false
 var _team_set := false
@@ -202,7 +205,7 @@ var _drive_started := false
 var _rumor_set := false
 var _spots_done := false
 var _reported_at := 0.0
-var _cinematic_played := false
+var _cinematic_runs := 0  ## les cinématiques déjà jouées sur cet ordinateur (Cutscenes.runs)
 var _tutorial_started := false
 var _playtest: Playtest  ## le joueur virtuel (--essai, ticket #269)
 var _clock_after_cinematic := false
@@ -532,7 +535,7 @@ func _local_player() -> Player:
 func _play_cinematic(me: Player) -> void:
 	cinematic = CutscenePlayer.new()
 	add_child(cinematic)
-	if not cinematic.load_cutscene(cutscenes.playing):
+	if not cinematic.load_cutscene(Cutscenes.source_for(cutscenes.playing, cutscenes.params)):
 		cinematic.queue_free()
 		if multiplayer.is_server():
 			cutscenes.end()
@@ -541,6 +544,9 @@ func _play_cinematic(me: Player) -> void:
 	cinematic.first_time = not Controls._automated() and not CutscenePlayer.seen(cutscenes.playing)
 	if _args.has("scenario"):
 		cinematic.speed = 40.0  # la partie scriptée joue les cinématiques en accéléré
+	if multiplayer.is_server() and cutscenes.playing != "ouverture":  # l'heure attend la fin de la cinématique
+		_clock_after_cinematic = days.running
+		days.running = false
 	me.frozen = true
 	interface.hud_hidden = true  # l'interface de jeu se range (le défi secret attend aussi, ticket #260)
 	interface.arms_indicator.suppressed = true
@@ -848,13 +854,16 @@ func _physics_process(delta: float) -> void:
 			and me_time >= float(_args["quete-avancer"]):
 		_quest_advanced = true
 		quests.force_next_step()
+	if me != null and _args.has("voter") and not _voted and me_time >= float(_args["voter"]) and multiplayer.is_server():
+		_voted = true
+		Council.current().hold_vote()
 	if me != null and _args.has("envoyer") and not _mail_sent and me_time >= 0.2 and multiplayer.is_server():
 		_mail_sent = true
 		var sent := objects.find(str(_args["envoyer"]))
 		if sent != null:
 			mail.send(sent)
-	if me != null and cutscenes.playing != "" and not _cinematic_played:
-		_cinematic_played = true
+	if me != null and cutscenes.playing != "" and cutscenes.runs > _cinematic_runs and (cinematic == null or not is_instance_valid(cinematic) or cinematic.done):
+		_cinematic_runs = cutscenes.runs
 		_play_cinematic(me)
 	if me != null and cutscenes.playing == "" and not _tutorial_started and me_time >= 1.0 and not me.frozen \
 			and (_args.has("tutoriel") or not Controls._automated()):

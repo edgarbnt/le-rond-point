@@ -11,6 +11,8 @@ signal skip_decided  ## sur chaque ordinateur : tout le monde veut passer
 var playing := ""  ## la cinématique en cours ("" : aucune)
 var votes: Array = []  ## les joueurs (identifiants réseau) qui veulent passer
 var skips := 0  ## combien de fois on a passé (chaque passage saute à la reprise suivante)
+var params := {}  ## ce dont la cinématique a besoin (le conseil : les votes de chacun, ticket #288)
+var runs := 0  ## combien de cinématiques lancées depuis le début de la partie (chacune se joue une fois)
 
 var participants_override: Array = []  ## (tests) les joueurs, sans réseau
 var _seen_skips := 0
@@ -19,7 +21,7 @@ var _seen_skips := 0
 func _init() -> void:
 	name = "Cinematiques"
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":playing", ":votes", ":skips"]:
+	for prop in [":playing", ":votes", ":skips", ":params", ":runs"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
@@ -45,12 +47,22 @@ static func current() -> Cutscenes:
 
 
 ## Hôte : lance cette cinématique chez tout le monde.
-func start(id: String) -> void:
+func start(id: String, with_params := {}) -> void:
+	params = with_params  # (avant `playing` : les deux partent dans le même envoi)
 	playing = id
+	runs += 1
 	votes = []
 	skips = 0
 	_seen_skips = 0
 	Log.info("cinematique", "Cinématique lancée : " + id)
+
+
+## Ce que joue le lecteur : le fichier de la cinématique, ou ses données construites d'après la partie (le conseil :
+## d'après les votes, ticket #288).
+static func source_for(id: String, with_params: Dictionary) -> Variant:
+	if id == "conseil":
+		return CouncilCutscene.build(with_params)
+	return id
 
 
 ## Hôte : la cinématique est finie.
@@ -123,4 +135,4 @@ func _process(_delta: float) -> void:
 
 
 func bug_state() -> Dictionary:
-	return {"cinematique": playing, "votes": votes, "passages": skips}
+	return {"cinematique": playing, "votes": votes, "passages": skips, "lancees": runs}

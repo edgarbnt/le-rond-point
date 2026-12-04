@@ -23,7 +23,8 @@ const HOLD_TOOL_ARM := -0.5
 const STAMP_GESTURE := 0.3
 ## Gestes d'interaction (docs/systemes/06-sensations.md) et leur durée : se pencher pour prendre ou poser, tendre le
 ## bras pour donner, enfoncer une feuille dans une boîte aux lettres, l'élan du lancer.
-const GESTURES := {"pencher": 0.5, "tendre": 0.75, "enfoncer": 0.6, "lancer": 0.4}
+const GESTURES := {"pencher": 0.5, "tendre": 0.75, "enfoncer": 0.6, "lancer": 0.4,
+	"lever_main": 3.4, "lever_deux_mains": 3.4, "hausser": 1.6}  ## (les trois derniers : le vote du conseil, #288)
 const EMOTES := ["applaudir", "raler", "montrer", "klaxon"]  ## ticket #36
 const EMOTE_TIME := 1.6
 const EXTRA_HEIGHT := 0.45  ## nuage ou onomatopée bien au-dessus de la grosse tête
@@ -468,6 +469,19 @@ func _apply_gesture(delta: float) -> void:
 			var push := smoothstep(0.25, 0.55, k)
 			arms[0].rotation = arms[0].rotation.lerp(Vector3(-1.0 - 0.35 * push, 0, -0.05), w)
 			elbows[0].rotation.x = lerpf(elbows[0].rotation.x, lerpf(-1.0, -0.05, push), w)
+		"lever_main":  # le vote à main levée : le bras droit monte bien haut, coude presque droit, et tient
+			bend = -0.05 * w
+			arms[0].rotation = arms[0].rotation.lerp(Vector3(-0.35, 0, -2.75), w)  # par le côté : la main dépasse de la grosse tête
+			elbows[0].rotation.x = lerpf(elbows[0].rotation.x, -0.12, w)
+		"lever_deux_mains":  # contre, et fier de l'être : les deux bras au ciel
+			bend = -0.1 * w
+			for i in arms.size():
+				arms[i].rotation = arms[i].rotation.lerp(Vector3(-0.25, 0, (-1.0 if i == 0 else 1.0) * 2.6), w)
+				elbows[i].rotation.x = lerpf(elbows[i].rotation.x, -0.1, w)
+		"hausser":  # l'abstention : on hausse les épaules, paumes ouvertes
+			for i in arms.size():
+				arms[i].rotation = arms[i].rotation.lerp(Vector3(-0.35, 0, (-1.0 if i == 0 else 1.0) * 0.55), w)
+				elbows[i].rotation.x = lerpf(elbows[i].rotation.x, -1.1, w)
 		"lancer":  # l'élan : le bras part en arrière, puis fouette vers l'avant
 			var whip := smoothstep(0.25, 0.5, k)
 			bend = (-0.08 + 0.3 * whip) * w

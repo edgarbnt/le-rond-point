@@ -35,7 +35,8 @@ static func honk() -> AudioStreamWAV:
 # Fabriqués par le code comme le klaxon, en attendant la banque de sons du chantier Q4 (docs/systemes/07-son.md).
 # Chaque cinématique les nomme (data/cinematiques/*.json) ; `named(nom)` les donne, `NAMES` les liste (tests).
 
-const NAMES := ["klaxon", "klaxon_voiture", "klaxon_camion", "moteurs", "carton", "fanfare", "ellipse", "porte"]
+const NAMES := ["klaxon", "klaxon_voiture", "klaxon_camion", "moteurs", "carton", "fanfare", "ellipse", "porte",
+	"marteau", "applaudissements", "murmure"]
 const RATE := 22050
 static var _named: Dictionary = {}
 
@@ -83,6 +84,26 @@ static func named(sound_name: String) -> AudioStream:
 				var creak := _square(t * (310.0 + 120.0 * t)) * 0.06 * clampf((t - 0.08) / 0.05, 0.0, 1.0) * exp(-(t - 0.08) * 5.0) \
 					if t > 0.08 else 0.0
 				return click + creak)
+		"marteau":  # le marteau du président : deux coups secs sur la table (le conseil, ticket #288)
+			s = _render(0.7, func(t: float) -> float:
+				var v := 0.0
+				for at: float in [0.0, 0.28]:
+					var u := t - at
+					if u >= 0.0:
+						v += (sin(u * TAU * 190.0) * 0.5 + _noise(u) * 0.4) * exp(-u * 38.0)
+				return v)
+		"applaudissements":  # une petite salle qui applaudit : des claquements secs, irréguliers, qui retombent
+			s = _render(3.2, func(t: float) -> float:
+				var v := 0.0
+				for k in 7:  # sept paires de mains, chacune à son rythme
+					var rate := 5.2 + k * 0.63
+					var u := fmod(t * rate + k * 0.37, 1.0) / rate
+					v += _noise(t + k) * 0.14 * exp(-u * 160.0)
+				return v * minf(1.0, t / 0.15) * clampf((3.2 - t) / 1.2, 0.0, 1.0))
+		"murmure":  # la salle qui chuchote (le suspense du dépouillement), en boucle
+			s = _render(2.0, func(t: float) -> float:
+				var swell := 0.5 + 0.5 * sin(t * TAU * 0.5)
+				return (_noise(t) * 0.05 + sin(t * TAU * (170.0 + 30.0 * sin(t * TAU * 3.0))) * 0.012) * (0.6 + 0.4 * swell), true)
 	if s != null:
 		_named[sound_name] = s
 	return s

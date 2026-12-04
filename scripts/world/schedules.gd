@@ -210,6 +210,8 @@ func _process(delta: float) -> void:
 	var weekday := state.weekday_name()
 	_update_escorts(delta)
 	for npc: PersonModel in village.all_npcs:
+		if npc.has_meta("en_scene"):  # joué par un acteur d'une cinématique (ticket #288) : il reste caché
+			continue
 		var h := Residents.by_id(str(npc.get_meta("habitant", "")))
 		if not h.is_empty() and escorts.has(h["id"]) and not npc.is_tumbling():  # accompagné : il suit (ticket #205)
 			var e: Dictionary = escorts[h["id"]]
