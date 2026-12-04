@@ -23,6 +23,14 @@
   - les engins laissés sur le chantier bloquaient les jardinières (ils retournent à leur place) ;
   - poser un pas trop tôt devant une table faisait tomber le projet à côté (on vise la table un peu plus loin) ;
   - les rumeurs du village : une toutes les 3 min au plus (au lieu de 2).
+  - pris entre deux conseillers qui marchent, on restait coincé : on se faufile entre deux habitants qui marchent
+    après 1,5 s de poussée (pas à travers un habitant immobile ni un mur ; `12-personnages-vivants.md`) ;
+  - deux lignes de la liste des actions se chevauchaient pendant une entrée (glissé de 10 px pour 8 px d'écart) : elles
+    arrivent de côté ;
+  - le test du pop (`test_feel`) échouait lancé seul (une seule mesure, après une première image longue) : il relève
+    l'agrandissement image par image.
+- Ce qui compte comme progrès dans l'essai : l'étape et ses compteurs, les avis des habitants, les sujets de
+  conversation vus et les promesses. Résultat (graine 1) : chapitre fini en 843 s, au plus 99 s sans progrès.
 - Le joueur virtuel lui-même : marche limitée à une minute vers une cible, places libres autour d'une table, plus de
   boucle de choix, il descend de l'engin après sa phase, il ne pose le projet que pour l'étape.
 - En suspens : le test du tampon dans `test_carry` échoue quand un test de pose passe juste avant (ordre des tests ;
