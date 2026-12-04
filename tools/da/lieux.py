@@ -252,9 +252,14 @@ def chat(x, y, z, M, rot=0.0):
     return root
 
 
-def linge(a, b, M, sag=0.18):
-    """Une corde à linge entre deux points, du linge qui sèche (un peu de travers)."""
+def linge(a, b, M, sag=0.18, mur=None):
+    """Une corde à linge entre deux points, du linge qui sèche (un peu de travers) ; mur : le y de la façade, où les
+    deux potences sont scellées."""
     a, b = Vector(a), Vector(b)
+    if mur is not None:
+        for e in (a, b):
+            P.tube("potence", Vector((e.x, mur + 0.02, e.z)), e + Vector((0, -0.02, 0)), 0.018, M["metal"], None)
+            P.tube("potence_jambe", Vector((e.x, mur + 0.02, e.z - 0.3)), e + Vector((0, 0.08, -0.01)), 0.014, M["metal"], None)
     n = 7
     pts = [a.lerp(b, t / n) - Vector((0, 0, sag * math.sin(math.pi * t / n))) for t in range(n + 1)]
     for i in range(n):
@@ -277,7 +282,9 @@ def affiche(at, size, m, rot_z, tilt, M, scotch=True):
         c, s = math.cos(rot_z), math.sin(rot_z)
         hx, hz = size[0] / 2, size[2] / 2
         cx, cz = math.cos(tilt) * (-hx) + math.sin(tilt) * hz, -math.sin(tilt) * (-hx) + math.cos(tilt) * hz
-        mq.box("scotch", (0.08, 0.012, 0.03), (at[0] + cx * c, at[1] + cx * s - 0.005, at[2] + cz), M["scotch"], rot_z, 0)
+        t = mq.box("scotch", (0.08, 0.012, 0.03), (at[0] + cx * c, at[1] + cx * s - 0.005, at[2] + cz), M["scotch"], rot_z, 0)
+        t.parent = o
+        t.matrix_parent_inverse = o.matrix_world.inverted()
     return o
 
 
@@ -290,6 +297,7 @@ def velo(x, y, rot, M, lean=0.12, col="rouge"):
     mq.box("cadre_velo", (0.95, 0.04, 0.05), (0, 0, 0.55), M[col], 0, 0).parent = root
     mq.box("cadre_velo2", (0.05, 0.04, 0.3), (0.05, 0, 0.42), M[col], 0, 0).parent = root
     mq.box("selle", (0.22, 0.1, 0.05), (0.25, 0, 0.82), M["chaussure"], 0, 0).parent = root
+    P.tube("tige_selle", Vector((0.2, 0, 0.55)), Vector((0.25, 0, 0.81)), 0.016, M["metal"], root)
     mq.cyl("guidon", 0.018, 0.45, (-0.4, 0, 0.88), M["metal"], 8, rot=(math.pi / 2, 0, 0)).parent = root
     mq.box("panier", (0.3, 0.3, 0.2), (-0.55, 0, 0.75), M["bois"], 0, 0.01).parent = root
     root.location = (x, y, 0)
@@ -401,19 +409,25 @@ def mairie(x, y, M):
     mq.box("imposte", (DOUBLE_W, 0.12, 0.7), (x, fy - 0.3, base + DOOR_H + 0.42), M["vitre"], 0, 0.01)
     for k in range(1, 5):
         mq.box("bois_imposte", (0.03, 0.14, 0.7), (x - DOUBLE_W / 2 + k * DOUBLE_W / 5, fy - 0.32, base + DOOR_H + 0.42), M["cadre"], 0, 0)
-    texte("MAIRIE", (x, fy - 0.36, 3.9), 0.5, M["encre"], f="BarlowCondensed-SemiBold.ttf")
+    texte("MAIRIE", (x, fy - 0.006, 3.9), 0.5, M["encre"], f="BarlowCondensed-SemiBold.ttf")
     # les plans du rond-point scotchés à la vitre de droite (de travers, un coin qui rebique)
     affiche((x + 2.3, fy - 0.16, 2.35), (0.62, 0.01, 0.46), M["papier"], 0, 0.12, M)
     texte("PROJET", (x + 2.3, fy - 0.175, 2.48), 0.08, M["bleu"], (math.pi / 2, -0.12, 0), 0.001)
     bpy.ops.mesh.primitive_torus_add(major_radius=0.12, minor_radius=0.012, location=(x + 2.3, fy - 0.175, 2.3),
                                      rotation=(math.pi / 2, 0, 0))
     bpy.context.object.data.materials.append(M["bleu"])
-    # les drapeaux
+    # les drapeaux : la hampe scellée au mur monte en oblique ; le drapeau pend dessous, ses trois bandes le long d'elle
     for side in (-1, 1):
         hx = x + side * 1.9
-        mq.cyl("hampe", 0.025, 1.7, (hx, fy - 0.6, 4.0), M["metal"], 8, rot=(math.radians(-35), 0, 0))
+        A = Vector((hx, fy - 0.01, 3.55))
+        D = Vector((0, -0.58, 0.81)).normalized()
+        P.tube("hampe", A, A + D * 1.75, 0.025, M["metal"], None)
         for k, col in enumerate(["bleu", "blanc", "rouge"] if side < 0 else ["jaune", "rouge", "jaune"]):
-            mq.box("drapeau", (0.26, 0.02, 0.55), (hx + 0.16 + k * 0.26 - 0.4, fy - 1.05, 4.15), M[col], 0, 0)
+            c = A + D * (0.62 + 0.3 * k) - Vector((0, 0, 0.3))
+            o = mq.box("drapeau", (0.02, 0.3 * 0.58 / 0.81 + 0.21, 0.55), c, M[col], 0, 0)
+            o.rotation_euler = (math.atan2(0.58, 0.81) * 0 , 0, 0)
+            o.scale = (1, 1, 1)
+            o.location = c + Vector((0, 0, 0.025))
     # le beffroi
     bx, by, bw = x, y + 0.6, 2.8
     tower = 9.0
@@ -467,10 +481,10 @@ def estaminet(x, y, M):
     mq.box("enseigne", (5.0, 0.1, 0.55), (x, fy - 0.2, 3.1), M["encre"], 0, 0.01)
     texte("ESTAMINET · LE CACHET", (x, fy - 0.27, 3.1), 0.36, M["or"])
     for k in range(11):
-        bpy.ops.mesh.primitive_plane_add(size=1, location=(x - 3.0 + k * 0.6, fy - 0.9, 2.65))
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(x - 3.0 + k * 0.6, fy - 0.9 * math.cos(0.35), 2.65))
         o = bpy.context.object
-        o.scale = (0.3, 0.9, 1)
-        o.rotation_euler.x = -0.35
+        o.scale = (0.3, 1.8, 1)  # (1,8 m de toile : son bord haut touche le mur, il descend vers la terrasse)
+        o.rotation_euler.x = 0.35
         o.data.materials.append(M["store"] if k % 2 == 0 else M["cadre"])
         o.modifiers.new("e", "SOLIDIFY").thickness = 0.01
     seat, top_ = P.COTES["SEAT"], P.COTES["TABLE_TOP"]
@@ -482,8 +496,9 @@ def estaminet(x, y, M):
             cx, cy = x + tx + math.cos(a) * 0.6, ty + math.sin(a) * 0.6
             mq.box("assise", (0.4, 0.4, 0.04), (cx, cy, seat), M["bois"], a, 0.005)
             mq.box("dossier", (0.4, 0.04, 0.4), (cx + math.cos(a) * 0.2, cy + math.sin(a) * 0.2, seat + 0.22), M["bois"], a + math.pi / 2, 0.005)
-            for px, py in ((-0.17, -0.17), (0.17, -0.17), (-0.17, 0.17), (0.17, 0.17)):
-                mq.cyl("pied_ch", 0.015, seat, (cx + px, cy + py, seat / 2), M["metal"], 8)
+            ca, sa = math.cos(a), math.sin(a)
+            for px, py in ((-0.17, -0.17), (0.17, -0.17), (-0.17, 0.17), (0.17, 0.17)):  # (tournés avec l'assise)
+                mq.cyl("pied_ch", 0.015, seat, (cx + px * ca - py * sa, cy + px * sa + py * ca, seat / 2), M["metal"], 8)
         mq.cyl("verre", 0.04, 0.14, (x + tx + 0.1, ty, top_ + 0.08), M["vitre"], 12)
     # une pile de chemises oubliée sur une table (qui penche)
     for i in range(5):
@@ -556,7 +571,7 @@ def grand_place(M, soir=False):
         texte("CALCULO & ASSOCIÉS\nÉtudes · chiffrages\n(à affiner)", (dx + 0.8, fy - 0.07, 1.5), 0.04, M["encre"], extrude=0.001)
 
     def linge_maison(dx, fy, h):
-        linge((dx - 1.3, fy - 0.35, 4.5), (dx + 1.3, fy - 0.35, 4.5), M)
+        linge((dx - 1.3, fy - 0.35, 4.5), (dx + 1.3, fy - 0.35, 4.5), M, mur=fy)
     stories = {(-1, 0): gerard, (-1, 1): nadia, (1, 0): kevin, (1, 1): calculo, (1, 2): linge_maison}
     colors = {(-1, 0): "7a5676", (-1, 1): "4f7fb0", (1, 0): "b5523e", (1, 1): "2f6f6a"}
     for side in (-1, 1):
@@ -585,7 +600,7 @@ def grand_place(M, soir=False):
         t = k / n
         px, pz = -6.0 + 12.0 * t, 4.6 - 0.9 * math.sin(math.pi * t)
         if k < n:
-            bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=0.16, depth=0.34, location=(px + 0.27, -6.0, pz - 0.2),
+            bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=0.16, depth=0.34, location=(px + 0.27, -6.0, 4.6 - 0.9 * math.sin(math.pi * (t + 0.27 / 12.0)) - 0.175),
                                             rotation=(math.pi, 0, rng.uniform(-0.25, 0.25)))
             o = bpy.context.object
             o.scale.y = 0.08
@@ -639,6 +654,9 @@ def grand_place(M, soir=False):
     mq.box("bande", (4.22, 1.82, 0.18), (vx, vy, 0.85), M["porte_bleue"], 0, 0.02)
     texte("TOUT POUR LA FÊTE", (vx + 0.2, vy + 0.92, 1.35), 0.28, M["porte_bleue"], (math.pi / 2, 0, math.pi))
     velo(-6.0, -5.3, 0.0, M, 0.18)
+    reste = accrocher()
+    if reste:
+        print("Décor : flottent encore", reste)
     if soir:
         lanterne_allumee(M)
         fenetres_du_soir(M)
@@ -660,7 +678,7 @@ def poteau_direction(x, y, M):
     for label, ang, z, col, tilt in arrows:
         root = P.vide("fleche")
         mq.box("fleche_fond", (1.25, 0.04, 0.22), (0.68, 0, 0), M[col], 0, 0.01).parent = root
-        bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=0.16, depth=0.04, location=(1.36, 0, 0), rotation=(math.pi / 2, 0, -math.pi / 2))
+        bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=0.16, depth=0.04, location=(1.3, 0, 0), rotation=(math.pi / 2, 0, -math.pi / 2))
         bpy.context.object.data.materials.append(M[col])
         bpy.context.object.parent = root
         for s in (-1, 1):
@@ -711,10 +729,10 @@ def boulangerie(x, y, M):
         mq.box("enseigne_b", (4.6, 0.1, 0.5), (dx, fy - 0.2, 2.95), M["cadre"], 0, 0.01)
         texte("BOULANGERIE · PÂTISSERIE", (dx, fy - 0.27, 2.95), 0.32, peinture("3e5f8a"))
         for k in range(9):  # le store bleu et blanc
-            bpy.ops.mesh.primitive_plane_add(size=1, location=(dx - 2.4 + k * 0.6, fy - 0.8, 2.55))
+            bpy.ops.mesh.primitive_plane_add(size=1, location=(dx - 2.4 + k * 0.6, fy - 0.8 * math.cos(0.35), 2.55))
             o = bpy.context.object
-            o.scale = (0.3, 0.8, 1)
-            o.rotation_euler.x = -0.35
+            o.scale = (0.3, 1.6, 1)  # (son bord haut touche le mur, il descend vers le trottoir)
+            o.rotation_euler.x = 0.35
             o.data.materials.append(peinture("3e5f8a") if k % 2 == 0 else M["cadre"])
             o.modifiers.new("e", "SOLIDIFY").thickness = 0.01
         o = mq.box("ardoise_b", (0.6, 0.05, 0.85), (dx + 2.0, fy - 0.8, 0.5), M["encre"], 0.25, 0.01)
@@ -787,7 +805,7 @@ def carrefour(M, soir=False):
     mq.box("cabane_toit", (2.8, 1.8, 0.1), (cx, cy, 2.15), M["metal"], 0, 0.02)
     texte("TP DUBÉTON & FILS", (cx, cy - 0.81, 1.6), 0.18, M["encre"])
     for k in range(4):
-        mq.box("palette", (1.0, 0.8, 0.12), (cx - 2.2, cy - 0.3 + 0.0, 0.06 + k * 0.13), M["bois"], 0.1 * k - 0.15, 0.01)
+        mq.box("palette", (1.0, 0.8, 0.12), (cx - 2.2, cy - 0.3, 0.06 + k * 0.118), M["bois"], 0.1 * k - 0.15, 0.01)
     for k in range(3):
         bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=0.17, radius2=0.03, depth=0.5, location=(cx - 1.0 - k * 0.6, cy - 1.3, 0.25))
         bpy.context.object.data.materials.append(mq.mat("cone", "e8742a", 0.6))
@@ -810,7 +828,7 @@ def carrefour(M, soir=False):
     plaque("rd12", (RW / 2 + 1.08, -RW / 2 - 2.18, 3.0), 0, M, 0.03)  # (la même rue, de l'autre côté : la ferme)
     velo(-RW / 2 - 6.9, -RW / 2 - 1.75, 0.0, M, 0.16, "bleu")
     for k in range(6):
-        px, py = rng.uniform(-RW / 2 - 4, -RW / 2 - 1.5), rng.uniform(-RW / 2 - 1.5, -RW / 2 - 0.9)
+        px, py = rng.uniform(-RW / 2 - 4, -RW / 2 - 1.5), rng.uniform(-RW / 2 - 1.25, -RW / 2 - 0.25)
         a = rng.uniform(0, math.tau)
         body = mq.ball("pigeon", 0.09, (px, py, 0.24), M["pigeon"], (1.5, 0.9, 0.9))
         body.rotation_euler.z = a
@@ -818,6 +836,9 @@ def carrefour(M, soir=False):
     # au loin : les champs, une haie, la route qui file
     for k in range(14):
         mq.ball("haie", rng.uniform(0.6, 0.9), (rng.uniform(-28, 28), -28 + rng.uniform(-1, 1), 0.4), M["feuillage"], (1.4, 1, 0.8))
+    reste = accrocher()
+    if reste:
+        print("Décor : flottent encore", reste)
     if soir:
         lanterne_allumee(M)
         fenetres_du_soir(M, 0.6, 1, 1)
@@ -837,3 +858,60 @@ def _de_personnage(o):
     while o.parent is not None:
         o = o.parent
     return o.name.startswith("perso_")
+
+
+def accrocher(max_gap=0.15, tol=0.02):
+    """L'accroche (docs/systemes/14-fabrique-des-personnages.md, « rien ne flotte ») : chaque pièce du décor qui ne
+    touche rien est poussée jusqu'à la surface la plus proche (vers le bas d'abord, puis à l'horizontale), d'au plus
+    max_gap. Une pièce et ses enfants bougent ensemble. Renvoie ce qui flotte encore."""
+    from mathutils.bvhtree import BVHTree
+    dirs = [Vector((0, 0, -1)), Vector((1, 0, 0)), Vector((-1, 0, 0)), Vector((0, 1, 0)), Vector((0, -1, 0)), Vector((0, 0, 1))]
+    for _ in range(4):
+        bpy.context.view_layer.update()
+        floating = flottants_du_decor(tol)
+        if not floating:
+            return []
+        names = {n.split("#")[0] for n in floating}
+        groups = {}
+        for n in names:
+            o = bpy.data.objects.get(n)
+            if o is None:
+                continue
+            r = o
+            while r.parent is not None and not r.parent.name.startswith("perso_"):
+                r = r.parent
+            groups.setdefault(r.name, r)
+        flo_objs = set()
+        for r in groups.values():
+            flo_objs.add(r.name)
+            for c in P.descendants(r):
+                flo_objs.add(c.name)
+        support = []
+        for o in bpy.context.scene.objects:
+            if o.type in ("MESH", "FONT", "CURVE") and o.name not in flo_objs and not _de_personnage(o):
+                for _n, verts, polys in P._morceaux(o, False):
+                    support.append(BVHTree.FromPolygons(verts, polys))
+        moved = 0
+        for r in groups.values():
+            pts = []
+            for o in [r] + P.descendants(r):
+                if o.type in ("MESH", "FONT", "CURVE"):
+                    for _n, verts, _p in P._morceaux(o, False):
+                        pts += verts[:: max(1, len(verts) // 400)]
+            best = None
+            for k, d in enumerate(dirs):
+                gap = None
+                for v in pts:
+                    for t in support:
+                        hit = t.ray_cast(v, d, max_gap)
+                        if hit[0] is not None and (gap is None or hit[3] < gap):
+                            gap = hit[3]
+                if gap is not None and (best is None or gap < best[0] - (0.03 if k > 0 else 0)):
+                    best = (gap, d)
+            if best is not None:
+                r.location += best[1] * max(0.0, best[0] - 0.002)
+                moved += 1
+        if not moved:
+            break
+    bpy.context.view_layer.update()
+    return flottants_du_decor(tol)
