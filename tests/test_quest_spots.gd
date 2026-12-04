@@ -100,6 +100,9 @@ func test_la_fete_se_prepare_puis_s_ouvre() -> String:
 		msg = "la place préparée : on ouvre la fête"
 	if msg == "" and not spots.act(1, "fete_du_village:discours"):
 		msg = "le discours doit ouvrir la fête"
+	for id: String in ["gaufres", "caisse", "tombola"]:  # puis les stands font la recette (ticket #289)
+		if msg == "" and not spots.act(1, "fete_du_village:" + id):
+			msg = "le stand « %s » ne marche pas" % id
 	side._refresh_states()
 	if msg == "" and not side.states["fete_du_village"]["finie"]:
 		msg = "la fête doit être finie"
