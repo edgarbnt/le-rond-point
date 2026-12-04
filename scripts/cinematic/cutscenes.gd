@@ -16,6 +16,7 @@ var runs := 0  ## combien de cinématiques lancées depuis le début de la parti
 
 var participants_override: Array = []  ## (tests) les joueurs, sans réseau
 var _seen_skips := 0
+var _queue: Array = []  ## (hôte) les scènes qui attendent leur tour [[id, params]]
 
 
 func _init() -> void:
@@ -48,6 +49,9 @@ static func current() -> Cutscenes:
 
 ## Hôte : lance cette cinématique chez tout le monde.
 func start(id: String, with_params := {}) -> void:
+	if playing != "":  # une scène à la fois : celle-ci attend la fin de l'autre
+		_queue.append([id, with_params])
+		return
 	params = with_params  # (avant `playing` : les deux partent dans le même envoi)
 	playing = id
 	runs += 1
@@ -69,6 +73,9 @@ static func source_for(id: String, with_params: Dictionary) -> Variant:
 func end() -> void:
 	playing = ""
 	votes = []
+	if not _queue.is_empty():
+		var next: Array = _queue.pop_front()
+		start(str(next[0]), next[1])
 
 
 ## Les joueurs de la partie : l'équipe (synchronisée), ou l'hôte seul.

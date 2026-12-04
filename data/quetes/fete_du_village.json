@@ -1,21 +1,30 @@
 {
-  "_description": "Quête secondaire (ticket #133) : la fête du village, organisée avec Monique Clocher (comité des fêtes). Elle n'a lieu que le week-end, quand Monique apprécie l'équipe. Tables, guirlandes, podium (l'agent), puis le discours d'ouverture (le maire). Récompense (ticket #174) : 10 000 (la recette de la fête) € au budget communal.",
+  "_description": "Quête secondaire (ticket #133), devenue le cœur de l'étape « Financer » du rond-point (ticket #289) : la fête du village, organisée avec Monique Clocher (comité des fêtes). Elle se découvre quand le rond-point en est à « financer » (ou, hors du chapitre, le week-end quand Monique apprécie l'équipe). Début annoncé : la cinématique « fete_debut » (carton, musique, Monique). Préparer la place (tables et guirlandes à deux, podium pour l'agent), puis la fête : chaque rôle a son stand (le discours du maire, les gaufres de l'adjoint, la caisse de la secrétaire, la tombola de l'agent), chacun rapporte 5 000 € au budget ; en solo on cumule les rôles. Fin : la cinématique « fete_fin » (la recette, la secrétaire).",
   "id": "fete_du_village",
   "titre": "La fête du village",
   "secondaire": true,
   "decouverte": {
-    "type": "et",
+    "type": "ou",
     "conditions": [
       {
-        "type": "relation",
-        "habitant": "monique",
-        "sympathie": 8
+        "type": "etape",
+        "etape": "financer"
       },
       {
-        "type": "jour",
-        "jours": [
-          "samedi",
-          "dimanche"
+        "type": "et",
+        "conditions": [
+          {
+            "type": "relation",
+            "habitant": "monique",
+            "sympathie": 8
+          },
+          {
+            "type": "jour",
+            "jours": [
+              "samedi",
+              "dimanche"
+            ]
+          }
         ]
       }
     ]
@@ -26,9 +35,8 @@
       "titre": "Préparer la place",
       "au_debut": [
         {
-          "type": "dire",
-          "pnj": "conseil_1",
-          "replique": "fete_monique_demande"
+          "type": "cinematique",
+          "id": "fete_debut"
         }
       ],
       "postes": [
@@ -116,7 +124,7 @@
     },
     {
       "id": "ouvrir",
-      "titre": "Ouvrir la fête",
+      "titre": "La fête",
       "postes": [
         {
           "id": "discours",
@@ -136,6 +144,62 @@
             "habitant": "monique",
             "evenement": "aide"
           }
+        },
+        {
+          "id": "gaufres",
+          "position": [
+            3.0,
+            -1.7
+          ],
+          "texte": "Tenir le stand de gaufres",
+          "role": "adjoint",
+          "une_fois": true,
+          "evenement": "fete_recette",
+          "budget": 5000,
+          "geste": {
+            "type": "sequence",
+            "touches": 6
+          },
+          "rate": "La gaufre est collée au plafond. On en refait une."
+        },
+        {
+          "id": "caisse",
+          "position": [
+            -2.2,
+            0.3
+          ],
+          "texte": "Tenir la caisse des entrées",
+          "role": "secretaire",
+          "une_fois": true,
+          "evenement": "fete_recette",
+          "budget": 5000,
+          "geste": {
+            "type": "alterner",
+            "coups": 16,
+            "duree": 7.0
+          },
+          "rate": "La monnaie a roulé sous le podium. Tout le monde cherche."
+        },
+        {
+          "id": "tombola",
+          "position": [
+            0.4,
+            -2.9
+          ],
+          "texte": "Tirer la tombola",
+          "role": "agent",
+          "une_fois": true,
+          "evenement": "fete_recette",
+          "budget": 5000,
+          "geste": {
+            "type": "maintenir",
+            "zone": [
+              0.62,
+              0.82
+            ],
+            "duree": 2.2
+          },
+          "rate": "Le tambour s'est ouvert. Les tickets volent jusqu'au carrefour."
         }
       ],
       "objectifs": [
@@ -146,6 +210,15 @@
             "type": "evenement",
             "nom": "fete_ouverte"
           }
+        },
+        {
+          "id": "recette",
+          "texte": "Les stands : gaufres, caisse, tombola",
+          "condition": {
+            "type": "evenement",
+            "nom": "fete_recette",
+            "nombre": 3
+          }
         }
       ],
       "a_la_fin": [
@@ -154,8 +227,8 @@
           "delta": 3
         },
         {
-          "type": "budget",
-          "delta": 10000
+          "type": "cinematique",
+          "id": "fete_fin"
         }
       ]
     }

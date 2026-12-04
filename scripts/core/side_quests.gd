@@ -75,7 +75,7 @@ func register(id: String, q: Dictionary) -> void:
 
 
 ## La découverte est-elle déclenchée ? (pur) `ctx` : {joueurs: [Vector3], habitants: {id: Vector3}, heure: float,
-## sympathie: {habitant: la meilleure sympathie envers un joueur}, evenement: nom ou ""}.
+## sympathie: {habitant: la meilleure sympathie envers un joueur}, evenement: nom ou "", etape_principale: id}.
 static func triggered(trigger: Dictionary, ctx: Dictionary) -> bool:
 	match str(trigger.get("type", "")):
 		"parler":  # on lui a parlé (Conversations.talk → notify_talk) ; jamais en passant à côté
@@ -95,6 +95,8 @@ static func triggered(trigger: Dictionary, ctx: Dictionary) -> bool:
 			return not (trigger.get("conditions", []) as Array).is_empty()
 		"ou":  # l'une des conditions (ticket #294) : {"type": "ou", "conditions": [...]}
 			return (trigger.get("conditions", []) as Array).any(func(c: Dictionary) -> bool: return triggered(c, ctx))
+		"etape":  # la quête du rond-point en est à cette étape (ticket #289 : la fête finance le projet)
+			return str(ctx.get("etape_principale", "")) == str(trigger.get("etape", "?"))
 		"heure":  # à partir d'une heure (et jusqu'à une autre) : {"type": "heure", "min": 15.0, "max": 17.0}
 			var h := float(ctx.get("heure", 0.0))
 			return h >= float(trigger.get("min", 0.0)) and h <= float(trigger.get("max", 99.0))
@@ -206,7 +208,15 @@ func _context(event_name: String) -> Dictionary:
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
 	return {"joueurs": players, "habitants": residents, "heure": state.hour if state != null else 0.0,
 		"sympathie": sympathy, "evenement": event_name, "jour_semaine": state.weekday_name() if state != null else "",
-		"date": state.date if state != null else ""}
+		"date": state.date if state != null else "", "etape_principale": _main_step()}
+
+
+## L'étape en cours de la quête principale (« financer »…), "" sans quête.
+func _main_step() -> String:
+	var q := QuestEngine.current()
+	if q == null or q.quest.is_empty() or q.is_finished():
+		return ""
+	return str(q.current_step().get("id", ""))
 
 
 ## Pour le carnet, sur tous les ordinateurs : [{titre, objectifs: [{texte, fait}], finie}].

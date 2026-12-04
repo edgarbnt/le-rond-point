@@ -289,6 +289,9 @@ func test_les_quetes_secondaires_rapportent() -> String:
 		var rewarded := false
 		for a: Dictionary in (d["etapes"] as Array).back().get("a_la_fin", []):
 			rewarded = rewarded or (a["type"] == "budget" and int(a["delta"]) > 0)
+		for st: Dictionary in d["etapes"]:  # (ou ses stands : la recette de la fête du village, ticket #289)
+			for poste: Dictionary in st.get("postes", []):
+				rewarded = rewarded or int(poste.get("budget", 0)) > 0
 		if not rewarded:
 			return "%s ne rapporte rien au budget" % f
 	return ""

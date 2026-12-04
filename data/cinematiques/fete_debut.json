@@ -1,0 +1,34 @@
+{
+  "_description": "La fête du village commence (ticket #289) : l'étape « Financer » du rond-point découvre la quête de la fête (data/quetes/fete_du_village.json), qui lance cette scène. Carton « Le samedi suivant… », la place, Monique demande tables, guirlandes, podium et discours. Format : voir scripts/cinematic/cutscene_data.gd.",
+  "id": "fete_debut",
+  "musique": "musique_explore",
+  "acteurs": [
+    {"id": "monique", "type": "personne", "pnj": "conseil_1", "position": [-0.2, 0, -1.0], "angle": 0.4},
+    {"id": "kevin", "type": "personne", "pnj": "kevin", "position": [2.6, 0, -0.4], "angle": -2.0},
+    {"id": "bernard", "type": "personne", "pnj": "bernard", "position": [-1.4, 0, 0.3], "angle": 2.4},
+    {"id": "sylvie", "type": "personne", "pnj": "sylvie", "position": [1.0, 0, 0.7], "angle": 3.1}
+  ],
+  "plans": [
+    {"id": "carton", "duree": 4.2, "reprise": true,
+      "camera": {"position": [5.0, 4.2, 4.5], "vise": [0.6, 0.6, -1.4], "fov": 50},
+      "evenements": [
+        {"t": 0.0, "voile": 1.0, "de": 0.0, "duree": 0.4, "couleur": "15110d"},
+        {"t": 0.4, "carton": "ellipse", "texte": "Le samedi suivant…", "sous_titre": "La fête du village. La recette sera pour le rond-point.", "duree": 3.4},
+        {"t": 0.4, "son": "ellipse"},
+        {"t": 3.6, "voile": 0.0, "duree": 0.6}
+      ]},
+    {"id": "place", "duree": 4.0,
+      "camera": {"de": {"position": [5.0, 4.2, 4.5], "vise": [0.6, 0.6, -1.4]}, "a": {"position": [3.2, 2.6, 2.6], "vise": [0.2, 0.8, -1.2]}, "courbe": "douce", "respire": 0.02},
+      "evenements": [
+        {"t": 0.2, "son": "fanfare"},
+        {"t": 0.6, "acteurs": ["kevin", "bernard", "sylvie"], "emote": "applaudir"},
+        {"t": 0.6, "acteurs": ["kevin", "bernard", "sylvie"], "regarder": "monique"}
+      ]},
+    {"id": "monique", "duree": 1.0,
+      "camera": {"position": [0.15, 1.3, 0.45], "vise": [-0.25, 1.1, -1.0], "fov": 42, "respire": 0.015},
+      "evenements": [
+        {"t": 0.0, "acteur": "monique", "expression": "fier"},
+        {"t": 0.3, "replique": "fete_monique_demande", "acteur": "monique"}
+      ]}
+  ]
+}

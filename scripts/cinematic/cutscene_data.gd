@@ -29,6 +29,7 @@ extends RefCounted
 ##   {"klaxon": "file_nord_0", "texte": "TÛÛT !", "son": "klaxon_voiture"}
 ##   {"son": "fanfare"} ; {"son": "…", "acteur": "…"} (dans l'espace) ; {"ambiance": "moteurs"} (en boucle ; "" l'arrête)
 ##   {"carton": "lieu" | "titre" | "ellipse", "texte", "sous_titre", "duree", "date", "generique", "roles"}
+##    (dans « sous_titre » : {date}, {budget} : le budget communal)
 ##   {"voile": 1.0, "de": 0.0, "duree": 0.8, "couleur": "15110d"}   fondu au noir (ou à une couleur)
 ##   {"brouillard": 0.012}
 ##   {"acteur": id | "acteurs": [ids] | "tous", puis une action : "avancer": mètres (+ "duree" ou "vitesse"),
