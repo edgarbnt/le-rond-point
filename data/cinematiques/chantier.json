@@ -23,6 +23,7 @@
         {"t": 3.4, "voile": 0.0, "duree": 0.6}
       ]},
     {"id": "decouverte", "si": "suivante", "duree": 3.0,
+      "camera": {"position": [3.5, 8.8, 10.5], "vise": [7.0, 0.0, 3.0], "fov": 50},
       "evenements": [
         {"t": 0.0, "ambiance": "chantier"},
         {"t": 0.3, "carton": "lieu", "texte": "{titre}", "sous_titre": "Le chantier du rond-point", "duree": 2.4}

@@ -6,7 +6,8 @@ extends RefCounted
 ## - les plans « si »: "fini" (l'accéléré) ne sont gardés que si une phase vient de finir ; « si »: "suivante" (le
 ##   carton d'ellipse, la découverte de la nouvelle tâche) que si une phase commence ;
 ## - dans les textes : {fini} (identifiant de la phase finie), {ellipse}, {sous_titre}, {titre} (de la suivante) ;
-## - un plan « suivante » sans caméra prend celle de la phase qui commence.
+## - un plan « suivante » prend la caméra de la phase qui commence (la sienne, dans le modèle, sert si la phase n'en a
+##   pas : un plan sans caméra ne se valide pas).
 ## Pur : les mêmes paramètres donnent la même cinématique sur tous les ordinateurs.
 
 const ID := "chantier"
@@ -29,7 +30,7 @@ static func build(params: Dictionary) -> Dictionary:
 			continue
 		var shot: Dictionary = _fill(s, words)
 		shot.erase("si")
-		if cond == "suivante" and phase.has("camera") and not shot.has("camera"):
+		if cond == "suivante" and phase.has("camera"):
 			shot["camera"] = (phase["camera"] as Dictionary).duplicate(true)
 		plans.append(shot)
 	data["plans"] = plans

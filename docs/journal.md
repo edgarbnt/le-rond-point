@@ -3,6 +3,15 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · Le chantier mis en scène : ellipses et accélérés (ticket #290)
+
+- Chaque phase du chantier s'ouvre sur un carton d'ellipse (« Le lendemain… ») et la découverte de la nouvelle
+  tâche, et se ferme sur un accéléré où le carrefour refait la phase sous nos yeux (`ChantierCutscene`, modèle
+  `data/cinematiques/chantier.json` complété par les textes et la caméra de chaque phase, `data/chantier.json`).
+- À deux, l'un guide l'engin et la phase va deux fois plus vite.
+- Le plan de découverte du modèle a sa propre caméra (remplacée par celle de la phase) : un plan sans caméra ne se
+  validait pas (`test_cinematic`).
+
 ## 04/12/2026 · La fête du village finance le rond-point (ticket #289)
 
 - La fête se découvre quand le rond-point en est à « financer » (hors du chapitre : le week-end, quand Monique
