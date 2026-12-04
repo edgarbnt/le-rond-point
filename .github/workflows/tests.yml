@@ -24,3 +24,13 @@ jobs:
         run: bash tools/godot.sh partie-chapitre1
       - name: Interface sur chaque capture de référence (aucun chevauchement, rien hors de l'écran ; 3 tailles d'écran)
         run: bash tools/godot.sh audit-interface
+
+  essai-chapitre:  # (en parallèle des autres tests : la partie entière dure plusieurs minutes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Le joueur virtuel joue tout le chapitre (temps morts, bulles non demandées, interface ; ticket #286)
+        run: bash tools/godot.sh essai-chapitre

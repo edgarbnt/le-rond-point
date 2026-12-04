@@ -69,7 +69,9 @@ Kévin, nids-de-poule, cloche de 13 h 12. Les autres restent dans le jeu, sans �
 
 - **Joueur virtuel sur tout le chapitre** (`tools/godot.sh essai-chapitre`, en CI) : il suit l'épingle et le
   pense-bête ; le rapport donne la durée de chaque étape et **le plus long temps sans progrès** ; échec au-delà de
-  120 s, ou à la première bulle non demandée, ou au premier défaut d'interface.
+  120 s, au premier défaut d'interface, si le chapitre n'est pas fini, ou si le village parle sans qu'on demande plus
+  d'une fois toutes les 3 minutes (le régulateur d'attention, `10-attention.md` : une rumeur de temps en temps est
+  voulue ; ce qui répond à un progrès ou à un indice ne compte pas).
 - Chaque scène se joue jusqu'au bout (adoptée et rejetée pour le conseil).
 - Le carrefour : file visible depuis la place à 8 h avant le projet ; déviation pendant le chantier ; aucune file
   après l'inauguration.
