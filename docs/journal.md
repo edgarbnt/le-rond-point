@@ -3,6 +3,13 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · Le test du lancer sur un toit, stable (ticket #323)
+
+- `test_throw › test_un_objet_lance_sur_un_toit_y_reste` a échoué une fois en CI. Ce n'était pas un effet tunnel :
+  lancée avec un peu de rotation au hasard, la chemise glissait parfois du bord d'un toit de 2 m et tombait sans fin
+  (pas de sol dans la scène de test). Le toit du test fait 4 m, comme un vrai toit ; 12 passages de suite : verts.
+  Dans le jeu, un objet qui tombe hors du monde est déjà remis à sa place.
+
 ## 04/12/2026 · Les quatre quêtes secondaires suivantes (ticket #294)
 
 - La cloche de 13 h 12 : on l'entend sonner midi depuis la place, ou Gérard la raconte l'après-midi ; au clocher,

@@ -131,11 +131,13 @@ func test_on_ne_rattrape_pas_ce_qu_on_vient_de_lancer() -> String:
 
 
 func test_un_objet_lance_sur_un_toit_y_reste() -> String:
-	# Pas de téléportation « de sécurité » : sur un toit, l'objet reste sur le toit.
+	# Pas de téléportation « de sécurité » : sur un toit, l'objet reste sur le toit. (Un toit de 4 m : sur 2 m, la
+	# chemise, lancée avec un peu de rotation au hasard, glissait parfois du bord et tombait sans fin, faute de sol
+	# dans la scène de test ; CI du 04/12, ticket #323.)
 	var s := _scene()
 	var roof := StaticBody3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(2, 1.6, 2)
+	shape.size = Vector3(4, 1.6, 4)
 	var col := CollisionShape3D.new()
 	col.shape = shape
 	roof.add_child(col)
@@ -152,7 +154,7 @@ func test_un_objet_lance_sur_un_toit_y_reste() -> String:
 	var flying: bool = p.is_flying()
 	s["world"].queue_free()
 	await tree.process_frame
-	if pos.y < 1.6 or absf(pos.z + 3.0) > 1.0:
+	if pos.y < 1.6 or absf(pos.z + 3.0) > 2.0 or absf(pos.x) > 2.0:
 		return "la chemise devait rester sur le toit, elle est en %s" % pos
 	return "" if not flying else "posée, la chemise n'est plus une passe"
 
