@@ -3,6 +3,13 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · Le bilan de fin de chapitre (ticket #292)
+
+- Après l'inauguration : un rapport d'observations définitives tamponné « CHAPITRE CLOS » (`ui/report_view.gd`),
+  avec une note absurde et sa mention, des observations tirées de la partie (`core/chapter_summary.gd`), la photo
+  souvenir du ruban coupé, et au moins un trophée drôle par joueur (`data/bilan.json`).
+- Tests : `test_bilan` ; capture de référence du rapport.
+
 ## 04/12/2026 · L'inauguration mise en scène (ticket #291)
 
 - La foule se place selon l'avis de chacun (les opposants boudent au fond), le discours, le ruban coupé sous les
