@@ -212,7 +212,7 @@ func _go_and_do(target: Node3D, action_id: String) -> bool:
 	# tout près : une place libre d'où on lui parle, tourné vers lui (assis à la table du conseil, il poussait la table,
 	# CI du 04/12) ; jusqu'à la portée de voix, jamais derrière une cloison (Gérard, au fond de la table, CI du 04/12)
 	if target is PersonModel and _flat(target.global_position) < 4.0:
-		_approach(target.global_position, REACH_PERSON)
+		_approach(target.global_position, REACH_PERSON, true)
 	else:
 		_walk(target.global_position)
 	return false
@@ -664,7 +664,8 @@ func _lay_on_goal() -> void:
 ## S'approcher d'un point qu'on ne peut pas atteindre (sur une table, un bureau) : une place libre et atteignable à
 ## l'une de ces distances, puis face à lui. Vrai quand il y est, tourné vers lui. (On ne se tourne qu'en marchant :
 ## pousser contre un meuble ne fait pas pivoter ; il recule d'un pas et revient.)
-func _approach(at: Vector3, radii: Array[float]) -> bool:
+## `person` : on lui parle, donc on le voit (pas de cloison entre les deux) ; une table, un engin : pas besoin.
+func _approach(at: Vector3, radii: Array[float], person := false) -> bool:
 	var stuck := _approach_for.distance_to(at) <= 0.3 and _t - _approach_since > APPROACH_LIMIT
 	if stuck:
 		_approach_avoid.append(_approach_at)
@@ -678,7 +679,8 @@ func _approach(at: Vector3, radii: Array[float]) -> bool:
 		var d_here := _flat_between(here, at)
 		# déjà à bonne distance : il reste là et se tourne, plutôt que chercher une place de l'autre côté du meuble
 		# (il tournait autour de la table du conseil, à 30 cm de son bord, essai du 04/12)
-		if d_here >= radii[0] - 0.25 and d_here <= radii.back() and _sees(here, at) and not _approach_avoid.any(
+		_approach_person = person
+		if d_here >= radii[0] - 0.25 and d_here <= radii.back() and (not person or _sees(here, at)) and not _approach_avoid.any(
 				func(v: Vector3) -> bool: return _flat_between(v, here) < 0.3):
 			_approach_at = here
 		else:
@@ -715,7 +717,7 @@ func _reach_spot(at: Vector3, radii: Array[float]) -> Vector3:
 			if _approach_avoid.any(func(v: Vector3) -> bool: return _flat_between(v, c) < 0.3):
 				continue
 			if _nav != null:
-				if not _nav.is_free(c) or not _sees(c, at):  # (pas de l'autre côté d'une cloison)
+				if not _nav.is_free(c) or (_approach_person and not _sees(c, at)):  # (pas derrière une cloison)
 					continue
 				var route := _nav.path(player.global_position, c)
 				if route.is_empty() or Vector2(route.back().x - c.x, route.back().z - c.z).length() > 0.4:
@@ -729,6 +731,9 @@ func _reach_spot(at: Vector3, radii: Array[float]) -> Vector3:
 		Log.info("essai", "Plus de place libre autour de (%.1f ; %.1f) : il refait le tour" % [at.x, at.z])
 		return _reach_spot(at, radii)
 	return at
+
+
+var _approach_person := false
 
 
 func _sees(from: Vector3, at: Vector3) -> bool:
