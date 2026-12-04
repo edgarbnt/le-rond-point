@@ -41,6 +41,8 @@ positions (`QuestEngine.targets_of(objective) -> Array[Vector3]`), l'hôte les s
 
 Une étape qui ne fait que compter (réunir le budget) n'est jamais sans piste quand elle prévoit des dons : ses cibles
 sont les habitants pour le projet qui n'ont pas encore donné, puis ceux qu'il reste à convaincre (`QuestTargets`).
+Un objectif d'évènement sans cible donnée mène au poste de l'étape qui le déclenche, ou à la charge à porter
+(le tronc, le piano) puis à sa destination dès qu'on la porte.
 
 ## Comment c'est construit
 

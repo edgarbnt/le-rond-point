@@ -10,6 +10,7 @@ extends RefCounted
 ##   vote                             la table du conseil, dans la mairie
 ##   chantier (phase)                 les emplacements pas encore faits de la phase
 ##   evenement ruban_coupe            le ruban, au sud du rond-point
+##   evenement (autre)                le poste de l'étape qui le déclenche, ou la charge à porter (puis sa destination)
 ##   budget, avec dons                les habitants pour le projet qui n'ont pas encore donné ; quand ils ont tous
 ##                                    donné, ceux qui ne sont pas encore pour (les convaincre : ils donneront). Sans
 ##                                    cela, l'épingle restait vide 4 min (essai du chapitre en CI, 04/12)
@@ -59,6 +60,14 @@ static func of(objective: Dictionary, engine: QuestEngine) -> Array[Vector3]:
 							if str(spot.get("evenement", "")) == str(c.get("nom", "")):
 								var sp: Array = spot.get("position", [0, 0])
 								out.append(Vector3(float(sp[0]), 0, float(sp[1])))
+						# une charge à porter qui le déclenche (le tronc de la VC 3 : sans cible, l'épingle menait
+						# ailleurs ; essai du chapitre, ticket #311) : la charge, puis sa destination
+						var loads := HeavyLoads.current()
+						for charge: Dictionary in engine.current_step().get("charges", []):
+							if str(charge.get("evenement", "")) == str(c.get("nom", "")):
+								var from: Array = charge.get("depart", [0, 0])
+								out.append(loads.target_of(engine.quest_id, charge) if loads != null
+									else Vector3(float(from[0]), 0, float(from[1])))
 		"remettre":
 			for i in village.all_npcs.size():
 				var npc := village.all_npcs[i]

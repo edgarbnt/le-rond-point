@@ -246,15 +246,19 @@ func _walk(at: Vector3) -> void:
 		_since_closer = 0.0
 	else:
 		_since_closer += DECIDE_EVERY
-	if _since_closer > STUCK_TIME and _detour <= 0.0:
+	if _since_closer > STUCK_TIME and _detour <= 0.0 and _escape <= 0.0:
 		_stuck_events += 1
+		_note_stuck()
 		_detour = 1.2
 		_detour_dir = -_detour_dir
 		_since_closer = 0.0
 		_best_dist = left
 		Log.info("essai", "Bloqué vers (%.1f ; %.1f) à %.0f s : il contourne (en %s, contre %s ; la liste : %s)" % [at.x,
 			at.z, _t, _v3(player.global_position), _against(), ", ".join(_list_labels())])
-	if _detour > 0.0:
+	if _escape > 0.0:
+		_escape -= DECIDE_EVERY
+		dir = _escape_dir
+	elif _detour > 0.0:
 		_detour -= DECIDE_EVERY
 		dir = dir.rotated(Vector3.UP, _detour_dir * PI / 2.0)
 	if d < 0.35:
@@ -264,6 +268,49 @@ func _walk(at: Vector3) -> void:
 	var forward := Vector3(-sin(yaw), 0.0, -cos(yaw))
 	var right := Vector3(cos(yaw), 0.0, -sin(yaw))
 	player.forced_input = Vector2(dir.dot(right), dir.dot(forward)).limit_length(1.0)
+
+
+## Coincé : plusieurs détours de suite sans bouger (dans le coin de la ramette, entre deux meubles, 250 s, CI du
+## 04/12, ticket #311). Il essaie seize directions et part par celle qui est libre sur 60 cm, la plus proche de son
+## chemin ; une seconde et demie, puis il reprend sa route.
+const WEDGED_EVENTS := 3
+const ESCAPE_TIME := 1.5
+var _wedged_at := Vector3.INF
+var _wedged_count := 0
+var _escape := 0.0
+var _escape_dir := Vector3.ZERO
+
+
+func _note_stuck() -> void:
+	var here := player.global_position
+	if _wedged_at == Vector3.INF or _flat_between(here, _wedged_at) > 0.3:
+		_wedged_at = here
+		_wedged_count = 0
+	_wedged_count += 1
+	if _wedged_count < WEDGED_EVENTS:
+		return
+	_wedged_count = 0
+	var want := Vector3(_route[0].x - here.x, 0, _route[0].z - here.z).normalized() if not _route.is_empty() else Vector3.FORWARD
+	var dir := escape_direction(func(d: Vector3) -> bool: return not player.test_move(player.global_transform, d * 0.6), want)
+	if dir == Vector3.ZERO:
+		return
+	_escape_dir = dir
+	_escape = ESCAPE_TIME
+	_detour = 0.0
+	Log.info("essai", "Coincé en %s : il se dégage vers (%.1f ; %.1f)" % [_v3(here), dir.x, dir.z])
+
+
+## La direction libre (`free_dir(d)` : vrai si on peut y avancer) la plus proche de `want`, parmi seize ; zéro si
+## aucune (pur).
+static func escape_direction(free_dir: Callable, want: Vector3) -> Vector3:
+	var best := Vector3.ZERO
+	var best_dot := -INF
+	for i in 16:
+		var d := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 16.0)
+		if free_dir.call(d) and d.dot(want) > best_dot:
+			best = d
+			best_dot = d.dot(want)
+	return best
 
 
 ## La direction à suivre : vers le prochain point du chemin (recalculé si la cible bouge ou s'il est bloqué).
@@ -537,9 +584,10 @@ const TRY_TIME := 8.0  ## près d'une cible sans rien pouvoir y faire : il essai
 const RETRY_AFTER := 90.0  ## une cible essayée en vain : il y revient après ce temps
 const IDLE_LIMIT := 120.0  ## seuil du document 11-le-chapitre.md : jamais plus de 2 min sans progrès
 const GIVE_UP_IDLE := 600.0  ## dix minutes sans rien : l'essai s'arrête (échec), inutile d'attendre la fin du temps
-const NOT_THE_TASK: Array[String] = ["lancer", "viser", "lire", "poser", "se_lever", "s_asseoir", "prendre", "poste:photocopier"]
+const NOT_THE_TASK: Array[String] = ["lancer", "viser", "lire", "poser", "se_lever", "s_asseoir", "prendre", "poste:photocopier",
+	"poste:froisser"]  # (à la ramette, à côté de la table du conseil : il froissait en boucle, CI du 04/12, ticket #311)
 var _gesture_cool := 0.0
-const FETCH_LIMIT := 45.0  ## secondes pour atteindre une feuille à prendre
+const FETCH_LIMIT := 30.0  ## secondes pour atteindre une feuille à prendre (45 : trop près du seuil sans progrès, #311)
 var _fetch_target: Prop
 var _fetch_since := 0.0
 var _unreachable := {}
@@ -761,6 +809,11 @@ static func _flat_between(a: Vector3, b: Vector3) -> float:
 
 var _convince_since := {}  ## conseiller -> quand il a commencé à le convaincre
 var _convince_given_up := {}
+var _convince_for := ""
+var _convince_sheet_since := 0.0
+const CONVINCE_LIMIT := 60.0  ## un conseiller qu'on n'arrive pas à convaincre : on passe au vote (90 s : la moitié du
+## seuil sans progrès, ticket #311)
+const SHEET_LIMIT := 30.0  ## pour atteindre la feuille qui le convaincra
 
 
 ## Avant le vote, comme un joueur qui a écouté les lubies : un conseiller qui ne votera pas pour et attend un document
@@ -793,13 +846,22 @@ func _convince_council() -> bool:
 		if not _convince_since.has(id):
 			_convince_since[id] = _t
 			Log.info("essai", "Il va convaincre %s avec « %s »" % [m["nom"], doc])
-		if _t - float(_convince_since[id]) > 90.0:
-			Log.warn("essai", "%s : pas convaincu en 90 s, il laisse tomber" % m["nom"])
+		if _t - float(_convince_since[id]) > CONVINCE_LIMIT:
+			Log.warn("essai", "%s : pas convaincu en %.0f s, il laisse tomber" % [m["nom"], CONVINCE_LIMIT])
 			_convince_given_up[id] = true
 			continue
 		if on_top:
 			if _go_and_do(npc, "donner"):
 				Log.info("essai", "Il montre « %s » à %s" % [doc, m["nom"]])
+			return true
+		if id != _convince_for or on_top:  # (le chrono va par conseiller : deux feuilles à égale distance se passaient
+			_convince_for = id  # le relais et le remettaient à zéro, CI du 04/12)
+			_convince_sheet_since = _t
+		elif _t - _convince_sheet_since > SHEET_LIMIT:  # (sur l'étagère des archives, coin de la ramette : il tournait
+			# autour 90 s, ticket #311) : hors d'atteinte pour un moment, il en cherche une autre ou laisse tomber
+			Log.warn("essai", "« %s » hors d'atteinte en %s : il en cherche une autre" % [sheet.display_name(), _v3(sheet.global_position)])
+			_unreachable[sheet] = _t
+			_convince_sheet_since = _t
 			return true
 		var a := _action("prendre")
 		if a != null and a.target == sheet:
@@ -896,15 +958,22 @@ func _chantier_lay() -> bool:
 			if a != null and _press(a.key):
 				Log.info("essai", "Il pose un objet « %s » sur la marque (%.1f ; %.1f)" % [kind, best.x, best.z])
 		return true
-	var item: Prop = null
+	var free: Array[Prop] = []
 	for o: Prop in props.all():
-		if o.kind != kind or o.is_carried() or not o.visible or _out_of_reach(o):
-			continue
-		var placed := false  # (sur une marque faite ; à côté d'une marque pas encore faite, il le reprend : une bordure
-		for i in marks.size():  # tombée à 55 cm de sa marque l'y laissait plantée 288 s, essai du 04/12)
-			placed = placed or (ch.done.has(i) and Vector2(o.global_position.x, o.global_position.z).distance_to(marks[i]) \
-				<= float(p.get("portee", 0.5)) + 0.1)
-		if not placed and (item == null or _flat(o.global_position) < _flat(item.global_position)):
+		if o.kind == kind and not o.is_carried() and o.visible and not _out_of_reach(o):
+			free.append(o)
+	# Sur une marque faite, un objet (le plus proche) y est posé : un cône du balisage. Les autres sont libres : à côté
+	# d'une marque pas encore faite, il le reprend (une bordure tombée à 55 cm l'y laissait plantée 288 s, essai du
+	# 04/12) ; une bordure en trop sur une marque déjà faite aussi (220 s sans en trouver d'autre, CI du 04/12, #311).
+	for i in marks.size():
+		if ch.done.has(i):
+			var on := placed_on(free.map(func(o: Prop) -> Vector2: return Vector2(o.global_position.x, o.global_position.z)),
+				marks[i], float(p.get("portee", 0.5)) + 0.1)
+			if on >= 0:
+				free.remove_at(on)
+	var item: Prop = null
+	for o: Prop in free:
+		if item == null or _flat(o.global_position) < _flat(item.global_position):
 			item = o
 	if item == null:
 		return false
@@ -926,6 +995,16 @@ func _chantier_lay() -> bool:
 	elif _approach(item.global_position, REACH_SHEET) and take != null:
 		_press(take.key)
 	return true
+
+
+## L'objet posé sur une marque : le plus proche, à portée ; -1 si aucun (pur).
+static func placed_on(at: Array, mark: Vector2, reach: float) -> int:
+	var best := -1
+	for k in at.size():
+		var d := (at[k] as Vector2).distance_to(mark)
+		if d <= reach and (best < 0 or d < (at[best] as Vector2).distance_to(mark)):
+			best = k
+	return best
 
 
 ## Une phase d'engin (creuser à la pelleteuse, rouler l'enrobé) : il monte dans l'engin, puis s'arrête sur chaque
@@ -1012,7 +1091,7 @@ func _goals(q: QuestEngine) -> Array:
 	if sq != null:
 		for qid: String in sq.targets:
 			var entry: Dictionary = sq.targets[qid]
-			if _side_given_up.has(str(entry.get("titre", qid))):
+			if _side_given_up.has(str(entry.get("titre", qid))) or _side_step_has_load(sq, qid):
 				continue
 			for oid: String in (entry.get("cibles", {}) as Dictionary):
 				for at: Vector3 in entry["cibles"][oid]:
@@ -1028,6 +1107,14 @@ func _goals(q: QuestEngine) -> Array:
 		_goal_kind = str((o.get("condition", {}) as Dictionary).get("type", ""))
 		break
 	return side + main if not side.is_empty() else main
+
+
+## L'étape en cours de cette quête d'habitant fait porter une charge (un piano, un tronc) : seul, on la traîne à
+## 28 % de la vitesse ; il ne s'y lance pas (il traînait le piano dans le village 600 s, CI du 04/12, ticket #311).
+static func _side_step_has_load(sq: SideQuests, qid: String) -> bool:
+	var steps: Array = (sq.defs.get(qid, {}) as Dictionary).get("etapes", [])
+	var i := int((sq.states.get(qid, {}) as Dictionary).get("etape", 0))
+	return i >= 0 and i < steps.size() and not ((steps[i] as Dictionary).get("charges", []) as Array).is_empty()
 
 
 ## Une cible essayée sans succès il y a moins de RETRY_AFTER : il n'y revient pas encore. (Le même test partout : une
@@ -1079,6 +1166,10 @@ func _main_action() -> InteractionAction:
 		# sur la table du conseil ; pas pour une quête d'habitant : il posait le projet chez Bernard, essai du 04/12)
 		if not a.enabled or (NOT_THE_TASK.has(a.id) and not lay) or ride:
 			continue
+		if a.id.begins_with("poste:lacher"):
+			continue  # (il lâchait la charge à deux pas de sa destination, puis la reprenait : ticket #311)
+		if a.id.begins_with("poste:saisir") and not _side_titles.has(_goal_label):
+			continue  # (une charge n'est que pour sa quête : il saisissait le piano pour convoquer le conseil, ticket #311)
 		if a.id == "glisser" and not _top_is_step_document():  # (il postait le projet au lieu de la convocation)
 			continue
 		if a.id == "donner" and not _side_titles.has(_goal_label) and not _top_is_main_document():

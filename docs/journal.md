@@ -3,6 +3,25 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · Essai du chapitre : froisser, saisir, se dégager (ticket #311)
+
+- En CI, le joueur virtuel finissait le chapitre mais restait plus de 240 s sans progrès (PR #308, #309). Le journal de
+  l'essai : il froissait des feuilles en boucle à la ramette (à côté de la table du conseil), saisissait le piano de
+  Monique pour aller convoquer le conseil, et restait coincé 250 s dans le coin de la ramette à « contourner ».
+- Il ne froisse plus et ne saisit une charge que pour la quête de cette charge.
+- Coincé (trois détours de suite sans bouger de 30 cm), il essaie seize directions et part par la libre la plus
+  proche de son chemin (`escape_direction`, testé).
+- Une feuille hors d'atteinte pour convaincre un conseiller (30 s) : il en cherche une autre ; un conseiller en
+  60 s au plus. Essai local : chapitre fini, au plus 83 s sans progrès (avant : 243 s en CI).
+- En CI ensuite : une bordure en trop, tombée sur une marque déjà faite, passait pour posée (220 s à chercher la
+  dernière) : sur une marque faite, un seul objet compte comme posé (`placed_on`, testé) ; le chrono de la feuille
+  pour convaincre va par conseiller (deux feuilles à égale distance le remettaient à zéro) ; une feuille hors
+  d'atteinte, 30 s au lieu de 45.
+- Côté jeu : une charge à porter (le tronc de la VC 3) n'avait aucune cible sur la carte ; l'épingle mène
+  maintenant à la charge, puis à sa destination quand on la porte (`QuestTargets`, `HeavyLoads.target_of`, testé).
+- Du coup, le joueur virtuel (seul) traînait le piano de Monique 600 s : il ne se lance plus dans une étape de charge
+  (c'est fait pour deux) et n'appuie jamais sur « Lâcher ».
+
 ## 04/12/2026 · Le carrefour vivant (ticket #287)
 
 - `world/crossroads_traffic.gd` (nœud « Carrefour ») : avant le chantier, la file au STOP de la VC 3 (jusqu'à

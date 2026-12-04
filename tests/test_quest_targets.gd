@@ -65,3 +65,25 @@ func test_les_dons_menent_aux_habitants_puis_a_ceux_a_convaincre() -> String:
 	rel.free()
 	v.free()
 	return msg
+
+
+## Une charge à porter (le tronc de la VC 3) : l'épingle mène à la charge (l'étape n'avait aucune cible et l'épingle
+## menait ailleurs, essai du chapitre, ticket #311).
+func test_une_charge_a_porter_a_sa_cible() -> String:
+	var v: Node3D = VillageScript.new()
+	tree.root.add_child(v)
+	await tree.process_frame
+	var engine := QuestEngine.new()
+	engine.quest_id = "tronc_vc3"
+	engine.quest = QuestEngine.load_quest("tronc_vc3")
+	engine.step_index = 1  # (porter)
+	var o: Dictionary = engine.current_step()["objectifs"][0]
+	var at: Array = TargetsScript.of(o, engine)
+	var msg := ""
+	if at.size() != 1:
+		msg = "une cible pour « %s » : %s" % [o["texte"], at]
+	elif (at[0] as Vector3).distance_to(Vector3(7.0, 0, 14.2)) > 0.1:
+		msg = "la cible est le tronc, à son départ : %s" % at[0]
+	engine.free()
+	v.free()
+	return msg
