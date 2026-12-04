@@ -90,3 +90,30 @@ func test_la_feuille_entre_tamponnee_et_sort() -> String:
 		msg = "puis elle disparaît"
 	v.free()
 	return msg
+
+
+## L'interface de jeu (le défi secret) se range pendant le bilan et ne revient qu'une fois la feuille tout à fait
+## partie, pas pendant qu'elle s'en va (audit d'interface du 04/12 : le post-it se recollait sous la feuille).
+func test_l_interface_attend_que_le_bilan_soit_parti() -> String:
+	var UI: GDScript = load("res://scripts/ui/interface.gd")
+	UI.reset_unlocked(true)
+	var ui: CanvasLayer = UI.new()
+	tree.root.add_child(ui)
+	var msg := ""
+	if not ui.wants("defi"):
+		msg = "sans bilan, le défi secret se montre"
+	ui.report_view.show_report(JSON.stringify(SummaryScript.build(GAME)))
+	if msg == "" and ui.wants("defi"):
+		msg = "pendant le bilan, l'interface de jeu se range"
+	for i in 30:
+		ui.report_view._process(0.05)
+	ui.report_view._close()
+	ui.report_view._process(0.05)
+	if msg == "" and ui.wants("defi"):
+		msg = "le bilan s'en va : l'interface attend qu'il soit parti"
+	for i in 20:
+		ui.report_view._process(0.05)
+	if msg == "" and not ui.wants("defi"):
+		msg = "le bilan parti, l'interface revient"
+	ui.free()
+	return msg

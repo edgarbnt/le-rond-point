@@ -240,8 +240,9 @@ func flash(id: String) -> void:
 
 ## Ce qui devrait être à l'écran maintenant (pur sur l'état de l'interface).
 func wants(id: String) -> bool:
-	if hud_hidden or not is_unlocked(id) or (report_view != null and report_view.is_shown()):
-		return false  # (le bilan de fin : on ne lit que lui)
+	if hud_hidden or not is_unlocked(id) or (report_view != null and report_view.visible):
+		return false  # (le bilan de fin : on ne lit que lui ; l'interface revient quand il est tout à fait parti, pas
+		# pendant qu'il s'en va : le défi secret se recollait sous la feuille, audit d'interface du 04/12)
 	if notebook != null and notebook.visible:
 		return false  # le carnet ouvert les contient tous (onglets Mission et Mairie, ticket #273)
 	match id:

@@ -14,7 +14,9 @@
   groupées ; au plus une ou deux branches empilées ; un problème qui revient devient un ticket de système). Le joueur
   virtuel, corrigé par morceaux dans chaque PR, devient le ticket #326.
 - Audit d'interface en CI : la feuille du bilan entrait pendant que le défi secret se rangeait (14 px de
-  chevauchement) ; elle attend désormais que l'interface de jeu soit partie.
+  chevauchement) : la feuille attend que l'interface de jeu soit partie pour entrer, et l'interface attend que la
+  feuille soit tout à fait partie pour revenir (le bilan se range seul après 25 s ; c'était là que le post-it
+  se recollait dessous).
 
 ## 04/12/2026 · L'inauguration mise en scène (ticket #291)
 
