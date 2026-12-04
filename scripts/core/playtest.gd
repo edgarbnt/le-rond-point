@@ -809,6 +809,11 @@ static func _flat_between(a: Vector3, b: Vector3) -> float:
 
 var _convince_since := {}  ## conseiller -> quand il a commencé à le convaincre
 var _convince_given_up := {}
+var _convince_sheet: Prop
+var _convince_sheet_since := 0.0
+const CONVINCE_LIMIT := 60.0  ## un conseiller qu'on n'arrive pas à convaincre : on passe au vote (90 s : la moitié du
+## seuil sans progrès, ticket #311)
+const SHEET_LIMIT := 30.0  ## pour atteindre la feuille qui le convaincra
 
 
 ## Avant le vote, comme un joueur qui a écouté les lubies : un conseiller qui ne votera pas pour et attend un document
@@ -841,13 +846,22 @@ func _convince_council() -> bool:
 		if not _convince_since.has(id):
 			_convince_since[id] = _t
 			Log.info("essai", "Il va convaincre %s avec « %s »" % [m["nom"], doc])
-		if _t - float(_convince_since[id]) > 90.0:
-			Log.warn("essai", "%s : pas convaincu en 90 s, il laisse tomber" % m["nom"])
+		if _t - float(_convince_since[id]) > CONVINCE_LIMIT:
+			Log.warn("essai", "%s : pas convaincu en %.0f s, il laisse tomber" % [m["nom"], CONVINCE_LIMIT])
 			_convince_given_up[id] = true
 			continue
 		if on_top:
 			if _go_and_do(npc, "donner"):
 				Log.info("essai", "Il montre « %s » à %s" % [doc, m["nom"]])
+			return true
+		if sheet != _convince_sheet:
+			_convince_sheet = sheet
+			_convince_sheet_since = _t
+		elif _t - _convince_sheet_since > SHEET_LIMIT:  # (sur l'étagère des archives, coin de la ramette : il tournait
+			# autour 90 s, ticket #311) : hors d'atteinte pour un moment, il en cherche une autre ou laisse tomber
+			Log.warn("essai", "« %s » hors d'atteinte en %s : il en cherche une autre" % [sheet.display_name(), _v3(sheet.global_position)])
+			_unreachable[sheet] = _t
+			_convince_sheet = null
 			return true
 		var a := _action("prendre")
 		if a != null and a.target == sheet:
