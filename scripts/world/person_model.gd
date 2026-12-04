@@ -10,15 +10,20 @@ extends Node3D
 ##   maire : écharpe tricolore · adjoint : badge · secretaire : chemise verte · agent : gilet orange + casquette.
 ## Les pivots des jambes, des genoux, des bras, des coudes et de la tête sont exposés pour l'animation.
 
-const SCALE := 0.8
+## Les grosses têtes (ticket #312, Proportions) : la tête fait Proportions.HEAD_HEIGHT et le personnage
+## Proportions.CHARACTER_HEIGHT, cheveux compris ; SCALE et HEAD_SCALE s'en déduisent (le corps garde ses cotes de
+## planche, il est seulement plus petit sous une tête plus grosse).
 const HEAD_SIZE := Vector3(0.62, 0.58, 0.58)
-const HEAD_SCALE := 0.85  ## tête un peu plus petite que sur la planche : le corps est élancé (#115)
-const HEAD_Y := PersonDetails.TORSO_TOP + HEAD_SIZE.y * HEAD_SCALE / 2.0 + 0.04  ## centre de la tête (cotes de la planche)
-const HEIGHT := (HEAD_Y + (HEAD_SIZE.y / 2.0 + 0.06) * HEAD_SCALE) * SCALE  ## hauteur totale avec les cheveux (≈ 1,4 m)
+const _NECK := PersonDetails.TORSO_TOP + 0.04  ## bas de la tête (cotes de la planche)
+const _HEAD_SPAN := HEAD_SIZE.y + 0.06  ## de bas de la tête au haut des cheveux (× HEAD_SCALE)
+const SCALE := (Proportions.CHARACTER_HEIGHT - Proportions.HEAD_HEIGHT * _HEAD_SPAN / HEAD_SIZE.y) / _NECK
+const HEAD_SCALE := Proportions.HEAD_HEIGHT / (HEAD_SIZE.y * SCALE)
+const HEAD_Y := _NECK + HEAD_SIZE.y * HEAD_SCALE / 2.0  ## centre de la tête (cotes de la planche)
+const HEIGHT := (_NECK + _HEAD_SPAN * HEAD_SCALE) * SCALE  ## hauteur totale avec les cheveux (Proportions)
 const ROLES := ["maire", "adjoint", "secretaire", "agent"]
 const HAIR_STYLES := ["sides", "bob", "bun", "cap", "short"]
-const HOLD_STACK_ARMS := -0.75  ## bras vers l'avant sous la pile…
-const HOLD_STACK_ELBOWS := -0.75  ## … et avant-bras qui la bercent
+const HOLD_STACK_ARMS := -1.15  ## bras vers l'avant sous la pile…
+const HOLD_STACK_ELBOWS := -0.4  ## … et avant-bras qui la bercent
 const HOLD_TOOL_ARM := -0.5
 const STAMP_GESTURE := 0.3
 ## Gestes d'interaction (docs/systemes/06-sensations.md) et leur durée : se pencher pour prendre ou poser, tendre le

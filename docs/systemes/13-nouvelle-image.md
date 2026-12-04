@@ -38,6 +38,20 @@ par le jeu.
 | Marche | 0,12 m | On ne la voit pas comme un mur |
 | Feuille, dossier tenu | ×1,2 | La pile reste lisible dans les bras |
 
+### Comment c'est construit (#312)
+
+- **Une table, une seule** : `scripts/core/proportions.gd` (une constante par ligne). Le kit la relit telle quelle
+  (`COTES` dans `tools/kit/kit.py`) ; le jeu l'emploie partout où une cote de meuble, de porte ou de personnage
+  apparaissait. En plus du tableau : `CABINET_TOP` (meuble bas, casier, boîte aux lettres : 0,66 m),
+  `DOUBLE_DOOR_WIDTH` (mairie, église : 1,9 m ; maisons et commerces : une porte simple), `BODY_RADIUS`.
+- **Le personnage actuel** est déjà mis aux cotes, en attendant le générateur (#313) : sa hauteur et sa tête se
+  déduisent de la table (`PersonModel.SCALE`, `HEAD_SCALE`), les bras raccourcissent pour que la main tombe à 0,45 m.
+  La pile se tient bras tendus, posée par son bord arrière sur les mains, devant le visage.
+- **Les meubles à plateau** se construisent par `Village._desk()` : collision, modèle du kit et surface de pose à la
+  même cote ; chaque meuble est rangé dans le groupe `meubles` avec sa cote (`plateau` ou `assise`).
+- **Les objets de départ** (`data/objets.json`) n'ont plus de hauteur : `[x, z]` et leur rang dans une pile ; ils se
+  posent sur la surface sous eux (`Village.surface_top`).
+
 ## Comment on fabrique
 
 - **Personnages** : un générateur dans le kit Blender (`tools/kit/personnages.py`), à partir des volumes des

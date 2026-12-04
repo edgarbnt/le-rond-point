@@ -10,9 +10,9 @@ extends RefCounted
 
 const CELL := 0.25
 const HALF := 27.0  ## la grille couvre [-HALF, HALF] en x et en z
-const BODY := 0.3  ## demi-largeur d'un personnage : on élargit chaque obstacle d'autant
+const BODY := Proportions.BODY_RADIUS + 0.03  ## demi-largeur d'un personnage : on élargit chaque obstacle d'autant
 const LOW := 0.15  ## un obstacle dont le haut est sous cette hauteur ne gêne pas (sol, routes)
-const HIGH := 1.4  ## ni un obstacle dont le bas est au-dessus (toits, branches)
+const HIGH := Proportions.CHARACTER_HEIGHT + 0.1  ## ni un obstacle dont le bas est au-dessus (toits, branches)
 
 var grid := AStarGrid2D.new()
 var size := 0

@@ -128,8 +128,8 @@ func _build(shape: String, at: Array) -> Node3D:
 			for i in 3:
 				_box(n, Vector3(0.3, 0.3, 0.3) * (1.0 + i * 0.4), Vector3(0.25 + i * 0.1, 1.9 + i * 0.45, 0.6), Palette.METAL.lightened(0.3 + i * 0.15))
 		"lettre":  # une enveloppe oubliée sur le meuble du courrier
-			_box(n, Vector3(0.3, 0.02, 0.2), Vector3(0, 0.83, 0), Palette.PAPER, 0.3)
-			_box(n, Vector3(0.06, 0.022, 0.05), Vector3(0.08, 0.84, 0.05), Palette.RED, 0.3)
+			_box(n, Vector3(0.3, 0.02, 0.2), Vector3(0, Proportions.CABINET_TOP + 0.01, 0), Palette.PAPER, 0.3)
+			_box(n, Vector3(0.06, 0.022, 0.05), Vector3(0.08, Proportions.CABINET_TOP + 0.02, 0.05), Palette.RED, 0.3)
 		# ---- ce qui reste d'un moment fort (ticket #295)
 		"affiche_projet":  # l'affiche du projet sur un panneau de bois, un peu de travers (c'est voulu)
 			for x in [-0.42, 0.42]:
@@ -143,8 +143,8 @@ func _build(shape: String, at: Array) -> Node3D:
 			for i in 5:
 				_box(n, Vector3(0.34, 0.06, 2.2), Vector3(-1.2 + i * 0.6, 0.03, 0), Palette.ROAD_LINE)  # (comme les routes)
 		"proces_verbal":  # le procès-verbal sur la table du conseil, tamponné d'avance
-			_box(n, Vector3(0.24, 0.02, 0.32), Vector3(0, 0.75, 0), Palette.PAPER, 0.2)
-			_box(n, Vector3(0.07, 0.022, 0.07), Vector3(0.05, 0.761, 0.08), Palette.STAMP_INK, 0.2)
+			_box(n, Vector3(0.24, 0.02, 0.32), Vector3(0, Proportions.TABLE_TOP + 0.01, 0), Palette.PAPER, 0.2)
+			_box(n, Vector3(0.07, 0.022, 0.07), Vector3(0.05, Proportions.TABLE_TOP + 0.021, 0.08), Palette.STAMP_INK, 0.2)
 		"premiere_pierre":  # la première pierre sur son lit de mortier, sa plaque en laiton, la truelle oubliée dessus
 			_box(n, Vector3(0.7, 0.06, 0.52), Vector3(0, 0.03, 0), Palette.ROAD)
 			_box(n, Vector3(0.56, 0.38, 0.4), Vector3(0, 0.25, 0), Palette.STONE.darkened(0.06))

@@ -56,12 +56,15 @@ func test_role_inconnu_tenue_libre() -> String:
 	return "" if ok else "un rôle inconnu doit donner une tenue libre"
 
 
-func test_personnage_elance() -> String:
+## Les grosses têtes (ticket #312) : la hauteur et la tête de la table des cotes ; la tête fait environ 40 %.
+func test_grosse_tete_aux_cotes() -> String:
 	var head_h: float = PM.HEAD_SIZE.y * PM.HEAD_SCALE * PM.SCALE
 	var ratio: float = head_h / PM.HEIGHT
-	if PM.HEIGHT < 1.3 or PM.HEIGHT > 1.55:
-		return "hauteur %.2f m (attendu : environ 1,4 m)" % PM.HEIGHT
-	return "" if ratio > 0.22 and ratio < 0.32 else "tête = %.2f de la hauteur" % ratio
+	if absf(PM.HEIGHT - Proportions.CHARACTER_HEIGHT) > 0.005:
+		return "hauteur %.3f m (table : %.2f m)" % [PM.HEIGHT, Proportions.CHARACTER_HEIGHT]
+	if absf(head_h - Proportions.HEAD_HEIGHT) > 0.005:
+		return "tête %.3f m (table : %.2f m)" % [head_h, Proportions.HEAD_HEIGHT]
+	return "" if ratio > 0.35 and ratio < 0.45 else "tête = %.2f de la hauteur" % ratio
 
 
 func test_genoux_et_coudes() -> String:
@@ -102,7 +105,7 @@ func test_sourcils_suivent_l_expression() -> String:
 func test_main_au_bout_du_bras() -> String:
 	var m := _make("secretaire")
 	var hand: Vector3 = m.right_hand().origin
-	var ok := hand.y > 0.45 and hand.y < 0.85 and absf(hand.x) > 0.15
+	var ok := absf(hand.y - Proportions.HAND_HEIGHT) < 0.03 and absf(hand.x) > 0.15  # (bras le long du corps)
 	m.free()
 	return "" if ok else "main droite à %s" % hand
 

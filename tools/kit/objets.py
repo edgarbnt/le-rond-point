@@ -25,20 +25,23 @@ def stylo():
 
 
 def chaise():
-    """La chaise de bureau à roulettes : étoile à cinq branches, vérin, assise et dossier rembourrés (assise à 0,48 m)."""
+    """La chaise de bureau à roulettes : étoile à cinq branches, vérin, assise et dossier rembourrés (dessus de
+    l'assise à COTES["SEAT"])."""
     TISSU = "234083"
+    f = (COTES["SEAT"] - 0.09) / 0.39  # le pied, sous l'assise
+    d = COTES["SEAT"] - 0.48  # le dossier et les accoudoirs suivent l'assise
     for k in range(5):
         a = k * math.tau / 5
         box((0.05, 0.26, 0.04), (math.sin(a) * 0.13, -math.cos(a) * 0.13, 0.07), METAL, 0.01, rot=(0, 0, a))
         cyl(0.025, 0.04, (math.sin(a) * 0.24, -math.cos(a) * 0.24, 0.025), INK, 10, rot=(math.pi / 2, 0, a))
-    cyl(0.03, 0.28, (0, 0, 0.23), METAL, 10)
-    cyl(0.05, 0.08, (0, 0, 0.12), INK, 10)
-    box((0.48, 0.48, 0.09), (0, 0, 0.435), TISSU, 0.04, segments=3)
-    box((0.05, 0.04, 0.14), (0, 0.2, 0.5), METAL, 0.01)
-    box((0.44, 0.08, 0.42), (0, 0.22, 0.73), TISSU, 0.04, segments=3, rot=(-0.08, 0, 0))
+    cyl(0.03, 0.28 * f, (0, 0, 0.09 + 0.14 * f), METAL, 10)
+    cyl(0.05, 0.08 * f, (0, 0, 0.09 + 0.03 * f), INK, 10)
+    box((0.48, 0.48, 0.09), (0, 0, COTES["SEAT"] - 0.045), TISSU, 0.04, segments=3)
+    box((0.05, 0.04, 0.14), (0, 0.2, 0.5 + d), METAL, 0.01)
+    box((0.44, 0.08, 0.42), (0, 0.22, 0.73 + d), TISSU, 0.04, segments=3, rot=(-0.08, 0, 0))
     for s in (-1, 1):
-        box((0.04, 0.24, 0.03), (s * 0.24, 0.02, 0.64), INK, 0.01)
-        box((0.03, 0.03, 0.18), (s * 0.24, 0.1, 0.55), METAL, 0.005)
+        box((0.04, 0.24, 0.03), (s * 0.24, 0.02, 0.64 + d), INK, 0.01)
+        box((0.03, 0.03, 0.18), (s * 0.24, 0.1, 0.55 + d), METAL, 0.005)
 
 
 def tuyau():

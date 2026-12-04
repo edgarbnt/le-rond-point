@@ -6,8 +6,10 @@ extends CharacterBody3D
 const SPEED := 3.2
 const ACCEL := 12.0
 const TURN := 12.0
-const STACK_BASE := 0.74  ## hauteur du bas de la pile (dans les mains, coudes pliés)
-const STACK_AHEAD := 0.42  ## centre de la pile devant le corps : son bord arrière passe devant le visage
+## La pile repose par son bord arrière sur les mains tendues (bras courts, grosse tête : ticket #312) et passe devant
+## le visage sans le traverser (test_proportions, test_carry).
+const STACK_BASE := 0.66  ## hauteur du bas de la pile : la hauteur des mains, bras tendus
+const STACK_AHEAD := 0.45  ## centre de la pile devant le corps : son bord arrière sur les mains, devant le visage
 const STACK_LEFT := 0.06
 
 var peer_id := 1  ## identifiant réseau du joueur qui contrôle ce personnage
