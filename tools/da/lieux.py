@@ -821,3 +821,19 @@ def carrefour(M, soir=False):
     if soir:
         lanterne_allumee(M)
         fenetres_du_soir(M, 0.6, 1, 1)
+
+
+SOLS = ("place", "sol", "sol_herbe", "chaussee", "rd12", "vc3", "fond", "trottoir", "pieton", "ligne", "ligne_stop")
+
+
+def flottants_du_decor(tol=0.02):
+    """Le contrôle « rien ne flotte » du décor : chaque objet touche le sol, ou une chose qui le touche (à 2 cm)."""
+    objs = [o for o in bpy.context.scene.objects if o.type in ("MESH", "FONT", "CURVE") and not _de_personnage(o)]
+    racines = [o for o in objs if o.name.split(".")[0] in SOLS]
+    return P.pieces_flottantes(objs, racines, tol)
+
+
+def _de_personnage(o):
+    while o.parent is not None:
+        o = o.parent
+    return o.name.startswith("perso_")

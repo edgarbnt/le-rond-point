@@ -47,6 +47,48 @@ APPARENCES = {p["id"]: p for p in json.load(open(os.path.join(os.path.dirname(os
 
 R = 0.255  # rayon nominal de la tête (avant la mise aux cotes)
 
+# ---------------------------------------------------------------- des volumes à la bonne taille
+# Une métaballe rend une surface bien plus petite que son rayon (le seuil de 0,6 coupe le champ) : un crâne dessiné
+# avec un rayon R n'en faisait que 0,55 R, et tout ce qui était posé dessus (oreilles, nez, moustache, cheveux,
+# chapeau, yeux) flottait devant (retour de l'auteur, 04/12/2026). On mesure une fois ce rétrécissement, par raideur,
+# et la tête est construite avec des volumes « vrais » : le rayon demandé est le rayon obtenu.
+
+_RATIO = {}
+
+
+def ratio(stiff):
+    """Rayon obtenu / rayon demandé, pour une métaballe seule de cette raideur (mesuré une fois)."""
+    if stiff not in _RATIO:
+        mb = bpy.data.metaballs.new("etalon")
+        mb.threshold = 0.6
+        mb.resolution = 0.01
+        e = mb.elements.new()
+        e.type = "BALL"
+        e.radius = 1.0
+        e.stiffness = stiff
+        o = bpy.data.objects.new("etalon", mb)
+        bpy.context.collection.objects.link(o)
+        bpy.context.view_layer.update()
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        _RATIO[stiff] = max(v.co.x for v in me.vertices)
+        bpy.data.meshes.remove(me)
+        bpy.data.objects.remove(o)
+        bpy.data.metaballs.remove(mb)
+    return _RATIO[stiff]
+
+
+class Vrai(mq.Blob):
+    """La tête, dessinée sur un crâne de rayon R, portée sur le crâne réellement obtenu : les volumes gardent leurs
+    rayons (ils rétrécissent comme le crâne) et leurs positions sont rapprochées dans la même proportion ; chaque pièce
+    se pose donc sur le crâne au lieu de flotter, et la forme reste celle des maquettes."""
+
+    def ell(self, at, r, size=(1, 1, 1), stiff=2.0):
+        return super().ell(Vector(at) * ratio(2.0), r, size, stiff)
+
+    def cap(self, p0, p1, r, stiff=2.0):
+        k = ratio(2.0)
+        return super().cap(Vector(p0) * k, Vector(p1) * k, r, stiff)
+
 # ---------------------------------------------------------------- matières des personnages
 
 
@@ -312,87 +354,88 @@ EXPRESSIONS = {
 
 
 def coiffure(style, hair, r):
+    """Les coiffures, dessinées sur le crâne (ellipsoïde de centre (0, 0, 0,05 R), demi-axes 0,92 / 0,98 / 1,08 R) : une
+    calotte un peu plus grande que lui, décalée vers l'arrière et le haut, laisse le front libre au-dessus des sourcils."""
     c = style
-    if c in ("couronne_pleine", "couronne", "degarni"):
-        if c == "couronne_pleine":
-            hair.ell((0, r * 0.2, r * 0.45), r * 0.85, (1.0, 0.95, 0.55))
+
+    def calotte(z=0.25, grow=1.03, flat=1.0, stiff=2.0, y=0.16):
+        # (reculée : la ligne des cheveux passe vers 0,75 R ; le front reste de la peau, les sourcils se lisent)
+        hair.ell((0, r * y, r * z), r * grow, (0.98, 1.03, 0.98 * flat), stiff)
+
+    def cotes(z=0.02, size=0.34):
         for k in (-1, 1):
-            hair.ell((k * r * 0.76, r * 0.25, r * (0.12 if c == "couronne_pleine" else 0.02)), r * 0.35, (0.6, 1.05, 1.0))
-        hair.ell((0, r * 0.72, r * 0.02), r * 0.45, (1.3, 0.5, 0.75))
+            hair.ell((k * r * 0.86, r * 0.22, r * z), r * size, (0.6, 1.1, 1.0))
+        hair.ell((0, r * 0.82, r * z), r * 0.5, (1.4, 0.55, 0.85))
+    if c in ("couronne", "degarni"):
+        cotes()
+    elif c == "couronne_pleine":
+        calotte(0.28, 1.0)
+        cotes(0.1, 0.36)
     elif c == "chignon":
-        hair.ell((0, r * 0.1, r * 0.3), r * 1.0, (1.0, 1.0, 0.78))
-        hair.ell((0, r * 0.5, r * 0.98), r * 0.4, (1.0, 1.0, 0.9))  # le chignon, haut : on le voit de face
-        for k in (-1, 1):
-            hair.ell((k * r * 0.74, r * 0.2, r * 0.12), r * 0.28, (0.5, 0.9, 1.0))
+        calotte()
+        hair.ell((0, r * 0.5, r * 1.15), r * 0.38, (1.0, 1.0, 0.9))
     elif c == "epis":
-        hair.ell((0, r * 0.08, r * 0.38), r * 0.95, (1.0, 1.0, 0.72))
-        hair.ell((0, r * 0.55, r * 0.0), r * 0.55, (1.3, 0.6, 1.0))
+        calotte()
         for i in range(7):
             a = (i / 7) * math.tau
-            x, y = math.cos(a) * r * 0.42, math.sin(a) * r * 0.42 + r * 0.05
-            hair.cap((x, y, r * 0.66), (x * 1.3, y * 1.3, r * 0.9), r * 0.13, 2.5)
-    elif c in ("courte", "brosse"):
-        if c == "brosse":
-            hair.ell((0, r * 0.02, r * 0.55), r * 0.86, (1.0, 1.0, 0.48), 3.0)
-        else:
-            hair.ell((0, r * 0.08, r * 0.38), r * 0.95, (1.0, 1.0, 0.7))
-        hair.ell((0, r * 0.55, r * 0.0), r * 0.58, (1.3, 0.6, 1.0))
-        for k in (-1, 1):
-            hair.ell((k * r * 0.78, r * 0.2, r * 0.1), r * 0.3, (0.55, 1.0, 1.0))
+            x, y = math.cos(a) * r * 0.42, math.sin(a) * r * 0.42 + r * 0.1
+            hair.cap((x, y, r * 1.0), (x * 1.3, y * 1.3, r * 1.32), r * 0.14, 2.5)
+    elif c == "courte":
+        calotte()
+        hair.ell((0, r * 0.5, -r * 0.1), r * 0.7, (1.25, 0.75, 1.0))
+    elif c == "brosse":
+        calotte(0.36, 1.0, 0.82, 3.0)
+        hair.ell((0, r * 0.5, -r * 0.1), r * 0.7, (1.25, 0.75, 1.0))
     elif c == "queue":
-        hair.ell((0, r * 0.08, r * 0.36), r * 0.97, (1.0, 1.0, 0.72))
-        hair.ell((0, r * 0.55, r * 0.0), r * 0.6, (1.3, 0.62, 1.0))
-        hair.cap((0, r * 0.95, r * 0.12), (0, r * 1.28, -r * 0.6), r * 0.17)
-        hair.ell((0, r * 1.3, -r * 0.72), r * 0.18)
+        calotte()
+        hair.cap((0, r * 1.0, r * 0.35), (0, r * 1.35, -r * 0.5), r * 0.18)
+        hair.ell((0, r * 1.38, -r * 0.62), r * 0.2)
     elif c == "carre":
-        hair.ell((0, r * 0.08, r * 0.2), r * 1.04, (1.04, 1.02, 0.9))
+        calotte(0.25, 1.06)
         for k in (-1, 1):
-            hair.ell((k * r * 0.68, r * 0.15, -r * 0.2), r * 0.52, (0.62, 1.0, 1.15))
-        hair.ell((0, r * 0.62, -r * 0.25), r * 0.6, (1.4, 0.6, 1.1))
-        hair.ell((0, -r * 0.62, r * 0.47), r * 0.46, (1.45, 0.42, 0.42))
+            hair.ell((k * r * 0.8, r * 0.12, -r * 0.35), r * 0.45, (0.6, 1.05, 1.3))
+        hair.ell((0, r * 0.62, -r * 0.3), r * 0.62, (1.45, 0.65, 1.1))
+        hair.ell((0, -r * 0.62, r * 0.88), r * 0.38, (1.5, 0.45, 0.38))  # la frange, haute : le front se voit
     elif c == "permanente_haute":
+        calotte()
         for j in range(10):
             a = j / 10 * math.tau
-            hair.ell((math.cos(a) * r * 0.78, math.sin(a) * r * 0.66 + r * 0.18, r * 0.42), r * 0.42)
+            hair.ell((math.cos(a) * r * 0.86, math.sin(a) * r * 0.78 + r * 0.22, r * 0.55), r * 0.42)
         for j in range(6):
             a = j / 6 * math.tau + 0.3
-            hair.ell((math.cos(a) * r * 0.42, math.sin(a) * r * 0.38 + r * 0.2, r * 0.82), r * 0.38)
-        hair.ell((0, r * 0.25, r * 1.0), r * 0.4)
+            hair.ell((math.cos(a) * r * 0.48, math.sin(a) * r * 0.44 + r * 0.22, r * 1.05), r * 0.38)
+        hair.ell((0, r * 0.25, r * 1.25), r * 0.4)
         for k in (-1, 1):
-            hair.ell((k * r * 0.8, r * 0.25, -r * 0.05), r * 0.36)
+            hair.ell((k * r * 0.88, r * 0.25, -r * 0.05), r * 0.36)
     else:
         raise ValueError(c)
 
 
-def chapeau(kind, a, head, r):
-    """Un couvre-chef (il dépasse de la cote : il n'est pas compté dans la tête)."""
+def chapeau(kind, a, head, r, top):
+    """Un couvre-chef, posé sur le haut réel de la tête (top, mesuré) ; il dépasse de la cote (il n'est pas compté)."""
     objs = []
     touche = a.get("touche") or "6d5f4d"
     if kind == "beret":
         m = tissu(touche)
-        objs.append(boule("beret", r * 0.66, (r * 0.1, r * 0.08, r * 0.86), m, head, (1.05, 1.05, 0.33), (0.05, 0.26, 0)))
-        objs.append(tube("queue_beret", (r * 0.13, r * 0.1, r * 1.05), (r * 0.15, r * 0.1, r * 1.14), r * 0.035, m, head))
+        objs.append(boule("beret", r * 0.66, (r * 0.1, r * 0.08, top - r * 0.08), m, head, (1.05, 1.05, 0.33), (0.05, 0.26, 0)))
+        objs.append(tube("queue_beret", (r * 0.15, r * 0.1, top + r * 0.08), (r * 0.17, r * 0.1, top + r * 0.18), r * 0.035, m, head))
     elif kind in ("casquette_agent", "casquette_envers"):
         col = assombrir(a["haut"], 0.85) if kind == "casquette_agent" else touche
         m = tissu(col)
-        objs.append(boule("casquette", r * 0.9, (0, r * 0.06, r * 0.7), m, head, (1.0, 1.05, 0.52)))
+        objs.append(boule("casquette", r * 0.9, (0, r * 0.06, top - r * 0.36), m, head, (1.0, 1.05, 0.52)))
         vy = -r * 0.85 if kind == "casquette_agent" else r * 0.9
-        objs.append(boule("visiere", r * 0.6, (0, vy, r * 0.64), m, head, (0.85, 0.8, 0.08),
+        objs.append(boule("visiere", r * 0.6, (0, vy, top - r * 0.42), m, head, (0.85, 0.8, 0.08),
                           (0.12 if kind == "casquette_agent" else -0.12, 0, 0)))
-    elif kind == "feutre":
-        m = tissu("4a4038")
-        objs.append(mq.cyl("calotte", r * 0.76, r * 0.46, (0, r * 0.05, r * 0.84), m, 32))
-        objs.append(boule("dessus", r * 0.76, (0, r * 0.05, r * 1.05), m, head, (1, 1, 0.22)))
-        objs.append(mq.cyl("bord", r * 1.2, r * 0.05, (0, r * 0.03, r * 0.62), m, 40))
-        objs.append(mq.cyl("ruban", r * 0.775, r * 0.1, (0, r * 0.05, r * 0.69), tissu(touche), 32))
-        for o in objs:
-            o.parent = head
-    elif kind == "paille":
-        m = mq.mat("paille", "d8b56a", 0.9, noise=0.45, bump=0.6, scale=180)
-        objs.append(mq.cyl("bord_paille", r * 1.36, r * 0.05, (0, 0, r * 0.62), m, 48))
-        objs.append(mq.cyl("calotte_paille", r * 0.76, r * 0.42, (0, r * 0.02, r * 0.84), m, 32))
-        objs.append(boule("dessus_paille", r * 0.76, (0, r * 0.02, r * 1.04), m, head, (1, 1, 0.25)))
-        objs.append(mq.cyl("ruban_paille", r * 0.775, r * 0.09, (0, r * 0.02, r * 0.69), tissu(touche), 32))
+    elif kind in ("feutre", "paille"):
+        if kind == "feutre":
+            m, band, brim = tissu("4a4038"), tissu(touche), r * 1.2
+        else:
+            m = mq.mat("paille", "d8b56a", 0.9, noise=0.45, bump=0.6, scale=180)
+            band, brim = tissu(touche), r * 1.36
+        objs.append(mq.cyl("calotte", r * 0.76, r * 0.46, (0, r * 0.04, top - r * 0.02), m, 32))
+        objs.append(boule("dessus", r * 0.76, (0, r * 0.04, top + r * 0.2), m, head, (1, 1, 0.22)))
+        objs.append(mq.cyl("bord", brim, r * 0.05, (0, r * 0.02, top - r * 0.24), m, 48))
+        objs.append(mq.cyl("ruban", r * 0.775, r * 0.1, (0, r * 0.04, top - r * 0.17), band, 32))
         for o in objs:
             o.parent = head
     for o in objs:
@@ -424,10 +467,10 @@ def paupiere(radius, at, cut, slope, m, parent, bas=False):
     return piece(o, parent)
 
 
-def visage(a, head, r, expr, skin_obj, hair_obj):
+def visage(a, head, r, expr, skin_obj, hair_obj, lip_obj=None):
     """Yeux, paupières, sourcils, lunettes et bouche, posés sur la surface de la tête (déjà en maillage)."""
     e = dict(EXPRESSIONS[expr])
-    eye_r = r * 0.175
+    eye_r = r * 0.27  # (de grands yeux : on lit l'humeur de loin)
     white = mq.mat("oeil", "f5f3ee", 0.15, noise=0, bump=0)
     pup = mq.mat("pupille", "1a1614", 0.1, noise=0, bump=0)
     lum = sum(int(a["cheveux"][i:i + 2], 16) for i in (0, 2, 4)) / 765.0
@@ -436,7 +479,7 @@ def visage(a, head, r, expr, skin_obj, hair_obj):
     lids = min(0.85, e["paupieres"] + a.get("paupieres", 0.0) * (0.0 if expr == "surpris" else 1.0))
     raise_, tilt = e["sourcils"]
     gx, gz = e["regard"]
-    targets = [o for o in (skin_obj, hair_obj) if o is not None]
+    targets = [o for o in (skin_obj, hair_obj, lip_obj) if o is not None]
 
     def surf(x, z, objs=None):
         best = None
@@ -449,11 +492,11 @@ def visage(a, head, r, expr, skin_obj, hair_obj):
     eye_fronts = []
     for k in (-1, 1):
         # l'œil est posé sur la surface réelle du visage (les métaballes rétrécissent le volume), enfoncé de moitié
-        ex, ez = k * r * 0.34, r * 0.16
+        ex, ez = k * r * 0.37, r * 0.2
         ey = surf(ex, ez, [skin_obj]) + eye_r * 0.45
         eye_fronts.append(ey - eye_r)
         boule("oeil", eye_r, (ex, ey, ez), white, head)
-        pr = r * (0.07 if expr == "surpris" else 0.082)
+        pr = r * (0.105 if expr == "surpris" else 0.125)
         boule("pupille", pr, (ex * 0.95 + gx * r * 0.12, ey - eye_r * 0.86, ez - r * 0.01 + gz * r * 0.1), pup, head,
               (1, 0.6, 1))
         # la paupière du haut : une coque de peau autour de l'œil, coupée par un plan qui descend (et penche avec les
@@ -466,8 +509,8 @@ def visage(a, head, r, expr, skin_obj, hair_obj):
         rz, tl = raise_, tilt
         if expr == "hesitant" and k == 1:  # l'hésitation : un sourcil monte, l'autre pas
             rz, tl = -0.02, 0.12
-        bz = ez + r * (0.29 + rz)
-        o = boule("sourcil", r * 0.15, (ex * 1.05, min(surf(ex * 1.05, bz, [skin_obj]), ey - eye_r * 0.5) + r * 0.02, bz), brow_m,
+        bz = ez + eye_r * 1.25 + r * rz * 1.4
+        o = boule("sourcil", r * 0.21, (ex * 1.05, surf(ex * 1.05, bz) + r * 0.07, bz), brow_m,
                   head, (2.0, 0.62, 0.62),
                   (0, -k * tl, 0))
     # les lunettes
@@ -477,29 +520,29 @@ def visage(a, head, r, expr, skin_obj, hair_obj):
         if lu == "demi_lune":  # basses, on regarde par-dessus
             gy = min(eye_fronts) - r * 0.03
             for k in (-1, 1):
-                anneau("lunette", r * 0.19, r * 0.026, (k * r * 0.32, gy, r * 0.02), m, head, (1.15, 1, 0.62),
+                anneau("lunette", r * 0.28, r * 0.04, (k * r * 0.37, gy, r * 0.02), m, head, (1.15, 1, 0.62),
                        (math.pi / 2, 0, 0))
-                tube("branche", (k * r * 0.53, gy + r * 0.02, r * 0.04), (k * r * 0.86, gy + r * 0.5, r * 0.16), r * 0.018, m, head)
-            tube("pont", (-r * 0.11, gy - r * 0.03, r * 0.05), (r * 0.11, gy - r * 0.03, r * 0.05), r * 0.02, m, head)
+                tube("branche", (k * r * 0.66, gy + r * 0.02, r * 0.04), (k * r * 0.95, gy + r * 0.6, r * 0.2), r * 0.028, m, head)
+            tube("pont", (-r * 0.12, gy - r * 0.03, r * 0.05), (r * 0.12, gy - r * 0.03, r * 0.05), r * 0.03, m, head)
         else:
             sc = (1.0, 1, 1.0) if lu == "rondes" else (1.18, 1, 0.82)
             gy = min(eye_fronts) - r * 0.04
             for k in (-1, 1):
-                anneau("lunette", r * 0.25, r * 0.032, (k * r * 0.34, gy, r * 0.16), m, head, sc, (math.pi / 2, 0, 0))
-                tube("branche", (k * r * 0.6, gy + r * 0.02, r * 0.18), (k * r * 0.88, gy + r * 0.55, r * 0.18), r * 0.02, m, head)
-            tube("pont", (-r * 0.1, gy - r * 0.02, r * 0.2), (r * 0.1, gy - r * 0.02, r * 0.2), r * 0.025, m, head)
+                anneau("lunette", r * 0.36, r * 0.045, (k * r * 0.37, gy, r * 0.2), m, head, sc, (math.pi / 2, 0, 0))
+                tube("branche", (k * r * 0.72, gy + r * 0.02, r * 0.22), (k * r * 0.95, gy + r * 0.6, r * 0.22), r * 0.03, m, head)
+            tube("pont", (-r * 0.06, gy - r * 0.02, r * 0.24), (r * 0.06, gy - r * 0.02, r * 0.24), r * 0.035, m, head)
     # la bouche : posée sur la surface (peau, barbe ou moustache), sous le nez
 
-    mz = -r * (0.52 if a.get("moustache") else 0.47)
+    mz = -r * (0.56 if a.get("moustache") else 0.5)
     if a.get("barbe"):
-        mz = -r * 0.5
+        mz = -r * 0.55
     mouth = mq.mat("bouche", "4a1f1c", 0.6, noise=0.05, bump=0)
     shape = e["bouche"]
     if shape == "o":
         y = surf(0, mz - r * 0.03)
-        boule("bouche_o", r * 0.14, (0, y + r * 0.04, mz - r * 0.04), mouth, head, (0.82, 0.45, 1.15))
+        boule("bouche_o", r * 0.18, (0, y + r * 0.05, mz - r * 0.05), mouth, head, (0.82, 0.45, 1.15))
     else:
-        w = r * (0.34 if shape == "sourire" else 0.26)
+        w = r * (0.42 if shape == "sourire" else 0.32)
         prof = {"neutre": [0.03, 0.0, -0.01, 0.0, 0.03], "sourire": [0.16, 0.03, 0.0, 0.03, 0.16],
                 "fache": [-0.1, -0.005, 0.03, -0.005, -0.1], "hesitant": [0.04, -0.03, 0.02, -0.04, -0.01]}[shape]
         tilt = 0.05 if shape == "hesitant" else 0.0
@@ -507,50 +550,54 @@ def visage(a, head, r, expr, skin_obj, hair_obj):
         for i, dz in enumerate(prof):
             x = -w + i * w / 2
             z = mz + r * dz + tilt * x
-            pts.append(Vector((x, surf(x, z) + r * 0.02, z)))
-        courbe("bouche", pts, r * (0.065 if shape == "sourire" else 0.055), mouth, head)
+            pts.append(Vector((x, surf(x, z) + r * 0.03, z)))
+        courbe("bouche", pts, r * (0.085 if shape == "sourire" else 0.072), mouth, head)
 
 
 def tete(a, head, expr):
     r = R
-    skin = mq.Blob("tete", peau(a["peau"]), head)
+    skin = Vrai("tete", peau(a["peau"]), head)
     b = a.get("ventre", 1.0)
     skin.ell((0, 0, r * 0.05), r, (0.92, 0.98, 1.08))
     skin.ell((0, -r * 0.25, -r * 0.45), r * 0.7, (0.9 + 0.1 * b, 0.95, 0.7))
     nez = a.get("nez", "rond")
     if nez == "rond":
-        skin.ell((0, -r * 0.6, -r * 0.08), r * 0.25, (0.85, 1.25, 0.9), 3.0)
+        skin.ell((0, -r * 0.95, -r * 0.08), r * 0.25, (0.85, 1.25, 0.9), 3.0)
     elif nez == "patate":
-        skin.ell((0, -r * 0.6, -r * 0.12), r * 0.31, (0.95, 1.2, 0.95), 3.0)
+        skin.ell((0, -r * 0.97, -r * 0.12), r * 0.31, (0.95, 1.2, 0.95), 3.0)
     elif nez == "long":
-        skin.ell((0, -r * 0.7, -r * 0.06), r * 0.22, (0.72, 1.8, 0.85), 3.0)
+        skin.ell((0, -r * 1.02, -r * 0.06), r * 0.22, (0.72, 1.8, 0.85), 3.0)
     elif nez == "pointu":
-        skin.ell((0, -r * 0.68, -r * 0.02), r * 0.21, (0.65, 1.7, 0.8), 3.0)
+        skin.ell((0, -r * 1.0, -r * 0.02), r * 0.21, (0.65, 1.7, 0.8), 3.0)
     elif nez == "crochu":
-        skin.ell((0, -r * 0.58, r * 0.02), r * 0.21, (0.6, 1.3, 1.1), 3.0)
-        skin.ell((0, -r * 0.8, -r * 0.12), r * 0.18, (0.75, 1.1, 1.0), 3.0)
+        skin.ell((0, -r * 0.92, r * 0.02), r * 0.21, (0.6, 1.3, 1.1), 3.0)
+        skin.ell((0, -r * 1.12, -r * 0.12), r * 0.18, (0.75, 1.1, 1.0), 3.0)
     for k in (-1, 1):
         skin.ell((k * r * 0.92, 0.02, 0), r * 0.2, (0.45, 0.8, 1.15), 3.0)
-    hair = mq.Blob("cheveux", poil(a["cheveux"]), head)
+    hair = Vrai("cheveux", poil(a["cheveux"]), head)
     coiffure(a["coiffure"], hair, r)
+    hair_lip = Vrai("moustache", poil(a["cheveux"]), head)  # moustache et barbe : posées sur la mâchoire
     mo = a.get("moustache")
     if mo == "brosse":
         for k in (-1, 1):
-            hair.ell((k * r * 0.26, -r * 0.6, -r * 0.36), r * 0.28, (1.5, 0.6, 0.5), 3.0)
+            hair_lip.ell((k * r * 0.28, -r * 0.98, -r * 0.36), r * 0.2, (1.6, 0.62, 0.55), 3.0)
     elif mo == "fine":
         for k in (-1, 1):
-            hair.ell((k * r * 0.22, -r * 0.62, -r * 0.34), r * 0.2, (1.7, 0.5, 0.38), 3.0)
+            hair_lip.ell((k * r * 0.23, -r * 1.0, -r * 0.34), r * 0.12, (1.8, 0.5, 0.45), 3.0)
     if a.get("barbe"):
-        hair.ell((0, -r * 0.3, -r * 0.62), r * 0.55, (1.15, 0.85, 0.75))
+        hair_lip.ell((0, -r * 0.45, -r * 0.62), r * 0.5, (1.1, 0.85, 0.7))
         for k in (-1, 1):
-            hair.ell((k * r * 0.6, -r * 0.2, -r * 0.35), r * 0.35, (0.6, 1.0, 1.2))
-            hair.ell((k * r * 0.24, -r * 0.6, -r * 0.34), r * 0.24, (1.5, 0.6, 0.5), 3.0)
+            hair_lip.ell((k * r * 0.6, -r * 0.2, -r * 0.35), r * 0.35, (0.6, 1.0, 1.2))
+            hair_lip.ell((k * r * 0.25, -r * 0.98, -r * 0.34), r * 0.15, (1.6, 0.6, 0.55), 3.0)
     meshes = realiser([o for o in head.children if o.type == "META"])
     skin_o = next(o for o in meshes if "tete" in o.name)
     hair_o = next((o for o in meshes if "cheveux" in o.name), None)
-    visage(a, head, r, expr, skin_o, hair_o)
+    lip_o = next((o for o in meshes if "moustache" in o.name), None)
+    rk = r * ratio(2.0)  # le rayon réel du crâne : le visage et le chapeau se règlent sur lui
+    visage(a, head, rk, expr, skin_o, hair_o, lip_o)
     if a.get("chapeau"):
-        chapeau(a["chapeau"], a, head, r)
+        top = max(v.co.z for o in (skin_o, hair_o) if o is not None for v in o.data.vertices if abs(v.co.x) < r * 0.3)
+        chapeau(a["chapeau"], a, head, rk, top)
     return skin_o, hair_o
 
 
@@ -660,9 +707,9 @@ def signes(a, root, info, body):
                   lisse(touche, 0.3), root)
     if sig == "tablette":
         H = Lh
-        bloc("tablette", (0.2, 0.012, 0.15), (H.x - 0.03, H.y - 0.02, H.z + 0.05), lisse("2a2a30", 0.3), root, (-0.85, 0, 0.15),
+        bloc("tablette", (0.2, 0.012, 0.15), (H.x - 0.05, H.y - 0.01, H.z + 0.03), lisse("2a2a30", 0.3), root, (-0.85, 0, 0.15),
              0.008)
-        bloc("ecran", (0.18, 0.004, 0.13), (H.x - 0.03, H.y - 0.015, H.z + 0.058), emission("bcd8f5", 2.0), root,
+        bloc("ecran", (0.18, 0.006, 0.13), (H.x - 0.05, H.y - 0.006, H.z + 0.036), emission("bcd8f5", 2.0), root,
              (-0.85, 0, 0.15), 0.002)
     if touche and a["id"] == "nadia":  # le casque autour du cou
         m = lisse(touche, 0.35)
@@ -759,11 +806,13 @@ def signes(a, root, info, body):
             c.ell((0, y + 0.004, z), 0.032 + 0.004 * i, (1.0, 0.35, 1.5))
     if sig == "plan":  # le grand plan déplié, tenu à deux mains
         mid = (Rh + Lh) / 2
-        bloc("plan", (0.5, 0.006, 0.34), mid + Vector((0, -0.04, 0.1)), mq.mat("plan", "dbe6ef", 0.85, noise=0.1, bump=0),
-             root, (-0.45, 0, 0), 0.002)
+        up = Vector((0, math.sin(0.45), math.cos(0.45)))  # la feuille penche vers lui (il la lit)
+        front = Vector((0, -math.cos(0.45), math.sin(0.45)))
+        bloc("plan", (0.5, 0.006, 0.34), mid + up * 0.12, mq.mat("plan", "dbe6ef", 0.85, noise=0.1, bump=0), root,
+             (-0.45, 0, 0), 0.002)
         bleu = lisse("3d6ea8", 0.7)
         for i in range(4):
-            bloc("trait", (0.38 - i * 0.07, 0.004, 0.012), mid + Vector((0, -0.048 - 0.004, 0.0 + 0.06 * i)), bleu, root,
+            bloc("trait", (0.38 - i * 0.07, 0.006, 0.012), mid + up * (0.04 + 0.05 * i) + front * 0.004, bleu, root,
                  (-0.45, 0, 0), 0)
     bpy.context.view_layer.update()
 
@@ -869,6 +918,10 @@ def controle(root):
     chk(-0.005 <= feet <= 0.02, "pied au sol : point le plus bas à %.3f m" % feet)
     chk(not bad_open, "maillages fermés (%d objets, %d faces)%s" % (len(objs), n_faces, (" — ouverts : " + ", ".join(bad_open)) if bad_open else ""))
     chk(not bad_flip, "aucune face retournée%s" % ((" — retournées : " + ", ".join(bad_flip)) if bad_flip else ""))
+    body = [o for o in objs if o.name.split(".")[0].endswith("haut_m")]
+    flot = pieces_flottantes(objs, body, 0.004, lambda o: o.name.split(".")[0].endswith("_m"))
+    chk(not flot, "rien ne flotte : chaque pièce touche le corps, de proche en proche (à 4 mm près)%s" % (
+        (" — flottent : " + ", ".join(flot)) if flot else ""))
     return ok, ["%s (%s)" % (APPARENCES.get(a, {}).get("nom", a), a)] + lines
 
 
@@ -927,3 +980,99 @@ def tirage(kind, seed):
     a["chien"] = r.choice(["8a6a4a", "d9c4a0", "3a3330", "b07a48"])
     APPARENCES[a["id"]] = a
     return a
+
+
+# ---------------------------------------------------------------- rien ne flotte
+
+def _morceaux(o, islands=True):
+    """Les morceaux d'un objet (ses îlots de maillage), en coordonnées du monde : [(nom, sommets, faces)]."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = o.evaluated_get(dg)
+    try:
+        me = ev.to_mesh()
+    except RuntimeError:
+        return []
+    mw = o.matrix_world
+    verts = [mw @ v.co for v in me.vertices]
+    polys = [tuple(p.vertices) for p in me.polygons]
+    ev.to_mesh_clear()
+    if not polys:
+        return []
+    if not islands:
+        return [(o.name, verts, polys)]
+    parent = list(range(len(verts)))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    for p in polys:
+        a0 = find(p[0])
+        for v in p[1:]:
+            b0 = find(v)
+            if a0 != b0:
+                parent[b0] = a0
+    groups = {}
+    for p in polys:
+        groups.setdefault(find(p[0]), []).append(p)
+    out = []
+    for k, (root, ps) in enumerate(groups.items()):
+        idx = sorted({v for p in ps for v in p})
+        remap = {v: i for i, v in enumerate(idx)}
+        out.append(("%s#%d" % (o.name, k) if len(groups) > 1 else o.name, [verts[v] for v in idx],
+                    [tuple(remap[v] for v in p) for p in ps]))
+    return out
+
+
+def pieces_flottantes(objs, racines, tol=0.01, islands_of=lambda o: False):
+    """Les pièces qui ne sont reliées à aucune racine (le corps, le sol) par une chaîne de pièces qui se touchent
+    (à `tol` près). Un objet dont `islands_of(o)` est vrai compte chacun de ses îlots comme une pièce : un volume coupé
+    en morceaux est un morceau qui flotte."""
+    from mathutils.bvhtree import BVHTree
+    parts = []
+    for o in objs:
+        for name, verts, polys in _morceaux(o, islands_of(o)):
+            lo = Vector((min(v.x for v in verts), min(v.y for v in verts), min(v.z for v in verts)))
+            hi = Vector((max(v.x for v in verts), max(v.y for v in verts), max(v.z for v in verts)))
+            parts.append({"nom": name, "obj": o, "v": verts, "p": polys, "lo": lo, "hi": hi, "bvh": None})
+    cell = 1.0
+    grid = {}
+    for i, pt in enumerate(parts):
+        for gx in range(int(math.floor((pt["lo"].x - tol) / cell)), int(math.floor((pt["hi"].x + tol) / cell)) + 1):
+            for gy in range(int(math.floor((pt["lo"].y - tol) / cell)), int(math.floor((pt["hi"].y + tol) / cell)) + 1):
+                grid.setdefault((gx, gy), []).append(i)
+
+    def bvh(pt):
+        if pt["bvh"] is None:
+            pt["bvh"] = BVHTree.FromPolygons(pt["v"], pt["p"])
+        return pt["bvh"]
+
+    def touch(a, b):
+        if any(a["lo"][k] > b["hi"][k] + tol or b["lo"][k] > a["hi"][k] + tol for k in range(3)):
+            return False
+        if bvh(a).overlap(bvh(b)):
+            return True
+        for x, y in ((a, b), (b, a)):
+            vs = x["v"]
+            step = max(1, len(vs) // 3000)
+            t = bvh(y)
+            for v in vs[::step]:
+                if t.find_nearest(v, tol)[0] is not None:
+                    return True
+        return False
+    seen = set()
+    queue = [i for i, pt in enumerate(parts) if pt["obj"] in racines]
+    seen.update(queue)
+    while queue:
+        i = queue.pop()
+        a = parts[i]
+        cands = set()
+        for gx in range(int(math.floor((a["lo"].x - tol) / cell)), int(math.floor((a["hi"].x + tol) / cell)) + 1):
+            for gy in range(int(math.floor((a["lo"].y - tol) / cell)), int(math.floor((a["hi"].y + tol) / cell)) + 1):
+                cands.update(grid.get((gx, gy), []))
+        for j in cands:
+            if j not in seen and touch(a, parts[j]):
+                seen.add(j)
+                queue.append(j)
+    return [pt["nom"] for i, pt in enumerate(parts) if i not in seen]
