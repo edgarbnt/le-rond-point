@@ -68,7 +68,8 @@ Kévin, nids-de-poule, cloche de 13 h 12. Les autres restent dans le jeu, sans �
 ## Tests
 
 - **Joueur virtuel sur tout le chapitre** (`tools/godot.sh essai-chapitre`, en CI) : il suit l'épingle et le
-  pense-bête ; le rapport donne la durée de chaque étape et **le plus long temps sans progrès** ; échec au-delà de
+  pense-bête ; le rapport donne la durée de chaque étape et **le plus long temps sans progrès** (un progrès : un
+  objectif, un compteur, une quête d'habitant, le budget, un habitant qui change d'avis sur le projet) ; échec au-delà de
   120 s, au premier défaut d'interface, si le chapitre n'est pas fini, ou si le village parle sans qu'on demande plus
   d'une fois toutes les 3 minutes (le régulateur d'attention, `10-attention.md` : une rumeur de temps en temps est
   voulue ; ce qui répond à un progrès ou à un indice ne compte pas).

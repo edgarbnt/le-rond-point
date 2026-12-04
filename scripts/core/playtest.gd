@@ -1170,7 +1170,8 @@ func _track_progress(q: QuestEngine) -> void:
 		_near_since = _t
 
 
-## Ce qui change quand la partie avance : l'étape, les objectifs, les quêtes des habitants, le budget.
+## Ce qui change quand la partie avance : l'étape, les objectifs, les quêtes des habitants, le budget, l'avis des
+## habitants sur le projet.
 func _progress_signature(q: QuestEngine) -> String:
 	var key := "%d|%s|%s|%s" % [q.step_index, str(q.done), str(q.progress), str(q._counts)]
 	var sq := SideQuests.current()
@@ -1179,6 +1180,10 @@ func _progress_signature(q: QuestEngine) -> String:
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
 	if state != null:
 		key += "|%d" % state.budget  # un don, une recette : c'est un progrès
+	var rel := Relations.current()
+	if rel != null:  # un habitant qui change d'avis (contre, hésite, pour) : ça se voit, c'est un progrès (essai du 04/12)
+		for h: Dictionary in Residents.all():
+			key += "|" + rel.stance(str(h.get("id", "")))
 	return key
 
 
