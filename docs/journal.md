@@ -3,6 +3,13 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 04/12/2026 · Essai du chapitre : le comptoir et le coin de Gérard (ticket #321)
+
+- En CI (#310), 124 s sans progrès à l'étape « conseil » : le projet et la convocation réimprimés étaient posés au
+  milieu du comptoir du secrétariat (le joueur virtuel tournait devant), et Gérard, assis dans le coin de la table du
+  conseil, coûtait 60 s avant que le joueur virtuel y renonce.
+- Les documents du conseil sont posés au bord du comptoir, côté public ; un conseiller injoignable : 40 s au plus.
+
 ## 04/12/2026 · Quatre quêtes secondaires finies et drôles (ticket #293)
 
 - Chat de Monique : on pose l'échelle, puis on la tient à deux pour attraper Pompon (« Puis il griffe. Puis il
