@@ -373,7 +373,10 @@ func _arrange(delta: float) -> void:
 		rects.append(Rect2(b.desired, b.size))
 	var screen := get_viewport().get_visible_rect().size
 	_obstacles_age += delta
-	if not shown.is_empty() and (_obstacles_age >= OBSTACLES_EVERY or screen != _obstacles_screen):
+	# (une bulle qui naît se place sur l'interface telle qu'elle est à cet instant, jamais sur une lecture d'avant : la
+	# fiche cartonnée revenue après une cinématique, sous une bulle neuve, essai du chapitre, CI du 04/12)
+	var newborn := shown.any(func(b: SpeechBubble) -> bool: return b.position == Vector2.ZERO)
+	if not shown.is_empty() and (newborn or _obstacles_age >= OBSTACLES_EVERY or screen != _obstacles_screen):
 		_obstacles.clear()
 		for o: Rect2 in UiAudit.obstacles(get_viewport(), layer):
 			_obstacles.append(o.grow(OBSTACLE_MARGIN))

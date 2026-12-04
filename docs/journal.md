@@ -15,6 +15,8 @@
   décor) ; le joueur virtuel la croyait posée et cherchait 167 s (CI).
 - « Dans les bras » cède sa place à la carte d'un geste (chevauchement de 3 px pendant qu'elle monte, CI) : chaque
   occupant d'une zone se range pour une raison nommée (lecture, cinématique, geste), `docs/systemes/03-interface.md`.
+- Une bulle qui naît se place sur l'interface telle qu'elle est à cet instant (une bulle neuve recouvrait la fiche
+  cartonnée revenue après une cinématique, CI).
 
 ## 04/12/2026 · La fête du village finance le rond-point (ticket #289)
 
