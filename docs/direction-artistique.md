@@ -127,6 +127,18 @@ Une seule table (`scripts/core/proportions.gd`, ticket #312) pour le jeu et le k
 Fanfare et bal musette (accordéon, cuivres, clarinette ; le tempo monte en cas d'urgence). Voix en charabia, une
 hauteur par personnage, texte dans la bulle. Détail dans `systemes/07-son.md`.
 
+### 3.12 Nos signatures (choix de l'auteur, 04/12/2026)
+
+Parmi les propositions faites à l'auteur, celles qu'il garde comme marques de « notre patte » :
+
+| Signature | Ce que ça veut dire | Comment on le vérifie |
+|---|---|---|
+| **Le tampon** | Les titres, les débuts d'étape et les grands moments arrivent comme un coup de tampon : encre un peu baveuse, un peu de travers, avec le bruit. C'est aussi le logo du jeu | Planche ; capture du début d'étape |
+| **Plein de choses de travers** | Il y a des choses droites (les murs, la mairie tient debout), mais beaucoup penchent : panneaux, cadres, affiches tenues par un bout de scotch, piles de dossiers qui menacent de tomber. L'administration tient avec trois fois rien, et ça se voit, sans un mot | Planche : sur une rue ou un bureau, plusieurs choses de travers, jamais toutes |
+| **L'heure dorée** | Le village est le plus beau en fin d'après-midi : lumière dorée, ombres longues. Les grands moments (inauguration, fête) tombent à cette heure-là | Capture de référence à l'heure dorée |
+| **Le village raconte ses habitants** | Linge qui sèche, vélo contre un mur, chat sur un rebord, chaise devant une porte : chaque maison montre qui y vit. Va avec les petites scènes (3.9) | Planche : devant chaque maison, au moins un signe de son habitant |
+| **Un détail par habitant** | Chaque habitant a un objet ou un geste à lui (lunettes au bout du nez, cabas, chien, montre qu'il vérifie) : on le reconnaît de loin, avant de voir son visage. L'auteur ne reconnaissait pas les gens dans l'ancienne version : c'est une priorité du générateur de personnages (#313) | Test : deux habitants n'ont jamais la même silhouette ; planche des habitants vus de la caméra de jeu |
+
 ## 4. Ce qu'on ne fait pas
 
 | On ne veut plus | À la place |
@@ -171,7 +183,7 @@ près.
 | Mesures | Tirées de la table des proportions et d'une grille de pose (briques, fenêtres, corniches) |
 | Export | Le kit refuse un modèle ouvert, à faces retournées ou superposées, hors d'échelle, sans pied au sol, sans nom de matière, ou au-delà de son budget de polygones |
 | Import | Godot vérifie que chaque matière existe ; niveaux de détail automatiques ; le contrôle du décor vérifie que rien ne se traverse |
-| Planche | Chaque ticket d'image produit sa planche, à côté de la référence, sous la lumière de référence ; Claude la regarde, l'auteur la voit dans la PR et au build de fin de chantier |
+| Planche | Chaque ticket d'image produit sa planche, à côté de la référence, sous la lumière de référence ; Claude la regarde. **L'auteur valide en détail, avant que le travail commence, les personnages de base et les lieux iconiques** (la mairie, la place, le carrefour du rond-point) ; le reste (objets, meubles, décor courant), il le juge au build de fin de chantier (décision de l'auteur, 04/12/2026) |
 | Performance | Temps d'image mesuré sur la place la plus chargée : 60 i/s en « haut » (RX 5600 XT), 30 i/s en « bas » (Zenbook) |
 
 ## 7. Questions ouvertes

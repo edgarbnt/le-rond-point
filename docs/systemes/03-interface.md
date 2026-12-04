@@ -20,6 +20,7 @@ jamais la perdre, et il n'est jamais perdu longtemps.
 | L'heure, le jour | L'horloge du beffroi, la cloche (chaque heure, le nombre de coups), le carton du matin ; en tête de l'ordre de mission |
 | Où aller | Les lieux se reconnaissent de loin (beffroi, enseignes, panneaux) ; la carte du carnet |
 | Ce qu'on peut faire ici | Une **pastille de touche** posée près de la chose ou de la personne (« E · Parler »), dans le monde, à la place de la liste en bas à droite |
+| Plusieurs choses à faire sur la même cible (parler à un habitant **et** le tamponner) | Les pastilles s'empilent près de la cible, la principale en premier et plus grande (« E · Parler »), les autres en dessous, plus petites (« T · Tamponner ») ; jamais plus de trois ; elles ne se chevauchent pas entre elles ni avec une bulle (audit). Demande de l'auteur, 04/12/2026 |
 | Ce qu'on porte | La pile dans les bras, qu'on voit (plus d'étiquette « Dans les bras ») |
 | Budget, popularité | Les réactions des gens (applaudissements, râlements) et un « +3 » qui monte de la personne ; les chiffres sont dans le carnet |
 | Un moment pour son rôle | L'ordre de mission (une ligne étoilée pour soi), voir 4 |
