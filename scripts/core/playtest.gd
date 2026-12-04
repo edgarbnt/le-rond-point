@@ -885,9 +885,10 @@ func _chantier_lay() -> bool:
 	for o: Prop in props.all():
 		if o.kind != kind or o.is_carried() or not o.visible or _out_of_reach(o):
 			continue
-		var placed := false
-		for m: Vector2 in marks:
-			placed = placed or Vector2(o.global_position.x, o.global_position.z).distance_to(m) <= float(p.get("portee", 0.5)) + 0.1
+		var placed := false  # (sur une marque faite ; à côté d'une marque pas encore faite, il le reprend : une bordure
+		for i in marks.size():  # tombée à 55 cm de sa marque l'y laissait plantée 288 s, essai du 04/12)
+			placed = placed or (ch.done.has(i) and Vector2(o.global_position.x, o.global_position.z).distance_to(marks[i]) \
+				<= float(p.get("portee", 0.5)) + 0.1)
 		if not placed and (item == null or _flat(o.global_position) < _flat(item.global_position)):
 			item = o
 	if item == null:
