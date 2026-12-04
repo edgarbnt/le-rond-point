@@ -29,3 +29,11 @@ func test_un_seul_objet_pose_par_marque() -> String:
 	if PlaytestScript.placed_on(at, Vector2(0.0, 0.0), 0.6) != -1:
 		return "rien à portée : aucun"
 	return ""
+
+
+## Bloqué sans fin vers la même cible (d'un montant de porte à l'autre, 455 s, CI du 04/12) : il y renonce bien avant
+## le seuil de deux minutes sans progrès.
+func test_il_renonce_a_une_cible_ou_il_bute() -> String:
+	var worst := PlaytestScript.BUMP_LIMIT * (PlaytestScript.STUCK_TIME + 1.2)
+	return "" if worst < PlaytestScript.IDLE_LIMIT * 0.75 else "%d blocages : %.0f s, trop près du seuil" % [
+		PlaytestScript.BUMP_LIMIT, worst]

@@ -248,6 +248,8 @@ func _walk(at: Vector3) -> void:
 		_since_closer += DECIDE_EVERY
 	if _since_closer > STUCK_TIME and _detour <= 0.0 and _escape <= 0.0:
 		_stuck_events += 1
+		if at.distance_to(_goal) < 0.8:
+			_goal_bumps += 1
 		_note_stuck()
 		_detour = 1.2
 		_detour_dir = -_detour_dir
@@ -621,6 +623,11 @@ var _repick_t := -INF
 var _goal_since := 0.0  ## depuis quand il marche vers sa cible, sans rien faire d'autre
 var _walk_tick := -INF
 const WALK_LIMIT := 60.0  ## une minute de marche sans arriver : la cible est hors d'atteinte, il essaie ailleurs
+## Bloqué autant de fois vers la même cible : il y renonce, même s'il bouge encore (il allait et venait dans l'embrasure
+## de la porte de la mairie, d'un montant à l'autre, 455 s vers le mariage de Kévin, CI du 04/12 ; ni le dégagement ni
+## la minute de marche ne s'en apercevaient).
+const BUMP_LIMIT := 12
+var _goal_bumps := 0
 
 
 func _chapter(q: QuestEngine) -> void:
@@ -643,6 +650,14 @@ func _chapter(q: QuestEngine) -> void:
 		_pick_goal(goals)
 	if _goal == Vector3.INF:
 		_walk(Vector3.INF)
+		return
+	if _goal_bumps >= BUMP_LIMIT:
+		Log.info("essai", "Bloqué %d fois vers « %s » (%.1f ; %.1f) : il essaie ailleurs" % [_goal_bumps, _goal_label, _goal.x,
+			_goal.z])
+		_tried[_key(_goal)] = _t
+		_note_side_fail()
+		_goal = Vector3.INF
+		_goal_bumps = 0
 		return
 	if not _drive_phase() and _get_off():  # (la phase d'engin finie, il gardait le rouleau jusque dans la mairie, 04/12)
 		return
@@ -1151,6 +1166,7 @@ func _pick_goal(goals: Array) -> void:
 		return
 	if _goal != Vector3.INF:
 		_goal_since = _t
+		_goal_bumps = 0
 		Log.info("essai", "Il va vers « %s » (%.1f ; %.1f)" % [_goal_label, _goal.x, _goal.z])
 
 
