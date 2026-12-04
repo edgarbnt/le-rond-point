@@ -267,6 +267,11 @@ func _walk(at: Vector3) -> void:
 
 
 ## La direction à suivre : vers le prochain point du chemin (recalculé si la cible bouge ou s'il est bloqué).
+var _route_nav: NavGrid  ## la grille du chemin suivi (avec ou sans les habitants)
+var _nav_free: NavGrid  ## la grille sans les habitants (seulement quand ils l'enferment)
+var _nav_free_at := -INF
+
+
 func _route_dir(at: Vector3, dist: float) -> Vector3:
 	var flat := Vector3(at.x - player.global_position.x, 0, at.z - player.global_position.z)
 	var village := get_tree().get_first_node_in_group("village")
@@ -275,7 +280,17 @@ func _route_dir(at: Vector3, dist: float) -> Vector3:
 	if _nav == null or dist < 1.0:
 		return flat.normalized()
 	if _route_to == Vector3.INF or _route_to.distance_to(at) > 0.6 or _route.is_empty() or _since_closer > 1.5:
+		_route_nav = _nav
 		_route = _nav.path(player.global_position, at, false)
+		if _route.is_empty() and village != null:
+			# enfermé par des habitants (Gérard rassis devant le coin de Marianne : il poussait contre les murs, 600 s,
+			# CI du 04/12) : le chemin sans les habitants passe à travers eux ; il pousse contre l'un et se faufile
+			if _nav_free == null or _t - _nav_free_at > NavGrid.REFRESH:
+				_nav_free = NavGrid.build(village, false)
+				_nav_free_at = _t
+			_route_nav = _nav_free
+			_route = _nav_free.path(player.global_position, at, false)
+			Log.info("essai", "Enfermé par des habitants en %s : il passe entre eux" % _v3(player.global_position))
 		_route_to = at
 	while not _route.is_empty() and Vector2(_route[0].x - player.global_position.x, _route[0].z - player.global_position.z).length() < 0.35:
 		_route.pop_front()
@@ -285,7 +300,7 @@ func _route_dir(at: Vector3, dist: float) -> Vector3:
 	# frôlait les coins (coincé entre la cloison et la photocopieuse, CI du 04/12)
 	var see := 0
 	for k in range(mini(_route.size(), 12) - 1, 0, -1):
-		if _nav.segment_free(player.global_position, _route[k]):
+		if _route_nav.segment_free(player.global_position, _route[k]):
 			see = k
 			break
 	for k in see:
