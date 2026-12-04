@@ -323,7 +323,9 @@ func _next(speaker: Node3D) -> void:
 	add_child(b)
 	move_child(b, get_child_count() - 1)
 	b.pivot_offset = b.tail_pivot()  # elle grandit depuis sa pointe
-	UiMotion.enter(b, UiMotion.ENTER_SLIDE, true)
+	# elle grandit depuis sa pointe, sans glisser : en glissant, elle passait quelques images sur la bulle d'en dessous
+	# (essai du chapitre, ticket #286)
+	UiMotion.enter(b, Vector2.ZERO, true)
 	_bubbles[speaker] = b
 	_linger[speaker] = READ_TIME + READ_TIME_PER_CHAR * String(line["text"]).length()
 

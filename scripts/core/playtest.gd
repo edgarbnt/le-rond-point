@@ -518,7 +518,8 @@ const MAX_PRESSES := 3
 
 
 var _repick_t := -INF
-var _goal_since := 0.0  ## quand il a choisi sa cible (une nouvelle)
+var _goal_since := 0.0  ## depuis quand il marche vers sa cible, sans rien faire d'autre
+var _walk_tick := -INF
 const WALK_LIMIT := 60.0  ## une minute de marche sans arriver : la cible est hors d'atteinte, il essaie ailleurs
 
 
@@ -553,6 +554,9 @@ func _chapter(q: QuestEngine) -> void:
 		return
 	if not _arrived() and not _fetching:
 		_near_since = -1.0
+		if _t - _walk_tick > 1.0:  # (il faisait autre chose : convaincre, chercher une feuille) : la marche recommence
+			_goal_since = _t
+		_walk_tick = _t
 		if _t - _goal_since > WALK_LIMIT:  # (il marchait vers une cible derrière un meuble, dix minutes, essai du 03/12)
 			Log.info("essai", "Il n'arrive pas à « %s » (%.1f ; %.1f) en %.0f s : il essaie ailleurs" % [_goal_label, _goal.x,
 				_goal.z, WALK_LIMIT])
@@ -594,7 +598,9 @@ func _chapter(q: QuestEngine) -> void:
 	_walk(_goal)  # tout près : il se tourne vers la cible (l'action n'apparaît que face à elle)
 
 
-const REACH_TABLE: Array[float] = [1.1, 1.25, 1.4, 1.55]  ## d'où l'on pose sur une table (la feuille tombe devant soi)
+## d'où l'on pose sur une table (la feuille tombe devant soi, ou sur la table un peu plus loin) : au plus près (la
+## grille des chemins garde une marge autour des meubles)
+const REACH_TABLE: Array[float] = [0.9, 1.1, 1.3, 1.5]
 const REACH_SHEET: Array[float] = [0.55, 0.75, 0.95, 1.15]  ## d'où l'on prend une feuille posée
 var _approach_for := Vector3.INF
 var _approach_at := Vector3.INF
@@ -668,6 +674,10 @@ func _reach_spot(at: Vector3, radii: Array[float]) -> Vector3:
 				best = c
 		if best != Vector3.INF:
 			return best
+	if not _approach_avoid.is_empty():  # toutes essayées : il en refait le tour (les conseillers ont pu bouger), jamais
+		_approach_avoid.clear()  # le centre de la table, où l'on n'arrive pas (essai du chapitre : 600 s, ticket #286)
+		Log.info("essai", "Plus de place libre autour de (%.1f ; %.1f) : il refait le tour" % [at.x, at.z])
+		return _reach_spot(at, radii)
 	return at
 
 
@@ -979,7 +989,8 @@ func _main_action() -> InteractionAction:
 	var best: InteractionAction = null
 	for a in hands.actions:
 		var ride := a.id.contains("monter:") or a.id.contains("descendre")  # (un vélo garé là n'est pas la mission)
-		var lay := a.id == "poser" and _goal_kind in ["vote", "poser"]  # (poser le projet sur la table du conseil)
+		var lay := a.id == "poser" and _goal_kind in ["vote", "poser"] and not _side_titles.has(_goal_label)  # (le projet
+		# sur la table du conseil ; pas pour une quête d'habitant : il posait le projet chez Bernard, essai du 04/12)
 		if not a.enabled or (NOT_THE_TASK.has(a.id) and not lay) or ride:
 			continue
 		if a.id == "glisser" and not _top_is_step_document():  # (il postait le projet au lieu de la convocation)

@@ -20,7 +20,7 @@ const PICK_HEIGHT := 1.35  ## on prend sur une table ou un comptoir, pas sur une
 const HOST_TOLERANCE := 1.2  ## marge de l'hôte sur la portée (le joueur a pu bouger pendant l'envoi)
 const DROP_AHEAD := 0.6
 const DROP_HEIGHT := 0.25
-const DROP_REACH_MORE := 0.5  ## une table qui commence jusqu'à 50 cm plus loin : on pose dessus, pas à son pied
+const DROP_REACH_MORE := 0.7  ## une table qui commence jusqu'à 70 cm plus loin : on pose dessus, pas à son pied
 const SURFACE_MIN := 0.5  ## (au-dessus des pieds du joueur) un meuble (table, comptoir, bureau), pas le sol
 const CATCH_RADIUS := 0.6  ## un objet lancé qui passe à moins de 60 cm d'un joueur est attrapé (avant de rebondir sur son corps, à 46 cm)
 const CATCH_LOW := 0.15  ## hauteur du torse : des genoux…
@@ -669,7 +669,7 @@ func _release(p: Prop, peer: int) -> void:
 	var base := player.global_position
 	var hit := _surface_below(base + fwd * DROP_AHEAD, p)
 	if hit.is_empty() or float(hit["position"].y) - base.y < SURFACE_MIN:
-		for more: float in [DROP_REACH_MORE * 0.5, DROP_REACH_MORE]:
+		for more: float in [DROP_REACH_MORE / 3.0, DROP_REACH_MORE * 2.0 / 3.0, DROP_REACH_MORE]:
 			var further := _surface_below(base + fwd * (DROP_AHEAD + more), p)
 			if not further.is_empty() and float(further["position"].y) - base.y >= SURFACE_MIN \
 					and _clear_between(base + Vector3.UP * PICK_HEIGHT, base + fwd * (DROP_AHEAD + more) + Vector3.UP * PICK_HEIGHT, p):
