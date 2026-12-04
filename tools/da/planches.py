@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import maquettes as mq  # noqa: E402
 import personnages as P  # noqa: E402
 import lieux as L  # noqa: E402
+import tete as T  # noqa: E402  (la nouvelle fabrique : docs/systemes/14-fabrique-des-personnages.md)
 
 ROOT = P.ROOT
 FAST = "--rapide" in sys.argv
@@ -54,7 +55,7 @@ def camera_jeu(px, py, yaw=0.0):
 
 
 def perso(pid, x, y, rot, expr=None, check=True):
-    root = P.construire(pid, x, y, rot, expr)
+    root = T.construire(pid, x, y, rot, expr)
     if check:
         ok, lines = P.controle(root)
         controles.append((ok, lines))

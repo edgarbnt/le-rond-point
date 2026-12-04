@@ -85,21 +85,44 @@ def coque(name, bm_src, poids, epaisseur, mats, parent, mat_of_face=None, colle=
     extérieure est poussée de epaisseur(co) le long de la normale, la face intérieure reste collée sous la peau. Fermée."""
     bm_src.verts.ensure_lookup_table()
     bm_src.normal_update()
-    keep = [f for f in bm_src.faces if all(poids(v.co) > 0 for v in f.verts)]
+    keep, seen = [], set()
+    for f in bm_src.faces:  # (une face en double dans la source n'est gardée qu'une fois)
+        key = frozenset(v.index for v in f.verts)
+        if key not in seen and all(poids(v.co) > 0 for v in f.verts):
+            seen.add(key)
+            keep.append(f)
+    # un sommet où la zone ne se touche que par un coin (en « nœud papillon ») ferait une pièce ouverte : on retire
+    # les faces autour, jusqu'à ce que le bord soit une courbe simple
+    while True:
+        cnt = {}
+        for f in keep:
+            for e in f.edges:
+                key = frozenset((e.verts[0].index, e.verts[1].index))
+                cnt[key] = cnt.get(key, 0) + 1
+        deg = {}
+        for key, n in cnt.items():
+            if n == 1:
+                for i in key:
+                    deg[i] = deg.get(i, 0) + 1
+        pinch = {i for i, d in deg.items() if d > 2}
+        if not pinch:
+            break
+        keep = [f for f in keep if not any(v.index in pinch for v in f.verts)]
     if not keep:
         return None
     from mathutils.bvhtree import BVHTree
-    count = {}
+    count = {}  # (par paire de sommets : la source peut avoir une arête en double)
     for f in keep:
         for e in f.edges:
-            count[e.index] = count.get(e.index, 0) + 1
+            key = frozenset((e.verts[0].index, e.verts[1].index))
+            count[key] = count.get(key, 0) + 1
     # le bord de la zone suit les carreaux (en marches d'escalier) : on le lisse le long de lui-même, en le reposant
     # sur la peau à chaque pas ; il devient une courbe douce
     pos = {v.index: (v.co.copy(), v.normal.copy()) for f in keep for v in f.verts}
     nb = {}
     for f in keep:
         for e in f.edges:
-            if count[e.index] == 1:
+            if count[frozenset((e.verts[0].index, e.verts[1].index))] == 1:
                 a0, b0 = e.verts[0].index, e.verts[1].index
                 nb.setdefault(a0, set()).add(b0)
                 nb.setdefault(b0, set()).add(a0)
@@ -123,6 +146,7 @@ def coque(name, bm_src, poids, epaisseur, mats, parent, mat_of_face=None, colle=
                 inner[v.index] = bm.verts.new(co - n * colle)
                 if attribut:
                     vals[outer[v.index]] = vals[inner[v.index]] = attribut[1](v.co)
+    walls = set()
     for f in keep:
         idx = [v.index for v in f.verts]
         fo = bm.faces.new([outer[i] for i in idx])
@@ -130,8 +154,8 @@ def coque(name, bm_src, poids, epaisseur, mats, parent, mat_of_face=None, colle=
         if mat_of_face:
             fo.material_index = fi.material_index = mat_of_face(f.calc_center_median())
         for a, b in zip(idx, idx[1:] + idx[:1]):
-            e = next(e for e in f.edges if {e.verts[0].index, e.verts[1].index} == {a, b})
-            if count[e.index] == 1:
+            if count[frozenset((a, b))] == 1 and frozenset((a, b)) not in walls:  # (une arête en double dans la source : une paroi)
+                walls.add(frozenset((a, b)))
                 fw = bm.faces.new([outer[b], outer[a], inner[a], inner[b]])
                 if mat_of_face:
                     fw.material_index = fo.material_index
@@ -264,29 +288,123 @@ SOURCILS = {"neutre": (0.0, 0.1), "content": (0.04, -0.15), "fache": (-0.06, 0.5
 PAUPIERES = {"neutre": 0.12, "content": 0.22, "fache": 0.35, "surpris": 0.0, "hesitant": 0.25}
 
 
-def tete_maire(a, head, expr="content"):
-    """La tête du maire, en unités de tête (rayon 1, face vers −y) ; renvoie (peau, cheveux)."""
+NEZ = {  # le nez : (centre, rayons, amplitude, direction, forme) ; la forme 4 fait un bout rond et plein
+    "patate": [((0, -0.95, -0.12), (0.23, 0.34, 0.23), 0.58, (0, -1, -0.12), 4)],
+    "rond": [((0, -0.95, -0.1), (0.17, 0.3, 0.17), 0.4, (0, -1, -0.1), 4)],
+    "long": [((0, -0.95, -0.06), (0.13, 0.3, 0.16), 0.62, (0, -1, -0.05), 2),
+             ((0, -0.95, -0.12), (0.12, 0.3, 0.12), 0.3, (0, -1, -0.1), 4)],
+    "pointu": [((0, -0.95, -0.02), (0.12, 0.3, 0.17), 0.55, (0, -1, 0.15), 2)],
+    "crochu": [((0, -0.95, 0.06), (0.12, 0.3, 0.2), 0.45, (0, -1, 0.05), 2),
+               ((0, -0.95, -0.16), (0.12, 0.3, 0.1), 0.3, (0, -1, -0.5), 2)],
+}
+
+
+def _boucles(n=46):
+    """Les centres des boucles d'une permanente : répartis régulièrement sur le haut de la tête (spirale dorée)."""
+    out = []
+    for i in range(n * 2):
+        z = 1 - (i + 0.5) / n
+        if z < -0.25:
+            break
+        r_ = math.sqrt(max(0.0, 1 - z * z))
+        ang = i * 2.399963
+        out.append(Vector((math.cos(ang) * r_ * 0.95, math.sin(ang) * r_ * 1.0, z * 1.1)))
+    return out
+
+
+BOUCLES = _boucles()
+
+
+def _hair_shell(style):
+    """Une coiffure : (zone, épaisseur) en fonctions du point de peau c (unités de tête)."""
+    def ear_d(c):
+        return min((c - Vector((k * 0.95, 0.06, 0.02))).length for k in (-1, 1))
+
+    def wob(c):
+        return 0.05 * math.sin(c.x * 11 + 1.3) + 0.03 * math.sin(c.x * 23)
+
+    def line(front, side, back):
+        def h(y):
+            return front - (front - side) * _lisse((y + 0.95) / 1.15) - (side - back) * _lisse((y - 0.2) / 0.8)
+        return h
+
+    def meches(c, a=0.05):
+        return a * max(0.0, math.sin(c.x * 9 + c.z * 3) * math.sin(c.y * 8 + c.z * 5)) + 0.02 * math.sin(c.x * 21 + c.y * 17)
+
+    if style in ("couronne_pleine", "courte", "brosse", "epis", "chignon", "queue", "permanente_haute"):
+        front = {"courte": 0.72, "brosse": 0.72, "epis": 0.7, "chignon": 0.74, "queue": 0.72,
+                 "permanente_haute": 0.66}.get(style, 0.74)
+        h = line(front, 0.08, -0.3)
+
+        def w(c):
+            return min(c.z - h(c.y) - wob(c), ear_d(c) - 0.33)
+
+        def t(c):
+            if style == "couronne_pleine":
+                v = 0.04 + 0.24 * math.exp(-((abs(c.x) - 0.78) ** 2 + (c.y - 0.2) ** 2 + (c.z - 0.25) ** 2) / 0.06)
+                v += 0.1 * math.exp(-(c.x ** 2 + (c.y - 0.85) ** 2 + (c.z + 0.05) ** 2) / 0.12) + meches(c)
+            elif style == "brosse":  # le dessus coupé à plat
+                v = max(0.04, min(0.22, (1.18 - c.z) / 0.9)) if c.z > 0.5 else 0.05
+                v += 0.01 * math.sin(c.x * 30) * math.sin(c.y * 30)
+            elif style == "epis":  # des épis pointus, en couronne
+                v = 0.06 + meches(c, 0.03)
+                for i in range(7):
+                    ang = i / 7 * math.tau
+                    sp = Vector((math.cos(ang) * 0.45, math.sin(ang) * 0.45 + 0.1, 0.92))
+                    v += 0.3 * _bosse((c - sp).length / 0.17)
+            elif style == "permanente_haute":  # des boucles : de petits dômes ronds, serrés, beaucoup de volume
+                v = 0.14 + 0.13 * max(_bosse((c - q).length / 0.21) for q in BOUCLES)
+                v += 0.1 * _lisse((c.z - 0.3) / 0.6)
+            elif style in ("chignon", "queue"):  # tirés en arrière, plaqués
+                v = 0.045 + meches(c, 0.02)
+            else:
+                v = 0.06 + meches(c, 0.04)
+            return 0.004 + max(0.0, v) * _lisse(w(c) / 0.2)
+        return w, t
+    if style in ("couronne", "degarni"):  # le dessus chauve, une couronne autour
+        def w(c):
+            return min(0.42 - c.z + 0.04 * math.sin(c.y * 9), c.z + 0.32, c.y + 0.25, ear_d(c) - 0.3)
+
+        def t(c):
+            return 0.004 + (0.08 + meches(c, 0.03)) * _lisse(w(c) / 0.15)
+        return w, t
+    if style == "carre":  # le carré : une frange haute (le front reste libre), les côtés jusqu'à la mâchoire
+        def w(c):
+            face = c.y < -0.45 and abs(c.x) < 0.62 and c.z < 0.68 + wob(c) * 0.5
+            if face:
+                return -1
+            return min(c.z + 0.45, ear_d(c) - 0.25 if c.z < 0.3 else 1)
+
+        def t(c):
+            v = 0.09 + 0.1 * _lisse((-c.z + 0.2) / 0.6) + meches(c, 0.02)
+            return 0.004 + max(0.0, v) * _lisse(w(c) / 0.12)
+        return w, t
+    raise ValueError(style)
+
+
+def tete(a, head, expr="content"):
+    """Une tête (unités de tête : rayon 1, face vers −y), d'après son apparence ; renvoie (peau, cheveux)."""
     S = Sculpture()
-    # le bas du visage : bajoues, menton ; les joues
-    S.add((0, -0.35, -0.6), (0.85, 0.65, 0.42), 0.17)
+    b = a.get("ventre", 1.0)
+    jowl = max(0.0, (b - 0.8) / 0.6)
+    S.add((0, -0.35, -0.6), (0.85, 0.65, 0.42), 0.06 + 0.11 * jowl)  # le bas du visage, les bajoues
     S.add((0, -0.8, -0.78), 0.32, 0.06)
     for k in (-1, 1):
-        S.add((k * 0.47, -0.72, -0.18), 0.27, 0.09)
+        S.add((k * 0.47, -0.72, -0.18), 0.27, 0.06 + 0.04 * jowl)
         S.add((k * 0.38, -0.9, 0.2), (0.27, 0.36, 0.22), -0.15)  # l'orbite
         S.add((k * 0.37, -0.88, 0.43), (0.26, 0.3, 0.12), 0.05)  # l'arcade
-        S.add((k * 0.14, -0.93, -0.22), 0.11, 0.12, (k * 0.3, -1, 0))  # l'aile du nez
-        # l'oreille : un lobe tiré vers l'extérieur, à sommet plat
-        S.add((k * 0.9, 0.06, 0.02), (0.12, 0.17, 0.27), 0.27, (k, 0.25, 0), 4)
-        S.add((k * 1.02, 0.0, 0.03), (0.08, 0.1, 0.16), -0.06, (k, 0, 0))  # le creux de l'oreille
-    S.add((0, -0.97, 0.12), (0.11, 0.3, 0.22), 0.17, (0, -1, 0))  # l'arête du nez
-    S.add((0, -0.95, -0.12), (0.23, 0.34, 0.23), 0.58, (0, -1, -0.12), 4)  # le nez en patate (de caricature)
+        S.add((k * 0.12, -0.93, -0.2), 0.1, 0.09, (k * 0.3, -1, 0))  # l'aile du nez
+        S.add((k * 0.9, 0.06, 0.02), (0.12, 0.17, 0.27), 0.27, (k, 0.25, 0), 4)  # l'oreille
+        S.add((k * 1.02, 0.0, 0.03), (0.08, 0.1, 0.16), -0.06, (k, 0, 0))
+    S.add((0, -0.97, 0.12), (0.11, 0.3, 0.22), 0.15, (0, -1, 0))  # l'arête du nez
+    for nz in NEZ[a.get("nez", "rond")]:
+        S.add(*nz)
     B = Bouche(expr)
 
     bm = _sphere()
-    dirs, fv = {}, {}
+    fv = {}
     for v in bm.verts:
         u = v.co.normalized()
-        dirs[v.index] = u
         p = S.point(u)
         fv[v.index] = -1.0
         if u.y < -0.4:  # la bouche, creusée vers l'intérieur
@@ -295,9 +413,6 @@ def tete_maire(a, head, expr="content"):
             p += S.base(u)[1] * (-0.05 * _lisse(f / 0.04 + 0.5))
         v.co = p
     bm.normal_update()
-
-    def mouth_v(c):  # 0,5 sur le contour, linéaire autour : le seuil donne un bord net et courbe
-        return max(0.0, min(1.0, 0.5 + c / 0.06))
     me = bpy.data.meshes.new("tete_peau")
     bm_copy = bm.copy()
     bm.to_mesh(me)
@@ -305,7 +420,7 @@ def tete_maire(a, head, expr="content"):
         p.use_smooth = True
     att = me.color_attributes.new("bouche", "FLOAT_COLOR", "POINT")
     for v in me.vertices:
-        m_ = mouth_v(fv[v.index]) if fv[v.index] > -1 else 0.0
+        m_ = max(0.0, min(1.0, 0.5 + fv[v.index] / 0.06)) if fv[v.index] > -1 else 0.0
         att.data[v.index].color = (m_, m_, m_, 1)
     me.materials.append(peau_bouche(a["peau"]))
     skin = bpy.data.objects.new("tete_peau", me)
@@ -317,29 +432,24 @@ def tete_maire(a, head, expr="content"):
     hair_m = P.poil(a["cheveux"])
     lum = sum(int(a["cheveux"][i:i + 2], 16) for i in (0, 2, 4)) / 765.0
     brow_m = P.poil(P.assombrir(a["cheveux"], 0.42 if lum > 0.55 else 0.8))
+    lip_m = P.poil(P.assombrir(a["cheveux"], 0.78))
+    style = a["coiffure"]
+    hw, ht = _hair_shell(style)
+    hair = coque("cheveux", bm_copy, hw, ht, [hair_m], head)
+    if style in ("chignon", "queue"):  # le chignon, la queue : un volume fondu, planté dans la coiffure
+        g = 1 / P.ratio(2.0)
+        blob = mq.Blob("cheveux_volume", hair_m, head, g)
+        if style == "chignon":
+            u = Vector((0, 0.45, 0.9)).normalized()
+            pt, n = S.point(u), S.base(u)[1]
+            blob.ell(pt + n * 0.2, 0.32)
+        else:
+            u = Vector((0, 0.95, 0.3)).normalized()
+            pt, n = S.point(u), S.base(u)[1]
+            blob.cap(pt + n * 0.02, pt + n * 0.3 + Vector((0, 0.12, -0.75)), 0.15)
+            blob.ell(pt + n * 0.05, 0.17)
+        P.realiser([blob.obj])
 
-    # les cheveux : au-dessus d'une ligne qui descend vers la nuque, sauf autour des oreilles ; plus épais en
-    # touffes sur les côtés (la couronne grise du maire)
-    def hairline(y):
-        return 0.74 - 0.66 * _lisse((y + 0.95) / 1.7) - 0.25 * _lisse((y - 0.2) / 0.8)
-
-    def ear_d(c):
-        return min((c - Vector((k * 0.95, 0.06, 0.02))).length for k in (-1, 1))
-
-    def hair_w(c):
-        wob = 0.05 * math.sin(c.x * 11 + 1.3) + 0.03 * math.sin(c.x * 23)  # la ligne de front, pas une règle
-        return min(c.z - hairline(c.y) - wob, ear_d(c) - 0.33)
-
-    def hair_t(c):
-        w = hair_w(c)
-        t = 0.04 + 0.24 * math.exp(-((abs(c.x) - 0.78) ** 2 + (c.y - 0.2) ** 2 + (c.z - 0.25) ** 2) / 0.06)
-        t += 0.1 * math.exp(-(c.x ** 2 + (c.y - 0.85) ** 2 + (c.z + 0.05) ** 2) / 0.12)  # la nuque
-        t += 0.05 * max(0.0, math.sin(c.x * 9 + c.z * 3) * math.sin(c.y * 8 + c.z * 5))  # des mèches en touffes
-        t += 0.02 * math.sin(c.x * 21 + c.y * 17)
-        return 0.004 + max(0.0, t) * _lisse(w / 0.22)
-    hair = coque("cheveux", bm_copy, hair_w, hair_t, [hair_m], head)
-
-    # les sourcils : deux zones de peau au-dessus des yeux, épaissies (leur angle dit l'humeur)
     raise_, tilt = SOURCILS.get(expr, SOURCILS["neutre"])
     for k in (-1, 1):
         rz, tl = raise_, tilt
@@ -358,36 +468,80 @@ def tete_maire(a, head, expr="content"):
 
         coque("sourcil", bm_copy, brow_w, lambda c, f=brow_w: 0.006 + 0.09 * math.sqrt(max(0, f(c))), [brow_m], head)
 
-    # la moustache en brosse : posée sur la lèvre du haut, elle en suit la courbe (remonte quand il sourit, retombe
-    # quand il est fâché) et en couvre le bord : la bouche pointe dessous
-    def must_w(c):
-        if c.y > -0.3 or abs(c.x) > 0.44:
-            return -1
-        # (elle ne suit qu'un tiers du mouvement des coins : une moustache bouge peu ; son bord bas effleure la lèvre)
-        m = B.mz + 0.17 + 0.33 * (B.levre_haut(max(-0.4, min(0.4, c.x))) - B.mz) - 0.06 * c.x * c.x
-        return 1 - (c.x / 0.44) ** 2 - ((c.z - m) / 0.085) ** 2
-    lip_m = P.poil(P.assombrir(a["cheveux"], 0.78))
-    coque("moustache", bm_copy, must_w, lambda c: 0.006 + 0.11 * math.sqrt(max(0, must_w(c))) * (1 + 0.15 * math.sin(c.x * 40)),
-          [lip_m], head)
+    mo = a.get("moustache")
+    if mo or a.get("barbe"):
+        wid, hh, th = (0.44, 0.085, 0.11) if mo != "fine" else (0.38, 0.05, 0.06)
 
-    # les yeux, logés dans leurs orbites
+        def must_w(c):
+            if c.y > -0.3 or abs(c.x) > wid:
+                return -1
+            m = B.mz + 0.17 + 0.33 * (B.levre_haut(max(-0.4, min(0.4, c.x))) - B.mz) - 0.06 * c.x * c.x
+            return 1 - (c.x / wid) ** 2 - ((c.z - m) / hh) ** 2
+        coque("moustache", bm_copy, must_w,
+              lambda c: 0.006 + th * math.sqrt(max(0, must_w(c))) * (1 + 0.15 * math.sin(c.x * 40)), [lip_m], head)
+    if a.get("barbe"):  # la barbe : le bas du visage, autour de la bouche (qui reste libre)
+        def beard_w(c):
+            if c.y > 0.15:
+                return -1
+            return min(-0.3 - c.z + 0.04 * math.sin(c.x * 12), -B.champ(c.x, c.z) - 0.03)
+        coque("barbe", bm_copy, beard_w, lambda c: 0.004 + (0.12 + 0.03 * math.sin(c.x * 17) * math.sin(c.z * 13))
+              * _lisse(beard_w(c) / 0.12), [lip_m], head)
+
     white = mq.mat("oeil", "f5f3ee", 0.15, noise=0, bump=0)
     pup = mq.mat("pupille", "1a1614", 0.1, noise=0, bump=0)
-    lids = PAUPIERES.get(expr, 0.12)
-    eye_r = 0.26  # (grands : on lit l'humeur de loin)
+    lids = min(0.85, PAUPIERES.get(expr, 0.12) + a.get("paupieres", 0.0) * (0 if expr == "surpris" else 1))
+    eye_r = 0.26
+    eyes = []
     for k in (-1, 1):
         u = Vector((k * 0.38, -0.9, 0.2)).normalized()
         surf = S.point(u)
         n = S.base(u)[1]
         c = surf - n * (eye_r * 0.42)
+        eyes.append(c)
         P.boule("oeil", eye_r, c, white, head)
         P.boule("pupille", eye_r * 0.46, c + Vector((0, -eye_r * 0.86, -0.01)), pup, head, (1, 0.6, 1))
         lt = tilt * 0.6 if expr != "hesitant" else -0.35
         P.paupiere(eye_r * 1.08, c, eye_r * (0.92 - 1.7 * lids), k * lt, P.peau(a["peau"]), head)
         P.paupiere(eye_r * 1.07, c, -eye_r * 0.62, -k * 0.15, P.peau(a["peau"]), head, bas=True)
+    lu = a.get("lunettes")
+    if lu:
+        lunettes(lu, eyes, eye_r, S, head)
     bm.free()
     bm_copy.free()
     return skin, hair
+
+
+def _surface_y(S, x, z):
+    """Le y de la peau (face avant) au point (x, z), par quelques pas de recherche sur la sculpture."""
+    u = Vector((x, -0.9, z)).normalized()
+    for _ in range(6):
+        p = S.point(u)
+        u = (u + Vector((x - p.x, 0, z - p.z))).normalized()
+    return S.point(u).y
+
+
+def lunettes(kind, eyes, eye_r, S, head):
+    """Les lunettes : chaque verre posé devant son œil, appuyé sur la pommette ; le pont sur le nez ; les branches
+    vont jusqu'à la tête, au-dessus de l'oreille (tout touche)."""
+    m = P.lisse("2a2622", 0.3, 0.4)
+    ring = {"rondes": (0.25, (1, 1, 1)), "carrees": (0.23, (1.12, 1, 0.85)), "demi_lune": (0.22, (1.1, 1, 0.62))}[kind]
+    eyes = [Vector((c.x * 1.12, c.y, c.z)) for c in eyes]  # (un peu plus larges que les yeux : le pont passe sur le nez)
+    low = -0.12 if kind == "demi_lune" else 0.0
+    ys = []
+    for k, c in zip((-1, 1), eyes):  # le verre se pose devant la peau tout autour de lui (pas seulement devant l'œil)
+        for i in range(24):
+            ang = i / 24 * math.tau
+            ys.append(_surface_y(S, c.x + math.cos(ang) * ring[0] * ring[1][0], c.z + low + math.sin(ang) * ring[0] * ring[1][2]))
+        ys.append(c.y - eye_r)
+    cy = min(ys) - 0.04
+    for k, c in zip((-1, 1), eyes):
+        center = Vector((c.x, cy, c.z + low))
+        P.anneau("lunette", ring[0], 0.045, center, m, head, ring[1], (math.pi / 2, 0, 0))
+        ear = S.point(Vector((k * 0.95, 0.0, 0.3)).normalized())
+        P.tube("branche", center + Vector((k * ring[0] * ring[1][0], 0.02, 0)), ear + Vector((-k * 0.03, 0, 0)), 0.03, m, head)
+    nose = S.point(Vector((0, -1, 0.18 + low)).normalized())
+    P.tube("pont", Vector((-0.2, cy, eyes[0].z + low + 0.02)), Vector((0.2, cy, eyes[0].z + low + 0.02)), 0.035, m, head)
+    P.tube("appui_nez", Vector((0, cy, eyes[0].z + low + 0.02)), nose, 0.03, m, head)
 
 
 def echarpe(a, root, info, torso):
@@ -416,31 +570,88 @@ def echarpe(a, root, info, torso):
     return o
 
 
+def gilet(a, root, info, torso):
+    """Le gilet orange de l'agent : le buste épaissi (sans les manches), deux bandes claires peintes par un attribut."""
+    shoulder, waist = info["shoulder"], info["waist"]
+    k_ = a.get("carrure", 1)
+    bm = bmesh.new()
+    bm.from_mesh(torso.data)
+    bm.transform(torso.matrix_basis)
+    bands = (waist + 0.1, waist + 0.2)
+
+    def w(p):
+        return min(p.z - (waist - 0.06), shoulder - 0.03 - p.z, 0.2 * k_ - abs(p.x))
+
+    def stripe(p):
+        return max(0.0, min(1.0, 0.5 + max(0.02 - abs(p.z - z) for z in bands) / 0.02))
+    o = coque("gilet", bm, w, lambda p: 0.02, [bandes_gilet()], root, None, 0.004, ("bande", stripe))
+    bm.free()
+    return o
+
+
+def bandes_gilet():
+    m = bpy.data.materials.get("gilet_orange")
+    if m:
+        return m
+    m = P.lisse("f08a24", 0.7).copy()
+    m.name = "gilet_orange"
+    nt = m.node_tree
+    b = mq._bsdf(m)
+    att = nt.nodes.new("ShaderNodeAttribute")
+    att.attribute_name = "bande"
+    rng = nt.nodes.new("ShaderNodeMapRange")
+    rng.inputs["From Min"].default_value = 0.48
+    rng.inputs["From Max"].default_value = 0.52
+    nt.links.new(att.outputs["Fac"], rng.inputs["Value"])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    nt.links.new(rng.outputs["Result"], mix.inputs[0])
+    mix.inputs[6].default_value = mq.hexrgb("f08a24")
+    mix.inputs[7].default_value = mq.hexrgb("e8e8e0")
+    nt.links.new(mix.outputs[2], b.inputs["Base Color"])
+    return m
+
+
 def construire(pid="maire", x=0.0, y=0.0, rot=0.0, expr=None):
-    a = dict(P.APPARENCES[pid])
+    """Un personnage, nouvelle méthode : le corps, la tête d'une pièce mise aux cotes de la table, les vêtements qui
+    épousent le corps, les objets dans les mains."""
+    a = dict(P.APPARENCES[pid]) if isinstance(pid, str) else dict(pid)
     expr = expr or a.get("expression", "neutre")
     root = P.vide("perso_" + a["id"])
     root["apparence"] = a["id"]
     info = P.corps(a, root)
     body = P.realiser([o for o in root.children if o.type == "META"])
     head = P.vide("tete_" + a["id"], root)
-    skin, hair = tete_maire(a, head, expr)
+    skin, hair = tete(a, head, expr)
     bpy.context.view_layer.update()
     zs = [v.co.z for v in skin.data.vertices]
     chin = min(zs)
-    top = max(zs + [v.co.z for v in hair.data.vertices])
+    hz = [v.co.z for o in head.children if o.type == "MESH" and "cheveux" in o.name for v in o.data.vertices]
+    top = max(zs + hz)
     s = P.H_HEAD / (top - chin)
+    if a.get("chapeau"):  # posé sur le haut réel des cheveux (au milieu)
+        mid = [v.co.z for o in (skin, hair) if o for v in o.data.vertices if abs(v.co.x) < 0.3 and abs(v.co.y) < 0.3]
+        P.chapeau(a["chapeau"], a, head, 1.05, max(mid) - 0.02)
     head.scale = (s, s, s)
     head.location = (0, info["fwd"] * 1.6, P.CHIN - s * chin)
     bpy.context.view_layer.update()
     torso = next(o for o in body if o.name.endswith("haut_m"))
-    before = set(bpy.data.objects)
-    echarpe(a, root, info, torso)
-    for o in set(bpy.data.objects) - before:
-        o["objet"] = False
+    worn = set(bpy.data.objects)
+    if a.get("signe") == "echarpe":
+        echarpe(a, root, info, torso)
+    if a.get("signe") == "gilet_orange":
+        gilet(a, root, info, torso)
+    held = set(bpy.data.objects)
+    a2 = dict(a)
+    if a2.get("signe") in ("echarpe", "gilet_orange"):
+        a2["signe"] = None
+    P.signes(a2, root, info, body)
+    for o in set(bpy.data.objects) - held:
+        o["objet"] = True
     root.location = (x, y, 0)
     root.rotation_euler.z = rot
     bpy.context.view_layer.update()
+    P.realiser([o for o in P.descendants(root) if o.type in ("META", "CURVE")])
     P.MESURES[root.name] = {"mains": [tuple(info["hands"][k][1]) for k in (-1, 1) if info["hands"][k][0] == "repos"],
                             "tete": (top - chin) * s}
     return root

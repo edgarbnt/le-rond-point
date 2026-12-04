@@ -325,7 +325,7 @@ def corps(a, root):
             haut.ell((0, 0.01, waist - t * 0.24), 0.155 + 0.03 * t, (k_ * 1.05, 0.8, 0.7))
     if a.get("capuche"):
         haut.ell((0, 0.13 - fwd, shoulder + 0.02), 0.11, (1.4, 0.8, 0.75))
-    skin.cap((0, fwd, shoulder - 0.04), (0, fwd * 1.3, 0.86), 0.065)
+    skin.cap((0, fwd, shoulder - 0.04), (0, fwd * 1.3, 0.88), 0.085)  # (un cou qui porte la grosse tête)
     # les bras
     hands = {}
     poses = a.get("bras", ["repos", "repos"])
@@ -743,7 +743,7 @@ def signes(a, root, info, body):
         o = bloc("skate", (0.022, 0.62, 0.18), (H.x - 0.05, H.y + 0.12, H.z + 0.02), wood, root, (0.55, 0, 0), 0.02)
         for s in (-1, 1):
             for t in (-1, 1):
-                c = Vector((H.x - 0.08, H.y + 0.12 + s * 0.2 * math.cos(0.55), H.z + 0.02 + s * 0.2 * math.sin(0.55)))
+                c = Vector((H.x - 0.074, H.y + 0.12 + s * 0.2 * math.cos(0.55), H.z + 0.02 + s * 0.2 * math.sin(0.55)))
                 c += Vector((0, -t * 0.06 * math.sin(0.55), t * 0.06 * math.cos(0.55)))
                 mq.cyl("roue", 0.028, 0.03, c, lisse("e6e1d6", 0.4), 16, rot=(0, math.pi / 2, 0)).parent = root
     if sig == "baguettes":
