@@ -11,6 +11,8 @@
 - Il ne froisse plus et ne saisit une charge que pour la quête de cette charge.
 - Coincé (trois détours de suite sans bouger de 30 cm), il essaie seize directions et part par la libre la plus
   proche de son chemin (`escape_direction`, testé).
+- Une feuille hors d'atteinte pour convaincre un conseiller (30 s) : il en cherche une autre ; un conseiller en
+  60 s au plus. Essai local : chapitre fini, au plus 83 s sans progrès (avant : 243 s en CI).
 
 ## 04/12/2026 · Le carrefour vivant (ticket #287)
 
