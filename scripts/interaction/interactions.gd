@@ -53,7 +53,7 @@ static func to_rows(list: Array[InteractionAction]) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for a in list:
 		rows.append({"id": a.id, "texte": a.label, "touche": a.key, "maintenir": a.hold, "actif": a.enabled, "raison": a.reason,
-			"prio": a.priority, "ancre": a.target})
+			"prio": a.priority, "ancre": a.anchor if a.anchor != null else a.target})
 	return rows
 
 

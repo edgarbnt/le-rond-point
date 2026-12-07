@@ -120,7 +120,7 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 		var prio := 100 if what.begins_with("descendre") else 80 - i
 		var post := InteractionAction.make("poste:" + what, str(st["texte"]), "interact", prio, "pop",
 			func() -> void: node.call("request", what))
-		post.target = node as Node3D if not what.begins_with("descendre") else null  # (on est dedans : à côté de soi)
+		post.anchor = node as Node3D if not what.begins_with("descendre") else null  # (on est dedans : à côté de soi)
 		c.append(post)
 	if give_to >= 0 and QuestEngine.current() != null:
 		var doc_id := top.prop_id
@@ -143,7 +143,7 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 		var id := target.prop_id
 		if target.kind == "chaise":
 			var sit := InteractionAction.make("s_asseoir", "S'asseoir", "interact", 50, "pop", func() -> void: props.request_sit(id))
-			sit.target = target
+			sit.anchor = target  # (la pastille sur la chaise ; la cible de l'action reste celle d'avant)
 			c.append(sit)
 		else:
 			var take := InteractionAction.make("prendre", "Prendre " + target.display_name(), "interact", 65, "pop",

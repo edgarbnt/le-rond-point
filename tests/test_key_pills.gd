@@ -200,3 +200,19 @@ func test_la_pastille_cede_a_la_bulle() -> String:
 		if str(e).contains("Pastilles"):
 			return "chevauchement : " + str(e).left(200)
 	return ""
+
+
+## La place libre : jamais sur un obstacle, jamais hors de l'écran, la plus proche de la place voulue (une pile coincée
+## près d'un bord passait sur l'autre : 25 px, essai du chapitre en CI, ticket #335).
+func test_la_place_libre_la_plus_proche() -> String:
+	var area := Rect2(16, 16, 1248, 688)
+	var taken: Array[Rect2] = [Rect2(500, 600, 300, 100)]
+	var box := Rect2(560, 620, 160, 70)  # voulue sur l'obstacle, au bas de l'écran : ni dessous ni dans l'écran
+	var p := KeyPills.free_spot(box, taken, area)
+	var at := Rect2(p, box.size)
+	if at.intersects(taken[0]):
+		return "la pile %s reste sur l'obstacle" % at
+	if not area.encloses(at):
+		return "la pile %s sort de l'écran" % at
+	var far := KeyPills.free_spot(Rect2(100, 100, 50, 30), taken, area)
+	return "" if far == Vector2(100, 100) else "sans obstacle, la place voulue : %s" % far

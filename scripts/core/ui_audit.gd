@@ -384,5 +384,9 @@ static func others(viewport: Viewport, own: Node) -> Array[Rect2]:
 		var n := str(e["nom"])
 		if prefix != "" and n.begins_with(prefix):
 			continue
-		out.append(bounds(e["coins"]))
+		var r := bounds(e["coins"])
+		out.append(r)
+		var slide: Vector2 = e.get("glisse", Vector2.ZERO)
+		if slide != Vector2.ZERO:  # (ce qui glisse encore : sa place d'arrivée compte aussi)
+			out.append(Rect2(r.position - slide, r.size))
 	return out

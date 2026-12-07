@@ -46,6 +46,7 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UiAudit.mark(self, UiAudit.GROUP)  # chaque pastille est vérifiée à part
+	process_priority = 110  # après les bulles (Dialogue, 100) : les pastilles se placent selon leur place de cette image
 
 
 ## Une action sur ce qu'on porte vient de servir (le tuto des pastilles compte).
@@ -221,18 +222,11 @@ func _layout(delta: float) -> void:
 			box = Rect2(point.x, point.y - h / 2.0, w, h)
 		else:
 			box = Rect2(point.x - w / 2.0, point.y - h, w, h)
-		box.position = box.position.clamp(Vector2(MARGIN, MARGIN), screen - box.size - Vector2(MARGIN, MARGIN))
-		for _pass in 3:  # rien ne se chevauche : la pile passe dessous (ou dessus, au bas de l'écran) ; on revérifie
-			var moved := false
-			for r in placed:
-				if box.grow(GAP).intersects(r):
-					var below := r.end.y + GAP
-					box.position.y = below if below + box.size.y <= screen.y - MARGIN else r.position.y - GAP - box.size.y
-					moved = true
-			if not moved:
-				break
-		box.position = box.position.clamp(Vector2(MARGIN, MARGIN), screen - box.size - Vector2(MARGIN, MARGIN))  # jamais
-		placed.append(box)  # hors de l'écran (un chevauchement qui resterait, l'audit le dit)
+		var room: Array[Rect2] = []  # (une pastille qui arrive glisse de SLIDE : la marge le prévoit, CI du 07/12)
+		for r in placed:
+			room.append(r.grow(SLIDE.length()))
+		box.position = free_spot(box, room, Rect2(Vector2(MARGIN, MARGIN), screen - Vector2(MARGIN, MARGIN) * 2.0))
+		placed.append(box)
 		var key := str(k)
 		var target_pos := box.position
 		var cur: Vector2 = _stacks.get(key, target_pos)
@@ -243,6 +237,7 @@ func _layout(delta: float) -> void:
 		if cur.distance_to(target_pos) > screen.y * 0.25:
 			cur = target_pos  # la cible a sauté (on s'est retourné) : la pile ne traverse pas l'écran
 		_stacks[key] = cur
+		placed.append(Rect2(cur, box.size))  # (là où elle est dessinée, pendant qu'elle glisse : les suivantes l'évitent)
 		var y := cur.y
 		var x := cur.x
 		for p: KeyPill in pills:
@@ -252,6 +247,34 @@ func _layout(delta: float) -> void:
 			else:
 				p.position = Vector2(cur.x + (w - p.size.x) / 2.0, y) + UiMotion.offset(p)
 				y += p.size.y + GAP
+
+
+## La place libre la plus proche de `box` : dans `area`, sans toucher aucun des rectangles `taken` (à GAP près).
+## On essaie la place voulue, puis dessous, dessus, à droite et à gauche de chaque obstacle (et de leurs coins) ; la
+## plus proche gagne. Sans place libre (un écran plein), la place voulue, ramenée dans l'écran. (Pur : testé.)
+static func free_spot(box: Rect2, taken: Array[Rect2], area: Rect2) -> Vector2:
+	var want := box.position.clamp(area.position, area.end - box.size)
+	var candidates: Array[Vector2] = [want]
+	for r in taken:
+		var xs := [want.x, r.end.x + GAP, r.position.x - GAP - box.size.x]
+		var ys := [want.y, r.end.y + GAP, r.position.y - GAP - box.size.y]
+		for x: float in xs:
+			for y: float in ys:
+				candidates.append(Vector2(x, y))
+	var best := want
+	var best_d := INF
+	for c in candidates:
+		var p := c.clamp(area.position, area.end - box.size)
+		var at := Rect2(p, box.size)
+		var free := true
+		for r in taken:
+			if at.intersects(r.grow(GAP * 0.5)):
+				free = false
+				break
+		if free and p.distance_squared_to(want) < best_d:
+			best_d = p.distance_squared_to(want)
+			best = p
+	return best
 
 
 func _rank(k: Variant) -> int:
