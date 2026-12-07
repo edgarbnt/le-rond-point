@@ -3,6 +3,26 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 07/12/2026 · Planches à valider : personnages de base et lieux iconiques (ticket #338)
+
+- Dix planches dans `docs/da/planches/`, chacune à côté de sa maquette de référence, avec un `README.md` qui les
+  présente et liste ce que l'auteur doit trancher (13 questions, une recommandation chacune). PR étiquetée `à décider` ; **validées par l'auteur le 07/12** (« OK » aux 13 recommandations).
+- Les personnages : les quatre rôles et les huit habitants de `data/habitants.json`, sous quatre angles, en ombre
+  chinoise, vus de la caméra de jeu ; quatre humeurs (content, fâché, surpris, hésitant) ; quatre tirages de deux
+  habitants types. Chacun a un signe (objet ou geste) et une touche de couleur discrète qu'on retrouve chez lui.
+- Les lieux : la mairie à beffroi et la Grand-Place (au cadrage de la maquette, à la caméra de jeu, en plan
+  rapproché), le carrefour avant les travaux ; à l'heure dorée et le soir ; les signatures de la charte (choses de
+  travers, plaques émaillées, maisons qui racontent leur habitant, mousse et volets passés, fenêtres allumées).
+- La chaîne : `tools/da/apparences.json` (les personnages en données), `personnages.py` (générateur prototype aux
+  cotes de la table, visages, tirages, contrôles du kit), `lieux.py`, `planches.py`, `assembler.py`. Contrôles :
+  `docs/da/planches/controles.txt`, tout passe (cotes, pied au sol, maillages fermés, aucune face retournée).
+- Constat pour #317 : à la caméra de jeu actuelle, le beffroi sort du cadre sur la place (question 10).
+- Retours de l'auteur pendant le travail : yeux, oreilles et cheveux qui flottaient, front chauve, bouche bizarre,
+  verres collés. Plutôt que de corriger pièce par pièce, la fabrique des personnages a été refaite
+  (`systemes/14-fabrique-des-personnages.md`) : une tête d'une seule forme, des pièces qui épousent la peau ; contrôle
+  « rien ne flotte » sur les personnages et le décor. Essai sur le maire validé avant de l'étendre aux douze.
+- Consigne de l'auteur pour la suite : les bâtiments sont trop propres (#316, #318).
+
 ## 04/12/2026 · L'ordre de mission, en maintenant A (ticket #334, interface v2 : premier pas)
 
 - Interface v2 « le monde dit, le papier retient, le jeu rattrape » (`systemes/03-interface.md`) : le post-it, la fiche
