@@ -77,7 +77,7 @@ static func of(objective: Dictionary, engine: QuestEngine) -> Array[Vector3]:
 			var rel := Relations.current()
 			for npc: PersonModel in village.all_npcs:
 				var id := str(npc.get_meta("habitant", ""))
-				if id != "" and rel != null and rel.stance(id) != "pour":
+				if id != "" and _present(npc) and rel != null and rel.stance(id) != "pour":
 					out.append(_ground(npc.global_position))
 		"budget":
 			var rel := Relations.current()
@@ -86,7 +86,7 @@ static func of(objective: Dictionary, engine: QuestEngine) -> Array[Vector3]:
 			var others: Array[Vector3] = []
 			for npc: PersonModel in village.all_npcs:
 				var id := str(npc.get_meta("habitant", ""))
-				if id == "" or rel.donors.has(id):
+				if id == "" or rel.donors.has(id) or not _present(npc):
 					continue
 				if rel.stance(id) == "pour":
 					out.append(_ground(npc.global_position))
@@ -115,6 +115,12 @@ static func has_no_place(objective: Dictionary) -> bool:
 		return true
 	var c: Dictionary = objective.get("condition", {})
 	return str(c.get("type", "")) == "budget" and int(c.get("don", 0)) <= 0
+
+
+## Un habitant qu'on peut aller voir : dans le village, visible (rentré chez lui le soir, il n'est plus une cible ; le
+## repère montrait la place vide de Gérard, rentré dormir : 150 s sans progrès, joueur distrait en CI, ticket #337).
+static func _present(npc: PersonModel) -> bool:
+	return npc.is_inside_tree() and npc.is_visible_in_tree()
 
 
 static func _ground(at: Vector3) -> Vector3:

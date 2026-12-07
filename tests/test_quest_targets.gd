@@ -67,6 +67,35 @@ func test_les_dons_menent_aux_habitants_puis_a_ceux_a_convaincre() -> String:
 	return msg
 
 
+## Un habitant rentré chez lui (caché) n'est plus une cible : l'épingle montrait la place vide de Gérard, rentré
+## dormir (150 s sans progrès, joueur distrait en CI, ticket #337).
+func test_un_habitant_rentre_chez_lui_n_est_plus_une_cible() -> String:
+	var v: Node3D = VillageScript.new()
+	tree.root.add_child(v)
+	var rel: Relations = Relations.new()
+	tree.root.add_child(rel)
+	await tree.process_frame
+	var o := {"id": "budget", "condition": {"type": "budget", "montant": 285000, "don": 2500}}
+	var npcs: Array[PersonModel] = []
+	for npc: PersonModel in (v as Village).all_npcs:
+		if str(npc.get_meta("habitant", "")) != "":
+			npcs.append(npc)
+			rel.set_sympathy(str(npc.get_meta("habitant")), 0, 60)  # tous pour : tous à voir
+	var present := npcs.filter(func(n: PersonModel) -> bool:
+		return n.is_visible_in_tree() and rel.stance(str(n.get_meta("habitant"))) == "pour")
+	var before := (TargetsScript.of(o, null) as Array).size()
+	var msg := ""
+	if present.is_empty() or before != present.size():
+		msg = "la scène : %d habitants présents et pour, %d cibles" % [present.size(), before]
+	(present[0] as PersonModel).visible = false  # il rentre chez lui
+	var after: Array = TargetsScript.of(o, null)
+	if msg == "" and after.size() != before - 1:
+		msg = "rentré chez lui, il reste une cible (%d cibles au lieu de %d)" % [after.size(), before - 1]
+	rel.free()
+	v.free()
+	return msg
+
+
 ## Une charge à porter (le tronc de la VC 3) : l'épingle mène à la charge (l'étape n'avait aucune cible et l'épingle
 ## menait ailleurs, essai du chapitre, ticket #311).
 func test_une_charge_a_porter_a_sa_cible() -> String:
