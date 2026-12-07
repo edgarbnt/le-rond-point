@@ -202,6 +202,40 @@ func test_la_pastille_cede_a_la_bulle() -> String:
 	return ""
 
 
+## L'écran plein (l'écran de conversation qui s'efface couvre tout) : la pile ne trouve aucune place tout à fait libre,
+## mais ne se pose quand même jamais sur la bulle (31 px, joueur distrait qui quitte une conversation, ticket #337).
+func test_ecran_plein_jamais_sur_la_bulle() -> String:
+	var s := _scene()
+	var pills: KeyPills = s["pills"]
+	var npc: Node3D = s["npc"]
+	var d: CanvasLayer = (load("res://scripts/ui/dialogue.gd") as GDScript).new()
+	tree.root.add_child(d)
+	d._show(npc, "Dominique", "Le conseil est à neuf heures, n'oubliez pas les chaises !")
+	var veil_layer := CanvasLayer.new()
+	veil_layer.name = "Voile"
+	tree.root.add_child(veil_layer)
+	var veil := ColorRect.new()  # presque effacé : l'audit ne le compte plus, les pastilles l'évitent encore
+	veil.color = Color(0, 0, 0, 0.03)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil_layer.add_child(veil)
+	UI.set_actions([{"id": "parler", "texte": "Parler à Dominique", "touche": "interact", "prio": 60, "ancre": npc}],
+		s["player"])
+	await _settle(90)
+	var bubbles := UiAudit.bubbles(tree.root.get_viewport())
+	var shown := pills.shown()
+	veil_layer.free()
+	d.free()
+	_free(s)
+	if bubbles.is_empty() or shown.size() != 1:
+		return "la scène : une bulle (%d) et une pastille (%d)" % [bubbles.size(), shown.size()]
+	var r: Rect2 = shown[0]["rect"]
+	for b in bubbles:
+		if r.intersects(b):
+			return "la pastille %s est sur la bulle %s" % [r, b]
+	return ""
+
+
 ## La place libre : jamais sur un obstacle, jamais hors de l'écran, la plus proche de la place voulue (une pile coincée
 ## près d'un bord passait sur l'autre : 25 px, essai du chapitre en CI, ticket #335).
 func test_la_place_libre_la_plus_proche() -> String:

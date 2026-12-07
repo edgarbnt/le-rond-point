@@ -364,10 +364,15 @@ func _process(delta: float) -> void:
 ## premier plan. Elles glissent vers leur place (pas de saut).
 func _arrange(delta: float) -> void:
 	var shown: Array[SpeechBubble] = []
-	for b: SpeechBubble in _bubbles.values():
+	# tant que l'écran de conversation est là (jusqu'à la fin de son effacement), les bulles des autres attendent :
+	# l'indice de la secrétaire s'est posé sur le nom en grand qui s'effaçait (24 px, joueur distrait, ticket #337)
+	var focus := DialogueFocus.current()
+	var talking_to: Variant = focus.speaker if focus != null and focus.visible else null
+	for key: Variant in _bubbles.keys():
+		var b: SpeechBubble = _bubbles[key]
 		if not is_instance_valid(b) or not b.is_inside_tree():
 			continue
-		var placed := b.on_screen and b.desired != Vector2.ZERO
+		var placed: bool = b.on_screen and b.desired != Vector2.ZERO and (talking_to == null or key == talking_to)
 		b.visible = placed  # (pas encore placée : jamais une image dans le coin de l'écran, essai du chapitre, #286)
 		if placed:
 			shown.append(b)

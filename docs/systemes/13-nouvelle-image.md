@@ -66,6 +66,25 @@ par le jeu.
 - **Lumière** : un réglage « fin d'après-midi » de référence dans la lumière par heure, nuages dans le ciel,
   occlusion ambiante.
 
+### Décisions de l'auteur (07/12/2026)
+
+- **Personnages** : la fabrique validée sur les planches (`14-fabrique-des-personnages.md`, `tools/da/tete.py`)
+  remplace les métaballes ; le générateur du jeu la reprend telle quelle (une seule surface pour la tête, rien ne
+  flotte), avec les os simples ci-dessus.
+- **Habitants dessinés un à un** : chaque habitant nommé a son apparence choisie à la main dans
+  `data/apparences.json`, accordée à son caractère ; seuls les figurants anonymes sont tirés au hasard (graine fixe :
+  la même tête d'une partie à l'autre). Les douze des planches (`da/planches/`) tels quels ; **Brigitte** reprend
+  l'apparence du rôle de secrétaire ; **M. Dubéton**, le patron de chantier (grand ventre, visage rougeaud, grosse
+  moustache, gilet orange fluo sur chemise à carreaux, casque jaune sous le bras, crayon sur l'oreille) ; les deux
+  conseillers sans lubie sont des figurants tirés au hasard.
+- **Expressions** : neutre, content, fâché, étonné, endormi, plus **gêné** (sourire crispé, sourcils relevés au
+  milieu) et **méfiant** (un sourcil levé, yeux plissés).
+- **Bâtiments « vécus », chaleureux** (ils étaient trop propres sur les maquettes) : briques irrégulières, joints
+  inégaux, peinture des portes un peu passée, traces de pluie sous les fenêtres, mousse au pied des murs, gouttières
+  légèrement tordues, affiches à moitié décollées. Un village habité et entretenu, pas abîmé (ni fissures ni
+  rafistolages).
+- **Ordre** : les personnages d'abord (étapes 2 à 4), puis les matières, la mairie et le village, puis la lumière.
+
 ### Comment c'est construit (#313, #314)
 
 - **L'export** : `tools/godot.sh kit personnages_jeu` (`tools/kit/personnages_jeu.py`) construit chaque apparence de

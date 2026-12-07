@@ -1,12 +1,13 @@
 class_name Sleep
 extends Node
-## Rentrer dormir (demande de l'auteur, 01/12/2026, avec le ticket #206), nœud « Sommeil ». La nuit (de 21h à 6h),
+## Rentrer dormir (demande de l'auteur, 01/12/2026, avec le ticket #206), nœud « Sommeil ». Le soir et la nuit (de 19h à 6h :
+## les habitants rentrent de 17h30 à 20h ; à 21h, il restait des minutes sans rien à faire, ticket #337),
 ## devant la porte d'une maison du village : « Rentrer dormir ». Quand tous les joueurs dorment, on passe au lendemain
 ## 7h (carton « Le lendemain matin… ») ; un joueur seul couché attend les autres (il peut ressortir).
 ## Un poste du décor (groupe « station ») : l'hôte décide ; le carton s'affiche chez tout le monde.
 
 const REACH := 2.2  ## distance à la boîte aux lettres de la maison (à côté de la porte)
-const NIGHT_FROM := 21.0
+const NIGHT_FROM := 19.0
 const NIGHT_TO := 6.0
 const WAKE_HOUR := 7.0
 const CARD_TIME := 3.0

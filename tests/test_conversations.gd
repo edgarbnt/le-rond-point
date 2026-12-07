@@ -126,10 +126,10 @@ func test_le_bavardage_ne_se_repete_pas() -> String:
 
 func test_l_heure_d_aller_dormir() -> String:
 	const SleepScript := preload("res://scripts/world/sleep.gd")
-	for h: float in [21.5, 23.0, 0.5, 5.9]:
+	for h: float in [19.0, 21.5, 23.0, 0.5, 5.9]:  # (dès 19h : les habitants sont rentrés, ticket #337)
 		if not SleepScript.bedtime(h):
 			return "à %.1fh, on peut aller dormir" % h
-	for h: float in [6.0, 12.0, 20.9]:
+	for h: float in [6.0, 12.0, 18.9]:
 		if SleepScript.bedtime(h):
 			return "à %.1fh, pas encore" % h
 	return ""
