@@ -1,6 +1,6 @@
 """Prototype du générateur de personnages (planches du ticket #338, préalable à #313).
 
-Un personnage est décrit en données (tools/da/apparences.json : couleurs, morphologie, coiffure, couvre-chef, signe,
+Un personnage est décrit en données (data/apparences.json : couleurs, morphologie, coiffure, couvre-chef, signe,
 touche de couleur). Il est construit en volumes fondus (métaballes, comme les maquettes de tools/da/maquettes.py),
 converti en maillage, puis mis aux cotes de la table (scripts/core/proportions.gd) :
   - la tête (menton → haut des cheveux) fait HEAD_HEIGHT, le menton est à CHARACTER_HEIGHT − HEAD_HEIGHT ;
@@ -42,7 +42,7 @@ H_HAND = COTES["HAND_HEIGHT"]
 CHIN = H_TOTAL - H_HEAD
 TOL = COTES["TOLERANCE"]
 
-APPARENCES = {p["id"]: p for p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "apparences.json"),
+APPARENCES = {p["id"]: p for p in json.load(open(os.path.join(ROOT, "data", "apparences.json"),
                                                      encoding="utf-8"))["personnages"]}
 
 R = 0.255  # rayon nominal de la tête (avant la mise aux cotes)

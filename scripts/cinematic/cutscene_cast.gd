@@ -274,6 +274,7 @@ func _dress_as(p: PersonModel, npc_role: String) -> void:
 		return
 	var look: Dictionary = h.get("apparence", {})
 	var o := Residents.look_options(h)
+	p.look = str(PersonModel.LOOK_OF.get(str(h["id"]), str(h["id"])))  # son apparence de la fabrique (#314)
 	p.body_color = Color(str(look.get("corps", "2d55a5")))
 	p.hair_color = Color(str(look.get("cheveux", "5a3f2c")))
 	p.hair_style = str(o.get("hair_style", p.hair_style))
