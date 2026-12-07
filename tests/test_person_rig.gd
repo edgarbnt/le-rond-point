@@ -96,3 +96,52 @@ func test_debout_aux_cotes() -> String:
 	if absf(hi - Proportions.CHARACTER_HEIGHT) > Proportions.CHARACTER_HEIGHT * 0.08:
 		return "hauteur %.2f m au lieu de %.2f m" % [hi, Proportions.CHARACTER_HEIGHT]
 	return ""
+
+
+func _shown_faces(m: PersonModel) -> Array[String]:
+	var out: Array[String] = []
+	for f: String in m.rig._faces:
+		for pm: Array in m.rig._faces[f]:
+			if (pm[1] as MeshInstance3D).visible and str(pm[0]) == "tete_peau" and not out.has(f):
+				out.append(f)
+	return out
+
+
+## Les neuf visages (#315) : chaque personnage les a tous ; un seul se voit à la fois.
+func test_les_neuf_visages() -> String:
+	var m := _model("maire")
+	await _settle()
+	var msg := ""
+	if m.rig == null:
+		msg = "le maire n'a pas son modèle"
+	else:
+		for f: String in ["neutre", "content", "fache", "etonne", "endormi", "gene", "mefiant", "ennuye", "ebloui"]:
+			if not m.rig._faces.has(f):
+				msg = "visage absent : " + f
+		if msg == "" and _shown_faces(m).size() != 1:
+			msg = "visages montrés ensemble : %s" % str(_shown_faces(m))
+	m.free()
+	return msg
+
+
+## Changer d'expression change le visage, pendant un clignement (jamais deux visages, jamais de visage sans peau).
+func test_l_expression_change_le_visage() -> String:
+	var m := _model("agent")
+	await _settle()
+	if m.rig == null:
+		m.free()
+		return "l'agent n'a pas son modèle"
+	m.set_expression("enerve")
+	var msg := ""
+	var t := 0.0
+	while t < PersonRig.BLINK * 2.0:
+		m.rig.update(1.0 / 60.0)
+		t += 1.0 / 60.0
+		if _shown_faces(m).size() != 1:
+			msg = "pendant le clignement : %s" % str(_shown_faces(m))
+			break
+	var shown := _shown_faces(m)
+	if msg == "" and (shown.size() != 1 or shown[0] != "fache"):
+		msg = "« enerve » montre %s au lieu du visage fâché" % str(shown)
+	m.free()
+	return msg

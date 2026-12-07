@@ -106,7 +106,14 @@ par le jeu.
   dans un type de la fabrique, graine fixe.
 - **Tests** (`tests/test_person_rig.gd`) : chaque rôle et chaque habitant a son modèle ; plus aucun cube visible ; la
   main suit le bras levé, du bon côté ; debout, les pieds au sol et la hauteur de la table.
-- **En attente** : les expressions (#315) ; d'ici là, chaque personnage garde l'expression de son apparence.
+- **Les visages (#315)** : chaque personnage porte ses neuf visages (neutre, content, fâché, étonné, endormi, gêné,
+  méfiant, ennuyé, ébloui), faits par la même fabrique (`tools/da/tete.py` : bouche, sourcils, paupières) ; seules les
+  pièces qui changent sont en double (peau du visage, sourcils, moustache, barbe, paupières, pupilles ; endormi n'a
+  pas de pupilles, elles dépassaient de la paupière fermée). Dans le fichier, une pièce s'appelle
+  `<pièce>__<visage>__<n>`. `PersonRig.set_face` montre le visage d'une expression du jeu (les anciens noms y mènent :
+  énervé → fâché, panique → étonné, fier → content) ; **il change pendant un clignement**, jamais d'un coup. Chacun
+  cligne aussi tout seul, au hasard toutes les 2,5 à 6 s (respiration et clignements : `12-personnages-vivants.md`).
+  Tests : les neuf visages, un seul à la fois, le bon après le clignement.
 
 ## Les étapes (un ticket chacune)
 

@@ -48,7 +48,7 @@ PLAFOND_AUTRE = 900
 def alleger(objs):
     """Réduit (fusion d'arêtes) chaque pièce au-dessus de son plafond."""
     for o in objs:
-        cap = PLAFOND.get(o.name.split(".")[0], PLAFOND_AUTRE)
+        cap = PLAFOND.get(o.name.split(".")[0].split("__")[0], PLAFOND_AUTRE)
         n = sum(len(p.vertices) - 2 for p in o.data.polygons)  # (en triangles, comme dans le jeu)
         if n <= cap:
             continue
@@ -154,7 +154,7 @@ def poids(mesh_obj, j, rigid=None):
 
     groups = {n: mesh_obj.vertex_groups.new(name=n) for n in list(bones) + ["tete"]}
     mw = mesh_obj.matrix_world
-    if rigid is None and not mesh_obj.name.split(".")[0].endswith("_m"):
+    if rigid is None and not mesh_obj.name.split(".")[0].split("__")[0].endswith("_m"):
         # une petite pièce à part (chaussure, bouton, badge) : d'un bloc, à l'os le plus proche de son centre (partagée,
         # la chaussure se déchirait en pointes quand le genou pliait)
         c = sum((mw @ v.co for v in mesh_obj.data.vertices), Vector()) / max(len(mesh_obj.data.vertices), 1)
@@ -301,9 +301,56 @@ def aplatir():
             nt.links.remove(b.inputs["Normal"].links[0])
 
 
+## Les visages (ticket #315) : nom dans le jeu -> humeur de la fabrique. Chaque personnage porte toutes ses
+## variantes de visage ; le jeu montre celle de l'expression (et change pendant un clignement).
+VISAGES = {"neutre": "neutre", "content": "content", "fache": "fache", "etonne": "surpris", "endormi": "endormi",
+           "gene": "hesitant", "mefiant": "mefiant", "ennuye": "ennuye", "ebloui": "ebloui"}
+VARIE = ("tete_peau", "sourcil", "moustache", "barbe", "paupiere", "pupille")  ## ce qui change d'un visage à l'autre
+CACHE = {"endormi": ("pupille",)}  ## (les yeux fermés : la pupille dépassait de la paupière)
+_compte = [0]
+
+
+def _nommer(o, jeu):
+    """`<pièce>__<visage>__<n>` : le jeu y lit le visage (Godot retire « @ » et « . » des noms)."""
+    _compte[0] += 1
+    o.name = "%s__%s__%d" % (o.name.split(".")[0].split("__")[0], jeu, _compte[0])
+
+
+def visages(a, root, head):
+    """Les variantes du visage, posées exactement sur la tête (même repère) ; seules les pièces qui changent restent."""
+    for o in [o for o in P.descendants(head) if o.type == "MESH" and o.name.split(".")[0] in VARIE]:
+        _nommer(o, "neutre")
+    for jeu, fab in VISAGES.items():
+        if jeu == "neutre":
+            continue
+        var = P.vide("visage_" + jeu, root)
+        var.matrix_world = head.matrix_world.copy()
+        bpy.context.view_layer.update()
+        T.tete(a, var, fab)
+        bpy.context.view_layer.update()
+        P.realiser([o for o in P.descendants(var) if o.type in ("META", "CURVE")])
+        for o in list(P.descendants(var)):
+            if o.type != "MESH":
+                continue
+            if o.name.split(".")[0] in CACHE.get(jeu, ()):
+                bpy.data.objects.remove(o)
+            elif o.name.split(".")[0] in VARIE:
+                mw = o.matrix_world.copy()
+                o.parent = head
+                o.matrix_world = mw
+                _nommer(o, jeu)
+            else:
+                bpy.data.objects.remove(o)
+        for o in list(P.descendants(var)):
+            bpy.data.objects.remove(o)
+        bpy.data.objects.remove(var)
+    bpy.context.view_layer.update()
+
+
 def construire(pid, a):
     a = dict(a)
     a["bras"] = ["repos", "repos"]
+    a["expression"] = "neutre"  # (les autres visages s'ajoutent ensuite : visages())
     if a.get("signe") not in WORN:
         a["signe"] = None
     root = T.construire(a)
@@ -320,6 +367,8 @@ def exporter(pid, a):
     for o in [o for o in P.descendants(root) if o.type == "MESH" and o.get("objet", False)]:
         bpy.data.objects.remove(o)
     head = next(o for o in P.descendants(root) if o.type == "EMPTY" and o.name.startswith("tete_"))
+    visages(a, root, head)
+    meshes = [o for o in P.descendants(root) if o.type == "MESH" and not o.get("objet", False)]
     head_parts = set(P.descendants(head))
     appliquer(meshes)
     alleger(meshes)
