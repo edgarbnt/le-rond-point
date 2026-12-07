@@ -89,6 +89,10 @@ Retirés de l'écran : le pense-bête, l'éphéméride, le post-it du défi secr
 
 D'abord un **prototype sur la première étape** du chapitre, avec un build pour l'auteur ; puis tout le chapitre.
 
+- Fait : l'ordre de mission (#334) ; les pastilles de touche (#335 : `KeyPills`, voir `01-interactions.md`), la liste
+  en bas à droite et « Dans les bras » retirés. Le tuto des pastilles de ce qu'on porte compte depuis le lancement du
+  jeu (pas d'une partie à l'autre : les captures et les essais restent identiques d'une machine à l'autre).
+
 ## Le principe : un écran propre (version 1)
 
 Au départ, **rien à l'écran**. Chaque élément d'interface est **débloqué** par le tuto au moment où il sert, avec une

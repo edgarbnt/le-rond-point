@@ -1,0 +1,268 @@
+class_name KeyPills
+extends Control
+## Les pastilles de touche (docs/systemes/03-interface.md, « Version 2 », ticket #335) : ce qu'on peut faire est dit
+## dans le monde, près de la chose ou de la personne (« E · Parler à Gérard »), à la place de la liste en bas à droite.
+##
+## - Les actions sur une cible s'empilent au-dessus d'elle : la principale en premier et plus grande, les autres en
+##   dessous, plus petites ; jamais plus de trois.
+## - Les actions sur ce qu'on porte (poser, lancer, tamponner, lire) se posent à côté du personnage, et seulement les
+##   deux premières fois (le tuto) : ensuite, on sait. Une action impossible (grisée, avec sa raison) reste toujours.
+## - Pendant la lecture d'une feuille, ses actions (remplir, ranger, le mini-jeu) restent sous la feuille, en bas.
+## - Une action sans cible (se lever, descendre du rouleau, glisser dans la boîte aux lettres) : à côté du personnage.
+## - Une pastille suit sa cible, ne sort jamais de l'écran, ne chevauche pas une autre pastille ; les bulles des
+##   habitants s'écartent d'elles (UiAudit.obstacles). Elle arrive et part en douceur (UiMotion).
+##
+##   key_pills.set_rows([{"id": "parler", "texte": "Parler à Gérard", "touche": "interact", "prio": 70,
+##                        "ancre": gerard}, …])
+
+const CARRY_IDS: Array[String] = ["poser", "viser", "tamponner", "lire"]  ## les actions sur ce qu'on porte
+const DOCUMENT_IDS: Array[String] = ["remplir", "ranger", "signer", "abattre", "choisir"]  ## la feuille ouverte
+const TUTO_TIMES := 2  ## les pastilles de ce qu'on porte : les deux premières fois seulement
+const MAX_PER_TARGET := 3
+const SCREEN := "ecran"  ## ancre des actions de la feuille ouverte (sous la feuille, en bas de l'écran)
+const MARGIN := 16.0  ## une pastille reste à cette distance du bord de l'écran
+const GAP := 6.0  ## entre deux pastilles d'une même pile
+const ABOVE := 0.62  ## (mètres) au-dessus du haut de la cible : au-dessus du chevron du marqueur (TargetMarker)
+const BESIDE := 0.5  ## (mètres) à côté du personnage, à droite à l'écran
+const FOLLOW := 18.0  ## vitesse à laquelle une pile rejoint sa place (pas de tremblement)
+const SLIDE := Vector2(0, 8)
+const BOTTOM := 30.0  ## la pile de la feuille ouverte : à cette distance du bas de l'écran
+const PAD_NAMES := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
+	JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB"}
+
+## Combien de fois chaque action sur ce qu'on porte a servi depuis le lancement du jeu (le tuto des pastilles).
+static var uses := {}
+
+var using_gamepad := false
+var player: Node3D = null  ## le personnage du joueur local (ancre des actions sur ce qu'on porte)
+var rows: Array[Dictionary] = []  ## ce qui est demandé (voir Interactions.to_rows)
+var _pills := {}  ## clé de pastille -> KeyPill
+var _stacks := {}  ## ancre (id d'instance, ou SCREEN) -> position lissée du haut de la pile (pixels)
+var _tops := {}  ## id d'instance d'une ancre -> le haut de ses maillages (mètres), mesuré une fois
+
+
+func _init() -> void:
+	name = "Pastilles"
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UiAudit.mark(self, UiAudit.GROUP)  # chaque pastille est vérifiée à part
+
+
+## Une action sur ce qu'on porte vient de servir (le tuto des pastilles compte).
+static func note_use(action_id: String) -> void:
+	if CARRY_IDS.has(action_id):
+		uses[action_id] = int(uses.get(action_id, 0)) + 1
+
+
+## Faut-il encore montrer cette action ? (Les actions sur ce qu'on porte : les deux premières fois ; grisée : toujours.)
+static func wanted(r: Dictionary) -> bool:
+	var id := str(r.get("id", ""))
+	if not CARRY_IDS.has(id) or not bool(r.get("actif", true)):
+		return true
+	return int(uses.get(id, 0)) < TUTO_TIMES
+
+
+## L'ancre d'une ligne : la cible, le personnage pour ce qu'on porte, l'écran pour la feuille ouverte.
+func anchor_of(r: Dictionary) -> Variant:
+	var a: Variant = r.get("ancre", null)
+	if a is Node3D and is_instance_valid(a):
+		return a
+	if DOCUMENT_IDS.has(str(r.get("id", ""))) or player == null or not is_instance_valid(player):
+		return SCREEN
+	return player  # ce qu'on porte, se lever, descendre, la boîte aux lettres où l'on est : à côté de soi
+
+
+## Les piles à afficher : ancre -> lignes (la principale d'abord, trois au plus).
+func stacks() -> Dictionary:
+	var out := {}
+	for r in rows:
+		if not wanted(r):
+			continue
+		var key: Variant = anchor_of(r)
+		var k: Variant = SCREEN if key is String else (key as Node).get_instance_id()
+		if not out.has(k):
+			out[k] = {"ancre": key, "lignes": []}
+		(out[k]["lignes"] as Array).append(r)
+	for k: Variant in out:
+		var lines: Array = out[k]["lignes"]
+		lines.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return int(a.get("prio", 0)) > int(b.get("prio", 0)) if int(a.get("prio", 0)) != int(b.get("prio", 0)) \
+				else str(a.get("id", "")) < str(b.get("id", "")))
+		out[k]["lignes"] = lines.slice(0, MAX_PER_TARGET)
+	return out
+
+
+## Affiche ces actions. Les pastilles inchangées ne bougent pas ; une nouvelle arrive, une ancienne s'efface.
+func set_rows(new_rows: Array) -> void:
+	rows.assign(new_rows)
+	_sync()
+
+
+func _sync() -> void:
+	var wanted_pills := {}
+	var s := stacks()
+	for k: Variant in s:
+		var lines: Array = s[k]["lignes"]
+		for i in lines.size():
+			var r: Dictionary = lines[i]
+			wanted_pills[_key_of(r, k, i == 0)] = {"ligne": r, "pile": k, "principale": i == 0}
+	for key: String in _pills.keys():
+		if not wanted_pills.has(key):
+			var gone: KeyPill = _pills[key]
+			_pills.erase(key)
+			UiAudit.mark(gone, UiAudit.IGNORED)  # elle s'efface : elle ne compte plus
+			UiMotion.leave(gone, true, SLIDE, true)
+	if _pills.is_empty() and not wanted_pills.is_empty():
+		Audio.play("ui_action")  # une action devient possible : un petit « tic » (#281)
+	for key: String in wanted_pills:
+		var w: Dictionary = wanted_pills[key]
+		if _pills.has(key):
+			continue
+		var pill := KeyPill.new()
+		pill.pills = self
+		pill.data = w["ligne"]
+		pill.stack_key = w["pile"]
+		pill.main = w["principale"]
+		add_child(pill)
+		_pills[key] = pill
+		pill.refresh()
+		_layout(0.0)
+		UiMotion.enter(pill, SLIDE, true)
+	_layout(0.0)
+
+
+static func _key_of(r: Dictionary, stack: Variant, main: bool) -> String:
+	return "%s|%s|%s|%s|%s|%s|%s" % [str(stack), r.get("id", ""), r.get("touche", ""), r.get("texte", ""),
+		r.get("actif", true), r.get("raison", ""), main]
+
+
+func _process(delta: float) -> void:
+	if not _pills.is_empty():
+		for p: KeyPill in _pills.values():
+			if not wanted(p.data):
+				_sync()  # une action portée vient de servir sa deuxième fois : sa pastille part
+				break
+		_layout(delta)
+
+
+## Le point d'écran où se pose une pile (en pixels), ou null si l'ancre est derrière la caméra.
+func _screen_point(anchor: Variant, screen: Vector2) -> Variant:
+	if anchor is String:
+		return Vector2(screen.x / 2.0, screen.y - BOTTOM)
+	var node := anchor as Node3D
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null or not node.is_inside_tree():
+		return Vector2(screen.x / 2.0, screen.y / 2.0)
+	var id := node.get_instance_id()
+	if not _tops.has(id):
+		_tops[id] = TargetMarker.top_of(node)
+	var p := node.global_position
+	var world: Vector3
+	if node == player:  # à côté du personnage, à hauteur de la taille, à droite à l'écran
+		var right := cam.global_transform.basis.x
+		world = Vector3(p.x, p.y + Proportions.CHARACTER_HEIGHT * 0.5, p.z) + right * BESIDE
+	else:
+		world = Vector3(p.x, float(_tops[id]) + ABOVE, p.z)
+	if cam.is_position_behind(world):
+		return null
+	return cam.unproject_position(world)
+
+
+## La place de chaque pile, puis de chaque pastille. Une pile de cible se pose, centrée, au-dessus de sa cible ; celle
+## du personnage commence à sa droite ; celle de la feuille, sous la feuille. Puis : dans l'écran, et deux piles ne se
+## chevauchent jamais (celle du personnage s'écarte de celle de la cible).
+func _layout(delta: float) -> void:
+	var screen := get_viewport_rect().size if is_inside_tree() else Vector2(1280, 720)
+	var groups := {}  # pile -> [pastilles, dans l'ordre]
+	for pill: KeyPill in _pills.values():
+		if not groups.has(pill.stack_key):
+			groups[pill.stack_key] = []
+		(groups[pill.stack_key] as Array).append(pill)
+	var placed: Array[Rect2] = []  # (la carte d'un geste, en bas au centre, tient sa place : les piles l'évitent)
+	var gesture := Gestures.current()
+	if gesture != null and gesture.on_screen():
+		placed.append_array(gesture.screen_shapes())
+	var order := groups.keys()
+	order.sort_custom(func(a: Variant, b: Variant) -> bool:  # les cibles d'abord : le personnage s'écarte d'elles
+		return _rank(a) < _rank(b))
+	for k: Variant in order:
+		var pills: Array = groups[k]
+		pills.sort_custom(func(a: KeyPill, b: KeyPill) -> bool: return a.main and not b.main)
+		var anchor: Variant = SCREEN if k is String else instance_from_id(int(k))
+		if anchor == null:
+			continue
+		var at: Variant = _screen_point(anchor, screen)
+		for p: KeyPill in pills:
+			p.visible = at != null
+		if at == null:
+			continue
+		var w := 0.0
+		var h := 0.0
+		for p: KeyPill in pills:
+			w = maxf(w, p.size.x)
+			h += p.size.y + GAP
+		h -= GAP
+		var box := Rect2()
+		var point: Vector2 = at
+		if anchor is String:
+			box = Rect2(point.x - w / 2.0, point.y - h, w, h)
+		elif anchor == player:
+			box = Rect2(point.x, point.y - h / 2.0, w, h)
+		else:
+			box = Rect2(point.x - w / 2.0, point.y - h, w, h)
+		box.position = box.position.clamp(Vector2(MARGIN, MARGIN), screen - box.size - Vector2(MARGIN, MARGIN))
+		for r in placed:  # deux piles ne se chevauchent pas : la nouvelle passe dessous (ou dessus, au bas de l'écran)
+			if box.grow(GAP).intersects(r):
+				var below := r.end.y + GAP
+				box.position.y = below if below + box.size.y <= screen.y - MARGIN else r.position.y - GAP - box.size.y
+		placed.append(box)
+		var key := str(k)
+		var target_pos := box.position
+		var cur: Vector2 = _stacks.get(key, target_pos)
+		cur = target_pos if delta <= 0.0 else cur.lerp(target_pos, 1.0 - exp(-FOLLOW * delta))
+		if cur.distance_to(target_pos) > screen.y * 0.25:
+			cur = target_pos  # la cible a sauté (on s'est retourné) : la pile ne traverse pas l'écran
+		_stacks[key] = cur
+		var y := cur.y
+		for p: KeyPill in pills:
+			p.position = Vector2(cur.x + (w - p.size.x) / 2.0, y) + UiMotion.offset(p)
+			y += p.size.y + GAP
+
+
+func _rank(k: Variant) -> int:
+	if k is String:
+		return 2
+	return 1 if player != null and is_instance_valid(player) and int(k) == player.get_instance_id() else 0
+
+
+func _input(event: InputEvent) -> void:
+	var pad := event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.4)
+	var keys := event is InputEventKey or event is InputEventMouseButton
+	if (pad and not using_gamepad) or (keys and using_gamepad):
+		using_gamepad = pad
+		for p: KeyPill in _pills.values():
+			p.refresh()
+
+
+## Les pastilles affichées (tests et audit) : [{texte, touche, principale, rect}].
+func shown() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for p: KeyPill in _pills.values():
+		if p.visible:
+			out.append({"texte": p.text, "touche": p.key_text, "principale": p.main, "rect": p.get_global_rect(),
+				"id": str(p.data.get("id", ""))})
+	return out
+
+
+## Le nom de la touche d'une action, pour l'appareil utilisé (touche physique traduite selon la disposition).
+static func key_name(action: String, gamepad: bool) -> String:
+	for ev in InputMap.action_get_events(action) if InputMap.has_action(action) else []:
+		if gamepad and ev is InputEventJoypadButton:
+			return PAD_NAMES.get((ev as InputEventJoypadButton).button_index, str((ev as InputEventJoypadButton).button_index))
+		if not gamepad and ev is InputEventKey:
+			var phys := (ev as InputEventKey).physical_keycode
+			var t := ""
+			if DisplayServer.get_name() != "headless":  # sans écran, pas de disposition de clavier
+				t = OS.get_keycode_string(DisplayServer.keyboard_get_label_from_physical(phys)).to_upper()
+			return t if t != "" else OS.get_keycode_string(phys).to_upper()
+	return "?"

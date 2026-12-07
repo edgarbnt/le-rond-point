@@ -3,7 +3,6 @@ extends RefCounted
 
 const PropsScript := preload("res://scripts/objects/props.gd")
 const PropModelsScript := preload("res://scripts/objects/prop_models.gd")
-const ArmsScript := preload("res://scripts/ui/arms_indicator.gd")
 
 var tree: SceneTree
 
@@ -108,19 +107,6 @@ func test_noms_dans_l_etiquette() -> String:
 		if not PropModelsScript.FAMILY_ADJECTIVES.has(family):
 			return "pas d'adjectif pour la famille %s" % family
 	return ""
-
-
-func test_indicateur_dans_les_bras() -> String:
-	var ind: Control = ArmsScript.new()
-	tree.root.add_child(ind)
-	var msg := ""
-	if ind.visible:
-		msg = "bras vides : l'indicateur doit être caché"
-	ind.set_colors([Color.RED, Color.GREEN, Color.BLUE])
-	if msg == "" and (not ind.visible or ind.count_text() != "3/6"):
-		msg = "3 chemises : « %s », visible %s" % [ind.count_text(), ind.visible]
-	ind.queue_free()
-	return msg
 
 
 func test_les_touches_prendre_et_poser_existent() -> String:

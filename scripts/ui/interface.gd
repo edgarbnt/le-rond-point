@@ -6,7 +6,7 @@ extends CanvasLayer
 ## Le pense-bête, l'éphéméride et le post-it du défi secret ne s'affichent plus : ils restent les sources de l'ordre
 ## de mission (objectifs suivis, date, défi).
 ##
-##   Interface.set_actions(Interactions.to_rows(actions))   (voir player/hands.gd)
+##   Interface.set_actions(Interactions.to_rows(actions), joueur)   (voir player/hands.gd)
 
 var ephemeride: Ephemeride
 var notebook: Notebook  ## le carnet (J), ticket #127
@@ -16,8 +16,7 @@ var ellipse_card: EllipseCard
 var report_view: ReportView  ## le bilan de fin de chapitre (ticket #292)
 var secret_post_it: SecretPostIt
 var world_pin: WorldPin
-var action_list: ActionList  ## la liste des actions possibles (ticket #258)
-var arms_indicator: ArmsIndicator
+var key_pills: KeyPills  ## les pastilles de touche, dans le monde (ticket #335 ; avant : la liste en bas à droite)
 var document_view: DocumentView
 var mission_order: MissionOrder  ## l'ordre de mission, touche A maintenue (ticket #334)
 var mission_note: MissionNote  ## la ligne du moment : ce qui vient de changer sur l'ordre de mission
@@ -44,11 +43,14 @@ var _shown := {}  ## id -> affiché (pour n'animer qu'au changement)
 var _seen_state := {}  ## dernières valeurs vues (journée, budget, popularité)
 
 
-## La liste des actions possibles (sur l'interface de cet ordinateur) : voir Interactions.to_rows.
-static func set_actions(rows: Array) -> void:
+## Les actions possibles (sur l'interface de cet ordinateur), en pastilles de touche : voir Interactions.to_rows.
+## `player` : le personnage du joueur local (les actions sur ce qu'on porte se posent à côté de lui).
+static func set_actions(rows: Array, player: Node3D = null) -> void:
 	var ui := _current()
 	if ui != null:
-		ui.action_list.set_rows(rows)
+		if player != null:
+			ui.key_pills.player = player
+		ui.key_pills.set_rows(rows)
 
 
 ## Une seule action affichée (captures : --action=…).
@@ -56,31 +58,14 @@ static func show_action(text: String, input_action := "interact") -> void:
 	set_actions([{"id": "capture", "texte": text, "touche": input_action}])
 
 
-## Indicateur « Dans les bras » : couleurs des chemises portées, du bas vers le haut (vide : caché).
-## `readable` : le document du dessus se lit avec [V] (ticket #204).
-static func set_arms(colors: Array, readable := false) -> void:
-	var ui := _current()
-	if ui != null:
-		ui.arms_indicator.readable = readable
-		ui.arms_indicator.set_colors(colors, true)
-
-
 static func hide_action() -> void:
 	set_actions([])
-
-
-## « Dans les bras » cède sa place tant que `reason` le demande (un geste, une cinématique).
-static func suppress_arms(reason: String, on: bool) -> void:
-	var ui := _current()
-	if ui != null:
-		ui.arms_indicator.suppress(reason, on)
 
 
 ## Vue rapprochée d'un document (null : la ranger).
 static func show_document(doc: Prop) -> void:
 	var ui := _current()
 	if ui != null:
-		ui.arms_indicator.suppress("lecture", doc != null)  # la feuille prend la place de « Dans les bras » (ticket #253)
 		if doc == null:
 			ui.document_view.hide_document()
 		else:
@@ -149,17 +134,12 @@ func _init() -> void:
 	add_child(post_it)
 	gauge_card = GaugeCard.new()
 	add_child(gauge_card)
-	action_list = ActionList.new()
-	add_child(action_list)
+	key_pills = KeyPills.new()
+	add_child(key_pills)
 	world_pin = WorldPin.new()  # l'épingle de la carte et du tuto (ticket #274)
 	add_child(world_pin)
-	arms_indicator = ArmsIndicator.new()
-	add_child(arms_indicator)
 	document_view = DocumentView.new()
 	add_child(document_view)
-	# la feuille ouverte : la liste passe à gauche ; « Dans les bras », au centre : la liste s'abrège à côté (l'essai du
-	# chapitre les voyait se chevaucher sur un écran de 1152 px, ticket #286)
-	action_list.avoid = [document_view, arms_indicator]
 	mission_note = MissionNote.new()
 	add_child(mission_note)
 	mission_order = MissionOrder.new()
@@ -301,7 +281,7 @@ func _update_hud(delta: float) -> void:
 			UiMotion.enter(c)
 		else:
 			UiMotion.leave(c)
-	action_list.visible = not hud_hidden and not (notebook != null and notebook.visible) and not report_view.visible \
+	key_pills.visible = not hud_hidden and not (notebook != null and notebook.visible) and not report_view.visible \
 		and _report_hold <= 0.0  # carnet ouvert : on lit ; le bilan aussi
 
 

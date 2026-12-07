@@ -94,54 +94,7 @@ func test_ephemeride_suit_l_heure_et_la_date() -> String:
 	return "" if got == ["AVRIL 2027", "13", "Mardi", "12:15", "Pause déjeuner"] else str(got)
 
 
-## La liste des actions ne recouvre jamais « Dans les bras » (l'essai du chapitre les voyait se chevaucher, ticket #286).
-## L'essai du chapitre (#286) : une pile de feuilles fait « Dans les bras » presque aussi large que l'écran ; les lignes
-## ne peuvent plus se mettre à côté : elles passent au-dessus.
-func test_liste_d_actions_au_dessus_d_une_grosse_pile() -> String:
-	var p := _make()
-	var ui: CanvasLayer = p[1]
-	UI.unlock_all()
-	var pile: Array = []
-	for i in 40:
-		pile.append(Color.WHITE if i % 2 else Color.ORANGE)
-	UI.set_arms(pile, true)
-	UI.set_actions([
-		{"id": "a", "touche": "E", "texte": "Photocopier (6 exemplaires)"},
-		{"id": "b", "touche": "R", "texte": "Poser"},
-		{"id": "c", "touche": "F", "texte": "Lancer"},
-		{"id": "d", "touche": "V", "texte": "Lire la feuille"}])
-	await tree.create_timer(1.2).timeout
-	var r := UiAudit.audit(ui.get_viewport())
-	var msg := ""
-	for d: Dictionary in r.get("defauts", []):
-		msg = "défaut : " + str(d).left(200)
-	if msg == "" and ui.arms_indicator.size.x > 520.0:
-		msg = "« Dans les bras » large de %d px pour 40 feuilles (la pile doit s'entasser)" % ui.arms_indicator.size.x
-	_free(p)
-	return msg
-
-
-func test_liste_d_actions_a_cote_de_dans_les_bras() -> String:
-	var p := _make()
-	var ui: CanvasLayer = p[1]
-	UI.unlock_all()
-	UI.set_arms([Color.RED, Color.BLUE, Color.ORANGE, Color.GREEN, Color.YELLOW, Color.PURPLE], true)  # six : il est large
-	UI.set_actions([
-		{"id": "a", "touche": "E", "texte": "Donner la chemise orange à un conseiller municipal"},
-		{"id": "b", "touche": "T", "texte": "Parler à Thibault Calculo, du bureau d'études"},
-		{"id": "c", "touche": "V", "texte": "Lire le projet du rond-point"}])
-	await tree.create_timer(1.2).timeout
-	var r := UiAudit.audit(ui.get_viewport())
-	var msg := ""
-	for d: Dictionary in r.get("defauts", []):
-		var t := str(d)
-		if t.contains("DansLesBras"):
-			msg = "chevauchement : " + t.left(200)
-	_free(p)
-	return msg
-
-
-## Pendant un geste (pousser le tracteur), la liste des actions ne recouvre jamais la carte du geste, même avec une
+## Pendant un geste (pousser le tracteur), les pastilles ne recouvrent jamais la carte du geste, même avec une
 ## longue ligne (l'essai du chapitre les voyait se chevaucher de 27 px, ticket #286).
 func test_liste_d_actions_a_cote_d_un_geste() -> String:
 	var p := _make()
@@ -195,49 +148,3 @@ func test_la_ligne_du_moment_et_la_fiche_ne_se_chevauchent_pas() -> String:
 	return "" if not note.grow(-2.0).intersects(card) else "la ligne %s chevauche la fiche %s" % [note, card]
 
 
-## « Dans les bras » cède sa place à un geste (sa carte monte du bas de l'écran : chevauchement, CI du 04/12) ; la
-## fin du geste ne la rend pas pendant qu'on lit encore une feuille.
-func test_dans_les_bras_cede_sa_place_a_un_geste() -> String:
-	var arms := ArmsIndicator.new()
-	tree.root.add_child(arms)
-	var msg := ""
-	arms.set_colors([Color.RED], true)
-	arms.suppress("geste", true)
-	if not arms.suppressed:
-		msg = "pendant un geste, la jauge se range"
-	arms.suppress("lecture", true)
-	arms.suppress("geste", false)
-	if msg == "" and not arms.suppressed:
-		msg = "la feuille lue tient encore la place"
-	arms.suppress("lecture", false)
-	if msg == "" and arms.suppressed:
-		msg = "plus rien ne la cache : elle revient"
-	arms.free()
-	return msg
-
-
-## À la fin d'un geste, « Dans les bras » attend que la carte soit rangée pour revenir (il revenait pendant qu'elle
-## partait : 3 px de chevauchement, essai du 04/12 ; règle « ce qui s'en va tient sa place », 03-interface.md).
-func test_dans_les_bras_attend_que_la_carte_du_geste_soit_partie() -> String:
-	var p := _make()
-	var ui: CanvasLayer = p[1]
-	var g: CanvasLayer = (load("res://scripts/ui/gestures.gd") as GDScript).new()
-	tree.root.add_child(g)
-	p.append(g)
-	UI.unlock_all()
-	g.start({"type": "sequence", "touches": 4}, "Monter le podium", "", func(_ok: bool) -> void: pass)
-	await tree.create_timer(0.5).timeout
-	var msg := ""
-	if not ui.arms_indicator.suppressed:
-		msg = "pendant le geste, « Dans les bras » est rangé"
-	g.stop(true)
-	await tree.process_frame
-	if msg == "" and g.on_screen() and not ui.arms_indicator.suppressed:
-		msg = "la carte se range : « Dans les bras » attend encore"
-	await tree.create_timer(0.6).timeout
-	if msg == "" and g.on_screen():
-		msg = "la carte finit par partir"
-	if msg == "" and ui.arms_indicator.suppressed:
-		msg = "la carte partie, « Dans les bras » reprend sa place"
-	_free(p)
-	return msg

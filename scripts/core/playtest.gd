@@ -2,7 +2,7 @@ class_name Playtest
 extends Node
 ## Le joueur virtuel (ticket #269) : il joue le début du chapitre comme un débutant, pour que Claude puisse **voir** une
 ## partie (film : `tools/godot.sh film`) et mesurer ce que vit le joueur. Il ne lit que ce qu'un joueur voit : l'étape du
-## tuto et sa flèche, le pense-bête, la liste des actions (en bas à droite), l'écran de conversation ; il n'agit qu'en
+## tuto et sa flèche, le pense-bête, les pastilles de touche, l'écran de conversation ; il n'agit qu'en
 ## appuyant sur les touches que la liste affiche (vrais évènements de touche, comme un clavier).
 ##
 ## Rapport dans le journal (catégorie « essai ») : durée de chaque étape, moments bloqué, défauts d'interface vus.
@@ -394,7 +394,7 @@ func _route_left(straight: float) -> float:
 	return total
 
 
-## L'action de ce type dans la liste affichée (Hands.actions : ce que montre la liste en bas à droite), ou null.
+## L'action de ce type dans la liste affichée (Hands.actions : ce que disent les pastilles de touche), ou null.
 func _action(action_id: String) -> InteractionAction:
 	var hands := player.get_node_or_null("Mains") as Hands
 	if hands == null:
