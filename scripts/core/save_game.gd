@@ -40,7 +40,8 @@ static func snapshot(next_day: int, state: GameState, quests: QuestEngine, props
 		"decalage_date": state.date_offset if state != null else 0,
 		"enregistree_le": GameState.today(),  ## la date réelle de l'enregistrement (ticket #136)
 		"mode": roster.mode if roster != null else "libre",  ## partie libre ou d'une heure (ticket #135)
-		"quete": {"id": quests.quest_id, "etape": quests.step_index, "finie": quests.is_finished()} if quests != null else {},
+		"quete": {"id": quests.quest_id, "etape": quests.step_index, "finie": quests.is_finished(),
+			"entendu": quests.memo} if quests != null else {},  # (ce qu'on m'a dit : relu à la reprise, ticket #336)
 		"documents": docs,
 		"statistiques": stats.table if stats != null else {},
 		"relations": Relations.current().table if Relations.current() != null else {},
@@ -90,6 +91,7 @@ static func restore(data: Dictionary, state: GameState, quests: QuestEngine, pro
 	var q: Dictionary = data.get("quete", {})
 	if quests != null and str(q.get("id", "")) != "" and not bool(q.get("finie", false)):
 		quests.start(str(q["id"]), int(q.get("etape", 0)))
+		quests.memo = (q.get("entendu", []) as Array).duplicate()
 	if props != null:
 		var docs: Dictionary = data.get("documents", {})
 		for id: String in docs:

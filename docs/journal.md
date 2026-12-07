@@ -3,6 +3,18 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 07/12/2026 · Interface v2 : le jeu rattrape, rien ne se perd (ticket #336)
+
+- L'aide graduée, comptée par l'hôte et remise à zéro à chaque progrès (même un « 2/5 ») ; elle s'arrête en
+  conversation, en cinématique et au tutoriel, et ne concerne que la mission : 60 s, un habitant proche dit la
+  réplique de rattrapage de l'objectif (une par objectif du rond-point, en données) ; 90 s, un repère (l'épingle et sa
+  ligne au sol) sur la cible la plus proche ; 120 s, l'indice de la secrétaire générale (avant : 90 s).
+- La ligne du moment revient 4 s au retour dans la fenêtre, après un dialogue passé en moins d'une seconde, à la
+  reprise d'une partie (`CatchUp`).
+- Rien ne se perd : 20 répliques qui donnent une tâche ont leur phrase « retenir » ; dites, elles s'inscrivent sur
+  l'ordre de mission (« On m'a dit ») et au carnet (« Ce qu'on m'a dit ») ; sauvegardées.
+- 457 tests, coop, audit d'interface et essai du chapitre : OK (on y voit les paliers jouer).
+
 ## 07/12/2026 · Interface v2 : les pastilles de touche (ticket #335)
 
 - Ce qu'on peut faire se dit dans le monde, près de la cible : « E · Parler à Gérard » au-dessus de lui ; plusieurs

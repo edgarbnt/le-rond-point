@@ -186,6 +186,7 @@ func _draw() -> void:
 			_draw_quests(Vector2(22, 66))
 			draw_string(Fonts.title(), Vector2(PAGE.x + RING + 22, 44), "OÙ ALLER", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, BLUE)
 			_text(Fonts.hand(), Vector2(PAGE.x + RING + 22, 66), "Chaque point rouge de la carte (onglet 1) est un endroit où avancer la mission. Rien ne presse : les habitants aussi ont besoin de vous.", PAGE.x - 44, 19, INK)
+			_draw_heard(Vector2(PAGE.x + RING + 22, 190), PAGE.x - 44)
 		2:
 			_draw_town_hall(w)
 		3:
@@ -426,3 +427,19 @@ static func _side_objective_mine(side: SideQuests, quest: String, objective: Str
 			if str(o.get("id", "")) == objective:
 				return SideQuests.objective_shown(o, SideQuests.my_roles())
 	return true
+
+
+## « Ce qu'on m'a dit » (ticket #336) : les phrases utiles des répliques, les plus récentes en haut, à relire.
+func _draw_heard(at: Vector2, width: float) -> void:
+	var quests := QuestEngine.current()
+	var heard: Array = quests.memo if quests != null else []
+	draw_string(Fonts.title(), at, "CE QU'ON M'A DIT", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, BLUE)
+	var y := at.y + 18.0
+	if heard.is_empty():
+		_text(Fonts.hand(), Vector2(at.x, y), "Rien pour l'instant. Les habitants parlent beaucoup ; ce qui compte s'écrit ici.", width, 18, MUTED)
+		return
+	for i in range(heard.size() - 1, maxi(heard.size() - 8, 0) - 1, -1):
+		var h := _text(Fonts.hand(), Vector2(at.x, y), "» " + str(heard[i]), width, 18, INK)
+		y += h + 6.0
+		if y > PAGE.y - 40.0:
+			break

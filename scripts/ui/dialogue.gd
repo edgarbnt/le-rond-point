@@ -63,6 +63,9 @@ static func say_line(speaker: Node3D, line_id: String, who := "", params := {}) 
 	var header := header_of(str(line.get("personnage", who)))
 	for text: String in to_say(line):
 		say(speaker, text.format(params), header)
+	var quests := QuestEngine.current()  # rien ne se perd : la phrase utile s'inscrit sur l'ordre de mission (#336)
+	if line.has("retenir") and quests != null and quests.is_authority():
+		quests.remember(str(line["retenir"]).format(params))
 
 
 ## Ce qu'une réplique fait dire : toutes ses lignes, l'une après l'autre (un discours) ; ou, avec « au_choix », une

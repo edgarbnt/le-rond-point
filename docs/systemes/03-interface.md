@@ -56,6 +56,21 @@ Le jeu remarque qu'on est perdu et aide de plus en plus, doucement. Le compteur 
 Pendant une conversation, une cinématique ou une petite scène, le compteur s'arrête. Rien de tout ça ne coupe ce
 que fait le joueur ; une aide déjà vue ne revient pas avant le palier suivant.
 
+**Comment c'est construit (#336).** L'hôte compte (`QuestEngine` : `_stuck`, `_help_step`) : chaque progrès
+(un objectif fait, un « 2/3 » de plus, une nouvelle étape) remet le compteur à zéro, efface le repère et recommence
+au premier palier. Les paliers ne concernent que la mission (la quête principale) : une quête facultative ne laisse
+personne « perdu ».
+- 60 s : l'habitant le plus proche d'un joueur (à portée de voix, pas la secrétaire générale) dit la réplique
+  `rattrapage` de l'objectif en cours (`data/quetes/rond_point.json`), une fois par objectif.
+- 90 s : `QuestEngine.beacon`, envoyé à tous, sur la cible restante la plus proche d'un joueur ; chaque ordinateur
+  le montre avec l'épingle (sa flèche au bord de l'écran, sa ligne au sol) ; il s'efface au premier progrès.
+- 120 s : l'indice de la secrétaire générale (le plus vague d'abord), si un joueur est à portée de voix.
+- La ligne du moment (`CatchUp`, chaque ordinateur) : au retour dans la fenêtre après 20 s d'absence, après un
+  dialogue fermé en moins d'une seconde, à la reprise d'une partie.
+- Rien ne se perd : une réplique qui donne une tâche porte une phrase `retenir` (`data/dialogues.json`) ; dite, elle
+  s'inscrit dans `QuestEngine.memo` (envoyé à tous, sauvegardé) : sur l'ordre de mission (« On m'a dit », les trois
+  plus récentes) et au carnet, onglet Mission (« Ce qu'on m'a dit »).
+
 ### 4. Les moments
 
 L'ordre de mission dit les trois choses que le joueur doit comprendre : **c'est pour moi** (à mon nom, mon rôle),
