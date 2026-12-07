@@ -53,6 +53,13 @@ var extra_roles: Array = []  ## rôles cumulés (à 1, 2 ou 3 joueurs, ticket #9
 @export var vest := false  ## gilet orange à bandes
 @export var helmet := false  ## casque de chantier
 
+## L'apparence de la fabrique (`data/apparences.json`, modèle `assets/personnages/<look>.glb`, tickets #313, #314) :
+## "" : celle du rôle, ou de l'habitant (méta « habitant »). Sans modèle, l'ancien personnage à cubes reste visible.
+@export var look := ""
+var rig: PersonRig  ## le squelette du modèle de la fabrique, qui suit les pivots de l'animation (null sans modèle)
+## Les habitants qui empruntent une apparence (Brigitte tient le rôle de la secrétaire, décision du 07/12/2026).
+const LOOK_OF := {"brigitte": "secretaire"}
+
 ## Expression du visage, réglée par set_expression() (aussi avant l'entrée dans l'arbre).
 @export var expression := FaceArt.DEFAULT
 var tumble_time := -1.0  ## temps écoulé dans la chute (-1 : debout) (ticket #30)
@@ -159,6 +166,23 @@ func _ready() -> void:
 	_build_attributes()
 	PersonDetails.stretch_attributes(self)
 	PersonDetails.dress(self)
+	process_priority = 50  # après ceux qui l'animent (joueur, plannings) : le squelette suit la pose de cette image
+	_attach_look.call_deferred()  # (la méta « habitant » est posée juste après l'entrée dans l'arbre)
+
+
+## L'apparence à montrer : celle demandée, sinon celle de l'habitant, sinon celle du rôle.
+func look_id() -> String:
+	if look != "":
+		return look
+	if has_meta("habitant"):
+		var id := str(get_meta("habitant"))
+		return str(LOOK_OF.get(id, id))
+	return role
+
+
+func _attach_look() -> void:
+	if rig == null and is_inside_tree():
+		rig = PersonRig.attach(self, look_id())
 
 
 func _build_face() -> void:
@@ -593,6 +617,8 @@ func mark_anchor() -> Node3D:
 
 ## Main droite (bout du bras droit), dans le repère du monde : là où se tient l'outil.
 func right_hand() -> Transform3D:
+	if rig != null:
+		return rig.right_hand()
 	return elbows[0].global_transform * Transform3D(Basis.IDENTITY, Vector3(0, -0.15 * PersonDetails.ARMS - 0.05, 0.05))
 
 
@@ -642,6 +668,8 @@ func _process(delta: float) -> void:
 	_apply_gesture(delta)
 	_apply_emote(delta)
 	_apply_tumble(delta)
+	if rig != null:
+		rig.update()
 
 
 ## Les sourcils suivent l'expression : froncés en colère, hauts quand on panique, bas quand on dort.

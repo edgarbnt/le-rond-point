@@ -242,6 +242,8 @@ func npc(role: String, pos: Vector3, rot_y: float, body: Color, hair := Color("5
 	var p := PersonModel.new()
 	if extra.has("role"):
 		p.apply_role(extra["role"])
+	if PersonRig.exists(role):  # (le maire du village, quand personne ne le joue : son apparence de la fabrique)
+		p.look = role
 	p.body_color = body
 	p.hair_color = hair
 	p.hair_style = extra.get("hair_style", p.hair_style)

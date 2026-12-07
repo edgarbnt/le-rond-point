@@ -23,6 +23,21 @@
   (`12-personnages-vivants.md` : fluide, élasticité douce, une démarche par caractère, regards, bouche aux syllabes,
   tics très légers jamais en boucle, mains en moufle, pieds posés, chutes burlesques, roue de gestes du joueur).
 
+## 07/12/2026 · Les personnages de la fabrique dans le jeu (tickets #313, #314)
+
+- Les quinze apparences (quatre rôles, les habitants nommés, M. Dubéton, deux conseillers figurants tirés au hasard,
+  graine fixe) sortent de la fabrique des planches avec un squelette simple (`tools/kit/personnages_jeu.py` →
+  `assets/personnages/<id>.glb`) ; `data/apparences.json` remplace `tools/da/apparences.json`.
+- Dans le jeu, `PersonRig` : chaque os suit le pivot que `PersonModel` anime déjà ; marcher, porter, s'asseoir, les
+  gestes, la chute et le réseau ne changent pas ; l'ancien modèle à cubes reste, invisible. La couleur de tenue choisie
+  au salon teint le haut ; Brigitte prend l'apparence de la secrétaire.
+- Retour de l'auteur sur la première capture (« pixelisé ») : la subdivision n'était pas appliquée à l'export (peau à
+  facettes), les couleurs par face faisaient des escaliers (écharpe, bouche), l'allègement écrasait les yeux. Corrigé
+  à la source : lissage appliqué, découpe exacte le long des limites de couleur, plafond de détail par pièce
+  (18 000 à 23 000 triangles par personnage).
+- 462 tests (dont `test_person_rig.gd` : un modèle pour chacun, plus de cubes, la main suit le bras, pieds au sol).
+- En attente : les expressions (#315) ; d'ici là, chacun garde l'expression de son apparence.
+
 ## 07/12/2026 · Interface v2 : le jeu rattrape, rien ne se perd (ticket #336)
 
 - L'aide graduée, comptée par l'hôte et remise à zéro à chaque progrès (même un « 2/5 ») ; elle s'arrête en

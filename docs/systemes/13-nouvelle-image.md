@@ -55,9 +55,9 @@ par le jeu.
 
 ## Comment on fabrique
 
-- **Personnages** : un générateur dans le kit Blender (`tools/kit/personnages.py`), à partir des volumes des
-  maquettes (métaballes), **converti en maillage** et exporté en glTF avec des **os simples** (bassin, buste, tête,
-  bras, avant-bras, jambes) pour l'animation procédurale de Q5b. Un modèle par rôle et par habitant, en données
+- **Personnages** : la fabrique des planches (`tools/da/tete.py`), exportée en glTF par le kit
+  (`tools/kit/personnages_jeu.py`) avec des **os simples** (bassin, buste, tête, bras, avant-bras, jambes) pour
+  l'animation procédurale de Q5b. Un modèle par rôle et par habitant, en données
   (`data/apparences.json` : couleurs, coiffure, nez, ventre, signe).
 - **Matières** : `scripts/core/painted.gd` gagne les matières des personnages (peau, tissu, cheveux), la brique à joints,
   l'ardoise, le pavé ; une seule bibliothèque, réglée en qualité (`05-image.md`).
@@ -84,6 +84,29 @@ par le jeu.
   légèrement tordues, affiches à moitié décollées. Un village habité et entretenu, pas abîmé (ni fissures ni
   rafistolages).
 - **Ordre** : les personnages d'abord (étapes 2 à 4), puis les matières, la mairie et le village, puis la lumière.
+
+### Comment c'est construit (#313, #314)
+
+- **L'export** : `tools/godot.sh kit personnages_jeu` (`tools/kit/personnages_jeu.py`) construit chaque apparence de
+  `data/apparences.json` par la fabrique des planches, en pose de repos et sans objet en main (le jeu pose les objets
+  dans les mains ; les signes portés restent : écharpe, gilet, badge), allège le maillage (6 000 faces pour la tête et
+  ce qui la coiffe, 5 000 pour le corps, environ 18 000 avec les petites pièces), cuit les couleurs lues dans un
+  attribut (bouche, bandes de l'écharpe et du gilet) en une matière par couleur, et exporte
+  `assets/personnages/<id>.glb` avec son squelette : racine, buste, tete, bras, avant_bras, main (sans poids : là où
+  l'on tient un objet), cuisse, tibia, à gauche (g) et à droite (d).
+- **Les poids** : chaque sommet du corps va à l'os dont il est le plus près **en proportion de l'épaisseur du
+  membre** (un sommet du flanc reste au buste même si le bras le frôle), avec un fondu aux articulations ; la tête et
+  tout ce qui la coiffe vont à l'os de la tête d'un bloc ; une petite pièce à part (chaussure, bouton) suit d'un bloc
+  l'os le plus proche de son centre.
+- **Dans le jeu** (`PersonRig`) : `PersonModel` garde ses pivots et toute son animation (marcher, porter, s'asseoir,
+  gestes, chute) ; chaque image, chaque os suit son pivot comme s'il y était attaché (le mouvement du pivot depuis le
+  repos, dans le repère du personnage, s'applique à l'os depuis son repos). L'ancien modèle à cubes reste en place,
+  invisible. L'apparence : celle demandée (`look`), sinon celle de l'habitant (Brigitte : la secrétaire), sinon celle
+  du rôle. La couleur de tenue choisie au salon teint le haut. Les conseillers sans lubie sont des figurants tirés
+  dans un type de la fabrique, graine fixe.
+- **Tests** (`tests/test_person_rig.gd`) : chaque rôle et chaque habitant a son modèle ; plus aucun cube visible ; la
+  main suit le bras levé, du bon côté ; debout, les pieds au sol et la hauteur de la table.
+- **En attente** : les expressions (#315) ; d'ici là, chaque personnage garde l'expression de son apparence.
 
 ## Les étapes (un ticket chacune)
 
