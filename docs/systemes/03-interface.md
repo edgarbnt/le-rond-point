@@ -102,6 +102,11 @@ Retirés de l'écran : le pense-bête, l'éphéméride, le post-it du défi secr
   habitants (elles sont au carnet) ; après un progrès, deux fois sur cinq, il part se promener à 14–22 m et oublie sa
   mission, jusqu'à ce qu'un habitant lui en dise la réplique de rattrapage ou que le repère apparaisse. Le rapport dit
   combien de fois il s'est perdu et a été rattrapé.
+  *La méthode du joueur virtuel* (revue avec l'auteur le 07/12) : une seule façon d'aborder une personne, partout (une
+  place libre d'où on la voit, tourné vers elle, même assise à une table) ; un donateur essayé en vain est réessayé
+  après 90 s ; le hasard du joueur distrait vient de la graine de la partie (`--graine`), séparé de celui du jeu ; le
+  rapport dit, pour le plus long temps mort, la part où **le joueur virtuel** n'avait aucun chemin vers sa cible (ce
+  temps-là vient de l'outil, pas forcément du jeu).
 - Chaque phrase utile d'un dialogue se retrouve sur l'ordre de mission (test sur les données des conversations).
 - L'écran est vide quand on marche sans rien faire après la mise en route (audit d'interface : aucun élément
   visible hors des cas du tableau 5).

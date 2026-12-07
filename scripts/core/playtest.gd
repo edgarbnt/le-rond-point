@@ -72,6 +72,8 @@ func _physics_process(delta: float) -> void:
 	if _t >= max_time:
 		_finish("temps écoulé")
 		return
+	if _unreachable_at != Vector3.INF:
+		_no_path_t += delta
 	if fmod(_t, 10.0) < delta:  # (suivi) où il en est
 		var f := DialogueFocus.current()
 		Log.info("essai", "à %.0f s : en (%.1f ; %.1f), commande %s, figé %s, conversation %s" % [_t, player.global_position.x,
@@ -703,7 +705,11 @@ func _chapter(q: QuestEngine) -> void:
 			_goal = Vector3.INF
 			_patience.reset()
 			return
-		_walk(_goal)
+		var who := _person_at(_goal)
+		if who != null:  # une personne : la même approche partout (une place libre d'où on la voit, tourné vers elle ;
+			_approach(who.global_position, REACH_PERSON, true)  # assise à la table du conseil, la marche droite n'y
+		else:  # arrivait pas : 415 s, joueur distrait, ticket #337)
+			_walk(_goal)
 		return
 	if _near_since < 0.0:
 		_near_since = _t
@@ -1141,6 +1147,17 @@ func _action_with(part: String) -> InteractionAction:
 
 
 ## Arrivé : près de la cible, ou sur la case libre la plus proche d'elle (une table, un comptoir : on ne marche pas dessus).
+## L'habitant qui se tient à cette cible (la carte montre sa place), ou null.
+func _person_at(at: Vector3) -> PersonModel:
+	var village := get_tree().get_first_node_in_group("village") as Village
+	if village == null:
+		return null
+	for npc: PersonModel in village.all_npcs:
+		if npc.is_visible_in_tree() and _flat_between(npc.global_position, at) < 0.8:
+			return npc
+	return null
+
+
 func _arrived() -> bool:
 	if _flat(_goal) <= NEAR_GOAL:
 		return true
@@ -1468,7 +1485,14 @@ func _note_idle() -> void:
 	if idle > _longest_idle:
 		_longest_idle = idle
 		var q := QuestEngine.current()
-		_longest_idle_at = "étape « %s », jusqu'à %.0f s" % [str(q.current_step().get("id", "")) if q != null and not q.is_finished() else "fin", _t]
+		_longest_idle_at = "étape « %s », jusqu'à %.0f s ; dont %.0f s sans chemin pour le joueur virtuel" % [
+			str(q.current_step().get("id", "")) if q != null and not q.is_finished() else "fin", _t, _no_path_t]
+	_no_path_t = 0.0
+
+
+## (le rapport dit qui est en tort, ticket #337) le temps où le joueur virtuel n'avait aucun chemin vers sa cible,
+## depuis le dernier progrès : ce temps-là vient de lui, pas forcément du jeu
+var _no_path_t := 0.0
 
 
 func _key(at: Vector3) -> String:
@@ -1484,6 +1508,7 @@ func _key(at: Vector3) -> String:
 # vérifie que ces filets suffisent : jamais plus de deux minutes sans progrès.
 
 var distracted := false
+var seed_value := 1  ## la graine de la partie (--graine) : le hasard du joueur distrait en vient, séparé de celui du jeu
 const LOST_CHANCE := 0.4  ## après un progrès : il part ailleurs (2 fois sur 5)
 const LOST_REACH: Array[float] = [14.0, 22.0]  ## à quelle distance il part se promener
 var _rng := RandomNumberGenerator.new()
@@ -1516,7 +1541,7 @@ func _skip_talk(focus: DialogueFocus) -> bool:
 func _wander(q: QuestEngine) -> bool:
 	if not _rng_ready:
 		_rng_ready = true
-		_rng.seed = randi()  # (le hasard de la partie : --graine le fixe)
+		_rng.seed = seed_value  # (son hasard à lui, tiré de --graine : les mêmes écarts d'un passage à l'autre)
 	if _progress_t != _seen_progress:
 		var first := _seen_progress < 0.0
 		_seen_progress = _progress_t

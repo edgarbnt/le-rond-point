@@ -1039,6 +1039,7 @@ func _physics_process(delta: float) -> void:
 			_playtest.max_time = float(_args["essai"])
 		_playtest.chapter = _args.has("essai-chapitre")  # tout le chapitre, en suivant la mission (ticket #286)
 		_playtest.distracted = str(_args.get("essai-profil", "")) == "distrait"  # qui ne lit rien (ticket #337)
+		_playtest.seed_value = int(str(_args.get("graine", "1")))
 		add_child(_playtest)
 	if me != null and _args.has("autowalk"):  # « 3 » : pendant 3 s ; « 2+6 » : à partir de 2 s, pendant 6 s
 		var aw := str(_args["autowalk"])
