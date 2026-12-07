@@ -705,7 +705,9 @@ func _chapter(q: QuestEngine) -> void:
 			_goal = Vector3.INF
 			_patience.reset()
 			return
-		var who := _person_at(_goal)
+		# (seulement pour un objectif qui vise des gens : une boîte aux lettres à 35 cm d'une conseillère était prise
+		# pour elle, et il lui parlait au lieu de glisser le projet, CI du 07/12)
+		var who := _person_at(_goal) if _goal_kind in PERSON_GOALS and not _side_titles.has(_goal_label) else null
 		if who != null:  # une personne : la même approche partout (une place libre d'où on la voit, tourné vers elle ;
 			_approach(who.global_position, REACH_PERSON, true)  # assise à la table du conseil, la marche droite n'y
 		else:  # arrivait pas : 415 s, joueur distrait, ticket #337)
@@ -1147,6 +1149,9 @@ func _action_with(part: String) -> InteractionAction:
 
 
 ## Arrivé : près de la cible, ou sur la case libre la plus proche d'elle (une table, un comptoir : on ne marche pas dessus).
+const PERSON_GOALS := ["remettre", "soutien", "budget"]  ## les objectifs dont les cibles sont des habitants
+
+
 ## L'habitant qui se tient à cette cible (la carte montre sa place), ou null.
 func _person_at(at: Vector3) -> PersonModel:
 	var village := get_tree().get_first_node_in_group("village") as Village
