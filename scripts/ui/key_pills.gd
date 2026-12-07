@@ -203,7 +203,8 @@ func _layout(delta: float) -> void:
 		# la feuille ouverte cache le monde ; l'écran de conversation aussi, jusqu'à la fin de son effacement (il couvre
 		# tout l'écran : sans place libre, la pile se posait sur le nom en grand, joueur distrait, ticket #337)
 		var focus := DialogueFocus.current()
-		var reading := (Interface.shown_document() != null or (focus != null and focus.visible)) and not anchor is String
+		var talking := focus != null and focus.visible  # (toutes les piles : celle sous une feuille aussi, 4,5 px, #337)
+		var reading := (Interface.shown_document() != null and not anchor is String) or talking
 		for p: KeyPill in pills:
 			p.visible = at != null and not reading
 		if at == null or reading:

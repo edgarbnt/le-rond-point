@@ -16,6 +16,10 @@
 - La nuit, à l'étape du budget : ceux qui donneraient sont rentrés chez eux ; le repère montrait alors un habitant
   contre le projet, seul dehors. Il mène maintenant aux portes des maisons (on va dormir, ils reviennent demain), et
   l'on peut se coucher dès 19h (avant : 21h, alors que les habitants rentrent de 17h30 à 20h).
+- Le jour, à l'étape du budget, sans donateur dehors : le repère montrait Jean-Pierre, qui ne donne jamais (198 s, et le
+  rapport le dit : 0 s sans chemin, donc le jeu). Il mène maintenant à la fête du village, le cœur de l'étape. Les
+  pastilles se cachent sous l'écran de conversation, même celles d'une feuille. La méthode du joueur virtuel est revue
+  avec l'auteur (une seule approche des personnes, son propre hasard, un rapport qui dit qui est en tort).
 - Résultat : le joueur distrait finit le chapitre (perdu 33 fois, rattrapé 33 fois), au plus 91 s sans progrès,
   0 défaut d'interface ; 460 tests.
 - Décisions de l'auteur pour la suite : la nouvelle image (`13-nouvelle-image.md` : fabrique des planches, habitants
