@@ -136,6 +136,7 @@ func _init() -> void:
 	add_child(gauge_card)
 	key_pills = KeyPills.new()
 	add_child(key_pills)
+	add_child(CatchUp.new())  # le jeu rattrape : la ligne du moment, le repère de 90 s (ticket #336)
 	world_pin = WorldPin.new()  # l'épingle de la carte et du tuto (ticket #274)
 	add_child(world_pin)
 	document_view = DocumentView.new()
@@ -388,7 +389,8 @@ func mission_content() -> Dictionary:
 		when = {"jour": "%s %s" % [_state.weekday_name().capitalize(), ephemeride.day_text + " " + _state.month_name()],
 			"heure": Ambiance.format_hour(_state.hour), "guichet": ephemeride.counter_text}
 	var secret := {"texte": secret_post_it.text, "fait": secret_post_it.done} if secret_post_it._active else {}
-	return MissionOrder.content(objectives, moments, who, when, secret)
+	var heard: Array = quests.memo if quests != null else []
+	return MissionOrder.content(objectives, moments, who, when, secret, heard)
 
 
 func _unhandled_input(event: InputEvent) -> void:

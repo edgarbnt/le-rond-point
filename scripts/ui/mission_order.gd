@@ -25,6 +25,7 @@ const LINE_SIZE := 17
 const NOTE_SIZE := 21
 const STAMP_TIME := 0.35  ## le coup de tampon sur une ligne faite
 const RISE := 26.0  ## pixels : la feuille monte en arrivant
+const HEARD_SHOWN := 3  ## « On m'a dit » : les trois phrases utiles les plus récentes (le carnet les garde toutes)
 
 var held := false  ## la touche est maintenue (et rien ne s'y oppose)
 var data := {}  ## le dernier contenu (voir `content`)
@@ -50,7 +51,9 @@ func _init() -> void:
 ## - `objectives` : ceux de l'étape en cours, [{texte, fait}] (QuestEngine.objectives)
 ## - `moments` : les siens, [{texte, fait}]
 ## - `who` : {prenom, roles: [rôle…]} ; `when` : {jour, heure, guichet} ; `secret` : {texte, fait} ou {}
-static func content(objectives: Array, moments: Array, who: Dictionary, when: Dictionary, secret: Dictionary) -> Dictionary:
+## - `heard` : ce qu'on m'a dit (les phrases utiles des répliques, QuestEngine.memo) ; les trois plus récentes
+static func content(objectives: Array, moments: Array, who: Dictionary, when: Dictionary, secret: Dictionary,
+		heard: Array = []) -> Dictionary:
 	var roles: Array = who.get("roles", [])
 	var names := []
 	for r: String in roles:
@@ -72,6 +75,7 @@ static func content(objectives: Array, moments: Array, who: Dictionary, when: Di
 		"mission": objectives.map(func(o: Dictionary) -> Dictionary: return {"texte": str(o["texte"]), "fait": bool(o["fait"])}),
 		"moments": moments.map(func(o: Dictionary) -> Dictionary: return {"texte": str(o["texte"]), "fait": bool(o["fait"])}),
 		"defi": secret.duplicate(),
+		"entendu": heard.slice(maxi(heard.size() - HEARD_SHOWN, 0)).map(func(t: Variant) -> String: return str(t)),
 	}
 
 
@@ -170,6 +174,13 @@ func _layout(measure: bool, a: float) -> float:
 		y += 8.0
 		for o: Dictionary in moments:
 			y = _line(o, x, y, "★", STAR, measure, a)
+	var heard: Array = data.get("entendu", [])
+	if not heard.is_empty():  # rien ne se perd : la phrase utile d'un dialogue passé trop vite (ticket #336)
+		y += 18.0
+		_text(Fonts.mono_bold(), "ON M'A DIT", Vector2(x, y), 13, Color(INK, 0.8 * a), measure)
+		y += 8.0
+		for t: String in heard:
+			y = _line({"texte": t, "fait": false}, x, y, "»", BLUE_INK, measure, a)
 	var secret: Dictionary = data.get("defi", {})
 	if str(secret.get("texte", "")) != "":
 		y += 22.0

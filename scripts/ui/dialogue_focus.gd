@@ -8,6 +8,7 @@ extends CanvasLayer
 signal closed
 
 var closed_at := -100000  ## (ms) fermeture : un appui juste après ne relance pas une conversation (ticket #277)
+var opened_at := -100000  ## (ms) ouverture : un dialogue fermé presque aussitôt a été passé (le rattrapage, #336)
 const REOPEN_DELAY := 600
 
 const DIM := Color(0.03, 0.03, 0.07, 0.86)
@@ -124,12 +125,19 @@ func _ready() -> void:
 	visible = false
 
 
+## (secondes) combien de temps la dernière conversation est restée ouverte (le rattrapage : passée trop vite ?).
+func open_time() -> float:
+	return (closed_at - opened_at) / 1000.0
+
+
 func is_open() -> bool:
 	return _open and is_instance_valid(speaker)
 
 
 ## Ouvre l'écran sur ce personnage et sa bulle (la bulle du jeu continue de vivre derrière).
 func open(who: Node3D, source: SpeechBubble) -> void:
+	if not _open:
+		opened_at = Time.get_ticks_msec()
 	speaker = who
 	_show_double(who, source.header)
 	bubble.setup(who, source.header, source.text, source.chars_per_second)

@@ -26,7 +26,8 @@
             "type": "evenement",
             "nom": "tract_distribue",
             "nombre": 3
-          }
+          },
+          "rattrapage": "Paraît que le projet de rond-point se glisse dans les boîtes aux lettres. La mienne est verte, au cas où."
         },
         {
           "id": "en_parler",
@@ -37,7 +38,8 @@
             "pnj": "habitant",
             "nombre": 2
           },
-          "reponse": "habitant_projet"
+          "reponse": "habitant_projet",
+          "rattrapage": "Moi, un projet, j'aime qu'on me le donne en main propre. Avec un sourire, de préférence."
         }
       ],
       "indices": [
@@ -56,7 +58,8 @@
           "condition": {
             "type": "soutien",
             "nombre": 5
-          }
+          },
+          "rattrapage": "Pour qu'on vous soutienne, faut venir nous causer. On n'est pas méchants, juste méfiants."
         }
       ],
       "indices": [
@@ -103,14 +106,16 @@
           "condition": {
             "type": "evenement",
             "nom": "convocation_distribuee"
-          }
+          },
+          "rattrapage": "Le conseil municipal, faudrait peut-être le convoquer, non ? Ils ne viendront pas tout seuls."
         },
         {
           "id": "vote",
           "texte": "Poser le projet sur la table du conseil : on vote",
           "condition": {
             "type": "vote"
-          }
+          },
+          "rattrapage": "Les conseillers attendent dans la salle. Posez donc le projet sur leur table, qu'ils votent avant midi."
         }
       ],
       "indices": [
@@ -136,7 +141,8 @@
             "type": "budget",
             "montant": 285000,
             "don": 2500
-          }
+          },
+          "rattrapage": "Un rond-point, ça se paie. Les dossiers de financement, ça se demande à la mairie, paraît-il."
         }
       ],
       "indices": [
@@ -179,7 +185,8 @@
           "condition": {
             "type": "chantier",
             "phase": "baliser"
-          }
+          },
+          "rattrapage": "Les marques orange au carrefour, c'est pour des cônes. Enfin, je crois. C'est ce que dit Dubéton."
         }
       ],
       "indices": [
@@ -212,7 +219,8 @@
           "condition": {
             "type": "chantier",
             "phase": "creuser"
-          }
+          },
+          "rattrapage": "La pelleteuse s'ennuie à côté du carrefour. Les ronds orange, il faut les creuser."
         }
       ],
       "indices": [
@@ -245,7 +253,8 @@
           "condition": {
             "type": "chantier",
             "phase": "bordures"
-          }
+          },
+          "rattrapage": "Les bordures traînent près de la cabane. Elles iraient mieux autour de l'îlot, vous trouvez pas ?"
         }
       ],
       "indices": [
@@ -278,7 +287,8 @@
           "condition": {
             "type": "chantier",
             "phase": "enrobe"
-          }
+          },
+          "rattrapage": "Le rouleau, il faut le passer sur tout l'anneau. Tout. Même les bouts qu'on ne voit pas."
         }
       ],
       "indices": [
@@ -311,7 +321,8 @@
           "condition": {
             "type": "chantier",
             "phase": "centre"
-          }
+          },
+          "rattrapage": "Un rond-point sans fleurs au milieu, c'est un carrefour qui tourne. Les jardinières attendent !"
         }
       ],
       "indices": [
@@ -350,7 +361,8 @@
           "condition": {
             "type": "evenement",
             "nom": "ruban_coupe"
-          }
+          },
+          "rattrapage": "Tout le monde attend devant le rond-point. Il ne reste qu'à couper le ruban !"
         }
       ],
       "indices": [
@@ -364,5 +376,6 @@
         }
       ]
     }
-  ]
+  ],
+  "_rattrapage": "« rattrapage » (ticket #336) : ce que dit un habitant proche quand on n'avance plus depuis 60 s, une fois par objectif."
 }

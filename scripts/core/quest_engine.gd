@@ -13,7 +13,12 @@ signal quest_finished(quest_id: String)
 signal hint_given(text: String)  ## (hôte) la secrétaire générale a donné un indice (ticket #64)
 
 const DIR := "res://data/quetes"
-const HINT_DELAY := 90.0  ## secondes sans progrès avant que la secrétaire générale donne un indice
+## L'aide graduée (docs/systemes/03-interface.md, « Le jeu rattrape », ticket #336) : sans progrès, le jeu aide de plus
+## en plus, doucement ; le compteur repart à chaque progrès et s'arrête en conversation, en cinématique, au tutoriel.
+const TALK_DELAY := 60.0  ## un habitant proche (ou un collègue) parle de l'objectif (sa réplique « rattrapage »)
+const BEACON_DELAY := 90.0  ## un repère dans le monde, sur la cible la plus proche (l'épingle et sa ligne au sol)
+const HINT_DELAY := 120.0  ## l'indice de la secrétaire générale (le plus vague d'abord)
+const TALK_REACH := 9.0  ## (mètres) l'habitant qui parle est à portée de voix d'un joueur
 const HINT_GIVER := "secretaire"
 const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai", "soutien", "vote", "budget",
 	"chantier", "accompagner"]
@@ -40,6 +45,10 @@ var _convinced := {}  ## (hôte) « objectif:PNJ » déjà servis (on ne convain
 var _actor := 0  ## (hôte) le dernier joueur qui a fait avancer la quête (il reçoit les documents donnés)
 var _near_carrier := 0  ## (hôte) le dernier porteur d'un objet compté par « poser » (celui qui l'a posé)
 var targets := {}  ## où se font les objectifs de l'étape (ticket #272) : {objectif: [Vector3…]}, calculé par l'hôte
+var beacon := Vector3.INF  ## (envoyé à tous) le repère de l'aide à 90 s, ou INF ; s'efface au premier progrès
+var memo: Array = []  ## (envoyé à tous) « ce qu'on m'a dit » : les phrases utiles des répliques (« retenir »), ticket #336
+var _help := 0  ## (hôte) le dernier palier d'aide donné depuis le dernier progrès (0 : aucun, 1 : réplique, 2 : repère)
+var _told := {}  ## (hôte) objectif -> sa réplique de rattrapage a déjà été dite (une fois, pas en boucle)
 var _targets_t := 0.0
 var staged := true  ## les actions « cinematique » lancent leur scène ; (tests) sans
 var secondary := false  ## une quête secondaire (ticket #127) : chez l'hôte seulement, menée par SideQuests
@@ -51,7 +60,7 @@ func _init(is_secondary := false) -> void:
 	if secondary:
 		return  # son état est envoyé aux autres par SideQuests
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":quest_id", ":step_index", ":done", ":progress", ":targets"]:
+	for prop in [":quest_id", ":step_index", ":done", ":progress", ":targets", ":beacon", ":memo"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
@@ -238,7 +247,7 @@ func _enter_step(index: int) -> void:
 	done = []
 	progress = {}
 	_step_time = 0.0
-	_stuck = 0.0
+	_progressed()
 	_hint_index = 0
 	_counts = {}
 	if not is_finished():
@@ -266,8 +275,8 @@ func _physics_process(delta: float) -> void:
 	if not _guided():
 		_stuck += delta
 	_update_targets(delta)
-	if not secondary and _stuck >= hint_delay and _hint_index < (current_step().get("indices", []) as Array).size() and _someone_near_giver():
-		give_hint()
+	if not secondary:
+		_help_step()
 	for o: Dictionary in current_step().get("objectifs", []):
 		if done.has(o["id"]):
 			continue
@@ -336,6 +345,7 @@ func _reach(o: Dictionary, n: int) -> void:
 	var needed := int(o["condition"].get("nombre", 1))
 	if needed > 1 and progress.get(o["id"], "") != "%d/%d" % [mini(n, needed), needed]:
 		set_progress(o["id"], "%d/%d" % [mini(n, needed), needed])
+		_progressed()  # (un de plus sur trois, c'est un progrès)
 	if n >= needed:
 		_complete(o["id"])
 
@@ -410,7 +420,7 @@ func _complete(objective_id: String) -> void:
 	if done.has(objective_id):
 		return
 	done = done + [objective_id]  # un nouveau tableau : le synchroniseur voit le changement
-	_stuck = 0.0
+	_progressed()
 	objective_done.emit(objective_id)
 	Log.info("quetes", "Objectif fait : %s" % objective_id)
 	var all_done := true
@@ -693,6 +703,103 @@ func complete_objective(objective_id: String) -> void:
 			_complete(objective_id)
 
 
+# ---------------------------------------------------------------- l'aide graduée (ticket #336)
+
+## Un progrès : le compteur repart, le repère s'efface, l'aide recommence au premier palier.
+func _progressed() -> void:
+	_stuck = 0.0
+	_help = 0
+	if beacon != Vector3.INF:
+		beacon = Vector3.INF
+
+
+## (hôte) Les paliers, dans l'ordre : 60 s une réplique, 90 s un repère, 120 s l'indice de la secrétaire générale.
+## Les délais des paliers suivent `hint_delay` (en proportion : les tests les raccourcissent tous ensemble).
+func _help_step() -> void:
+	var k := hint_delay / HINT_DELAY
+	if _help < 1 and _stuck >= TALK_DELAY * k:
+		_help = 1
+		help_talk()
+	if _help < 2 and _stuck >= BEACON_DELAY * k:
+		_help = 2
+		help_beacon()
+	if _stuck >= hint_delay and _hint_index < (current_step().get("indices", []) as Array).size() and _someone_near_giver():
+		give_hint()
+
+
+## Le premier objectif qui reste à faire dans l'étape (données), ou {}.
+func next_objective() -> Dictionary:
+	for o: Dictionary in current_step().get("objectifs", []):
+		if not done.has(o["id"]):
+			return o
+	return {}
+
+
+## (hôte) Palier 1 : l'habitant le plus proche d'un joueur (à portée de voix) dit la réplique de rattrapage de
+## l'objectif en cours (« rattrapage » dans les données), une fois par objectif.
+func help_talk() -> void:
+	var o := next_objective()
+	var line := str(o.get("rattrapage", ""))
+	if line == "" or _told.has(str(o["id"])):
+		return
+	var near := _nearest_npc_to_player()
+	if near.is_empty():
+		return
+	_told[str(o["id"])] = true
+	Dialogue.say(near[1], line, Dialogue.header_of(str(near[0])))
+	Log.info("quetes", "Rattrapage (60 s) : %s" % line)
+
+
+## (hôte) Palier 2 : un repère sur la cible restante la plus proche d'un joueur (chaque ordinateur le montre).
+func help_beacon() -> void:
+	var best := Vector3.INF
+	var best_d := INF
+	var players := get_tree().get_nodes_in_group("player") if is_inside_tree() else []
+	for id: String in targets:
+		for at: Vector3 in targets[id]:
+			for p: Node in players:
+				var d := (p as Node3D).global_position.distance_to(at)
+				if d < best_d:
+					best_d = d
+					best = at
+			if players.is_empty() and best == Vector3.INF:
+				best = at
+	beacon = best
+	if best != Vector3.INF:
+		Log.info("quetes", "Rattrapage (90 s) : repère en (%.1f ; %.1f)" % [best.x, best.z])
+
+
+## L'habitant du village le plus proche d'un joueur, à portée de voix (ni la secrétaire générale : elle a son palier) :
+## [identifiant, nœud], ou [].
+func _nearest_npc_to_player() -> Array:
+	var village := get_tree().get_first_node_in_group("village") as Village if is_inside_tree() else null
+	if village == null:
+		return []
+	var best: Array = []
+	var best_d := TALK_REACH
+	for p: Node in get_tree().get_nodes_in_group("player"):
+		for id: String in village.npcs:
+			if id == HINT_GIVER:
+				continue
+			var npc := village.npcs[id] as Node3D
+			if npc == null or not npc.is_inside_tree():
+				continue
+			var d := npc.global_position.distance_to((p as Node3D).global_position)
+			if d < best_d:
+				best_d = d
+				best = [id, npc]
+	return best
+
+
+## (hôte) Une phrase utile vient d'être dite (« retenir » d'une réplique) : elle s'inscrit sur l'ordre de mission et au
+## carnet, « Ce qu'on m'a dit » (une fois chacune ; les plus récentes d'abord à l'affichage).
+func remember(text: String) -> void:
+	if text == "" or memo.has(text):
+		return
+	memo = memo + [text]  # (un nouveau tableau : le synchroniseur voit le changement)
+	Log.info("quetes", "Retenu : %s" % text)
+
+
 # ---------------------------------------------------------------- indices (ticket #64)
 
 ## Hôte : la secrétaire générale donne l'indice suivant de l'étape (du plus vague au plus précis).
@@ -723,7 +830,10 @@ func _guided() -> bool:
 	if cs != null and cs.playing != "":
 		return true
 	var tuto := Tutorial.current()
-	return tuto != null and tuto.index >= 0 and tuto.index < tuto.steps.size()
+	if tuto != null and tuto.index >= 0 and tuto.index < tuto.steps.size():
+		return true
+	var talks := Conversations.current()  # en conversation, le compteur s'arrête (ticket #336)
+	return talks != null and not talks.pending.is_empty()
 
 
 ## Un joueur est-il à portée de voix de la secrétaire générale ? (Sans joueur ni village, par exemple en test : oui.)
