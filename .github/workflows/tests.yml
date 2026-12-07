@@ -28,15 +28,19 @@ jobs:
   essai-chapitre:  # (en parallèle des autres tests : la partie entière dure plusieurs minutes)
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        profil: [applique, distrait]  # le joueur appliqué, et celui qui ne lit rien et se perd (ticket #337)
     steps:
       - uses: actions/checkout@v4
         with:
           lfs: true
       - name: Le joueur virtuel joue tout le chapitre (temps morts, bulles non demandées, interface ; ticket #286)
-        run: bash tools/godot.sh essai-chapitre
+        run: PROFIL=${{ matrix.profil }} bash tools/godot.sh essai-chapitre
       - name: Le journal complet de la partie (pour comprendre un échec)
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: essai-chapitre
+          name: essai-chapitre-${{ matrix.profil }}
           path: .tools/essai/chapitre.txt
