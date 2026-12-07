@@ -365,7 +365,9 @@ func talk(peer: int, npc_index: int) -> String:
 	var now_stance := rel.stance(resident) if rel != null and resident != "" and Relations.project_in_progress() else ""
 	# … ou s'il est pour et qu'on récolte les dons : il donne même s'il nous a déjà dit qu'il était pour (ticket #286)
 	var gives := now_stance == "pour" and rel.would_donate(resident)
-	if knows_us and now_stance != "" and (str(_told.get(key0, "")) != now_stance or gives):
+	# (il donne dès la première rencontre : la présentation passait d'abord, le don n'arrivait qu'à la conversation
+	# suivante, et un joueur pressé passait à côté ; joueur distrait, 127 s sans progrès, ticket #337)
+	if now_stance != "" and ((knows_us and str(_told.get(key0, "")) != now_stance) or gives):
 		var remark := rel.project_remark(resident)
 		if remark != "":
 			Dialogue.say(npc, remark, header_of(npc))

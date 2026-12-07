@@ -569,6 +569,7 @@ func _listen() -> void:
 		# une conséquence de ce qu'il vient de faire (« Le rond-point est adopté ! », le merci d'une quête finie) ou un
 		# indice (il piétine : c'est l'aide prévue) : demandé, en somme ; compté à part
 		var answer := q != null and chapter and (b.text == q.last_hint or _t - _hint_t < 10.0 or _t - _progress_t < 8.0
+			or b.text == str(q.next_objective().get("rattrapage", "-"))  # (la réplique de rattrapage : l'aide prévue, #336)
 			or _progress_signature(q) != _progress_key)
 		if not asked and answer:
 			_answers += 1
