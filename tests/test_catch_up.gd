@@ -21,9 +21,9 @@ func _free(quests: Node) -> void:
 	await tree.process_frame
 
 
-## Les paliers au bon moment (délais raccourcis cent fois : 0,6 s, 0,9 s, 1,2 s) : rien avant 60 s ; la réplique à
-## 60 s ; le repère à 90 s, sur une cible restante ; l'indice de la secrétaire générale à 120 s ; un progrès efface le
-## repère et recommence au premier palier.
+## Les paliers au bon moment (délais raccourcis cent fois : 0,6 s, 0,9 s, 1,2 s) : rien avant 60 s ; à 60 s, personne
+## à portée de voix (ici, pas de village) : le repère tout de suite, sur une cible restante (ticket #337) ; l'indice de
+## la secrétaire générale à 120 s ; un progrès efface le repère et recommence au premier palier.
 func test_les_paliers_au_bon_moment() -> String:
 	var quests := _quests()
 	quests.hint_delay = 1.2
@@ -34,13 +34,11 @@ func test_les_paliers_au_bon_moment() -> String:
 	if quests._help != 0 or quests.beacon != Vector3.INF:
 		msg = "rien avant 60 s (palier %d)" % quests._help
 	await tree.create_timer(0.35).timeout  # 0,75 s : après 60 s
-	if msg == "" and quests._help != 1:
-		msg = "à 60 s, la réplique (palier %d)" % quests._help
-	if msg == "" and quests.beacon != Vector3.INF:
-		msg = "pas encore de repère à 60 s"
+	if msg == "" and (quests._help != 2 or quests.beacon != Vector3(3, 0, 4)):
+		msg = "à 60 s, personne pour le dire : le repère sur la cible (palier %d, %s)" % [quests._help, quests.beacon]
 	await tree.create_timer(0.3).timeout  # 1,05 s : après 90 s
 	if msg == "" and (quests._help != 2 or quests.beacon != Vector3(3, 0, 4)):
-		msg = "à 90 s, le repère sur la cible (palier %d, %s)" % [quests._help, quests.beacon]
+		msg = "à 90 s, toujours le repère (palier %d, %s)" % [quests._help, quests.beacon]
 	if msg == "" and quests.last_hint != "":
 		msg = "pas d'indice de la secrétaire avant 120 s"
 	await tree.create_timer(0.3).timeout  # 1,35 s : après 120 s
@@ -51,6 +49,27 @@ func test_les_paliers_au_bon_moment() -> String:
 		await tree.process_frame
 		if quests.beacon != Vector3.INF or quests._help != 0:
 			msg = "un progrès efface le repère et recommence au premier palier"
+	await _free(quests)
+	return msg
+
+
+## Un avancement (une boîte aux lettres servie sur trois) est un progrès : le repère s'efface, l'aide repart de zéro
+## (elle restait au dernier palier : le joueur distrait, perdu 600 s, ticket #337).
+func test_un_avancement_relance_l_aide() -> String:
+	var quests := _quests()
+	quests.hint_delay = 1.2
+	quests.start_data("essai", Essai.charger("essai"))
+	quests.targets = {"x": [Vector3(3, 0, 4)]}
+	var msg := ""
+	await tree.create_timer(1.0).timeout  # après 90 s : le repère
+	if quests.beacon == Vector3.INF:
+		msg = "la scène : un repère après 90 s"
+	quests.set_progress("x", "1/3")
+	if msg == "" and (quests.beacon != Vector3.INF or quests._help != 0 or quests._stuck > 0.01):
+		msg = "« 1/3 » : le repère s'efface et l'aide repart (palier %d, %s)" % [quests._help, quests.beacon]
+	await tree.create_timer(0.75).timeout  # de nouveau 60 s sans rien : l'aide revient (le palier ; la cible posée à la
+	if msg == "" and quests._help < 1:  # main a pu être recalculée entre-temps)
+		msg = "après l'avancement, l'aide revient (palier %d)" % quests._help
 	await _free(quests)
 	return msg
 

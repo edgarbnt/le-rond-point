@@ -344,8 +344,7 @@ func supporters_count(threshold := Relations.SUPPORT) -> int:
 func _reach(o: Dictionary, n: int) -> void:
 	var needed := int(o["condition"].get("nombre", 1))
 	if needed > 1 and progress.get(o["id"], "") != "%d/%d" % [mini(n, needed), needed]:
-		set_progress(o["id"], "%d/%d" % [mini(n, needed), needed])
-		_progressed()  # (un de plus sur trois, c'est un progrès)
+		set_progress(o["id"], "%d/%d" % [mini(n, needed), needed])  # (un de plus sur trois : un progrès)
 	if n >= needed:
 		_complete(o["id"])
 
@@ -687,7 +686,12 @@ func sent_objective(doc: Prop) -> Dictionary:
 
 
 ## Hôte : l'avancement affiché d'un objectif (« 3/7 » ; "" pour l'effacer).
+## Un avancement nouveau (« 2/3 », un don, une tranche du chantier) est un progrès : l'aide graduée repart de zéro
+## (seul le « 1/3 » des conditions d'état le disait : une boîte aux lettres servie laissait l'aide au dernier palier,
+## le joueur distrait est resté perdu 600 s, ticket #337).
 func set_progress(objective_id: String, text: String) -> void:
+	if text != "" and str(progress.get(objective_id, "")) != text:
+		_progressed()
 	var copy := progress.duplicate()  # un nouveau dictionnaire : le synchroniseur voit le changement
 	if text == "":
 		copy.erase(objective_id)
@@ -719,7 +723,9 @@ func _help_step() -> void:
 	var k := hint_delay / HINT_DELAY
 	if _help < 1 and _stuck >= TALK_DELAY * k:
 		_help = 1
-		help_talk()
+		if not help_talk():  # personne à portée de voix (ou déjà dit) : le repère tout de suite, sans attendre 30 s
+			_help = 2  # de plus (le joueur distrait, parti seul au bout du village : 157 s sans progrès, ticket #337)
+			help_beacon()
 	if _help < 2 and _stuck >= BEACON_DELAY * k:
 		_help = 2
 		help_beacon()
@@ -736,18 +742,19 @@ func next_objective() -> Dictionary:
 
 
 ## (hôte) Palier 1 : l'habitant le plus proche d'un joueur (à portée de voix) dit la réplique de rattrapage de
-## l'objectif en cours (« rattrapage » dans les données), une fois par objectif.
-func help_talk() -> void:
+## l'objectif en cours (« rattrapage » dans les données), une fois par objectif. Vrai s'il l'a dite.
+func help_talk() -> bool:
 	var o := next_objective()
 	var line := str(o.get("rattrapage", ""))
 	if line == "" or _told.has(str(o["id"])):
-		return
+		return false
 	var near := _nearest_npc_to_player()
 	if near.is_empty():
-		return
+		return false
 	_told[str(o["id"])] = true
 	Dialogue.say(near[1], line, Dialogue.header_of(str(near[0])))
 	Log.info("quetes", "Rattrapage (60 s) : %s" % line)
+	return true
 
 
 ## (hôte) Palier 2 : un repère sur la cible restante la plus proche d'un joueur (chaque ordinateur le montre).
