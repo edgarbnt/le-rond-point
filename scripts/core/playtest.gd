@@ -113,11 +113,17 @@ func _think() -> void:
 	var focus := DialogueFocus.current()
 	if focus != null and focus.is_open():  # en conversation : lire, puis répondre (la première réponse)
 		_walk(Vector3.INF)
+		if distracted and _skip_talk(focus):
+			return
 		if focus.choices_ready():
 			_press_key(KEY_1)
 		else:
 			_press("interact")
 		return
+	if _skipping_tuto and (tuto == null or not tuto.active()):  # le tuto passé : il lâche Échap
+		_send("ui_cancel", false, true)
+		_skipping_tuto = false
+		Log.info("essai", "Il a passé la fin du tuto (Échap maintenu) à %.0f s" % _t)
 	var end := str(step.get("fin", "")) if not step.is_empty() else ""  # (après le tuto : la mission, plus bas)
 	if _reading_order and end != "mission":  # la feuille relue : il lâche A
 		_send("mission", false, true)
@@ -150,6 +156,11 @@ func _think() -> void:
 				_reading_order = true
 		"carnet":
 			_walk(Vector3.INF)
+			if distracted:  # il n'ouvre jamais le carnet : il passe la fin du tuto (Échap maintenu, comme un joueur pressé)
+				if not _skipping_tuto:
+					_send("ui_cancel", true, false)
+					_skipping_tuto = true
+				return
 			_press("carnet")
 			_close_notebook_at = _t + 3.0  # il le lit, puis le referme
 		_:
@@ -564,6 +575,8 @@ func _listen() -> void:
 		elif not asked:
 			_unasked += 1
 			Log.info("essai", "Entendu sans rien demander à %.0f s : %s" % [_t, b.text.left(60)])
+		if distracted and _lost and q != null and b.text == str(q.next_objective().get("rattrapage", "-")):
+			_found("un habitant lui rappelle ce qu'il faisait")
 		_texts[b.text] = int(_texts.get(b.text, 0)) + 1
 		if int(_texts[b.text]) == 2:
 			_repeats += 1
@@ -582,7 +595,8 @@ func _finish(why: String) -> void:
 		# 50 s) ; le seuil : une toutes les 3 minutes en moyenne
 		var allowed := int(_t / 180.0)
 		var ok := _longest_idle <= IDLE_LIMIT and _unasked <= allowed and _ui_defects == 0 and q != null and q.is_finished()
-		Log.info("essai", "RAPPORT_CHAPITRE %s · étape atteinte : %s · étapes du rond-point : %s · plus long temps sans progrès : %.0f s (%s) · bulles non demandées : %d (au plus %d ; plus %d en réponse à un progrès ou indices) · défauts d'interface : %d" %
+		Log.info("essai", ("RAPPORT_CHAPITRE %s · profil " + ("distrait (perdu %d fois, rattrapé %d)" % [_lost_count,
+			_found_count] if distracted else "appliqué") + " · étape atteinte : %s · étapes du rond-point : %s · plus long temps sans progrès : %.0f s (%s) · bulles non demandées : %d (au plus %d ; plus %d en réponse à un progrès ou indices) · défauts d'interface : %d") %
 			["OK" if ok else "ÉCHEC", reached, ", ".join(_chapter_steps), _longest_idle, _longest_idle_at, _unasked, allowed,
 			_answers, _ui_defects])
 	Log.info("essai", "RAPPORT_ESSAI fin (%s) à %.0f s · étapes : %s · bloqué %d fois · défauts d'interface : %d · bulles non demandées : %d · phrases répétées : %d" %
@@ -650,6 +664,8 @@ func _chapter(q: QuestEngine) -> void:
 	_track_progress(q)
 	if _t - _progress_t > GIVE_UP_IDLE:
 		_finish("plus rien n'avance depuis %.0f s" % GIVE_UP_IDLE)
+		return
+	if distracted and _wander(q):
 		return
 	if q.donation() > 0 and _collect_donations():
 		return
@@ -1133,7 +1149,7 @@ func _arrived() -> bool:
 ## Les cibles de la carte : celles des quêtes des habitants découvertes, puis celles de la mission.
 func _goals(q: QuestEngine) -> Array:
 	var side: Array = []
-	var sq := SideQuests.current()
+	var sq := SideQuests.current() if not distracted else null  # (distrait : les quêtes des habitants sont au carnet)
 	if sq != null:
 		for qid: String in sq.targets:
 			var entry: Dictionary = sq.targets[qid]
@@ -1453,3 +1469,92 @@ func _note_idle() -> void:
 
 func _key(at: Vector3) -> String:
 	return "%.1f;%.1f" % [at.x, at.z]
+
+
+# ---------------------------------------------------------------- le joueur distrait (ticket #337)
+# Le profil « distrait » (--essai-profil=distrait) : le joueur qui ne lit rien. Il quitte chaque conversation la
+# première fois (Échap) et n'écoute la suite qu'au deuxième passage ; il n'ouvre jamais le carnet (à l'étape du carnet,
+# il passe la fin du tuto) et ne voit donc pas les quêtes des habitants ; après un progrès, il part parfois dans la
+# mauvaise direction et oublie ce qu'il faisait, jusqu'à ce que le jeu le rattrape : un habitant lui rappelle
+# l'objectif (60 s), un repère apparaît sur la cible (90 s) (docs/systemes/03-interface.md, rattrapage). L'essai
+# vérifie que ces filets suffisent : jamais plus de deux minutes sans progrès.
+
+var distracted := false
+const LOST_CHANCE := 0.4  ## après un progrès : il part ailleurs (2 fois sur 5)
+const LOST_REACH: Array[float] = [14.0, 22.0]  ## à quelle distance il part se promener
+var _rng := RandomNumberGenerator.new()
+var _rng_ready := false
+var _skipping_tuto := false
+var _lost := false
+var _lost_to := Vector3.INF
+var _lost_since := 0.0
+var _lost_count := 0
+var _found_count := 0
+var _seen_progress := -1.0
+var _skipped_talk := {}  ## à qui il a déjà fermé la conversation au nez (la deuxième fois, il écoute)
+
+
+## En conversation : la première fois avec quelqu'un, il part sans lire (Échap). Vrai s'il a fait quelque chose.
+func _skip_talk(focus: DialogueFocus) -> bool:
+	var who := focus.speaker
+	if who == null or _skipped_talk.has(who) or focus.choices_ready():
+		return false
+	if _t - _last_press < PRESS_GAP:
+		return true
+	_last_press = _t
+	_skipped_talk[who] = true
+	_send("ui_cancel", true, true)
+	Log.info("essai", "Il quitte la conversation sans lire à %.0f s" % _t)
+	return true
+
+
+## Vrai tant qu'il se promène ailleurs (il ne fait rien d'autre).
+func _wander(q: QuestEngine) -> bool:
+	if not _rng_ready:
+		_rng_ready = true
+		_rng.seed = randi()  # (le hasard de la partie : --graine le fixe)
+	if _progress_t != _seen_progress:
+		var first := _seen_progress < 0.0
+		_seen_progress = _progress_t
+		if not first and not _lost and _rng.randf() < LOST_CHANCE:
+			_lost = true
+			_lost_count += 1
+			_lost_since = _t
+			_lost_to = _stray_point()
+			Log.info("essai", "Distrait à %.0f s : il part vers (%.1f ; %.1f) et oublie ce qu'il faisait" % [_t, _lost_to.x,
+				_lost_to.z])
+	if not _lost:
+		return false
+	if q.beacon != Vector3.INF:  # le repère sur la cible : il le voit, il y va (il s'efface au premier progrès)
+		_found("le repère de la cible")
+		return false
+	if _flat(_lost_to) < 1.5 or _t - _lost_since > 30.0:  # arrivé (ou coincé) : il repart ailleurs, au hasard
+		_lost_to = _stray_point()
+		_lost_since = _t
+	_walk(_lost_to)
+	return true
+
+
+func _found(why: String) -> void:
+	_lost = false
+	_found_count += 1
+	_goal = Vector3.INF
+	Log.info("essai", "Rattrapé à %.0f s (%.0f s sans progrès) : %s" % [_t, _t - _progress_t, why])
+
+
+## Un point libre et atteignable, à 14–22 m d'ici, dans une direction au hasard.
+func _stray_point() -> Vector3:
+	var here := player.global_position
+	for i in 24:
+		var a := _rng.randf() * TAU
+		var r := _rng.randf_range(LOST_REACH[0], LOST_REACH[1])
+		var c := here + Vector3(cos(a), 0.0, sin(a)) * r
+		c.y = here.y
+		if _nav == null:
+			return c
+		if not _nav.is_free(c):
+			continue
+		var route := _nav.path(here, c)
+		if not route.is_empty() and Vector2(route.back().x - c.x, route.back().z - c.z).length() < 0.6:
+			return c
+	return here

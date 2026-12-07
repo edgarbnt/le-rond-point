@@ -272,10 +272,11 @@ case "$cmd" in
     # le joueur virtuel joue tout le chapitre sans écran, en suivant la mission comme un joueur (ticket #286) ;
     # rapport : durée des étapes, plus long temps sans progrès (seuil 120 s), bulles non demandées, défauts d'interface ;
     # le hasard est fixé (GRAINE=1 par défaut) : la CI rejoue la même partie ; GRAINE=7 tools/godot.sh essai-chapitre
+    # PROFIL=distrait : le joueur qui ne lit rien, n'ouvre pas le carnet et se perd (ticket #337)
     ensure; import
     out="$ROOT/.tools/essai"; mkdir -p "$out"
     timeout 3000 "$BIN" --headless --fixed-fps 60 --path "$ROOT" -- --solo --tutoriel --ecran-neuf --essai="${1:-3600}" --essai-chapitre \
-      --graine="${GRAINE:-1}" >"$out/chapitre.txt" 2>&1 &
+      --graine="${GRAINE:-1}" --essai-profil="${PROFIL:-applique}" >"$out/chapitre.txt" 2>&1 &
     pid=$!
     # un script qui ne se charge pas : le jeu attendrait sans rien faire jusqu'à la limite ; on arrête tout de suite
     while kill -0 "$pid" 2>/dev/null; do

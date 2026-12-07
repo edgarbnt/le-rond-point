@@ -183,8 +183,13 @@ func _layout(delta: float) -> void:
 	var gesture := Gestures.current()
 	if gesture != null and gesture.on_screen():
 		placed.append_array(gesture.screen_shapes())
+	# ce qu'une pile ne recouvre jamais, même quand l'écran est plein : les bulles, la carte d'un geste, les autres piles
+	# (la carte du tuto et l'écran de conversation qui s'efface prenaient toute la place : la pile revenait à sa place
+	# voulue, sur la bulle d'à côté ; joueur distrait, ticket #337)
+	var hard: Array[Rect2] = placed.duplicate()
 	if is_inside_tree():  # les bulles et tout le reste de l'interface (la ligne du moment…) : les pastilles s'en écartent
 		placed.append_array(UiAudit.others(get_viewport(), self))
+		hard.append_array(UiAudit.bubbles(get_viewport()))
 	var order := groups.keys()
 	order.sort_custom(func(a: Variant, b: Variant) -> bool:  # les cibles d'abord : le personnage s'écarte d'elles
 		return _rank(a) < _rank(b))
@@ -222,11 +227,13 @@ func _layout(delta: float) -> void:
 			box = Rect2(point.x, point.y - h / 2.0, w, h)
 		else:
 			box = Rect2(point.x - w / 2.0, point.y - h, w, h)
-		var room: Array[Rect2] = []  # (une pastille qui arrive glisse de SLIDE : la marge le prévoit, CI du 07/12)
-		for r in placed:
-			room.append(r.grow(SLIDE.length()))
-		box.position = free_spot(box, room, Rect2(Vector2(MARGIN, MARGIN), screen - Vector2(MARGIN, MARGIN) * 2.0))
+		var area := Rect2(Vector2(MARGIN, MARGIN), screen - Vector2(MARGIN, MARGIN) * 2.0)
+		var spot: Variant = free_place(box, _grown(placed), area)
+		if spot == null:  # l'écran est plein : au moins ni sur une bulle ni sur une autre pile
+			spot = free_place(box, _grown(hard), area)
+		box.position = spot if spot != null else box.position.clamp(area.position, area.end - box.size)
 		placed.append(box)
+		hard.append(box)
 		var key := str(k)
 		var target_pos := box.position
 		var cur: Vector2 = _stacks.get(key, target_pos)
@@ -238,6 +245,7 @@ func _layout(delta: float) -> void:
 			cur = target_pos  # la cible a sauté (on s'est retourné) : la pile ne traverse pas l'écran
 		_stacks[key] = cur
 		placed.append(Rect2(cur, box.size))  # (là où elle est dessinée, pendant qu'elle glisse : les suivantes l'évitent)
+		hard.append(Rect2(cur, box.size))
 		var y := cur.y
 		var x := cur.x
 		for p: KeyPill in pills:
@@ -253,6 +261,12 @@ func _layout(delta: float) -> void:
 ## On essaie la place voulue, puis dessous, dessus, à droite et à gauche de chaque obstacle (et de leurs coins) ; la
 ## plus proche gagne. Sans place libre (un écran plein), la place voulue, ramenée dans l'écran. (Pur : testé.)
 static func free_spot(box: Rect2, taken: Array[Rect2], area: Rect2) -> Vector2:
+	var p: Variant = free_place(box, taken, area)
+	return p if p != null else box.position.clamp(area.position, area.end - box.size)
+
+
+## Comme `free_spot`, mais null quand aucune place n'est libre.
+static func free_place(box: Rect2, taken: Array[Rect2], area: Rect2) -> Variant:
 	var want := box.position.clamp(area.position, area.end - box.size)
 	var candidates: Array[Vector2] = [want]
 	for r in taken:
@@ -261,7 +275,7 @@ static func free_spot(box: Rect2, taken: Array[Rect2], area: Rect2) -> Vector2:
 		for x: float in xs:
 			for y: float in ys:
 				candidates.append(Vector2(x, y))
-	var best := want
+	var best: Variant = null
 	var best_d := INF
 	for c in candidates:
 		var p := c.clamp(area.position, area.end - box.size)
@@ -275,6 +289,14 @@ static func free_spot(box: Rect2, taken: Array[Rect2], area: Rect2) -> Vector2:
 			best_d = p.distance_squared_to(want)
 			best = p
 	return best
+
+
+## La marge de glissement : une pastille qui arrive glisse de SLIDE (CI du 07/12).
+static func _grown(rects: Array[Rect2]) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for r in rects:
+		out.append(r.grow(SLIDE.length()))
+	return out
 
 
 func _rank(k: Variant) -> int:

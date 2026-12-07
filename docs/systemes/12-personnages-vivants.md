@@ -9,9 +9,42 @@
 **Chaque personnage a du poids, une humeur et une occupation.** Il bouge comme un corps (élan, rebond), son visage dit
 ce qu'il ressent, il fait quelque chose quand on ne lui parle pas, et il réagit aux bêtises avec une conséquence drôle.
 
+## Le style d'animation (décisions de l'auteur, 07/12/2026)
+
+L'animation fait une grande part de la qualité du rendu. Le style retenu :
+
+- **Fluide, 60 i/s** (pas de stop-motion), avec une **élasticité douce** : le corps s'écrase un peu à l'arrêt et à la
+  réception, le ventre suit avec un temps de retard, la tête fait un petit rebond ; jamais de déformation cartoon.
+- **Une démarche par caractère**, en données (`data/habitants.json`) : Gérard traîne un peu les pieds, Kévin
+  sautille, Calculo marche raide et pressé, Monique trottine, Dubéton roule des épaules, Jean-Pierre bombe le torse.
+  On reconnaît quelqu'un de loin à sa silhouette.
+- **Réactif d'abord** : le personnage du joueur répond à la touche dans l'image même ; l'animation habille (le buste
+  part en avance, rebond à l'arrêt) mais ne retarde jamais le contrôle, sauf pendant une petite scène qu'il a choisie.
+- **Les regards** : à moins de 5 m, un habitant suit le joueur des yeux, puis tourne la tête s'il reste ; il revient
+  à son occupation quand on s'éloigne ; son regard dit son humeur envers nous (sourire, sourcil froncé, regard
+  détourné).
+- **La bouche suit les syllabes** du texte qui s'écrit (voyelles ouvertes, consonnes fermées), la moustache à un
+  tiers du mouvement ; un petit babillage sonore propre à chaque voix.
+- **Jamais figé** : respiration (le buste se soulève) et clignements au hasard, jamais en même temps que les voisins.
+- **Les tics de caractère, très légers** : rares, à intervalles irréguliers (30 à 90 s), jamais le même deux fois de
+  suite, plusieurs variantes par habitant et une ampleur qui change un peu à chaque fois. **On ne doit jamais voir la
+  boucle**, même en restant un moment à côté (Gérard regarde sa montre, Calculo ajuste ses lunettes, Monique lisse sa
+  jupe, Kévin regarde son téléphone, Dubéton remonte son pantalon).
+- **Mouvement secondaire** : cheveux et mèches, pans de tissu (écharpe du maire, cravate, tablier) et gros ventres
+  suivent avec un temps de retard et rebondissent à l'arrêt. Les objets portés n'en ont pas.
+- **Mains en moufle avec un pouce** : elles se ferment sur un objet, pointent, saluent.
+- **Pieds posés** : chaque pied se pose vraiment sur la marche ou le trottoir (le bassin descend, la jambe se plie) ;
+  aucun pied ne glisse au sol à l'arrêt.
+- **Chutes en burlesque contrôlé** : chute animée (on vacille, on tombe sur les fesses, petit rebond), relevé en deux
+  temps, on s'époussette, regard noir ; jamais de poupée de chiffon.
+- **Les gestes du joueur** (mécanique ajoutée par l'auteur) : une roue de 4 à 6 gestes (saluer, applaudir, hausser
+  les épaules, montrer du doigt…) ; les habitants proches y réagissent (on salue, il salue ; on applaudit au conseil,
+  les autres suivent). En coop, on se parle sans mots.
+
 ## Le mouvement (#296)
 
-Animation **procédurale** (pas de squelette importé : les volumes du kit restent), réglée dans une seule table.
+Animation **procédurale**, jouée sur les os simples des modèles de la fabrique (`13-nouvelle-image.md` : bassin,
+buste, tête, bras, avant-bras, jambes), sans animations importées, réglée dans une seule table.
 
 | Moment | Ce qu'on voit |
 |---|---|
@@ -23,8 +56,8 @@ Animation **procédurale** (pas de squelette importé : les volumes du kit reste
 
 ## Les visages (#297)
 
-Les visages peints (`FaceArt`) ont des expressions en données : **neutre, content, surpris, fâché, ennuyé,
-ébloui**. Un événement choisit l'expression et sa durée ; on revient doucement à l'humeur du moment
+Les visages en volume de la fabrique ont des expressions en données : **neutre, content, étonné, fâché, endormi,
+gêné, méfiant** (#315), plus **ennuyé** et **ébloui**. Un événement choisit l'expression et sa durée ; on revient doucement à l'humeur du moment
 (`Relations` : un habitant fâché garde un sourcil froncé).
 
 ## Les occupations (#298)

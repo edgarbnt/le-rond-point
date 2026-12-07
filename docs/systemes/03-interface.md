@@ -61,7 +61,8 @@ que fait le joueur ; une aide déjà vue ne revient pas avant le palier suivant.
 au premier palier. Les paliers ne concernent que la mission (la quête principale) : une quête facultative ne laisse
 personne « perdu ».
 - 60 s : l'habitant le plus proche d'un joueur (à portée de voix, pas la secrétaire générale) dit la réplique
-  `rattrapage` de l'objectif en cours (`data/quetes/rond_point.json`), une fois par objectif.
+  `rattrapage` de l'objectif en cours (`data/quetes/rond_point.json`), une fois par objectif. Personne à portée de
+  voix (ou la réplique déjà dite) : le repère vient tout de suite, sans attendre 90 s (#337).
 - 90 s : `QuestEngine.beacon`, envoyé à tous, sur la cible restante la plus proche d'un joueur ; chaque ordinateur
   le montre avec l'épingle (sa flèche au bord de l'écran, sa ligne au sol) ; il s'efface au premier progrès.
 - 120 s : l'indice de la secrétaire générale (le plus vague d'abord), si un joueur est à portée de voix.
@@ -95,6 +96,12 @@ Retirés de l'écran : le pense-bête, l'éphéméride, le post-it du défi secr
 - **Le joueur distrait** : le joueur virtuel passe tous les dialogues d'un coup, n'ouvre jamais le carnet et part
   parfois dans la mauvaise direction. Il finit le chapitre **sans jamais plus de 120 s sans progrès**, seulement grâce
   aux filets (en CI, à côté de l'essai du chapitre).
+  *Comment c'est construit (#337)* : `PROFIL=distrait tools/godot.sh essai-chapitre` (`Playtest.distracted`, en CI
+  à côté de l'essai appliqué, en parallèle). Il quitte chaque conversation la première fois (Échap) et n'écoute qu'au
+  deuxième passage ; à l'étape du carnet, il passe la fin du tuto (Échap maintenu) ; il ignore les quêtes des
+  habitants (elles sont au carnet) ; après un progrès, deux fois sur cinq, il part se promener à 14–22 m et oublie sa
+  mission, jusqu'à ce qu'un habitant lui en dise la réplique de rattrapage ou que le repère apparaisse. Le rapport dit
+  combien de fois il s'est perdu et a été rattrapé.
 - Chaque phrase utile d'un dialogue se retrouve sur l'ordre de mission (test sur les données des conversations).
 - L'écran est vide quand on marche sans rien faire après la mise en route (audit d'interface : aucun élément
   visible hors des cas du tableau 5).

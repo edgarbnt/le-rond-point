@@ -3,6 +3,23 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 07/12/2026 · Interface v2 : le joueur distrait (ticket #337)
+
+- Un second profil du joueur virtuel, « distrait » (`PROFIL=distrait tools/godot.sh essai-chapitre`) : il quitte
+  chaque conversation sans lire la première fois, n'ouvre jamais le carnet (il passe la fin du tuto), ignore les
+  quêtes des habitants et, après un progrès, part parfois se promener en oubliant sa mission ; seuls les filets du
+  rattrapage (#336) le remettent sur le chemin. En CI, à côté de l'essai appliqué (les deux en parallèle).
+- Ce qu'il a révélé, corrigé : un avancement (« 1/3 » d'un évènement, un don, une tranche du chantier) n'était pas
+  un progrès pour l'aide, qui restait au dernier palier (perdu 600 s) ; personne à portée de voix à 60 s : le repère
+  vient tout de suite ; une pastille pouvait se poser sur une bulle quand l'écran était plein (carte du tuto, écran de
+  conversation qui s'efface) : elle cède toujours aux bulles.
+- Résultat : le joueur distrait finit le chapitre (perdu 33 fois, rattrapé 33 fois), au plus 91 s sans progrès,
+  0 défaut d'interface ; 460 tests.
+- Décisions de l'auteur pour la suite : la nouvelle image (`13-nouvelle-image.md` : fabrique des planches, habitants
+  dessinés un à un, sept expressions, bâtiments « vécus » chaleureux, personnages d'abord) et le style d'animation
+  (`12-personnages-vivants.md` : fluide, élasticité douce, une démarche par caractère, regards, bouche aux syllabes,
+  tics très légers jamais en boucle, mains en moufle, pieds posés, chutes burlesques, roue de gestes du joueur).
+
 ## 07/12/2026 · Interface v2 : le jeu rattrape, rien ne se perd (ticket #336)
 
 - L'aide graduée, comptée par l'hôte et remise à zéro à chaque progrès (même un « 2/5 ») ; elle s'arrête en
