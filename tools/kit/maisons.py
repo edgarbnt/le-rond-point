@@ -8,14 +8,16 @@ from kit import *
 H = 2.3
 D = 2.7
 # [largeur (avant × 1,35), couleur des murs, volets, côté de la cheminée, détails]
+# (ticket #316 : les murs en brique du Nord, chacun sa nuance ; les toits en tuile ou en ardoise, `Matters`)
 HOUSES = [
-    (2.6 * 1.35, "f3e2c4", SHUTTERS[0], 1, {"oeil": True, "pots": True}),
-    (2.4 * 1.35, "e8d6e6", SHUTTERS[1], -1, {"appentis": 1, "banc": True, "porte": SHUTTERS[1]}),
-    (2.8 * 1.35, "dfe8d0", SHUTTERS[2], 1, {"oeil": True, "pots": True, "fenetres": 3}),
-    (2.4 * 1.35, "f5ead4", SHUTTERS[3], -1, {"banc": True, "porte": SHUTTERS[0]}),
-    (2.4 * 1.35, "d8e2ec", SHUTTERS[0], 1, {"appentis": -1, "pots": True}),
-    (2.6 * 1.35, "f3e2c4", SHUTTERS[2], -1, {"oeil": True, "banc": True}),
+    (2.6 * 1.35, "a85a40:brique", SHUTTERS[0], 1, {"oeil": True, "pots": True, "toit": "tuile"}),
+    (2.4 * 1.35, "9a4e3a:brique", SHUTTERS[1], -1, {"appentis": 1, "banc": True, "porte": SHUTTERS[1], "toit": "ardoise"}),
+    (2.8 * 1.35, "b0644a:brique", SHUTTERS[2], 1, {"oeil": True, "pots": True, "fenetres": 3, "toit": "tuile"}),
+    (2.4 * 1.35, "a05038:brique", SHUTTERS[3], -1, {"banc": True, "porte": SHUTTERS[0], "toit": "ardoise"}),
+    (2.4 * 1.35, "ac5c44:brique", SHUTTERS[0], 1, {"appentis": -1, "pots": True, "toit": "tuile"}),
+    (2.6 * 1.35, "984c36:brique", SHUTTERS[2], -1, {"oeil": True, "banc": True, "toit": "ardoise"}),
 ]
+TOITS = {"tuile": ("b4603f:tuile", "a35537:tuile"), "ardoise": ("4f5a66:ardoise", "434d58:ardoise")}
 
 
 def house(W, wall, shutter, chim, opt):
@@ -23,7 +25,8 @@ def house(W, wall, shutter, chim, opt):
     box((W, D, H), (0, 0, H / 2), wall, 0.05)
     corner_stones(W, D, H)
     box((W + 0.1, D + 0.1, 0.12), (0, 0, H - 0.06), STONE, 0.03)  # la corniche
-    gable_roof(W, D, H)
+    tiles, tiles_d = TOITS[opt.get("toit", "tuile")]
+    gable_roof(W, D, H, wall=wall, tiles=tiles, tiles_d=tiles_d)
     chimney(chim * W * 0.27, 0.35, H + 0.3, 1.25)
     fy = -D / 2
     door(0, fy, -1, opt.get("porte", WOOD_D))

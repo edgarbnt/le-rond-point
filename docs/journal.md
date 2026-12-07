@@ -3,6 +3,13 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 07/12/2026 · Les matières de la nouvelle image (ticket #316)
+
+- `Matters` : peau, tissu, cheveux, lisse, brique, ardoise, tuile, pavé, générées par le code et réglées par la qualité
+  (« bas » : ni relief ni translucidité). Les personnages les prennent (d'après les noms de la fabrique) ; le kit peut
+  nommer la matière d'une couleur (`"a0533c:brique"`) : les six maisons passent en brique, toits en tuile ou en ardoise.
+- Captures regardées : une façade de près (brique, joints, ardoise), le maire (peau translucide).
+
 ## 07/12/2026 · Les neuf visages (ticket #315)
 
 - Chaque personnage porte ses neuf visages (neutre, content, fâché, étonné, endormi, gêné, méfiant, ennuyé, ébloui ;
