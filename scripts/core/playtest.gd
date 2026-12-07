@@ -696,6 +696,11 @@ func _chapter(q: QuestEngine) -> void:
 	if _goal_kind in ["vote", "poser"] and _holds_step_document(q) and _top_is_step_document():
 		_lay_on_goal()  # (le projet sur la table du conseil : il se coinçait derrière les conseillers, essai du 03/12)
 		return
+	# le document de l'étape d'abord, s'il en faut un (il marchait vers le centre de la table du conseil sans le projet,
+	# et sa patience l'y faisait insister deux fois 40 s : 158 s, joueur distrait, CI du 07/12)
+	if not _side_titles.has(_goal_label) and not _arrived() and _needs_document(q) and not _holds_step_document(q) \
+			and _fetch_step_document(q):
+		return
 	if not _arrived() and not _fetching:
 		_near_since = -1.0
 		var left := _route_left(_flat(_goal)) if _route_to.distance_to(_goal) < 0.6 else _flat(_goal)
