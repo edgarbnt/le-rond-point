@@ -53,7 +53,10 @@ def role(name):
 
 
 def mat(hexc):
-    name = "c_" + hexc
+    """« rrggbb », ou « rrggbb:brique » : la couleur et la matière de la nouvelle image (`Matters`, ticket #316 : brique,
+    ardoise, tuile, pave…) ; le jeu lit « c_rrggbb_brique »."""
+    hexc, _, kind = hexc.partition(":")
+    name = "c_" + hexc + ("_" + kind if kind else "")
     m = bpy.data.materials.get(name)
     if m is None:
         m = bpy.data.materials.new(name)

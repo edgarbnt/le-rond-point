@@ -152,19 +152,41 @@ static func look_data(look: String) -> Dictionary:
 
 
 ## La couleur de tenue choisie au salon (un joueur) teint le haut du modèle : les matières « tissu_<couleur du haut> ».
+## Et chaque pièce prend sa matière (`Matters`, ticket #316) d'après le nom de sa matière dans le fichier :
+## peau_, tissu_ (et l'écharpe tricolore), cheveux_, lisse_ (chaussures, yeux) ; la bouche garde sa couleur unie.
 func _recolor() -> void:
 	var outfit := PersonModel.role_outfit(model.role)
-	if outfit.is_empty() or (outfit["body"] as Color).is_equal_approx(model.body_color):
-		return
+	var tinted := not outfit.is_empty() and not (outfit["body"] as Color).is_equal_approx(model.body_color)
 	var top := "tissu_" + str(look_data(model.look_id()).get("haut", "-"))
 	for mi: Node in scene.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
 		for k in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(k) as BaseMaterial3D
-			if mat != null and mat.resource_name.begins_with(top):
+			if mat == null:
+				continue
+			var nm := mat.resource_name
+			var color := model.body_color if tinted and nm.begins_with(top) else mat.albedo_color
+			var kind := matter_of(nm)
+			if kind != "":
+				m.set_surface_override_material(k, Matters.material(kind, color))
+			elif tinted and nm.begins_with(top):
 				var c := mat.duplicate() as BaseMaterial3D
-				c.albedo_color = model.body_color
+				c.albedo_color = color
 				m.set_surface_override_material(k, c)
+
+
+## La matière d'une pièce d'après le nom de sa matière dans le fichier de la fabrique ("" : la garder).
+static func matter_of(material_name: String) -> String:
+	if material_name.begins_with("peau_bouche") and material_name.ends_with("_1"):
+		return ""  # (l'intérieur de la bouche)
+	for prefix: String in ["peau", "tissu", "cheveux", "lisse"]:
+		if material_name.begins_with(prefix + "_"):
+			return prefix
+	if material_name.begins_with("tricolore") or material_name.begins_with("gilet"):
+		return "tissu"
+	if material_name in ["oeil", "pupille"]:
+		return "lisse"
+	return ""
 
 
 ## Le visage d'une expression du jeu ; il change pendant un clignement (on ne voit jamais le visage sauter).

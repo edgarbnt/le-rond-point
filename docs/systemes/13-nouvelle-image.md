@@ -115,6 +115,22 @@ par le jeu.
   cligne aussi tout seul, au hasard toutes les 2,5 à 6 s (respiration et clignements : `12-personnages-vivants.md`).
   Tests : les neuf visages, un seul à la fois, le bon après le clignement.
 
+### Comment c'est construit (#316)
+
+- **Les matières** (`Matters`, `scripts/core/matters.gd`) : peau (un peu translucide, grain fin), tissu (mat, une
+  trame en relief), cheveux (mèches, reflet étiré), lisse (chaussures, yeux), brique (rouge-brun, joints clairs en
+  creux, briques irrégulières aux teintes qui varient), ardoise et tuile (rangs de plaques qui se chevauchent ; les
+  côtes de la tuile mécanique), pavé. Toutes générées par le code (cartes de couleur et de relief, raccordables,
+  projetées en triplanaire), partagées par matière et couleur. En qualité « bas » : ni relief ni translucidité (prises
+  au chargement de la matière : un changement de qualité vaut à la partie suivante).
+- **Personnages** : chaque pièce prend sa matière d'après le nom de sa matière dans le fichier de la fabrique
+  (`PersonRig.matter_of` : peau_, tissu_, cheveux_, lisse_ ; l'intérieur de la bouche garde sa couleur).
+- **Kit** : une couleur du kit peut nommer sa matière (`"a0533c:brique"` dans `tools/kit/*.py` → « c_a0533c_brique »
+  → `Models.paint`). Les six maisons sont en brique, toits en tuile ou en ardoise ; la mairie et le reste du village
+  suivent (#317, #318), avec le vécu (pluie, mousse au pied des murs).
+- **Tests** (`tests/test_matters.gd`) : la brique a des joints clairs en creux et des teintes qui varient ; chaque
+  matière existe et suit la qualité ; les pièces des personnages prennent la bonne matière.
+
 ## Les étapes (un ticket chacune)
 
 1. Les proportions : la table, les cotes du mobilier et des portes, le test.

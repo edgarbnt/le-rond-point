@@ -36,7 +36,8 @@ static func instance(model: String, world := true, tint := Color("8fa0b0")) -> N
 	return root
 
 
-## Remplace les matériaux « c_<hex> » par la matière peinte, et range les pièces par rôle.
+## Remplace les matériaux « c_<hex> » par la matière peinte (« c_<hex>_brique » : la matière de la nouvelle image,
+## `Matters`, ticket #316), et range les pièces par rôle.
 static func paint(root: Node, world := true, tint := Color("8fa0b0")) -> void:
 	for n in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
@@ -45,6 +46,8 @@ static func paint(root: Node, world := true, tint := Color("8fa0b0")) -> void:
 			var nm := m.resource_name if m != null else ""
 			if nm.begins_with("c_teinte"):
 				mi.set_surface_override_material(s, Painted.material(tint.darkened(0.18) if nm.ends_with("sombre") else tint, world))
+			elif nm.begins_with("c_") and Matters.is_kind(nm.substr(9)):  # « c_<hex>_<matière> » (ticket #316)
+				mi.set_surface_override_material(s, Matters.material(nm.substr(9), Color(nm.substr(2, 6)), world))
 			elif nm.begins_with("c_"):
 				mi.set_surface_override_material(s, Painted.material(Color(nm.substr(2, 6)), world))
 		var r := str(mi.name)
