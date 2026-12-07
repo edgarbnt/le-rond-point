@@ -89,6 +89,12 @@ func test_un_habitant_rentre_chez_lui_n_est_plus_une_cible() -> String:
 		msg = "la scène : %d habitants présents et pour, %d cibles" % [present.size(), before]
 	(present[0] as PersonModel).visible = false  # il rentre chez lui
 	var after: Array = TargetsScript.of(o, null)
+	for n: PersonModel in npcs:  # tous ceux qui donneraient sont rentrés : on va dormir, devant les portes
+		n.visible = false
+	var night: Array = TargetsScript.of(o, null)
+	var doors := (v as Village).house_mailboxes.size()
+	if msg == "" and (doors == 0 or night.size() != doors):
+		msg = "tous rentrés : les portes des maisons (%d cibles, %d portes)" % [night.size(), doors]
 	if msg == "" and after.size() != before - 1:
 		msg = "rentré chez lui, il reste une cible (%d cibles au lieu de %d)" % [after.size(), before - 1]
 	rel.free()

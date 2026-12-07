@@ -11,8 +11,9 @@ extends RefCounted
 ##   chantier (phase)                 les emplacements pas encore faits de la phase
 ##   evenement ruban_coupe            le ruban, au sud du rond-point
 ##   evenement (autre)                le poste de l'étape qui le déclenche, ou la charge à porter (puis sa destination)
-##   budget, avec dons                les habitants pour le projet qui n'ont pas encore donné ; quand ils ont tous
-##                                    donné, ceux qui ne sont pas encore pour (les convaincre : ils donneront). Sans
+##   budget, avec dons                les habitants pour le projet qui n'ont pas encore donné ; s'ils sont tous
+##                                    rentrés chez eux, les portes des maisons (on va dormir : ils reviennent demain) ;
+##                                    quand ils ont tous donné, ceux qui ne sont pas encore pour (les convaincre). Sans
 ##                                    cela, l'épingle restait vide 4 min (essai du chapitre en CI, 04/12)
 ##   budget, sans dons                « sans lieu » (des quêtes à aider)
 ##
@@ -84,14 +85,21 @@ static func of(objective: Dictionary, engine: QuestEngine) -> Array[Vector3]:
 			if rel == null or int(c.get("don", 0)) <= 0:
 				return out
 			var others: Array[Vector3] = []
+			var at_home := false
 			for npc: PersonModel in village.all_npcs:
 				var id := str(npc.get_meta("habitant", ""))
-				if id == "" or rel.donors.has(id) or not _present(npc):
+				if id == "" or rel.donors.has(id):
+					continue
+				if not _present(npc):  # rentré chez lui : il donnera demain, s'il est pour
+					at_home = at_home or rel.stance(id) == "pour"
 					continue
 				if rel.stance(id) == "pour":
 					out.append(_ground(npc.global_position))
 				else:
 					others.append(_ground(npc.global_position))
+			if out.is_empty() and at_home:  # ceux qui donneraient sont rentrés : on va dormir (les portes des maisons),
+				for mb: Vector3 in village.house_mailboxes:  # ils seront là demain (le repère montrait Jean-Pierre,
+					out.append(_ground(mb))  # contre le projet, seul dehors la nuit : 416 s, joueur distrait, #337)
 			if out.is_empty():
 				out = others
 		"vote":

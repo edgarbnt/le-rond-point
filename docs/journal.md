@@ -13,6 +13,9 @@
   un progrès pour l'aide, qui restait au dernier palier (perdu 600 s) ; personne à portée de voix à 60 s : le repère
   vient tout de suite ; une pastille pouvait se poser sur une bulle quand l'écran était plein (carte du tuto, écran de
   conversation qui s'efface) : elle cède toujours aux bulles.
+- La nuit, à l'étape du budget : ceux qui donneraient sont rentrés chez eux ; le repère montrait alors un habitant
+  contre le projet, seul dehors. Il mène maintenant aux portes des maisons (on va dormir, ils reviennent demain), et
+  l'on peut se coucher dès 19h (avant : 21h, alors que les habitants rentrent de 17h30 à 20h).
 - Résultat : le joueur distrait finit le chapitre (perdu 33 fois, rattrapé 33 fois), au plus 91 s sans progrès,
   0 défaut d'interface ; 460 tests.
 - Décisions de l'auteur pour la suite : la nouvelle image (`13-nouvelle-image.md` : fabrique des planches, habitants
