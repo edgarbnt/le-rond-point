@@ -14,6 +14,20 @@ const PATH := "res://assets/personnages/%s.glb"
 const BONES := ["racine", "buste", "tete", "bras_d", "avant_bras_d", "bras_g", "avant_bras_g", "cuisse_d", "tibia_d",
 	"cuisse_g", "tibia_g"]
 
+## Les expressions du jeu -> le visage de la fabrique (#315 ; décision de l'auteur du 07/12/2026 : neutre, content,
+## fâché, étonné, endormi, gêné, méfiant, ennuyé, ébloui). Les anciens noms du jeu y mènent aussi.
+const FACE_OF := {"neutre": "neutre", "content": "content", "fache": "fache", "etonne": "etonne", "endormi": "endormi",
+	"gene": "gene", "mefiant": "mefiant", "ennuye": "ennuye", "ebloui": "ebloui",
+	"enerve": "fache", "panique": "etonne", "surpris": "etonne", "fier": "content", "hesitant": "gene"}
+const FACES := ["neutre", "content", "fache", "etonne", "endormi", "gene", "mefiant", "ennuye", "ebloui"]
+const BLINK := 0.13  ## un clignement (s)
+const BLINK_EVERY := Vector2(2.5, 6.0)  ## au hasard entre ces deux durées (jamais en même temps que le voisin)
+
+var face := ""  ## le visage montré
+var _faces := {}  ## visage -> [[pièce, MeshInstance3D], …]
+var _pending := ""
+var _blink := -1.0  ## temps écoulé dans le clignement (-1 : yeux ouverts)
+var _next_blink := 0.0
 var model: PersonModel
 var scene: Node3D
 var skeleton: Skeleton3D
@@ -98,6 +112,13 @@ func _bind() -> void:
 		_pivot_rest.append(_model_space(p))
 		_bone_rest.append(skeleton.get_bone_global_rest(i))
 	_vertex_colors()
+	for mi: Node in scene.find_children("*", "MeshInstance3D", true, false):
+		var parts := String(mi.name).split("__")
+		if parts.size() >= 2:
+			if not _faces.has(parts[1]):
+				_faces[parts[1]] = []
+			(_faces[parts[1]] as Array).append([parts[0], mi])
+	_next_blink = randf_range(BLINK_EVERY.x, BLINK_EVERY.y)
 	_recolor()
 	# l'ancien modèle s'efface (il garde ses pivots, ses attributs et ses nœuds, pour l'animation et les tests)
 	for mi: Node in model._root.find_children("*", "MeshInstance3D", true, false):
@@ -146,14 +167,63 @@ func _recolor() -> void:
 				m.set_surface_override_material(k, c)
 
 
-## Chaque image, après l'animation de PersonModel : les os suivent leurs pivots (les parents d'abord : BONES).
-func update() -> void:
+## Le visage d'une expression du jeu ; il change pendant un clignement (on ne voit jamais le visage sauter).
+func set_face(expression: String, now := false) -> void:
+	var f := str(FACE_OF.get(expression, "content"))
+	if not _faces.has(f):
+		f = "neutre" if _faces.has("neutre") else face
+	if f == face and _pending == "":
+		return
+	if now or face == "":
+		face = f
+		_pending = ""
+		_show(false)
+		return
+	_pending = f
+	_blink = 0.0
+
+
+## Montre le visage `face` ; `closed` : les paupières du visage endormi, sans pupilles, par-dessus (le clignement).
+func _show(closed: bool) -> void:
+	for f: String in _faces:
+		for pm: Array in _faces[f]:
+			var part := str(pm[0])
+			var mi := pm[1] as MeshInstance3D
+			var lid := part == "paupiere" or part == "pupille"
+			mi.visible = (f == face and not (closed and lid)) or (closed and f == "endormi" and part == "paupiere")
+
+
+func _blink_step(delta: float) -> void:
+	if _faces.is_empty() or delta <= 0.0:
+		return
+	if _blink < 0.0:
+		_next_blink -= delta
+		if _next_blink <= 0.0 and face != "endormi":
+			_blink = 0.0
+		return
+	if _blink == 0.0:
+		_show(true)
+	_blink += delta
+	if _pending != "" and _blink >= BLINK * 0.5:  # (au milieu du clignement : le nouveau visage)
+		face = _pending
+		_pending = ""
+		_show(true)
+	if _blink >= BLINK:
+		_blink = -1.0
+		_next_blink = randf_range(BLINK_EVERY.x, BLINK_EVERY.y)
+		_show(false)
+
+
+## Chaque image, après l'animation de PersonModel : les os suivent leurs pivots (les parents d'abord : BONES), le
+## visage cligne.
+func update(delta := 0.0) -> void:
+	_blink_step(delta)
 	var globals := {}
 	for k in _bones.size():
 		var i := _bones[k]
 		var now := _model_space(_pivots[k])
-		var delta := now * _pivot_rest[k].affine_inverse()  # le mouvement du pivot depuis le repos
-		var g := (_to_skel * delta * _to_skel.affine_inverse()) * _bone_rest[k]
+		var move := now * _pivot_rest[k].affine_inverse()  # le mouvement du pivot depuis le repos
+		var g := (_to_skel * move * _to_skel.affine_inverse()) * _bone_rest[k]
 		globals[i] = g
 		var parent := skeleton.get_bone_parent(i)
 		var local := g

@@ -257,6 +257,11 @@ class Bouche:
         "content": (0.34, 0.13, 0.025, 0.11, 0.0, 0.0),
         "fache": (0.25, -0.1, 0.03, 0.045, 0.0, 0.0),
         "hesitant": (0.27, 0.0, 0.022, 0.04, 0.015, 0.04),
+        # (les expressions du jeu, ticket #315 : décision de l'auteur du 07/12/2026)
+        "endormi": (0.2, -0.02, 0.016, 0.026, 0.0, 0.0),
+        "mefiant": (0.23, -0.04, 0.018, 0.03, 0.0, 0.06),
+        "ennuye": (0.25, -0.07, 0.018, 0.028, 0.0, 0.0),
+        "ebloui": (0.36, 0.16, 0.03, 0.15, 0.0, 0.0),
     }
 
     def __init__(self, expr, mz=-0.72):
@@ -284,8 +289,11 @@ class Bouche:
 
 
 SOURCILS = {"neutre": (0.0, 0.1), "content": (0.04, -0.15), "fache": (-0.06, 0.5), "surpris": (0.14, -0.1),
-            "hesitant": (0.06, -0.4)}
-PAUPIERES = {"neutre": 0.12, "content": 0.22, "fache": 0.35, "surpris": 0.0, "hesitant": 0.25}
+            "hesitant": (0.06, -0.4), "endormi": (-0.03, -0.05), "mefiant": (-0.05, 0.3), "ennuye": (-0.02, -0.2),
+            "ebloui": (0.16, -0.18)}
+SOURCIL_LEVE = {"hesitant": (-0.02, 0.1), "mefiant": (0.13, -0.25)}  ## le sourcil de gauche à part (un seul levé)
+PAUPIERES = {"neutre": 0.12, "content": 0.22, "fache": 0.35, "surpris": 0.0, "hesitant": 0.25, "endormi": 1.15,
+             "mefiant": 0.42, "ennuye": 0.48, "ebloui": 0.0}
 
 
 EX = 0.45  # l'écart des yeux (de l'axe au centre de l'orbite) : les deux yeux ne se touchent pas, le nez passe entre
@@ -465,8 +473,8 @@ def tete(a, head, expr="content"):
     raise_, tilt = SOURCILS.get(expr, SOURCILS["neutre"])
     for k in (-1, 1):
         rz, tl = raise_, tilt
-        if expr == "hesitant" and k == 1:
-            rz, tl = -0.02, 0.1
+        if expr in SOURCIL_LEVE and k == 1:
+            rz, tl = SOURCIL_LEVE[expr]
         cx, cz = k * (EX + 0.01), 0.53 + rz * 1.0
         ang = -k * tl * 1.0  # (bien penchés : l'humeur se lit de loin)
 
@@ -501,7 +509,7 @@ def tete(a, head, expr="content"):
 
     white = mq.mat("oeil", "f5f3ee", 0.15, noise=0, bump=0)
     pup = mq.mat("pupille", "1a1614", 0.1, noise=0, bump=0)
-    lids = min(0.85, PAUPIERES.get(expr, 0.12) + a.get("paupieres", 0.0) * (0 if expr == "surpris" else 1))
+    lids = min(0.85 if expr != "endormi" else 1.15, PAUPIERES.get(expr, 0.12) + a.get("paupieres", 0.0) * (0 if expr in ("surpris", "ebloui") else 1))
     eye_r = 0.235
     eyes = []
     for k in (-1, 1):

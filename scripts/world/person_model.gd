@@ -183,6 +183,8 @@ func look_id() -> String:
 func _attach_look() -> void:
 	if rig == null and is_inside_tree():
 		rig = PersonRig.attach(self, look_id())
+		if rig != null:
+			rig.set_face(expression, true)
 
 
 func _build_face() -> void:
@@ -209,11 +211,14 @@ func _build_face() -> void:
 
 
 ## Change l'expression du visage (voir FaceArt.EXPRESSIONS). Nom inconnu : repli sur « content ».
+## Les visages de la fabrique (#315) en ont davantage : PersonRig.FACE_OF.
 func set_expression(expression_name: String) -> void:
-	if not FaceArt.is_known(expression_name):
+	if not FaceArt.is_known(expression_name) and not PersonRig.FACE_OF.has(expression_name):
 		Log.warn("personnages", "Expression inconnue : « %s », repli sur « %s »" % [expression_name, FaceArt.DEFAULT])
 		expression_name = FaceArt.DEFAULT
 	expression = expression_name
+	if rig != null:
+		rig.set_face(expression_name)
 	if _face != null:
 		_apply_face()
 		head.rotation = Vector3.ZERO
@@ -222,6 +227,9 @@ func set_expression(expression_name: String) -> void:
 
 
 func _apply_face() -> void:
+	_z.visible = expression == "endormi"
+	if not FaceArt.is_known(expression):  # (une expression de la fabrique seulement : l'ancien visage garde la sienne)
+		return
 	var key := "%s|%s|%s|%s|%s" % [skin_color.to_html(false), expression, glasses, moustache, hair_color.to_html(false)]
 	if not _face_materials.has(key):
 		var m := StandardMaterial3D.new()
@@ -669,7 +677,7 @@ func _process(delta: float) -> void:
 	_apply_emote(delta)
 	_apply_tumble(delta)
 	if rig != null:
-		rig.update()
+		rig.update(delta)
 
 
 ## Les sourcils suivent l'expression : froncés en colère, hauts quand on panique, bas quand on dort.

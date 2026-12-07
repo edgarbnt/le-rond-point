@@ -3,6 +3,16 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 07/12/2026 · Les neuf visages (ticket #315)
+
+- Chaque personnage porte ses neuf visages (neutre, content, fâché, étonné, endormi, gêné, méfiant, ennuyé, ébloui ;
+  décision de l'auteur du 07/12), faits par la même fabrique ; seules les pièces qui changent sont en double (peau du
+  visage, sourcils, moustache, barbe, paupières, pupilles). Endormi : les yeux vraiment fermés (sans pupilles).
+- Dans le jeu, le visage change pendant un clignement, jamais d'un coup ; chacun cligne aussi tout seul, au hasard.
+  Les anciens noms d'expression y mènent (énervé → fâché, panique → étonné, fier → content).
+- La vitrine des expressions montre les neuf visages. 6 tests des personnages (dont : les neuf visages, un seul à la
+  fois, le bon après le clignement).
+
 ## 07/12/2026 · Les personnages de la fabrique dans le jeu (tickets #313, #314)
 
 - Les quinze apparences (quatre rôles, les habitants nommés, M. Dubéton, deux conseillers figurants tirés au hasard,

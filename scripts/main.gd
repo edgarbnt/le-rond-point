@@ -14,7 +14,7 @@ extends Node3D
 ##   --spawn=x,z                position de départ du joueur local
 ##   --yaw=0.6                  angle de la caméra (radians)
 ##   --vitrine                  les 4 rôles côte à côte devant la caméra (captures des personnages)
-##   --vitrine=expressions      les 5 expressions côte à côte
+##   --vitrine=expressions      les 9 visages côte à côte (#315)
 ##   --saison=automne           ambiance imposée (identifiant ou saison, voir data/ambiances.json ; sinon : celle de la journée)
 ##   --heure=16:45              heure de départ (éphéméride et lumière)
 ##   --budget=180000            budget de départ (captures, tests réseau)
@@ -668,12 +668,12 @@ func _build_showcase() -> void:
 	add_child(showcase)
 	var faces := str(_args["vitrine"]) == "expressions"
 	var emotes := str(_args["vitrine"]) == "emotes"
-	var count := FaceArt.EXPRESSIONS.size() if faces else PersonModel.ROLES.size()
+	var count := PersonRig.FACES.size() if faces else PersonModel.ROLES.size()  # (les neuf visages de la fabrique, #315)
 	for i in count:
 		var m := PersonModel.new()
 		m.apply_role(PersonModel.ROLES[i % PersonModel.ROLES.size()])
 		if faces:
-			m.expression = FaceArt.EXPRESSIONS[i]
+			m.expression = PersonRig.FACES[i]
 		elif _args.has("expression"):
 			m.expression = str(_args["expression"])
 		m.position = Vector3((i - (count - 1) / 2.0) * 0.95, 0, 0)
