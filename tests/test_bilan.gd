@@ -92,29 +92,31 @@ func test_la_feuille_entre_tamponnee_et_sort() -> String:
 	return msg
 
 
-## L'interface de jeu (le défi secret) se range pendant le bilan et ne revient qu'une fois la feuille tout à fait
+## L'interface de jeu (l'ordre de mission tenu en main, ticket #334) se range pendant le bilan et ne revient qu'une fois la feuille tout à fait
 ## partie, pas pendant qu'elle s'en va (audit d'interface du 04/12 : le post-it se recollait sous la feuille).
 func test_l_interface_attend_que_le_bilan_soit_parti() -> String:
 	var UI: GDScript = load("res://scripts/ui/interface.gd")
 	UI.reset_unlocked(true)
 	var ui: CanvasLayer = UI.new()
 	tree.root.add_child(ui)
+	Input.action_press("mission")  # le joueur tient son ordre de mission tout du long
 	var msg := ""
-	if not ui.wants("defi"):
-		msg = "sans bilan, le défi secret se montre"
+	if not ui.wants("mission"):
+		msg = "sans bilan, l'ordre de mission se montre (touche maintenue)"
 	ui.report_view.show_report(JSON.stringify(SummaryScript.build(GAME)))
-	if msg == "" and ui.wants("defi"):
+	if msg == "" and ui.wants("mission"):
 		msg = "pendant le bilan, l'interface de jeu se range"
 	for i in 30:
 		ui.report_view._process(0.05)
 	ui.report_view._close()
 	ui.report_view._process(0.05)
-	if msg == "" and ui.wants("defi"):
+	if msg == "" and ui.wants("mission"):
 		msg = "le bilan s'en va : l'interface attend qu'il soit parti"
 	for i in 20:
 		ui.report_view._process(0.05)
-	if msg == "" and not ui.wants("defi"):
+	if msg == "" and not ui.wants("mission"):
 		msg = "le bilan parti, l'interface revient"
+	Input.action_release("mission")
 	ui.free()
 	return msg
 
@@ -126,25 +128,27 @@ func test_l_interface_ne_revient_pas_entre_la_scene_et_le_bilan() -> String:
 	UI.reset_unlocked(true)
 	var ui: CanvasLayer = UI.new()
 	tree.root.add_child(ui)
+	Input.action_press("mission")
 	var msg := ""
 	ui.hold_for_report()
 	ui._process(0.1)
-	if ui.wants("defi"):
+	if ui.wants("mission"):
 		msg = "la scène finie, le bilan va suivre : l'interface de jeu l'attend"
 	ui.report_view.show_report(JSON.stringify(SummaryScript.build(GAME)))
 	ui._process(0.1)
-	if msg == "" and ui.wants("defi"):
+	if msg == "" and ui.wants("mission"):
 		msg = "le bilan est là : l'interface reste rangée"
 	ui.report_view.show_report("")
 	for i in 20:
 		ui.report_view._process(0.05)
 		ui._process(0.05)
-	if msg == "" and not ui.wants("defi"):
+	if msg == "" and not ui.wants("mission"):
 		msg = "le bilan parti, l'interface revient"
 	ui.hold_for_report()
 	for i in 40:
 		ui._process(0.1)
-	if msg == "" and not ui.wants("defi"):
+	if msg == "" and not ui.wants("mission"):
 		msg = "sans bilan, l'interface revient au bout de quelques secondes"
+	Input.action_release("mission")
 	ui.free()
 	return msg

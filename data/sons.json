@@ -280,6 +280,13 @@
    "variantes": 2,
    "hauteur": 0.0,
    "boucle": false
+  },
+  "papier": {
+   "bus": "Interface",
+   "volume": -9.0,
+   "variantes": 3,
+   "hauteur": 0.05,
+   "boucle": false
   }
  }
 }

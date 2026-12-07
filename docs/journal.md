@@ -3,10 +3,10 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
-## 04/12/2026 · Planches à valider : personnages de base et lieux iconiques (ticket #338)
+## 07/12/2026 · Planches à valider : personnages de base et lieux iconiques (ticket #338)
 
 - Dix planches dans `docs/da/planches/`, chacune à côté de sa maquette de référence, avec un `README.md` qui les
-  présente et liste ce que l'auteur doit trancher (11 questions, une recommandation chacune). PR étiquetée `à décider`.
+  présente et liste ce que l'auteur doit trancher (13 questions, une recommandation chacune). PR étiquetée `à décider` ; **validées par l'auteur le 07/12** (« OK » aux 13 recommandations).
 - Les personnages : les quatre rôles et les huit habitants de `data/habitants.json`, sous quatre angles, en ombre
   chinoise, vus de la caméra de jeu ; quatre humeurs (content, fâché, surpris, hésitant) ; quatre tirages de deux
   habitants types. Chacun a un signe (objet ou geste) et une touche de couleur discrète qu'on retrouve chez lui.
@@ -17,6 +17,32 @@
   cotes de la table, visages, tirages, contrôles du kit), `lieux.py`, `planches.py`, `assembler.py`. Contrôles :
   `docs/da/planches/controles.txt`, tout passe (cotes, pied au sol, maillages fermés, aucune face retournée).
 - Constat pour #317 : à la caméra de jeu actuelle, le beffroi sort du cadre sur la place (question 10).
+- Retours de l'auteur pendant le travail : yeux, oreilles et cheveux qui flottaient, front chauve, bouche bizarre,
+  verres collés. Plutôt que de corriger pièce par pièce, la fabrique des personnages a été refaite
+  (`systemes/14-fabrique-des-personnages.md`) : une tête d'une seule forme, des pièces qui épousent la peau ; contrôle
+  « rien ne flotte » sur les personnages et le décor. Essai sur le maire validé avant de l'étendre aux douze.
+- Consigne de l'auteur pour la suite : les bâtiments sont trop propres (#316, #318).
+
+## 04/12/2026 · L'ordre de mission, en maintenant A (ticket #334, interface v2 : premier pas)
+
+- Interface v2 « le monde dit, le papier retient, le jeu rattrape » (`systemes/03-interface.md`) : le post-it, la fiche
+  du jour et les notifications de quête au centre disparaissent de l'écran. À leur place, **l'ordre de mission** : une
+  feuille de la mairie qu'on relit en maintenant A (touche physique Q, épaule gauche à la manette), au nom du joueur
+  et de ses rôles, avec la date, l'heure et le guichet, la mission du jour (lignes barrées et tamponnées « FAIT »),
+  « Vos moments » (facultatifs, étoile orange) et, au dos, le défi secret.
+- **La ligne du moment** : une bande de papier en haut de l'écran, 4 s, quand l'ordre change (nouvelle ligne, moment,
+  quête au carnet), avec un bruit de papier ; plusieurs lignes arrivées ensemble font une seule annonce (« Ouvrir la
+  séance, et 3 autres moments ») ; elle attend tant qu'une feuille est ouverte. L'avancement « 1/3 → 2/3 » ne
+  s'annonce pas ; une ligne faite s'entend (tampon). Elle partage le haut de l'écran avec les notifications : elle
+  passe d'abord, la notification se range et revient après (l'audit d'interface avait trouvé les deux l'une sur l'autre).
+- Dans le monde, le personnage sort la feuille et la regarde (geste `regarder_papier`) : les autres voient qui relit.
+- Tests : `test_mission_order` (nom et rôles, contenu, vient en main tant qu'on maintient A, tient dans l'écran,
+  ce qui s'annonce et ce qui ne s'annonce pas, une seule annonce pour plusieurs lignes, la touche) ; tests de
+  l'interface, de l'écran propre, du bilan et du tutoriel adaptés. Capture 103 (`--ordre-de-mission`).
+- Décisions de l'auteur : l'usure du village est « un peu vécu » (écrit dans la charte, 3.5) ; le photographe de la
+  Gazette reste une idée en réserve (`fiches/12-monde-ouvert.md`), hors des chantiers en cours.
+- Ensuite : #335 (pastille de touche dans le monde, à la place de la liste d'actions), #336 (rattrapage gradué),
+  #337 (joueur distrait en CI, build de la première étape pour l'auteur).
 
 ## 04/12/2026 · La charte de l'image : notre patte (ticket #331)
 

@@ -34,6 +34,7 @@ var _given: Array[Node3D] = []  ## habitants à qui il a déjà donné le projet
 var _finished := false
 var _roam := Vector3.INF
 var _close_notebook_at := 0.0
+var _reading_order := false  ## A maintenue : il relit son ordre de mission (tuto, ticket #334)
 var _heard := {}  ## bulle (instance) déjà comptée
 var _texts := {}  ## phrase -> fois entendue
 var _unasked := 0  ## bulles d'habitants entendues sans rien avoir demandé (ni conversation ni remise depuis 4 s)
@@ -117,7 +118,11 @@ func _think() -> void:
 		else:
 			_press("interact")
 		return
-	match str(step.get("fin", "")) if not step.is_empty() else "mission":
+	var end := str(step.get("fin", "")) if not step.is_empty() else ""  # (après le tuto : la mission, plus bas)
+	if _reading_order and end != "mission":  # la feuille relue : il lâche A
+		_send("mission", false, true)
+		_reading_order = false
+	match end:
 		"bouger":  # quelques pas, en contournant ce qui gêne (il peut apparaître devant le banc)
 			if _roam == Vector3.INF:
 				_roam = player.global_position + Vector3(0, 0, 4)
@@ -138,6 +143,11 @@ func _think() -> void:
 			_go_and_do(_nearest_resident(), "parler")
 		"remettre":
 			_give_or_fetch()
+		"mission":  # l'ordre de mission (ticket #334) : il maintient A, sur place, le temps que la feuille vienne en main
+			_walk(Vector3.INF)
+			if not _reading_order:
+				_send("mission", true, false)
+				_reading_order = true
 		"carnet":
 			_walk(Vector3.INF)
 			_press("carnet")

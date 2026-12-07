@@ -1,5 +1,5 @@
 {
-  "_description": "Le tutoriel (ticket #217) : la première fois, un guide pas à pas présente l'interface et fait faire la première étape du rond-point (distribuer les prospectus). Chaque étape : un texte ; « ui » : l'élément de l'interface désigné par une flèche (ephemeride, pense_bete, fiche, defi, carnet) ; « monde » : un repère au-dessus d'un endroit (banc, boite, habitant) ; « fin » : ce qui fait passer à la suite (bouger, parler_secretaire : la conversation avec Brigitte est ouverte, suite : touche Entrée/E, prendre_projet, lire, boite, parler, remettre, carnet). Échap passe le tutoriel ; il ne revient pas (user://reglages.cfg). Ticket #261 : l'interface arrive avec les explications (écran propre, #260) ; la secrétaire donne la mission ; le carnet débloque la date et la fiche ; « secretaire » : repère sur Brigitte.",
+  "_description": "Le tutoriel (ticket #217) : la première fois, un guide pas à pas présente l'interface et fait faire la première étape du rond-point (distribuer les prospectus). Chaque étape : un texte ; « ui » : l'élément de l'interface désigné par une flèche (mission, fiche, carnet) ; « monde » : un repère au-dessus d'un endroit (banc, boite, habitant) ; « fin » : ce qui fait passer à la suite (bouger, mission : l'ordre de mission relu, parler_secretaire : la conversation avec Brigitte est ouverte, suite : touche Entrée/E, prendre_projet, lire, boite, parler, remettre, carnet). Échap passe le tutoriel ; il ne revient pas (user://reglages.cfg). Ticket #261 : l'interface arrive avec les explications (écran propre, #260) ; la secrétaire donne la mission ; le carnet débloque la date et la fiche ; « secretaire » : repère sur Brigitte.",
   "etapes": [
     {
       "id": "bienvenue",
@@ -15,11 +15,11 @@
       "fin": "parler_secretaire"
     },
     {
-      "id": "pense_bete",
-      "titre": "Le pense-bête",
-      "texte": "Ce que Brigitte vous a noté : ce qu'il y a à faire. Les lignes se rayent toutes seules quand c'est fait.",
-      "ui": "pense_bete",
-      "fin": "suite"
+      "id": "ordre_de_mission",
+      "titre": "L'ordre de mission",
+      "texte": "Ce que Brigitte vous a confié est écrit sur votre ordre de mission, dans votre poche. Maintenez [A] pour le relire (on peut marcher en même temps) : les lignes se tamponnent quand c'est fait.",
+      "ui": "mission",
+      "fin": "mission"
     },
     {
       "id": "prendre",
@@ -58,7 +58,7 @@
     {
       "id": "fin",
       "titre": "À vous de jouer",
-      "texte": "Le reste, c'est vous : le pense-bête dit la suite, les habitants ont plein de choses à demander. Et la nuit, devant une maison, on peut rentrer dormir.",
+      "texte": "Le reste, c'est vous : l'ordre de mission ([A]) dit la suite, les habitants ont plein de choses à demander. Et la nuit, devant une maison, on peut rentrer dormir.",
       "fin": "suite"
     }
   ]

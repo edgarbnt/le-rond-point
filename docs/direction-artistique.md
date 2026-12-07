@@ -78,6 +78,7 @@ Une seule table (`scripts/core/proportions.gd`, ticket #312) pour le jeu et le k
 | Rendu réaliste mais doux : forte rugosité, peu de reflets ; la peau laisse passer un peu de lumière | Planche sous la lumière de référence |
 | Chaque instance varie un peu (teinte, usure), selon un hasard fixé par sa position | Planche : pas d'effet copier-coller sur une rangée |
 | Le bas des murs est un peu plus sombre et vécu ; ombre de contact au pied des murs et sous les meubles | Planche |
+| Usure : **un peu vécu**, jamais délabré (décision de l'auteur, 04/12/2026) : un peu de mousse au pied des murs, des volets un peu passés, une marche usée ; pas de fissure, de crépi tombé ni de saleté | Planche |
 
 ### 3.6 Couleurs
 
@@ -126,6 +127,27 @@ Une seule table (`scripts/core/proportions.gd`, ticket #312) pour le jeu et le k
 Fanfare et bal musette (accordéon, cuivres, clarinette ; le tempo monte en cas d'urgence). Voix en charabia, une
 hauteur par personnage, texte dans la bulle. Détail dans `systemes/07-son.md`.
 
+### 3.12 Nos signatures (choix de l'auteur, 04/12/2026)
+
+Parmi les propositions faites à l'auteur, celles qu'il garde comme marques de « notre patte » :
+
+| Signature | Ce que ça veut dire | Comment on le vérifie |
+|---|---|---|
+| **Le tampon** | Les titres, les débuts d'étape et les grands moments arrivent comme un coup de tampon : encre un peu baveuse, un peu de travers, avec le bruit. C'est aussi le logo du jeu | Planche ; capture du début d'étape |
+| **Plein de choses de travers** | Il y a des choses droites (les murs, la mairie tient debout), mais beaucoup penchent : panneaux, cadres, affiches tenues par un bout de scotch, piles de dossiers qui menacent de tomber. L'administration tient avec trois fois rien, et ça se voit, sans un mot | Planche : sur une rue ou un bureau, plusieurs choses de travers, jamais toutes |
+| **L'heure dorée** | Le village est le plus beau en fin d'après-midi : lumière dorée, ombres longues. Les grands moments (inauguration, fête) tombent à cette heure-là | Capture de référence à l'heure dorée |
+| **Le village raconte ses habitants** | Linge qui sèche, vélo contre un mur, chat sur un rebord, chaise devant une porte : chaque maison montre qui y vit. Va avec les petites scènes (3.9) | Planche : devant chaque maison, au moins un signe de son habitant |
+| **Un détail par habitant** | Chaque habitant a un objet ou un geste à lui (lunettes au bout du nez, cabas, chien, montre qu'il vérifie) : on le reconnaît de loin, avant de voir son visage. L'auteur ne reconnaissait pas les gens dans l'ancienne version : c'est une priorité du générateur de personnages (#313) | Test : deux habitants n'ont jamais la même silhouette ; planche des habitants vus de la caméra de jeu |
+| **Une couleur par habitant, en touche discrète** | Chaque habitant a sa couleur, qu'on retrouve sur lui et chez lui (volets, porte, pot de fleurs) : on relie les gens à leur maison. Mais **une touche, pas un uniforme** : la couleur ne domine ni la personne ni la maison, et la rue garde l'harmonie de la palette (l'auteur ne veut pas de couleurs trop marquées ni qui monopolisent l'image) | Planche d'une rue : chaque maison a sa touche, aucune ne crie ; test : la couleur d'un habitant reste dans la palette |
+| **Les plaques de rue émaillées** | Plaques bleues émaillées à la française, aux noms inventés et drôles (« Rue du Formulaire Perdu », « Impasse de la Pièce Manquante ») ; elles servent aussi de repères | Test : chaque rue a sa plaque, lisible de la caméra de jeu ; noms dans un fichier de données |
+| **Le monde bouge au vent** | Linge, drapeaux, feuilles, papiers, herbe : rien n'est tout à fait immobile, même quand personne ne bouge | Test : sur la place, des choses bougent sans joueur ni habitant |
+| **Des animaux qui réagissent** | Les pigeons de la place s'envolent quand on court dedans, un chat suit le joueur puis se lasse ; drôle, jamais bloquant | Test d'expérience : courir dans les pigeons les fait s'envoler |
+| **Les fenêtres le soir** | Les lumières s'allument fenêtre par fenêtre, une silhouette derrière un rideau, une télé qui clignote ; intérieur chaud, dehors bleuté | Capture de référence du soir |
+| **Des visages lisibles de loin** | Sourcils et bouches marqués : de la caméra de jeu, on lit qu'un habitant est content ou fâché avant sa bulle | Planche des expressions vues de la caméra de jeu |
+| **Le village garde la mémoire de la partie** | Ce que les joueurs ont fait reste : passage piéton repeint, affiche du projet qui se délave, plans scotchés à la vitre de la mairie ; le village de fin de chapitre ne ressemble plus à celui du début | Test : après chaque étape, ses traces sont dans le décor ; capture début et fin de chapitre |
+
+Écartées pour l'instant : le papier comme fil rouge du décor, les couleurs de la papeterie, le jeu de sons « bureau de mairie », le flou de maquette sur les bords de l'image.
+
 ## 4. Ce qu'on ne fait pas
 
 | On ne veut plus | À la place |
@@ -170,10 +192,9 @@ près.
 | Mesures | Tirées de la table des proportions et d'une grille de pose (briques, fenêtres, corniches) |
 | Export | Le kit refuse un modèle ouvert, à faces retournées ou superposées, hors d'échelle, sans pied au sol, sans nom de matière, ou au-delà de son budget de polygones |
 | Import | Godot vérifie que chaque matière existe ; niveaux de détail automatiques ; le contrôle du décor vérifie que rien ne se traverse |
-| Planche | Chaque ticket d'image produit sa planche, à côté de la référence, sous la lumière de référence ; Claude la regarde, l'auteur la voit dans la PR et au build de fin de chantier |
+| Planche | Chaque ticket d'image produit sa planche, à côté de la référence, sous la lumière de référence ; Claude la regarde. **L'auteur valide en détail, avant que le travail commence, les personnages de base et les lieux iconiques** (la mairie, la place, le carrefour du rond-point) ; le reste (objets, meubles, décor courant), il le juge au build de fin de chantier (décision de l'auteur, 04/12/2026) |
 | Performance | Temps d'image mesuré sur la place la plus chargée : 60 i/s en « haut » (RX 5600 XT), 30 i/s en « bas » (Zenbook) |
 
 ## 7. Questions ouvertes
 
-- Ce que « notre patte » contient d'autre : une façon de bouger, un ton, une couleur fétiche (l'auteur y réfléchit).
-- Le degré d'usure du village : propret ou un peu vécu (mousse, traces d'humidité).
+- D'autres signatures pourront s'ajouter à 3.12 au fil des builds.

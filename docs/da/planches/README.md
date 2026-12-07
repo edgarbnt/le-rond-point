@@ -90,6 +90,10 @@ couleur discrète** qu'on retrouve chez lui.
 
 ## Ce que l'auteur doit trancher
 
+> **Décision de l'auteur (07/12/2026) : planches validées, « OK » pour les 13 recommandations ci-dessous.** Remarque
+> ajoutée : les bâtiments ont l'air trop propres ; à reprendre avec les matières (#316) et les maisons (#318), plus
+> « vécu » sans aller jusqu'au délabré.
+
 Chaque question a une recommandation ; « OK » valide la recommandation.
 
 1. **Les silhouettes et les signes des douze** (planches 1 à 5) : les valides-tu tels quels ?
