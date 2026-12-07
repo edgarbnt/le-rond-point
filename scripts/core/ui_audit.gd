@@ -363,10 +363,26 @@ static func _ancestors_visible(l: CanvasLayer) -> bool:
 	return true
 
 
-## Les bulles visibles (rectangles droits, coordonnées d'interface) : ce dont s'écartent les éléments qui leur cèdent.
+## Les bulles visibles (rectangles droits, coordonnées d'interface).
 static func bubbles(viewport: Viewport) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for e: Dictionary in collect(viewport, -1.0):
 		if str(e["type"]) == BUBBLE:
 			out.append(bounds(e["coins"]))
+	return out
+
+
+## Tout ce qui est visible à l'écran sauf `own` et ce qu'il contient : ce dont s'écarte un élément qui cède la place
+## (les pastilles de touche, ticket #335). Rectangles droits, coordonnées d'interface.
+static func others(viewport: Viewport, own: Node) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var prefix := ""
+	var layer := own.get_parent() as CanvasLayer
+	if layer != null:
+		prefix = "%s/%s" % [layer.name, layer.get_path_to(own)]
+	for e: Dictionary in collect(viewport, -1.0):
+		var n := str(e["nom"])
+		if prefix != "" and n.begins_with(prefix):
+			continue
+		out.append(bounds(e["coins"]))
 	return out

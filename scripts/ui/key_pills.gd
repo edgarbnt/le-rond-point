@@ -26,7 +26,7 @@ const ABOVE := 0.62  ## (mètres) au-dessus du haut de la cible : au-dessus du c
 const BESIDE := 0.5  ## (mètres) à côté du personnage, à droite à l'écran
 const FOLLOW := 18.0  ## vitesse à laquelle une pile rejoint sa place (pas de tremblement)
 const SLIDE := Vector2(0, 8)
-const BOTTOM := 30.0  ## la pile de la feuille ouverte : à cette distance du bas de l'écran
+const BOTTOM := 20.0  ## la rangée de la feuille ouverte : à cette distance du bas de l'écran
 const PAD_NAMES := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
 	JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB"}
 
@@ -182,8 +182,8 @@ func _layout(delta: float) -> void:
 	var gesture := Gestures.current()
 	if gesture != null and gesture.on_screen():
 		placed.append_array(gesture.screen_shapes())
-	if is_inside_tree():  # les bulles des habitants : les pastilles s'en écartent (essai du chapitre, ticket #335)
-		placed.append_array(UiAudit.bubbles(get_viewport()))
+	if is_inside_tree():  # les bulles et tout le reste de l'interface (la ligne du moment…) : les pastilles s'en écartent
+		placed.append_array(UiAudit.others(get_viewport(), self))
 	var order := groups.keys()
 	order.sort_custom(func(a: Variant, b: Variant) -> bool:  # les cibles d'abord : le personnage s'écarte d'elles
 		return _rank(a) < _rank(b))
@@ -194,16 +194,25 @@ func _layout(delta: float) -> void:
 		if anchor == null:
 			continue
 		var at: Variant = _screen_point(anchor, screen)
+		var reading := Interface.shown_document() != null and not anchor is String  # la feuille ouverte cache le monde
 		for p: KeyPill in pills:
-			p.visible = at != null
-		if at == null:
+			p.visible = at != null and not reading
+		if at == null or reading:
 			continue
+		var row := anchor is String  # sous la feuille ouverte, la place manque en hauteur : côte à côte
 		var w := 0.0
 		var h := 0.0
 		for p: KeyPill in pills:
-			w = maxf(w, p.size.x)
-			h += p.size.y + GAP
-		h -= GAP
+			if row:
+				w += p.size.x + GAP
+				h = maxf(h, p.size.y)
+			else:
+				w = maxf(w, p.size.x)
+				h += p.size.y + GAP
+		if row:
+			w -= GAP
+		else:
+			h -= GAP
 		var box := Rect2()
 		var point: Vector2 = at
 		if anchor is String:
@@ -222,7 +231,8 @@ func _layout(delta: float) -> void:
 					moved = true
 			if not moved:
 				break
-		placed.append(box)
+		box.position = box.position.clamp(Vector2(MARGIN, MARGIN), screen - box.size - Vector2(MARGIN, MARGIN))  # jamais
+		placed.append(box)  # hors de l'écran (un chevauchement qui resterait, l'audit le dit)
 		var key := str(k)
 		var target_pos := box.position
 		var cur: Vector2 = _stacks.get(key, target_pos)
@@ -234,9 +244,14 @@ func _layout(delta: float) -> void:
 			cur = target_pos  # la cible a sauté (on s'est retourné) : la pile ne traverse pas l'écran
 		_stacks[key] = cur
 		var y := cur.y
+		var x := cur.x
 		for p: KeyPill in pills:
-			p.position = Vector2(cur.x + (w - p.size.x) / 2.0, y) + UiMotion.offset(p)
-			y += p.size.y + GAP
+			if row:
+				p.position = Vector2(x, cur.y + (h - p.size.y) / 2.0) + UiMotion.offset(p)
+				x += p.size.x + GAP
+			else:
+				p.position = Vector2(cur.x + (w - p.size.x) / 2.0, y) + UiMotion.offset(p)
+				y += p.size.y + GAP
 
 
 func _rank(k: Variant) -> int:
