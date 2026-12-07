@@ -48,11 +48,12 @@ static func for_event(list: Array[InteractionAction], event: InputEvent, release
 	return null
 
 
-## Ce que la liste d'actions affiche (données simples, pour l'interface et les tests).
+## Ce que les pastilles de touche affichent (ticket #335) (données simples, pour l'interface et les tests).
 static func to_rows(list: Array[InteractionAction]) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for a in list:
-		rows.append({"id": a.id, "texte": a.label, "touche": a.key, "maintenir": a.hold, "actif": a.enabled, "raison": a.reason})
+		rows.append({"id": a.id, "texte": a.label, "touche": a.key, "maintenir": a.hold, "actif": a.enabled, "raison": a.reason,
+			"prio": a.priority, "ancre": a.anchor if a.anchor != null else a.target})
 	return rows
 
 

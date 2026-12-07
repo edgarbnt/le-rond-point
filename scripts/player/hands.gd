@@ -39,8 +39,6 @@ var actions: Array[InteractionAction] = []  ## ce que le joueur local peut faire
 var marker: TargetMarker  ## la cible de l'action principale, dans le monde (joueur local)
 var _rows: Array[Dictionary] = []
 var _front := -1  ## l'habitant regardé (hystérésis)
-var _readable := false
-var _colors: Array = []
 
 
 func _init() -> void:
@@ -68,14 +66,6 @@ func _physics_process(delta: float) -> void:
 	_update_stack(props, stack.size(), delta)
 	_update_document_view(stack)
 	_update_game(props, delta)
-	var colors := []
-	for p in stack:
-		colors.append(PropModels.family_color(p.family))
-	var readable := not stack.is_empty() and (stack.back() as Prop).is_document()  # ticket #204 : « [V] lire »
-	if colors != _colors or readable != _readable:
-		_colors = colors
-		_readable = readable
-		Interface.set_arms(colors, readable)
 	if player.is_down():  # au sol : on ne prend, ne pose et ne lance rien (ticket #30)
 		aiming = false
 		preview.hide_arc()
@@ -128,8 +118,10 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 		# descendre d'un véhicule passe avant tout, comme se lever : sinon l'imprimante de la mairie prenait la touche
 		# et on restait coincé au volant du rouleau (essai du chapitre, 04/12)
 		var prio := 100 if what.begins_with("descendre") else 80 - i
-		c.append(InteractionAction.make("poste:" + what, str(st["texte"]), "interact", prio, "pop",
-			func() -> void: node.call("request", what)))
+		var post := InteractionAction.make("poste:" + what, str(st["texte"]), "interact", prio, "pop",
+			func() -> void: node.call("request", what))
+		post.anchor = node as Node3D if not what.begins_with("descendre") else null  # (on est dedans : à côté de soi)
+		c.append(post)
 	if give_to >= 0 and QuestEngine.current() != null:
 		var doc_id := top.prop_id
 		var to := give_to
@@ -150,7 +142,9 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 	if target != null and not seated:
 		var id := target.prop_id
 		if target.kind == "chaise":
-			c.append(InteractionAction.make("s_asseoir", "S'asseoir", "interact", 50, "pop", func() -> void: props.request_sit(id)))
+			var sit := InteractionAction.make("s_asseoir", "S'asseoir", "interact", 50, "pop", func() -> void: props.request_sit(id))
+			sit.anchor = target  # (la pastille sur la chaise ; la cible de l'action reste celle d'avant)
+			c.append(sit)
 		else:
 			var take := InteractionAction.make("prendre", "Prendre " + target.display_name(), "interact", 65, "pop",
 				func() -> void: props.request_pick(id))
@@ -194,14 +188,14 @@ func _game_actions() -> Array[InteractionAction]:
 	return c
 
 
-func _publish(candidates: Array[InteractionAction], marked: Node3D, marked_name: String) -> void:
+func _publish(candidates: Array[InteractionAction], marked: Node3D, _marked_name: String) -> void:
 	actions = Interactions.resolve(candidates)
 	var rows := Interactions.to_rows(actions)
 	if rows != _rows:
 		_rows = rows
-		Interface.set_actions(rows)
-	if marker != null:
-		marker.show_target(marked if not actions.is_empty() else null, marked_name)
+		Interface.set_actions(rows, player)
+	if marker != null:  # (le nom est sur la pastille : le marqueur ne garde que son chevron, ticket #335)
+		marker.show_target(marked if not actions.is_empty() else null, "")
 
 
 ## L'objet à prendre, avec hystérésis : on garde la cible tant qu'une autre n'est pas nettement plus proche.
@@ -258,6 +252,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var a := Interactions.for_event(actions, event)
 	if a != null and a.run.is_valid():
 		Log.info("actions", "%s (joueur %d)" % [a.describe(), player.peer_id])
+		KeyPills.note_use(a.id)  # le tuto des pastilles : ce qu'on porte, les deux premières fois (ticket #335)
 		a.run.call()
 		get_viewport().set_input_as_handled()
 

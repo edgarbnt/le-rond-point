@@ -6,7 +6,7 @@
 
 | Document | Système | Grand chantier |
 |---|---|---|
-| [`01-interactions.md`](01-interactions.md) | La liste des actions possibles (en bas à droite) | Q2 |
+| [`01-interactions.md`](01-interactions.md) | Les actions possibles : pastilles de touche près de leur cible (v2, #335) | Q2 |
 | [`02-conversations.md`](02-conversations.md) | Parler aux habitants : sur E seulement, jamais coupé | Q2 |
 | [`03-interface.md`](03-interface.md) | Un écran propre, l'interface qui arrive avec le tuto | Q2 |
 | [`04-carnet-et-carte.md`](04-carnet-et-carte.md) | Le carnet du maire : carte, mission, mairie, options | Q3 |

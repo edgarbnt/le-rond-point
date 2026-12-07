@@ -26,6 +26,9 @@ extends RefCounted
 
 const META := "ui_audit"
 const META_SHAPES := "ui_audit_formes"
+## Un élément qui cède aux bulles (les pastilles de touche, ticket #335) : c'est lui qui s'écarte des bulles, elles ne
+## s'écartent pas de lui (sinon les deux se poursuivent au-dessus d'une même tête).
+const META_YIELDS := "cede_aux_bulles"
 const ELEMENT := ""
 const VEIL := "voile"
 const BUBBLE := "bulle"
@@ -177,7 +180,7 @@ static func obstacles(viewport: Viewport, bubble_layer: int) -> Array[Rect2]:
 			plane = int(e["plan"])
 			break
 	for e: Dictionary in elements:
-		if str(e["type"]) != BUBBLE and int(e["couche"]) > bubble_layer and int(e["plan"]) == plane:
+		if str(e["type"]) != BUBBLE and int(e["couche"]) > bubble_layer and int(e["plan"]) == plane and not e.get("cede", false):
 			var r := bounds(e["coins"])
 			out.append(r)
 			# (un élément qui glisse encore vers sa place, UiMotion : la bulle évite aussi sa place d'arrivée ; une ligne
@@ -328,7 +331,8 @@ static func _visit(c: Control, layer: CanvasLayer, out: Array[Dictionary], plane
 		if r.size.x <= 0.0 or r.size.y <= 0.0:
 			continue
 		out.append({"nom": name + ("#%d" % k if shapes.size() > 1 else ""), "type": BUBBLE if kind == BUBBLE else ELEMENT,
-			"plan": plane[0], "couche": layer.layer, "coins": quad(xform, r), "glisse": _sliding(c)})
+			"plan": plane[0], "couche": layer.layer, "coins": quad(xform, r), "glisse": _sliding(c),
+			"cede": c.has_meta(META_YIELDS)})
 
 
 ## Un simple conteneur de mise en page (qui ne dessine rien lui-même) : on regarde ses enfants.
@@ -357,3 +361,32 @@ static func _ancestors_visible(l: CanvasLayer) -> bool:
 			return false
 		n = n.get_parent()
 	return true
+
+
+## Les bulles visibles (rectangles droits, coordonnées d'interface).
+static func bubbles(viewport: Viewport) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for e: Dictionary in collect(viewport, -1.0):
+		if str(e["type"]) == BUBBLE:
+			out.append(bounds(e["coins"]))
+	return out
+
+
+## Tout ce qui est visible à l'écran sauf `own` et ce qu'il contient : ce dont s'écarte un élément qui cède la place
+## (les pastilles de touche, ticket #335). Rectangles droits, coordonnées d'interface.
+static func others(viewport: Viewport, own: Node) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var prefix := ""
+	var layer := own.get_parent() as CanvasLayer
+	if layer != null:
+		prefix = "%s/%s" % [layer.name, layer.get_path_to(own)]
+	for e: Dictionary in collect(viewport, -1.0):
+		var n := str(e["nom"])
+		if prefix != "" and n.begins_with(prefix):
+			continue
+		var r := bounds(e["coins"])
+		out.append(r)
+		var slide: Vector2 = e.get("glisse", Vector2.ZERO)
+		if slide != Vector2.ZERO:  # (ce qui glisse encore : sa place d'arrivée compte aussi)
+			out.append(Rect2(r.position - slide, r.size))
+	return out

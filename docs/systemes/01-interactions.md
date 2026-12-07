@@ -53,9 +53,16 @@
   la remplir, tamponner, poser, lancer (à maintenir). Pendant un mini-jeu de document, la liste dit quoi faire.
   Un appui recalcule la liste de l'instant puis exécute l'action de sa touche : ce qui est listé marche, ce qui marche
   est listé.
-- **`ActionList`** et **`ActionRow`** (`scripts/ui/`) : la liste en bas à droite, une étiquette Dymo par ligne, entrées
-  et sorties par UiMotion, glyphes clavier ou manette selon le dernier appareil utilisé.
-- **`TargetMarker`** (`scripts/interaction/target_marker.gd`) : le chevron et le prénom (joueur local).
+- **`KeyPills`** et **`KeyPill`** (`scripts/ui/`, ticket #335, interface v2 : `03-interface.md`) : les pastilles de
+  touche, dans le monde. Chaque action est posée près de sa cible (`InteractionAction.target`, dans la ligne :
+  « ancre ») : au-dessus d'elle, la principale (plus haute priorité) en premier et plus grande, trois au plus ; les
+  actions sur ce qu'on porte (poser, lancer, tamponner, lire) à côté du personnage, les deux premières fois seulement
+  (`KeyPills.uses`, compté à chaque appui, depuis le lancement du jeu) ; une action sans cible (se lever, descendre)
+  à côté du personnage ; les actions de la feuille ouverte sous la feuille. Une pastille suit sa cible, reste dans
+  l'écran, ne chevauche ni une autre pastille ni la carte d'un geste ; les bulles s'en écartent (UiAudit). Le
+  marqueur (`TargetMarker`) garde son chevron, le nom est sur la pastille. Remplace la liste en bas à droite
+  (`ActionList`, ticket #258) et « Dans les bras ».
+- **`TargetMarker`** (`scripts/interaction/target_marker.gd`) : le chevron (joueur local ; le nom est sur la pastille, ticket #335).
 
 Priorités sur E : se lever et descendre d'un véhicule 100 (on n'est jamais coincé assis ni au volant) · glisser 90 · postes 80 · donner 70 · prendre 65 · parler 60 · s'asseoir 50.
 

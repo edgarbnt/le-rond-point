@@ -86,24 +86,22 @@ func test_suit_l_etape_de_la_quete() -> String:
 	return msg
 
 
-func test_liste_d_actions() -> String:
-	# la liste des actions (ticket #258) : une ligne par action, la touche du clavier ou de la manette
+func test_pastilles_de_touche() -> String:
+	# les pastilles de touche (ticket #335) : une par action, la touche du clavier ou de la manette
 	var ui: CanvasLayer = UI.new()
 	tree.root.add_child(ui)
-	UI.set_actions([{"id": "prendre", "texte": "Prendre le projet", "touche": "interact"},
-		{"id": "poser", "texte": "Poser le projet", "touche": "drop"}])
-	var list: ActionList = ui.action_list
-	var lines := list.get_children().filter(func(c: Node) -> bool: return c is ActionRow)
-	var first: ActionRow = lines[0] if lines.size() > 0 else null
-	var shown := lines.size() == 2 and first != null and first.text == "PRENDRE LE PROJET"
-	var key_keyboard := first.key_text if first != null else ""
-	var key_pad := ActionList.key_name("interact", true)
+	UI.set_actions([{"id": "prendre", "texte": "Prendre le projet", "touche": "interact", "prio": 65},
+		{"id": "glisser", "texte": "Glisser le projet dans la boîte", "touche": "use", "prio": 90}])
+	var pills: KeyPills = ui.key_pills
+	var shown := pills.shown()
+	var main: Array = shown.filter(func(d: Dictionary) -> bool: return d["principale"])
+	var key_pad := KeyPills.key_name("interact", true)
 	UI.hide_action()
-	var leaving := lines.all(func(c: Node) -> bool: return UiMotion.is_leaving(c as CanvasItem) or not is_instance_valid(c))
+	var leaving := pills.get_children().all(func(c: Node) -> bool: return UiMotion.is_leaving(c as CanvasItem) or not is_instance_valid(c))
 	ui.free()
-	if not shown:
-		return "la liste doit montrer deux lignes, « Prendre le projet » d'abord"
-	if key_keyboard != "E" or key_pad != "A":
-		return "touches : clavier %s, manette %s" % [key_keyboard, key_pad]
-	return "" if leaving else "les lignes doivent s'en aller quand il n'y a plus rien à faire"
-
+	if shown.size() != 2 or main.size() != 1 or str(main[0]["texte"]) != "Glisser le projet dans la boîte":
+		return "deux pastilles, la plus prioritaire en principale : %s" % [shown]
+	var keys := shown.map(func(d: Dictionary) -> String: return str(d["touche"]))
+	if not keys.has("E") or key_pad != "A":
+		return "touches : clavier %s, manette %s" % [keys, key_pad]
+	return "" if leaving else "les pastilles doivent s'en aller quand il n'y a plus rien à faire"

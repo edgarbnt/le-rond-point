@@ -3,6 +3,16 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 07/12/2026 · Interface v2 : les pastilles de touche (ticket #335)
+
+- Ce qu'on peut faire se dit dans le monde, près de la cible : « E · Parler à Gérard » au-dessus de lui ; plusieurs
+  actions s'empilent (la principale en premier et plus grande, trois au plus). Ce qu'on porte (poser, lancer,
+  tamponner, lire) : à côté du personnage, les deux premières fois seulement. La feuille ouverte garde ses actions
+  dessous. La liste en bas à droite et « Dans les bras » sont retirés (`KeyPills`, `01-interactions.md`).
+- Le tuto des pastilles compte depuis le lancement du jeu (captures et essais identiques sur toutes les machines).
+- Tests d'expérience : la pastille suit sa cible, reste dans l'écran, ne chevauche ni une autre pile ni la carte d'un
+  geste ; une cible derrière la caméra ne montre rien. 450 tests, coop OK.
+
 ## 07/12/2026 · Planches à valider : personnages de base et lieux iconiques (ticket #338)
 
 - Dix planches dans `docs/da/planches/`, chacune à côté de sa maquette de référence, avec un `README.md` qui les
