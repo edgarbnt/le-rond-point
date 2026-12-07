@@ -944,7 +944,10 @@ func _collect_donations() -> bool:
 		var id := str(npc.get_meta("habitant", ""))
 		if id == "" or not npc.visible or rel.donors.has(id) or rel.stance(id) != "pour":
 			continue
-		if (_donor_target != "" and id != _donor_target) or (_donor_target == "" and _donor_since.has(id)):
+		# (un habitant essayé en vain : de nouveau après RETRY_AFTER ; essayé une seule fois, il ne restait que la cible
+		# de la carte, une conseillère assise qu'il n'abordait pas, 415 s, joueur distrait, ticket #337)
+		if (_donor_target != "" and id != _donor_target) or (_donor_target == "" and _donor_since.has(id)
+				and _t - float(_donor_since[id]) < RETRY_AFTER):
 			continue
 		if best == null or _flat(npc.global_position) < _flat(best.global_position):
 			best = npc

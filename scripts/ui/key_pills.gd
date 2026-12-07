@@ -200,7 +200,10 @@ func _layout(delta: float) -> void:
 		if anchor == null:
 			continue
 		var at: Variant = _screen_point(anchor, screen)
-		var reading := Interface.shown_document() != null and not anchor is String  # la feuille ouverte cache le monde
+		# la feuille ouverte cache le monde ; l'écran de conversation aussi, jusqu'à la fin de son effacement (il couvre
+		# tout l'écran : sans place libre, la pile se posait sur le nom en grand, joueur distrait, ticket #337)
+		var focus := DialogueFocus.current()
+		var reading := (Interface.shown_document() != null or (focus != null and focus.visible)) and not anchor is String
 		for p: KeyPill in pills:
 			p.visible = at != null and not reading
 		if at == null or reading:
