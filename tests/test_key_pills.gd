@@ -175,3 +175,28 @@ func test_cible_derriere_la_camera() -> String:
 	var n := pills.shown().size()
 	_free(s)
 	return "" if n == 0 else "une cible derrière la caméra ne doit rien montrer"
+
+
+## Un habitant parle (sa bulle au-dessus de sa tête) et une action est possible sur lui : la pastille cède la place à la
+## bulle, jamais l'une sur l'autre (essai du chapitre, ticket #335 : 8,7 px de chevauchement).
+func test_la_pastille_cede_a_la_bulle() -> String:
+	var s := _scene()
+	var pills: KeyPills = s["pills"]
+	var npc: Node3D = s["npc"]
+	var d: CanvasLayer = (load("res://scripts/ui/dialogue.gd") as GDScript).new()
+	tree.root.add_child(d)
+	d._show(npc, "Dominique", "Le conseil est à neuf heures, n'oubliez pas les chaises !")
+	UI.set_actions([{"id": "parler", "texte": "Parler à Dominique", "touche": "interact", "prio": 60, "ancre": npc},
+		{"id": "donner", "texte": "Donner le projet", "touche": "use", "prio": 70, "ancre": npc}], s["player"])
+	await _settle(90)
+	var r := UiAudit.audit(tree.root.get_viewport())
+	var bubbles := UiAudit.bubbles(tree.root.get_viewport())
+	var shown := pills.shown().size()
+	d.free()
+	_free(s)
+	if bubbles.is_empty() or shown != 2:
+		return "la scène : une bulle (%d) et deux pastilles (%d)" % [bubbles.size(), shown]
+	for e: Dictionary in r["defauts"]:
+		if str(e).contains("Pastilles"):
+			return "chevauchement : " + str(e).left(200)
+	return ""

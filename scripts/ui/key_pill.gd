@@ -22,6 +22,7 @@ var font_size := 20
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_meta(UiAudit.META_YIELDS, true)  # elle s'écarte des bulles (et non l'inverse)
 
 
 func refresh() -> void:

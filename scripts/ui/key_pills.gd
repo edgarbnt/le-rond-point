@@ -182,6 +182,8 @@ func _layout(delta: float) -> void:
 	var gesture := Gestures.current()
 	if gesture != null and gesture.on_screen():
 		placed.append_array(gesture.screen_shapes())
+	if is_inside_tree():  # les bulles des habitants : les pastilles s'en écartent (essai du chapitre, ticket #335)
+		placed.append_array(UiAudit.bubbles(get_viewport()))
 	var order := groups.keys()
 	order.sort_custom(func(a: Variant, b: Variant) -> bool:  # les cibles d'abord : le personnage s'écarte d'elles
 		return _rank(a) < _rank(b))
@@ -211,15 +213,23 @@ func _layout(delta: float) -> void:
 		else:
 			box = Rect2(point.x - w / 2.0, point.y - h, w, h)
 		box.position = box.position.clamp(Vector2(MARGIN, MARGIN), screen - box.size - Vector2(MARGIN, MARGIN))
-		for r in placed:  # deux piles ne se chevauchent pas : la nouvelle passe dessous (ou dessus, au bas de l'écran)
-			if box.grow(GAP).intersects(r):
-				var below := r.end.y + GAP
-				box.position.y = below if below + box.size.y <= screen.y - MARGIN else r.position.y - GAP - box.size.y
+		for _pass in 3:  # rien ne se chevauche : la pile passe dessous (ou dessus, au bas de l'écran) ; on revérifie
+			var moved := false
+			for r in placed:
+				if box.grow(GAP).intersects(r):
+					var below := r.end.y + GAP
+					box.position.y = below if below + box.size.y <= screen.y - MARGIN else r.position.y - GAP - box.size.y
+					moved = true
+			if not moved:
+				break
 		placed.append(box)
 		var key := str(k)
 		var target_pos := box.position
 		var cur: Vector2 = _stacks.get(key, target_pos)
 		cur = target_pos if delta <= 0.0 else cur.lerp(target_pos, 1.0 - exp(-FOLLOW * delta))
+		var now := Rect2(cur, box.size)
+		if placed.slice(0, placed.size() - 1).any(func(r: Rect2) -> bool: return now.intersects(r)):
+			cur = target_pos  # en glissant, elle passerait sur une bulle ou une autre pile : elle va droit à sa place
 		if cur.distance_to(target_pos) > screen.y * 0.25:
 			cur = target_pos  # la cible a sauté (on s'est retourné) : la pile ne traverse pas l'écran
 		_stacks[key] = cur
