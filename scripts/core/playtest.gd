@@ -113,14 +113,11 @@ func _think() -> void:
 		_step_start = _t
 		_best_dist = INF
 	var focus := DialogueFocus.current()
-	if focus != null and focus.is_open():  # en conversation : lire, puis répondre (la première réponse)
+	if focus != null and focus.is_open():  # en conversation : lire, puis répondre la réponse choisie (la première)
 		_walk(Vector3.INF)
 		if distracted and _skip_talk(focus):
 			return
-		if focus.choices_ready():
-			_press_key(KEY_1)
-		else:
-			_press("interact")
+		_press("interact")  # (sans chiffres, ticket #349 : E continue, ou répond la bulle choisie)
 		return
 	if _skipping_tuto and (tuto == null or not tuto.active()):  # le tuto passé : il lâche Échap
 		_send("ui_cancel", false, true)
@@ -482,18 +479,6 @@ func _send(input_action: String, down: bool, up: bool) -> void:
 			ev.action = input_action
 			ev.pressed = pressed
 			Input.parse_input_event(ev)
-
-
-func _press_key(code: Key) -> void:
-	if _t - _last_press < PRESS_GAP:
-		return
-	_last_press = _t
-	for pressed in [true, false]:
-		var ev := InputEventKey.new()
-		ev.physical_keycode = code
-		ev.keycode = code
-		ev.pressed = pressed
-		Input.parse_input_event(ev)
 
 
 # ---------------------------------------------------------------- ce qu'il voit
