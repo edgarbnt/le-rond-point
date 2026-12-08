@@ -12,6 +12,10 @@
 - `CameraShots` : le calcul pur, 7 tests (dont : jamais de saut, le plus fort l'emporte). Le joueur garde la main :
   s'il tourne la caméra, le biais de conversation s'efface.
 - Captures regardées : la vue par défaut, une conversation avec Kévin.
+- Bug signalé par l'auteur : le portrait de l'écran de conversation en grand avait disparu depuis les personnages de
+  la fabrique (#314). Deux causes : la copie de l'habitant se reconstruisait (deux modèles l'un dans l'autre) ; la peau
+  translucide effaçait tout le personnage dans l'écran à fond transparent. Le portrait est maintenant un personnage neuf
+  à la même apparence, peau mate ; test `test_portrait`.
 
 ## 07/12/2026 · Les matières de la nouvelle image (ticket #316)
 
