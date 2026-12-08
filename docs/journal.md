@@ -15,6 +15,9 @@
   triangles par image en « haut » sur la place, dont la moitié pour la campagne lointaine redessinée dans chaque
   découpe d'ombre. Maintenant : 2,6 M en « haut », 1,3 M en « bas » (modèles simplifiés plus tôt, ombres moins
   loin). Tests : `test_bench.gd`.
+- CI de la PR : le chevauchement carton d'ellipse / réponses revenait, dans l'autre sens (la conversation engagée
+  pendant le carton du matin). Deuxième fois : la règle est écrite dans `03-interface.md` et vaut dans les deux sens ;
+  le carton s'efface, les réponses attendent son départ. Test.
 - À faire sur les vraies machines : le banc sur la RX 5600 XT et le Zenbook, avec le build de fin de Q5a.
 - Vu en passant : depuis les champs, le sol du village s'arrête sur un cercle net (existait avant) : à reprendre.
 - Leçon : un relevé fait au lancement voit les anciens personnages à cubes (le modèle de la fabrique se pose une
