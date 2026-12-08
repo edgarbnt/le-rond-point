@@ -3,6 +3,17 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 08/12/2026 · La mairie à beffroi et la Grand-Place (ticket #317)
+
+- La mairie en brique du Nord, pierre blanche et ardoise, coiffée d'un vrai beffroi (horloge, abat-son, tourelles,
+  bulbe, lanternon et cloche dorée, girouette : 12,6 m, plus haut que le clocher).
+- La Grand-Place : pavés, quatre guirlandes de fanions qui se balancent (on passe dessous), un lampadaire de plus, un
+  vélo garé, les affiches drôles des panneaux, l'ardoise de l'estaminet (`data/affiches.json`), et sept pigeons qui
+  s'envolent en volée quand on approche, se perchent et reviennent.
+- Option de capture `--vue` (caméra fixe) ; capture de référence `01b-grand-place` au cadrage de la maquette.
+- Le beffroi est hors du contrôle géométrique du décor (son enveloppe convexe coûtait plus de 10 minutes).
+- Demande de l'auteur du 08/12 : une caméra vivante, plus haute par défaut (#347), avant #318.
+
 ## 07/12/2026 · Les matières de la nouvelle image (ticket #316)
 
 - `Matters` : peau, tissu, cheveux, lisse, brique, ardoise, tuile, pavé, générées par le code et réglées par la qualité
