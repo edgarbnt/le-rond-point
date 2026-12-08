@@ -12,6 +12,8 @@
   journée en marchant, sans saut) ; le joueur se tourne vers lui.
 - Les réponses : bulles du joueur à côté de sa tête ; la choisie s'avance, s'éclaire, prend un liseré ; au clic elle
   s'enfonce, rebondit et part vers le joueur. Option de capture `--avancer` (passe les répliques).
+- « [E] ou clic : continuer » est maintenant **dans la bulle** de l'habitant (sa dernière ligne, gardée pendant toute
+  la conversation) : l'essai du chapitre relevait l'étiquette flottante hors de l'écran ou sur la bulle.
 - `tests/test_conversation_monde.gd` : 5 tests (placement, rien ne couvre le jeu, flèches sans chiffres, face à face).
   Captures regardées : les choix, vus des deux côtés (le maire et Kévin se font face).
 - Le face-à-face est local au joueur qui parle (`Schedules` tourne sur chaque ordinateur) : en coop, l'autre joueur voit
