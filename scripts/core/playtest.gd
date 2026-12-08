@@ -781,7 +781,7 @@ func _approach(at: Vector3, radii: Array[float], person := false) -> bool:
 		# déjà à bonne distance : il reste là et se tourne, plutôt que chercher une place de l'autre côté du meuble
 		# (il tournait autour de la table du conseil, à 30 cm de son bord, essai du 04/12)
 		_approach_person = person
-		if d_here >= radii[0] - 0.25 and d_here <= radii.back() and (not person or _sees(here, at)) and not _approach_avoid.any(
+		if d_here >= radii[0] - 0.25 and d_here <= radii.back() and (not person or (_sees(here, at) and _first_in_line(here, at))) and not _approach_avoid.any(
 				func(v: Vector3) -> bool: return _flat_between(v, here) < 0.3):
 			_approach_at = here
 		else:
@@ -796,6 +796,11 @@ func _approach(at: Vector3, radii: Array[float], person := false) -> bool:
 		_approach_back = false
 	if _flat(_approach_at) > 0.3:
 		_walk(_approach_at)
+		return false
+	# (arrivé à 0,3 m d'une place à 2 m : jusqu'à 2,3 m, hors de portée de voix ; il restait planté devant Gérard et
+	# Nadia, assis au fond de la table, sans « Parler » dans la liste, 123 s, essai distrait, PR #352) : le dernier pas
+	if person and _flat(at) > Hands.TALK_REACH - 0.15:
+		_walk(at)
 		return false
 	var to := at - player.global_position
 	to.y = 0.0
@@ -818,8 +823,8 @@ func _reach_spot(at: Vector3, radii: Array[float]) -> Vector3:
 			if _approach_avoid.any(func(v: Vector3) -> bool: return _flat_between(v, c) < 0.3):
 				continue
 			if _nav != null:
-				if not _nav.is_free(c) or (_approach_person and not _sees(c, at)):  # (pas derrière une cloison)
-					continue
+				if not _nav.is_free(c) or (_approach_person and not (_sees(c, at) and _first_in_line(c, at))):
+					continue  # (pas derrière une cloison, ni derrière un autre habitant)
 				var route := _nav.path(player.global_position, c)
 				if route.is_empty() or Vector2(route.back().x - c.x, route.back().z - c.z).length() > 0.4:
 					continue  # (une case libre, mais enfermée : derrière le bureau du maire)
@@ -835,6 +840,27 @@ func _reach_spot(at: Vector3, radii: Array[float]) -> Vector3:
 
 
 var _approach_person := false
+
+
+## D'ici, tourné vers `at`, c'est bien lui qu'on vise (Hands._npc_in_front) : aucun autre habitant devant, plus dans
+## l'axe ou plus près à écart égal. (Nadia, au fond de la table, derrière un conseiller assis dans l'axe : il était à
+## portée, mais « Parler » visait le conseiller ; 123 s sans progrès, essai distrait, PR #352.)
+func _first_in_line(from: Vector3, at: Vector3) -> bool:
+	var village := get_tree().get_first_node_in_group("village") as Village
+	var to := Vector3(at.x - from.x, 0.0, at.z - from.z)
+	if village == null or to.length() < 0.01:
+		return true
+	var fwd := to.normalized()
+	var mine := Hands.front_score(1.0, to.length())
+	for npc: PersonModel in village.all_npcs:
+		var o := Vector3(npc.global_position.x - from.x, 0.0, npc.global_position.z - from.z)
+		var d := o.length()
+		if not npc.visible or _flat_between(npc.global_position, at) < 0.2 or d >= Hands.TALK_REACH or d < 0.01:
+			continue
+		var dot := fwd.dot(o / d)
+		if dot > 0.5 and Hands.front_score(dot, d) <= mine + 0.02:
+			return false
+	return true
 
 
 func _sees(from: Vector3, at: Vector3) -> bool:
@@ -960,6 +986,13 @@ func _collect_donations() -> bool:
 		_donor_since[who] = _t
 		Log.info("essai", "Il va voir « %s », qui est pour le projet (les dons)" % who)
 	_go_and_do(best, "parler")
+	# aucune place d'où le viser (Gérard, assis derrière Monique : « Parler » la vise elle) : il n'insiste pas, comme un
+	# joueur, et revient plus tard (RETRY_AFTER ; il s'acharnait 25 s à chaque tour, essai distrait, PR #352)
+	if _flat_between(_approach_for, best.global_position) < 0.3 and _flat_between(_approach_at, best.global_position) < 0.05:
+		Log.info("essai", "Pas de place d'où parler à « %s » : il passe au suivant" % who)
+		_donor_since[who] = _t
+		_donor_target = ""
+		_approach_for = Vector3.INF
 	return true
 
 

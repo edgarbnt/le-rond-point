@@ -18,6 +18,12 @@
   émote ; il répond avec E comme un joueur. Puis la flèche de l'épingle passait sur une notification : sa liste
   d'éléments à éviter n'était jamais remplie ; elle évite maintenant tout ce que voit l'audit d'interface, sauf les
   bulles des habitants (`tests/test_epingle.gd`).
+- Essai distrait (123 s sans progrès à « financer ») : à la table du conseil, le joueur virtuel se plaçait derrière
+  un conseiller assis dans l'axe de Nadia, et « Parler » visait le conseiller. Il ne choisit plus qu'une place d'où
+  l'habitant visé est bien celui qu'on regarde (`_first_in_line`, même calcul que `Hands`), fait le dernier pas
+  jusqu'à portée de voix, et passe au suivant quand il n'y en a aucune (Gérard, derrière Monique). En local :
+  « financer » 490 s au lieu de 654, au plus 96 s sans progrès. Gérard reste presque inabordable pour un vrai joueur
+  aussi : noté dans un ticket.
 - `tests/test_conversation_monde.gd` : 5 tests (placement, rien ne couvre le jeu, flèches sans chiffres, face à face).
   Captures regardées : les choix, vus des deux côtés (le maire et Kévin se font face).
 - Le face-à-face est local au joueur qui parle (`Schedules` tourne sur chaque ordinateur) : en coop, l'autre joueur voit
