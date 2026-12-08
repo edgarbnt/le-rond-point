@@ -3,13 +3,19 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
-## 08/12/2026 · La conversation dans le monde, à comparer (ticket #349)
+## 08/12/2026 · La conversation dans le monde (ticket #349)
 
-- Demande de l'auteur : deux cas. (1) Le portrait en grand réparé (dans #347). (2) La conversation dans le monde : plus
-  de fond sombre ni de portrait ; la caméra cadre les deux visages, l'habitant parle dans sa bulle, les réponses
-  arrivent en bulles du joueur à côté de sa tête, sans chevaucher la sienne. Un réglage du menu principal passe de
-  l'un à l'autre ; par défaut, dans le monde. À décider par l'auteur (PR étiquetée `à décider`).
-- Option de capture `--avancer` (passe les répliques) et `--conversation` ; capture `78b-parler-monde`. 3 tests.
+- Demande de l'auteur : deux cas à comparer, (1) le portrait en grand réparé (#347), (2) la conversation dans le
+  monde. Décision de l'auteur : **dans le monde**, les personnages face à face, sans chiffres, aux flèches ou au clic,
+  avec un survol et une animation au clic. L'écran en grand, son portrait et le réglage du menu sont retirés.
+- Face à face : `Schedules.hold` / `release` (l'habitant s'arrête, se tourne vers le joueur, puis rattrape sa
+  journée en marchant, sans saut) ; le joueur se tourne vers lui.
+- Les réponses : bulles du joueur à côté de sa tête ; la choisie s'avance, s'éclaire, prend un liseré ; au clic elle
+  s'enfonce, rebondit et part vers le joueur. Option de capture `--avancer` (passe les répliques).
+- `tests/test_conversation_monde.gd` : 5 tests (placement, rien ne couvre le jeu, flèches sans chiffres, face à face).
+  Captures regardées : les choix, vus des deux côtés (le maire et Kévin se font face).
+- Le face-à-face est local au joueur qui parle (`Schedules` tourne sur chaque ordinateur) : en coop, l'autre joueur voit
+  l'habitant suivre sa journée. Acceptable pour l'instant.
 
 ## 08/12/2026 · La caméra vivante (ticket #347)
 
