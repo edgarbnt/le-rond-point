@@ -150,6 +150,17 @@ def cafe_chair():
     box((0.34, 0.04, 0.16), (0, 0.17, 0.72 + d), BLUE, 0.015)
 
 
+def chevalet():
+    """Le chevalet de l'estaminet (ticket #317) : une ardoise dans un cadre de bois, en A, face à +z dans le jeu ; le
+    menu est posé par le jeu, devant l'ardoise (penchée de 0,2 rad vers l'arrière, centre à 0,55 m)."""
+    for s in (-1, 1):  # les deux panneaux en A : devant l'ardoise, derrière une planche
+        t = -s * 0.2  # (le haut de chaque panneau penche vers l'autre)
+        box((0.62, 0.04, 0.95), (0, -s * 0.1, 0.48), WOOD, 0.015, rot=(t, 0, 0))
+    box((0.52, 0.02, 0.8), (0, -0.124, 0.5), "2f3437", 0.004, rot=(-0.2, 0, 0))  # l'ardoise
+    box((0.5, 0.012, 0.012), (0, 0, 0.3), WOOD_D, 0.003)  # la chaînette entre les deux pieds
+
+
 run({"banc": bench, "lampadaire": lamp, "boite_poste": mailbox_place, "boite_maison": mailbox_house,
      "panneau_affichage": notice_board, "panneau_stop": stop_sign, "panneau_projet": project_sign, "monument": monument,
-     "table_cafe": cafe_table, "chaise_cafe": cafe_chair})
+     "table_cafe": cafe_table, "chaise_cafe": cafe_chair,
+     "chevalet": chevalet})

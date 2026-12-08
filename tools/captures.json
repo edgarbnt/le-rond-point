@@ -2,6 +2,7 @@
   "_doc": "Captures de référence. Lues par tools/godot.sh captures (via tools/captures.py). Chaque ticket visuel ajoute sa capture ici. args : arguments du jeu (voir l'en-tête de scripts/main.gd).",
   "captures": [
     {"nom": "01-place", "titre": "La place", "description": "Vue de départ : la mairie, la place, la camionnette de M. Calculo, l'interface papeterie.", "args": ["--shot-at=1.5"]},
+    {"nom": "01b-grand-place", "titre": "La Grand-Place", "description": "Ticket #317 : au cadrage de la maquette place_grosses_tetes.png, la mairie à beffroi (tourelles, bulbe, lanternon, horloge), les pavés, les fanions, les pigeons, les affiches.", "args": ["--sans-interface", "--vue=0,1.7,6.6:0,3.2,-6", "--shot-at=2.5"]},
     {"nom": "02-mairie", "titre": "Dans la mairie", "description": "Le joueur entre : vue en coupe, murs abaissés, noms des pièces.", "args": ["--spawn=0,1", "--autowalk=3"]},
     {"nom": "03-carrefour", "titre": "Le carrefour", "description": "Le carrefour du futur rond-point, ses cônes et ses panneaux STOP.", "args": ["--spawn=5,6", "--yaw=0.8", "--shot-at=1.5"]},
     {"nom": "03b-chantier-baliser", "titre": "Le chantier : baliser", "description": "Phase 1 du chantier : les marques orange autour du carrefour, les cônes livrés près de la cabane de l'agent.", "args": ["--jour=2", "--quete=rond_point", "--quete-etape=4", "--spawn=7.0,8.2", "--yaw=0", "--shot-at=2.5"]},
