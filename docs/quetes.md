@@ -69,7 +69,9 @@ habitant ne compte qu'une fois. `"effet": {"popularite": 0.5}` : ce que rapporte
 ## Actions de début (`au_debut`) et de fin (`a_la_fin`)
 
 `au_debut` : jouées quand l'étape commence (mêmes actions que `a_la_fin`). En plus :
-`poser_documents` {`document`, `nombre`, `position` [x, y, z], `famille`} pose des documents neufs (une pile de tracts).
+`poser_documents` {`document`, `nombre`, `position` [x, y, z], `famille`} pose des documents neufs (une pile de tracts) ; avec `reassort` {`pnj`, `replique`}, la pile revient (et la réplique est dite) quand il n'en reste plus une
+feuille depuis 6 s et que l'étape n'est pas finie : des joueurs qui ont tout glissé dans les boîtes ou tout jeté ne
+restent jamais bloqués.
 
 ## Actions de fin (`a_la_fin`)
 

@@ -32,6 +32,9 @@
 - CI de la PR : le carton d'ellipse de fin de journée arrivait par-dessus les réponses d'une conversation
   (chevauchement, essai distrait). Le temps qui saute clôt maintenant la conversation poliment (« Au revoir », sans
   vexer), avec un test.
+- CI de la PR (essai appliqué) : le robot a glissé deux feuilles du projet de trop dans les boîtes ; plus aucune à
+  remettre en main propre, et l'étape bloquée 600 s. Un joueur peut faire la même bêtise : une pile posée par l'étape
+  peut maintenant revenir quand elle est vide (`reassort` dans la quête), avec un mot de la secrétaire. Test.
 - Leçon : jamais de `git stash` dans une copie qui a des modèles LFS (ils reviennent en pointeurs).
 
 ## 08/12/2026 · Personne ne cache personne à la table du conseil (ticket #353)

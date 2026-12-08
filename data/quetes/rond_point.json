@@ -15,7 +15,11 @@
             -1.7,
             0.52,
             0.6
-          ]
+          ],
+          "reassort": {
+            "pnj": "secretaire",
+            "replique": "secretaire_reassort"
+          }
         }
       ],
       "objectifs": [
