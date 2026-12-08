@@ -17,7 +17,7 @@ const MOON_COLOR := Color("8ea2f0")
 const GROUP_NIGHT_LIGHT := "ambiance_lumiere_nuit"  ## OmniLight3D des lampadaires (allumés la nuit)
 const LAMP_GLOW := Color("ffe6a3")  ## la lanterne des lampadaires (village.gd)
 const HOURS_PER_SECOND := 1.5  ## vitesse maximale du passage de l'heure (en heures de jeu par seconde)
-const SUN_BASE := Color("fff0da")
+const SUN_BASE := Color("fff3e2")
 
 ## Groupes de nœuds du village recolorés selon la saison.
 const GROUP_GROUND := "ambiance_sol"
@@ -94,12 +94,14 @@ func _ready() -> void:
 	_sky.shader = preload("res://assets/shaders/ciel.gdshader")
 	_sky.set_shader_parameter("clouds", _cloud_texture())
 	var sky := Sky.new()
-	sky.radiance_size = Sky.RADIANCE_SIZE_32  # (le ciel n'éclaire pas : lumière ambiante en couleur)
+	sky.radiance_size = Sky.RADIANCE_SIZE_64
 	sky.sky_material = _sky
 	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED  # le ciel ne doit pas délaver la matière peinte
-	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	# l'étalonnage de la maquette (ticket #318, docs/systemes/13-nouvelle-image.md) : le ciel éclaire les ombres
+	# (bleutées, le soleil reste chaud), un peu de reflet sur les vitres et l'ardoise, tonemapping filmique
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	environment.ambient_light_sky_contribution = SKY_AMBIENT
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	environment.fog_enabled = true
 	environment.fog_density = 0.0035
 	environment.fog_sky_affect = 0.5  # le ciel garde ses couleurs et ses nuages
@@ -125,10 +127,12 @@ const RENDER := {
 	"ssao_enabled": true, "ssao_intensity": 2.0, "ssao_radius": 1.5,
 	"ssil_enabled": true, "ssil_intensity": 1.2,
 	"glow_enabled": true, "glow_intensity": 0.5, "glow_bloom": 0.05,
-	"adjustment_enabled": true, "adjustment_saturation": 1.15, "adjustment_contrast": 1.08,
+	"adjustment_enabled": true, "adjustment_saturation": 1.1, "adjustment_contrast": 1.1,
+	"tonemap_mode": Environment.TONE_MAPPER_AGX, "tonemap_exposure": 1.0, "tonemap_white": 6.0,
 }
-const SUN_GAIN := 1.35  ## le soleil, plus fort qu'avec l'ancien rendu : ombres franches, volumes lisibles
-const AMBIENT_GAIN := 0.8
+const SKY_AMBIENT := 0.55  ## la part du ciel dans la lumière ambiante (le reste : la couleur du moment)
+const SUN_GAIN := 2.3  ## le soleil franc de la maquette (ticket #318) : ombres nettes, volumes lisibles
+const AMBIENT_GAIN := 0.6
 
 
 ## Applique RENDER, puis, pour régler l'image à l'œil, les clés de la variable d'environnement AMB_TEST
@@ -278,7 +282,7 @@ func _apply_light() -> void:
 	if day >= 0.5:
 		sun.rotation_degrees = Vector3(-maxf(sun_elevation(hour), 8.0), sun_azimuth(hour), 0)
 		var height := clampf(sun_elevation(hour) / 62.0, 0.0, 1.0)  # plus le soleil est bas, plus il est chaud et doux
-		sun.light_color = SUN_BASE * tint * tint
+		sun.light_color = SUN_BASE * tint
 		sun.light_energy = (0.6 + 0.1 * height) * (0.55 if overcast else 1.0) * fade * sun_gain
 	else:
 		sun.rotation_degrees = Vector3(-38.0, 160.0, 0)
@@ -298,7 +302,7 @@ func _apply_light() -> void:
 	_sky.set_shader_parameter("cloud_color", (Color(1, 0.99, 0.97) * tint * clarity).lerp(horizon, 0.15 if not overcast else 0.4))
 	_sky.set_shader_parameter("cloud_shade", (horizon * Color(0.82, 0.84, 0.9)).darkened(0.08 if not overcast else 0.2))
 	environment.adjustment_saturation = float(RENDER["adjustment_saturation"]) * float(m.get("saturation", 1.0))
-	environment.ambient_light_color = Color("fff6e8") * tint
+	environment.ambient_light_color = Color("f4f1ea") * tint
 	# la nuit, une lumière ambiante bleutée, assez forte : on doit toujours voir et jouer
 	environment.ambient_light_energy = (0.4 if overcast else 0.32) * lerpf(0.85, 1.0, day) * ambient_gain
 	_apply_night(1.0 - day)
@@ -315,6 +319,7 @@ func _apply_night(night: float) -> void:
 		mat.emission_enabled = lit
 		mat.emission = Color("ffc864") if c == Palette.WINDOW else LAMP_GLOW
 		mat.emission_energy_multiplier = night * (0.9 if c == Palette.WINDOW else 0.7)
+	Matters.set_night(night)  # (les vitres en matière « verre », ticket #318)
 	if not is_inside_tree():
 		return
 	for n in get_tree().get_nodes_in_group(GROUP_NIGHT_LIGHT):

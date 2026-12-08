@@ -46,10 +46,18 @@ func test_chaque_matiere_et_la_qualite() -> String:
 			var mat := M.material(kind, Color("a0533c"))
 			if mat == null:
 				msg = "pas de matière « %s »" % kind
-			elif level == "bas" and (mat.normal_enabled or mat.subsurf_scatter_enabled):
-				msg = "« %s » en qualité basse : relief ou translucidité" % kind
-			elif level == "haut" and kind != "lisse" and not mat.normal_enabled:
-				msg = "« %s » en qualité haute : sans relief" % kind
+			elif level == "bas" and not mat is StandardMaterial3D:
+				msg = "« %s » en qualité basse : la matière simple attendue" % kind
+			elif mat is StandardMaterial3D:
+				var sm := mat as StandardMaterial3D
+				if level == "bas" and (sm.normal_enabled or sm.subsurf_scatter_enabled):
+					msg = "« %s » en qualité basse : relief ou translucidité" % kind
+				elif level == "haut" and not kind in ["lisse", "verre", "zinc"] and not sm.normal_enabled:
+					msg = "« %s » en qualité haute : sans relief" % kind
+			elif level == "haut" and kind in M.BATI:
+				var sh := mat as ShaderMaterial
+				if float(sh.get_shader_parameter("normal_strength")) <= 0.0:
+					msg = "« %s » en qualité haute : sans relief" % kind
 	Quality.set_level(before, false)
 	return msg
 
@@ -63,4 +71,43 @@ func test_les_pieces_des_personnages() -> String:
 	for name: String in cases:
 		if Rig.matter_of(name) != cases[name]:
 			return "« %s » : « %s » au lieu de « %s »" % [name, Rig.matter_of(name), cases[name]]
+	return ""
+
+
+## Le vécu (ticket #318) : le pied des murs de brique est humide et moussu, les toits ont leur mousse ; la route n'a
+## ni l'un ni l'autre. Chaque bâtiment varie un peu.
+func test_le_vecu_du_bati() -> String:
+	var before := Quality.level()
+	Quality.set_level("haut", false)
+	var msg := ""
+	var wall := M.material("brique", Color("a0533c"), true) as ShaderMaterial
+	var roof := M.material("tuile", Color("b4603f"), true) as ShaderMaterial
+	var road := M.material("enrobe", Color("6f6b66"), true) as ShaderMaterial
+	if wall == null or roof == null or road == null:
+		msg = "le bâti doit passer par le shader du vécu"
+	elif float(wall.get_shader_parameter("damp")) <= 0.0 or float(wall.get_shader_parameter("streaks")) <= 0.0:
+		msg = "la brique sans humidité au pied ni coulures"
+	elif float(roof.get_shader_parameter("roof_moss")) <= 0.0:
+		msg = "la tuile sans mousse"
+	elif float(road.get_shader_parameter("damp")) > 0.0:
+		msg = "la route ne doit pas mousser"
+	elif float(wall.get_shader_parameter("variation")) <= 0.0:
+		msg = "chaque bâtiment doit varier un peu"
+	Quality.set_level(before, false)
+	return msg
+
+
+## Les nouvelles matières ont des cartes qui varient (pas d'aplat) : pierre, enduit, bois, enrobé, terre.
+func test_les_nouvelles_matieres_ne_sont_pas_des_aplats() -> String:
+	for kind: String in ["pierre", "enduit", "bois", "enrobe", "terre"]:
+		var maps := M.make_maps(kind, 64)
+		var lo := 1.0
+		var hi := 0.0
+		for y in 64:
+			for x in 64:
+				var l: float = (maps["albedo"] as Image).get_pixel(x, y).get_luminance()
+				lo = minf(lo, l)
+				hi = maxf(hi, l)
+		if hi - lo < 0.06:
+			return "« %s » est un aplat (%.2f à %.2f)" % [kind, lo, hi]
 	return ""
