@@ -545,6 +545,12 @@ func _people_around() -> String:
 	return ", ".join(out) if not out.is_empty() else "personne"
 
 
+## Ce que « Prendre » vise couvre la feuille voulue : posé presque dessus, et lui juste à côté (il est arrivé).
+static func covers(offered: Vector3, wanted: Vector3, me: Vector3) -> bool:
+	var flat := func(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length()
+	return flat.call(offered, wanted) < 0.45 and flat.call(me, wanted) < Props.PICK_AHEAD + Props.PICK_REACH
+
+
 func _flat(at: Vector3) -> float:
 	return Vector2(at.x - player.global_position.x, at.z - player.global_position.z).length()
 
@@ -1512,6 +1518,13 @@ func _fetch_step_document(q: QuestEngine) -> bool:
 		if _press(a.key):
 			_fetching = false
 			_near_since = -1.0
+		return true
+	if a != null and a.target is Prop and covers((a.target as Prop).global_position, best.global_position, player.global_position):
+		# Une autre feuille par-dessus (dans un coin, CI du 08/12 : 600 s devant le projet sous la chemise bleue) : il la
+		# prend, comme un joueur, et la feuille voulue devient la plus proche.
+		Log.info("essai", "Il prend « %s », qui couvre « %s »" % [(a.target as Prop).display_name(), best.display_name()])
+		_walk(Vector3.INF)
+		_press(a.key)
 		return true
 	if _flat(best.global_position) < 2.5 and best.global_position.y > 0.5:
 		_approach(best.global_position, REACH_SHEET)  # sur un comptoir : une place libre au bord, face à elle (03/12)

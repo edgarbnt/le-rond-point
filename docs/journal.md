@@ -18,6 +18,9 @@
 - CI de la PR : le chevauchement carton d'ellipse / réponses revenait, dans l'autre sens (la conversation engagée
   pendant le carton du matin). Deuxième fois : la règle est écrite dans `03-interface.md` et vaut dans les deux sens ;
   le carton s'efface, les réponses attendent son départ. Test.
+- CI de la PR (essai distrait) : 600 s bloqué au conseil. Le projet était tombé dans un coin de la mairie, sous la
+  chemise bleue ; « Prendre » visait la chemise, le robot attendait. Il prend maintenant la feuille qui couvre celle
+  qu'il cherche, comme un joueur. Test.
 - À faire sur les vraies machines : le banc sur la RX 5600 XT et le Zenbook, avec le build de fin de Q5a.
 - Vu en passant : depuis les champs, le sol du village s'arrête sur un cercle net (existait avant) : à reprendre.
 - Leçon : un relevé fait au lancement voit les anciens personnages à cubes (le modèle de la fabrique se pose une
