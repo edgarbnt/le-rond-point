@@ -3,7 +3,7 @@ extends CanvasLayer
 ## La conversation (tickets #193, #206, #259 ; dans le monde depuis #349, décision de l'auteur du 08/12) : on parle à
 ## un habitant sans quitter le jeu. Rien ne couvre l'écran : les deux personnages se tournent face à face (l'habitant
 ## s'arrête, `Schedules.hold`), la caméra vivante se met de biais pour cadrer les deux visages (#347), l'habitant parle
-## dans sa propre bulle, au-dessus de sa tête, et les réponses arrivent en bulles du joueur, à côté de sa tête, sans
+## dans sa propre bulle, au-dessus de sa tête (qui porte le rappel « [E] ou clic : continuer »), et les réponses arrivent en bulles du joueur, à côté de sa tête, sans
 ## jamais chevaucher la sienne. On choisit aux flèches (ou en survolant à la souris), on répond avec E ou un clic ;
 ## Échap : partir. Le texte continue de s'écrire ; E ou un clic l'affiche d'un coup, puis passe à la réplique suivante.
 ## Local : l'autre joueur ne voit rien de tout ça. (Nœud « DialogueEnGrand », groupe « dialogue_en_grand » : ses
@@ -40,8 +40,6 @@ var costs: Array = []
 var selected := 0
 var _on_choose: Callable
 var _cards: Control
-var _continue: Label
-var _blink := 0.0
 var _card_rects: Array[Rect2] = []
 var _hover: Array[float] = []  ## (0 à 1) l'avancée de chaque réponse survolée
 var _open := false  ## ouvert (les réponses peuvent encore s'effacer après la fermeture, ticket #252)
@@ -67,14 +65,6 @@ static func current() -> DialogueFocus:
 func _ready() -> void:
 	add_to_group("dialogue_en_grand")
 	add_to_group(InputMode.GROUP_MODAL)  # (ouvert : is_open) le curseur et les clics pour lui (ticket #275)
-	_continue = Label.new()  # « [E] Continuer ▸ » : tant qu'il a quelque chose à dire, on sait quoi faire (ticket #277)
-	_continue.add_theme_font_override("font", Fonts.mono_bold())
-	_continue.add_theme_font_size_override("font_size", 16)
-	_continue.add_theme_color_override("font_color", Color("fff4b8"))
-	_continue.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-	_continue.add_theme_constant_override("outline_size", 6)
-	_continue.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_continue)
 	_cards = Control.new()  # les réponses du joueur
 	_cards.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_cards.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -202,6 +192,9 @@ func close() -> void:
 	_hide()
 	Audio.play("ui_sortie")
 	if is_instance_valid(speaker):
+		var tb := talk_bubble()
+		if tb != null:
+			tb.prompt = ""
 		Schedules.release(speaker)  # il reprend sa journée
 		if Dialogue.current() != null:
 			Dialogue.current().hush_local(speaker)  # il ne continue pas de parler dans notre dos (ticket #276)
@@ -228,25 +221,22 @@ func _process(delta: float) -> void:
 		_hover[i] = move_toward(_hover[i], 1.0 if i == selected else 0.0, delta * HOVER_SPEED)
 	if not choices.is_empty():
 		_cards.queue_redraw()  # la bulle de l'habitant grandit pendant la frappe, la tête bouge : les réponses suivent
-	_update_continue(delta)
+	_update_prompt()
 
 
-## Le rappel de ce qu'on peut faire : continuer tant qu'il parle (à côté de sa bulle), puis répondre.
-func _update_continue(delta: float) -> void:
-	_blink += delta
+## Le rappel de ce qu'on peut faire (« [E] ou clic : continuer », ticket #277) : dans la bulle de l'habitant, en bas
+## (elle lui garde sa ligne pendant toute la conversation : il ne sort jamais de l'écran ni ne chevauche rien).
+func _update_prompt() -> void:
 	var tb := talk_bubble()
-	_continue.visible = not choices_ready() and tb != null and tb.visible
-	if not _continue.visible:
+	if tb == null:
+		return
+	tb.prompt_room = true
+	if choices_ready():
+		tb.prompt = ""  # (les réponses ont leur propre ligne de touches)
 		return
 	var d := Dialogue.current()
 	var more := tb.is_typing() or (d != null and d.queued(speaker) > 0)
-	_continue.text = "[E] ou clic : continuer ▸" if more or not choices.is_empty() else "[E] ou clic : fermer ▸"
-	var b := Rect2(tb.position, tb.size)
-	var cs := _continue.get_minimum_size()
-	var screen := get_viewport().get_visible_rect().size
-	var right := b.end.x + 10.0 + cs.x <= screen.x - MARGIN  # (dessous : la tête de l'habitant)
-	_continue.position = Vector2(b.end.x + 10.0 if right else b.position.x - cs.x - 10.0, b.end.y - cs.y - 4.0)
-	_continue.modulate.a = 0.65 + 0.35 * sin(_blink * 4.0)
+	tb.prompt = "[E] ou clic : continuer ▸" if more or not choices.is_empty() else "[E] ou clic : fermer ▸"
 
 
 ## Les flèches (ou Z/S) choisissent, la souris survole ; E, Entrée ou un clic répond ; Échap part. Avant les réponses :

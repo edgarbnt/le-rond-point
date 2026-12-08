@@ -75,7 +75,21 @@ func test_rien_ne_couvre_le_jeu() -> String:
 			msg = "la conversation couvre le jeu (%s)" % c.get_class()
 	if msg == "" and f.talk_bubble() != dlg.bubble_of(npc):
 		msg = "l'habitant doit parler dans sa propre bulle"
+	for c: Node in f.find_children("*", "Label", true, false):
+		msg = "un texte flotte à côté de la bulle (%s) : le rappel doit être dans la bulle" % c.name
 	f.pick(-1)
+	await tree.process_frame
+	# le rappel « [E] ou clic : continuer » : dans la bulle de l'habitant, qui lui garde sa ligne (ticket #349)
+	DialogueScript.say(npc, "Encore une chose.", "Gérard · retraité")
+	DialogueScript.say(npc, "Et une autre.", "Gérard · retraité")
+	await tree.process_frame
+	dlg.focus(npc)
+	await tree.process_frame
+	f._process(0.016)
+	var tb: SpeechBubble = f.talk_bubble()
+	if msg == "" and (tb == null or not tb.prompt_room or not tb.prompt.contains("continuer")):
+		msg = "la bulle de l'habitant doit porter le rappel « continuer »"
+	f.close()
 	dlg.queue_free()
 	npc.queue_free()
 	await tree.process_frame
