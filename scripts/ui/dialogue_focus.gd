@@ -262,6 +262,7 @@ func _process(delta: float) -> void:
 	if not choices.is_empty():
 		_cards.queue_redraw()  # la bulle grandit pendant la frappe : les cartes suivent
 	_follow()
+	_flat_skin()
 	_update_continue(delta)
 
 
@@ -290,13 +291,52 @@ func _show_double(who: Node3D, header: String) -> void:
 	_frame.queue_redraw()
 	if model == null:
 		return
-	_double = model.duplicate() as Node3D
-	_double.process_mode = Node.PROCESS_MODE_DISABLED  # une pose, pas un deuxième habitant
-	for n in [_double] + _double.find_children("*", "", true, false):
-		for g in (n as Node).get_groups():
-			(n as Node).remove_from_group(g)
+	_double = portrait_of(model as PersonModel)
 	_double.transform = Transform3D.IDENTITY  # face à la caméra (l'avant du modèle : +z)
 	_view.add_child(_double)
+	# une pose, pas un deuxième habitant : son animation s'arrête, mais pas ses nœuds (le squelette de la fabrique se
+	# met à jour en tournant : figé, son maillage ne s'affichait pas)
+	_double.set_process(false)
+	_double.set_physics_process(false)
+
+
+## Le personnage du portrait : un modèle neuf, construit d'après celui de l'habitant (ses réglages et ses métas), pas
+## une copie de ses nœuds. Une copie se reconstruisait en entrant dans l'écran : deux modèles de la fabrique l'un dans
+## l'autre, dont un avec tous ses visages à la fois (bug du 08/12, depuis #314).
+static func portrait_of(model: PersonModel) -> PersonModel:
+	var p := PersonModel.new()
+	for prop: Dictionary in model.get_property_list():  # son apparence (les réglages exportés), pas son état du moment
+		var usage := int(prop["usage"])
+		if usage & PROPERTY_USAGE_SCRIPT_VARIABLE and usage & PROPERTY_USAGE_STORAGE:
+			p.set(prop["name"], model.get(prop["name"]))
+	p.extra_roles = model.extra_roles.duplicate()
+	for m: StringName in model.get_meta_list():
+		p.set_meta(m, model.get_meta(m))
+	for c: Node in model.get_children():  # ce qu'on lit au-dessus de lui (son intention de vote au conseil)
+		if c is Label3D and (c as Label3D).visible:
+			p.add_child(c.duplicate())
+	p.name = "Portrait"
+	return p
+
+
+## La peau du portrait sans translucidité (diffusion sous la surface) : dans un écran à fond transparent, elle
+## effaçait tout le personnage (Forward+ recompose l'image sans sa transparence). Une fois, quand son modèle de la
+## fabrique est posé.
+func _flat_skin() -> void:
+	var p := _double as PersonModel
+	if p == null or p.rig == null or p.has_meta("peau_mate"):
+		return
+	p.set_meta("peau_mate", true)
+	for n: Node in p.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for k in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(k) as StandardMaterial3D
+			if m != null and m.subsurf_scatter_enabled:
+				var flat := m.duplicate() as StandardMaterial3D
+				flat.subsurf_scatter_enabled = false
+				mi.set_surface_override_material(k, flat)
 
 
 ## La caméra du petit monde : le personnage en pied, de face.

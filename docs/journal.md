@@ -3,6 +3,19 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 08/12/2026 · La caméra vivante (ticket #347)
+
+- Demande de l'auteur du 08/12 : la caméra plus haute par défaut (6 m, 7,5 m derrière ; la molette entre ×0,7 et
+  ×1,3, retenue) et vivante : elle glisse, sans coupure, vers un cadrage selon ce que fait le joueur : conversation
+  (plus bas, plus près, de biais, les deux visages dans le cadre), petite scène (léger rapprochement), arrivée dans un
+  lieu (elle s'élargit un instant ; `data/lieux.json`), allure (la course recule, l'immobilité rapproche).
+- `CameraShots` : le calcul pur, 7 tests (dont : jamais de saut, le plus fort l'emporte). Le joueur garde la main :
+  s'il tourne la caméra, le biais de conversation s'efface.
+- Captures regardées : la vue par défaut, une conversation avec Kévin.
+- Bug signalé par l'auteur : le portrait de l'écran de conversation en grand avait disparu depuis les personnages de
+  la fabrique (#314). Deux causes : la copie de l'habitant se reconstruisait (deux modèles l'un dans l'autre) ; la peau
+  translucide effaçait tout le personnage dans l'écran à fond transparent. Le portrait est maintenant un personnage neuf
+  à la même apparence, peau mate ; test `test_portrait`.
 ## 08/12/2026 · La mairie à beffroi et la Grand-Place (ticket #317)
 
 - La mairie en brique du Nord, pierre blanche et ardoise, coiffée d'un vrai beffroi (horloge, abat-son, tourelles,
