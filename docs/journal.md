@@ -14,6 +14,10 @@
   s'enfonce, rebondit et part vers le joueur. Option de capture `--avancer` (passe les répliques).
 - « [E] ou clic : continuer » est maintenant **dans la bulle** de l'habitant (sa dernière ligne, gardée pendant toute
   la conversation) : l'essai du chapitre relevait l'étiquette flottante hors de l'écran ou sur la bulle.
+- Essais du chapitre (CI de la PR #352) : le joueur virtuel répondait avec la touche 1, qui déclenche maintenant une
+  émote ; il répond avec E comme un joueur. Puis la flèche de l'épingle passait sur une notification : sa liste
+  d'éléments à éviter n'était jamais remplie ; elle évite maintenant tout ce que voit l'audit d'interface, sauf les
+  bulles des habitants (`tests/test_epingle.gd`).
 - `tests/test_conversation_monde.gd` : 5 tests (placement, rien ne couvre le jeu, flèches sans chiffres, face à face).
   Captures regardées : les choix, vus des deux côtés (le maire et Kévin se font face).
 - Le face-à-face est local au joueur qui parle (`Schedules` tourne sur chaque ordinateur) : en coop, l'autre joueur voit

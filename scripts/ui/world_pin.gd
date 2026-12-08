@@ -252,21 +252,33 @@ func _update_arrow() -> void:
 	_arrow = {"at": _clear_of(center + dir * k, screen), "angle": dir.angle()}
 
 
-## La flèche glisse le long du bord pour ne jamais passer sur un élément à éviter (les post-its ; l'essai du chapitre
-## la voyait sur le défi secret, ticket #286) : sous l'élément s'il y a la place, sinon au-dessus.
+## La flèche glisse le long du bord pour ne jamais passer sur un autre élément d'interface (les post-its ; l'essai du
+## chapitre la voyait sur le défi secret, ticket #286, puis sur une notification, #349) : tous les éléments que voit
+## l'audit (UiAudit), sauf les bulles des habitants (elles s'écartent d'elles-mêmes) ; sous l'élément s'il y a la
+## place, sinon au-dessus, sinon à côté.
 func _clear_of(at: Vector2, screen: Vector2) -> Vector2:
+	var rects: Array[Rect2] = []
 	for c in avoid:
-		if c == null or not c.is_visible_in_tree() or c.modulate.a <= 0.05:
-			continue
-		var r := c.get_global_rect().grow(ARROW_CLEAR)
-		if not r.has_point(at):
-			continue
-		if r.end.y < screen.y - EDGE:
-			at.y = r.end.y
-		elif r.position.y > EDGE:
-			at.y = r.position.y
-		else:
-			at.x = r.position.x if at.x > screen.x / 2.0 else r.end.x
+		if c != null and c.is_visible_in_tree() and c.modulate.a > 0.05:
+			rects.append(c.get_global_rect())
+	for e: Dictionary in UiAudit.collect(get_viewport(), -1.0):
+		if str(e["type"]) != UiAudit.BUBBLE and not str(e["nom"]).contains(name):
+			rects.append(UiAudit.bounds(e["coins"]))
+	for _pass in 3:  # (en glissant, elle peut arriver sur un voisin)
+		var moved := false
+		for r0 in rects:
+			var r := r0.grow(ARROW_CLEAR)
+			if not r.has_point(at):
+				continue
+			moved = true
+			if r.end.y < screen.y - EDGE:
+				at.y = r.end.y
+			elif r.position.y > EDGE:
+				at.y = r.position.y
+			else:
+				at.x = r.position.x if at.x > screen.x / 2.0 else r.end.x
+		if not moved:
+			break
 	return at
 
 
