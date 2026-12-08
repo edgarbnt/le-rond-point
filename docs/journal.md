@@ -3,6 +3,14 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 08/12/2026 · La conversation dans le monde, à comparer (ticket #349)
+
+- Demande de l'auteur : deux cas. (1) Le portrait en grand réparé (dans #347). (2) La conversation dans le monde : plus
+  de fond sombre ni de portrait ; la caméra cadre les deux visages, l'habitant parle dans sa bulle, les réponses
+  arrivent en bulles du joueur à côté de sa tête, sans chevaucher la sienne. Un réglage du menu principal passe de
+  l'un à l'autre ; par défaut, dans le monde. À décider par l'auteur (PR étiquetée `à décider`).
+- Option de capture `--avancer` (passe les répliques) et `--conversation` ; capture `78b-parler-monde`. 3 tests.
+
 ## 08/12/2026 · La caméra vivante (ticket #347)
 
 - Demande de l'auteur du 08/12 : la caméra plus haute par défaut (6 m, 7,5 m derrière ; la molette entre ×0,7 et

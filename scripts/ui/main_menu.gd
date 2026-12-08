@@ -84,6 +84,14 @@ func _ready() -> void:
 		Feel.set_shakes_enabled(not Feel.shakes_enabled())
 		shakes.text = _shake_label())
 	col.add_child(shakes)
+	var talk := _button(_talk_label(), func() -> void: pass)
+	talk.name = "Conversations"
+	talk.custom_minimum_size = Vector2(0, 34)
+	talk.add_theme_font_size_override("font_size", 15)
+	talk.pressed.connect(func() -> void:  # à comparer par l'auteur (ticket #349), retenu dans user://reglages.cfg
+		DialogueFocus.save_style(DialogueFocus.BIG if DialogueFocus.saved_style() == DialogueFocus.WORLD else DialogueFocus.WORLD)
+		talk.text = _talk_label())
+	col.add_child(talk)
 	col.add_child(_small("F11 : plein écran ou fenêtre.", MUTED, Fonts.text(), 12))
 	# navigation au clavier et à la manette : de haut en bas, puis de gauche à droite sur la ligne d'adresse
 	_chain([solo, host, resume, _address] if resume != null else [solo, host, _address])
@@ -93,9 +101,15 @@ func _ready() -> void:
 	join.focus_neighbor_bottom = join.get_path_to(solo)
 	_address.focus_neighbor_bottom = _address.get_path_to(shakes)
 	shakes.focus_neighbor_top = shakes.get_path_to(_address)
-	shakes.focus_neighbor_bottom = shakes.get_path_to(solo)
-	solo.focus_neighbor_top = solo.get_path_to(shakes)
+	shakes.focus_neighbor_bottom = shakes.get_path_to(talk)
+	talk.focus_neighbor_top = talk.get_path_to(shakes)
+	talk.focus_neighbor_bottom = talk.get_path_to(solo)
+	solo.focus_neighbor_top = solo.get_path_to(talk)
 	solo.grab_focus()
+
+
+static func _talk_label() -> String:
+	return "Conversations : " + ("dans le monde" if DialogueFocus.saved_style() == DialogueFocus.WORLD else "en grand")
 
 
 static func _shake_label() -> String:

@@ -19,6 +19,7 @@ func test_le_portrait_montre_l_habitant() -> String:
 	for i in 2:
 		await tree.process_frame
 	var f: DialogueFocus = DialogueFocus.current()
+	DialogueFocus.forced_style = DialogueFocus.BIG  # (le portrait : la conversation en grand, ticket #349)
 	DialogueScript.say(npc, "Bonjour.", "Kévin Dumoulin · 24 ans")
 	await tree.process_frame
 	dlg.focus(npc)
@@ -49,6 +50,7 @@ func test_le_portrait_montre_l_habitant() -> String:
 				var mat := m.get_active_material(k) as StandardMaterial3D
 				if mat != null and mat.subsurf_scatter_enabled:
 					msg = "la peau du portrait est translucide : sur fond transparent, il disparaît"
+	DialogueFocus.forced_style = ""
 	dlg.queue_free()
 	npc.queue_free()
 	await tree.process_frame

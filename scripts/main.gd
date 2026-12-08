@@ -25,6 +25,8 @@ extends Node3D
 ##   --dire=4                   (hôte) M. Calculo parle à 4 s de jeu (test de coop des bulles)
 ##   --parler=kevin@1.5         le joueur local parle à cet habitant à 1,5 s (ticket #206 ; il doit être à portée)
 ##   --repondre=0@4             et choisit cette réponse à 4 s (captures, test de coop)
+##   --avancer=6                à partir de 6 s, le joueur local passe les répliques (E) jusqu'aux réponses (captures)
+##   --conversation=en_grand    la façon de mener les conversations, sans toucher au réglage (ticket #349 : monde, en_grand)
 ##   --saisir=1                 le joueur local saisit le bout de charge le plus proche à 1 s (ticket #207)
 ##   --geste=haie_discorde:mesure@1   le joueur local commence le geste de ce poste à 1 s (captures, ticket #207)
 ##   --geste-auto               les gestes se jouent tout seuls (tests)
@@ -311,6 +313,8 @@ func _ready() -> void:
 	days.day_started.connect(_on_day_started)
 	cutscenes = Cutscenes.new()
 	cutscenes.disabled = _args.has("sans-cinematique")
+	if _args.has("conversation"):
+		DialogueFocus.forced_style = str(_args["conversation"])
 	add_child(cutscenes)
 	days.day_ended.connect(_on_day_ended)
 	if _args.has("sauvegarde"):
@@ -717,6 +721,10 @@ func _physics_process(delta: float) -> void:
 		for i in village.all_npcs.size():
 			if str(village.all_npcs[i].get_meta("habitant", "")) == who:
 				Conversations.current().request_talk(i)
+	if _args.has("avancer") and _sim_time >= float(_args["avancer"]) and fmod(_sim_time, 0.5) < 0.1:
+		var f := DialogueFocus.current()
+		if f != null and f.is_open() and not f.choices_ready():
+			f.press()  # (la conversation attend le joueur, ticket #259)
 	if me != null and _args.has("saisir") and not _grabbed and _sim_time >= float(_args["saisir"]):
 		_grabbed = true
 		var pr := HeavyLoads.current().prompt_for(me)

@@ -91,6 +91,19 @@ l'auteur.
 Retirés de l'écran : le pense-bête, l'éphéméride, le post-it du défi secret, la liste des actions en bas à droite,
 « Dans les bras », les notifications au centre.
 
+### 5 bis. La conversation : en grand ou dans le monde (ticket #349, à décider)
+
+Demande de l'auteur du 08/12 : comparer deux façons de mener une conversation ; un réglage du menu principal
+(« Conversations : dans le monde / en grand », `user://reglages.cfg`) passe de l'une à l'autre. L'une sera retirée.
+
+- **En grand** (depuis #193) : le fond s'assombrit, le portrait de l'habitant à gauche (un personnage neuf à son
+  apparence, peau mate : sur fond transparent, la peau translucide l'effaçait), la bulle et les réponses en grand.
+- **Dans le monde** (par défaut) : rien ne couvre le jeu. La caméra vivante (`15-camera.md`) se met de biais pour cadrer
+  les deux visages ; l'habitant parle dans sa propre bulle, au-dessus de sa tête ; « [E] continuer » à côté d'elle ; les
+  réponses arrivent en bulles du joueur, à côté de sa tête, la pointe vers lui, du côté opposé à la bulle de l'habitant,
+  sans jamais la chevaucher ni sortir de l'écran (`DialogueFocus.reply_layout`, pur et testé). Mêmes touches : 1 à 4,
+  flèches, clic, Échap.
+
 ### 6. Tests d'expérience
 
 - **Le joueur distrait** : le joueur virtuel passe tous les dialogues d'un coup, n'ouvre jamais le carnet et part
