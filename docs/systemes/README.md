@@ -19,6 +19,7 @@
 | [`11-le-chapitre.md`](11-le-chapitre.md) | Le chapitre de bout en bout : rythme, carrefour vivant, moments forts, bilan | Q5 |
 | [`12-personnages-vivants.md`](12-personnages-vivants.md) | Mouvement avec élan, visages, occupations, bêtises en chaîne, animaux | Q5b |
 | [`13-nouvelle-image.md`](13-nouvelle-image.md) | Grosses têtes, rendu réaliste et doux, village du Nord (charte : `../direction-artistique.md`) | Q5a |
+| [`15-camera.md`](15-camera.md) | La caméra vivante : haute par défaut, des cadrages qui glissent selon l'action (conversation, petite scène, arrivée, allure) | Q5a |
 
 Les systèmes qui existent déjà et restent valables : quêtes (`../quetes.md`), relations et conversations en données
 (`../conversations.md`), décor (`../kit.md`), qualité et journaux (`../qualite.md`).

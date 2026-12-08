@@ -3,6 +3,16 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 08/12/2026 · La caméra vivante (ticket #347)
+
+- Demande de l'auteur du 08/12 : la caméra plus haute par défaut (6 m, 7,5 m derrière ; la molette entre ×0,7 et
+  ×1,3, retenue) et vivante : elle glisse, sans coupure, vers un cadrage selon ce que fait le joueur : conversation
+  (plus bas, plus près, de biais, les deux visages dans le cadre), petite scène (léger rapprochement), arrivée dans un
+  lieu (elle s'élargit un instant ; `data/lieux.json`), allure (la course recule, l'immobilité rapproche).
+- `CameraShots` : le calcul pur, 7 tests (dont : jamais de saut, le plus fort l'emporte). Le joueur garde la main :
+  s'il tourne la caméra, le biais de conversation s'efface.
+- Captures regardées : la vue par défaut, une conversation avec Kévin.
+
 ## 07/12/2026 · Les matières de la nouvelle image (ticket #316)
 
 - `Matters` : peau, tissu, cheveux, lisse, brique, ardoise, tuile, pavé, générées par le code et réglées par la qualité

@@ -1,0 +1,12 @@
+{
+  "_description": "Ticket #347 : les lieux du village, pour la caméra vivante (docs/systemes/15-camera.md) : en arrivant dans l'un d'eux (entrer dans son rayon après en être sorti depuis plus d'une minute), la caméra s'élargit un instant pour le montrer. Centre (x, z) et rayon en mètres, repère du village.",
+  "lieux": [
+    {"id": "place", "nom": "La Grand-Place", "centre": [0.0, -2.2], "rayon": 5.0},
+    {"id": "carrefour", "nom": "Le carrefour", "centre": [7.0, 3.0], "rayon": 3.4},
+    {"id": "eglise", "nom": "L'église", "centre": [-11.0, -15.5], "rayon": 5.0},
+    {"id": "boulangerie", "nom": "La boulangerie", "centre": [-17.0, 5.5], "rayon": 3.8},
+    {"id": "cafe", "nom": "Le café-tabac", "centre": [17.0, 5.5], "rayon": 4.0},
+    {"id": "salle_des_fetes", "nom": "La salle des fêtes", "centre": [3.0, 6.6], "rayon": 2.8},
+    {"id": "cabane", "nom": "La cabane de TP Dubéton", "centre": [11.5, -1.0], "rayon": 2.6}
+  ]
+}
