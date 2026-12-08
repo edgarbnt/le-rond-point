@@ -276,8 +276,8 @@ func _walk(at: Vector3) -> void:
 		_detour_dir = -_detour_dir
 		_since_closer = 0.0
 		_best_dist = left
-		Log.info("essai", "Bloqué vers (%.1f ; %.1f) à %.0f s : il contourne (en %s, contre %s ; la liste : %s)" % [at.x,
-			at.z, _t, _v3(player.global_position), _against(), ", ".join(_list_labels())])
+		Log.info("essai", "Bloqué vers (%.1f ; %.1f) à %.0f s : il contourne (en %s, contre %s ; la liste : %s ; autour : %s)" % [
+			at.x, at.z, _t, _v3(player.global_position), _against(), ", ".join(_list_labels()), _people_around()])
 	if _escape > 0.0:
 		_escape -= DECIDE_EVERY
 		dir = _escape_dir
@@ -529,6 +529,22 @@ func _nearest_resident(not_given := false) -> Node3D:
 	return best
 
 
+## (diagnostic) Les habitants à moins de 3 m : qui, où, et s'il est arrêté par une conversation (Schedules.held).
+func _people_around() -> String:
+	var out: Array[String] = []
+	var village := get_tree().get_first_node_in_group("village") as Village
+	if village == null:
+		return "-"
+	var ids := {}
+	for id: String in village.npcs:
+		ids[village.npcs[id]] = id
+	for npc: PersonModel in village.all_npcs:
+		if npc.visible and _flat(npc.global_position) < 3.0:
+			out.append("%s (%.1f ; %.1f)%s%s" % [ids.get(npc, npc.name), npc.global_position.x, npc.global_position.z,
+				" retenu" if Schedules.held.has(npc) else "", " pressé" if Schedules._late.has(npc) else ""])
+	return ", ".join(out) if not out.is_empty() else "personne"
+
+
 func _flat(at: Vector3) -> float:
 	return Vector2(at.x - player.global_position.x, at.z - player.global_position.z).length()
 
@@ -770,7 +786,8 @@ func _approach(at: Vector3, radii: Array[float], person := false) -> bool:
 	var stuck := _approach_for.distance_to(at) <= 0.3 and _t - _approach_since > APPROACH_LIMIT
 	if stuck:
 		_approach_avoid.append(_approach_at)
-		Log.info("essai", "Il n'arrive pas en (%.1f ; %.1f) : il essaie une autre place" % [_approach_at.x, _approach_at.z])
+		Log.info("essai", "Il n'arrive pas en (%.1f ; %.1f) : il essaie une autre place (autour : %s)" % [_approach_at.x,
+			_approach_at.z, _people_around()])
 	if _approach_for.distance_to(at) > 0.3 or stuck:
 		if _approach_for.distance_to(at) > 0.3:
 			_approach_avoid.clear()
