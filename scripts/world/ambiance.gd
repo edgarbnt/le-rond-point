@@ -18,6 +18,10 @@ const GROUP_NIGHT_LIGHT := "ambiance_lumiere_nuit"  ## OmniLight3D des lampadair
 const LAMP_GLOW := Color("ffe6a3")  ## la lanterne des lampadaires (village.gd)
 const HOURS_PER_SECOND := 1.5  ## vitesse maximale du passage de l'heure (en heures de jeu par seconde)
 const SUN_BASE := Color("fff3e2")
+const SUN_PEAK := 55.0  ## la hauteur du soleil à midi (degrés)
+const CLOUD_COVER := 0.36  ## beau temps : des nuages de traîne, le bleu domine (ticket #319, la maquette)
+const SKY_DEPTH := 2.2  ## la saturation rendue au haut du ciel (voir `_deepen`)
+const SKY_TINT := 0.35  ## la part de la teinte du moment dans le haut du ciel : il reste bleu, l'horizon se dore
 
 ## Groupes de nœuds du village recolorés selon la saison.
 const GROUP_GROUND := "ambiance_sol"
@@ -67,13 +71,15 @@ static func format_hour(h: float) -> String:
 
 
 ## Hauteur du soleil en degrés : bas le matin et en fin d'après-midi, haut à midi (0 avant le lever, après le coucher).
+## Le Nord : jamais très haut (55° à midi) et vite rasant l'après-midi (31° à 16h45, la lumière de référence de la
+## maquette, ticket #319 : ombres longues ; venu de la gauche, il prend la mairie de biais).
 static func sun_elevation(h: float) -> float:
-	return 62.0 * sin(PI * clampf((h - SUNRISE) / (SUNSET - SUNRISE), 0.0, 1.0))
+	return SUN_PEAK * pow(sin(PI * clampf((h - SUNRISE) / (SUNSET - SUNRISE), 0.0, 1.0)), 1.5)
 
 
 ## Direction du soleil (degrés autour de l'axe vertical) : de l'est le matin vers l'ouest le soir.
 static func sun_azimuth(h: float) -> float:
-	return 40.0 + (12.5 - clampf(h, SUNRISE, SUNSET)) * 18.0
+	return 40.0 + (12.5 - clampf(h, SUNRISE, SUNSET)) * 18.0  # 16h45 : de face et de la gauche, comme la maquette
 
 
 ## La part de jour (pur, 0 la nuit, 1 le jour) : une transition douce d'une heure autour du lever et du coucher.
@@ -132,8 +138,8 @@ const RENDER := {
 	"tonemap_mode": Environment.TONE_MAPPER_AGX, "tonemap_exposure": 1.0, "tonemap_white": 6.0,
 }
 const SKY_AMBIENT := 0.55  ## la part du ciel dans la lumière ambiante (le reste : la couleur du moment)
-const SUN_GAIN := 2.3  ## le soleil franc de la maquette (ticket #318) : ombres nettes, volumes lisibles
-const AMBIENT_GAIN := 0.6
+const SUN_GAIN := 2.8  ## le soleil franc de la maquette (ticket #318) : ombres nettes, volumes lisibles
+const AMBIENT_GAIN := 0.45  ## (ticket #319 : des ombres plus franches, la lumière de la maquette)
 
 
 ## Applique RENDER, puis, pour régler l'image à l'œil, les clés de la variable d'environnement AMB_TEST
@@ -144,8 +150,9 @@ func _configure_render() -> void:
 	var test: Variant = JSON.parse_string(OS.get_environment("AMB_TEST")) if OS.get_environment("AMB_TEST") != "" else {}
 	var settings := RENDER.duplicate()
 	settings.merge(Quality.preset()["env"], true)  # le niveau de qualité coupe une partie des effets (ticket #250)
-	if test is Dictionary:
+	if test is Dictionary and not (test as Dictionary).is_empty():
 		settings.merge(test, true)
+		Log.info("ambiance", "Réglage à l'œil (AMB_TEST) : %s" % JSON.stringify(test))
 	for k: String in settings:
 		if k == "gain_soleil":
 			sun_gain = float(settings[k])
@@ -282,7 +289,7 @@ func _apply_light() -> void:
 	var fade := absf(day - 0.5) * 2.0
 	if day >= 0.5:
 		sun.rotation_degrees = Vector3(-maxf(sun_elevation(hour), 8.0), sun_azimuth(hour), 0)
-		var height := clampf(sun_elevation(hour) / 62.0, 0.0, 1.0)  # plus le soleil est bas, plus il est chaud et doux
+		var height := clampf(sun_elevation(hour) / SUN_PEAK, 0.0, 1.0)  # plus le soleil est bas, plus il est chaud et doux
 		sun.light_color = SUN_BASE * tint
 		sun.light_energy = (0.6 + 0.1 * height) * (0.55 if overcast else 1.0) * fade * sun_gain
 	else:
@@ -290,7 +297,7 @@ func _apply_light() -> void:
 		sun.light_color = MOON_COLOR
 		sun.light_energy = 0.2 * fade
 	sun.shadow_opacity = (0.55 if overcast else 1.0) * (1.0 if day >= 0.5 else 0.6)
-	var top := Color(season["ciel_haut"]) * tint * clarity
+	var top := _deepen(Color(season["ciel_haut"])) * Color.WHITE.lerp(tint, SKY_TINT) * clarity
 	var horizon := Color(season["ciel_horizon"]) * tint * clarity
 	_sky.set_shader_parameter("top_color", top)
 	_sky.set_shader_parameter("horizon_color", horizon)
@@ -299,7 +306,7 @@ func _apply_light() -> void:
 	_sky.set_shader_parameter("sun_color", (SUN_BASE * tint).lightened(0.2))
 	_sky.set_shader_parameter("night", 1.0 - day)
 	# les nuages : blancs le jour, dorés le soir, gris-bleu la nuit ; nombreux et plus sombres par temps couvert
-	_sky.set_shader_parameter("cloud_cover", 0.72 if overcast else 0.4)
+	_sky.set_shader_parameter("cloud_cover", 0.72 if overcast else CLOUD_COVER)
 	_sky.set_shader_parameter("cloud_color", (Color(1, 0.99, 0.97) * tint * clarity).lerp(horizon, 0.15 if not overcast else 0.4))
 	_sky.set_shader_parameter("cloud_shade", (horizon * Color(0.82, 0.84, 0.9)).darkened(0.08 if not overcast else 0.2))
 	environment.adjustment_saturation = float(RENDER["adjustment_saturation"]) * float(m.get("saturation", 1.0))
@@ -311,6 +318,12 @@ func _apply_light() -> void:
 	# (beau temps : l'air clair de la maquette, la campagne nette jusqu'aux peupliers ; couvert : la brume du Nord)
 	environment.fog_density = (0.006 if overcast else 0.002) + extra_fog
 	environment.fog_sky_affect = 0.5 if overcast else 0.25
+
+
+## La tonalité AgX délave les couleurs claires : le bleu pâle de la planche sortait gris. On le donne plus franc et un
+## peu plus sombre au ciel, pour qu'il ressorte bleu pâle à l'écran (ticket #319, à côté de la maquette).
+static func _deepen(c: Color) -> Color:
+	return Color.from_hsv(c.h, minf(c.s * SKY_DEPTH, 1.0), c.v * 0.86)
 
 
 ## Lampadaires et fenêtres : allumés la nuit (ticket #199). Les matériaux peints sont partagés par couleur : la vitre

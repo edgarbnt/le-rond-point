@@ -39,6 +39,10 @@ func _ready() -> void:
 	_build_farm(Vector3(-78.0, 0, 96.0), 0.4)
 	_build_far_church(Vector3(150.0, 0, -205.0))
 	_build_terril(Vector3(-230.0, 0, -250.0))
+	# la campagne est loin : ses ombres ne se voient pas (au-delà de la distance des ombres du soleil), mais chaque
+	# pièce était redessinée dans chaque découpe de l'ombre (ticket #319, le banc de mesure) : aucune n'en projette
+	for g: Node in find_children("*", "GeometryInstance3D", true, false):
+		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## La déformation des parcelles (pur, la même que le shader) : la grille tournée, puis ondulée.
@@ -105,7 +109,7 @@ func _build_roads() -> void:
 
 ## Les haies : le long du bord de certaines parcelles (dans la grille déformée), de NEAR à FAR du centre.
 func _build_hedges(density: float) -> void:
-	var mesh := _bumpy_mesh(1.0, 10)
+	var mesh := _bumpy_mesh(1.0, 6)  # (vues de loin : 6 anneaux suffisent ; 10 en coûtaient 370 000 triangles, #319)
 	var xforms: Array[Transform3D] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 318
@@ -133,7 +137,7 @@ func _build_hedges(density: float) -> void:
 
 ## Les rangées de peupliers : quelques bords de parcelles, un arbre tous les 6 m, troncs et houppiers en colonne.
 func _build_poplars(density: float) -> void:
-	var crown := _bumpy_mesh(1.0, 12, 2.0)
+	var crown := _bumpy_mesh(1.0, 8, 2.0)
 	var xforms: Array[Transform3D] = []
 	var trunks: Array[Transform3D] = []
 	var rng := RandomNumberGenerator.new()

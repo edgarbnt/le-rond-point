@@ -3,6 +3,23 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 08/12/2026 · La lumière de référence et le banc de mesure (ticket #319)
+
+- **La lumière de 16h45**, regardée à côté de la maquette : le soleil du Nord plus bas (55° à midi, 31° à 16h45),
+  venu de la gauche de la place, prend la mairie de biais ; soleil plus fort, ambiance plus faible : des ombres
+  franches sur les pavés. Capture de référence `112-lumiere-reference`.
+- **Le ciel** : il sortait gris-brun (la teinte orangée du moment multipliait tout le ciel, et la tonalité AgX délave
+  les bleus pâles). Le haut du ciel garde son bleu, plus saturé ; nuages de traîne plus rares, aux bords doux.
+- **Le banc de mesure** (`tools/godot.sh banc`, ou `--banc` sur un build) : quatre vues chargées, trois niveaux, temps
+  d'image moyen et 1 % lent, GPU, appels, triangles, et les plus gros consommateurs. Il a montré 5 millions de
+  triangles par image en « haut » sur la place, dont la moitié pour la campagne lointaine redessinée dans chaque
+  découpe d'ombre. Maintenant : 2,6 M en « haut », 1,3 M en « bas » (modèles simplifiés plus tôt, ombres moins
+  loin). Tests : `test_bench.gd`.
+- À faire sur les vraies machines : le banc sur la RX 5600 XT et le Zenbook, avec le build de fin de Q5a.
+- Vu en passant : depuis les champs, le sol du village s'arrête sur un cercle net (existait avant) : à reprendre.
+- Leçon : un relevé fait au lancement voit les anciens personnages à cubes (le modèle de la fabrique se pose une
+  image plus tard) : mesurer après la mise en route.
+
 ## 08/12/2026 · Les maisons, les tilleuls et le reste du village (ticket #318)
 
 - Consigne de l'auteur : « voir très grand », un rendu de très grande qualité. Cible : la maquette

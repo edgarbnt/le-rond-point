@@ -6,7 +6,9 @@ extends RefCounted
 ## Captures et tests : « haut » par défaut (l'image de référence), ou --qualite=bas|moyen|haut.
 ##
 ## Ce que règle un niveau : l'échelle de rendu (FSR), l'anticrénelage, les ombres du soleil, l'ombre de contact
-## (SSAO), la lumière rebondie (SSIL) et la densité des détails animés (herbe : `detail_density()`).
+## (SSAO), la lumière rebondie (SSIL), la densité des détails animés (herbe : `detail_density()`), et (ticket #319,
+## d'après le banc de mesure `Bench`) le seuil des modèles simplifiés au loin (« lod », en pixels d'erreur tolérés) et la
+## distance des ombres du soleil.
 
 const LEVELS: Array[String] = ["bas", "moyen", "haut"]
 const SECTION := "image"
@@ -18,18 +20,21 @@ const PRESETS := {
 		"scale": 0.75, "fsr": true, "msaa": Viewport.MSAA_DISABLED, "fxaa": true,
 		"shadow_size": 2048, "shadow_splits": 2, "soft_shadows": RenderingServer.SHADOW_QUALITY_SOFT_LOW,
 		"ssao_quality": RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, "detail": 0.5,
+		"lod": 4.0, "shadow_distance": 24.0,
 		"env": {"ssao_enabled": false, "ssil_enabled": false},
 	},
 	"moyen": {
 		"scale": 1.0, "fsr": false, "msaa": Viewport.MSAA_2X, "fxaa": false,
 		"shadow_size": 4096, "shadow_splits": 4, "soft_shadows": RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM,
 		"ssao_quality": RenderingServer.ENV_SSAO_QUALITY_MEDIUM, "detail": 0.75,
+		"lod": 2.0, "shadow_distance": 30.0,
 		"env": {"ssao_enabled": true, "ssil_enabled": false},
 	},
 	"haut": {
 		"scale": 1.0, "fsr": false, "msaa": Viewport.MSAA_4X, "fxaa": false,
 		"shadow_size": 4096, "shadow_splits": 4, "soft_shadows": RenderingServer.SHADOW_QUALITY_SOFT_HIGH,
 		"ssao_quality": RenderingServer.ENV_SSAO_QUALITY_HIGH, "detail": 1.0,
+		"lod": 1.0, "shadow_distance": 35.0,
 		"env": {"ssao_enabled": true, "ssil_enabled": true},
 	},
 }
@@ -119,6 +124,7 @@ static func apply_viewport(vp: Viewport) -> void:
 	vp.scaling_3d_scale = float(p["scale"])
 	vp.msaa_3d = p["msaa"]
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if p["fxaa"] else Viewport.SCREEN_SPACE_AA_DISABLED
+	vp.mesh_lod_threshold = float(p["lod"])
 	RenderingServer.directional_shadow_atlas_set_size(int(p["shadow_size"]), true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(p["soft_shadows"])
 	RenderingServer.positional_soft_shadow_filter_set_quality(p["soft_shadows"])
@@ -129,6 +135,7 @@ static func apply_viewport(vp: Viewport) -> void:
 static func apply_sun(sun: DirectionalLight3D) -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(preset()["shadow_splits"]) >= 4 \
 		else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_max_distance = float(preset()["shadow_distance"])
 
 
 ## Ligne du débogage (F3).

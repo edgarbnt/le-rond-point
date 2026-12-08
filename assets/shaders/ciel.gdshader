@@ -45,10 +45,11 @@ void sky() {
 		float n2 = texture(clouds, uv * 2.7 + vec2(0.37, 0.71)).r;
 		float v = n * 0.72 + n2 * 0.28;
 		float edge = 1.0 - cloud_cover;
-		float c = smoothstep(edge, edge + 0.06, v) * smoothstep(0.0, 0.18, y);
+		// bords doux et effilochés (le ciel du Nord de la maquette, ticket #319), plus fins vers l'horizon
+		float c = smoothstep(edge, edge + 0.16, v) * smoothstep(0.0, 0.22, y);
 		float light = smoothstep(edge, edge + 0.35, n2 * 0.6 + n * 0.4);
 		vec3 cc = mix(cloud_shade, cloud_color, light);
-		col = mix(col, cc, c * 0.95);
+		col = mix(col, cc, c * 0.9);
 	}
 	COLOR = col;
 }

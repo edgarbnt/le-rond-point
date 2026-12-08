@@ -92,7 +92,8 @@ static func _automated() -> bool:
 	if DisplayServer.get_name() == "headless":
 		return true
 	var args := " ".join(OS.get_cmdline_user_args()) + " ".join(OS.get_cmdline_args())
-	return args.contains("--screenshot") or args.contains("--serie") or args.contains("--quit-at") or args.contains("--resolution")
+	return args.contains("--screenshot") or args.contains("--serie") or args.contains("--quit-at") or args.contains("--resolution") \
+		or args.contains("--banc")
 
 
 func _enter_tree() -> void:
