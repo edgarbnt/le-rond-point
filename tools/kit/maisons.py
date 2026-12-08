@@ -340,16 +340,19 @@ def house(W, wall, door_color, roof_kind, opt):
             box((0.03, 0.28, 1.6), (x0 + side * 0.615, 0.3 - 0.64 + k * 0.32, 0.82), "735437:bois", 0.005)
         box((1.5, 1.85, 0.06), (x0 + side * 0.06, 0.3, 1.86), ZINC, 0.01, rot=(0, side * 0.26, 0))
         box((0.62, 0.05, 1.3), (x0, 0.3 - 0.82, 0.67), "735437:bois", 0.01)
+        solid((1.3, 1.8, 1.9), (x0, 0.3, 0.95))
     if opt.get("banc"):  # un banc contre la façade, à gauche de la porte
         bx = -(W / 2 - 0.62)
         box((0.9, 0.3, 0.06), (bx, fy - 0.42, 0.44), "8a6a4a:bois", 0.015)
         box((0.9, 0.05, 0.28), (bx, fy - 0.3, 0.66), "8a6a4a:bois", 0.015, rot=(0.22, 0, 0))
         for s in (-1, 1):
             box((0.06, 0.28, 0.42), (bx + s * 0.38, fy - 0.42, 0.21), "735437:bois", 0.01)
+        solid((0.9, 0.36, 0.8), (bx, fy - 0.4, 0.4))
     if opt.get("pots"):  # des pots de géraniums à gauche de la marche (à droite : la boîte aux lettres du village)
         for px in (-0.9, -W / 2 + 0.32):
             cyl(0.15, 0.3, (px, fy - 0.36, 0.15), "c8553d:tuile", 14, r2=0.18)
             blob(0.17, (px, fy - 0.36, 0.36), LEAVES[0], (1, 1, 0.75), sub=2)
+            solid((0.36, 0.36, 0.5), (px, fy - 0.36, 0.25))
             for k in range(4):
                 blob(0.06, (px + (k - 1.5) * 0.08, fy - 0.36 + (k % 2) * 0.06, 0.44), GERANIUM[k % 3], sub=1)
     if opt.get("lait"):  # deux bouteilles de lait sur la marche

@@ -183,6 +183,18 @@ func pick(k: int) -> void:
 		close()
 
 
+## Le temps saute (l'ellipse de fin de journée) : on prend congé poliment, comme la carte « Au revoir » (toujours la
+## dernière, `Conversations._show_choices`), sans vexer. (L'ellipse arrivait par-dessus les réponses : chevauchement,
+## essai distrait de la PR #354.)
+func leave_politely() -> void:
+	if not _open:
+		return
+	if not choices.is_empty():
+		pick(choices.size() - 1)
+	else:
+		close()
+
+
 func close() -> void:
 	if not _open:
 		return

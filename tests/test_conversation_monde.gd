@@ -175,3 +175,33 @@ func test_face_a_face() -> String:
 	npc.queue_free()
 	await tree.process_frame
 	return msg
+
+
+## Le temps saute pendant qu'on parle (l'ellipse de fin de journée) : on prend congé poliment (« Au revoir », la
+## dernière carte, sans vexer), et les réponses s'en vont avant que le carton n'arrive (ils se chevauchaient : essai
+## distrait de la PR #354).
+func test_l_ellipse_clot_la_conversation_poliment() -> String:
+	var npc: Node3D = PM.new()
+	tree.root.add_child(npc)
+	var dlg: CanvasLayer = DialogueScript.new()
+	tree.root.add_child(dlg)
+	await tree.process_frame
+	var f: DialogueFocus = DialogueFocus.current()
+	DialogueScript.say(npc, "Bonjour.", "Gérard · retraité")
+	await tree.process_frame
+	var got := [-5]
+	f.open_choices(npc, ["Un", "Deux", "Au revoir"], ["", "", ""], func(k: int) -> void: got[0] = k)
+	var card := EllipseCard.new()
+	tree.root.add_child(card)
+	card.set_target("Six mois plus tard…")
+	var msg := ""
+	if got[0] != 2:
+		msg = "l'ellipse doit choisir « Au revoir » (reçu %d)" % got[0]
+	elif f.is_open() and not f.choices.is_empty():
+		msg = "les réponses restent à l'écran sous le carton d'ellipse"
+	f.close()
+	card.queue_free()
+	dlg.queue_free()
+	npc.queue_free()
+	await tree.process_frame
+	return msg

@@ -25,6 +25,13 @@
   blocage ensuite), et un test garde ce réglage. Un joueur avec une petite machine aurait pu le voir.
 - Quatre captures de référence (`111-…`) : le village depuis les champs, la rue de l'église, sous un tilleul, la
   boulangerie.
+- Retour de l'auteur sur une capture : Bernard attendait debout **dans** le banc de sa maison. Les meubles du kit
+  devant les façades n'avaient aucune collision. Système : `kit.solid()` déclare l'obstacle d'une pièce (banc,
+  appentis, pots), et `Models` en fait une collision que voient joueurs, objets et grille des chemins. Test
+  d'expérience : aucun habitant posté dans un meuble du kit. Bernard attend maintenant devant son banc.
+- CI de la PR : le carton d'ellipse de fin de journée arrivait par-dessus les réponses d'une conversation
+  (chevauchement, essai distrait). Le temps qui saute clôt maintenant la conversation poliment (« Au revoir », sans
+  vexer), avec un test.
 - Leçon : jamais de `git stash` dans une copie qui a des modèles LFS (ils reviennent en pointeurs).
 
 ## 08/12/2026 · Personne ne cache personne à la table du conseil (ticket #353)

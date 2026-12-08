@@ -60,3 +60,23 @@ static func paint(root: Node, world := true, tint := Color("8fa0b0")) -> void:
 		elif r.begins_with("accent"):
 			mi.add_to_group(Ambiance.GROUP_ACCENT)
 			mi.visible = false
+	for n in root.find_children("solide*", "MeshInstance3D", true, false):
+		_make_solid(n as MeshInstance3D)
+
+
+## Une boîte « solide_N » du kit (`kit.solid`) : invisible, elle devient une collision à sa place. On ne traverse plus
+## un banc ou un appentis, la grille des chemins les contourne et aucun habitant ne s'y tient (#318).
+static func _make_solid(mi: MeshInstance3D) -> void:
+	var box := mi.get_aabb()
+	var body := StaticBody3D.new()
+	body.name = "Solide" + str(mi.name).trim_prefix("solide")
+	body.transform = mi.transform.translated_local(box.get_center())
+	var shape := BoxShape3D.new()
+	shape.size = box.size
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	body.add_child(col)
+	var parent := mi.get_parent()
+	parent.add_child(body)
+	parent.remove_child(mi)
+	mi.free()
