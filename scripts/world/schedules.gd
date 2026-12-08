@@ -13,6 +13,14 @@ const WEEKEND := ["samedi", "dimanche"]
 const HIDDEN_Y := -30.0  ## un habitant rentré chez lui (ticket #199)
 
 var _phase := {}  ## PNJ -> phase de la marche
+## La conversation face à face (ticket #349) : l'habitant à qui l'on parle s'arrête et se tourne vers son
+## interlocuteur ; ensuite il rejoint son emploi du temps en marchant (pas de saut) et, s'il ne bouge pas de la journée,
+## reprend son orientation. Local au joueur qui parle (la conversation l'est).
+static var held := {}  ## PNJ -> qui il regarde (Node3D)
+static var _rest := {}  ## PNJ -> son orientation avant (les habitants qui ne bougent pas)
+static var _late := {}  ## PNJ -> vrai : il s'est arrêté pour parler, il rattrape sa journée en marchant
+const TURN := 6.0  ## vitesse à laquelle il se tourne
+const CATCH_UP := 2.2  ## (m/s) il rejoint son emploi du temps, en marchant vite
 ## Les habitants qu'on accompagne (ticket #205) : habitant -> {pos: Vector2, angle, marche, dest: Vector2, rayon,
 ## arrive}. L'hôte les fait suivre le joueur le plus proche, puis les garde à destination jusqu'à « liberer_habitant » ;
 ## les autres ordinateurs reçoivent leur position.
@@ -193,6 +201,37 @@ static func where_full(h: Dictionary, weekday: String, hour: float, hours_per_me
 	return w
 
 
+## Il s'arrête et regarde `who` (une conversation commence).
+static func hold(npc: Node3D, who: Node3D) -> void:
+	if npc == null or who == null:
+		return
+	if not held.has(npc):
+		_rest[npc] = npc.rotation.y
+	held[npc] = who
+
+
+## La conversation finit : il reprend sa journée.
+static func release(npc: Node3D) -> void:
+	if held.erase(npc):
+		_late[npc] = true
+
+
+## L'angle (rotation.y) pour que `from` regarde `to`.
+static func facing(from: Vector3, to: Vector3) -> float:
+	return atan2(to.x - from.x, to.z - from.z)
+
+
+## Tenu en conversation : il se tourne vers son interlocuteur, sur place. Vrai s'il l'est.
+func _face_talker(npc: PersonModel, delta: float) -> bool:
+	var who: Node3D = held.get(npc, null)
+	if who == null or not is_instance_valid(who) or not who.is_inside_tree():
+		held.erase(npc)
+		return false
+	npc.rotation.y = lerp_angle(npc.rotation.y, facing(npc.global_position, who.global_position), minf(1.0, delta * TURN))
+	npc.animate_walk(float(_phase.get(npc, 0.0)), 0.0)
+	return true
+
+
 ## Le planning du jour : celui du week-end le samedi et le dimanche, s'il y en a un.
 static func schedule_for(h: Dictionary, weekday: String) -> Array:
 	if WEEKEND.has(weekday) and h.has("week_end"):
@@ -223,17 +262,36 @@ func _process(delta: float) -> void:
 			_phase[npc] = float(_phase.get(npc, 0.0)) + em * 4.0
 			npc.animate_walk(_phase[npc], 1.0 if e["marche"] else 0.0)
 			continue
-		if h.is_empty() or not moves(h) or npc.is_tumbling():
+		if npc.is_tumbling():
 			continue
+		if held.has(npc) and _face_talker(npc, delta):
+			continue
+		if h.is_empty() or not moves(h):
+			if _rest.has(npc) and not held.has(npc):  # la conversation finie : il reprend son orientation
+				npc.rotation.y = lerp_angle(npc.rotation.y, float(_rest[npc]), minf(1.0, delta * TURN))
+				if absf(angle_difference(npc.rotation.y, float(_rest[npc]))) < 0.01:
+					_rest.erase(npc)
+			continue
+		_rest.erase(npc)
 		var w := where_full(h, weekday, state.hour, per_meter)
 		var p: Vector2 = w["position"]
 		npc.visible = not w["cache"]  # rentré chez lui (ticket #199) : caché, et sous le sol (ni parole ni remise)
 		if w["cache"]:
 			npc.position = Vector3(p.x, HIDDEN_Y, p.y)
 			continue
-		var moved := Vector2(npc.position.x, npc.position.z).distance_to(p)
+		var here := Vector2(npc.position.x, npc.position.z)
+		var angle := float(w["angle"])
+		if not _late.has(npc) or here.distance_to(p) <= CATCH_UP * delta + 0.05:
+			_late.erase(npc)
+		elif npc.position.y > HIDDEN_Y / 2.0:
+			# en retard sur sa journée (il s'était arrêté pour parler) : il la rejoint en marchant, sans saut
+			var to := p - here
+			angle = atan2(to.x, to.y)
+			p = here + to.limit_length(CATCH_UP * delta)
+			w["marche"] = true
+		var moved := here.distance_to(p)
 		npc.position = Vector3(p.x, 0, p.y)
-		npc.rotation.y = lerp_angle(npc.rotation.y, float(w["angle"]), minf(1.0, delta * 8.0))
+		npc.rotation.y = lerp_angle(npc.rotation.y, angle, minf(1.0, delta * 8.0))
 		_phase[npc] = float(_phase.get(npc, 0.0)) + moved * 4.0
 		npc.animate_walk(_phase[npc], 1.0 if w["marche"] else 0.0)
 

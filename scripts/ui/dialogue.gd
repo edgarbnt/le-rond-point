@@ -353,7 +353,7 @@ func _process(delta: float) -> void:
 			continue
 		var focus := DialogueFocus.current()
 		if focus != null and focus.is_open() and focus.speaker == speaker:
-			continue  # en conversation (écran en grand) : la réplique attend que le joueur appuie (ticket #259)
+			continue  # en conversation : la réplique attend que le joueur appuie (ticket #259)
 		_linger[speaker] = float(_linger[speaker]) - delta
 		if float(_linger[speaker]) <= 0.0:
 			_next(speaker)
