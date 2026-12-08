@@ -70,6 +70,10 @@ static func foliage(color: Color) -> ShaderMaterial:
 	m.set_shader_parameter("albedo", color)
 	m.set_shader_parameter("brush", texture())
 	m.set_shader_parameter("sway", 0.035)
+	m.set_shader_parameter("leaves", 0.0 if Quality.level() == "bas" else 1.0)  # (le grain des feuilles, #318)
+	var lt := Matters.leaf_textures()
+	m.set_shader_parameter("leaf_tex", lt[0])
+	m.set_shader_parameter("leaf_normal", lt[1])
 	_foliage[key] = m
 	return m
 

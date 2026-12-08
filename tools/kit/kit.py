@@ -164,7 +164,7 @@ def export(name):
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     os.makedirs(OUT, exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB", export_apply=True,
-                              export_yup=True)
+                              export_yup=True, export_vertex_color="ACTIVE")  # (l'ombre du houppier, « ao » : nature.py)
     n = sum(len(o.data.polygons) for o in bpy.context.scene.objects if o.type == "MESH")
     print("  %-28s %6d faces" % (name, n))
 

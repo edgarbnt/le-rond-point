@@ -86,7 +86,7 @@ def half_disc(r, thick, at, color, n=18):
 def roof_over(W, D, H, color, dark, pitch=36, wall=WALL, along_z=False):
     """Le toit à deux pans d'un bâtiment (faîtage selon x ; `along_z` : selon z, le pignon sur la façade, comme une
     église), corniche en dessous ; renvoie le haut."""
-    gbox((W + T + 0.12, 0.12, D + T + 0.12), (0, H + 0.06, 0), STONE, 0.03)
+    gbox((W + T + 0.12, 0.12, D + T + 0.12), (0, H + 0.06, 0), SILL, 0.03)  # la corniche de pierre
     if not along_z:
         return gable_roof(W + T, D + T, H + 0.12, pitch, 0.3, wall, color, dark, 0.25)
     before = set(bpy.context.scene.objects)
@@ -108,152 +108,362 @@ def door_frame(hd, door_w, H, color=STONE):
         gbox((door_w + 0.32, H - 0.45 - dh, T + 0.12), (0, (dh + H - 0.45) / 2, hd), color, 0.02)
 
 
+# ------------------------------------------------------------------ la langue du Nord (ticket #318)
+# Les bâtiments parlent comme les maisons (tools/kit/maisons.py) : brique à joints clairs, soubassement de pierre bleue,
+# pierre blanche des encadrements, menuiseries peintes, fenêtres à guillotine et brise-bise, ardoise ou tuile, zinc.
+from maisons import sash, anchor, BLUESTONE, SILL, FRAME, GLASS, ZINC, IRON, BRASS, LACE
+
+STONE_W = "ddd2bd:pierre"  # la pierre blanche des encadrements
+TUILE, TUILE_D = "b4603f:tuile", "a35537:tuile"
+ARDOISE, ARDOISE_D = "4f5a66:ardoise", "434d58:ardoise"
+
+
+def gsash(gx, gy, gz, facing, **kw):
+    """Une fenêtre à guillotine (maisons.sash) en coordonnées du jeu : (gx, gz) sur la face du mur, gy le centre."""
+    sash(gx, -gz, gy, {"+z": -1, "-z": 1, "+x": "x+", "-x": "x-"}[facing], **kw)
+
+
+def inner_plaster(W, D, H, door_w):
+    """L'enduit clair de l'intérieur (vu dans la vue en coupe) : une fine plaque contre chaque mur."""
+    e, k = 0.02, T / 2 + 0.01 - 0.004
+    hw, hd, inner = W / 2, D / 2, H - 0.02
+    gbox((W - T, inner, e), (0, inner / 2, -hd + k), WALL_IN, 0.004)
+    for s in (-1, 1):
+        gbox((e, inner, D - T), (s * (hw - k), inner / 2, 0), WALL_IN, 0.004)
+        seg = (hw - T / 2) - door_w / 2
+        gbox((seg, inner, e), (s * (door_w / 2 + seg / 2), inner / 2, hd - k), WALL_IN, 0.004)
+
+
+def brick_chains(W, D, H, color, z0=0.5):
+    """Les chaînes d'angle en brique d'un mur enduit (une harpe : longue, courte)."""
+    hw, hd = W / 2 + T / 2, D / 2 + T / 2
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            for k in range(int((H - z0 - 0.1) / 0.3)):
+                a = k % 2 == 0
+                gbox((0.32 if a else 0.18, 0.2, 0.18 if a else 0.32),
+                     (sx * (hw - (0.14 if a else 0.07) + 0.015), z0 + 0.1 + k * 0.3, sz * (hd - (0.07 if a else 0.14) + 0.015)), color, 0.015)
+
+
+def gutters(W, D, H, pitch, over=0.3):
+    """Les gouttières de zinc au bas des deux pans (toit de `roof_over`, faîtage selon x) et deux descentes (devant à
+    droite, derrière à gauche), leurs colliers, leurs dauphins."""
+    t = math.tan(math.radians(pitch))
+    zz = H + 0.12 - over * t - 0.05
+    for s in (-1, 1):  # s = 1 : la façade (+z)
+        gz = s * ((D + T) / 2 + over - 0.02)
+        cyl(0.065, W + T + 0.5, G(0, zz, gz), ZINC, 14, rot=(0, math.pi / 2, 0), bevel=0)
+        px = s * (W / 2 - 0.05)
+        wz = s * (D / 2 + T / 2 + 0.05)
+        cyl(0.04, abs(gz - wz) + 0.12, G(px, zz - 0.15, (gz + wz) / 2), ZINC, 12, rot=(math.pi / 2 + s * 0.55, 0, 0), bevel=0)
+        cyl(0.04, zz - 0.3, G(px, (zz - 0.3) / 2 + 0.06, wz), ZINC, 12, bevel=0)
+        for k in range(int(zz / 0.85)):
+            gbox((0.1, 0.03, 0.05), (px, 0.6 + k * 0.85, wz - s * 0.03), IRON, 0.005)
+        gbox((0.1, 0.05, 0.22), (px, 0.07, wz + s * 0.08), ZINC, 0.01)
+
+
+def lancet(gx, gy, gz, facing, w=0.5, h=1.4, frame=STONE_W):
+    """Une fenêtre haute en arc brisé (l'église) : encadrement de pierre en saillie, vitrail au plomb, appui."""
+    rz = {"+z": 0.0, "-z": math.pi, "+x": math.pi / 2, "-x": -math.pi / 2}[facing]
+    # (le repère : la fenêtre regarde +z dans le jeu, puis tournée)
+    nx, nz = math.sin(rz), math.cos(rz)
+    def P(dx, dy, out):
+        return G(gx + dx * nz + out * nx, gy + dy, gz - dx * nx + out * nz)
+    rot = (math.pi / 2, 0, rz)
+    straight = h - w / 2
+    gbox((w + 0.24, straight, 0.08), (0, 0, 0), frame, 0.015)  # (placé ci-dessous : un objet par morceau)
+    o = bpy.context.object
+    o.location = P(0, -h / 2 + straight / 2, 0.03)
+    o.rotation_euler = (0, 0, rz)
+    half_disc(w / 2 + 0.12, 0.08, P(0, -h / 2 + straight, 0.03), frame).rotation_euler = (0, 0, rz)
+    gbox((w, straight, 0.04), (0, 0, 0), GLASS, 0.0)
+    o = bpy.context.object
+    o.location = P(0, -h / 2 + straight / 2, 0.06)
+    o.rotation_euler = (0, 0, rz)
+    half_disc(w / 2, 0.04, P(0, -h / 2 + straight, 0.06), GLASS).rotation_euler = (0, 0, rz)
+    for k in range(int(h / 0.22)):  # les plombs : un losange de traverses
+        y = -h / 2 + 0.15 + k * 0.22
+        if y > h / 2 - w / 2:
+            break
+        box((w - 0.04, 0.014, 0.014), P(0, y, 0.085), IRON, 0.0, rot=(0, 0, rz))
+    box((0.02, 0.014, h - 0.1), P(0, -0.05, 0.085), IRON, 0.0, rot=(0, 0, rz))
+    box((w + 0.3, 0.16, 0.08), P(0, -h / 2 - 0.04, 0.08), frame, 0.015, rot=(0, 0, rz))
+
+
+def shopfront(W, H, hd, wood, glass_xs, glass_w, glass_y0, glass_y1, door_w):
+    """La devanture de bois peint d'un commerce du Nord : soubassement à panneaux, pilastres, vitrines à petits bois,
+    corniche sous l'enseigne (l'enseigne : le toit du modèle et le jeu, devant)."""
+    face = hd
+    top = H - 0.5
+    for x in (-(W / 2 + T / 2 - 0.06), W / 2 + T / 2 - 0.06, -(door_w / 2 + 0.16), door_w / 2 + 0.16):  # les pilastres
+        gbox((0.18, top, 0.08), (x, top / 2, face + 0.04), wood, 0.012)
+        gbox((0.24, 0.12, 0.12), (x, 0.06, face + 0.06), wood, 0.012)
+        gbox((0.24, 0.1, 0.12), (x, top - 0.05, face + 0.06), wood, 0.012)
+    gbox((W + T + 0.1, 0.12, 0.16), (0, top + 0.04, face + 0.08), wood, 0.015)  # la corniche
+    for gx in glass_xs:
+        gbox((glass_w + 0.08, glass_y0, 0.06), (gx, glass_y0 / 2, face + 0.03), wood, 0.012)  # le soubassement
+        for k in (-1, 1):
+            gbox((glass_w * 0.38, glass_y0 * 0.6, 0.02), (gx + k * glass_w * 0.23, glass_y0 / 2, face + 0.065), wood, 0.012)
+        gbox((glass_w + 0.14, 0.08, 0.16), (gx, glass_y0 + 0.02, face + 0.08), BLUESTONE, 0.015)  # l'appui
+        hh = glass_y1 - glass_y0
+        gbox((glass_w, hh, 0.03), (gx, glass_y0 + hh / 2, face + 0.01), GLASS, 0.0)
+        for k in (-1, 1):
+            gbox((0.06, hh, 0.07), (gx + k * glass_w / 2, glass_y0 + hh / 2, face + 0.035), wood, 0.008)
+        gbox((glass_w, 0.06, 0.07), (gx, glass_y1, face + 0.035), wood, 0.008)
+        gbox((glass_w, 0.05, 0.05), (gx, glass_y1 - 0.25, face + 0.03), wood, 0.006)  # l'imposte
+        for k in (-1, 0, 1):
+            gbox((0.025, 0.24, 0.04), (gx + k * glass_w / 4, glass_y1 - 0.12, face + 0.03), wood, 0.004)
+        gbox((0.035, hh - 0.25, 0.045), (gx, glass_y0 + (hh - 0.25) / 2, face + 0.03), wood, 0.005)
+
+
 # ------------------------------------------------------------------ l'église
 
 E = (5.5, 7.5, 3.4)
+BRICK_E = "9a4e38:brique"
+BRICK_E2 = "8a4532:brique"
 
 
 def eglise_murs():
     W, D, H = E
-    dw = COTES["DOUBLE_DOOR_WIDTH"]
-    walls_ring(W, D, H, dw, "e6dccb")
-    plinth_ring(W, D, dw)
-    corners(W, D, H, "d6ccb8")
-    door_frame(D / 2, dw, H)
-    for s in (-1, 1):  # les contreforts et, entre eux, les fenêtres hautes, sur les côtés
+    dw, dh = COTES["DOUBLE_DOOR_WIDTH"], COTES["DOOR_HEIGHT"]
+    walls_ring(W, D, H, dw, BRICK_E)
+    inner_plaster(W, D, H, dw)
+    plinth_ring(W, D, dw, 0.45, BLUESTONE)
+    corners(W, D, H, STONE_W)
+    door_frame(D / 2, dw, H, STONE_W)
+    hw, hd = W / 2 + T / 2, D / 2 + T / 2
+    for s in (-1, 1):  # les contreforts de brique, leurs larmiers et leurs glacis de pierre ; entre eux, les lancettes
         for z in (-3.0, -1.0, 1.0, 3.0):
-            gbox((0.3, H - 0.4, 0.4), (s * (W / 2 + T / 2 + 0.15), (H - 0.4) / 2, z), "d6ccb8", 0.04)
+            gbox((0.3, H - 0.55, 0.42), (s * (hw + 0.15), (H - 0.55) / 2, z), BRICK_E2, 0.03)
+            gbox((0.36, 0.08, 0.48), (s * (hw + 0.17), 1.25, z), STONE_W, 0.02)
+            gbox((0.34, 0.12, 0.46), (s * (hw + 0.14), H - 0.5, z), STONE_W, 0.03, rot_y=0)
         for z in (-2.0, 0.0, 2.0):
-            gwindow(s * (W / 2 + T / 2 + 0.04), 1.9, z, "+x" if s > 0 else "-x", None, False, 0.5, 1.3)
-    gwindow(-1.6, 2.0, -D / 2 - T / 2 - 0.04, "-z", None, False, 0.5, 1.3)
-    gwindow(1.6, 2.0, -D / 2 - T / 2 - 0.04, "-z", None, False, 0.5, 1.3)
+            lancet(s * hw, 1.95, z, "+x" if s > 0 else "-x")
+    for x in (-1.6, 1.6):
+        lancet(x, 2.0, -hd, "-z")
+    for x in (-1.85, 1.85):
+        lancet(x, 1.95, hd, "+z", 0.44, 1.2)
+    # le portail : l'archivolte de pierre et son tympan, au-dessus des battants
+    half_disc(dw / 2 + 0.2, 0.1, G(0, dh, hd + 0.05), STONE_W)
+    half_disc(dw / 2 + 0.06, 0.06, G(0, dh, hd + 0.08), "c9bfa8:pierre")
+    gbox((dw + 0.5, 0.1, 0.14), (0, dh - 0.02, hd + 0.07), STONE_W, 0.02)
+    for s in (-1, 1):  # les colonnettes du portail
+        cyl(0.07, dh - 0.1, G(s * (dw / 2 + 0.14), (dh - 0.1) / 2, hd + 0.1), STONE_W, 12, bevel=0.01)
+        gbox((0.2, 0.08, 0.2), (s * (dw / 2 + 0.14), dh - 0.08, hd + 0.1), STONE_W, 0.01)
+    # les deux battants de chêne, ouverts (on entre), leurs pentures de fer
     for s in (-1, 1):
-        gwindow(s * 1.75, 1.9, D / 2 + T / 2 + 0.04, "+z", None, False, 0.5, 1.2)
-    # la porte, à double vantail, en bois clouté (ouverte : on entre)
-    for s in (-1, 1):
-        gbox((0.08, COTES["DOOR_HEIGHT"], dw / 2), (s * (dw / 2 - 0.04), COTES["DOOR_HEIGHT"] / 2, D / 2 + T / 2 + dw / 4 - 0.02), WOOD_D, 0.02)
+        lz = D / 2 + T / 2 + dw / 4 - 0.02
+        gbox((0.08, dh, dw / 2), (s * (dw / 2 - 0.04), dh / 2, lz), "5e3d27:bois", 0.02)
+        for y in (0.4, dh - 0.4):
+            gbox((0.1, 0.06, dw / 2 - 0.1), (s * (dw / 2 - 0.04), y, lz), IRON, 0.005)
+    st = COTES["STEP"]  # le parvis : une marche de pierre bleue
+    gbox((dw + 1.0, st, 0.7), (0, st / 2, hd + 0.35), BLUESTONE, 0.03)
 
 
 def eglise_toit():
     W, D, H = E
-    top = roof_over(W, D, H, ROOF_D, "a33f2c", 42, "e6dccb", along_z=True)
-    gbox((COTES["DOUBLE_DOOR_WIDTH"] + 0.32, 0.3, 0.14), (0, H - 0.3, D / 2 + T / 2 + 0.07), "d6ccb8", 0.03)  # le linteau
-    cyl(0.55, 0.12, G(0, H + 0.95, D / 2 + T / 2 + 0.02), "d6ccb8", 24, rot=(math.pi / 2, 0, 0))  # la rosace, dans le pignon
-    cyl(0.45, 0.14, G(0, H + 0.95, D / 2 + T / 2 + 0.03), WINDOW, 24, rot=(math.pi / 2, 0, 0))
-    for k in range(4):  # les meneaux de la rosace, en étoile
-        box((0.05, 0.06, 0.88), G(0, H + 0.95, D / 2 + T / 2 + 0.1), "d6ccb8", 0.005, rot=(0, k * math.pi / 4, 0))
-    cyl(0.04, 0.6, G(0, top + 0.3, D / 2 + T / 2 + 0.1), METAL, 6)  # la croix, au sommet du pignon
-    gbox((0.3, 0.05, 0.05), (0, top + 0.45, D / 2 + T / 2 + 0.1), METAL, 0.01)
+    top = roof_over(W, D, H, ARDOISE, ARDOISE_D, 48, BRICK_E, along_z=True)
+    hd = D / 2 + T / 2
+    gbox((COTES["DOUBLE_DOOR_WIDTH"] + 0.32, 0.3, 0.14), (0, H - 0.3, hd + 0.07), STONE_W, 0.03)  # le linteau
+    cyl(0.6, 0.1, G(0, H + 1.05, hd + 0.02), STONE_W, 32, rot=(math.pi / 2, 0, 0))  # la rosace, dans le pignon
+    cyl(0.5, 0.12, G(0, H + 1.05, hd + 0.03), GLASS, 32, rot=(math.pi / 2, 0, 0))
+    for k in range(6):  # les rayons de la rosace
+        box((0.04, 0.05, 0.98), G(0, H + 1.05, hd + 0.1), STONE_W, 0.005, rot=(0, k * math.pi / 6, 0))
+    cyl(0.12, 0.08, G(0, H + 1.05, hd + 0.11), STONE_W, 16, rot=(math.pi / 2, 0, 0))
+    gbox((W + T + 0.2, 0.1, 0.12), (0, H + 0.17, hd + 0.03), STONE_W, 0.02)
+    cyl(0.035, 0.7, G(0, top + 0.35, hd + 0.1), IRON, 8)  # la croix de fer, au sommet du pignon
+    gbox((0.32, 0.05, 0.05), (0, top + 0.5, hd + 0.1), IRON, 0.01)
+    gbox((0.4, 0.3, 0.4), (0, top - 0.05, hd + 0.05), STONE_W, 0.03)  # (son socle)
 
 
 # ------------------------------------------------------------------ la boulangerie
 
 B = (5.0, 4.0, 2.6)
+BRICK_B = "a65a3e:brique"
+SHOP_B = "6e2b2a:bois"  # la devanture bordeaux
+
+
+CRUST = "c98a3c"  # la croûte dorée
+CRUST_D = "a8672a"  # la miche bien cuite
+CRUST_L = "dfae5e"  # le croissant
+
+
+def bread_window(cx, z, side):
+    """(ticket #318) Une vitrine de boulangerie qui se lit de la rue : la tablette, une corbeille d'osier où les
+    baguettes se tiennent de biais, deux miches rondes grignées, une rangée de croissants."""
+    y = -z  # (Blender : la profondeur)
+    gbox((1.1, 0.03, 0.05), (cx, 0.66, z - 0.005), "c9a77a:bois", 0.008)  # la tablette
+    bx = cx - side * 0.26
+    gbox((0.34, 0.2, 0.05), (bx, 0.78, z), "a87a44:tissu", 0.03)  # la corbeille d'osier
+    gbox((0.36, 0.025, 0.055), (bx, 0.885, z), "8a6236:tissu", 0.01)  # son bord tressé
+    for k, a in enumerate((-0.16, -0.05, 0.06, 0.17)):  # les baguettes, un peu de biais dans la corbeille
+        L = 0.5 - k % 2 * 0.04
+        x = bx - 0.1 + k * 0.066 + math.sin(a) * L / 2
+        zc = 0.8 + math.cos(a) * L / 2
+        cyl(0.03, L, (x, y - 0.01, zc), CRUST, 12, rot=(0, a, 0), bevel=0, r2=0.022)
+        for g in (-1, 0, 1):  # les grignes : trois entailles claires, à plat sur la croûte
+            t = g * 0.14
+            box((0.016, 0.004, 0.05), (x + math.sin(a) * t, y - 0.03, zc + math.cos(a) * t), CRUST_L, 0.0, rot=(0, a + 0.45, 0))
+    mx = cx + side * 0.18
+    for k in range(2):  # deux miches rondes, la grigne en croix
+        px = mx + (k - 0.5) * 0.26
+        blob(0.11, (px, y, 0.75), CRUST_D, (1.0, 0.42, 0.62), sub=3)
+        box((0.13, 0.01, 0.012), (px, y - 0.047, 0.79), CRUST_L, 0.0, rot=(0, 0.6, 0))
+        box((0.13, 0.01, 0.012), (px, y - 0.047, 0.79), CRUST_L, 0.0, rot=(0, -0.6, 0))
+    for k in range(4):  # les croissants, sur le devant de la tablette
+        px = cx - 0.42 + k * 0.28 + side * 0.02
+        for j in (-1, 0, 1):
+            blob(0.03 - abs(j) * 0.006, (px + j * 0.032, y - 0.03, 0.695 - abs(j) * 0.008), CRUST_L, (1.2, 0.8, 0.8), sub=2)
 
 
 def boulangerie_murs():
     W, D, H = B
     dw = COTES["DOOR_WIDTH"]
-    walls_ring(W, D, H, dw, "f3e2c4")
-    plinth_ring(W, D, dw)
-    corners(W, D, H)
-    door_frame(D / 2, dw, H)
+    walls_ring(W, D, H, dw, BRICK_B)
+    inner_plaster(W, D, H, dw)
+    plinth_ring(W, D, dw, 0.4, BLUESTONE)
+    door_frame(D / 2, dw, H, SHOP_B)
     hd = D / 2 + T / 2
-    for s in (-1, 1):  # les deux vitrines : grand vitrage, châssis de bois peint
-        gbox((1.35, 1.25, 0.06), (s * 1.5, 1.2, hd + 0.03), "6d5f4d", 0.02)
-        gbox((1.2, 1.1, 0.05), (s * 1.5, 1.2, hd + 0.05), WINDOW, 0.01)
-        gbox((0.04, 1.1, 0.07), (s * 1.5, 1.2, hd + 0.07), "6d5f4d", 0.005)
-        gbox((1.4, 0.08, 0.2), (s * 1.5, 0.6, hd + 0.08), STONE, 0.02)
-        for k in range(3):  # des pains en vitrine
-            gbox((0.28, 0.08, 0.08), (s * 1.5 - 0.35 + k * 0.35, 0.7, hd + 0.02), "d9a441", 0.03)
+    shopfront(W, H, hd, SHOP_B, (-1.5, 1.5), 1.25, 0.55, 1.85, dw)
+    for s in (-1, 1):  # la vitrine (devant la vitre, entre les montants : on la voit de la rue)
+        bread_window(s * 1.5, hd + 0.04, s)
+    gbox((dw + 0.4, COTES["STEP"], 0.4), (0, COTES["STEP"] / 2, hd + 0.2), BLUESTONE, 0.03)
     for s in (-1, 1):
-        gwindow(s * (W / 2 + T / 2 + 0.04), 1.3, 0, "+x" if s > 0 else "-x", SHUTTERS[2])
-    gwindow(-1.2, 1.3, -hd - 0.04, "-z", SHUTTERS[2])
-    gwindow(1.2, 1.3, -hd - 0.04, "-z", SHUTTERS[2])
+        gsash(s * (W / 2 + T / 2), 1.35, 0, "+x" if s > 0 else "-x", w=0.62, h=1.0, lintel=STONE_W, shutter=SHUTTERS[2])
+    for x in (-1.2, 1.2):
+        gsash(x, 1.35, -hd, "-z", w=0.62, h=1.0, lintel=STONE_W)
+    for x in (-(W / 2 + T / 2 - 0.25), W / 2 + T / 2 - 0.25):
+        anchor(x, -hd, 2.0, -1)
 
 
 def boulangerie_toit():
     W, D, H = B
-    roof_over(W, D, H, ROOF, ROOF_D, 36, "f3e2c4")
+    top = roof_over(W, D, H, TUILE, TUILE_D, 40, BRICK_B)
+    gutters(W, D, H, 40)
     hd = D / 2 + T / 2
+    gbox((0.6, 1.4, 0.48), (-W / 2 + 0.6, top - 0.2, -0.5), BRICK_B, 0.02)  # la cheminée du four, son couronnement
+    gbox((0.72, 0.08, 0.6), (-W / 2 + 0.6, top + 0.52, -0.5), SILL, 0.02)
+    for k in (-1, 1):
+        cyl(0.075, 0.26, G(-W / 2 + 0.6 + k * 0.14, top + 0.69, -0.5), TUILE, 12, r2=0.06)
     role("enseigne")  # le linteau et le fond de l'enseigne : une pièce à part, devant le mur
-    gbox((COTES["DOOR_WIDTH"] + 0.32, 0.45, 0.14), (0, H - 0.22, hd + 0.07), "f3e2c4", 0.03)  # le linteau
-    gbox((max(1.4, 11 * 0.16) + 0.1, 0.36, 0.06), (0, H - 0.22, hd + 0.15), "6d5f4d", 0.02)  # le fond de l'enseigne
+    gbox((COTES["DOOR_WIDTH"] + 0.32, 0.45, 0.14), (0, H - 0.22, hd + 0.07), SHOP_B, 0.03)  # le linteau
+    gbox((max(1.4, 11 * 0.16) + 0.1, 0.36, 0.06), (0, H - 0.22, hd + 0.15), SHOP_B, 0.02)  # le fond de l'enseigne
+    gbox((max(1.4, 11 * 0.16) + 0.18, 0.04, 0.08), (0, H - 0.02, hd + 0.15), BRASS, 0.01)
     role("store")  # (une pièce à part : le contrôle du décor la voit comme une plaque)
-    for s in (-1, 1):  # les stores bannes, rayés rouge et blanc, accrochés au mur
+    for s in (-1, 1):  # les stores bannes, rayés rouge et crème, accrochés au mur, leur lambrequin festonné
         for k in range(7):
-            gbox((0.2, 0.05, 0.64), (s * 1.5 - 0.6 + k * 0.2, H - 0.62, hd + 0.323), RED if k % 2 == 0 else WHITE, 0.0, rot_y=0)
-        gbox((1.42, 0.08, 0.05), (s * 1.5, H - 0.68, hd + 0.64), RED, 0.01)
+            gbox((0.2, 0.05, 0.64), (s * 1.5 - 0.6 + k * 0.2, H - 0.62, hd + 0.323), "b8372d:tissu" if k % 2 == 0 else "f3ead8:tissu", 0.0)
+        gbox((1.42, 0.08, 0.05), (s * 1.5, H - 0.68, hd + 0.64), "b8372d:tissu", 0.01)
+        for k in range(7):
+            cyl(0.07, 0.03, G(s * 1.5 - 0.6 + k * 0.2, H - 0.74, hd + 0.645), "b8372d:tissu" if k % 2 == 0 else "f3ead8:tissu",
+                12, rot=(math.pi / 2, 0, 0), bevel=0)
     role("corps")
 
 
-# ------------------------------------------------------------------ le café-tabac
+# ------------------------------------------------------------------ le café-tabac (un estaminet)
 
 C = (5.5, 4.2, 2.6)
+WALL_C = "ece2cc:enduit"
+CHAIN_C = "a05038:brique"
+SHOP_C = "2f5a42:bois"  # la devanture vert bouteille
 
 
 def cafe_murs():
     W, D, H = C
     dw = COTES["DOOR_WIDTH"]
-    walls_ring(W, D, H, dw, "dfe8d0")
-    plinth_ring(W, D, dw)
-    corners(W, D, H)
-    door_frame(D / 2, dw, H)
+    walls_ring(W, D, H, dw, WALL_C)
+    inner_plaster(W, D, H, dw)
+    plinth_ring(W, D, dw, 0.4, "9a4e3a:brique")
+    brick_chains(W, D, H, CHAIN_C)
+    door_frame(D / 2, dw, H, SHOP_C)
     hd = D / 2 + T / 2
-    for s in (-1, 1):  # les fenêtres de la salle, larges, et leurs petits rideaux
-        gbox((1.3, 1.0, 0.06), (s * 1.7, 1.3, hd + 0.03), "3f6b4f", 0.02)
-        gbox((1.16, 0.88, 0.05), (s * 1.7, 1.3, hd + 0.05), WINDOW, 0.01)
-        gbox((1.16, 0.22, 0.055), (s * 1.7, 1.62, hd + 0.06), "f4e3c8", 0.005)
-        gbox((1.4, 0.08, 0.2), (s * 1.7, 0.78, hd + 0.08), STONE, 0.02)
+    shopfront(W, H, hd, SHOP_C, (-1.7, 1.7), 1.2, 0.78, 1.85, dw)
+    for s in (-1, 1):  # les brise-bise du café, à mi-hauteur, sur leur tringle de laiton
+        gbox((1.12, 0.42, 0.006), (s * 1.7, 0.78 + 0.25, hd + 0.03), LACE, 0.0)
+        cyl(0.012, 1.18, G(s * 1.7, 1.24, hd + 0.04), BRASS, 8, rot=(0, math.pi / 2, 0), bevel=0)
+        for k in range(6):
+            cyl(0.04, 0.006, G(s * 1.7 - 0.47 + k * 0.188, 1.24, hd + 0.03), LACE, 10, rot=(math.pi / 2, 0, 0), bevel=0)
+    gbox((dw + 0.4, COTES["STEP"], 0.4), (0, COTES["STEP"] / 2, hd + 0.2), BLUESTONE, 0.03)
     for s in (-1, 1):
-        gwindow(s * (W / 2 + T / 2 + 0.04), 1.3, 0, "+x" if s > 0 else "-x", SHUTTERS[1])
-    gwindow(0, 1.3, -hd - 0.04, "-z", SHUTTERS[1])
+        gsash(s * (W / 2 + T / 2), 1.35, 0, "+x" if s > 0 else "-x", w=0.62, h=1.0, lintel=CHAIN_C, shutter=SHUTTERS[1])
+    gsash(0, 1.35, -hd, "-z", w=0.62, h=1.0, lintel=CHAIN_C)
 
 
 def cafe_toit():
     W, D, H = C
-    roof_over(W, D, H, ROOF, ROOF_D, 34, "dfe8d0")
+    top = roof_over(W, D, H, TUILE, TUILE_D, 38, WALL_C)
+    gutters(W, D, H, 38)
     hd = D / 2 + T / 2
+    for s in (-1, 1):  # les souches de cheminée en brique, aux pignons
+        gbox((0.5, 0.95, 0.42), (s * (W / 2 - 0.3), top - 0.05, 0), CHAIN_C, 0.02)
+        gbox((0.62, 0.08, 0.54), (s * (W / 2 - 0.3), top + 0.46, 0), SILL, 0.02)
+        cyl(0.07, 0.24, G(s * (W / 2 - 0.3), top + 0.62, 0), TUILE, 12, r2=0.06)
     role("enseigne")  # le linteau et le fond de l'enseigne : une pièce à part, devant le mur
-    gbox((COTES["DOOR_WIDTH"] + 0.32, 0.45, 0.14), (0, H - 0.22, hd + 0.07), "dfe8d0", 0.03)
-    gbox((max(1.4, 12 * 0.16) + 0.1, 0.36, 0.06), (0, H - 0.22, hd + 0.15), "3f6b4f", 0.02)
+    gbox((COTES["DOOR_WIDTH"] + 0.32, 0.45, 0.14), (0, H - 0.22, hd + 0.07), SHOP_C, 0.03)
+    gbox((max(1.4, 12 * 0.16) + 0.1, 0.36, 0.06), (0, H - 0.22, hd + 0.15), SHOP_C, 0.02)
+    gbox((max(1.4, 12 * 0.16) + 0.18, 0.04, 0.08), (0, H - 0.02, hd + 0.15), BRASS, 0.01)
     role("store")  # (une pièce à part : le contrôle du décor la voit comme une plaque)
-    for k in range(11):  # le store, vert et crème, sur toute la façade, accroché au mur
-        gbox((0.46, 0.05, 0.74), (-2.3 + k * 0.46, H - 0.62, hd + 0.373), "3f8a4f" if k % 2 == 0 else "f4e3c8", 0.0)
-    gbox((5.1, 0.1, 0.05), (0, H - 0.7, hd + 0.73), "3f8a4f", 0.01)
+    for k in range(11):  # le store, vert et crème, sur toute la façade, accroché au mur, son lambrequin
+        c = "2f7a48:tissu" if k % 2 == 0 else "f1e6cf:tissu"
+        gbox((0.46, 0.05, 0.74), (-2.3 + k * 0.46, H - 0.62, hd + 0.373), c, 0.0)
+        cyl(0.11, 0.03, G(-2.3 + k * 0.46, H - 0.76, hd + 0.735), c, 14, rot=(math.pi / 2, 0, 0), bevel=0)
+    gbox((5.1, 0.1, 0.05), (0, H - 0.7, hd + 0.73), "2f7a48:tissu", 0.01)
     role("corps")
 
 
 # ------------------------------------------------------------------ le clocher (repère local : centre de la tour)
 
 def clocher():
-    gbox((2.2, 7.0, 2.2), (0, 3.5, 0), "e6dccb", 0.05)
-    for y in (0.17, 3.0, 6.6):
-        gbox((2.36, 0.16 if y > 1 else 0.34, 2.36), (0, y, 0), "d6ccb8", 0.03)
+    """La tour de brique, ses chaînes et cordons de pierre, l'abat-son et l'horloge sur chaque face, la flèche
+    d'ardoise octogonale et ses quatre lucarnes, la croix et le coq."""
+    gbox((2.2, 7.0, 2.2), (0, 3.5, 0), BRICK_E, 0.05)
+    gbox((2.36, 0.5, 2.36), (0, 0.25, 0), BLUESTONE, 0.03)
+    for y in (3.0, 6.6):
+        gbox((2.36, 0.16, 2.36), (0, y, 0), STONE_W, 0.03)
+    gbox((2.42, 0.22, 2.42), (0, 6.95, 0), STONE_W, 0.03)  # la corniche
     for sx in (-1, 1):  # chaînes d'angle
         for sz in (-1, 1):
             for k in range(18):
                 a = k % 2 == 0
-                gbox((0.34 if a else 0.2, 0.25, 0.2 if a else 0.34), (sx * (1.1 - (0.15 if a else 0.08) + 0.03), 0.5 + k * 0.36, sz * (1.1 - (0.08 if a else 0.15) + 0.03)), "d6ccb8", 0.03)
+                gbox((0.34 if a else 0.2, 0.25, 0.2 if a else 0.34), (sx * (1.1 - (0.15 if a else 0.08) + 0.03), 0.6 + k * 0.36, sz * (1.1 - (0.08 if a else 0.15) + 0.03)), STONE_W, 0.03)
     face = 1.1 + 0.004
     dw = COTES["DOOR_WIDTH"]
-    for (y, w, h, c) in [(0.0, dw, COTES["DOOR_HEIGHT"] - dw / 2, WOOD_D), (4.75, 0.7, 0.7, INK)]:  # la porte, l'abat-son
-        gbox((w + 0.24, h + 0.12, 0.06), (0, y + (h + 0.12) / 2, face + 0.02), "d6ccb8", 0.02)
-        cyl(w / 2 + 0.12, 0.06, G(0, y + h + 0.06, face + 0.02), "d6ccb8", 18, rot=(math.pi / 2, 0, 0))
-        gbox((w, h, 0.06), (0, y + h / 2, face + 0.05), c, 0.02)
-        cyl(w / 2, 0.06, G(0, y + h, face + 0.05), c, 18, rot=(math.pi / 2, 0, 0))
-    for k in range(3):
-        gbox((0.62, 0.05, 0.07), (0, 4.95 + k * 0.18, face + 0.09), "6d5f4d", 0.005)  # les lames de l'abat-son
-    cyl(0.3, 0.06, G(0, 4.1, face + 0.04), "d6ccb8", 24, rot=(math.pi / 2, 0, 0))  # l'horloge
-    cyl(0.25, 0.07, G(0, 4.1, face + 0.06), PAPER, 24, rot=(math.pi / 2, 0, 0))
-    gbox((0.03, 0.18, 0.02), (0, 4.17, face + 0.1), INK, 0.005)
-    gbox((0.13, 0.03, 0.02), (0.05, 4.1, face + 0.1), INK, 0.005)
-    bpy.ops.mesh.primitive_cone_add(radius1=1.75, radius2=0.0, depth=2.6, vertices=8, location=G(0, 7.0 + 1.3, 0), rotation=(0, 0, math.pi / 8))
+    from mathutils import Matrix
+    for side in range(4):  # chaque face : l'abat-son en arc, ses lames, l'horloge ; la porte : devant seulement
+        before = set(bpy.context.scene.objects)
+        openings = [(4.75, 0.7, 0.75, "2a2622")]
+        if side == 0:
+            openings.append((0.0, dw, COTES["DOOR_HEIGHT"] - dw / 2, "5e3d27:bois"))
+        for (y, w, h, c) in openings:
+            gbox((w + 0.24, h + 0.12, 0.06), (0, y + (h + 0.12) / 2, face + 0.02), STONE_W, 0.02)
+            cyl(w / 2 + 0.12, 0.06, G(0, y + h + 0.06, face + 0.02), STONE_W, 20, rot=(math.pi / 2, 0, 0))
+            gbox((w, h, 0.06), (0, y + h / 2, face + 0.05), c, 0.02)
+            cyl(w / 2, 0.06, G(0, y + h, face + 0.05), c, 20, rot=(math.pi / 2, 0, 0))
+        for k in range(4):
+            gbox((0.62, 0.05, 0.08), (0, 4.9 + k * 0.17, face + 0.09), "6d5f4d:bois", 0.005, rot_y=0)
+        cyl(0.36, 0.07, G(0, 4.05, face + 0.04), STONE_W, 32, rot=(math.pi / 2, 0, 0))  # l'horloge
+        cyl(0.3, 0.08, G(0, 4.05, face + 0.06), "f4efe2:lisse", 32, rot=(math.pi / 2, 0, 0))
+        for h in range(12):
+            a = h * math.pi / 6
+            gbox((0.025, 0.05, 0.01), (math.sin(a) * 0.25, 4.05 + math.cos(a) * 0.25, face + 0.105), INK, 0.0)
+        gbox((0.03, 0.2, 0.015), (0.02, 4.13, face + 0.11), IRON, 0.004)
+        gbox((0.15, 0.03, 0.015), (0.06, 4.05, face + 0.115), IRON, 0.004)
+        rot = Matrix.Rotation(side * math.pi / 2, 4, "Z")
+        for o in set(bpy.context.scene.objects) - before:
+            o.matrix_world = rot @ o.matrix_world
+    bpy.ops.mesh.primitive_cone_add(radius1=1.62, radius2=0.04, depth=3.2, vertices=8, location=G(0, 7.06 + 1.6, 0), rotation=(0, 0, math.pi / 8))
     from kit import _finish
-    _finish(bpy.context.object, ROOF_D, 0.0)
-    cyl(0.03, 0.7, G(0, 9.65, 0), METAL, 6)  # la croix et le coq
-    gbox((0.3, 0.04, 0.04), (0, 9.8, 0), METAL, 0.005)
-    gbox((0.22, 0.14, 0.03), (0, 10.05, 0), YELLOW, 0.01)
+    _finish(bpy.context.object, ARDOISE, 0.0)
+    for side in range(4):  # les quatre lucarnes de la flèche
+        a = side * math.pi / 2
+        o = gbox((0.42, 0.55, 0.4), (math.sin(a) * 1.3, 7.55, math.cos(a) * 1.3), ARDOISE_D, 0.02)
+        o.rotation_euler = (0, 0, a)
+        o = gbox((0.26, 0.34, 0.03), (math.sin(a) * 1.515, 7.52, math.cos(a) * 1.515), "2a2622", 0.0)
+        o.rotation_euler = (0, 0, a)
+    cyl(0.03, 0.8, G(0, 10.65, 0), IRON, 6)  # la croix et le coq
+    gbox((0.32, 0.04, 0.04), (0, 10.8, 0), IRON, 0.005)
+    gbox((0.24, 0.15, 0.03), (0, 11.08, 0), "c9a24a", 0.01)
+    cyl(0.07, 0.1, G(0, 10.25, 0), "c9a24a", 12)
 
 
 # ------------------------------------------------------------------ la mairie (repère du village : origine)
@@ -475,45 +685,59 @@ def jardiniere_mairie():
 # ------------------------------------------------------------------ la salle des fêtes (repère local : son centre)
 
 def salle_des_fetes():
-    """Un préau ouvert vers la route (−z) : murets de pierre au fond et sur les côtés, poteaux ronds, la poutre du
-    fronton (« SALLE DES FÊTES » : posé par le jeu, côté route), des lampions."""
-    gbox((4.2, 0.04, 2.8), (0, 0.02, 0), STONE, 0.01)
+    """Un préau ouvert vers la route (−z) : murets de brique au fond et sur les côtés, couvertine de pierre bleue,
+    poteaux de chêne sur dés de pierre, sol pavé, la poutre du fronton (« SALLE DES FÊTES » : posé par le jeu, côté
+    route), des lampions."""
+    gbox((4.2, 0.04, 2.8), (0, 0.02, 0), "b8ad9a:pave", 0.01)
     for (size, pos) in [((4.2, 1.1, 0.16), (0, 0.55, 1.4)), ((0.16, 1.1, 2.8), (-2.1, 0.55, 0)), ((0.16, 1.1, 2.8), (2.1, 0.55, 0))]:
-        gbox(size, pos, WALL, 0.03)
-        gbox((size[0] + 0.06, 0.08, size[2] + 0.06), (pos[0], 1.14, pos[2]), STONE, 0.02)  # la couvertine
+        gbox(size, pos, "a65a3e:brique", 0.03)
+        gbox((size[0] + 0.08, 0.08, size[2] + 0.08), (pos[0], 1.14, pos[2]), BLUESTONE, 0.02)  # la couvertine
     for x in (-2.0, 2.0):
-        cyl(0.1, 2.5, G(x, 1.25, -1.35), WOOD_D, 12, r2=0.08)
-        cyl(0.13, 0.12, G(x, 0.06, -1.35), STONE, 12)
+        cyl(0.1, 2.5, G(x, 1.25, -1.35), "6e4a32:bois", 12, r2=0.08)
+        gbox((0.28, 0.14, 0.28), (x, 0.07, -1.35), BLUESTONE, 0.02)
     for x in (-2.1, 2.1):  # les poteaux du fond, et les deux poutres qui relient
-        cyl(0.08, 2.5, G(x, 1.25, 1.35), WOOD_D, 10)
-        gbox((0.1, 0.12, 2.9), (x, 2.5, 0), WOOD_D, 0.02)
-    gbox((4.3, 0.36, 0.08), (0, 2.55, -1.35), WOOD_D, 0.02)  # le fronton (le texte : devant, côté −z)
-    gbox((4.3, 0.12, 0.1), (0, 2.5, 1.35), WOOD_D, 0.02)
+        cyl(0.08, 2.5, G(x, 1.25, 1.35), "6e4a32:bois", 10)
+        gbox((0.1, 0.12, 2.9), (x, 2.5, 0), "6e4a32:bois", 0.02)
+    gbox((4.3, 0.36, 0.08), (0, 2.55, -1.35), "2f4f6a:bois", 0.02)  # le fronton peint (le texte : devant, côté −z)
+    gbox((4.36, 0.04, 0.1), (0, 2.75, -1.35), BRASS, 0.01)
+    gbox((4.3, 0.12, 0.1), (0, 2.5, 1.35), "6e4a32:bois", 0.02)
+    for x in (-2.0, 2.0):  # les jambes de force
+        o = gbox((0.07, 0.6, 0.07), (x, 2.15, -1.1), "6e4a32:bois", 0.01)
+        o.rotation_euler = (math.radians(-40), 0, 0)
+    cyl(0.006, 4.0, G(0, 2.3, -1.35), IRON, 4, rot=(0, math.pi / 2, 0), bevel=0)  # le fil des lampions
     for k in range(9):  # les lampions, d'un poteau à l'autre
         x = -1.8 + k * 0.45
-        blob(0.08, G(x, 2.22 - 0.12 * math.sin(k / 8 * math.pi), -1.35), [RED, YELLOW, BLUE, "f4b8c8"][k % 4], (1, 1, 1.3), sub=1)
+        y = 2.22 - 0.12 * math.sin(k / 8 * math.pi)
+        blob(0.08, G(x, y, -1.35), [RED + ":tissu", YELLOW + ":tissu", BLUE + ":tissu", "f4b8c8:tissu"][k % 4], (1, 1, 1.3), sub=2)
 
 
 # ------------------------------------------------------------------ la cabane de l'agent (repère local : son centre)
 
 def cabane():
-    """La cabane de TP Dubéton : murs clairs, bandeau bleu, petit toit de tuiles, porte, fenêtre, le panneau de
-    l'entreprise (le texte : posé par le jeu), un tas de sable et des palettes."""
-    gbox((2.6, 2.1, 1.3), (0, 1.05, 0), "ece6da", 0.04)
-    gbox((2.62, 0.18, 1.32), (0, 1.9, 0), BLUE, 0.02)
+    """La cabane de TP Dubéton : bardage de planches peint, bandeau bleu, petit toit de tuiles, porte, fenêtre, le
+    panneau de l'entreprise (le texte : posé par le jeu), un tas de sable et des palettes."""
+    gbox((2.6, 2.1, 1.3), (0, 1.05, 0), "d9d2c2:bois", 0.03)
+    for k in range(12):  # les planches du bardage, sur la façade et le dos
+        x = -1.19 + k * 0.217
+        for s in (-1, 1):
+            gbox((0.02, 1.6, 0.02), (x, 0.95, s * 0.655), "c9c1ae:bois", 0.0)
+    gbox((2.66, 0.18, 1.36), (0, 1.9, 0), BLUE + ":lisse", 0.02)
+    gbox((2.68, 0.15, 1.38), (0, 0.075, 0), "8c8f8f:pierre", 0.02)
     import kit as K
-    before = set(bpy.context.scene.objects)
-    K.gable_roof(2.6, 1.3, 2.0, 30, 0.2, "ece6da", ROOF, ROOF_D, 0.15)
-    gbox((0.5, 0.45, 0.04), (0.8, 1.3, 0.67), WINDOW, 0.01)
-    gbox((0.6, 0.55, 0.03), (0.8, 1.3, 0.655), WOOD_D, 0.01)
-    gbox((COTES["DOOR_WIDTH"], COTES["DOOR_HEIGHT"], 0.05), (-0.8, COTES["DOOR_HEIGHT"] / 2, 0.665), "6d5f4d", 0.02)  # la porte
-    gbox((1.3, 0.3, 0.02), (0.55, 1.75, 0.665), BLUE, 0.005)  # le panneau, au-dessus de la fenêtre (texte devant, à z + 0,68)
-    bpy.ops.mesh.primitive_cone_add(radius1=0.7, radius2=0.1, depth=0.6, vertices=10, location=G(2.3, 0.3, 0.2))  # le sable
-    K._finish(bpy.context.object, "d9c08a", 0.05)
+    K.gable_roof(2.6, 1.3, 2.0, 30, 0.2, "d9d2c2:bois", TUILE, TUILE_D, 0.15)
+    gbox((0.5, 0.45, 0.04), (0.8, 1.3, 0.67), GLASS, 0.01)
+    gbox((0.6, 0.55, 0.03), (0.8, 1.3, 0.655), "f3efe6:bois", 0.01)
+    gbox((0.04, 0.45, 0.05), (0.8, 1.3, 0.685), "f3efe6:bois", 0.005)
+    gbox((0.66, 0.06, 0.12), (0.8, 1.0, 0.7), SILL, 0.01)
+    gbox((COTES["DOOR_WIDTH"], COTES["DOOR_HEIGHT"], 0.05), (-0.8, COTES["DOOR_HEIGHT"] / 2, 0.665), "4f5f6a:bois", 0.02)  # la porte
+    cyl(0.025, 0.05, G(-0.8 + 0.36, 1.0, 0.7), BRASS, 8, rot=(math.pi / 2, 0, 0))
+    gbox((1.3, 0.3, 0.02), (0.55, 1.75, 0.665), BLUE + ":lisse", 0.005)  # le panneau (texte devant, à z + 0,68)
+    bpy.ops.mesh.primitive_cone_add(radius1=0.7, radius2=0.1, depth=0.6, vertices=16, location=G(2.3, 0.3, 0.2))  # le sable
+    K._finish(bpy.context.object, "d9c08a:terre", 0.05)
     for k in range(2):  # deux palettes
-        gbox((0.9, 0.15, 0.9), (2.0, 0.08 + k * 0.16, 1.8), "b98856", 0.01, rot_y=0.2 * k)
+        gbox((0.9, 0.15, 0.9), (2.0, 0.08 + k * 0.16, 1.8), "b98856:bois", 0.01, rot_y=0.2 * k)
         for j in range(4):
-            gbox((0.9, 0.02, 0.12), (2.0, 0.16 + k * 0.16, 1.8 - 0.36 + j * 0.24), "a87848", 0.003, rot_y=0.2 * k)
+            gbox((0.9, 0.02, 0.12), (2.0, 0.16 + k * 0.16, 1.8 - 0.36 + j * 0.24), "a87848:bois", 0.003, rot_y=0.2 * k)
 
 
 run({"eglise_murs": eglise_murs, "eglise_toit": eglise_toit, "boulangerie_murs": boulangerie_murs,

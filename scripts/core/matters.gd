@@ -33,8 +33,9 @@ const SIZE := 256
 ## Les murs et les toits : une teinte de base (la couleur du kit la nuance)
 const BASE := {"brique": Color("a0533c"), "ardoise": Color("4f5a66"), "tuile": Color("b4603f"), "pave": Color("8a8578"),
 	"enrobe": Color("6f6b66"), "terre": Color("7a5d44")}
-## Répétitions de la texture par mètre (une brique : 8 rangs par texture, environ 9 rangs au mètre)
-const SCALE := {"brique": 1.1, "pave": 0.5, "ardoise": 0.9, "tuile": 0.8, "pierre": 0.55, "enduit": 0.6, "bois": 0.9,
+## Répétitions de la texture par mètre, en vrais mètres (une brique : 8 rangs par texture, 13 rangs au mètre, 7,6 cm
+## le rang comme une vraie brique ; la maquette, docs/da/maquettes/place_grosses_tetes.png)
+const SCALE := {"brique": 1.65, "pave": 0.5, "ardoise": 0.9, "tuile": 0.8, "pierre": 0.55, "enduit": 0.6, "bois": 0.9,
 	"enrobe": 0.35, "terre": 0.25}
 ## Le vécu de chaque matière : [humidité et mousse au pied, coulures, mousse des toits]
 const VECU := {"brique": [1.0, 1.0, 0.0], "pierre": [1.0, 1.0, 0.0], "enduit": [1.0, 1.2, 0.0], "bois": [0.0, 0.5, 0.0],
@@ -104,10 +105,12 @@ static func material(kind: String, color: Color, world := false) -> Material:
 				m.clearcoat = 0.25
 				m.clearcoat_roughness = 0.4
 		"verre":  # une vitre : sombre, lisse, le ciel s'y reflète ; la nuit, la lumière de la maison (`set_night`)
-			m.albedo_color = color.darkened(0.55)
-			m.roughness = 0.08
-			m.metallic_specular = 0.7
-			m.metallic = 0.15
+			# (claire et bleutée comme sur la maquette : le ciel s'y reflète franchement ; sombre et mate, la vitre
+			# faisait un panneau gris, une vitrine vide)
+			m.albedo_color = color.darkened(0.35).lerp(Color("7d93a8"), 0.5)
+			m.roughness = 0.04
+			m.metallic_specular = 0.9
+			m.metallic = 0.55
 			m.emission = Color("ffc864")
 			m.emission_enabled = _night > 0.05
 			m.emission_energy_multiplier = _night * 0.9
@@ -180,6 +183,35 @@ static func noise_texture() -> ImageTexture:
 		img.generate_mipmaps()
 		_noise = ImageTexture.create_from_image(img)
 	return _noise
+
+
+## Les feuilles du feuillage (ticket #318, assets/shaders/feuillage.gdshader) : des cellules sans couture, calculées
+## une fois. R : la nuance de chaque feuille ; G : 0 au creux entre deux feuilles, 1 au milieu. Et leur relief.
+static func leaf_textures() -> Array[Texture2D]:
+	if not _textures.has("feuilles:albedo"):
+		var size := 256
+		var cells := FastNoiseLite.new()
+		cells.noise_type = FastNoiseLite.TYPE_CELLULAR
+		cells.seed = 318
+		cells.frequency = 0.06
+		cells.cellular_jitter = 0.9
+		cells.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
+		var shade := cells.get_seamless_image(size, size)
+		cells.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+		var edge := cells.get_seamless_image(size, size)
+		var img := Image.create(size, size, false, Image.FORMAT_RGB8)
+		var height := Image.create(size, size, false, Image.FORMAT_L8)
+		for y in size:
+			for x in size:
+				var e := clampf(edge.get_pixel(x, y).r * 3.0, 0.0, 1.0)
+				img.set_pixel(x, y, Color(shade.get_pixel(x, y).r, e, 0.0))
+				height.set_pixel(x, y, Color(sqrt(e), 0, 0))
+		img.generate_mipmaps()
+		_textures["feuilles:albedo"] = ImageTexture.create_from_image(img)
+		var normal := _normal_from_height(height, 3.0)
+		normal.generate_mipmaps()
+		_textures["feuilles:normal"] = ImageTexture.create_from_image(normal)
+	return [_textures["feuilles:albedo"], _textures["feuilles:normal"]]
 
 
 static func _texture(kind: String, which: String) -> Texture2D:

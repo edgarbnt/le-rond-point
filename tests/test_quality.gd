@@ -40,3 +40,12 @@ func test_les_niveaux_sont_complets_et_ordonnes() -> String:
 func test_captures_en_haut() -> String:
 	# les tests tournent sans écran : le niveau est celui de référence
 	return "" if QualityScript.level() == "haut" else "niveau attendu en test : haut, obtenu %s" % QualityScript.level()
+
+
+## Godot 4.5 se figeait en compilant des shaders neufs quand les fils de travail (un par cœur) étaient tous pris
+## (ticket #318, docs/qualite.md) : on en garde assez, même sur une petite machine.
+func test_assez_de_fils_pour_compiler_les_shaders() -> String:
+	var n := int(ProjectSettings.get_setting("threading/worker_pool/max_threads", -1))
+	if n < 12:
+		return "threading/worker_pool/max_threads vaut %d : au moins 12 attendus" % n
+	return ""

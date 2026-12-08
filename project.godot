@@ -29,6 +29,11 @@ window/stretch/aspect="expand"
 jolt_physics_3d/simulation/penetration_slop=0.002
 common/physics_interpolation=true
 
+[threading]
+
+; Godot 4.5 se figeait en compilant des shaders neufs avec peu de fils (4 cœurs) : voir docs/qualite.md.
+worker_pool/max_threads=16
+
 [rendering]
 
 renderer/rendering_method="forward_plus"

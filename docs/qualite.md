@@ -123,6 +123,12 @@ au-dessus d'elles (`UiAudit.obstacles`) : empilées, sinon la place libre la plu
 Les bugs sont des tickets GitHub avec l'étiquette `bug`. Un bug bloquant passe avant la suite du plan.
 Quand un bug est corrigé, on ajoute si possible un test qui l'aurait détecté.
 
+**Le jeu figé à la compilation des shaders (ticket #318).** Godot 4.5 se bloquait au hasard (fil principal arrêté,
+fils de travail en attente d'un verrou qu'il tient) quand il devait compiler des shaders neufs : premier lancement,
+cache vidé, shader modifié. Sur une machine à 4 cœurs, environ une capture sur deux restait figée, `main` compris.
+Les fils de travail par défaut (un par cœur) étaient tous pris. Avec `threading/worker_pool/max_threads=16`
+(`project.godot`), aucun des essais qui bloquaient ne s'est figé. Le test `test_quality` garde ce réglage.
+
 ## Le joueur virtuel et le film d'une partie (ticket #269)
 
 Les tests vérifient le code ; le **joueur virtuel** vérifie ce que vit le joueur. Il joue la cinématique, le tuto et

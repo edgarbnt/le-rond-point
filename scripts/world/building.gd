@@ -13,6 +13,8 @@ var door_width := Proportions.DOOR_WIDTH  ## (Proportions : DOUBLE_DOOR_WIDTH po
 var wall_color := Palette.WALL
 var roof_color := Palette.ROOF
 var sign_text := ""
+const SIGN_GOLD := Color("e2b85a")  ## (ticket #318) la dorure des lettres de l'enseigne
+const SIGN_SHADOW := Color("3a2416")
 var shutters := Color.TRANSPARENT  ## couleur des volets (transparent : pas de volets)
 const ROOF_H := 1.3
 var walls: Node3D  ## abaissés quand on est dedans
@@ -62,13 +64,14 @@ func build() -> void:
 	roof.add_child(roof_kit)
 	var face := hd + WALL_T / 2.0  # la face extérieure de la façade
 	var jamb_h := height - 0.45
-	if sign_text != "":  # l'enseigne : un panneau clair et son texte, devant le linteau du modèle
-		var sign_z := face + 0.18 + 0.025 + gap  # devant le panneau de fond du modèle (sa face avant : face + 0,18)
+	if sign_text != "":  # l'enseigne : des lettres dorées peintes sur le bandeau de bois du modèle (sa face : face + 0,18)
+		# (ticket #318 : comme les devantures du Nord ; le panneau clair à l'encre noire cachait le bandeau peint)
 		var sign_y := jamb_h + 0.22
-		var board := Shapes.cbox(roof, Vector3(maxf(1.4, sign_text.length() * 0.16), 0.3, 0.05), Vector3(0, sign_y, sign_z), Palette.PAPER, 0.015)
-		board.name = "Enseigne"
-		DecorCheck.anchor(board)  # accrochée au panneau de fond du modèle (un autre objet)
-		village.label(sign_text, Vector3(0, sign_y, sign_z + 0.03), 30, Palette.INK, roof, Fonts.title())
+		var letters := village.label(sign_text, Vector3(0, sign_y - 0.01, face + 0.18 + gap + 0.006), 46, SIGN_GOLD, roof,
+			Fonts.title())
+		letters.name = "Enseigne"
+		letters.outline_size = 6  # (le liseré sombre du peintre en lettres : elles se lisent de loin)
+		letters.outline_modulate = SIGN_SHADOW
 	var area := Area3D.new()
 	area.name = "Dedans"
 	var shape := CollisionShape3D.new()

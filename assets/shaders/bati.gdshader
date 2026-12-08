@@ -33,7 +33,9 @@ varying vec3 world_normal;
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	tri_pos = world_space ? world_pos : VERTEX;
+	// (dans le repère de l'objet, mais en vrais mètres : une maison agrandie de 1,35 garde des briques de 7 cm)
+	vec3 obj_scale = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
+	tri_pos = world_space ? world_pos : VERTEX * obj_scale;
 	tri_normal = world_space ? world_normal : NORMAL;
 }
 

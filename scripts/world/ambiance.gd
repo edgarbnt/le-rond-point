@@ -24,6 +24,7 @@ const GROUP_GROUND := "ambiance_sol"
 const GROUP_LEAVES := "ambiance_feuillage"
 const GROUP_ACCENT := "ambiance_accent"
 const GROUP_BRANCHES := "ambiance_branches"
+const GROUP_COUNTRY := "ambiance_campagne"  ## la campagne autour du village (Countryside, ticket #318) : set_season
 
 var hour := 12.5  ## heure affichée (suit target_hour en douceur)
 var target_hour := 12.5
@@ -103,7 +104,7 @@ func _ready() -> void:
 	environment.ambient_light_sky_contribution = SKY_AMBIENT
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	environment.fog_enabled = true
-	environment.fog_density = 0.0035
+	environment.fog_density = 0.002
 	environment.fog_sky_affect = 0.5  # le ciel garde ses couleurs et ses nuages
 	_configure_render()
 	var we := WorldEnvironment.new()
@@ -307,7 +308,9 @@ func _apply_light() -> void:
 	environment.ambient_light_energy = (0.4 if overcast else 0.32) * lerpf(0.85, 1.0, day) * ambient_gain
 	_apply_night(1.0 - day)
 	environment.fog_light_color = horizon
-	environment.fog_density = (0.006 if overcast else 0.0035) + extra_fog  # (rendu complet : brouillard plus présent)
+	# (beau temps : l'air clair de la maquette, la campagne nette jusqu'aux peupliers ; couvert : la brume du Nord)
+	environment.fog_density = (0.006 if overcast else 0.002) + extra_fog
+	environment.fog_sky_affect = 0.5 if overcast else 0.25
 
 
 ## Lampadaires et fenêtres : allumés la nuit (ticket #199). Les matériaux peints sont partagés par couleur : la vitre
@@ -341,6 +344,8 @@ func _apply_season_colors() -> void:
 		(n as MeshInstance3D).material_override = Painted.material(ground)
 	for n in tree.get_nodes_in_group(Grass.GROUP_GRASS):
 		(n as Grass).set_colors(ground)
+	for n in tree.get_nodes_in_group(GROUP_COUNTRY):
+		n.call("set_season", season)
 	var leaves := Color(season["feuillage"])
 	var bare: bool = season.get("arbres_nus", false)
 	for n in tree.get_nodes_in_group(GROUP_LEAVES):

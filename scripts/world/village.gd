@@ -292,6 +292,12 @@ func _walker_body(p: PersonModel) -> void:
 func _build_ground() -> void:
 	cylinder(GROUND_RADIUS, GROUND_RADIUS + 0.3, 0.6, 56, Vector3(0, -0.3, 0), Palette.GROUND).add_to_group(Ambiance.GROUP_GROUND)
 	cylinder(GROUND_RADIUS + 0.6, GROUND_RADIUS + 0.6, 0.25, 56, Vector3(0.1, -0.62, -0.1), Palette.GROUND_EDGE)
+	var country := Countryside.new()  # les champs jusqu'à l'horizon (ticket #318)
+	country.village_radius = GROUND_RADIUS
+	country.road_z = ROAD_Z
+	country.road_x = ROAD_X
+	country.road_w = ROAD_W
+	add_child(country)
 	_solid(Vector3(64, 1, 64), Vector3(0, -0.5, 0))
 	for i in 56:  # bord du monde invisible
 		var a := TAU * i / 56.0
@@ -300,8 +306,9 @@ func _build_ground() -> void:
 
 func _build_roads() -> void:
 	var road_len := 2.0 * GROUND_RADIUS
-	box(Vector3(road_len, 0.05, ROAD_W), Vector3(0, 0.025, ROAD_Z), Palette.ROAD)
-	box(Vector3(ROAD_W, 0.05, road_len), Vector3(ROAD_X, 0.026, 0), Palette.ROAD)
+	for r: MeshInstance3D in [box(Vector3(road_len, 0.05, ROAD_W), Vector3(0, 0.025, ROAD_Z), Palette.ROAD),
+			box(Vector3(ROAD_W, 0.05, road_len), Vector3(ROAD_X, 0.026, 0), Palette.ROAD)]:
+		r.material_override = Matters.material("enrobe", Countryside.ASPHALT, true)  # l'enrobé, comme dans les champs (#318)
 	prop_floor(Vector3(road_len, 0.05, ROAD_W), Vector3(0, 0.025, ROAD_Z))
 	prop_floor(Vector3(ROAD_W, 0.05, road_len), Vector3(ROAD_X, 0.025, 0))
 	var t := -GROUND_RADIUS + 1.0

@@ -206,16 +206,69 @@ def dormer(x, roof, wall):
     box((dw + 0.28, 0.05, 0.06), (x, yf - 0.1, z0 + dh), FRAME, 0.01)
 
 
-def vine(W, y):
-    """La vigne vierge qui grimpe à l'angle de la façade avant."""
-    x0 = -W / 2 + 0.14
-    blob(0.06, (x0, y - 0.04, 0.5), TRUNK, (1, 0.6, 1.2), sub=1)
-    for k in range(26):
-        zz = 0.45 + k * 0.12
-        if zz > H - 0.35:
-            break
-        a = k * 2.399
-        blob(0.12 + 0.02 * math.sin(k), (x0 + math.cos(a) * 0.1, y - 0.07, zz), LEAVES[k % 3], (1.15, 0.45, 1), sub=1)
+def _leaves_mesh(name, leaves, color):
+    """Un seul maillage pour des centaines de feuilles : chaque feuille, un losange un peu creusé (5 sommets, 4
+    triangles), posé en `c`, tourné vers `n`, de taille `s`, la pointe vers `up`."""
+    import bmesh
+    from mathutils import Vector
+    bm = bmesh.new()
+    for c, n, up, s in leaves:
+        n = Vector(n).normalized()
+        u = (Vector(up) - n * Vector(up).dot(n)).normalized()
+        r = n.cross(u)
+        c = Vector(c)
+        # une feuille de vigne vierge : trois lobes arrondis autour du pétiole, le creux de la nervure au milieu
+        mid = bm.verts.new(c + n * s * 0.1)
+        ring = [(0.0, 1.0), (0.42, 0.72), (0.86, 0.5), (0.72, 0.06), (0.4, -0.38), (0.0, -0.5),
+                (-0.4, -0.38), (-0.72, 0.06), (-0.86, 0.5), (-0.42, 0.72)]
+        vs = [bm.verts.new(c + r * (sx * s * 0.8) + u * (sy * s) - n * s * 0.06 * abs(sx)) for sx, sy in ring]
+        for i in range(len(vs)):
+            bm.faces.new((mid, vs[i], vs[(i + 1) % len(vs)]))
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    import kit
+    return kit._finish(o, color, 0)
+
+
+def vine(W, y, seed=7):
+    """La vigne vierge qui grimpe à l'angle de la façade avant (ticket #318) : une souche, des tiges qui montent en
+    zigzag et s'écartent, des centaines de petites feuilles plaquées au mur (plus serrées en bas, clairsemées en haut),
+    en trois verts."""
+    import random
+    rnd = random.Random(seed)
+    x0 = -W / 2 + 0.16
+    blob(0.07, (x0, y - 0.05, 0.42), TRUNK, (1.2, 0.7, 1.1), sub=2)  # la souche, au pied
+    top = H - 0.3
+    groups = [[], [], []]
+    stems = [(x0, 0.45, 0.0, 0.03)]  # (x, z, dérive, rayon)
+    k = 0
+    while stems and k < 400:
+        k += 1
+        x, z, drift, r = stems.pop()
+        while z < top:
+            nz = z + rnd.uniform(0.16, 0.26)
+            # (dans le trumeau d'angle : la vigne encadre la première fenêtre, elle ne la couvre pas)
+            nx = min(max(x + drift + rnd.uniform(-0.07, 0.07), -W / 2 + 0.04), -W / 2 + 0.34)
+            cyl(r, math.hypot(nx - x, nz - z) + 0.01, ((x + nx) / 2, y - 0.025, (z + nz) / 2), TRUNK, 6,
+                rot=(0, math.atan2(nx - x, nz - z), 0), bevel=0, r2=r * 0.92)
+            # des feuilles le long de la tige, de moins en moins vers le haut
+            dense = 1.0 - 0.5 * (nz / top)
+            for _ in range(int(12 * dense) + 1):
+                t = rnd.random()
+                cx = min(x + (nx - x) * t + rnd.uniform(-0.13, 0.13), -W / 2 + 0.44)
+                cz = z + (nz - z) * t + rnd.uniform(-0.1, 0.12)
+                n = (rnd.uniform(-0.35, 0.35), -1.0, rnd.uniform(-0.1, 0.45))  # vers la rue, un peu vers le ciel
+                up = (rnd.uniform(-0.6, 0.6), 0.0, -1.0 if rnd.random() < 0.7 else 1.0)  # le plus souvent pendantes
+                groups[rnd.randrange(3)].append(((cx, y - 0.04 - rnd.uniform(0.0, 0.06), cz), n, up, rnd.uniform(0.05, 0.08)))
+            if r > 0.012 and rnd.random() < 0.28 and len(stems) < 6:  # une tige part de côté
+                stems.append((nx, nz, rnd.uniform(-0.03, 0.05), r * 0.7))
+            x, z, r = nx, nz, max(r * 0.97, 0.009)
+    for i, g in enumerate(groups):
+        if g:
+            _leaves_mesh("vigne_%d" % i, g, LEAVES[i])
 
 
 def house(W, wall, door_color, roof_kind, opt):
@@ -311,4 +364,5 @@ def house(W, wall, door_color, roof_kind, opt):
         vine(W, fy)
 
 
-run({"maison_%d" % i: (lambda h=h: house(*h)) for i, h in enumerate(HOUSES)})
+if __name__ == "__main__":  # (batiments.py reprend la fenêtre, la porte et les ancres)
+    run({"maison_%d" % i: (lambda h=h: house(*h)) for i, h in enumerate(HOUSES)})

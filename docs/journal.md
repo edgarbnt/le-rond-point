@@ -3,6 +3,30 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 08/12/2026 · Les maisons, les tilleuls et le reste du village (ticket #318)
+
+- Consigne de l'auteur : « voir très grand », un rendu de très grande qualité. Cible : la maquette
+  `place_grosses_tetes.png` (lumière neutre, fronts bâtis denses, briques fines, vitres claires).
+- **L'étalonnage** : soleil et ciel plus neutres, verts moins saturés, ACES, brume de beau temps allégée.
+- **Le vécu dans la matière** : un shader du bâti (`bati.gdshader`), avec mousse au pied des murs, coulures sous les
+  corniches et une variation par bâtiment. Nouvelles matières : pierre, enduit, bois peint, verre, zinc, enrobé,
+  terre. Briques plus fines (13 rangs par mètre).
+- **Les maisons de ville du Nord** (`maisons.py` refait) : un étage, fenêtres à petits bois, portes peintes toutes
+  différentes, gouttières de zinc, soupiraux, lucarnes, une vigne grimpante.
+- **Le reste du village** au même niveau (`batiments.py`) :
+  - l'église et son clocher ;
+  - la boulangerie, avec une vraie vitrine et une enseigne en lettres dorées ;
+  - l'estaminet, la salle des fêtes, la cabane.
+- **Les tilleuls** (`nature.py` refait) : des houppiers en chou-fleur, ronds même de près, avec une ombre au cœur
+  calculée dans le kit (couleur de sommet lue par le shader du feuillage).
+- **Bug du moteur trouvé en chemin** : Godot 4.5 se figeait au hasard en compilant des shaders neufs, `main` compris
+  (une capture sur deux ici, 4 cœurs). La bissection a écarté le contenu du shader, la campagne et le cache. Les fils
+  de travail étaient tous pris ; `threading/worker_pool/max_threads=16` règle le problème (aucun
+  blocage ensuite), et un test garde ce réglage. Un joueur avec une petite machine aurait pu le voir.
+- Quatre captures de référence (`111-…`) : le village depuis les champs, la rue de l'église, sous un tilleul, la
+  boulangerie.
+- Leçon : jamais de `git stash` dans une copie qui a des modèles LFS (ils reviennent en pointeurs).
+
 ## 08/12/2026 · Personne ne cache personne à la table du conseil (ticket #353)
 
 - Gérard et Nadia, assis au fond de la table, derrière Monique et le conseiller : depuis le hall, « Parler » ne les
