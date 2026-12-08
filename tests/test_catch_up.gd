@@ -4,6 +4,7 @@ extends RefCounted
 const QuestScript := preload("res://scripts/core/quest_engine.gd")
 const Essai := preload("res://tests/quetes_essai.gd")
 const MissionOrderScript := preload("res://scripts/ui/mission_order.gd")
+const DialogueScript := preload("res://scripts/ui/dialogue.gd")
 
 var tree: SceneTree
 
@@ -51,6 +52,15 @@ func test_les_paliers_au_bon_moment() -> String:
 			msg = "un progrès efface le repère et recommence au premier palier"
 	await _free(quests)
 	return msg
+
+
+## La réplique de 60 s est entendue : l'habitant qui la dit est choisi à portée de voix du joueur, pas au-delà (choisi
+## à 9 m, il parlait dans le vide, on n'entend qu'à 6 m ; la réplique comptait pour dite, PR #352).
+func test_la_replique_de_60_s_est_entendue() -> String:
+	if QuestScript.TALK_REACH >= DialogueScript.HEARING_DISTANCE - 0.5:
+		return "l'habitant du rappel (%.1f m) doit être bien à portée de voix (%.1f m)" % [QuestScript.TALK_REACH,
+			DialogueScript.HEARING_DISTANCE]
+	return ""
 
 
 ## Un avancement (une boîte aux lettres servie sur trois) est un progrès : le repère s'efface, l'aide repart de zéro

@@ -24,6 +24,10 @@
   jusqu'à portée de voix, et passe au suivant quand il n'y en a aucune (Gérard, derrière Monique). En local :
   « financer » 490 s au lieu de 654, au plus 96 s sans progrès. Gérard reste presque inabordable pour un vrai joueur
   aussi : noté dans un ticket.
+- Un bug du jeu, trouvé par l'essai suivant (124 s) : le rappel de 60 s choisissait un habitant jusqu'à 9 m, mais
+  on n'entend une bulle qu'à 6 m. La réplique partait dans le vide, comptait pour dite, et le joueur perdu attendait
+  le repère de 90 s. L'habitant du rappel est désormais pris à portée de voix (`QuestEngine.TALK_REACH`, tiré de
+  `Dialogue.HEARING_DISTANCE`), avec un test. En local : au plus 73 s sans progrès.
 - `tests/test_conversation_monde.gd` : 5 tests (placement, rien ne couvre le jeu, flèches sans chiffres, face à face).
   Captures regardées : les choix, vus des deux côtés (le maire et Kévin se font face).
 - Le face-à-face est local au joueur qui parle (`Schedules` tourne sur chaque ordinateur) : en coop, l'autre joueur voit
