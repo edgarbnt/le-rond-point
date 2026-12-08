@@ -1,0 +1,17 @@
+{
+  "_description": "Ticket #317 : les affiches drôles de la Grand-Place (docs/direction-artistique.md, 3.8 : « l'administration se lit dans le décor »). Toujours inventées, jamais une vraie loi. « panneaux » : les feuilles punaisées sur les deux panneaux d'affichage de la mairie (de gauche à droite, quatre par panneau, dans l'ordre des feuilles du modèle). « chevalet » : l'ardoise de l'estaminet.",
+  "panneaux": [
+    ["CHAT PERDU", "Roux. Répond\nà « Pompon »\n(parfois)."],
+    ["LOTO", "du comité\ndes fêtes\nsamedi 20 h"],
+    ["RÉUNION", "préparatoire à\nla réunion\nde mardi"],
+    ["TROUVÉ", "un parapluie.\nIl pleuvait.\nVoir mairie."],
+    ["AVIS", "Défense\nd'afficher.\nLe Maire"],
+    ["À VENDRE", "tondeuse,\nne tond plus,\nfait du bruit"],
+    ["CHORALE", "cherche voix.\nToutes.\nMême fausses."],
+    ["RAPPEL", "Le formulaire\nB-12 remplace\nle B-12."]
+  ],
+  "chevalet": {
+    "titre": "AUJOURD'HUI",
+    "texte": "Carbonade\nfrites\n\nDEMAIN\nFrites\ncarbonade"
+  }
+}

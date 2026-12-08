@@ -131,6 +131,32 @@ par le jeu.
 - **Tests** (`tests/test_matters.gd`) : la brique a des joints clairs en creux et des teintes qui varient ; chaque
   matière existe et suit la qualité ; les pièces des personnages prennent la bonne matière.
 
+
+### La mairie à beffroi et la Grand-Place (ticket #317)
+
+- **La mairie** (`tools/kit/batiments.py`) : brique du Nord à joints clairs dehors, enduit clair dedans (la vue en
+  coupe montre des murs clairs) ; chaînages, encadrements de fenêtres à clé, piliers à bossages, cordon et linteau en
+  pierre blanche ; imposte bleue au-dessus de la porte ; toit d'ardoise, fronton de pierre à œil-de-bœuf.
+- **Le beffroi** (pièce « beffroi » du toit : il se soulève avec lui quand on entre) : tour de brique sur le faîtage,
+  chaînes d'angle et cordons de pierre, l'horloge face à la place, l'abat-son (deux baies à lames par face), quatre
+  tourelles en encorbellement coiffées d'ardoise, le tambour, le bulbe d'ardoise, le lanternon à colonnettes et sa
+  cloche dorée, un petit bulbe, la flèche, la boule et la girouette. Sommet vers 12 m (le clocher de l'église : 10 m).
+  Hors du contrôle géométrique du décor (planté dans le toit exprès ; son enveloppe convexe coûtait des minutes).
+- **La place** (`GrandPlace`, `scripts/world/grand_place.gd`) : les pavés (matière « pave », fixe dans le monde) ;
+  quatre guirlandes de fanions, de la façade aux lampadaires et à l'arbre de l'ouest, toujours à plus de 1,9 m (on
+  passe dessous), qui se balancent au vent chacune à son rythme ; un lampadaire de plus, en pendant de celui de
+  l'ouest ; un vélo garé contre le lampadaire des panneaux ; les affiches drôles sur les feuilles des panneaux
+  d'affichage et l'ardoise de l'estaminet (le café-tabac) devant sa terrasse, textes dans `data/affiches.json`.
+- **Les pigeons** (`Pigeons`, `scripts/world/pigeons.gd`) : sept, posés sur les pavés ; ils marchent en hochant la
+  tête et picorent. Un joueur ou un habitant à moins de 1,4 m : il s'envole, ses voisins avec lui, chacun un peu
+  après (une volée) ; ils se perchent (faîtage de la mairie, toit des panneaux, corniche du monument), puis
+  redescendent en vol plané là où personne ne se tient. Décor local à chaque ordinateur, sans collision, graine fixe.
+- **Capture de référence** : `01b-grand-place`, au cadrage de `place_grosses_tetes.png` (option `--vue` : une caméra
+  fixe, à hauteur d'homme).
+- **Tests** (`tests/test_grand_place.gd`) : le beffroi domine la place ; on passe sous les fanions ; les pigeons
+  s'envolent en volée quand on approche et redescendent tous sur les pavés, hors des obstacles ; chaque affiche a son
+  titre et son texte.
+
 ## Les étapes (un ticket chacune)
 
 1. Les proportions : la table, les cotes du mobilier et des portes, le test.

@@ -35,6 +35,7 @@ var all_npcs: Array[PersonModel] = []  ## tous les PNJ, dans l'ordre de créatio
 var _rng := RandomNumberGenerator.new()
 var _tween: Tween
 var _roof_y := 0.0  ## la hauteur de repos du toit de la mairie
+var grand_place: GrandPlace  ## fanions, pigeons, vélo, affiches de la place (ticket #317)
 
 
 func _init() -> void:
@@ -312,7 +313,7 @@ func _build_roads() -> void:
 		t += 1.8
 	for dx: float in [-0.5, -0.17, 0.17, 0.5]:  # passage piéton devant la place
 		box(Vector3(0.18, 0.056, ROAD_W - 0.4), Vector3(dx, 0.03, ROAD_Z), Palette.ROAD_LINE)
-	box(Vector3(10, 0.04, 5.4), Vector3(0, 0.02, -1.6), Palette.STONE)  # place de la mairie
+	GrandPlace.pave(box(Vector3(10, 0.04, 5.4), Vector3(0, 0.02, -1.6), Palette.STONE))  # la Grand-Place, pavée (#317)
 	prop_floor(Vector3(10, 0.04, 5.4), Vector3(0, 0.02, -1.6))
 
 
@@ -352,7 +353,12 @@ func _build_mairie() -> void:
 	facade.add_child(front)
 	var roof_kit := Models.instance("mairie_toit")
 	for m in roof_kit.find_children("*", "MeshInstance3D", true, false):
-		DecorCheck.embed(m, "_murs", 0.1)  # le toit repose sur les murs, un peu enfoncé
+		if m.name.begins_with("beffroi"):  # le beffroi (ticket #317) : planté dans le toit exprès, son pied sous les
+			# ardoises ; hors du contrôle du décor (son enveloppe a des milliers de points : des minutes de calcul pour
+			# une traversée voulue). Le test test_grand_place vérifie qu'il est là et qu'il domine la place.
+			m.set_meta("decor_ignore", true)
+		else:
+			DecorCheck.embed(m, "_murs", 0.1)  # le toit repose sur les murs, un peu enfoncé
 	roof.add_child(roof_kit)
 	var gap := 0.004
 	var plaque_z := (z1 + 0.08) + 0.06 + gap + 0.06 + gap + 0.015  # « M A I R I E », devant la plaque du modèle
@@ -571,6 +577,10 @@ func _build_place() -> void:
 	_mark_furniture(post, Proportions.CABINET_TOP)
 	for lx: Array in [[-13.0, 1.8], [-8.0, 4.2], [-3.0, 1.8], [2.0, 4.2], [12.0, 1.8], [5.7, -4.0], [8.3, 9.0]]:
 		_lamp(Vector3(lx[0], 0, lx[1]))
+	_lamp(GrandPlace.NEW_LAMP)
+	grand_place = GrandPlace.new()  # fanions, pigeons, vélo, affiches (ticket #317)
+	add_child(grand_place)
+	grand_place.build(self)
 
 
 ## M. Calculo, du bureau d'études « Calculo & Associés », et sa camionnette garée sur la place (fiche 02).

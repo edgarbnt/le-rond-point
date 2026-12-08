@@ -257,19 +257,36 @@ def clocher():
 
 
 # ------------------------------------------------------------------ la mairie (repère du village : origine)
+# La mairie à beffroi flamand (ticket #317, docs/systemes/13-nouvelle-image.md) : brique du Nord à joints clairs,
+# chaînages et encadrements de pierre, toit d'ardoise ; le beffroi sur le faîtage (tour de brique, horloge, abat-son,
+# quatre tourelles, bulbe d'ardoise, lanternon, girouette). L'intérieur garde ses murs clairs (un enduit).
 
 MX0, MX1, MZ0, MZ1, MH = -3.5, 3.5, -9.0, -4.0, 2.4
+BRICK = "a0533c:brique"
+BRICK_D = "8e4733:brique"
+SLATE = "4f5a66:ardoise"
+SLATE_D = "434d58:ardoise"
+GOLD = "d9a93a"
+PIERRE = "ddd2bd"  # la pierre blanche des encadrements (un peu plus claire que les chaînes)
 
 
 def mairie_murs():
     """Les murs de la mairie (abaissés quand on entre) : façade de part et d'autre de la porte, côtés, fond, et les
-    deux cloisons intérieures ; soubassement et chaînes d'angle."""
+    deux cloisons intérieures ; soubassement et chaînes d'angle. Dehors la brique, dedans l'enduit clair."""
     dw = COTES["DOUBLE_DOOR_WIDTH"]  # la porte à deux battants
-    wall(MX0, MZ1, -dw / 2, MZ1, WALL)
-    wall(dw / 2, MZ1, MX1, MZ1, WALL)
-    wall(MX0, MZ0, MX1, MZ0, WALL)
-    wall(MX0, MZ0, MX0, MZ1, WALL)
-    wall(MX1, MZ0, MX1, MZ1, WALL)
+    wall(MX0, MZ1, -dw / 2, MZ1, BRICK)
+    wall(dw / 2, MZ1, MX1, MZ1, BRICK)
+    wall(MX0, MZ0, MX1, MZ0, BRICK)
+    wall(MX0, MZ0, MX0, MZ1, BRICK)
+    wall(MX1, MZ0, MX1, MZ1, BRICK)
+    # l'enduit intérieur : une fine plaque contre chaque mur (son dos dans la brique)
+    e, k = 0.02, T / 2 + 0.01 - 0.004
+    inner = MH - 0.02
+    gbox((MX1 - MX0 - T, inner, e), (0, inner / 2, MZ0 + k), WALL_IN, 0.004)
+    for s, x in ((-1, MX0), (1, MX1)):
+        gbox((e, inner, MZ1 - MZ0 - T), (x - s * k, inner / 2, (MZ0 + MZ1) / 2), WALL_IN, 0.004)
+        seg = (MX1 - T / 2) - (dw / 2)
+        gbox((seg, inner, e), (s * (dw / 2 + seg / 2), inner / 2, MZ1 - k), WALL_IN, 0.004)
     role("cloison_gauche")
     wall(-1.3, MZ0, -1.3, -6.3, WALL_IN)
     role("cloison_droite")
@@ -279,7 +296,10 @@ def mairie_murs():
         for z in (MZ0, MZ1):
             for k in range(6):
                 a = k % 2 == 0
-                gbox((0.38 if a else 0.22, 0.25, 0.22 if a else 0.38), (x - sx * ((0.11 if a else 0.03)), 0.45 + k * 0.36, z + (0.03 if z == MZ1 else -0.03)), STONE, 0.03)
+                gbox((0.38 if a else 0.22, 0.25, 0.22 if a else 0.38), (x - sx * ((0.11 if a else 0.03)), 0.45 + k * 0.36, z + (0.03 if z == MZ1 else -0.03)), PIERRE, 0.03)
+    for s in (-1, 1):  # le soubassement de pierre, sur les côtés et au fond
+        gbox((0.05, 0.34, MZ1 - MZ0 + T), (s * (MX1 + T / 2 + 0.02), 0.17, (MZ0 + MZ1) / 2), STONE, 0.015)
+    gbox((MX1 - MX0 + T + 0.08, 0.34, 0.05), (0, 0.17, MZ0 - T / 2 - 0.02), STONE, 0.015)
     for s in (-1, 1):  # les côtés et le fond : des fenêtres aussi
         gwindow(s * (MX1 + 0.12), 1.15, -6.5, "+x" if s > 0 else "-x", None)
     for x in (-2.4, 0.0, 2.4):
@@ -292,19 +312,28 @@ def wall(x0, z0, x1, z1, color):
 
 
 def mairie_facade():
-    """La façade (cachée quand on entre) : quatre fenêtres en arche, les piliers et l'imposte de la porte, le linteau
-    et la plaque (« MAIRIE » : posé par le jeu, juste devant), le soubassement, le seuil."""
+    """La façade (cachée quand on entre) : quatre fenêtres en arche dans leur encadrement de pierre, les piliers et
+    l'imposte de la porte, le cordon, le linteau et la plaque (« MAIRIE » : posé par le jeu, juste devant), le
+    soubassement, le seuil, les drapeaux."""
     face = MZ1 + 0.08
     for wx in (-2.7, -1.8, 1.8, 2.7):
+        gbox((0.74, 0.92, 0.04), (wx, 1.17, face + 0.018), PIERRE, 0.012)  # l'encadrement de pierre, autour de l'arche
+        cyl(0.37, 0.04, G(wx, 1.17 + 0.35, face + 0.018), PIERRE, 20, rot=(math.pi / 2, 0, 0))
+        gbox((0.12, 0.12, 0.05), (wx, 1.17 + 0.35 + 0.37 - 0.05, face + 0.024), PIERRE, 0.01)  # la clé
         gwindow(wx, 1.15, face, "+z", None, False, 0.56, 0.7)
     dw, dh = COTES["DOUBLE_DOOR_WIDTH"], COTES["DOOR_HEIGHT"]
     pier = dw / 2 + 0.11  # les piliers, de part et d'autre de la porte
     for s in (-1, 1):
-        gbox((0.22, MH - 0.2, 0.12), (s * pier, (MH - 0.2) / 2, face + 0.064), STONE, 0.03)
+        gbox((0.22, MH - 0.2, 0.12), (s * pier, (MH - 0.2) / 2, face + 0.064), PIERRE, 0.03)
+        for k in range(4):  # les bossages des piliers
+            gbox((0.26, 0.1, 0.04), (s * pier, 0.35 + k * 0.45, face + 0.14), PIERRE, 0.015)
         seg = MX1 - (pier + 0.11)
         gbox((seg, 0.35, 0.06), (s * (pier + 0.11 + seg / 2), 0.175, face + 0.034), STONE, 0.015)
-    gbox((dw, MH - 0.2 - dh - 0.02, 0.05), (0, (dh + MH - 0.2) / 2, face + 0.02), WINDOW, 0.01)  # l'imposte, au-dessus de la porte
-    gbox((dw + 0.44, 0.2, 0.12), (0, MH - 0.1, face + 0.064), STONE, 0.03)  # le linteau
+        gbox((seg - 0.02, 0.08, 0.05), (s * (pier + 0.11 + seg / 2), 1.9, face + 0.03), PIERRE, 0.012)  # le cordon
+    gbox((dw, MH - 0.2 - dh - 0.02, 0.05), (0, (dh + MH - 0.2) / 2, face + 0.02), "2d55a5", 0.01)  # l'imposte peinte
+    for k in range(3):  # ses petits bois
+        gbox((0.03, MH - 0.2 - dh - 0.06, 0.03), (-dw / 4 + k * dw / 4, (dh + MH - 0.2) / 2, face + 0.05), WHITE, 0.004)
+    gbox((dw + 0.44, 0.2, 0.12), (0, MH - 0.1, face + 0.064), PIERRE, 0.03)  # le linteau
     gbox((1.3, 0.16, 0.02), (0, MH - 0.096, face + 0.124 + 0.01), WALL_IN, 0.006)  # la plaque (devant : le texte)
     role("seuil")  # (une pièce à part : regroupé avec un côté de la façade, il en élargirait l'enveloppe)
     gbox((dw - 0.06, COTES["STEP"], 0.5), (0, COTES["STEP"] / 2, -3.65), STONE, 0.02)  # le seuil (une marche), entre les piliers
@@ -316,27 +345,121 @@ def mairie_facade():
     role("corps")
 
 
+def lathe(profile, x, y, z, color, n=24, smooth=True):
+    """Un volume de révolution autour de la verticale (bulbe, lanternon) : profile = [(rayon, hauteur)…] de bas en
+    haut, en coordonnées du jeu ; fermé en bas et en haut."""
+    v, f = [], []
+    for (r, h) in profile:
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            v.append((math.cos(a) * r, math.sin(a) * r, h))
+    for i in range(len(profile) - 1):
+        for k in range(n):
+            a, b = i * n + k, i * n + (k + 1) % n
+            f.append((a, b, b + n, a + n))
+    f.append(tuple(range(n))[::-1])
+    f.append(tuple(range((len(profile) - 1) * n, len(profile) * n)))
+    o = mesh("revolution", v, f, color, G(x, y, z))
+    for p in o.data.polygons:
+        p.use_smooth = smooth
+    return o
+
+
+BZ = -6.5  # le beffroi, sur le faîtage, au milieu
+BW = 1.7  # sa section
+B0, B1 = 3.0, 8.2  # le pied de la tour (dans le toit) et sa corniche
+
+
+def beffroi():
+    """Le beffroi flamand, posé sur le faîtage (il part avec le toit quand on entre)."""
+    h = B1 - B0
+    gbox((BW, h, BW), (0, B0 + h / 2, BZ), BRICK, 0.03)
+    for sx in (-1, 1):  # les chaînes d'angle
+        for sz in (-1, 1):
+            for k in range(int((h - 1.2) / 0.36)):
+                a = k % 2 == 0
+                gbox((0.34 if a else 0.2, 0.22, 0.2 if a else 0.34),
+                     (sx * (BW / 2 - (0.13 if a else 0.06) + 0.025), 4.5 + k * 0.36, BZ + sz * (BW / 2 - (0.06 if a else 0.13) + 0.025)), PIERRE, 0.025)
+    for y, th in ((4.55, 0.12), (6.2, 0.1)):  # les cordons de pierre
+        gbox((BW + 0.1, th, BW + 0.1), (0, y, BZ), PIERRE, 0.02)
+    gbox((BW + 0.34, 0.16, BW + 0.34), (0, B1 - 0.04, BZ), PIERRE, 0.03)  # la corniche, en deux ressauts
+    gbox((BW + 0.2, 0.12, BW + 0.2), (0, B1 - 0.18, BZ), PIERRE, 0.025)
+    f = BW / 2 + 0.004
+    # l'horloge, sur la face qui regarde la place
+    cyl(0.5, 0.06, G(0, 5.4, BZ + f + 0.02), PIERRE, 32, rot=(math.pi / 2, 0, 0))
+    cyl(0.42, 0.04, G(0, 5.4, BZ + f + 0.055), PAPER, 32, rot=(math.pi / 2, 0, 0))
+    for k in range(12):
+        a = k * math.pi / 6
+        long = k % 3 == 0
+        box((0.03, 0.02, 0.09 if long else 0.05), G(math.sin(a) * 0.35, 5.4 + math.cos(a) * 0.35, BZ + f + 0.08), INK, 0.003,
+            rot=(0, a, 0))
+    box((0.035, 0.02, 0.26), G(0.0, 5.4 + 0.12, BZ + f + 0.09), INK, 0.004)  # la grande aiguille (midi)
+    box((0.04, 0.02, 0.18), G(0.06, 5.4 - 0.05, BZ + f + 0.095), INK, 0.004, rot=(0, -2.1, 0))  # la petite (quatre heures)
+    cyl(0.035, 0.03, G(0, 5.4, BZ + f + 0.1), GOLD, 10, rot=(math.pi / 2, 0, 0))
+    # l'abat-son : deux baies en arche par face, à lames de bois
+    for face in range(4):
+        rot = face * math.pi / 2
+        for bx in (-0.36, 0.36):
+            def P(dx, y, out):
+                c, s_ = math.cos(rot), math.sin(rot)
+                lx, lz = bx + dx, f + out
+                return (lx * c + lz * s_, y, -lx * s_ + lz * c + BZ)
+            gbox((0.44, 1.0, 0.05), P(0, 7.0, 0.015), PIERRE, 0.01, rot_y=rot)
+            cyl(0.22, 0.05, G(*P(0, 7.5, 0.015)), PIERRE, 16, rot=(math.pi / 2, 0, -rot))
+            gbox((0.32, 0.92, 0.05), P(0, 6.98, 0.03), INK, 0.008, rot_y=rot)
+            cyl(0.16, 0.05, G(*P(0, 7.44, 0.03)), INK, 16, rot=(math.pi / 2, 0, -rot))
+            for k in range(5):
+                gbox((0.3, 0.04, 0.07), P(0, 6.65 + k * 0.17, 0.06), "6d5f4d", 0.006, rot_y=rot)
+    # les quatre tourelles, en encorbellement aux angles
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            x, z = sx * (BW / 2 + 0.02), BZ + sz * (BW / 2 + 0.02)
+            cyl(0.2, 0.18, G(x, B1 - 0.2, z), PIERRE, 12, r2=0.24)
+            cyl(0.22, 0.9, G(x, B1 + 0.36, z), BRICK_D, 12)
+            cyl(0.25, 0.07, G(x, B1 + 0.82, z), PIERRE, 12)
+            cyl(0.26, 0.75, G(x, B1 + 1.22, z), SLATE, 12, r2=0.02)
+            blob(0.05, G(x, B1 + 1.62, z), GOLD, sub=1)
+    # le tambour, le bulbe, le lanternon, la flèche
+    cyl(0.74, 0.4, G(0, B1 + 0.24, BZ), BRICK_D, 8)
+    cyl(0.8, 0.08, G(0, B1 + 0.46, BZ), PIERRE, 8)
+    y0 = B1 + 0.5
+    lathe([(0.76, y0), (0.92, y0 + 0.35), (0.98, y0 + 0.7), (0.9, y0 + 1.05), (0.68, y0 + 1.35), (0.4, y0 + 1.6),
+           (0.22, y0 + 1.78), (0.17, y0 + 1.9)], 0, 0, BZ, SLATE, 28)
+    y1 = y0 + 1.9
+    cyl(0.3, 0.06, G(0, y1 + 0.03, BZ), PIERRE, 16)
+    for k in range(8):  # les colonnettes du lanternon, et la cloche dedans
+        a = k * math.pi / 4
+        cyl(0.03, 0.55, G(math.cos(a) * 0.23, y1 + 0.33, BZ + math.sin(a) * 0.23), WHITE, 6)
+    lathe([(0.02, y1 + 0.18), (0.12, y1 + 0.2), (0.1, y1 + 0.35), (0.05, y1 + 0.48), (0.02, y1 + 0.5)], 0, 0, BZ, GOLD, 12)
+    cyl(0.32, 0.06, G(0, y1 + 0.63, BZ), PIERRE, 16)
+    y2 = y1 + 0.66
+    lathe([(0.3, y2), (0.34, y2 + 0.14), (0.26, y2 + 0.34), (0.1, y2 + 0.52), (0.04, y2 + 0.62)], 0, 0, BZ, SLATE_D, 20)
+    cyl(0.022, 1.0, G(0, y2 + 1.05, BZ), METAL, 6)
+    blob(0.09, G(0, y2 + 0.85, BZ), GOLD, sub=2)
+    # la girouette : une flamme dorée et une flèche
+    gbox((0.4, 0.2, 0.02), (0.2, y2 + 1.35, BZ), GOLD, 0.004)
+    gbox((0.6, 0.025, 0.025), (0.05, y2 + 1.18, BZ), METAL, 0.003)
+
+
 def mairie_toit():
-    """Le toit (caché quand on entre) : corniche, pignons, tuiles, fronton à l'horloge, mât et drapeau."""
-    gbox((7.16, 0.12, 5.16), (0, MH + 0.06, -6.5), WALL_IN, 0.04)
+    """Le toit (caché quand on entre) : corniche, ardoises, fronton, et le beffroi."""
+    gbox((7.16, 0.12, 5.16), (0, MH + 0.06, -6.5), PIERRE, 0.04)
     base = MH + 0.12
     # le toit (repère centré sur la mairie)
     import kit as K
     objs_before = set(bpy.context.scene.objects)
-    top = K.gable_roof(7.0, 5.0, base, 36, 0.3, WALL, ROOF, ROOF_D, 0.25)
+    top = K.gable_roof(7.0, 5.0, base, 36, 0.3, BRICK, SLATE, SLATE_D, 0.25)
     for o in set(bpy.context.scene.objects) - objs_before:
         o.location.y += 6.5  # (Blender y = −z du jeu : la mairie est centrée en z = −6,5)
-    # le fronton triangulaire sur la façade, son horloge
+    # le fronton triangulaire de pierre sur la façade, son œil-de-bœuf
     v = [(-1.15, -0.18, 0), (1.15, -0.18, 0), (0, -0.18, 0.8), (-1.15, 0.18, 0), (1.15, 0.18, 0), (0, 0.18, 0.8)]
     f = [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]
-    mesh("fronton", v, f, ROOF_D, G(0, base + 0.01, -3.9), bevel=0.02)
-    cyl(0.22, 0.04, G(0, base + 0.3, -3.9 + 0.2), STONE, 20, rot=(math.pi / 2, 0, 0))
-    cyl(0.18, 0.05, G(0, base + 0.3, -3.9 + 0.205), PAPER, 20, rot=(math.pi / 2, 0, 0))
-    gbox((0.025, 0.12, 0.02), (0, base + 0.34, -3.9 + 0.24), INK, 0.003)
-    gbox((0.09, 0.025, 0.02), (0.035, base + 0.3, -3.9 + 0.24), INK, 0.003)
-    cyl(0.025, 1.2, G(0, base + 1.5 + 0.6, -5.6), "e9e4da", 6)  # le mât, dans le faîtage
-    for i, c in enumerate([BLUE, WHITE, RED]):
-        gbox((0.18, 0.34, 0.02), (0.1 + i * 0.18, base + 1.5 + 0.98, -5.6), c, 0.003)
+    mesh("fronton", v, f, PIERRE, G(0, base + 0.01, -3.9), bevel=0.02)
+    cyl(0.2, 0.04, G(0, base + 0.3, -3.9 + 0.2), STONE, 20, rot=(math.pi / 2, 0, 0))
+    cyl(0.15, 0.05, G(0, base + 0.3, -3.9 + 0.205), WINDOW, 20, rot=(math.pi / 2, 0, 0))
+    role("beffroi")  # (une pièce à part, plantée dans le toit : le jeu la déclare encastrée)
+    beffroi()
+    role("corps")
 
 
 def jardiniere_mairie():
