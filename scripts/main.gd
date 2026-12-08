@@ -13,6 +13,8 @@ extends Node3D
 ##                              « 3+8 » : à partir de 3 s, pendant 8 s
 ##   --spawn=x,z                position de départ du joueur local
 ##   --yaw=0.6                  angle de la caméra (radians)
+##   --vue=x,y,z:cx,cy,cz       une caméra fixe, placée en (x, y, z), qui regarde (cx, cy, cz) (captures de référence,
+##                              le cadrage des maquettes : ticket #317)
 ##   --vitrine                  les 4 rôles côte à côte devant la caméra (captures des personnages)
 ##   --vitrine=expressions      les 9 visages côte à côte (#315)
 ##   --saison=automne           ambiance imposée (identifiant ou saison, voir data/ambiances.json ; sinon : celle de la journée)
@@ -1295,9 +1297,26 @@ func _process(_delta: float) -> void:
 	if _args.has("autowalk"):
 		var aw := str(_args["autowalk"])
 		at = maxf(at, (float(aw.get_slice("+", 0)) + float(aw.get_slice("+", 1)) if aw.contains("+") else float(aw)) + 1.0)
+	if _args.has("vue"):
+		_fixed_view(str(_args["vue"]))
 	if _sim_time >= at:
 		_shooting = true
 		_take_screenshot(str(_args["screenshot"]))
+
+
+## La caméra fixe de `--vue=x,y,z:cx,cy,cz` (ticket #317) : celle des maquettes, à hauteur d'homme.
+func _fixed_view(spec: String) -> void:
+	var cam := get_node_or_null("VueFixe") as Camera3D
+	if cam == null:
+		cam = Camera3D.new()
+		cam.name = "VueFixe"
+		cam.fov = 50.0
+		cam.far = 400.0
+		add_child(cam)
+	var at := spec.get_slice(":", 0).split_floats(",")
+	var to := spec.get_slice(":", 1).split_floats(",")
+	cam.look_at_from_position(Vector3(at[0], at[1], at[2]), Vector3(to[0], to[1], to[2]))
+	cam.make_current()
 
 
 ## La capture, avec la vérification de l'interface (ticket #253) : rapport à côté de l'image, et aux autres tailles

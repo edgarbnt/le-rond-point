@@ -99,5 +99,36 @@ def poule():
         box((0.02, 0.07, 0.1), (-0.13 - k * 0.012, 0, 0.19 + k * 0.02), "efe6d6", 0.01, rot=(0, -0.5 - k * 0.15, 0))
 
 
+PIGEON = "8d95a3"; PIGEON_D = "6c7381"; GORGE = "5f8f7a"
+
+
+def pigeon():
+    """Un pigeon de la place (ticket #317), tête vers +x : gris bleuté, gorge irisée, ailes barrées, pattes roses. Les
+    pièces « tete », « aile_g » et « aile_d » bougent à part (picorer, s'envoler : scripts/world/pigeons.gd) ; leurs
+    pivots : le cou en (0,06 ; 0,15), les épaules en (0,02 ; ±0,045 ; 0,14)."""
+    blob(0.085, (-0.01, 0, 0.11), PIGEON, scale=(1.35, 0.85, 0.85))
+    blob(0.05, (0.06, 0, 0.15), GORGE, scale=(0.9, 0.95, 1.1), sub=2)  # la gorge irisée
+    for k in range(3):  # la queue, en éventail sombre
+        box((0.1, 0.035, 0.012), (-0.14, (k - 1) * 0.022, 0.1 - k % 2 * 0.004), PIGEON_D, 0.004, rot=(0, 0.25, (k - 1) * 0.25))
+    for s in (-1, 1):  # les pattes
+        cyl(0.006, 0.05, (0.0, s * 0.022, 0.025), "d98a8a", 6, bevel=0)
+        box((0.035, 0.02, 0.005), (0.012, s * 0.022, 0.003), "d98a8a", 0.002)
+    role("tete")
+    blob(0.042, (0.1, 0, 0.2), PIGEON, sub=2)
+    mesh("bec", [(0, -0.008, 0.006), (0, 0.008, 0.006), (0, 0, -0.006), (0.028, 0, -0.004)],
+         [(0, 1, 3), (1, 2, 3), (2, 0, 3), (0, 2, 1)], "3a3a3a", loc=(0.138, 0, 0.198))
+    blob(0.008, (0.134, 0, 0.205), "e8e2d6", sub=1)  # la cire, au-dessus du bec
+    for s in (-1, 1):
+        blob(0.01, (0.118, s * 0.03, 0.21), "e0722e", sub=1)  # l'œil orange
+        blob(0.005, (0.122, s * 0.036, 0.211), INK, sub=1)
+    for s, r in ((-1, "aile_d"), (1, "aile_g")):
+        role(r)
+        blob(0.06, (-0.03, s * 0.05, 0.125), PIGEON, scale=(1.5, 0.35, 0.6), sub=2)
+        for k in range(2):  # les deux barres noires de l'aile
+            box((0.012, 0.012, 0.05), (-0.03 - k * 0.03, s * 0.068, 0.12), "3d4049", 0.003)
+    role("corps")
+
+
 run({"objet_tampon": tampon, "objet_stylo": stylo, "objet_chaise": chaise, "objet_tuyau": tuyau,
-     "objet_echelle": echelle, "objet_chat": chat, "objet_poule": poule})
+     "objet_echelle": echelle, "objet_chat": chat, "objet_poule": poule,
+     "pigeon": pigeon})
