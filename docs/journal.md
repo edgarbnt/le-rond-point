@@ -28,6 +28,9 @@
   on n'entend une bulle qu'à 6 m. La réplique partait dans le vide, comptait pour dite, et le joueur perdu attendait
   le repère de 90 s. L'habitant du rappel est désormais pris à portée de voix (`QuestEngine.TALK_REACH`, tiré de
   `Dialogue.HEARING_DISTANCE`), avec un test. En local : au plus 73 s sans progrès.
+- Essai distrait en CI : 155 s sans progrès à l'étape des dons, Gérard et Nadia assis à la table du conseil. Le
+  joueur virtuel ne voyait aucune place d'où leur parler : ses 24 directions manquaient la case libre. Il parcourt
+  maintenant les cases libres de la grille autour d'eux. En local : au plus 74 s sans progrès.
 - `tests/test_conversation_monde.gd` : 5 tests (placement, rien ne couvre le jeu, flèches sans chiffres, face à face).
   Captures regardées : les choix, vus des deux côtés (le maire et Kévin se font face).
 - Le face-à-face est local au joueur qui parle (`Schedules` tourne sur chaque ordinateur) : en coop, l'autre joueur voit

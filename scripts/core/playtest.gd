@@ -849,11 +849,46 @@ func _reach_spot(at: Vector3, radii: Array[float]) -> Vector3:
 				best = c
 		if best != Vector3.INF:
 			return best
+	var cell := _cell_spot(at, radii)
+	if cell != Vector3.INF:
+		return cell
 	if not _approach_avoid.is_empty():  # toutes essayées : il en refait le tour (les conseillers ont pu bouger), jamais
 		_approach_avoid.clear()  # le centre de la table, où l'on n'arrive pas (essai du chapitre : 600 s, ticket #286)
 		Log.info("essai", "Plus de place libre autour de (%.1f ; %.1f) : il refait le tour" % [at.x, at.z])
 		return _reach_spot(at, radii)
 	return at
+
+
+## Les 24 directions n'ont rien donné : toutes les cases libres de la grille entre le premier et le dernier rayon, de
+## la plus proche du point à la plus loin (mêmes conditions). Autour d'une table pleine, la place libre est souvent
+## entre deux directions : Gérard, assis entre Monique et le bord de la table, restait « sans place d'où lui parler »
+## alors qu'un joueur s'y tenait (155 s sans progrès à l'étape des dons, essai distrait, PR #352).
+func _cell_spot(at: Vector3, radii: Array[float]) -> Vector3:
+	if _nav == null:
+		return Vector3.INF
+	var lo: float = radii[0] - 0.25
+	var hi: float = radii.back()
+	var cells: Array[Vector3] = []
+	var n := int(ceil(hi / NavGrid.CELL))
+	var c0 := _nav.cell_of(at)
+	for dx in range(-n, n + 1):
+		for dz in range(-n, n + 1):
+			var c := _nav.center_of(c0 + Vector2i(dx, dz))
+			c.y = player.global_position.y
+			var d := _flat_between(c, at)
+			if d >= lo and d <= hi:
+				cells.append(c)
+	cells.sort_custom(func(a: Vector3, b: Vector3) -> bool: return _flat_between(a, at) < _flat_between(b, at))
+	for c: Vector3 in cells:
+		if _approach_avoid.any(func(v: Vector3) -> bool: return _flat_between(v, c) < 0.3):
+			continue
+		if not _nav.is_free(c) or (_approach_person and not (_sees(c, at) and _first_in_line(c, at))):
+			continue
+		var route := _nav.path(player.global_position, c)
+		if route.is_empty() or Vector2(route.back().x - c.x, route.back().z - c.z).length() > 0.4:
+			continue
+		return c
+	return Vector3.INF
 
 
 var _approach_person := false
