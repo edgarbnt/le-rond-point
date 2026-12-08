@@ -17,6 +17,9 @@ const TEXT_SIZE := 17
 const INK := Color("2a2118")
 const BLUE := Color("2d55a5")
 const HEAD_ABOVE := 0.2  ## la pointe vise un peu au-dessus de la tête (mètres)
+const PROMPT_H := 20.0  ## (ticket #349) la ligne du rappel « [E] ou clic : continuer », en bas de la bulle
+const PROMPT_SIZE := 12
+const PROMPT_FADE := 6.0
 
 var speaker: Node3D
 var header := ""
@@ -32,6 +35,16 @@ var fixed := false  ## (ticket #193) bulle de l'écran de dialogue : ne suit per
 var on_screen := true  ## le personnage est devant la caméra
 var hovered := false
 var born := 0  ## ordre d'apparition (la plus récente devant)
+## (ticket #349) En conversation, la bulle porte elle-même le rappel de ce qu'on peut faire : il ne sort jamais de
+## l'écran et ne chevauche rien. `prompt_room` lui garde sa ligne (la bulle ne change pas de taille quand il s'efface).
+var prompt := ""
+var prompt_room := false:
+	set(v):
+		if v != prompt_room:
+			prompt_room = v
+			_resize()
+var _prompt_a := 0.0
+var _prompt_shown := ""
 static var _born_count := 0
 
 
@@ -68,8 +81,15 @@ func setup(who: Node3D, header_text: String, line: String, speed: float) -> void
 	_para.add_string(text, Fonts.typewriter(), TEXT_SIZE)
 	_para.width = WIDTH - PAD.x * 2.0
 	_para.line_spacing = 3.0
-	_box_size = Vector2(WIDTH, PAD.y * 2.0 + 18.0 + _para.get_size().y)
+	_resize()
+
+
+func _resize() -> void:
+	if _para == null:
+		return
+	_box_size = Vector2(WIDTH, PAD.y * 2.0 + 18.0 + _para.get_size().y + (PROMPT_H if prompt_room else 0.0))
 	size = _box_size + Vector2(SHADOW, SHADOW + TAIL.y)
+	queue_redraw()
 
 
 ## Point d'où la bulle grandit en entrant (ticket #252) : le bout de sa pointe.
@@ -102,6 +122,14 @@ func type_step(delta: float) -> String:
 
 func _process(delta: float) -> void:
 	type_step(delta)
+	if prompt != "":
+		_prompt_shown = prompt
+	var want := 1.0 if prompt != "" and prompt_room else 0.0
+	if _prompt_a != want:
+		_prompt_a = move_toward(_prompt_a, want, delta * PROMPT_FADE)
+		queue_redraw()
+	elif want > 0.0:
+		queue_redraw()  # (il respire)
 	if not fixed:
 		_follow_speaker()
 
@@ -152,6 +180,10 @@ func _draw() -> void:
 	draw_string(Fonts.mono_bold(), PAD + Vector2(0, 11), header, HORIZONTAL_ALIGNMENT_LEFT, WIDTH - PAD.x * 2.0, HEADER_SIZE, BLUE)
 	if _para == null:
 		return
+	if _prompt_a > 0.0 and _prompt_shown != "":  # le rappel, en bas à droite, qui respire
+		var breathe := 0.7 + 0.3 * sin(Time.get_ticks_msec() * 0.004)
+		draw_string(Fonts.mono_bold(), Vector2(PAD.x, _box_size.y - PAD.y - 3.0), _prompt_shown, HORIZONTAL_ALIGNMENT_RIGHT,
+			WIDTH - PAD.x * 2.0, PROMPT_SIZE, Color(BLUE, _prompt_a * breathe))
 	# texte tapé : on dessine ligne par ligne les lettres déjà frappées
 	var shown := int(visible_chars)
 	var y := PAD.y + 18.0

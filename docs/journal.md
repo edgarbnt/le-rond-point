@@ -3,6 +3,39 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 08/12/2026 · La conversation dans le monde (ticket #349)
+
+- Demande de l'auteur : deux cas à comparer, (1) le portrait en grand réparé (#347), (2) la conversation dans le
+  monde. Décision de l'auteur : **dans le monde**, les personnages face à face, sans chiffres, aux flèches ou au clic,
+  avec un survol et une animation au clic. L'écran en grand, son portrait et le réglage du menu sont retirés.
+- Face à face : `Schedules.hold` / `release` (l'habitant s'arrête, se tourne vers le joueur, puis rattrape sa
+  journée en marchant, sans saut) ; le joueur se tourne vers lui.
+- Les réponses : bulles du joueur à côté de sa tête ; la choisie s'avance, s'éclaire, prend un liseré ; au clic elle
+  s'enfonce, rebondit et part vers le joueur. Option de capture `--avancer` (passe les répliques).
+- « [E] ou clic : continuer » est maintenant **dans la bulle** de l'habitant (sa dernière ligne, gardée pendant toute
+  la conversation) : l'essai du chapitre relevait l'étiquette flottante hors de l'écran ou sur la bulle.
+- Essais du chapitre (CI de la PR #352) : le joueur virtuel répondait avec la touche 1, qui déclenche maintenant une
+  émote ; il répond avec E comme un joueur. Puis la flèche de l'épingle passait sur une notification : sa liste
+  d'éléments à éviter n'était jamais remplie ; elle évite maintenant tout ce que voit l'audit d'interface, sauf les
+  bulles des habitants (`tests/test_epingle.gd`).
+- Essai distrait (123 s sans progrès à « financer ») : à la table du conseil, le joueur virtuel se plaçait derrière
+  un conseiller assis dans l'axe de Nadia, et « Parler » visait le conseiller. Il ne choisit plus qu'une place d'où
+  l'habitant visé est bien celui qu'on regarde (`_first_in_line`, même calcul que `Hands`), fait le dernier pas
+  jusqu'à portée de voix, et passe au suivant quand il n'y en a aucune (Gérard, derrière Monique). En local :
+  « financer » 490 s au lieu de 654, au plus 96 s sans progrès. Gérard reste presque inabordable pour un vrai joueur
+  aussi : noté dans un ticket.
+- Un bug du jeu, trouvé par l'essai suivant (124 s) : le rappel de 60 s choisissait un habitant jusqu'à 9 m, mais
+  on n'entend une bulle qu'à 6 m. La réplique partait dans le vide, comptait pour dite, et le joueur perdu attendait
+  le repère de 90 s. L'habitant du rappel est désormais pris à portée de voix (`QuestEngine.TALK_REACH`, tiré de
+  `Dialogue.HEARING_DISTANCE`), avec un test. En local : au plus 73 s sans progrès.
+- Essai distrait en CI : 155 s sans progrès à l'étape des dons, Gérard et Nadia assis à la table du conseil. Le
+  joueur virtuel ne voyait aucune place d'où leur parler : ses 24 directions manquaient la case libre. Il parcourt
+  maintenant les cases libres de la grille autour d'eux. En local : au plus 74 s sans progrès.
+- `tests/test_conversation_monde.gd` : 5 tests (placement, rien ne couvre le jeu, flèches sans chiffres, face à face).
+  Captures regardées : les choix, vus des deux côtés (le maire et Kévin se font face).
+- Le face-à-face est local au joueur qui parle (`Schedules` tourne sur chaque ordinateur) : en coop, l'autre joueur voit
+  l'habitant suivre sa journée. Acceptable pour l'instant.
+
 ## 08/12/2026 · La caméra vivante (ticket #347)
 
 - Demande de l'auteur du 08/12 : la caméra plus haute par défaut (6 m, 7,5 m derrière ; la molette entre ×0,7 et

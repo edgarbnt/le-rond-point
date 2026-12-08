@@ -86,10 +86,26 @@ l'auteur.
 | La pastille de touche, près de la cible | Quand une action est possible ; les actions sur ce qu'on porte (poser, lancer, tamponner) en pastilles près du personnage, seulement les deux premières fois (tuto) |
 | L'ordre de mission en grand | Tant que A est maintenue |
 | La ligne de rattrapage | 4 s, aux signaux du tableau 3 |
-| Bulles, dialogue en grand, carnet, documents, cartons, bilan | Comme aujourd'hui, dans le style de la charte |
+| Bulles, conversation dans le monde (5 bis), carnet, documents, cartons, bilan | Comme aujourd'hui, dans le style de la charte |
 
 Retirés de l'écran : le pense-bête, l'éphéméride, le post-it du défi secret, la liste des actions en bas à droite,
 « Dans les bras », les notifications au centre.
+
+### 5 bis. La conversation dans le monde (ticket #349, décision de l'auteur du 08/12)
+
+Deux façons ont été comparées (l'écran « en grand », fond sombre et portrait, depuis #193 ; et la conversation dans
+le monde). L'auteur a gardé **dans le monde** ; l'écran en grand est retiré.
+
+- **Rien ne couvre le jeu.** Les deux personnages se **font face** : l'habitant s'arrête et se tourne vers le joueur
+  (`Schedules.hold`, puis `release` : il rattrape sa journée en marchant), le joueur se tourne vers lui
+  (`player.gd`). La caméra vivante (`15-camera.md`) se met de biais pour cadrer les deux visages.
+- L'habitant parle dans **sa propre bulle**, au-dessus de sa tête ; « [E] ou clic : continuer » à côté d'elle.
+- Les **réponses** arrivent en bulles du joueur, en cascade, à côté de sa tête, la pointe vers lui, du côté opposé à la
+  bulle de l'habitant, sans jamais la chevaucher ni sortir de l'écran (`DialogueFocus.reply_layout`, pur et testé).
+- **Choisir** : flèches (ou Z/S), ou survol à la souris ; la bulle choisie s'avance vers l'habitant, s'éclaire et
+  prend un liseré (0,1 s). **Répondre** : E, Entrée ou clic ; la bulle s'enfonce, rebondit, puis part vers le joueur
+  en s'effaçant, les autres s'effacent tout de suite, avec un son. **Pas de chiffres.** Échap : partir.
+- Local : le face-à-face se joue chez le joueur qui parle ; un autre joueur voit l'habitant suivre sa journée.
 
 ### 6. Tests d'expérience
 

@@ -67,7 +67,7 @@ Rien n'apparaît ni ne disparaît d'un coup. En pratique :
   lit les courbes pures `enter_at(t)` / `leave_at(t)` et s'en sert pour l'alpha, le décalage et l'échelle.
 - Ce qui disparaît en logique (une feuille qu'on range) compte comme parti **tout de suite** (`is_leaving`), même si on
   le voit encore s'effacer pendant 0,15 s.
-- Branché : bulles, écran du dialogue en grand (voile, personnage, bulle, réponses en cascade), pense-bête (objectif
+- Branché : bulles, conversation dans le monde (réponses en cascade, survol, clic qui s'enfonce et rebondit, #349), pense-bête (objectif
   qui arrive, papier qui grandit, gonflement), défi secret, fiche budget et popularité (chiffres et cubes qui défilent),
   indicateur des bras, carnet, feuille de près, carte des gestes, tutoriel, carton d'ellipse, notifications.
   L'étiquette d'action et l'arrivée de l'interface (`action_label.gd`, `interface.gd`) gardent leurs tweens : elles

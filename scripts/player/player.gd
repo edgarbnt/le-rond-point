@@ -548,8 +548,12 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_squeeze_past(target, delta)
 	var speed := Vector2(velocity.x, velocity.z).length()
+	var focus := DialogueFocus.current()
 	if speed > 0.2 and down_time <= 0.0:
 		model.rotation.y = lerp_angle(model.rotation.y, atan2(velocity.x, velocity.z), 1.0 - exp(-TURN * delta))
+	elif focus != null and focus.is_open() and down_time <= 0.0:  # en conversation : face à l'habitant (ticket #349)
+		var to := Schedules.facing(global_position, focus.speaker.global_position)
+		model.rotation.y = lerp_angle(model.rotation.y, to, 1.0 - exp(-TURN * delta))
 	_animate(speed, delta)
 	_footsteps(speed, delta)
 	_check_landing(delta)

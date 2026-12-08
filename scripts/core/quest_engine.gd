@@ -18,7 +18,10 @@ const DIR := "res://data/quetes"
 const TALK_DELAY := 60.0  ## un habitant proche (ou un collègue) parle de l'objectif (sa réplique « rattrapage »)
 const BEACON_DELAY := 90.0  ## un repère dans le monde, sur la cible la plus proche (l'épingle et sa ligne au sol)
 const HINT_DELAY := 120.0  ## l'indice de la secrétaire générale (le plus vague d'abord)
-const TALK_REACH := 9.0  ## (mètres) l'habitant qui parle est à portée de voix d'un joueur
+## (mètres) l'habitant qui parle est à portée de voix d'un joueur : en deçà de ce qu'on entend (Dialogue), avec de la
+## marge (le joueur marche). À 9 m, la réplique partait dans le vide (on n'entend qu'à 6 m) et comptait pour dite :
+## le joueur distrait attendait le repère de 90 s (essai de la PR #352).
+const TALK_REACH := Dialogue.HEARING_DISTANCE - 1.0
 const HINT_GIVER := "secretaire"
 const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai", "soutien", "vote", "budget",
 	"chantier", "accompagner"]
