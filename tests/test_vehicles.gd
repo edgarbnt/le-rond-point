@@ -70,17 +70,21 @@ func test_l_accroche_du_velo_est_sur_la_selle() -> String:
 		var m: Node3D = VehiclesScript.build_model(id)
 		var seat: Vector3 = VehiclesScript.DEFS[id]["selle"]
 		var box := AABB()
-		var near_top := -INF  # le plus haut sommet à moins de 8 cm (à plat) de l'accroche
+		var near_top := -INF  # le dessus du véhicule à l'aplomb de l'accroche (un rayon tombé d'en haut)
 		var first := true
 		for mi in m.find_children("*", "MeshInstance3D", true, false):
 			var mesh := (mi as MeshInstance3D).mesh
 			var xf := _local_xf(mi as Node3D, m)
-			for v: Vector3 in mesh.get_faces():
-				var p := xf * v
-				box = AABB(p, Vector3.ZERO) if first else box.expand(p)
-				first = false
-				if Vector2(p.x - seat.x, p.z - seat.z).length() < 0.08:
-					near_top = maxf(near_top, p.y)
+			var faces := mesh.get_faces()
+			for k in range(0, faces.size(), 3):
+				var tri: Array[Vector3] = [xf * faces[k], xf * faces[k + 1], xf * faces[k + 2]]
+				for p in tri:
+					box = AABB(p, Vector3.ZERO) if first else box.expand(p)
+					first = false
+				var hit: Variant = Geometry3D.ray_intersects_triangle(Vector3(seat.x, 5.0, seat.z), Vector3.DOWN,
+					tri[0], tri[1], tri[2])
+				if hit != null:
+					near_top = maxf(near_top, (hit as Vector3).y)
 		m.free()
 		if seat.x < box.position.x or seat.x > box.end.x or seat.z < box.position.z or seat.z > box.end.z:
 			return "%s : l'accroche %s n'est pas sur le véhicule (%s)" % [id, seat, box]

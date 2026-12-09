@@ -232,6 +232,8 @@ func _seek(target: float) -> void:
 	cast.update(t)
 	_shot = shot_at(t)
 	step = current_shot_id()
+	if not _line.is_empty():
+		_lips(_line, INF)  # (passer : la bouche se tait)
 	_line = {}
 	subtitles.show_line("", "")
 	if not _card.is_empty() and float(_card["start"]) + float(_card["length"]) <= t:

@@ -239,11 +239,12 @@ func test_la_bouche_suit_la_replique() -> String:
 	var s := _player(SMALL)
 	var p: Node3D = s["player"]
 	p.play(s["amb"])
+	await tree.process_frame  # (le modèle de la fabrique se pose à l'image suivante)
 	var maire := Lips.model_of(p.cast.actor("maire"))
 	var opened := 0
 	var closed_during := 0
 	var msg := ""
-	while p.t < 2.9 and not p.done:
+	while p.t < 30.0 and not p.done:
 		p.advance(1.0 / 30.0)
 		if maire == null or maire.rig == null:
 			msg = "le maire de la cinématique a son modèle de la fabrique"
