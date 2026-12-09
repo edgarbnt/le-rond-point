@@ -1,12 +1,148 @@
 {
-  "_description": "Ticket #347 : les lieux du village, pour la caméra vivante (docs/systemes/15-camera.md) : en arrivant dans l'un d'eux (entrer dans son rayon après en être sorti depuis plus d'une minute), la caméra s'élargit un instant pour le montrer. Centre (x, z) et rayon en mètres, repère du village.",
+  "_description": "Ticket #347 : les lieux du village, pour la caméra vivante (docs/systemes/15-camera.md) : en arrivant dans l'un d'eux (entrer dans son rayon après en être sorti depuis plus d'une minute), la caméra s'élargit un instant pour le montrer. Centre (x, z) et rayon en mètres, repère du village. Ticket #366 : la carte (docs/systemes/16-la-carte.md) écrit ces noms sur le plan ; « niveau » : 1, les grands lieux (toujours écrits), 2 en zoomant. « rues » : les routes et chemins, de [x, z] à [x, z], écrits le long de leur tracé en zoomant.",
   "lieux": [
-    {"id": "place", "nom": "La Grand-Place", "centre": [0.0, -2.2], "rayon": 5.0},
-    {"id": "carrefour", "nom": "Le carrefour", "centre": [7.0, 3.0], "rayon": 3.4},
-    {"id": "eglise", "nom": "L'église", "centre": [-11.0, -15.5], "rayon": 5.0},
-    {"id": "boulangerie", "nom": "La boulangerie", "centre": [-17.0, 5.5], "rayon": 3.8},
-    {"id": "cafe", "nom": "Le café-tabac", "centre": [17.0, 5.5], "rayon": 4.0},
-    {"id": "salle_des_fetes", "nom": "La salle des fêtes", "centre": [3.0, 6.6], "rayon": 2.8},
-    {"id": "cabane", "nom": "La cabane de TP Dubéton", "centre": [11.5, -1.0], "rayon": 2.6}
+    {
+      "id": "place",
+      "nom": "La Grand-Place",
+      "centre": [
+        0.0,
+        -2.2
+      ],
+      "rayon": 5.0,
+      "niveau": 1
+    },
+    {
+      "id": "carrefour",
+      "nom": "Le carrefour",
+      "centre": [
+        7.0,
+        3.0
+      ],
+      "rayon": 3.4,
+      "niveau": 1
+    },
+    {
+      "id": "eglise",
+      "nom": "L'église",
+      "centre": [
+        -11.0,
+        -15.5
+      ],
+      "rayon": 5.0,
+      "niveau": 1
+    },
+    {
+      "id": "boulangerie",
+      "nom": "La boulangerie",
+      "centre": [
+        -17.0,
+        5.5
+      ],
+      "rayon": 3.8,
+      "niveau": 2
+    },
+    {
+      "id": "cafe",
+      "nom": "Le café-tabac",
+      "centre": [
+        17.0,
+        5.5
+      ],
+      "rayon": 4.0,
+      "niveau": 2
+    },
+    {
+      "id": "salle_des_fetes",
+      "nom": "La salle des fêtes",
+      "centre": [
+        3.0,
+        6.6
+      ],
+      "rayon": 2.8,
+      "niveau": 2
+    },
+    {
+      "id": "cabane",
+      "nom": "La cabane de TP Dubéton",
+      "centre": [
+        11.5,
+        -1.0
+      ],
+      "rayon": 2.6,
+      "niveau": 2
+    },
+    {
+      "id": "mairie",
+      "nom": "La mairie",
+      "centre": [
+        0.0,
+        -6.5
+      ],
+      "rayon": 3.5,
+      "niveau": 1,
+      "camera": false
+    }
+  ],
+  "rues": [
+    {
+      "nom": "Route départementale 12",
+      "de": [
+        -26.0,
+        3.0
+      ],
+      "a": [
+        -1.0,
+        3.0
+      ],
+      "niveau": 2
+    },
+    {
+      "nom": "Route départementale 12",
+      "de": [
+        13.0,
+        3.0
+      ],
+      "a": [
+        26.0,
+        3.0
+      ],
+      "niveau": 3
+    },
+    {
+      "nom": "Voie communale 3",
+      "de": [
+        7.0,
+        -25.0
+      ],
+      "a": [
+        7.0,
+        -4.0
+      ],
+      "niveau": 2
+    },
+    {
+      "nom": "Voie communale 3",
+      "de": [
+        7.0,
+        9.0
+      ],
+      "a": [
+        7.0,
+        25.0
+      ],
+      "niveau": 3
+    },
+    {
+      "nom": "Chemin de l'église",
+      "de": [
+        -11.0,
+        -12.0
+      ],
+      "a": [
+        -11.0,
+        -9.0
+      ],
+      "niveau": 3
+    }
   ]
 }

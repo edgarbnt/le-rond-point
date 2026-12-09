@@ -48,7 +48,8 @@ func _ready() -> void:
 	zoom = clampf(float(cfg.get_value("affichage", SETTINGS_ZOOM, 1.0)), CameraShots.ZOOM_MIN, CameraShots.ZOOM_MAX)
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/lieux.json"))
 	if d is Dictionary:
-		_places = (d as Dictionary).get("lieux", [])
+		_places = ((d as Dictionary).get("lieux", []) as Array).filter(func(l: Dictionary) -> bool:
+			return bool(l.get("camera", true)))  # (un lieu seulement écrit sur la carte : la caméra l'ignore, #366)
 	current = CameraShots.shot({"zoom": zoom})
 
 

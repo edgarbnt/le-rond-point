@@ -14,7 +14,7 @@ extends CanvasLayer
 const TOP := 22.0  ## distance au haut de l'écran
 const MAX_WIDTH := 560.0
 const PAD := Vector2(16, 9)
-const BAND := 6.0  ## le liseré de couleur, à gauche
+const BAND := 4.0  ## (pixels) la marge de plus à gauche : le scotch du coin
 const FONT_SIZE := 16
 const SLIDE := 10.0  ## glissement à l'apparition (pixels), vers le bas
 const DEFAULT_TIME := 3.0
@@ -235,10 +235,7 @@ func _draw_tag() -> void:
 	if _lines.is_empty():
 		return
 	var r := Rect2(Vector2.ZERO, _tag.size)
-	_tag.draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Color(0, 0, 0, 0.18))  # ombre
-	_tag.draw_rect(r, PAPER)
-	_tag.draw_rect(Rect2(r.position, Vector2(BAND, r.size.y)), Palette.RED)
-	_tag.draw_rect(r, Color(INK, 0.25), false, 1.0)
+	PaperSlip.draw_slip(_tag, r, 1.0, true, PAPER)  # un billet scotché, pas un cadre à liseré (charte 3.10)
 	var y := PAD.y
 	for i in _lines.size():
 		_lines[i].draw(_tag.get_canvas_item(), Vector2(BAND + PAD.x, y), INK if i == 0 else Color(INK, 0.85))

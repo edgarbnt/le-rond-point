@@ -556,6 +556,7 @@ func _physics_process(delta: float) -> void:
 	var ui := get_tree().get_first_node_in_group("interface") as Interface if is_local() else null
 	talking = talking or (ui != null and ui.notebook != null and ui.notebook.visible)  # on ne marche pas en lisant (#273)
 	talking = talking or StepCard.blocks()  # ni pendant la carte d'étape (ticket #363)
+	talking = talking or MapScreen.is_open()  # ni en lisant la carte (ticket #366)
 	if frozen or talking or (hands != null and hands.in_game()):
 		input = Vector2.ZERO  # pendant un mini-jeu, les flèches servent à choisir (ticket #60)
 	var yaw: float = camera_rig.yaw if camera_rig != null else 0.0
