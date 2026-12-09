@@ -168,6 +168,9 @@ func record_place(place: int, resident: String, event_name: String) -> void:
 	var h := Residents.by_id(resident)
 	if h.is_empty():
 		return
+	var village := get_tree().get_first_node_in_group("village") as Village if is_inside_tree() else null
+	if village != null:
+		village.face_event(resident, event_name)  # son visage réagit (ticket #297), même si c'est déjà compté aujourd'hui
 	var e: Dictionary = events[event_name]
 	var key := "%s:%d" % [resident, place]
 	if e.get("une_fois_par_jour", false):
