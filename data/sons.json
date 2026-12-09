@@ -1,6 +1,27 @@
 {
  "_description": "Les sons du jeu (ticket #281) : fabriqués par tools/audio/sfx.py (synthèse, aucun fichier venu d'ailleurs). nom -> {bus, volume (dB), variantes, hauteur (variation au hasard, ± part), boucle}.",
  "sons": {
+  "ailes": {
+   "bus": "Effets",
+   "volume": -4.0,
+   "variantes": 4,
+   "hauteur": 0.08,
+   "boucle": false
+  },
+  "miaou": {
+   "bus": "Effets",
+   "volume": -6.0,
+   "variantes": 3,
+   "hauteur": 0.05,
+   "boucle": false
+  },
+  "ronron": {
+   "bus": "Effets",
+   "volume": -14.0,
+   "variantes": 2,
+   "hauteur": 0.03,
+   "boucle": false
+  },
   "prendre": {
    "bus": "Effets",
    "volume": 0.0,

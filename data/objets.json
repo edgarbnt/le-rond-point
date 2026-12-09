@@ -1,5 +1,5 @@
 {
-  "_doc": "Objets manipulables posés au début de la partie (ticket #26). type : chemise, tampon, stylo, chaise (à roulettes : on s'assoit dessus). tampon (pour un tampon) : vu, copie, recu, dateur (date de l'éphéméride) ou officiel (en attendant le tiroir de la secrétaire, P7). document (pour une chemise) : type de data/documents.json. famille (chemises) : code couleur de docs/direction-artistique.md. position : [x, z] en mètres ; l'objet est posé sur la surface de pose sous lui (table, comptoir, sol : cotes de scripts/core/proportions.gd) ; pile : son rang dans une pile (0 par défaut), angle : rotation autour de la verticale, en degrés.",
+  "_doc": "Objets manipulables posés au début de la partie (ticket #26). type : chemise, tampon, stylo, chaise (à roulettes : on s'assoit dessus). tampon (pour un tampon) : vu, copie, recu, dateur (date de l'éphéméride) ou officiel (en attendant le tiroir de la secrétaire, P7). document (pour une chemise) : type de data/documents.json. famille (chemises) : code couleur de docs/direction-artistique.md. position : [x, z] en mètres ; l'objet est posé sur la surface de pose sous lui (table, comptoir, sol : cotes de scripts/core/proportions.gd) ; pile : son rang dans une pile (0 par défaut), angle : rotation autour de la verticale, en degrés. chat_1 : Pompon, le chat de Mme Clocher, qui vit sa vie (ticket #300 : data/animaux.json, scripts/world/pompon.gd).",
   "objets": [
     {"id": "secretariat_vert", "type": "chemise", "famille": "vert", "document": "convocation", "position": [-0.42, -6.85], "angle": 0},
     {"id": "secretariat_bleu", "type": "chemise", "famille": "bleu", "document": "attestation_non_commencement", "position": [-0.44, -6.85], "pile": 1, "angle": 12},
@@ -19,6 +19,7 @@
     {"id": "carrefour_orange", "type": "chemise", "famille": "orange", "document": "plan_situation", "position": [8.4, 4.4], "angle": 40},
     {"id": "accueil_chaise", "type": "chaise", "position": [1.9, -5.2], "angle": 200},
     {"id": "maire_chaise", "type": "chaise", "position": [1.55, -8.25], "angle": 0},
-    {"id": "place_chaise", "type": "chaise", "position": [-0.9, 0.6], "angle": 0}
+    {"id": "place_chaise", "type": "chaise", "position": [-0.9, 0.6], "angle": 0},
+    {"id": "chat_1", "type": "chat", "position": [2.3, -3.0], "angle": 200}
   ]
 }

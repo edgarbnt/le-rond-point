@@ -223,6 +223,45 @@ changement de caméra**, où les personnages jouent tous les deux. C'est ce qui 
 Des pigeons sur la place, qui s'envolent en groupe quand on court près d'eux (son d'ailes) et reviennent ; le chat de
 Monique, qui se promène selon ses habitudes et qu'on peut porter (il sert sa quête).
 
+### Comment c'est fait (ticket #300)
+
+- **Les pigeons** (`scripts/world/pigeons.gd`, posés par #317) : ils ont peur selon la vitesse du passant. On peut
+  s'approcher d'eux en marchant jusqu'à 1,4 m. Un passant qui court (plus de 4 m/s) les fait partir de 3,2 m, et Pompon
+  aussi, quand il chasse sur la place. La volée part dans **un seul** bruit d'ailes (`ailes`), pas un par oiseau. Ils
+  vont se percher, puis reviennent se poser loin des passants. Ce n'est que du décor : chaque ordinateur a les siens.
+- **Pompon** (`scripts/world/pompon.gd`, `data/animaux.json`) est l'objet `chat_1` (`data/objets.json`), présent dès le
+  début de la partie. On le prend, on le porte, il saute des bras comme avant.
+  - **Ses habitudes** dépendent de l'heure :
+
+    | Heure | Ce qu'il fait |
+    |---|---|
+    | La nuit | Il dort devant chez Monique. |
+    | À partir de 7 h 30 | Il l'attend assis sur le parvis de la mairie. |
+    | À partir de 10 h | Il flâne sur la place et chasse les pigeons. |
+    | À partir de 13 h | Il fait la sieste au soleil, au pied de la jardinière. |
+    | À partir de 15 h 30 | Il redescend vers sa rue en traînant. |
+    | À partir de 19 h 30 | Il dort sur le seuil. |
+
+    Les lieux, la vitesse et les pauses sont dans les données.
+  - **L'hôte le promène.** Il fige l'objet et le fait avancer le long d'un chemin de la grille (`NavGrid`, construite
+    une fois, sans les habitants). Il le pose sur le sol (`Village.surface_top`), et la position part sur le réseau
+    comme celle de tout objet. Porté, il se laisse faire. Une fois posé, il reste assis 6 s, puis reprend sa journée.
+  - **Chaque ordinateur l'anime** d'après ce qu'il voit, sans rien de plus sur le réseau. Les pièces du modèle (tête,
+    queue, quatre pattes : rôles du kit, `tools/kit/objets.py`) passent sous des pivots :
+    - quand il bouge, il marche, les pattes en diagonale ;
+    - porté, il pendouille, regarde partout et ronronne (`miaou` quand on le prend, `ronron` ensuite) ;
+    - sinon, il prend la pose de l'heure : assis (il fait sa toilette de temps en temps) ou roulé en boule (il respire).
+  - **Sa quête** (`data/quetes/chat_monique.json`) le trouve déjà là. `poser_objet` le fait monter sur le toit, figé
+    (meta `fige`) : il n'en descend pas seul. `liberer_objet` le dépose au pied de l'échelle (meta `attend`) : il
+    attend qu'on le porte à Monique. Dès qu'on le prend, il reprend sa vie.
+- Tests d'expérience (`tests/test_animaux.gd`) :
+  - Les pigeons restent devant qui marche et fuient qui court, dans un seul bruit d'ailes.
+  - Pompon flâne sur la place à 11 h et rentre dormir chez Monique à 20 h.
+  - Porté, il ne bouge plus seul. Posé, il attend, puis repart.
+  - Sur le toit, il ne descend pas seul. Descendu, il attend qu'on le prenne.
+  - Ses pattes bougent quand il marche, et il est plus bas roulé en boule qu'assis.
+- Capture : `49g-animaux` (la vitrine).
+
 ## Tests
 
 - Mouvement : aucune pose cassée (membres qui se croisent), pieds au sol à l'arrêt, sur chaque capture.

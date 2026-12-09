@@ -3,6 +3,22 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 09/12/2026 · Les animaux : les pigeons qui fuient qui court, Pompon qui vit sa vie (ticket #300)
+
+- **Les pigeons** se laissent approcher à pas lents (1,4 m). En courant, ou quand Pompon chasse, ils partent de 3,2 m,
+  dans un seul bruit d'ailes par volée. Trois nouveaux sons fabriqués par le code : `ailes`, `miaou`, `ronron`. On peut
+  maintenant refaire un seul son avec `tools/audio/sfx.py --seulement=…`, sans toucher aux autres.
+- **Pompon** (`chat_1`) est là dès le début de la partie et suit ses habitudes (`data/animaux.json`) : la nuit chez
+  Monique, le matin sur le parvis, la place et ses pigeons, la sieste au soleil, le retour le soir. L'hôte le promène
+  le long de la grille des chemins (`scripts/world/pompon.gd`). On le porte toujours : il pendouille, miaule, ronronne,
+  et une fois posé, il reste assis un moment avant de repartir.
+- **Le modèle du chat** est refait en pièces mobiles (tête, queue, quatre pattes). Il marche, s'assoit (toilette) ou se
+  roule en boule.
+- **Sa quête** le trouve déjà là : `poser_objet` le fait monter sur le toit (figé), et `liberer_objet` le laisse
+  attendre qu'on le rapporte.
+- Le test de coop compte un objet de plus (26).
+- Tests : `tests/test_animaux.gd` (5 tests). Capture : `49g-animaux`.
+- Reste à faire dans Q5b : les petites scènes (#332), puis le build de fin de Q5b pour l'auteur.
 ## 09/12/2026 · Les bêtises en chaîne (ticket #299)
 
 - Une table en données (`data/betises.json`), jouée par le nouveau nœud « Betises » (`Mischief`) : l'hôte décide,

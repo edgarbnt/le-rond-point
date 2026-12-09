@@ -677,11 +677,17 @@ func _act(a: Dictionary) -> void:
 					var pp: Array = a["positions"][k]
 					if props.find("%s_%d" % [a["objet"], k + 1]) == null:
 						props.spawn_object(str(a["objet"]), Vector3(float(pp[0]), float(pp[1]), float(pp[2])))
-			elif props != null and Props.current().find("%s_1" % a.get("objet", "")) == null:
-				var o := props.spawn_object(str(a.get("objet", "")), Vector3(float(at[0]), float(at[1]), float(at[2])))
+			elif props != null:
+				var where := Vector3(float(at[0]), float(at[1]), float(at[2]))
+				var o := props.find("%s_1" % a.get("objet", ""))
+				if o == null:
+					o = props.spawn_object(str(a.get("objet", "")), where)
+				elif a.get("fige", false):  # il existe déjà (Pompon vit sa vie, ticket #300) : le voilà monté là-haut
+					o.release_at(Transform3D(o.global_basis, where))
 				if o != null and a.get("fige", false):  # coincé là-haut (le chat sur le toit) jusqu'à « liberer_objet »
 					o.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 					o.freeze = true
+					o.set_meta("fige", true)  # (Pompon ne descend pas tout seul)
 		"liberer_objet":  # l'objet coincé descend : {objet (identifiant), position} (ticket #128)
 			var props := Props.current()
 			var o := props.find(str(a.get("objet", ""))) if props != null else null
@@ -691,6 +697,9 @@ func _act(a: Dictionary) -> void:
 					o.global_position = Vector3(float(to[0]), float(to[1]), float(to[2]))
 				o.freeze = false
 				o.sleeping = false
+				if o.has_meta("fige"):
+					o.remove_meta("fige")
+					o.set_meta("attend", true)  # descendu, il attend qu'on le porte (Pompon ne repart pas seul)
 		"liberer_habitant":  # l'habitant accompagné reprend sa journée : {habitant} (ticket #205)
 			if Schedules.current() != null:
 				Schedules.current().stop_escort(str(a.get("habitant", "")))

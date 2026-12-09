@@ -272,6 +272,9 @@ func _ready() -> void:
 	var mischief := Mischief.new()  # « Betises » : les bêtises en chaîne, menées par l'hôte (ticket #299)
 	mischief.enabled = not _args.has("sans-betises")  # (le test de coop compare un monde immobile)
 	add_child(mischief)
+	var pompon := Pompon.new()  # « Pompon » : le chat de Mme Clocher vit sa vie (ticket #300)
+	pompon.village = village
+	add_child(pompon)
 	stats = Stats.new()  # « Statistiques » : tenues par l'hôte, pour les trophées de fin
 	add_child(stats)
 	stats.watch(objects, stamps, village)
