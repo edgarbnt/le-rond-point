@@ -192,10 +192,12 @@ func hold_vote() -> Dictionary:
 		var params := {"pour": r["pour"], "contre": r["contre"], "abstention": r["abstention"]}
 		var doyen: PersonModel = village.npcs.get("conseil_0", null)
 		if doyen != null:
-			Dialogue.say_line(doyen, "conseil_vote_adopte" if r["adopte"] else "conseil_vote_rejete", "conseil_0", params)
+			Dialogue.say_line(doyen, "conseil_vote_adopte" if r["adopte"] else "conseil_vote_rejete", "conseil_0", params,
+				Dialogue.SCENE, "vote")
 		var jp: PersonModel = village.npcs.get("opposant", null)
 		if jp != null:
-			Dialogue.say_line(jp, "opposant_vote_adopte" if r["adopte"] else "opposant_vote_rejete", "opposant")
+			Dialogue.say_line(jp, "opposant_vote_adopte" if r["adopte"] else "opposant_vote_rejete", "opposant", {},
+				Dialogue.SCENE, "vote")
 	var quests := QuestEngine.current()
 	if quests != null:
 		quests.notify("vote_adopte" if r["adopte"] else "vote_rejete")

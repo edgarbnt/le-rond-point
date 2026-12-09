@@ -575,6 +575,15 @@ func _listen() -> void:
 	if d == null:
 		return
 	var focus := DialogueFocus.current()
+	# chacun son tour (ticket #365) : deux répliques d'une conversation ne s'écrivent jamais en même temps
+	var typing := 0
+	for b: Variant in d._bubbles.values():
+		if is_instance_valid(b) and (b as SpeechBubble).is_typing() and str((b as SpeechBubble).get_meta("sorte", "")) \
+				== Dialogue.CONVERSATION:
+			typing += 1
+	if typing > 1:
+		_ui_defects += 1
+		Log.warn("essai", "Deux répliques s'écrivent en même temps à %.0f s" % _t)
 	for sp: Variant in d._bubbles.keys():
 		var b: SpeechBubble = d._bubbles[sp]
 		if not is_instance_valid(b) or _heard.has(b.get_instance_id()) or sp == player:
@@ -590,15 +599,12 @@ func _listen() -> void:
 		# une conséquence de ce qu'il vient de faire (« Le rond-point est adopté ! », le merci d'une quête finie) ou un
 		# indice (il piétine : c'est l'aide prévue) : demandé, en somme ; compté à part
 		var answer := q != null and chapter and (b.text == q.last_hint or _t - _hint_t < 10.0 or _t - _progress_t < 8.0
-			or b.text == str(q.next_objective().get("rattrapage", "-"))  # (la réplique de rattrapage : l'aide prévue, #336)
 			or _progress_signature(q) != _progress_key)
 		if not asked and answer:
 			_answers += 1
 		elif not asked:
 			_unasked += 1
 			Log.info("essai", "Entendu sans rien demander à %.0f s : %s" % [_t, b.text.left(60)])
-		if distracted and _lost and q != null and b.text == str(q.next_objective().get("rattrapage", "-")):
-			_found("un habitant lui rappelle ce qu'il faisait")
 		_texts[b.text] = int(_texts.get(b.text, 0)) + 1
 		if int(_texts[b.text]) == 2:
 			_repeats += 1
@@ -1612,8 +1618,8 @@ func _key(at: Vector3) -> String:
 # Le profil « distrait » (--essai-profil=distrait) : le joueur qui ne lit rien. Il quitte chaque conversation la
 # première fois (Échap) et n'écoute la suite qu'au deuxième passage ; il n'ouvre jamais le carnet (à l'étape du carnet,
 # il passe la fin du tuto) et ne voit donc pas les quêtes des habitants ; après un progrès, il part parfois dans la
-# mauvaise direction et oublie ce qu'il faisait, jusqu'à ce que le jeu le rattrape : un habitant lui rappelle
-# l'objectif (60 s), un repère apparaît sur la cible (90 s) (docs/systemes/03-interface.md, rattrapage). L'essai
+# mauvaise direction et oublie ce qu'il faisait, jusqu'à ce que le jeu le rattrape : un repère apparaît sur la cible
+# (60 s), puis l'indice de la secrétaire générale (120 s) (docs/systemes/03-interface.md, rattrapage). L'essai
 # vérifie que ces filets suffisent : jamais plus de deux minutes sans progrès.
 
 var distracted := false

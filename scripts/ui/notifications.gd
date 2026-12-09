@@ -32,6 +32,9 @@ const LINE_GAP := 3.0
 const SIDE_GAP := 16.0  ## écart avec la ligne d'objectif, en haut à gauche (ticket #363)
 const SHIFT_SPEED := 12.0  ## vitesse à laquelle la notification glisse de côté (pas de saut)
 var _shift := 0.0  ## décalage vers la droite (pixels) pour laisser la place à la ligne d'objectif
+## Sous la ligne d'objectif (pixels depuis le haut) quand elle n'a pas la place entre la ligne et la fiche cartonnée,
+## en haut à droite (essai « distrait », CI du 09/12 : « FicheCartonnee / Notification (7.9 px) »).
+var _top := TOP
 var _tween: Tween
 
 
@@ -91,14 +94,21 @@ func showing() -> bool:
 
 
 ## Le décalage voulu vers la droite : la notification, centrée, ne passe jamais sur la ligne d'objectif (pur).
-static func shift_for(screen_width: float, width: float, strip_right: float) -> float:
-	if strip_right <= 0.0:
-		return 0.0
+## `right_limit` : le bord gauche de la colonne de droite (la fiche cartonnée) ; elle ne va pas plus loin.
+static func shift_for(screen_width: float, width: float, strip_right: float, right_limit := INF) -> float:
 	var left := screen_width / 2.0 - width / 2.0
-	var free := strip_right + SIDE_GAP
-	if left >= free:
-		return 0.0
-	return minf(free - left, maxf(screen_width - SIDE_GAP - (left + width), 0.0))  # (sans sortir de l'écran)
+	var limit := minf(screen_width, right_limit) - SIDE_GAP
+	var shift := 0.0
+	if strip_right > 0.0:
+		shift = maxf(strip_right + SIDE_GAP - left, 0.0)
+	return minf(shift, maxf(limit - (left + width), -left))  # (sans sortir de l'écran ni passer sur la fiche)
+
+
+## A-t-elle la place entre la ligne d'objectif et la colonne de droite ? Sinon, elle passe sous la ligne (pur).
+static func fits_beside(screen_width: float, width: float, strip_right: float, right_limit := INF) -> bool:
+	if strip_right <= 0.0:
+		return true
+	return strip_right + SIDE_GAP + width <= minf(screen_width, right_limit) - SIDE_GAP
 
 
 func _avoid_strip(delta: float, snap := false) -> void:
@@ -106,8 +116,21 @@ func _avoid_strip(delta: float, snap := false) -> void:
 	var reserved := strip.reserved_right() if strip != null and strip.is_inside_tree() else 0.0
 	var drawn := strip.get_global_rect().end.x if strip != null and strip.is_visible_in_tree() \
 		and strip.modulate.a > 0.0 else 0.0
-	_shift = next_shift(_shift, get_viewport().get_visible_rect().size.x, _tag.size.x, reserved, drawn,
-		1.0 if snap or not _tag.visible else minf(delta * SHIFT_SPEED, 1.0))
+	var screen := get_viewport().get_visible_rect().size.x
+	var limit := _right_limit()
+	var below := not fits_beside(screen, _tag.size.x, maxf(reserved, drawn), limit)
+	var top := strip.get_global_rect().end.y + SIDE_GAP if below and strip != null else TOP
+	if not is_equal_approx(top, _top):
+		if snap or not _tag.visible:
+			_top = top
+		elif current != "" and not is_inf(_left):  # la place change sous elle : elle sort, et revient à la bonne place
+			queue.push_front({"text": current, "seconds": maxf(_left, RETURN_TIME)})
+			_leave()
+	if _top > TOP:  # sous la ligne : rien à éviter à gauche
+		reserved = 0.0
+		drawn = 0.0
+	_shift = next_shift(_shift, screen, _tag.size.x, reserved, drawn,
+		1.0 if snap or not _tag.visible else minf(delta * SHIFT_SPEED, 1.0), limit)
 	_tag.offset_left = -_tag.size.x / 2.0 + _shift
 	_tag.offset_right = _tag.size.x / 2.0 + _shift
 
@@ -116,9 +139,20 @@ func _avoid_strip(delta: float, snap := false) -> void:
 ## (`reserved`, sa position finale) ; elle ne reste jamais sur ce que la ligne dessine déjà (`drawn`), même quand
 ## la ligne s'élargit sous elle (alors elle se pousse d'un coup plutôt que de passer dessus).
 static func next_shift(shift: float, screen_width: float, width: float, reserved: float, drawn: float,
-		k: float) -> float:
-	var s := lerpf(shift, shift_for(screen_width, width, reserved), k)
-	return maxf(s, shift_for(screen_width, width, drawn))
+		k: float, right_limit := INF) -> float:
+	var s := lerpf(shift, shift_for(screen_width, width, reserved, right_limit), k)
+	return maxf(s, shift_for(screen_width, width, drawn, right_limit))
+
+
+## Le bord gauche de la colonne de droite (la fiche cartonnée, quand elle est à l'écran), INF sinon.
+func _right_limit() -> float:
+	if not is_inside_tree():
+		return INF
+	var limit := INF
+	for c in get_tree().get_nodes_in_group(GaugeCard.GROUP):
+		if c is Control and (c as Control).is_visible_in_tree() and (c as Control).modulate.a > 0.0:
+			limit = minf(limit, (c as Control).get_global_rect().position.x)
+	return limit
 
 
 ## Le rectangle de la notification à l'écran.
@@ -184,7 +218,7 @@ func _move(appear: bool) -> void:
 	var step := func(t: float) -> void:
 		var m: Dictionary = UiMotion.enter_at(t, Vector2(0, -SLIDE)) if appear else UiMotion.leave_at(t, Vector2(0, -SLIDE))
 		_tag.modulate.a = float(m["alpha"])
-		_set_top(TOP + (m["offset"] as Vector2).y, h)
+		_set_top(_top + (m["offset"] as Vector2).y, h)
 	step.call(0.0)
 	_tween = create_tween()
 	_tween.tween_method(step, 0.0, duration, duration)

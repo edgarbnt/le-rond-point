@@ -440,7 +440,7 @@ func cut_ribbon(peer: int) -> void:
 		var props := Props.current()
 		var player := props._player(peer) if props != null else null
 		if player != null:
-			Dialogue.say_line(player, "discours_inauguration", "discours")
+			Dialogue.say_line(player, "discours_inauguration", "discours", {}, Dialogue.SCENE, "discours")
 	if QuestEngine.current() != null:
 		QuestEngine.current().notify("ruban_coupe", peer)
 	if not _report_waits:

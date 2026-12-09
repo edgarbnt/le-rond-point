@@ -353,11 +353,16 @@ func talk(peer: int, npc_index: int) -> String:
 	if SideQuests.current() != null:  # ses ennuis (quêtes « parler ») se découvrent quand on lui parle (ticket #269)
 		SideQuests.current().notify_talk(resident)
 	var opened := false
+	# un souvenir de notre relation, ou une rumeur : il nous le dit d'abord (avant le ticket #365, en passant près de lui)
+	var memory := rel.greeting_text(resident, peer) if rel != null and resident != "" else ""
+	if memory != "":
+		Dialogue.say(npc, memory, header_of(npc), Dialogue.CONVERSATION, floor_of(npc_index))
+		opened = true
 	var key0 := "%s:%d" % [resident, place]
 	var knows_us := not (seen.get(key0, {}) as Dictionary).is_empty()  # il s'est déjà présenté (ticket #277)
 	var own := Residents.by_id(resident).get("parle", {}) as Dictionary if resident != "" else {}
 	if knows_us and not own.is_empty() and Dialogue.has_line(str(own.get("replique", ""))) and not _told.has(key0 + ":parle"):
-		Dialogue.say_line(npc, str(own["replique"]))  # sa phrase à lui, une fois, après s'être présenté
+		Dialogue.say_line(npc, str(own["replique"]), "", {}, Dialogue.CONVERSATION, floor_of(npc_index))  # sa phrase à lui, une fois
 		_told[key0 + ":parle"] = true
 		opened = true
 	# son avis sur le rond-point : seulement s'il a changé depuis la dernière fois qu'il nous l'a dit (jamais « contre »
@@ -370,7 +375,7 @@ func talk(peer: int, npc_index: int) -> String:
 	if now_stance != "" and ((knows_us and str(_told.get(key0, "")) != now_stance) or gives):
 		var remark := rel.project_remark(resident)
 		if remark != "":
-			Dialogue.say(npc, remark, header_of(npc))
+			Dialogue.say(npc, remark, header_of(npc), Dialogue.CONVERSATION, floor_of(npc_index))
 			_told[key0] = now_stance
 			opened = true
 	var ctx := context(resident, place)
@@ -381,7 +386,8 @@ func talk(peer: int, npc_index: int) -> String:
 			var key := "%s:%d" % [resident, place]
 			var c := chatter_line(chatter, resident, ctx, _said.get(key, []), randf())
 			_said[key] = c["dites"]
-			Dialogue.say(npc, _fill(str(c["ligne"]) if c["ligne"] != "" else "…", resident), header_of(npc))
+			Dialogue.say(npc, _fill(str(c["ligne"]) if c["ligne"] != "" else "…", resident), header_of(npc),
+				Dialogue.CONVERSATION, floor_of(npc_index))
 		_send_choices(peer, npc_index, "", PackedStringArray(), PackedStringArray())  # rien à répondre : « Au revoir »
 		return ""
 	pending[peer] = {"pnj": npc_index, "sujet": ""}  # (déjà en conversation : _open ne l'interrompt pas)
@@ -403,7 +409,7 @@ func _open(peer: int, npc_index: int, t: Dictionary) -> void:
 	if not pending.has(peer):  # une nouvelle conversation : il arrête de saluer pour vous parler
 		Dialogue.interrupt(npc)
 	for l: String in lines:
-		Dialogue.say(npc, _fill(l, resident), header_of(npc))
+		Dialogue.say(npc, _fill(l, resident), header_of(npc), Dialogue.CONVERSATION, floor_of(npc_index))
 	var choices: Array = t.get("choix", [])
 	if choices.is_empty():
 		pending.erase(peer)
@@ -473,14 +479,15 @@ func choose(peer: int, topic_id: String, choice: int) -> bool:
 		return true
 	var c: Dictionary = choices[choice]
 	var player := _player(peer)
-	if player != null:
-		Dialogue.say(player, _fill(str(c["texte"]), resident), player_header(peer))
+	Dialogue.interrupt(npc)  # (ce qu'il n'avait pas fini de dire : on lui a répondu)
+	if player != null:  # notre réplique, puis la sienne quand la nôtre est écrite et lue (SpeechFloor, ticket #365)
+		Dialogue.say(player, _fill(str(c["texte"]), resident), player_header(peer), Dialogue.CONVERSATION,
+			floor_of(int(p["pnj"])))
 	apply(c, resident, place)
-	Dialogue.interrupt(npc)  # il a fini sa phrase : il réagit tout de suite
 	var reply: Variant = c.get("reponse", "")
 	for l: String in (reply if reply is Array else [reply]):
 		if l != "":
-			Dialogue.say(npc, _fill(l, resident), header_of(npc))
+			Dialogue.say(npc, _fill(l, resident), header_of(npc), Dialogue.CONVERSATION, floor_of(int(p["pnj"])))
 	Log.info("conversations", "Le joueur %d répond « %s » (%s)" % [peer, c["texte"], c.get("ton", "")])
 	if c.has("suite") and topics.has(str(c["suite"])):
 		_open(peer, int(p["pnj"]), topics[str(c["suite"])])
@@ -594,6 +601,11 @@ func _player(peer: int) -> Player:
 
 
 ## « Gérard Pinçon · retraité… » ; un passant : « Un habitant ».
+## Le tour de parole d'une conversation avec l'habitant n° `npc_index` (Dialogue, SpeechFloor ; le même partout).
+static func floor_of(npc_index: int) -> String:
+	return "conv:%d" % npc_index
+
+
 static func header_of(npc: Node3D) -> String:
 	var h := Residents.by_id(str(npc.get_meta("habitant", "")))
 	return "%s · %s" % [h["nom"], h.get("metier", "")] if not h.is_empty() else "Un habitant"

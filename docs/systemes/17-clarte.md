@@ -75,6 +75,9 @@ supprimée ; `CatchUp` ne garde que le repère de 90 s ; « Moment vécu » pass
 `49i-carte-etape` et `49j-ligne-objectif`. La ligne et les notifications (en haut au centre) ne se chevauchent
 jamais : la ligne réserve sa place finale (`reserved_right`), la notification glisse de côté vers elle, et la ligne
 n'entre qu'une fois la place libre (`may_enter`) ; si la ligne s'élargit sous une notification, celle-ci se pousse.
+La notification s'écarte de même de la fiche cartonnée en haut à droite (`GaugeCard.GROUP`, `Notifications._right_limit`) ;
+si elle ne tient pas entre la ligne et la fiche (`fits_beside`), elle passe sous la ligne ; si la place change pendant
+qu'elle est là, elle sort et revient à la bonne place (#365, essai « distrait »).
 
 ## 2. Une action à la fois
 
@@ -132,6 +135,26 @@ les parties automatiques). L'ordre de mission porte « Ce que je sais faire » :
   `reaction`). Une réplique adressée au joueur n'est permise qu'en `conversation` ou `scene` ; le reste est refusé et
   journalisé (`Log.info("parole", …)`), ce qui se voit dans les tests. La réplique de rattrapage
   (`QuestEngine`, `TALK_DELAY`, `_rattrapage` des données) disparaît.
+
+### Fait (ticket #365)
+
+- `SpeechFloor` est une file pure (testable sans écran) : `push`, puis `next_due(delta, état)` où l'état de la
+  réplique en cours (« attend », « ecrit », « lue », « partie ») est lu par `Dialogue._line_state` sur la bulle
+  (méta `ligne`). `Dialogue` garde un tour de parole par nom (`floor` de `say`) : `conv:<habitant>` pour chaque
+  conversation (`Conversations.floor_of`), `discours` (chantier), `vote` (conseil), `indice` (secrétaire générale).
+- `choose()` coupe d'abord ce que l'habitant disait (`interrupt`), puis met la phrase du joueur et la réponse sur le
+  même tour : la réponse attend que la phrase du joueur ait fini de s'écrire et ait été lue. `DialogueFocus` attend
+  aussi les répliques encore dans le tour avant de montrer les choix (`Dialogue.queued`).
+- Les sortes : `conversation`, `scene` (cinématiques, discours, vote, actions « dire » des quêtes), `bavardage`,
+  `reaction` (ce qui répond à un geste du joueur : bousculade, remise du projet, « Un instant, je suis à vous »),
+  `indice` (la secrétaire générale, aide demandée par la mission). Seule `bavardage` est filtrée (deux bulles au plus,
+  rien à 8 m d'une conversation) ; une sorte inconnue est refusée et journalisée.
+- Les salutations, souvenirs et rumeurs de `Relations` ne viennent plus quand on passe : l'habitant les dit en
+  ouvrant la conversation (`Relations.greeting_text`, avant sa première réplique).
+- La réplique de rattrapage est retirée (code, données, essai « distrait ») ; le repère vient à 60 s, l'indice à 120 s.
+- `tests/test_parole.gd` (7 tests) : temps de lecture, chacun son tour, E qui complète puis passe, une seule porte,
+  bavardages discrets, passer près de chaque habitant sans qu'il parle, le souvenir dit en conversation. L'essai du
+  chapitre compte un défaut si deux répliques de conversation s'écrivent en même temps.
 
 ## 4. Les petits défauts du build 0.2.0
 

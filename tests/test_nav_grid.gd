@@ -2,6 +2,7 @@ extends RefCounted
 ## La grille des chemins (NavGrid) : le joueur virtuel et l'épingle s'en servent pour contourner les murs.
 
 const NavScript := preload("res://scripts/core/nav_grid.gd")
+const VillageScript := preload("res://scripts/world/village.gd")
 
 var tree: SceneTree
 
@@ -88,3 +89,29 @@ func test_le_depart_est_atteignable() -> String:
 			msg = "le départ doit respecter « starts » (côté %+.0f) : %s" % [side, route[0] if not route.is_empty() else "chemin vide"]
 	root.free()
 	return msg
+
+
+## Pas de recoin piège dans la mairie (ticket #372) : chaque case libre de l'intérieur (sans les habitants) se rejoint
+## depuis l'entrée. Derrière le bureau du maire, 54 cm le séparaient du mur : on s'y faufilait, mais la grille n'y
+## voyait aucune sortie, et le joueur virtuel restait enfermé derrière (316 s à « financer », CI du 09/12).
+func test_aucun_recoin_de_la_mairie_n_est_coupe_de_l_entree() -> String:
+	var v: Node3D = VillageScript.new()
+	tree.root.add_child(v)
+	for i in 3:
+		await tree.physics_frame
+	var nav: NavGrid = NavScript.build(v, false)
+	var entry := Vector3(0.0, 0, -5.0)
+	var cut: Array[String] = []
+	var x := -1.0
+	while x <= 3.4:
+		var z := -8.9
+		while z <= -5.0:
+			var at := Vector3(x, 0, z)
+			if nav.is_free(at):
+				var p: Array[Vector3] = nav.path(entry, at, true)
+				if p.is_empty() or Vector2(p[p.size() - 1].x - at.x, p[p.size() - 1].z - at.z).length() > NavScript.CELL:
+					cut.append("(%.2f ; %.2f)" % [x, z])
+			z += NavScript.CELL
+		x += NavScript.CELL
+	v.free()
+	return "" if cut.is_empty() else "%d case(s) libres sans chemin depuis l'entrée : %s" % [cut.size(), ", ".join(cut.slice(0, 6))]

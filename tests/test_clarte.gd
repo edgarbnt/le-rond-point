@@ -200,6 +200,30 @@ func test_une_notification_s_ecarte_de_la_ligne_d_objectif() -> String:
 	return ""
 
 
+## Ni sur la fiche cartonnée, en haut à droite : entre la ligne et la fiche si elle y tient, sinon sous la ligne
+## (essai « distrait », CI du 09/12 : « Interface/FicheCartonnee / Notifications/Notification (7.9 px) »).
+func test_une_notification_ne_passe_pas_sur_la_fiche_cartonnee() -> String:
+	var N := preload("res://scripts/ui/notifications.gd")
+	var screen := 1280.0
+	var fiche := 990.1
+	var strip := 452.0
+	for w: float in [200.0, 300.0, 480.0, 530.0, 560.0]:
+		var beside: bool = N.fits_beside(screen, w, strip, fiche)
+		var s: float = N.shift_for(screen, w, strip if beside else 0.0, fiche)
+		var left := screen / 2.0 - w / 2.0 + s
+		if left + w > fiche - N.SIDE_GAP + 0.01:
+			return "largeur %.0f : la notification (bord droit %.0f) passe sur la fiche (bord gauche %.0f)" % [w, left + w, fiche]
+		if beside and left < strip + N.SIDE_GAP - 0.01:
+			return "largeur %.0f : à côté de la ligne, elle passe dessus (bord gauche %.0f)" % [w, left]
+		if left < 0.0:
+			return "largeur %.0f : elle sort de l'écran" % w
+	if N.fits_beside(screen, 530.0, strip, fiche):
+		return "530 px ne tiennent pas entre la ligne (452) et la fiche (990) : elle doit passer dessous"
+	if not N.fits_beside(screen, 300.0, strip, fiche):
+		return "300 px tiennent entre la ligne et la fiche"
+	return ""
+
+
 ## La ligne d'objectif revient (après une conversation) pendant qu'une notification est centrée : la notification
 ## glisse d'abord de côté, la ligne n'entre qu'ensuite ; à aucune image l'une ne passe sur l'autre.
 func test_la_ligne_d_objectif_attend_que_la_notification_s_ecarte() -> String:

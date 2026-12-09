@@ -722,7 +722,7 @@ func _physics_process(delta: float) -> void:
 		for c: Array in chat:
 			var who: Node3D = village.npcs.get(c[0]) if c[0] is String else _anonymous_npc(int(c[0]))
 			if who != null:
-				Dialogue.say_line(who, str(c[1]), "habitant")
+				Dialogue.say_line(who, str(c[1]), "habitant")  # (des réactions : quatre à la fois, pour la disposition)
 	if me != null and _args.has("parler") and not _talked and _sim_time >= float(str(_args["parler"]).get_slice("@", 1)):
 		_talked = true  # le joueur local parle à un habitant (ticket #206)
 		var who := str(_args["parler"]).get_slice("@", 0)

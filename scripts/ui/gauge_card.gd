@@ -5,6 +5,7 @@ extends Control
 ## Papier ligné, légèrement penché. Dessinée par le code, cotes pour 1280 × 720.
 
 const WIDTH := 256.0
+const GROUP := "fiche_cartonnee"  ## les notifications s'en écartent (Notifications._right_limit)
 const PAD := Vector2(15, 13)
 const CUBE := 14.0
 const CUBE_GAP := 3.0
@@ -35,6 +36,7 @@ var _state: GameState
 
 func _init() -> void:
 	name = "FicheCartonnee"
+	add_to_group(GROUP)
 	custom_minimum_size = Vector2(WIDTH, 196)
 	size = custom_minimum_size
 	# ancrée en haut à droite : 2,5 % du bord droit, 39 % du haut (sous le post-it)

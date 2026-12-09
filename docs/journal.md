@@ -3,6 +3,29 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 09/12/2026 · La parole en ordre (ticket #365)
+
+- **Chacun son tour** : `SpeechFloor` (`scripts/world/speech_floor.gd`), un tour de parole par conversation. Une
+  réplique ne commence que quand la précédente a fini de s'écrire, puis après un temps de lecture (0,5 s + 0,03 s
+  par lettre, au plus 2,5 s). E complète la bulle, puis passe à la suivante. La réponse d'un habitant n'arrive plus
+  pendant que notre phrase s'écrit (retour de l'auteur sur le build 0.2.0).
+- **Une seule porte** : `Dialogue.say` prend une sorte (`conversation`, `scene`, `bavardage`, `reaction`, `indice`).
+  Les bavardages se taisent à 8 m d'une conversation, deux bulles au plus.
+- **Personne ne parle au joueur parce qu'il passe** : salutations, souvenirs et rumeurs sont dits en ouvrant la
+  conversation ; la réplique de rattrapage est retirée (code, 12 répliques des données, essai « distrait ») ; le
+  repère vient à 60 s au lieu de 90 s.
+- `tests/test_parole.gd` (7 tests) ; l'essai du chapitre compte un défaut si deux répliques s'écrivent ensemble.
+- Docs : `17-clarte.md` §3 (fait), `03-interface.md` (paliers d'aide), `02-conversations.md`.
+- **Le recoin du bureau du maire** (ticket #372, troisième essai « appliqué » rouge à « financer ») : entre le bureau
+  du maire et le mur, 54 cm, juste la largeur d'un personnage. Le joueur virtuel s'y faufilait en suivant Sylvie, puis
+  la grille des chemins ne voyait derrière le bureau qu'une île sans sortie : 316 s enfermé. Le bureau, le maire et ce
+  qui est posé dessus glissent de 35 cm vers le meuble du courrier : 90 cm pour passer derrière, comme le voulait #178.
+  Test : aucune case libre de la mairie n'est coupée de l'entrée (il échoue sur l'ancien décor).
+- **La notification et la fiche cartonnée** (troisième chevauchement de la notification en haut de l'écran, essai
+  « distrait ») : elle s'écarte maintenant de la colonne de droite comme de la ligne d'objectif ; si elle ne tient pas
+  entre les deux, elle passe sous la ligne. Si la place change pendant qu'elle est là, elle sort et revient à la bonne
+  place (jamais de saut).
+
 ## 09/12/2026 · Une action à la fois (ticket #364)
 
 - `Interactions.focus` : une seule cible (la plus proche devant le joueur, sans clignotement) et deux actions au plus

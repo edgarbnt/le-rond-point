@@ -67,8 +67,9 @@ sur une réplique drôle de l'habitant (règle « le fun d'abord »), jamais en 
   toutes seules (`ui/dialogue.gd`) ; un appui (E, clic) affiche la ligne entière, puis passe à la suivante.
 - **Le joueur ne bouge pas** pendant la conversation (`player/player.gd`).
 - **Un habitant parle à un joueur à la fois** : un second joueur entend « Un instant, je suis à vous. ».
-- **Les remarques en passant** (`Relations._greet`) : salutations, souvenirs, rumeurs ; plus jamais l'avis sur le
-  projet ni les dons. `TalkZone` a disparu.
+- **Plus de remarques en passant** (#365) : salutations, souvenirs et rumeurs (`Relations.greeting_text`) sont dits
+  par l'habitant en ouvrant la conversation. Personne ne parle au joueur parce qu'il passe ; les répliques d'une
+  conversation se suivent sur un tour de parole (`SpeechFloor`, `17-clarte.md` §3).
 
 À faire : la bousculade qui termine la conversation sur une réplique drôle ; une seule remarque à l'écran dans 8 m ;
 l'icône « en conversation » au-dessus du joueur pour les autres.

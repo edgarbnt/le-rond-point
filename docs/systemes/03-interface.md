@@ -60,11 +60,10 @@ que fait le joueur ; une aide déjà vue ne revient pas avant le palier suivant.
 (un objectif fait, un « 2/3 » de plus, une nouvelle étape) remet le compteur à zéro, efface le repère et recommence
 au premier palier. Les paliers ne concernent que la mission (la quête principale) : une quête facultative ne laisse
 personne « perdu ».
-- 60 s : l'habitant le plus proche d'un joueur (à portée de voix, pas la secrétaire générale) dit la réplique
-  `rattrapage` de l'objectif en cours (`data/quetes/rond_point.json`), une fois par objectif. Personne à portée de
-  voix (ou la réplique déjà dite) : le repère vient tout de suite, sans attendre 90 s (#337).
-- 90 s : `QuestEngine.beacon`, envoyé à tous, sur la cible restante la plus proche d'un joueur ; chaque ordinateur
-  le montre avec l'épingle (sa flèche au bord de l'écran, sa ligne au sol) ; il s'efface au premier progrès.
+- 60 s : `QuestEngine.beacon`, envoyé à tous, sur la cible restante la plus proche d'un joueur ; chaque ordinateur
+  le montre avec l'épingle (sa flèche au bord de l'écran, sa ligne au sol) ; il s'efface au premier progrès. (Avant
+  #365, une réplique « de rattrapage » d'un habitant proche venait à 60 s et le repère à 90 s : retirée, personne ne
+  parle au joueur sans qu'il l'ait voulu, `17-clarte.md` §3.)
 - 120 s : l'indice de la secrétaire générale (le plus vague d'abord), si un joueur est à portée de voix.
 - La ligne du moment (`CatchUp`, chaque ordinateur) : au retour dans la fenêtre après 20 s d'absence, après un
   dialogue fermé en moins d'une seconde, à la reprise d'une partie.
@@ -85,7 +84,7 @@ l'auteur.
 |---|---|
 | La pastille de touche, près de la cible | Quand une action est possible ; les actions sur ce qu'on porte (poser, lancer, tamponner) en pastilles près du personnage, seulement les deux premières fois (tuto) |
 | L'ordre de mission en grand | Tant que A est maintenue |
-| La ligne de rattrapage | 4 s, aux signaux du tableau 3 |
+| La ligne du moment | 4 s, aux signaux du tableau 3 |
 | Bulles, conversation dans le monde (5 bis), carnet, documents, cartons, bilan | Comme aujourd'hui, dans le style de la charte |
 
 Retirés de l'écran : le pense-bête, l'éphéméride, le post-it du défi secret, la liste des actions en bas à droite,
@@ -116,7 +115,7 @@ le monde). L'auteur a gardé **dans le monde** ; l'écran en grand est retiré.
   à côté de l'essai appliqué, en parallèle). Il quitte chaque conversation la première fois (Échap) et n'écoute qu'au
   deuxième passage ; à l'étape du carnet, il passe la fin du tuto (Échap maintenu) ; il ignore les quêtes des
   habitants (elles sont au carnet) ; après un progrès, deux fois sur cinq, il part se promener à 14–22 m et oublie sa
-  mission, jusqu'à ce qu'un habitant lui en dise la réplique de rattrapage ou que le repère apparaisse. Le rapport dit
+  mission, jusqu'à ce que le repère apparaisse (60 s) ou que l'indice vienne (120 s). Le rapport dit
   combien de fois il s'est perdu et a été rattrapé.
   *La méthode du joueur virtuel* (revue avec l'auteur le 07/12) : une seule façon d'aborder une personne, partout (une
   place libre d'où on la voit, tourné vers elle, même assise à une table) ; un donateur essayé en vain est réessayé
