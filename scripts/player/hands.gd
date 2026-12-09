@@ -199,6 +199,8 @@ func _game_actions() -> Array[InteractionAction]:
 func _publish(candidates: Array[InteractionAction], marked: Node3D, _marked_name: String) -> void:
 	# une seule cible à la fois, deux actions au plus pour elle (ticket #364, docs/systemes/17-clarte.md)
 	var ahead := player.global_position + player.forward() * FOCUS_AHEAD if player != null else Vector3.ZERO
+	if focused != null and not is_instance_valid(focused):
+		focused = null  # (la cible a disparu : un document glissé, une feuille froissée, un habitant parti)
 	var f := Interactions.focus(candidates, ahead, focused)
 	focused = f["cible"]
 	var kept: Array[InteractionAction] = []

@@ -153,3 +153,15 @@ func test_la_pastille_d_un_poste_est_sur_le_poste() -> String:
 		n.queue_free()
 	await tree.process_frame
 	return out
+
+
+## La cible d'avant a disparu (une feuille froissée, un document glissé) : pas d'erreur, une nouvelle cible
+## (essai du chapitre en CI, PR #371 : « argument 3 (previously freed) »).
+func test_la_cible_d_avant_a_disparu() -> String:
+	var gone := _at(0, 1)
+	var other := _at(1, 1)
+	gone.free()
+	var c: Array[InteractionAction] = [_a("prendre", "interact", 65, other)]
+	var f: Dictionary = InteractionsScript.focus(c, Vector3(0, 0, 0.6), gone)
+	other.free()
+	return "" if (f["actions"] as Array).size() == 1 else "la nouvelle cible n'est pas prise : %s" % str(_ids(f["actions"]))

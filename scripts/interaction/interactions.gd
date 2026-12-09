@@ -73,7 +73,7 @@ static func is_on_self(a: InteractionAction) -> bool:
 ## restent. La cible : la plus proche du point `ahead` (devant le joueur), un peu avancée par la priorité de sa
 ## meilleure action ; celle d'avant (`previous`) est gardée tant qu'une autre n'est pas nettement meilleure
 ## (SWITCH_MARGIN). Rend {actions, cible} (pur).
-static func focus(candidates: Array[InteractionAction], ahead: Vector3, previous: Node3D = null) -> Dictionary:
+static func focus(candidates: Array[InteractionAction], ahead: Vector3, previous: Variant = null) -> Dictionary:
 	var on_self: Array[InteractionAction] = []
 	var groups := {}  # id d'instance -> {noeud, actions}
 	for a in candidates:
@@ -100,10 +100,10 @@ static func focus(candidates: Array[InteractionAction], ahead: Vector3, previous
 		if score < best_score:
 			best_score = score
 			best = k
-		if previous != null and is_instance_valid(previous) and g["noeud"] == previous:
+		if is_instance_valid(previous) and g["noeud"] == previous:
 			prev_score = score
 	if prev_score < INF and best_score > prev_score - SWITCH_MARGIN:
-		best = previous.get_instance_id()
+		best = (previous as Node3D).get_instance_id()
 	if best >= 0:
 		chosen = groups[best]["actions"]
 		node = groups[best]["noeud"]
