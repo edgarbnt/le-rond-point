@@ -1140,6 +1140,10 @@ func _chantier_lay() -> bool:
 		_press(take.key)
 	elif _flat(item.global_position) > 1.6:
 		_walk(item.global_position)
+	elif _flat(item.global_position) < 1.3 and (take == null or take.target != item):
+		# à portée, mais il vise autre chose (le poste de comptage à côté de la jardinière : « Prendre » n'était pas
+		# dans la liste, essai du 09/12, #364) : comme un joueur, il se tourne vers l'objet et s'en approche
+		_walk(item.global_position)
 	elif _approach(item.global_position, REACH_SHEET) and take != null:
 		_press(take.key)
 	return true
