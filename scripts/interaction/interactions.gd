@@ -73,7 +73,8 @@ static func is_on_self(a: InteractionAction) -> bool:
 ## restent. La cible : la plus proche du point `ahead` (devant le joueur), un peu avancée par la priorité de sa
 ## meilleure action ; celle d'avant (`previous`) est gardée tant qu'une autre n'est pas nettement meilleure
 ## (SWITCH_MARGIN). Rend {actions, cible} (pur).
-static func focus(candidates: Array[InteractionAction], ahead: Vector3, previous: Variant = null) -> Dictionary:
+static func focus(candidates: Array[InteractionAction], ahead: Vector3, previous: Variant = null,
+		from := Vector3.INF) -> Dictionary:
 	var on_self: Array[InteractionAction] = []
 	var groups := {}  # id d'instance -> {noeud, actions}
 	for a in candidates:
@@ -96,7 +97,7 @@ static func focus(candidates: Array[InteractionAction], ahead: Vector3, previous
 		for a: InteractionAction in g["actions"]:
 			top = maxi(top, a.priority)
 		var at := (g["noeud"] as Node3D).global_position
-		var score := Vector2(at.x - ahead.x, at.z - ahead.z).length() - top * PRIORITY_METERS
+		var score := flat_distance(at, ahead, from) - top * PRIORITY_METERS
 		if score < best_score:
 			best_score = score
 			best = k
@@ -114,6 +115,18 @@ static func focus(candidates: Array[InteractionAction], ahead: Vector3, previous
 		out.append(a)
 	out.append_array(on_self)
 	return {"actions": out, "cible": node}
+
+
+## Distance à plat de `at` au segment `from` → `ahead` (du joueur au point devant lui) ; au seul point `ahead` sans
+## `from`. Une chose sous ses pieds (le véhicule où l'on est debout, son siège à l'origine) compte autant qu'une chose
+## devant lui : la priorité les départage (essai du chapitre, PR #371 : « Prendre le cône » cachait « Conduire le
+## rouleau ») (pur).
+static func flat_distance(at: Vector3, ahead: Vector3, from := Vector3.INF) -> float:
+	var p := Vector2(at.x, at.z)
+	var b := Vector2(ahead.x, ahead.z)
+	if from == Vector3.INF:
+		return p.distance_to(b)
+	return p.distance_to(Geometry2D.get_closest_point_to_segment(p, Vector2(from.x, from.z), b))
 
 
 ## La cible gardée : on ne change que si la nouvelle est nettement meilleure (+20 %) ou si l'ancienne n'est plus là

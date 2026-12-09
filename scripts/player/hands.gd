@@ -201,7 +201,7 @@ func _publish(candidates: Array[InteractionAction], marked: Node3D, _marked_name
 	var ahead := player.global_position + player.forward() * FOCUS_AHEAD if player != null else Vector3.ZERO
 	if focused != null and not is_instance_valid(focused):
 		focused = null  # (la cible a disparu : un document glissé, une feuille froissée, un habitant parti)
-	var f := Interactions.focus(candidates, ahead, focused)
+	var f := Interactions.focus(candidates, ahead, focused, player.global_position if player != null else Vector3.INF)
 	focused = f["cible"]
 	var kept: Array[InteractionAction] = []
 	kept.assign(f["actions"])

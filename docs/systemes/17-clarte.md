@@ -94,7 +94,8 @@ supprimée ; `CatchUp` ne garde que le repère de 90 s ; « Moment vécu » pass
 - `KeyPills.uses` devient persistant (`Settings`, section `appris`) ; le seuil `TUTO_TIMES` reste à 2.
 
 **Fait (ticket #364).** `Interactions.focus` (pur) choisit la cible avant `resolve` : les actions sont groupées par
-cible (leur `anchor`, sinon leur `target`) ; la cible est la plus proche d'un point à 0,6 m devant le joueur, avancée
+cible (leur `anchor`, sinon leur `target`) ; la cible est la plus proche du segment qui va du joueur à un point
+à 0,6 m devant lui (ce qu'on a sous les pieds, comme le véhicule où l'on est debout, compte autant que ce qui est devant), avancée
 d'un mètre par 100 de priorité, et celle d'avant est gardée tant qu'une autre n'est pas plus près de 30 cm. On garde
 ses deux meilleures actions, plus les actions **sur soi** (sans cible ni ancre : ce qu'on porte, la feuille ouverte,
 se lever, descendre, lâcher une charge), qui ne font jamais concurrence aux cibles. Le chevron du marqueur suit la

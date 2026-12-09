@@ -13,7 +13,8 @@
 - Les gestes sur ce qu'on porte, appris deux fois, sont retenus d'une partie à l'autre (réglages, section `appris`)
   et écrits au dos de l'ordre de mission, « Ce que je sais faire ».
 - Les deux pastilles d'un habitant le nomment pareil (`Conversations.short_name` : « Donner … à Thibault », « Parler à Thibault » ; avant : « M. Calculo » et « Thibault »).
-- `tests/test_une_action.gd` (6 tests) ; capture `49k-une-action`, regardée.
+- La cible : la plus proche du segment joueur → point devant lui (ce qu'on a sous les pieds, le véhicule où l'on est, compte aussi) ; une cible disparue est oubliée.
+- `tests/test_une_action.gd` (8 tests) ; capture `49k-une-action`, regardée.
 
 ## 09/12/2026 · Build 0.2.0, retour de l'auteur, chantier Q5c ; dire l'étape (ticket #363)
 

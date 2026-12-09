@@ -165,3 +165,18 @@ func test_la_cible_d_avant_a_disparu() -> String:
 	var f: Dictionary = InteractionsScript.focus(c, Vector3(0, 0, 0.6), gone)
 	other.free()
 	return "" if (f["actions"] as Array).size() == 1 else "la nouvelle cible n'est pas prise : %s" % str(_ids(f["actions"]))
+
+
+## Debout sur le rouleau (son siège est sous le joueur), un cône juste devant : « Conduire le rouleau » reste proposé
+## (il passe avant « Prendre ») ; une chose sous ses pieds compte autant qu'une chose devant (PR #371, essai du
+## chapitre bloqué 600 s à l'étape « enrobe »).
+func test_ce_qu_on_a_sous_les_pieds_compte_aussi() -> String:
+	var roller := _at(0, 0)
+	var cone := _at(0, 0.6)
+	var drive := _a("poste:monter:rouleau", "interact", 80)
+	drive.anchor = roller
+	var c: Array[InteractionAction] = [drive, _a("prendre", "interact", 65, cone)]
+	var f: Dictionary = InteractionsScript.focus(c, Vector3(0, 0, 0.6), null, Vector3.ZERO)
+	roller.free()
+	cone.free()
+	return "" if _ids(f["actions"]).has("poste:monter:rouleau") else "on ne voit que : %s" % str(_ids(f["actions"]))
