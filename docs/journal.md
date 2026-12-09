@@ -3,6 +3,17 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 09/12/2026 · L'essai « distrait » mesure le rattrapage (ticket #373)
+
+- Le joueur virtuel distrait échouait une fois sur deux à quelques secondes du seuil de 120 s sans progrès : le seuil
+  comptait surtout sa promenade tirée au hasard. Désormais (`Playtest`, `docs/systemes/11-le-chapitre.md`) : **le
+  rattrapage** (du dernier progrès au moment où le jeu le remet sur la voie) doit venir en moins de 75 s (le repère
+  vient à 60 s), puis les 120 s sans progrès comptent **depuis ce rattrapage**.
+- **Reproductible** : la graine est dans le rapport ; `PROFIL=distrait GRAINE=7 tools/godot.sh essai-chapitre` rejoue
+  la même partie.
+- Essais locaux : graine 1 au vert (perdu 29 fois, rattrapé 29, au plus tard 60 s après un progrès ; plus long temps
+  sans progrès 61 s).
+
 ## 09/12/2026 · Les points de la carte et leurs fiches (ticket #367)
 
 - **Quatre niveaux** (`MapPoints`, `scripts/ui/map/map_points.gd`) : la mission (grand rond doré qui respire), les
