@@ -58,6 +58,10 @@
       "confiance": 8,
       "souvenir": "m'a convaincu"
     },
+    "papiers_jetes": {
+      "sympathie": -2,
+      "une_fois_par_jour": true
+    },
     "rencontre": {},
     "ecoute": {
       "sympathie": 3,

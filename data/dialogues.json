@@ -782,6 +782,11 @@
     "moment_chantier_agent": {"lignes": ["Elle a démarré ! Du premier coup. Enfin, du quatorzième, mais le premier comptait pour du beurre."]},
     "moment_inauguration_adjoint": {"lignes": ["Un, deux… un, deux… Le micro marche. On l'entend jusqu'à la boulangerie. Pardon, la boulangerie."]},
     "moment_inauguration_secretaire": {"personnage": "monique", "lignes": ["Un carton d'invitation ! Pour moi ? Je l'encadre. À côté de celui de 1987."]},
-    "moment_inauguration_agent": {"lignes": ["Rond-point balayé. Il brille. Personne n'aura le droit d'y rouler, j'espère."]}
+    "moment_inauguration_agent": {"lignes": ["Rond-point balayé. Il brille. Personne n'aura le droit d'y rouler, j'espère."]},
+    "betise_dossier_rendu": {"au_choix": true, "lignes": ["C'est à vous, ça ? Ça traînait par terre.", "Tenez. On ne jette pas les dossiers, on les classe.", "Vous avez perdu ça. Enfin, « perdu »…", "Un dossier par terre, c'est un dossier perdu. Tenez."]},
+    "betise_dossier_abandon": {"au_choix": true, "lignes": ["Bon. Je le laisse là, hein.", "Je ne vais pas vous courir après toute la journée."]},
+    "betise_bouscule": {"au_choix": true, "lignes": ["Non mais ça va pas ?", "On ne court pas comme ça, enfin !", "Ma veste toute propre…", "Je vais m'en souvenir, de celle-là."]},
+    "betise_chaise": {"personnage": "monique", "au_choix": true, "lignes": ["Mes chaises… Elles ont vingt ans, ces chaises.", "Ce n'est pas un manège, c'est une mairie.", "Je le note dans le registre des incidents. Page quarante-trois."]},
+    "betise_pardon": {"au_choix": true, "lignes": ["Pardon !", "Oh, pardon.", "Je vous en prie, passez.", "Pardon, pardon."]}
   }
 }

@@ -11,7 +11,6 @@ extends Node3D
 signal stamped(stamper: int, target_kind: String, target_id: String)  ## pour les statistiques (ticket #32)
 
 const MAX_MARKS := 40
-const PLAYER_MARK_LIFE := 30.0
 const REACH := 0.9  ## portée du tampon devant soi
 const INKS := {"vu": Color("c8372d"), "copie": Color("c8372d"), "recu": Color("2d55a5"), "dateur": Color("2d55a5"),
 	"officiel": Color("2d55a5")}
@@ -20,6 +19,8 @@ const ASKEW := 0.18  ## au-delà (radians), un coup de tampon est « de travers 
 var players_root: Node
 var marks: Array[StampMark] = []
 var stamp_count := 0  ## coups de tampon reçus ici (tests)
+var _until := {}  ## marque sur un personnage -> [jour, heure] où elle a été posée : elle s'efface le soir (#299)
+var _check := 0.0
 
 
 func _init() -> void:
@@ -123,6 +124,10 @@ func stamp(peer: int, target: Dictionary) -> String:
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
 	if state != null:
 		date = state.date
+	if (target["kind"] == "joueur" or target["kind"] == "pnj") and Mischief.value("tampon_copain", "sur", "") == "front":
+		target = target.duplicate()  # un copain tamponné : sur le front, jusqu'au soir (les bêtises en chaîne, #299)
+		target["pos"] = PersonModel.FOREHEAD
+		target["normal"] = Vector3.BACK
 	var text := StampMark.text_for(tool.stamp_kind, date)
 	var ink: Color = INKS.get(tool.stamp_kind, Palette.STAMP_INK)
 	var roll := randf_range(-0.25, 0.25)
@@ -146,6 +151,8 @@ func _rpc_mark(stamper: int, kind: String, id: String, pos: Vector3, normal: Vec
 	var m := StampMark.make(text, ink, roll)
 	anchor.add_child(m)
 	m.transform = Transform3D(StampMark.basis_on(normal), pos + normal.normalized() * 0.004)
+	if (kind == "joueur" or kind == "pnj") and anchor is Node3D and anchor.name == "Tete":
+		m.scale = Vector3.ONE * PersonModel.FOREHEAD_MARK
 	marks.append(m)
 	stamp_count += 1
 	while marks.size() > MAX_MARKS:
@@ -160,10 +167,9 @@ func _rpc_mark(stamper: int, kind: String, id: String, pos: Vector3, normal: Vec
 		var victim := _player(int(id))
 		if victim != null:
 			victim.stamped_by(stamper)
-		get_tree().create_timer(PLAYER_MARK_LIFE).timeout.connect(func() -> void:
-			if is_instance_valid(m):
-				marks.erase(m)
-				m.queue_free())
+	if kind == "joueur" or kind == "pnj":  # elle reste jusqu'au soir (data/betises.json, « tampon_copain »)
+		var state := _state()
+		_until[m] = [Mischief.day_number(state.date), state.hour] if state != null else [0, 0.0]
 	Log.info("objets", "Joueur %d tamponne « %s » (%s %s)" % [stamper, text.replace("\n", " "), kind, id])
 	stamped.emit(stamper, kind, id)
 
@@ -188,12 +194,45 @@ func _anchor(kind: String, id: String) -> Node3D:
 			return props.find(id) if props != null else null
 		"joueur":
 			var p := _player(int(id))
-			return p.model.mark_anchor() if p != null else null
+			return p.model.forehead_anchor() if p != null else null
 		"pnj":
 			var v := _village()
 			var i := int(id)
-			return v.all_npcs[i].mark_anchor() if v != null and i >= 0 and i < v.all_npcs.size() else null
+			return v.all_npcs[i].forehead_anchor() if v != null and i >= 0 and i < v.all_npcs.size() else null
 	return self
+
+
+func _state() -> GameState:
+	return get_tree().get_first_node_in_group("etat_partie") as GameState if is_inside_tree() else null
+
+
+## Le soir venu, les marques sur les personnages s'effacent, en douceur (ticket #299).
+func _process(delta: float) -> void:
+	_check -= delta
+	if _check > 0.0 or _until.is_empty():
+		return
+	_check = 0.5
+	var state := _state()
+	if state == null:
+		return
+	var day := Mischief.day_number(state.date)
+	var evening := float(Mischief.value("tampon_copain", "heure", 19.0))
+	for m: Variant in _until.keys():
+		var born: Array = _until[m]
+		if not is_instance_valid(m):
+			_until.erase(m)
+		elif Mischief.mark_gone(int(born[0]), float(born[1]), day, state.hour, evening):
+			_until.erase(m)
+			fade(m as StampMark)
+
+
+## La marque s'efface (elle rétrécit et pâlit), puis disparaît.
+func fade(m: StampMark) -> void:
+	marks.erase(m)
+	var tw := m.create_tween()
+	tw.tween_property(m, "scale", m.scale * 0.05, float(Mischief.value("tampon_copain", "efface", 0.6))) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tw.tween_callback(m.queue_free)
 
 
 func _player(peer: int) -> Player:

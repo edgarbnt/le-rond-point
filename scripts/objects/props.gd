@@ -12,6 +12,7 @@ signal toppled(peer: int, count: int, knocked: bool)  ## (hôte) des documents s
 signal chair_fall(peer: int)  ## (hôte) un passager éjecté de sa chaise
 signal chair_ride(peer: int, meters: int)  ## (hôte) des mètres parcourus en chaise
 signal knocked(peer: int)  ## (hôte) un joueur renversé par une chaise
+signal chair_crash(chair: Prop, hit: Node, speed: float)  ## (hôte) une chaise lancée heurte quelque chose (#299)
 
 const DATA_PATH := "res://data/objets.json"
 const PICK_REACH := 0.75  ## portée pour prendre : autour d'un point juste devant le joueur
@@ -627,6 +628,7 @@ func paddle(peer: int, direction: Vector2) -> void:
 
 ## Hôte : choc rapide d'une chaise. Un piéton percuté tombe ; contre un mur ou un bureau, le passager est éjecté.
 func _on_chair_crash(chair: Prop, hit: Node, speed: float) -> void:
+	chair_crash.emit(chair, hit, speed)  # les bêtises en chaîne : ce qu'elle renverse, la secrétaire (ticket #299)
 	var dir := Vector3(chair.linear_velocity.x, 0, chair.linear_velocity.z).normalized()
 	if hit is Player:
 		var victim := hit as Player

@@ -42,6 +42,7 @@ var carry_index := -1  ## -1 : outil dans la main ; 0, 1, 2… : place dans la p
 var rider := 0  ## chaise : identifiant réseau du joueur assis dessus (0 : personne) (ticket #35)
 var thrown_by := 0  ## (hôte) joueur qui vient de lancer l'objet, tant qu'il vole (0 sinon)
 var flight_time := 0.0  ## (hôte) temps de vol depuis le lancer
+var npc_holder: PersonModel = null  ## (hôte) l'habitant qui le porte (il rapporte un dossier jeté, ticket #299)
 
 var model: Node3D
 var _push_cooldown := 0.0
@@ -150,10 +151,14 @@ func _add_sync() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if (carrier != 0) != _held:
-		_set_held(carrier != 0)
+	if (carrier != 0 or npc_holder != null) != _held:
+		_set_held(carrier != 0 or npc_holder != null)
 	if carrier != 0:
 		_follow_carrier()
+		return
+	if npc_holder != null and is_authority():
+		_follow_npc()
+		_publish()
 		return
 	if is_authority():
 		if thrown_by != 0:
@@ -264,6 +269,34 @@ func hold_by(peer: int, index: int) -> void:
 	carrier = peer
 	carry_index = index
 	_set_held(true)
+
+
+## Hôte : un habitant le prend dans sa main droite (ticket #299). Il le suit jusqu'à `release_from_npc`.
+func hold_by_npc(npc: PersonModel) -> void:
+	npc_holder = npc
+	thrown_by = 0
+	_set_held(true)
+
+
+## Hôte : l'habitant le lâche, posé à cet endroit.
+func release_from_npc(where: Transform3D) -> void:
+	npc_holder = null
+	release_at(where)
+
+
+## Le dossier pend au bout de la main de l'habitant, debout, à plat contre sa jambe.
+func _follow_npc() -> void:
+	if not is_instance_valid(npc_holder):
+		npc_holder = null
+		return
+	global_transform = npc_hand_transform(npc_holder)
+
+
+## Où pend un dossier tenu par un habitant : au bout de sa main droite, debout, de face (on voit sa couleur).
+static func npc_hand_transform(npc: PersonModel) -> Transform3D:
+	var hand := npc.right_hand()
+	var yaw := npc.global_basis.get_euler().y
+	return Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -PI / 2.0), hand.origin + Vector3.DOWN * 0.1)
 
 
 ## Hôte : l'objet est posé à cet endroit, immobile.

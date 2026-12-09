@@ -1,0 +1,53 @@
+{
+  "_description": "Les bêtises en chaîne (ticket #299, docs/systemes/12-personnages-vivants.md) : événement → réaction. Jamais de « Game over » (règle 1 du projet), toujours une suite drôle. L'hôte joue les réactions (scripts/world/mischief.gd) et les envoie à tous. repliques : data/dialogues.json ; visage : data/visages.json ; relation : data/relations.json ; geste : PersonModel.GESTURES. Distances en mètres, durées en secondes, vitesses en m/s, heures en heures de la journée.",
+  "reactions": {
+    "dossier_jete": {
+      "_doc": "Un dossier lancé qui finit par terre : l'habitant libre le plus proche (portee) le voit, attend un peu (attente), va le ramasser, le rapporte à qui l'a lancé et le lui rend en râlant (dans les mains, ou à ses pieds s'il a les mains prises). Il renonce si on le fuit trop longtemps (abandon) et le pose là. Puis il retourne à sa place. Bousculé en route : le dossier tombe, il abandonne.",
+      "portee": 12.0,
+      "attente": 1.0,
+      "sol": 0.25,
+      "vitesse": 1.7,
+      "rendre_a": 1.0,
+      "abandon": 25.0,
+      "visage": "dossier_jete",
+      "replique": "betise_dossier_rendu",
+      "replique_abandon": "betise_dossier_abandon",
+      "relation": "papiers_jetes"
+    },
+    "habitant_bouscule": {
+      "_doc": "Un habitant renversé (en courant, ou par une chaise lancée) tombe, se relève et s'époussette (geste), puis le dit (replique). Il s'en souvient et la rumeur fait le tour du village (data/relations.json, « bouscule »).",
+      "geste": "epousseter",
+      "replique": "betise_bouscule",
+      "apres": 0.4
+    },
+    "chaise_lancee": {
+      "_doc": "Une chaise à roulettes qui heurte quelque chose assez vite (Prop.CHAIR_CRASH) : un habitant tombe ; contre un bureau, ce qui est posé dessus à moins de rayon se renverse (elan vers le haut, pousse dans le sens de la chaise). La secrétaire, si elle est à moins de portee_temoin, soupire (une fois toutes les pause secondes au plus).",
+      "rayon": 1.3,
+      "elan": 1.8,
+      "pousse": 2.2,
+      "temoin": "secretaire",
+      "portee_temoin": 16.0,
+      "apres": 0.7,
+      "pause": 20.0,
+      "visage": "soupir",
+      "replique": "betise_chaise"
+    },
+    "tampon_copain": {
+      "_doc": "Un tampon sur un copain (ou un habitant) : la marque se met sur son front et y reste jusqu'au soir (heure) ; tamponné après, jusqu'au soir suivant. Elle s'efface en douceur (efface).",
+      "sur": "front",
+      "heure": 19.0,
+      "efface": 0.6
+    },
+    "pardon": {
+      "_doc": "Un joueur pousse contre un habitant (pousser secondes ; plus longtemps contre celui à qui l'on peut parler : pousser_parler) : il s'écarte de cote mètres sur le côté libre en le disant (replique), attend que la place soit dégagée (degage mètres autour de sa place, au moins attendre secondes, au plus attendre_max) et y retourne.",
+      "pousser": 0.7,
+      "pousser_parler": 2.5,
+      "cote": 0.7,
+      "vitesse": 1.6,
+      "degage": 0.9,
+      "attendre": 1.2,
+      "attendre_max": 8.0,
+      "replique": "betise_pardon"
+    }
+  }
+}
