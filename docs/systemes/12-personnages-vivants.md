@@ -139,8 +139,8 @@ figé plus de 30 s sans raison.**
 **On n'est jamais coincé par un habitant** (fait, essai du chapitre du 04/12) : qui pousse contre un habitant qui se
 déplace, sans courir, pendant 1,5 s se faufile à côté de lui (`Player._squeeze_past`) ; son corps compte de nouveau dès
 qu'on s'en est écarté. Jamais à côté d'un habitant qui reste à sa place (il n'enferme personne), ni de celui à qui
-l'on peut parler (on venait parler à Brigitte et on entrait dedans). Un habitant revenu à sa place autour de la table du conseil enfermait le joueur. Reste à faire (reporté de #298 à #299, les bêtises en chaîne) :
-qu'il s'écarte lui-même, en le disant (« Pardon ! »), plutôt qu'on passe à travers.
+l'on peut parler (on venait parler à Brigitte et on entrait dedans). Un habitant revenu à sa place autour de la table du conseil enfermait le joueur. Désormais (#299), **il s'écarte lui-même en le disant** (« Pardon ! ») :
+voir « Pardon ! » dans les bêtises en chaîne ci-dessous.
 
 ## Les bêtises en chaîne (#299)
 
@@ -153,6 +153,41 @@ drôle :
 | Un habitant bousculé | Il tombe, se relève, s'époussette ; il s'en souvient (souvenir, rumeur) |
 | Une chaise à roulettes lancée | Elle renverse ce qu'elle touche ; la secrétaire soupire |
 | Un tampon sur un copain | Le tampon reste sur son front jusqu'au soir |
+| On pousse contre un habitant | Il s'écarte en disant « Pardon ! », attend qu'on soit passé, reprend sa place |
+
+### Comment c'est fait (ticket #299)
+
+- **La table** : `data/betises.json`, une réaction par ligne, avec ses réglages (distances, durées, répliques de
+  `data/dialogues.json`, visages de `data/visages.json`, événement de `data/relations.json`). Le nœud « Betises »
+  (`scripts/world/mischief.gd`, classe `Mischief`) les joue ; l'hôte décide, les autres ordinateurs suivent.
+- **Les courses** : quand une réaction fait marcher un habitant (aller ramasser, rendre, s'écarter, revenir), il porte
+  la méta « course » et les horaires (`Schedules`) le laissent ; l'hôte envoie sa position (15 fois par seconde) comme
+  pour un habitant accompagné. Il marche sur la grille des chemins (`NavGrid`, sans les habitants), rangeant son objet
+  d'occupation. Son obstacle le suit (pas de mur invisible à sa place). À la fin, il revient à sa place et à son
+  orientation ; un habitant qui a un emploi du temps le rattrape en marchant (`Schedules.catch_up`).
+- **Un dossier jeté par terre** : une chemise lancée qui s'immobilise au sol (sous 25 cm) ; au bout d'une seconde,
+  l'habitant libre le plus proche (12 m ; ni en conversation, ni accompagné, ni assis, ni dans une cinématique) va le
+  ramasser (il se penche, le dossier pend à sa main, de face), le rapporte à qui l'a lancé, le lui tend en râlant
+  (« C'est à vous, ça ? », visage fâché) et le lui met dans les mains (en haut de sa pile), ou à ses pieds s'il n'est
+  pas à portée. Fui plus de 25 s : il le pose là (« Bon. Je le laisse là, hein. »). Bousculé en route : le dossier
+  tombe, il rentre. Un peu de sympathie en moins (« papiers_jetes », une fois par jour).
+- **Un habitant bousculé** (en courant, ou par une chaise) : relevé, il s'époussette (geste « epousseter », un petit
+  nuage de poussière) et le dit (« Non mais ça va pas ? »). Le souvenir et la rumeur existaient (#124, #132).
+- **Une chaise lancée** (un choc au-delà de `Prop.CHAIR_CRASH`) : dans un habitant, il tombe (le passager, ou le dernier
+  qui l'a poussée, en est tenu pour responsable) ; contre un bureau, ce qui est posé dessus à moins de 1,3 m saute et
+  tombe ; la secrétaire, à moins de 16 m, soupire (visage « soupir », « Mes chaises… »), une fois toutes les 20 s au plus.
+- **Un tampon sur un copain** (ou un habitant) : la marque s'imprime sur son front (`PersonModel.FOREHEAD`, repère de
+  la tête : elle suit ses mouvements) et y reste jusqu'au soir (19 h ; tamponné après 19 h, jusqu'au soir suivant).
+  Elle s'efface en rétrécissant, sans disparaître d'un coup.
+- **« Pardon ! »** : le joueur pousse contre un habitant (il est à moins de 62 cm devant lui et n'avance presque plus)
+  pendant 0,7 s (2,5 s pour celui à qui l'on peut parler : on venait lui parler) : l'habitant s'écarte de 70 cm sur le
+  côté libre, le plus loin du joueur (sinon en reculant de biais), en le disant ; il attend que sa place soit dégagée
+  (au moins 1,2 s, au plus 8 s), puis la reprend. La poussée se mesure à la distance, pas aux contacts du moteur
+  physique : coincé dans l'angle entre la table du conseil et un habitant, la vitesse tombe à zéro et le moteur ne
+  signale plus aucun contact (c'est pourquoi on y restait enfermé). S'il ne peut pas s'écarter, se faufiler reste le
+  dernier recours.
+- Capture de référence `49f-betises` (vitrine des personnages) ; tests d'expérience `tests/test_betises.gd`, un par
+  ligne de la table.
 
 ## Les petites scènes (#332)
 

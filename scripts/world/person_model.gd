@@ -30,7 +30,8 @@ const STAMP_GESTURE := 0.3
 ## bras pour donner, enfoncer une feuille dans une boîte aux lettres, l'élan du lancer.
 const GESTURES := {"pencher": 0.5, "tendre": 0.75, "enfoncer": 0.6, "lancer": 0.4,
 	"lever_main": 3.4, "lever_deux_mains": 3.4, "hausser": 1.6,  ## (ces trois-là : le vote du conseil, #288)
-	"regarder_papier": 1.4}  ## un coup d'œil à son ordre de mission quand il change (ticket #334)
+	"regarder_papier": 1.4,  ## un coup d'œil à son ordre de mission quand il change (ticket #334)
+	"epousseter": 1.4}  ## relevé d'une chute, on s'époussette (les bêtises en chaîne, ticket #299)
 const EMOTES := ["applaudir", "raler", "montrer", "klaxon"]  ## ticket #36
 const EMOTE_TIME := 1.6
 const EXTRA_HEIGHT := 0.45  ## nuage ou onomatopée bien au-dessus de la grosse tête
@@ -69,6 +70,7 @@ var _tumble_angle := PI / 2.0  ## à plat (chute) ou un peu penché (trébucher)
 var emote := ""  ## émote en cours (ticket #36) : applaudir, raler, montrer, klaxon
 var emote_time := 0.0  ## temps restant
 var _emote_extra: Node3D  ## nuage noir ou onomatopée au-dessus de la tête
+var after_tumble := ""  ## le geste qu'il fait une fois relevé de sa chute (« epousseter », ticket #299)
 var sitting := false  ## assis sur une chaise à roulettes : jambes à l'horizontale (ticket #35)
 var stamp_time := 0.0  ## temps restant du geste « tchac » du tampon (ticket #31)
 var gesture := ""  ## geste d'interaction en cours (ticket #252) : pencher, tendre, enfoncer, lancer
@@ -548,6 +550,16 @@ func _apply_gesture(delta: float) -> void:
 				elbows[0].rotation.x = lerpf(elbows[0].rotation.x, -1.25, w)
 			head.rotation.x += 0.32 * w
 			_paper_sheet().visible = w > 0.15 and hold < 2
+		"epousseter":  # relevé, on s'époussette : les mains tapotent le ventre et les cuisses, tête baissée
+			if gesture_time - delta < 0.35 and gesture_time >= 0.35 and is_inside_tree():
+				Feel.burst("poussiere", global_position + Vector3.UP * 0.45)
+			bend = 0.2 * w
+			var pat := sin(gesture_time * 21.0)
+			for i in arms.size():
+				var ph := pat if i == 0 else -pat
+				arms[i].rotation = arms[i].rotation.lerp(Vector3(-0.5 + 0.22 * ph, 0, (0.15 if i == 0 else -0.15)), w)
+				elbows[i].rotation.x = lerpf(elbows[i].rotation.x, -0.95 + 0.3 * ph, w)
+			head.rotation.x += 0.35 * w
 		"lancer":  # on arme (le buste recule et tourne), on lance (le bras fouette), on suit le geste
 			var whip := smoothstep(0.25, 0.5, k)
 			bend = (-0.16 + 0.42 * whip) * w
@@ -617,6 +629,9 @@ func _apply_tumble(delta: float) -> void:
 		tumble_time = -1.0
 		_root.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * SCALE), Vector3.ZERO)
 		head.position = Vector3(0, HEAD_Y, 0)
+		if after_tumble != "":
+			play_gesture(after_tumble)
+			after_tumble = ""
 		return
 	var t := tumble_time
 	var fall := minf(0.3, tumble_duration * 0.3)
@@ -638,6 +653,16 @@ func _apply_tumble(delta: float) -> void:
 ## Repère du corps : à l'échelle de la planche (avant SCALE), tête centrée à HEAD_Y.
 func mark_anchor() -> Node3D:
 	return _body if _body != null else self
+
+
+## Le front (ticket #299) : un coup de tampon sur un personnage s'y imprime et y reste jusqu'au soir. Repère de la
+## tête (`forehead_anchor`), qui suit ses mouvements ; la normale est +z (le personnage regarde vers +z).
+const FOREHEAD := Vector3(0, HEAD_SIZE.y * 0.28, HEAD_SIZE.z / 2.0 + 0.02)
+const FOREHEAD_MARK := 0.62  ## la marque, plus petite sur le front que sur un dossier
+
+
+func forehead_anchor() -> Node3D:
+	return head if head != null else mark_anchor()
 
 
 ## Main droite (bout du bras droit), dans le repère du monde : là où se tient l'outil.

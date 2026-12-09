@@ -3,6 +3,24 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 09/12/2026 · Les bêtises en chaîne (ticket #299)
+
+- Une table en données (`data/betises.json`), jouée par le nouveau nœud « Betises » (`Mischief`) : l'hôte décide,
+  les autres suivent. Jamais de « Game over », toujours une suite drôle.
+- Un dossier jeté par terre : l'habitant libre le plus proche va le ramasser, le rapporte à qui l'a lancé et le lui
+  rend en râlant (« C'est à vous, ça ? »), puis retourne à sa place. Les « courses » des habitants (aller, ramasser,
+  rendre, revenir) passent par la grille des chemins ; les horaires les laissent faire, puis ils rattrapent leur
+  journée.
+- Un habitant bousculé s'époussette une fois relevé (nouveau geste) et le dit ; une chaise lancée renverse un habitant
+  ou la pile d'un bureau, et Monique soupire ; un tampon sur un copain s'imprime sur son front et y reste jusqu'au
+  soir, puis s'efface en douceur.
+- « Pardon ! » (reporté de #298) : poussé, un habitant s'écarte sur le côté libre, attend qu'on soit passé et reprend
+  sa place. Trouvé en écrivant le test : coincé dans l'angle entre un mur et un habitant, le moteur physique ne
+  signale plus aucun contact (vitesse nulle) ; c'est pourquoi on restait enfermé à la table du conseil. La poussée
+  se mesure maintenant à la distance.
+- `tests/test_betises.gd` (8 tests, un par ligne de la table) ; capture `49f-betises`, regardée (le dossier d'abord
+  vu par la tranche, le « VU » trop bas : corrigés).
+
 ## 09/12/2026 · Des habitants occupés (ticket #298)
 
 - Chaque habitant fait quelque chose de ses mains quand il ne marche pas, selon l'heure (`occupations` de

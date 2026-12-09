@@ -145,17 +145,22 @@ func role_of(index: int) -> String:
 
 
 ## Un joueur qui court a renversé le PNJ n° `index` (ticket #30) : il tombe chez tout le monde, panique, puis râle.
+## Relevé, il s'époussette et le dit (les bêtises en chaîne, ticket #299, data/betises.json). `by` : qui l'a renversé,
+## quand ce n'est pas celui qui envoie (une chaise lancée : l'hôte l'envoie pour son passager).
 @rpc("any_peer", "call_local", "reliable")
-func npc_bumped(index: int, direction: Vector3) -> void:
+func npc_bumped(index: int, direction: Vector3, by := 0) -> void:
 	if index < 0 or index >= all_npcs.size():
 		return
 	var npc := all_npcs[index]
 	if npc.is_tumbling():
 		return
 	if multiplayer.is_server() and Relations.current() != null:  # il s'en souviendra (ticket #124)
-		var runner := multiplayer.get_remote_sender_id()
+		var runner := by if by != 0 else multiplayer.get_remote_sender_id()
 		Relations.current().record_npc(runner if runner != 0 else multiplayer.get_unique_id(), index, "bouscule")
 	npc.tumble(direction, Bump.DOWN_TIME, true)
+	npc.after_tumble = str(Mischief.value("habitant_bouscule", "geste", ""))
+	if multiplayer.is_server() and Mischief.current() != null:
+		Mischief.current().npc_bumped(index)
 	Feel.burst("poussiere", npc.global_position + Vector3.UP * 0.1)  # le choc (ticket #252)
 	Audio.play("bousculer", npc.global_position)
 	Feel.burst("etincelles", npc.global_position + Vector3.UP * 0.9)
@@ -310,10 +315,14 @@ func npc(role: String, pos: Vector3, rot_y: float, body: Color, hair := Color("5
 	p.rotation.y = rot_y
 	add_child(p)
 	all_npcs.append(p)
+	var obstacle: Node3D
 	if not extra.get("marche", false):  # un habitant qui se déplace (ticket #129) n'a pas d'obstacle fixe
-		_solid(Vector3(0.45, PersonModel.HEIGHT, 0.45), pos + Vector3(0, PersonModel.HEIGHT / 2.0, 0)).add_to_group("obstacle_pnj")
+		obstacle = _solid(Vector3(0.45, PersonModel.HEIGHT, 0.45), pos + Vector3(0, PersonModel.HEIGHT / 2.0, 0))
+		obstacle.add_to_group("obstacle_pnj")
+		p.set_meta("obstacle", obstacle)  # (il le suit quand il s'écarte ou va ramasser un dossier, ticket #299)
 	else:
-		_walker_body(p)
+		obstacle = _walker_body(p)
+	obstacle.set_meta("pnj", all_npcs.size() - 1)  # qui on pousse, qui la chaise renverse (ticket #299)
 	if role != "":
 		npcs[role] = p
 	return p
@@ -322,7 +331,7 @@ func npc(role: String, pos: Vector3, rot_y: float, body: Color, hair := Color("5
 ## Un habitant qui marche a un corps qui le suit : on le bouscule, on ne le traverse plus (le joueur entrait dans
 ## M. Calculo et ne pouvait plus lui donner le projet, film du joueur virtuel du 03/12). La grille des chemins
 ## (NavGrid, recalculée toutes les 10 s) le compte là où il se tient ; le plan du carnet, non.
-func _walker_body(p: PersonModel) -> void:
+func _walker_body(p: PersonModel) -> AnimatableBody3D:
 	var body := AnimatableBody3D.new()
 	body.name = "Corps"
 	body.sync_to_physics = false  # (il suit son habitant, déplacé par les horaires)
@@ -335,6 +344,7 @@ func _walker_body(p: PersonModel) -> void:
 	col.position.y = PersonModel.HEIGHT / 2.0
 	body.add_child(col)
 	p.add_child(body)
+	return body
 
 
 

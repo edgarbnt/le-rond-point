@@ -12,6 +12,8 @@ extends Node3D
 ##              fâché avec le joueur.
 ##   occupations  cinq habitants occupés (#298) : Gérard balaie, Monique arrose, Calculo mesure, Sylvie charge un sac,
 ##              Bernard tape au marteau.
+##   betises    les bêtises en chaîne (#299) : Calculo rend un dossier jeté en râlant, Gérard s'époussette après sa
+##              chute, Kévin a un tampon « VU » sur le front, Monique soupire (une chaise lancée).
 ## Avec `--screenshot=chemin.png` : capture puis quitte.
 
 const ANIM_FRAMES := 24
@@ -52,6 +54,7 @@ func _ready() -> void:
 		"demarches": _gaits()
 		"reactions": _reactions()
 		"occupations": _occupations()
+		"betises": _mischief()
 		_: _group()
 
 
@@ -188,6 +191,30 @@ func _occupations() -> void:
 	_look(Vector3(0.0, 1.6, 6.4), Vector3(0, 0.6, 0))
 
 
+func _mischief() -> void:
+	var cast := [["calculo", "rendre"], ["gerard", "epousseter"], ["kevin", "tampon"], ["monique", "soupir"]]
+	for i in cast.size():
+		var m := PersonModel.new()
+		m.set_meta("habitant", cast[i][0])
+		m.position = Vector3((i - 1.5) * 1.2, 0, absf(i - 1.5) * -0.2)
+		m.rotation.y = (i - 1.5) * -0.2
+		add_child(m)
+		m.set_process(false)
+		var extra: Node3D = null
+		match cast[i][1]:
+			"rendre":  # il tend le dossier ramassé par terre, fâché
+				extra = PropModels.build("chemise", "rouge")
+				add_child(extra)
+			"tampon":  # « VU » sur le front, jusqu'au soir
+				var mark := StampMark.make("VU", Color("c8372d"), 0.15)
+				m.forehead_anchor().add_child(mark)
+				mark.transform = Transform3D(StampMark.basis_on(Vector3.BACK), PersonModel.FOREHEAD + Vector3.BACK * 0.004)
+				mark.scale = Vector3.ONE * PersonModel.FOREHEAD_MARK
+		_actors.append([m, "betise", m.position, cast[i][1], extra])
+	_camera.fov = 32.0
+	_look(Vector3(0.0, 1.45, 6.0), Vector3(0, 0.75, 0))
+
+
 ## Une image du mouvement de chacun (t : secondes depuis le début ; la capture se fait à ACT_FRAMES).
 func _act(a: Array, t: float, dt: float) -> void:
 	var m: PersonModel = a[0]
@@ -227,6 +254,27 @@ func _act(a: Array, t: float, dt: float) -> void:
 				m.occupation.offset = float(a[3]) - m.occupation.time - ACT_FRAMES / 60.0
 			m.animate_walk(0.0, 0.0)
 			m._process(dt)
+			return
+		"betise":  # la réaction commence au début ; la capture tombe à son instant parlant
+			if t == 0.0:
+				match str(a[3]):
+					"rendre":
+						m.face_react("dossier_jete")
+						m.hold = 1
+						m.play_gesture("tendre")
+						m.gesture_time = -0.3  # (la capture tombe bras tendu)
+					"epousseter":
+						m.face_react("bouscule")
+						m.play_gesture("epousseter")
+					"tampon":
+						m.face_react("tamponne")
+						for k in 40:
+							m._process(dt)
+					"soupir":
+						m.face_react("soupir")
+			m._process(dt)
+			if a[4] is Node3D:
+				(a[4] as Node3D).global_transform = Prop.npc_hand_transform(m)
 			return
 		"reagir":  # l'événement arrive au début, le visage a eu le temps d'en arriver au moment parlant
 			if t == 0.0:

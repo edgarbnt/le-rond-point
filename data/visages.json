@@ -4,6 +4,8 @@
     "bouscule": {"suite": [["panique", 0.7], ["fache", 2.2]], "priorite": 3},
     "tamponne": {"suite": [["etonne", 0.4], ["fache", 2.0]], "priorite": 3},
     "dossier_jete": {"suite": [["etonne", 0.35], ["fache", 2.2]], "priorite": 2},
+    "soupir": {"suite": [["ennuye", 2.4]], "priorite": 2},
+    "papiers_jetes": {"suite": [["mefiant", 2.0]], "priorite": 1},
     "envoye_bouler": {"suite": [["fache", 2.5]], "priorite": 2},
     "promesse_non_tenue": {"suite": [["mefiant", 0.8], ["fache", 2.0]], "priorite": 2},
     "plante_la": {"suite": [["etonne", 0.5], ["mefiant", 1.8]], "priorite": 2},

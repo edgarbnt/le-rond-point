@@ -233,6 +233,9 @@ const SQUEEZE_TALK_TIME := 3.75
 const SQUEEZE_CLEAR := 0.75  ## à cette distance (à plat) de l'habitant, son corps compte de nouveau
 var _squeeze_push := {}  ## corps d'habitant -> temps passé à pousser contre lui
 var _squeezing: Array[Node3D] = []
+var _make_way_push := {}  ## n° d'habitant -> temps passé à pousser contre lui, avant qu'il s'écarte (ticket #299)
+const MAKE_WAY_AGAIN := 2.5  ## (s) s'il n'a pas pu s'écarter, on redemande au bout de ce temps
+const MAKE_WAY_REACH := 0.62  ## (m) à cette distance (à plat), on est contre lui
 
 
 ## L'habitant à qui la liste des actions propose de parler (ou null).
@@ -262,12 +265,37 @@ func _squeeze_past(want: Vector3, delta: float) -> void:
 				pushed[b] = float(_squeeze_push.get(b, 0.0)) + delta
 	_squeeze_push = pushed
 	var talk := _talk_target()
+	_ask_make_way(want, talk, delta)
 	for b: Node3D in pushed:
 		if float(pushed[b]) >= (SQUEEZE_TALK_TIME if b.get_parent() == talk else SQUEEZE_TIME):
 			add_collision_exception_with(b)
 			_squeezing.append(b)
 			_squeeze_push.erase(b)
 			Log.info("joueurs", "Le joueur %d se faufile à côté d'un habitant" % peer_id)
+
+
+## « Pardon ! » (ticket #299) : on pousse contre un habitant (il est juste devant soi, on avance à peine) ; au bout
+## d'un moment, on lui demande de s'écarter. Par la distance et non par les contacts du moteur physique : coincé dans
+## un angle entre la table du conseil et un habitant, la vitesse tombe à zéro et le moteur ne signale plus de contact.
+func _ask_make_way(want: Vector3, talk: Node, delta: float) -> void:
+	var village := get_tree().get_first_node_in_group("village") as Village
+	var asking := {}
+	var flat := Vector3(velocity.x, 0, velocity.z)
+	if village != null and want.length() > 0.1 and flat.length() < want.length() * 0.5 and Mischief.current() != null:
+		var dir := Vector3(want.x, 0, want.z).normalized()
+		for i in village.all_npcs.size():
+			var npc := village.all_npcs[i]
+			var to := Vector3(npc.global_position.x - global_position.x, 0, npc.global_position.z - global_position.z)
+			if to.length() > MAKE_WAY_REACH or absf(npc.global_position.y - global_position.y) > 0.8:
+				continue
+			if to.length() > 0.01 and dir.dot(to.normalized()) < 0.5:
+				continue
+			asking[i] = float(_make_way_push.get(i, 0.0)) + delta
+			var wait := float(Mischief.value("pardon", "pousser_parler" if npc == talk else "pousser", 0.7))
+			if float(asking[i]) >= wait:
+				Mischief.current().request_make_way(i, want)
+				asking[i] = -MAKE_WAY_AGAIN  # (on redemande plus tard s'il n'a pas pu)
+	_make_way_push = asking
 
 
 ## Renverse ce joueur (c'est lui qui tombe, sur son ordinateur : il fait autorité sur son personnage). On trébuche.
@@ -501,11 +529,12 @@ func apply_look(m: Dictionary) -> void:
 	var old := model
 	model = fresh
 	add_child(fresh)
-	for mark in old.mark_anchor().get_children():  # les marques de tampon suivent le nouveau corps
-		if mark is StampMark:
-			var t: Transform3D = (mark as Node3D).transform
-			mark.reparent(fresh.mark_anchor(), false)
-			(mark as Node3D).transform = t
+	for pair: Array in [[old.mark_anchor(), fresh.mark_anchor()], [old.forehead_anchor(), fresh.forehead_anchor()]]:
+		for mark in (pair[0] as Node).get_children():  # les marques de tampon suivent le nouveau corps (et le front)
+			if mark is StampMark:
+				var t: Transform3D = (mark as Node3D).transform
+				mark.reparent(pair[1], false)
+				(mark as Node3D).transform = t
 	old.queue_free()
 
 

@@ -211,6 +211,11 @@ static func hold(npc: Node3D, who: Node3D) -> void:
 
 
 ## La conversation finit : il reprend sa journée.
+## Il a quitté sa journée un moment (une course, ticket #299) : il la rejoint en marchant, sans saut.
+static func catch_up(npc: Node3D) -> void:
+	_late[npc] = true
+
+
 static func release(npc: Node3D) -> void:
 	if held.erase(npc):
 		_late[npc] = true
@@ -253,7 +258,7 @@ func _process(delta: float) -> void:
 			continue
 		var h := Residents.by_id(str(npc.get_meta("habitant", "")))
 		if not h.is_empty():  # ce qu'il fait de ses mains (ticket #298) ; accompagné, il range son objet
-			npc.occupation.wanted = "" if escorts.has(h["id"]) else Occupations.for_hour(h, weekday, state.hour)
+			npc.occupation.wanted = "" if escorts.has(h["id"]) or npc.has_meta("course") else Occupations.for_hour(h, weekday, state.hour)
 			npc.occupation.paused = held.has(npc)
 			npc.occupation.offset = float(hash(h["id"]) % 997) / 31.0
 		if not h.is_empty() and escorts.has(h["id"]) and not npc.is_tumbling():  # accompagné : il suit (ticket #205)
@@ -266,7 +271,7 @@ func _process(delta: float) -> void:
 			_phase[npc] = float(_phase.get(npc, 0.0)) + em * 4.0
 			npc.animate_walk(_phase[npc], 1.0 if e["marche"] else 0.0)
 			continue
-		if npc.is_tumbling():
+		if npc.is_tumbling() or npc.has_meta("course"):  # (une course des bêtises en chaîne le mène, ticket #299)
 			continue
 		if held.has(npc) and _face_talker(npc, delta):
 			continue
