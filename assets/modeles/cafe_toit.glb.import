@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://b4qcfvb83d4s"
-path="res://.godot/imported/cafe_toit.glb-c4c0e571a9ced0be3685576cf99db524.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/cafe_toit.glb"
-dest_files=["res://.godot/imported/cafe_toit.glb-c4c0e571a9ced0be3685576cf99db524.scn"]
 
 [params]
 

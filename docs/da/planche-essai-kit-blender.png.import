@@ -3,15 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0haib73f4lna"
-path="res://.godot/imported/planche-essai-kit-blender.png-8d8b5d8321e55557ef537697efcef929.ctex"
-metadata={
-"vram_texture": false
-}
+valid=false
 
 [deps]
 
 source_file="res://docs/da/planche-essai-kit-blender.png"
-dest_files=["res://.godot/imported/planche-essai-kit-blender.png-8d8b5d8321e55557ef537697efcef929.ctex"]
 
 [params]
 

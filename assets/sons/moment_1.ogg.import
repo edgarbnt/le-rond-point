@@ -3,12 +3,11 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://dsuu6k3wrkc75"
-path="res://.godot/imported/moment_1.ogg-f05aa79677ac3862d87ab51d300bed14.oggvorbisstr"
+valid=false
 
 [deps]
 
 source_file="res://assets/sons/moment_1.ogg"
-dest_files=["res://.godot/imported/moment_1.ogg-f05aa79677ac3862d87ab51d300bed14.oggvorbisstr"]
 
 [params]
 

@@ -3,12 +3,11 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://bmgjg34rcnblu"
-path="res://.godot/imported/carnet_0.ogg-d341163ca5920156b898f544bd772213.oggvorbisstr"
+valid=false
 
 [deps]
 
 source_file="res://assets/sons/carnet_0.ogg"
-dest_files=["res://.godot/imported/carnet_0.ogg-d341163ca5920156b898f544bd772213.oggvorbisstr"]
 
 [params]
 

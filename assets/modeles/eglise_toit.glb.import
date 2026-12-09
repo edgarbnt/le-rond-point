@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://ctp2c5o30cc7q"
-path="res://.godot/imported/eglise_toit.glb-d666d080c5b7e52665941097656167b1.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/eglise_toit.glb"
-dest_files=["res://.godot/imported/eglise_toit.glb-d666d080c5b7e52665941097656167b1.scn"]
 
 [params]
 

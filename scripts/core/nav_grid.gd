@@ -21,6 +21,9 @@ static var _shared: NavGrid
 static var _shared_root: Node
 static var _built_at := 0
 const REFRESH := 10.0
+## Les obstacles qui ne sont pas des corps (les voitures du carrefour : elles poussent le joueur hors de leur emprise) :
+## nœuds du groupe, avec `nav_footprints() -> [[Transform3D, taille], …]` ; comptés comme les habitants.
+const GROUP_MOBILE := "obstacle_mobile"
 
 
 ## La grille du village, partagée (joueur virtuel, carte du carnet, épingle) ; recalculée toutes les REFRESH secondes
@@ -45,7 +48,7 @@ func plan_image(ink: Color) -> Image:
 
 
 ## La grille d'un nœud (le village) : tous ses StaticBody3D (boîtes ; cylindres, capsules et sphères comptés en carré).
-## `people` faux : sans les habitants (obstacle_pnj), pour le plan de la carte du carnet.
+## `people` faux : sans les habitants (obstacle_pnj) ni les obstacles mobiles (GROUP_MOBILE), pour le plan de la carte.
 static func build(root: Node, people := true) -> NavGrid:
 	var nav := NavGrid.new()
 	nav.size = int(ceil(HALF * 2.0 / CELL))
@@ -64,6 +67,11 @@ static func build(root: Node, people := true) -> NavGrid:
 			var size := _footprint(cs.shape)
 			if size != Vector3.ZERO:
 				count += nav._block(cs.global_transform, size)
+	if people and root.is_inside_tree():
+		for n in root.get_tree().get_nodes_in_group(GROUP_MOBILE):
+			if n.has_method("nav_footprints"):
+				for fp: Array in n.call("nav_footprints"):
+					count += nav._block(fp[0], fp[1])
 	Log.info("chemins", "Grille des chemins : %d × %d cases, %d obstacles" % [nav.size, nav.size, count])
 	return nav
 

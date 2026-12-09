@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://djrjg8qrbv0w7"
-path="res://.godot/imported/boulangerie_toit.glb-6798a81268a0a865e73d87e3c373bb53.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/boulangerie_toit.glb"
-dest_files=["res://.godot/imported/boulangerie_toit.glb-6798a81268a0a865e73d87e3c373bb53.scn"]
 
 [params]
 

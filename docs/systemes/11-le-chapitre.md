@@ -188,6 +188,9 @@ règles :
 - **Reproductible** : la graine (`GRAINE=7`, 1 par défaut) est écrite dans le rapport ;
   `PROFIL=distrait GRAINE=7 tools/godot.sh essai-chapitre` rejoue la même partie (le hasard du jeu et celui du
   joueur virtuel en viennent tous les deux).
+- **Ce qui bouche sans être un corps** compte dans sa grille des chemins : les voitures arrêtées du carrefour poussent
+  le joueur hors de leur emprise ; elles sont dans le groupe `obstacle_mobile` (`nav_footprints`), comme les
+  habitants immobiles (et, comme eux, absentes du plan de la carte).
 - Chaque scène se joue jusqu'au bout (adoptée et rejetée pour le conseil).
 - Moments par rôle : à 1, 2, 3 et 4 joueurs, chaque joueur a au moins un moment par étape (d'après ses rôles), chaque
   moment est faisable par lui seul ; une étape qui passe range sa quête de moments sans bloquer.

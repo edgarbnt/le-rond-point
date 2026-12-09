@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bto6bhl5qhgps"
-path="res://.godot/imported/charge_panneau.glb-ad35b96f29822288a85fd1065618a542.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/charge_panneau.glb"
-dest_files=["res://.godot/imported/charge_panneau.glb-ad35b96f29822288a85fd1065618a542.scn"]
 
 [params]
 

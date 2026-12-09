@@ -3,12 +3,11 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://r8a2yhcyga50"
-path="res://.godot/imported/papier_2.ogg-4176f46cad9544e22d42fa4f8a5e83aa.oggvorbisstr"
+valid=false
 
 [deps]
 
 source_file="res://assets/sons/papier_2.ogg"
-dest_files=["res://.godot/imported/papier_2.ogg-4176f46cad9544e22d42fa4f8a5e83aa.oggvorbisstr"]
 
 [params]
 

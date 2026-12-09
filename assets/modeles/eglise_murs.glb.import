@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dus0fnb6io4hm"
-path="res://.godot/imported/eglise_murs.glb-2ed2e8d85d951771cacaeecc11464814.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/eglise_murs.glb"
-dest_files=["res://.godot/imported/eglise_murs.glb-2ed2e8d85d951771cacaeecc11464814.scn"]
 
 [params]
 

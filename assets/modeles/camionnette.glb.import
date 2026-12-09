@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://yr3j3qpdub40"
-path="res://.godot/imported/camionnette.glb-9ac7460c6c0d064fbb12181afd434e86.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/camionnette.glb"
-dest_files=["res://.godot/imported/camionnette.glb-9ac7460c6c0d064fbb12181afd434e86.scn"]
 
 [params]
 

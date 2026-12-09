@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bjg38ief5q3ly"
-path="res://.godot/imported/tronc_scie.glb-3881cc5c903d081a109ee07760ef9d36.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/tronc_scie.glb"
-dest_files=["res://.godot/imported/tronc_scie.glb-3881cc5c903d081a109ee07760ef9d36.scn"]
 
 [params]
 

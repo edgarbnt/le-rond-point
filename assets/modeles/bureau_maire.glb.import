@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://j1ic33bjxmja"
-path="res://.godot/imported/bureau_maire.glb-01754f548421f7cff4408299eb22bc99.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/bureau_maire.glb"
-dest_files=["res://.godot/imported/bureau_maire.glb-01754f548421f7cff4408299eb22bc99.scn"]
 
 [params]
 

@@ -3,15 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dt4v8ibbdf45w"
-path="res://.godot/imported/04-silhouettes.png-1a5a42aec0c0460ada9775f75d381b35.ctex"
-metadata={
-"vram_texture": false
-}
+valid=false
 
 [deps]
 
 source_file="res://docs/da/planches/04-silhouettes.png"
-dest_files=["res://.godot/imported/04-silhouettes.png-1a5a42aec0c0460ada9775f75d381b35.ctex"]
 
 [params]
 

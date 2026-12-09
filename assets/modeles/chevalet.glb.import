@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dgsixb8wuoypb"
-path="res://.godot/imported/chevalet.glb-4ab8793a6fa962e09279f944aa6dc64c.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/chevalet.glb"
-dest_files=["res://.godot/imported/chevalet.glb-4ab8793a6fa962e09279f944aa6dc64c.scn"]
 
 [params]
 

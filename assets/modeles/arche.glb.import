@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://fahc4odl4ubn"
-path="res://.godot/imported/arche.glb-faef46974714b2e1472d9f55ab762f34.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/arche.glb"
-dest_files=["res://.godot/imported/arche.glb-faef46974714b2e1472d9f55ab762f34.scn"]
 
 [params]
 

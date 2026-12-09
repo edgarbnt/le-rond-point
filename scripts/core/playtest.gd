@@ -322,7 +322,9 @@ func _note_stuck() -> void:
 		return
 	_wedged_count = 0
 	var want := Vector3(_route[0].x - here.x, 0, _route[0].z - here.z).normalized() if not _route.is_empty() else Vector3.FORWARD
-	var dir := escape_direction(func(d: Vector3) -> bool: return not player.test_move(player.global_transform, d * 0.6), want)
+	# (libre pour la physique, et pour la grille : les voitures arrêtées ne sont pas des corps, CI du 09/12)
+	var dir := escape_direction(func(d: Vector3) -> bool: return not player.test_move(player.global_transform, d * 0.6) \
+			and (_nav == null or _nav.is_free(here + d * 0.6)), want)
 	if dir == Vector3.ZERO:
 		return
 	_escape_dir = dir

@@ -3,12 +3,11 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://dli7iiblaf0iu"
-path="res://.godot/imported/cloche_1.ogg-4697ef34c5612403a1a1c964043884c6.oggvorbisstr"
+valid=false
 
 [deps]
 
 source_file="res://assets/sons/cloche_1.ogg"
-dest_files=["res://.godot/imported/cloche_1.ogg-4697ef34c5612403a1a1c964043884c6.oggvorbisstr"]
 
 [params]
 

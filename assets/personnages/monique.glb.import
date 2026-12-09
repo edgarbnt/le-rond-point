@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://caw64mihsprxi"
-path="res://.godot/imported/monique.glb-82b0898f3f484b061189e459dc84811c.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/personnages/monique.glb"
-dest_files=["res://.godot/imported/monique.glb-82b0898f3f484b061189e459dc84811c.scn"]
 
 [params]
 

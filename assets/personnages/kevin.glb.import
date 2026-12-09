@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://b7tlaea7hsacb"
-path="res://.godot/imported/kevin.glb-3263b2bc4b2a256978f8b3fe9afb7eb7.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/personnages/kevin.glb"
-dest_files=["res://.godot/imported/kevin.glb-3263b2bc4b2a256978f8b3fe9afb7eb7.scn"]
 
 [params]
 

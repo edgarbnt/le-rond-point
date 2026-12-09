@@ -3,15 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dgo7qkcmaowlu"
-path="res://.godot/imported/hud-bg.jpg-d0084b1b6c1edeaf4a10b555fc1cebd9.ctex"
-metadata={
-"vram_texture": false
-}
+valid=false
 
 [deps]
 
 source_file="res://prototypes/web/da/hud-bg.jpg"
-dest_files=["res://.godot/imported/hud-bg.jpg-d0084b1b6c1edeaf4a10b555fc1cebd9.ctex"]
 
 [params]
 

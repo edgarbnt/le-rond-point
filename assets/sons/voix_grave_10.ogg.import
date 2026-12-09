@@ -3,12 +3,11 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://cjap8dhatfkrf"
-path="res://.godot/imported/voix_grave_10.ogg-47e043622a2779f85a18dd9086eb7c05.oggvorbisstr"
+valid=false
 
 [deps]
 
 source_file="res://assets/sons/voix_grave_10.ogg"
-dest_files=["res://.godot/imported/voix_grave_10.ogg-47e043622a2779f85a18dd9086eb7c05.oggvorbisstr"]
 
 [params]
 

@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bj4vwk3uq5nkl"
-path="res://.godot/imported/outil_tracts.glb-534f54223dd421a307735abeac800625.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/outil_tracts.glb"
-dest_files=["res://.godot/imported/outil_tracts.glb-534f54223dd421a307735abeac800625.scn"]
 
 [params]
 

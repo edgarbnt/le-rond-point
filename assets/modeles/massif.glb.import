@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dady2uygi3qck"
-path="res://.godot/imported/massif.glb-f5a65a3537f1c5082501eb21f6c04f54.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/massif.glb"
-dest_files=["res://.godot/imported/massif.glb-f5a65a3537f1c5082501eb21f6c04f54.scn"]
 
 [params]
 

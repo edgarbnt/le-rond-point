@@ -3,6 +3,7 @@ extends RefCounted
 
 const NavScript := preload("res://scripts/core/nav_grid.gd")
 const VillageScript := preload("res://scripts/world/village.gd")
+const TrafficScript := preload("res://scripts/world/crossroads_traffic.gd")
 
 var tree: SceneTree
 
@@ -115,3 +116,34 @@ func test_aucun_recoin_de_la_mairie_n_est_coupe_de_l_entree() -> String:
 		x += NavScript.CELL
 	v.free()
 	return "" if cut.is_empty() else "%d case(s) libres sans chemin depuis l'entrée : %s" % [cut.size(), ", ".join(cut.slice(0, 6))]
+
+
+## Les voitures arrêtées du carrefour ne sont pas des corps (elles poussent le joueur hors de leur emprise) : la grille
+## les compte quand même, avec la marge de la poussée ; pas le plan de la carte. La file de 8 h était un mur que le
+## joueur virtuel ne voyait pas (160 s à pousser contre une voiture, CI du 09/12).
+func test_les_voitures_arretees_bouchent_le_chemin() -> String:
+	var root := Node3D.new()
+	tree.root.add_child(root)
+	var traffic: CrossroadsTraffic = TrafficScript.new()
+	tree.root.add_child(traffic)
+	var car: Node3D = traffic.cars[0]
+	car.position = Vector3(6.1, 0, -6.0)
+	car.rotation.y = 0.0
+	car.visible = true
+	var with_cars: NavGrid = NavScript.build(root)
+	var plan: NavGrid = NavScript.build(root, false)
+	var msg := ""
+	var edge := Vector3(6.1 + TrafficScript.CAR_HALF.x + 0.2, 0, -6.0 + TrafficScript.CAR_HALF.y)  # dans la zone poussée
+	for at: Vector3 in [car.position, edge]:
+		if msg == "" and with_cars.is_free(at):
+			msg = "la voiture ne bouche pas (%.2f ; %.2f)" % [at.x, at.z]
+		if msg == "" and not plan.is_free(at):
+			msg = "le plan de la carte dessine la voiture"
+	if msg == "" and not with_cars.is_free(Vector3(6.1, 0, -9.0)):
+		msg = "la grille bouche plus loin que la voiture"
+	car.visible = false
+	if msg == "" and not NavScript.build(root).is_free(car.position):
+		msg = "une voiture cachée bouche encore"
+	traffic.free()
+	root.free()
+	return msg

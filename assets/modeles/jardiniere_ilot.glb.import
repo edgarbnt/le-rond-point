@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://ddn55r5sjfpij"
-path="res://.godot/imported/jardiniere_ilot.glb-d2d3b6504d25e5ce5a5b2a453e3a3c75.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/jardiniere_ilot.glb"
-dest_files=["res://.godot/imported/jardiniere_ilot.glb-d2d3b6504d25e5ce5a5b2a453e3a3c75.scn"]
 
 [params]
 

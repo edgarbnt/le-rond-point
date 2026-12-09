@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://063vv1ao2ijs"
-path="res://.godot/imported/rampe_planches.glb-5a132163f52dcbfe05a56da14555e2bc.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/rampe_planches.glb"
-dest_files=["res://.godot/imported/rampe_planches.glb-5a132163f52dcbfe05a56da14555e2bc.scn"]
 
 [params]
 

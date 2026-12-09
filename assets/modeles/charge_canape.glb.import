@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://mgrlnqq32324"
-path="res://.godot/imported/charge_canape.glb-99f1414e10df78511654d10fb55691e6.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/charge_canape.glb"
-dest_files=["res://.godot/imported/charge_canape.glb-99f1414e10df78511654d10fb55691e6.scn"]
 
 [params]
 

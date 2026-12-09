@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://clulrc5rhq4er"
-path="res://.godot/imported/mairie_toit.glb-2fc9866565d66c2594f9731f40008ec7.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/mairie_toit.glb"
-dest_files=["res://.godot/imported/mairie_toit.glb-2fc9866565d66c2594f9731f40008ec7.scn"]
 
 [params]
 

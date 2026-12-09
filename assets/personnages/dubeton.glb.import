@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c5o8j88xtwnbo"
-path="res://.godot/imported/dubeton.glb-0949129f62ab045b2bcade3918714acc.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/personnages/dubeton.glb"
-dest_files=["res://.godot/imported/dubeton.glb-0949129f62ab045b2bcade3918714acc.scn"]
 
 [params]
 

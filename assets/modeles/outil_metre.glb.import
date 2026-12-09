@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c1cr2me4hivbn"
-path="res://.godot/imported/outil_metre.glb-cada6463dd6f268cbfeb06847dafbbec.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/outil_metre.glb"
-dest_files=["res://.godot/imported/outil_metre.glb-cada6463dd6f268cbfeb06847dafbbec.scn"]
 
 [params]
 

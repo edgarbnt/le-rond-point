@@ -3,12 +3,11 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://c4a66hh7jmm8p"
-path="res://.godot/imported/ailes_2.ogg-2a5e33f4ef7e18d31de3492c43b077b1.oggvorbisstr"
+valid=false
 
 [deps]
 
 source_file="res://assets/sons/ailes_2.ogg"
-dest_files=["res://.godot/imported/ailes_2.ogg-2a5e33f4ef7e18d31de3492c43b077b1.oggvorbisstr"]
 
 [params]
 

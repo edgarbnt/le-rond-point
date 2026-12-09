@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cv7cj85u02ih7"
-path="res://.godot/imported/charge_armoire.glb-8818aa688fb7cedbc393027950ffff7a.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/charge_armoire.glb"
-dest_files=["res://.godot/imported/charge_armoire.glb-8818aa688fb7cedbc393027950ffff7a.scn"]
 
 [params]
 

@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cim7oc4gtkdbp"
-path="res://.godot/imported/velo.glb-13cde4ed139cfa80701e2f088d20e509.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/velo.glb"
-dest_files=["res://.godot/imported/velo.glb-13cde4ed139cfa80701e2f088d20e509.scn"]
 
 [params]
 

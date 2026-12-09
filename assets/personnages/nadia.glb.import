@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://b256pewjerxr"
-path="res://.godot/imported/nadia.glb-0dcba8fa2743c44bd6e51cd17aef7714.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/personnages/nadia.glb"
-dest_files=["res://.godot/imported/nadia.glb-0dcba8fa2743c44bd6e51cd17aef7714.scn"]
 
 [params]
 

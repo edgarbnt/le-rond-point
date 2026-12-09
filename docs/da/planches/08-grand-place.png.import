@@ -3,15 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://croi60w7n4lma"
-path="res://.godot/imported/08-grand-place.png-e2571e0293767cead2f3d60166b2718e.ctex"
-metadata={
-"vram_texture": false
-}
+valid=false
 
 [deps]
 
 source_file="res://docs/da/planches/08-grand-place.png"
-dest_files=["res://.godot/imported/08-grand-place.png-e2571e0293767cead2f3d60166b2718e.ctex"]
 
 [params]
 

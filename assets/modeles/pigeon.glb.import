@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://gbcqi82txkqj"
-path="res://.godot/imported/pigeon.glb-25f57b7ab9e365e69f73715ef301f17a.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/pigeon.glb"
-dest_files=["res://.godot/imported/pigeon.glb-25f57b7ab9e365e69f73715ef301f17a.scn"]
 
 [params]
 

@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://ywwokkh4xdry"
-path="res://.godot/imported/enclos.glb-17a98073c599df5c3603ba42da25197f.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/enclos.glb"
-dest_files=["res://.godot/imported/enclos.glb-17a98073c599df5c3603ba42da25197f.scn"]
 
 [params]
 

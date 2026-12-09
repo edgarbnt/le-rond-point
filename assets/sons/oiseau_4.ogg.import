@@ -3,12 +3,11 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://r4tfl5c4rae1"
-path="res://.godot/imported/oiseau_4.ogg-23d0b47ff170d71ab468dcc6dd9bf05e.oggvorbisstr"
+valid=false
 
 [deps]
 
 source_file="res://assets/sons/oiseau_4.ogg"
-dest_files=["res://.godot/imported/oiseau_4.ogg-23d0b47ff170d71ab468dcc6dd9bf05e.oggvorbisstr"]
 
 [params]
 

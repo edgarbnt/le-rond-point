@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bmuveie8kk71i"
-path="res://.godot/imported/pot_fleurs.glb-2b598e97e0d39b89aadd0da78dab1502.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/pot_fleurs.glb"
-dest_files=["res://.godot/imported/pot_fleurs.glb-2b598e97e0d39b89aadd0da78dab1502.scn"]
 
 [params]
 

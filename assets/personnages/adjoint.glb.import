@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://b03m58frjvou5"
-path="res://.godot/imported/adjoint.glb-6cb96d4b4d8728c0fd74e8cdf31b1199.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/personnages/adjoint.glb"
-dest_files=["res://.godot/imported/adjoint.glb-6cb96d4b4d8728c0fd74e8cdf31b1199.scn"]
 
 [params]
 

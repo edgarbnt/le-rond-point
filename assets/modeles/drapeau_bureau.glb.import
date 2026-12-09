@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://ch2m5jla0manp"
-path="res://.godot/imported/drapeau_bureau.glb-d36abe4650ebe6daf75b238485b47ff5.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/drapeau_bureau.glb"
-dest_files=["res://.godot/imported/drapeau_bureau.glb-d36abe4650ebe6daf75b238485b47ff5.scn"]
 
 [params]
 

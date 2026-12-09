@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cb5gbf5v2hfy8"
-path="res://.godot/imported/bureau_ordinateur.glb-81f8459b3d2244166b95d18d945d9148.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/bureau_ordinateur.glb"
-dest_files=["res://.godot/imported/bureau_ordinateur.glb-81f8459b3d2244166b95d18d945d9148.scn"]
 
 [params]
 

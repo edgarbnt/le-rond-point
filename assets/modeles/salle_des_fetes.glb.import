@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cv7fiolfdr4vd"
-path="res://.godot/imported/salle_des_fetes.glb-83ec699ba5ebe129f7b96871cf602eb0.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/salle_des_fetes.glb"
-dest_files=["res://.godot/imported/salle_des_fetes.glb-83ec699ba5ebe129f7b96871cf602eb0.scn"]
 
 [params]
 

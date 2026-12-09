@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cxac57jxbqejb"
-path="res://.godot/imported/haie_taillee.glb-106cbe74ed7d6394ffc9ca4564ea4932.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/haie_taillee.glb"
-dest_files=["res://.godot/imported/haie_taillee.glb-106cbe74ed7d6394ffc9ca4564ea4932.scn"]
 
 [params]
 

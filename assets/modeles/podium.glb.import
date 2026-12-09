@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://7ux343j6jctt"
-path="res://.godot/imported/podium.glb-d62f25bcc6b6e5a923742e94adc1c665.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/podium.glb"
-dest_files=["res://.godot/imported/podium.glb-d62f25bcc6b6e5a923742e94adc1c665.scn"]
 
 [params]
 

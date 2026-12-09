@@ -3,15 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5ffqkj27bk57"
-path="res://.godot/imported/03-habitants-2.png-e07e27ffc6acdf31922a7cec8e7baad0.ctex"
-metadata={
-"vram_texture": false
-}
+valid=false
 
 [deps]
 
 source_file="res://docs/da/planches/03-habitants-2.png"
-dest_files=["res://.godot/imported/03-habitants-2.png-e07e27ffc6acdf31922a7cec8e7baad0.ctex"]
 
 [params]
 

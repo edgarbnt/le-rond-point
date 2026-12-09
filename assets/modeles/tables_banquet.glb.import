@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bpafhm8ll0yf7"
-path="res://.godot/imported/tables_banquet.glb-64851b27eb40efd660200a08a1f92e10.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/tables_banquet.glb"
-dest_files=["res://.godot/imported/tables_banquet.glb-64851b27eb40efd660200a08a1f92e10.scn"]
 
 [params]
 

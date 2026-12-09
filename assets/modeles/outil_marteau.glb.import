@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dcjsk488bhdeo"
-path="res://.godot/imported/outil_marteau.glb-578be9f27bc6c58140b25107e95d8472.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/outil_marteau.glb"
-dest_files=["res://.godot/imported/outil_marteau.glb-578be9f27bc6c58140b25107e95d8472.scn"]
 
 [params]
 

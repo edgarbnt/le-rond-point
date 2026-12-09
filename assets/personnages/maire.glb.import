@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bru63sk2ks4vm"
-path="res://.godot/imported/maire.glb-e7da33f98e0e1aea2d1cbd4719bd9e1a.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/personnages/maire.glb"
-dest_files=["res://.godot/imported/maire.glb-e7da33f98e0e1aea2d1cbd4719bd9e1a.scn"]
 
 [params]
 

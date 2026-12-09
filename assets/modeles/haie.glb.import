@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://crsbf8o7g5sf4"
-path="res://.godot/imported/haie.glb-6b922d53c3443ddf1df0bb429baf1a88.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/haie.glb"
-dest_files=["res://.godot/imported/haie.glb-6b922d53c3443ddf1df0bb429baf1a88.scn"]
 
 [params]
 

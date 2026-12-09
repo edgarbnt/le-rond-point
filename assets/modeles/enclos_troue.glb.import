@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cntpoqg5itqw6"
-path="res://.godot/imported/enclos_troue.glb-bfe38bfdff65f4031bbc3e64d8cfad74.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/enclos_troue.glb"
-dest_files=["res://.godot/imported/enclos_troue.glb-bfe38bfdff65f4031bbc3e64d8cfad74.scn"]
 
 [params]
 

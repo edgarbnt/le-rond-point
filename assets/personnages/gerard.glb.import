@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bi00n4mc2wd6q"
-path="res://.godot/imported/gerard.glb-d8b27b08e64d04b81ed38beaacb803e6.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/personnages/gerard.glb"
-dest_files=["res://.godot/imported/gerard.glb-d8b27b08e64d04b81ed38beaacb803e6.scn"]
 
 [params]
 

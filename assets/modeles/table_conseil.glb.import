@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c2y8i5ai2fxvx"
-path="res://.godot/imported/table_conseil.glb-a355448216ee009bf9608273d18b1ba3.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/table_conseil.glb"
-dest_files=["res://.godot/imported/table_conseil.glb-a355448216ee009bf9608273d18b1ba3.scn"]
 
 [params]
 

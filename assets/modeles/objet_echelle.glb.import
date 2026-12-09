@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://v36td6apbokx"
-path="res://.godot/imported/objet_echelle.glb-f95ecef29cef7397f9c4a5bd6be6a526.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/objet_echelle.glb"
-dest_files=["res://.godot/imported/objet_echelle.glb-f95ecef29cef7397f9c4a5bd6be6a526.scn"]
 
 [params]
 

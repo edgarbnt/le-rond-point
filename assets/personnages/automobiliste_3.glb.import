@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://4oho7rovqp7u"
-path="res://.godot/imported/automobiliste_3.glb-ce012de3370762208b667ebad9941e9f.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/personnages/automobiliste_3.glb"
-dest_files=["res://.godot/imported/automobiliste_3.glb-ce012de3370762208b667ebad9941e9f.scn"]
 
 [params]
 

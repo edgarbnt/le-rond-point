@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c4h13cpnbueok"
-path="res://.godot/imported/panneau_affichage.glb-f96e06c858c12120bb1c5937fdef727f.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/panneau_affichage.glb"
-dest_files=["res://.godot/imported/panneau_affichage.glb-f96e06c858c12120bb1c5937fdef727f.scn"]
 
 [params]
 

@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://ciu3khdgdo8c4"
-path="res://.godot/imported/guirlande.glb-8ece8cd87238bbd14bf61b695e06d90c.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/guirlande.glb"
-dest_files=["res://.godot/imported/guirlande.glb-8ece8cd87238bbd14bf61b695e06d90c.scn"]
 
 [params]
 

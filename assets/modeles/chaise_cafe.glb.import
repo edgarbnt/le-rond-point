@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://l7bejynxbi8e"
-path="res://.godot/imported/chaise_cafe.glb-056ea7072bfefd7750b447858b526bfb.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/chaise_cafe.glb"
-dest_files=["res://.godot/imported/chaise_cafe.glb-056ea7072bfefd7750b447858b526bfb.scn"]
 
 [params]
 

@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://d3wfn2ed4w0xi"
-path="res://.godot/imported/voiture.glb-2c0e32b7563571b8556f7c116927191b.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/voiture.glb"
-dest_files=["res://.godot/imported/voiture.glb-2c0e32b7563571b8556f7c116927191b.scn"]
 
 [params]
 

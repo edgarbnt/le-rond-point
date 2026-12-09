@@ -49,6 +49,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_to_group("carrefour")
+	add_to_group(NavGrid.GROUP_MOBILE)
 	for i in POOL:
 		var c := Node3D.new()
 		c.name = "Voiture%d" % i
@@ -262,6 +263,19 @@ func _process(_delta: float) -> void:
 		var car := cars[int(ev["voiture"]) % POOL]
 		if car.visible:
 			_shout(car, str(ev["texte"]), str(ev["son"]))
+
+
+## Les emprises des voitures en vue, pour la grille des chemins (`NavGrid`) : la zone d'où le joueur est poussé
+## (`_push_local_player`). Sans elles, la file de 8 h (de z = 0,3 jusqu'au bout du village, sur la voie x = 6,1) était
+## un mur que le joueur virtuel ne voyait pas : il poussait contre une voiture, revenait, recommençait (160 s, CI du
+## 09/12). [[transformation au sol, taille de la boîte], …]
+func nav_footprints() -> Array:
+	var out := []
+	for car in cars:
+		if car.visible:
+			out.append([Transform3D(Basis(Vector3.UP, car.rotation.y), Vector3(car.position.x, 0.6, car.position.z)),
+				Vector3((CAR_HALF.x + 0.25) * 2.0, 1.2, (CAR_HALF.y + 0.25) * 2.0)])
+	return out
 
 
 ## Une voiture arrêtée est un obstacle : le joueur local est poussé hors de son emprise ; une voiture qui roule le

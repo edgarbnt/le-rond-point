@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://v5elye1xt8hx"
-path="res://.godot/imported/outil_carnet.glb-47bde852aab005c210bc72546d0a5576.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/outil_carnet.glb"
-dest_files=["res://.godot/imported/outil_carnet.glb-47bde852aab005c210bc72546d0a5576.scn"]
 
 [params]
 

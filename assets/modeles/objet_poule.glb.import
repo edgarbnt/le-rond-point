@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c1r27i5prifxb"
-path="res://.godot/imported/objet_poule.glb-858ded9882212dfb509e6ebb844d1038.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/objet_poule.glb"
-dest_files=["res://.godot/imported/objet_poule.glb-858ded9882212dfb509e6ebb844d1038.scn"]
 
 [params]
 

@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dcx65qh128li0"
-path="res://.godot/imported/billot.glb-70e84afe963fd8ed49a20295c22b69c8.scn"
+valid=false
 
 [deps]
 
 source_file="res://assets/modeles/billot.glb"
-dest_files=["res://.godot/imported/billot.glb-70e84afe963fd8ed49a20295c22b69c8.scn"]
 
 [params]
 
