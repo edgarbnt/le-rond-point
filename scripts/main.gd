@@ -970,6 +970,10 @@ func _physics_process(delta: float) -> void:
 		elif not _args.has("carte-zoom"):
 			ms.set_zoom(ms.fit_zoom())
 			ms.center = MapRender.world_to_map(Vector3.ZERO)
+		if _args.has("carte-fiche"):  # --carte-fiche=habitant : sa fiche ouverte (ticket #367)
+			var who := str(_args["carte-fiche"])
+			ms.card.show_point({"cle": "habitant:" + who, "niveau": 3, "sorte": "habitant", "habitant": who,
+				"nom": str(Residents.by_id(who).get("nom", who)), "monde": MapCard._npc_position(who)})
 	if me != null and _args.has("carnet") and not _notebook_open and me_time >= float(_args["carnet"]):
 		_notebook_open = true  # captures : le carnet ouvert
 		interface.notebook.toggle()

@@ -1,11 +1,14 @@
 extends RefCounted
 ## La carte (ticket #366, docs/systemes/16-la-carte.md) : le passage du monde au plan, le zoom qui garde le point sous
-## le curseur, l'ouverture et la fermeture de l'écran (touche M), et l'onglet Carte sorti du carnet.
+## le curseur, l'ouverture et la fermeture de l'écran (touche M), et l'onglet Carte sorti du carnet. Ticket #367 : les
+## points hiérarchisés (tailles, regroupement, jamais l'un sur l'autre) et le contenu des fiches.
 
 const RenderScript := preload("res://scripts/ui/map/map_render.gd")
 const ScreenScript := preload("res://scripts/ui/map/map_screen.gd")
 const NotebookScript := preload("res://scripts/ui/notebook.gd")
 const CardScript := preload("res://scripts/ui/step_card.gd")
+const PointsScript := preload("res://scripts/ui/map/map_points.gd")
+const FicheScript := preload("res://scripts/ui/map/map_card.gd")
 
 var tree: SceneTree
 
@@ -121,5 +124,128 @@ func test_l_echelle_reste_lisible() -> String:
 		if px < 40.0 or px > 170.0:
 			err = "au zoom %.2f, %d m font %.0f pixels" % [k, int(ms.scale_meters()), px]
 		k *= 1.15
+	ms.free()
+	return err
+
+
+## Un point plus important n'est jamais plus petit qu'un moins important, à tous les zooms ; les habitants et les lieux
+## n'apparaissent qu'en zoomant (règles 1 et 2 du document).
+func test_les_points_ont_leur_rang() -> String:
+	for k: float in [1.0, 1.5, 2.0, 3.0, 4.5]:
+		for n in range(1, 4):
+			if PointsScript.radius(n, k) < PointsScript.radius(n + 1, k):
+				return "au zoom %.1f, le niveau %d est plus petit que le %d" % [k, n, n + 1]
+	var habitant := {"niveau": 3, "sorte": "habitant"}
+	var lieu := {"niveau": 4, "sorte": "lieu"}
+	if PointsScript.shown_at(habitant, 1.0) or PointsScript.shown_at(lieu, 1.0):
+		return "le village entier ne montre que la mission, les quêtes et les joueurs"
+	if not PointsScript.shown_at({"niveau": 3, "sorte": "joueur"}, 1.0):
+		return "les joueurs se voient toujours"
+	return "" if PointsScript.shown_at(habitant, 2.0) and PointsScript.shown_at(lieu, 2.0) else "en zoomant, tout apparaît"
+
+
+## Des points tirés au hasard, serrés ou pas, à tous les zooms : aucune pastille n'en recouvre une autre, aucun point de
+## la mission ne disparaît, et des points du même rang trop proches se regroupent.
+func test_les_points_ne_se_recouvrent_jamais() -> String:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 367
+	for run in 40:
+		var points: Array = []
+		var at: Array = []
+		var spread := rng.randf_range(20.0, 400.0)
+		for i in rng.randi_range(3, 40):
+			var n := rng.randi_range(1, 4)
+			points.append({"niveau": n, "sorte": ["", "mission", "quete", "habitant", "lieu"][n]})
+			at.append(Vector2(rng.randf_range(0, spread), rng.randf_range(0, spread)))
+		var k := rng.randf_range(1.0, 4.5)
+		var placed: Array = PointsScript.layout(points, at, k)
+		if PointsScript.overlapping(placed):
+			return "essai %d : deux pastilles se recouvrent" % run
+		var missions := 0
+		for p: Dictionary in points:
+			missions += 1 if int(p["niveau"]) == 1 else 0
+		var kept := 0
+		for it: Dictionary in placed:
+			if int(it["niveau"]) == 1:
+				kept += (it["points"] as Array).size()
+		if kept != missions:
+			return "essai %d : %d points de la mission sur %d restent" % [run, kept, missions]
+	var two: Array = PointsScript.layout([{"niveau": 3, "sorte": "habitant"}, {"niveau": 3, "sorte": "habitant"}],
+		[Vector2(100, 100), Vector2(104, 100)], 2.0)
+	if two.size() != 1 or (two[0]["points"] as Array).size() != 2:
+		return "deux habitants l'un sur l'autre font une pastille groupée (%s)" % [two]
+	return ""
+
+
+## La fiche d'un habitant dit où il est et ce qu'il fait, avec l'heure en clair ; la nuit, il est chez lui.
+func test_la_fiche_dit_ou_est_l_habitant() -> String:
+	if FicheScript.hour_text(12.0) != "12 h" or FicheScript.hour_text(13.5) != "13 h 30" or FicheScript.hour_text(7.999) != "8 h":
+		return "l'heure en clair : %s, %s" % [FicheScript.hour_text(12.0), FicheScript.hour_text(13.5)]
+	var h := {"nuit": {"part": 19.0, "revient": 7.5}, "occupations": [{"de": 7.5, "faire": "balayer"},
+		{"de": 10.5, "faire": "lire_journal"}]}
+	var day: String = FicheScript.whereabouts(h, 8.0, Vector3(0, 0, 0))
+	if not day.begins_with("Balaie") or not day.ends_with("jusqu'à 10 h 30"):
+		return "le matin : « %s »" % day
+	var night: String = FicheScript.whereabouts(h, 22.0, Vector3(0, 0, 0))
+	return "" if night == "À la maison, jusqu'à 7 h 30" else "la nuit : « %s »" % night
+
+
+## Chaque lieu du village a son pictogramme et sa phrase ; sa fiche les montre ; la fiche d'une cible de la mission sur
+## un habitant est celle de l'habitant, avec ce qu'on a à y faire en premier.
+func test_les_fiches_ont_leur_contenu() -> String:
+	for l: Dictionary in PointsScript.data().get("lieux", []):
+		if str(l.get("picto", "")) == "" or str(l.get("description", "")) == "" or str(l.get("ou", "")) == "":
+			return "le lieu %s a son picto, sa description et son « ou »" % l.get("id", "?")
+		if not MapIcons.KNOWN.has(str(l["picto"])):
+			return "le picto « %s » est dessiné" % l["picto"]
+		var c: Dictionary = FicheScript.place_content(l)
+		if str(c["titre"]) != str(l["nom"]) or str((c["lignes"] as Array)[0]["texte"]) != str(l["description"]):
+			return "la fiche du lieu %s" % l["id"]
+	var who := str(Residents.all()[0]["id"])
+	var m: Dictionary = FicheScript.content({"sorte": "mission", "habitant": who, "nom": "Lui parler", "monde": Vector3.ZERO})
+	if str(m["habitant"]) != who or not str(m["surtitre"]).begins_with("LA MISSION"):
+		return "la mission sur un habitant : sa fiche (%s)" % [m]
+	if str((m["lignes"] as Array)[0]["texte"]) != "Lui parler":
+		return "ce qu'on a à faire vient en premier"
+	var box: Dictionary = FicheScript.content({"sorte": "chose", "chose": "boite_aux_lettres", "monde": Vector3.ZERO})
+	return "" if str(box["titre"]) != "" and str((box["lignes"] as Array)[0]["texte"]) != "" else "la fiche d'une boîte aux lettres"
+
+
+## Expérience : cliquer un point ouvre sa fiche, entièrement là en moins de 0,3 s, à droite de la feuille sans rien
+## recouvrir ; cliquer à côté la referme ; cliquer une pastille groupée s'en approche au lieu d'ouvrir une fiche.
+func test_cliquer_un_point_ouvre_sa_fiche() -> String:
+	var ms := _screen()
+	var err := ""
+	var l: Dictionary = PointsScript.data()["lieux"][0]
+	ms.points = [{"cle": "lieu:x", "niveau": 4, "sorte": "lieu", "lieu": str(l["id"]), "nom": str(l["nom"]),
+		"monde": Vector3.ZERO}, {"cle": "lieu:y", "niveau": 4, "sorte": "lieu", "lieu": str(l["id"]), "nom": "",
+		"monde": Vector3.ZERO}]
+	var at := Vector2(400, 360)
+	ms.items = [{"points": [0], "at": at, "r": 8.0, "niveau": 4, "sorte": "lieu"}]
+	ms._click(at)
+	for i in 6:
+		ms.card._process(0.05)
+	if not ms.card.is_open() or ms.card.shown() < 1.0:
+		err = "la fiche s'ouvre en 0,3 s (%.2f)" % ms.card.shown()
+	elif str(ms.card.data["titre"]) != str(l["nom"]):
+		err = "la fiche du bon point (%s)" % ms.card.data["titre"]
+	else:
+		var r: Rect2 = ms.card_rect()
+		var sheet: Rect2 = ms.sheet_rect()
+		if not sheet.encloses(r) or r.position.x < sheet.get_center().x:
+			err = "la fiche à droite, dans la feuille (%s)" % r
+	if err == "":
+		ms._click(Vector2(200, 600))
+		for i in 5:
+			ms.card._process(0.05)
+		if ms.card.visible:
+			err = "cliquer à côté referme la fiche"
+	if err == "":
+		ms.items = [{"points": [0, 1], "at": at, "r": 11.0, "niveau": 4, "sorte": "lieu"}]
+		ms.set_zoom(ms.fit_zoom())
+		var z: float = ms._zoom_target
+		ms._click(at)
+		if ms.card.visible or ms._zoom_target <= z:
+			err = "une pastille groupée : on s'en approche"
 	ms.free()
 	return err
