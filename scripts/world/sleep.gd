@@ -46,7 +46,21 @@ func prompt_for(player: Player) -> Dictionary:
 		return {}
 	if _me_asleep:
 		return {"texte": "Ressortir (les autres ne dorment pas encore)", "action": "ressortir"}
-	return {"texte": "Rentrer dormir", "action": "dormir"}
+	return {"texte": "Rentrer dormir", "action": "dormir", "position": _door_near(player)}
+
+
+## La boîte aux lettres (devant la porte) la plus proche : là où se pose la pastille « Rentrer dormir » (#364).
+func _door_near(player: Player) -> Vector3:
+	var village := get_tree().get_first_node_in_group("village") as Village
+	var best := player.global_position
+	var best_d := INF
+	if village != null:
+		for mb: Vector3 in village.house_mailboxes:
+			var d := Vector2(mb.x, mb.z).distance_to(Vector2(player.global_position.x, player.global_position.z))
+			if d < best_d:
+				best = mb
+				best_d = d
+	return best
 
 
 func _near_door(player: Player) -> bool:

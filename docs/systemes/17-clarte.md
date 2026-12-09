@@ -93,6 +93,18 @@ supprimée ; `CatchUp` ne garde que le repère de 90 s ; « Moment vécu » pass
   principale et au plus une seconde de la même cible.
 - `KeyPills.uses` devient persistant (`Settings`, section `appris`) ; le seuil `TUTO_TIMES` reste à 2.
 
+**Fait (ticket #364).** `Interactions.focus` (pur) choisit la cible avant `resolve` : les actions sont groupées par
+cible (leur `anchor`, sinon leur `target`) ; la cible est la plus proche d'un point à 0,6 m devant le joueur, avancée
+d'un mètre par 100 de priorité, et celle d'avant est gardée tant qu'une autre n'est pas plus près de 30 cm. On garde
+ses deux meilleures actions, plus les actions **sur soi** (sans cible ni ancre : ce qu'on porte, la feuille ouverte,
+se lever, descendre, lâcher une charge), qui ne font jamais concurrence aux cibles. Le chevron du marqueur suit la
+cible choisie. Chaque poste dit où poser sa pastille (`prompt_for` rend `ancre`, un nœud, ou `position`, un point) :
+le véhicule lui-même, le poste de quête, le bout de la charge, la rame, la chaise pliante, la boîte aux lettres
+devant la porte ; « Glisser dans la boîte aux lettres » va sur la boîte. `Hands` garde un point d'ancrage par poste
+(cause de la pastille du vélo « dans un coin » : elle était ancrée au gestionnaire, à l'origine du monde).
+`KeyPills.MAX_PER_TARGET` passe à 2 ; `uses` est lu et écrit dans `user://reglages.cfg`, section `appris` (pas dans
+les parties automatiques). L'ordre de mission porte « Ce que je sais faire » : les gestes appris, avec leur touche.
+
 ## 3. La parole en ordre
 
 ### Ce que voit le joueur

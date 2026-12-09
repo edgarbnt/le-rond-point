@@ -57,6 +57,65 @@ static func to_rows(list: Array[InteractionAction]) -> Array[Dictionary]:
 	return rows
 
 
+const PER_TARGET := 2  ## une cible : son action principale, et au plus une seconde (ticket #364)
+const PRIORITY_METERS := 0.01  ## une priorité de 100 vaut un mètre de moins dans le choix de la cible
+const SWITCH_MARGIN := 0.3  ## (mètres) on ne change de cible que pour une nettement meilleure (pas de clignotement)
+
+
+## Une action « sur soi » : sans cible ni ancre (ce qu'on porte, la feuille ouverte, se lever, descendre, lâcher la
+## charge qu'on tient…). Elle ne fait pas concurrence aux cibles : sa pastille est à côté du personnage (pur).
+static func is_on_self(a: InteractionAction) -> bool:
+	return a.anchor == null and a.target == null
+
+
+## Une action à la fois (ticket #364, docs/systemes/17-clarte.md, partie 2) : parmi tout ce qu'on peut faire, une seule
+## cible (la personne, la chose ou le poste qu'on vise) et au plus PER_TARGET actions sur elle ; les actions sur soi
+## restent. La cible : la plus proche du point `ahead` (devant le joueur), un peu avancée par la priorité de sa
+## meilleure action ; celle d'avant (`previous`) est gardée tant qu'une autre n'est pas nettement meilleure
+## (SWITCH_MARGIN). Rend {actions, cible} (pur).
+static func focus(candidates: Array[InteractionAction], ahead: Vector3, previous: Node3D = null) -> Dictionary:
+	var on_self: Array[InteractionAction] = []
+	var groups := {}  # id d'instance -> {noeud, actions}
+	for a in candidates:
+		if is_on_self(a):
+			on_self.append(a)
+			continue
+		var who := a.anchor if a.anchor != null else a.target
+		var k := who.get_instance_id()
+		if not groups.has(k):
+			groups[k] = {"noeud": who, "actions": []}
+		(groups[k]["actions"] as Array).append(a)
+	var chosen: Array = []
+	var node: Node3D = null
+	var best := -1
+	var best_score := INF
+	var prev_score := INF
+	for k: int in groups:
+		var g: Dictionary = groups[k]
+		var top := 0
+		for a: InteractionAction in g["actions"]:
+			top = maxi(top, a.priority)
+		var at := (g["noeud"] as Node3D).global_position
+		var score := Vector2(at.x - ahead.x, at.z - ahead.z).length() - top * PRIORITY_METERS
+		if score < best_score:
+			best_score = score
+			best = k
+		if previous != null and is_instance_valid(previous) and g["noeud"] == previous:
+			prev_score = score
+	if prev_score < INF and best_score > prev_score - SWITCH_MARGIN:
+		best = previous.get_instance_id()
+	if best >= 0:
+		chosen = groups[best]["actions"]
+		node = groups[best]["noeud"]
+	chosen.sort_custom(func(a: InteractionAction, b: InteractionAction) -> bool:
+		return a.priority > b.priority if a.priority != b.priority else a.id < b.id)
+	var out: Array[InteractionAction] = []
+	for a: InteractionAction in chosen.slice(0, PER_TARGET):
+		out.append(a)
+	out.append_array(on_self)
+	return {"actions": out, "cible": node}
+
+
 ## La cible gardée : on ne change que si la nouvelle est nettement meilleure (+20 %) ou si l'ancienne n'est plus là
 ## (pur ; `score` : plus petit = meilleur, -1 = absente).
 static func keep_target(previous_score: float, best_score: float) -> bool:

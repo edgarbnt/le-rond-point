@@ -3,6 +3,18 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 09/12/2026 · Une action à la fois (ticket #364)
+
+- `Interactions.focus` : une seule cible (la plus proche devant le joueur, sans clignotement) et deux actions au plus
+  sur elle ; ce qu'on fait sur soi (porter, la feuille, descendre, lâcher) reste à côté du personnage. Porter le
+  projet devant un habitant : « Donner » et « Parler », plus « Lire » et « Poser » tant qu'on ne les a pas appris.
+- Chaque poste pose sa pastille sur lui-même (`ancre` ou `position` dans `prompt_for`) : la pastille du vélo n'est
+  plus « dans un coin » (elle était ancrée au gestionnaire des véhicules, à l'origine du monde).
+- Les gestes sur ce qu'on porte, appris deux fois, sont retenus d'une partie à l'autre (réglages, section `appris`)
+  et écrits au dos de l'ordre de mission, « Ce que je sais faire ».
+- Les deux pastilles d'un habitant le nomment pareil (`Conversations.short_name` : « Donner … à Thibault », « Parler à Thibault » ; avant : « M. Calculo » et « Thibault »).
+- `tests/test_une_action.gd` (6 tests) ; capture `49k-une-action`, regardée.
+
 ## 09/12/2026 · Build 0.2.0, retour de l'auteur, chantier Q5c ; dire l'étape (ticket #363)
 
 - **Build de fin de Q5b** (0.2.0, Windows, Mac, Linux) envoyé ; vérifié en lançant le binaire Linux exporté.

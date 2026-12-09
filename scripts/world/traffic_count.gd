@@ -135,9 +135,9 @@ func prompt_for(player: Player) -> Dictionary:
 	if pos.distance_to(FOLDING_CHAIR) < REACH:
 		if _clicking.has(player.peer_id):
 			return {}
-		return {"texte": "Compter au clicker", "action": "clicker"}
+		return {"texte": "Compter au clicker", "action": "clicker", "position": FOLDING_CHAIR}
 	if Vector2(pos.x - Mail.PLATFORM.x, pos.z - Mail.PLATFORM.z).length() < REACH:
-		return {"texte": "Imprimer le plan de situation", "action": "imprimer"}
+		return {"texte": "Imprimer le plan de situation", "action": "imprimer", "position": Mail.PLATFORM}
 	return {}
 
 

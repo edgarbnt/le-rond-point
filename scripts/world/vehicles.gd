@@ -116,7 +116,7 @@ func prompt_for(player: Player) -> Dictionary:
 	var id := nearest_free(player.global_position)
 	if id == "":
 		return {}
-	return {"texte": str(DEFS[id]["monter"]), "action": "monter:" + id}
+	return {"texte": str(DEFS[id]["monter"]), "action": "monter:" + id, "ancre": _models[id]}  # la pastille sur le véhicule (#364)
 
 
 ## Le véhicule est-il là ? (La pelleteuse arrive avec le chantier.)
