@@ -4,6 +4,8 @@ extends RefCounted
 ## Chaque pièce d'un assemblage (MeshInstance3D : bloc, bloc biseauté, cylindre, sphère, prisme, demi-disque…) devient
 ## le polyèdre convexe de son vrai maillage, dans le repère de l'assemblage. Entre deux pièces, le théorème des axes
 ## séparateurs (normales des faces et produits vectoriels des arêtes) donne la profondeur de traversée, ou l'écart.
+## Une pièce très détaillée (plus de `MAX_DIRS` directions : un feuillage, un toit de tuiles) est approchée par un k-DOP à
+## 26 faces et ses directions dominantes (`_main_directions`).
 ## Erreurs :
 ##   traverse   deux pièces se traversent de plus de TOL, sans que l'une se déclare encastrée dans l'autre ;
 ##   encastre   une pièce déclarée encastrée l'est plus profondément que déclaré ;
@@ -18,6 +20,16 @@ const COPLANAR := 0.0006  ## deux faces à moins de 0,6 mm du même plan : elles
 const META_EMBED := "encastre"
 const META_ANCHOR := "ancre"
 const META_WELDED := "soude"  ## sur un nœud : ses pièces forment un seul objet (une roue : pneu, jante, moyeu)
+## Au-delà de ce nombre de directions d'arêtes, une pièce est « détaillée » (un feuillage, une sculpture) : son
+## enveloppe exacte coûterait (arêtes × arêtes × sommets) par paire, des milliards de calculs (les tilleuls du #318,
+## 2 000 directions : le test ne finissait plus). Elle est approchée par le polyèdre à 26 faces (k-DOP) des directions
+## `KDOP` et ses directions dominantes, sans contrôle de scintillement. La pièce la plus fine de la mairie en a 434.
+const MAX_DIRS := 600
+const KDOP: Array[Vector3] = [Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1),
+	Vector3(0.7071068, 0.7071068, 0), Vector3(0.7071068, -0.7071068, 0), Vector3(0.7071068, 0, 0.7071068),
+	Vector3(0.7071068, 0, -0.7071068), Vector3(0, 0.7071068, 0.7071068), Vector3(0, 0.7071068, -0.7071068),
+	Vector3(0.5773503, 0.5773503, 0.5773503), Vector3(0.5773503, 0.5773503, -0.5773503),
+	Vector3(0.5773503, -0.5773503, 0.5773503), Vector3(-0.5773503, 0.5773503, 0.5773503)]
 
 
 ## Déclare qu'une pièce est encastrée (volontairement) dans une autre, jusqu'à `depth` mètres.
@@ -150,6 +162,7 @@ static func piece_from_mesh(mesh: Mesh, t: Transform3D) -> Dictionary:
 	var axes: Array[Vector3] = []
 	var edges: Array[Vector3] = []
 	var planes := {}  ## « normale|distance » -> {n, d, points}
+	var detailed := false
 	for tri: Array in tris:
 		var a := verts[tri[0]]
 		var b := verts[tri[1]]
@@ -162,6 +175,9 @@ static func piece_from_mesh(mesh: Mesh, t: Transform3D) -> Dictionary:
 		for e: Vector3 in [b - a, c - b, a - c]:
 			if e.length() > 1e-6:
 				_add_dir(edges, e.normalized())
+		if edges.size() > MAX_DIRS or axes.size() > MAX_DIRS:
+			detailed = true  # (on s'arrête là : le reste ne servirait pas)
+			break
 		var d := n.dot(a)
 		var key := "%d|%d|%d|%d" % [roundi(n.x * 2000), roundi(n.y * 2000), roundi(n.z * 2000), roundi(d / COPLANAR)]
 		if not planes.has(key):
@@ -179,6 +195,12 @@ static func piece_from_mesh(mesh: Mesh, t: Transform3D) -> Dictionary:
 	var box := AABB(unique[0], Vector3.ZERO)
 	for v in unique:
 		box = box.expand(v)
+	if detailed:
+		var main := _main_directions(verts, tris)
+		var kdop: Array[Vector3] = KDOP.duplicate()
+		for d: Vector3 in main[0]:
+			_add_dir(kdop, d)
+		return {"points": unique, "axes": kdop, "aretes": main[1], "faces": [], "boite": box, "detaillee": true}
 	return {"points": unique, "axes": axes, "aretes": edges, "faces": planes.values(), "boite": box}
 
 
@@ -194,6 +216,55 @@ static func torus_parts(t: TorusMesh, xf: Transform3D) -> Array:
 		seg.size = Vector3(thick, thick, 2.0 * r * sin(PI / n) + 0.002)
 		var local := Transform3D(Basis(Vector3.UP, a), Vector3(cos(a) * r, 0, -sin(a) * r))
 		out.append(piece_from_mesh(seg, xf * local))
+	return out
+
+
+## Les directions dominantes d'une pièce détaillée, en un seul passage (table de hachage, pas de comparaison deux à deux) :
+## les `MAIN_DIRS` normales qui couvrent le plus de surface (les deux pentes d'un toit de tuiles) et les `MAIN_DIRS`
+## directions d'arêtes les plus longues. Avec le k-DOP, l'enveloppe approchée colle à la pièce (un sous-ensemble des
+## axes exacts : elle ne peut que grossir un peu, jamais rater une traversée).
+const MAIN_DIRS := 32
+
+
+static func _main_directions(verts: PackedVector3Array, tris: Array) -> Array:
+	var normals := {}  ## direction quantifiée -> [poids, somme des directions]
+	var edges := {}
+	for tri: Array in tris:
+		var a := verts[tri[0]]
+		var b := verts[tri[1]]
+		var c := verts[tri[2]]
+		var n := (b - a).cross(c - a)
+		var area := n.length()
+		if area < 1e-9:
+			continue
+		_weigh(normals, n / area, area)
+		for e: Vector3 in [b - a, c - b, a - c]:
+			var l := e.length()
+			if l > 1e-6:
+				_weigh(edges, e / l, l)
+	return [_heaviest(normals), _heaviest(edges)]
+
+
+static func _weigh(table: Dictionary, d: Vector3, w: float) -> void:
+	if d.x < -1e-6 or (absf(d.x) <= 1e-6 and (d.y < -1e-6 or (absf(d.y) <= 1e-6 and d.z < 0.0))):
+		d = -d  # (au signe près)
+	var k := Vector3i(roundi(d.x * 40.0), roundi(d.y * 40.0), roundi(d.z * 40.0))
+	if not table.has(k):
+		table[k] = [0.0, Vector3.ZERO]
+	table[k][0] += w
+	table[k][1] += d * w
+
+
+static func _heaviest(table: Dictionary) -> Array[Vector3]:
+	var cells: Array = table.values()
+	cells.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
+	var out: Array[Vector3] = []
+	for cell: Array in cells:
+		if out.size() >= MAIN_DIRS:
+			break
+		var d: Vector3 = cell[1]
+		if d.length() > 1e-9:
+			_add_dir(out, d.normalized())
 	return out
 
 

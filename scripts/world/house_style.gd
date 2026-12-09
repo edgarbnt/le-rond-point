@@ -7,7 +7,7 @@ extends RefCounted
 ## Le contrôle géométrique (DecorCheck) garantit qu'aucune pièce ne traverse, ne flotte ni ne scintille.
 ## La collision reste le bloc des murs (plan au sol inchangé).
 
-const HEIGHT := 2.3  ## Village.HOUSE_H
+const HEIGHT := 4.0  ## Village.HOUSE_H
 const ROOF_H := 1.3
 const GAP := 0.004  ## jeu entre deux pièces qui se touchent (sous le seuil de contact du contrôle)
 const WALL_BEVEL := 0.12

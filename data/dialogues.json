@@ -430,6 +430,12 @@
         "Demandez-moi plutôt pardon, et on en reparle."
       ]
     },
+    "secretaire_reassort": {
+      "personnage": "secretaire",
+      "lignes": [
+        "Plus une feuille du projet ? J'en ai réimprimé une pile. Sur le banc, comme d'habitude. La photocopieuse a toussé."
+      ]
+    },
     "secretaire_soutien": {"retenir": "La secrétaire générale : prochaine étape, convaincre le conseil municipal.", 
       "personnage": "secretaire",
       "lignes": [

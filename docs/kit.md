@@ -17,6 +17,10 @@ tools/godot.sh planche arbre_rond maison_0   # la planche : 4 angles par modèle
   matière peinte (`Models.paint`). Les vitres partagent la matière de `Palette.WINDOW` : elles s'allument la nuit.
 - Rôles (les pièces sont fusionnées par rôle) : `corps`, `feuillage_0/1/2` (recoloré selon la saison, nuance gardée),
   `branches` (arbres nus de novembre), `accent` (fleurs ou fruits de saison).
+- Une pièce est contrôlée par son **enveloppe convexe** (`DecorCheck`) : ce qui est loin du reste de son groupe a son
+  propre rôle (`seuil`, `parvis`, `drapeaux`), sinon l'enveloppe avale ses voisins. Les accessoires fins accrochés au
+  mur (gouttières, descentes de zinc) : rôle `detail`, hors du contrôle. Une pièce très détaillée (feuillage : plus de
+  600 directions d'arêtes) est approchée par un k-DOP et ses directions dominantes, pour que le contrôle reste rapide.
 - Échelle des personnages (1,4 m) ; sol à z = 0 ; l'avant regarde -y dans Blender, +z dans le jeu.
 
 ## Utiliser

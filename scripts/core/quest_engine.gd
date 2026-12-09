@@ -25,6 +25,7 @@ const TALK_REACH := Dialogue.HEARING_DISTANCE - 1.0
 const HINT_GIVER := "secretaire"
 const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai", "soutien", "vote", "budget",
 	"chantier", "accompagner"]
+const RESTOCK_DELAY := 6.0  ## une pile posée par l'étape (le projet sur le banc…) revient si toutes ses feuilles sont parties
 const GIVE_REACH := 3.0  ## (hôte) distance max entre le joueur et le PNJ à qui il remet un document (tolérance réseau)
 const ACTIONS := ["donner_document", "poser_documents", "dire", "popularite", "budget", "evenement", "changer_date",
 	"fin_de_journee", "poser_objet", "relation", "liberer_objet", "chantier", "liberer_habitant", "cinematique"]
@@ -53,6 +54,7 @@ var memo: Array = []  ## (envoyé à tous) « ce qu'on m'a dit » : les phrases 
 var _help := 0  ## (hôte) le dernier palier d'aide donné depuis le dernier progrès (0 : aucun, 1 : réplique, 2 : repère)
 var _told := {}  ## (hôte) objectif -> sa réplique de rattrapage a déjà été dite (une fois, pas en boucle)
 var _targets_t := 0.0
+var _empty_since := {}  ## (hôte) document posé par l'étape -> temps depuis qu'il n'en reste plus une feuille
 var staged := true  ## les actions « cinematique » lancent leur scène ; (tests) sans
 var secondary := false  ## une quête secondaire (ticket #127) : chez l'hôte seulement, menée par SideQuests
 
@@ -198,6 +200,8 @@ static func validate(q: Dictionary) -> Array:
 				out.append("étape %s : réplique inconnue « %s »" % [step["id"], (a as Dictionary).get("replique", "")])
 			elif (a as Dictionary)["type"] in ["donner_document", "poser_documents"] and Documents.get_type(str((a as Dictionary).get("document", ""))).is_empty():
 				out.append("étape %s : document inconnu « %s »" % [step["id"], (a as Dictionary).get("document", "")])
+			elif (a as Dictionary).has("reassort") and not Dialogue.has_line(str(((a as Dictionary)["reassort"] as Dictionary).get("replique", ""))):
+				out.append("étape %s : réplique de réassort inconnue « %s »" % [step["id"], (a as Dictionary)["reassort"]])
 	return out
 
 
@@ -253,6 +257,7 @@ func _enter_step(index: int) -> void:
 	_progressed()
 	_hint_index = 0
 	_counts = {}
+	_empty_since = {}
 	if not is_finished():
 		for a: Dictionary in current_step().get("au_debut", []):  # ce qui arrive au début de l'étape
 			_act(a)
@@ -278,6 +283,7 @@ func _physics_process(delta: float) -> void:
 	if not _guided():
 		_stuck += delta
 	_update_targets(delta)
+	_restock(delta)
 	if not secondary:
 		_help_step()
 	for o: Dictionary in current_step().get("objectifs", []):
@@ -324,6 +330,37 @@ func _physics_process(delta: float) -> void:
 				set_progress(o["id"], shown)
 			if have >= int(c["montant"]):
 				_complete(o["id"])
+
+
+## (hôte) Le fun d'abord : des joueurs qui ont tout glissé dans les boîtes, tout jeté ou tout donné ne restent pas
+## bloqués. Quand il ne reste plus une seule feuille d'une pile posée par l'étape et qu'un objectif reste à faire, la
+## pile revient à sa place, avec sa réplique. Seules les piles marquées « reassort » ({pnj, replique}) reviennent : une
+## convocation déjà envoyée ne doit pas réapparaître (ticket #318, CI du 08/12).
+func _restock(delta: float) -> void:
+	var props := Props.current()
+	if props == null or done.size() >= current_step().get("objectifs", []).size():
+		return
+	for a: Dictionary in current_step().get("au_debut", []):
+		if str(a.get("type", "")) != "poser_documents" or not a.has("reassort"):
+			continue
+		var doc_type := str(a["document"])
+		var left := false
+		for p: Prop in props.all():
+			if p.doc_type == doc_type:
+				left = true
+				break
+		if left:
+			_empty_since.erase(doc_type)
+			continue
+		_empty_since[doc_type] = float(_empty_since.get(doc_type, 0.0)) + delta
+		if float(_empty_since[doc_type]) < RESTOCK_DELAY:
+			continue
+		_empty_since.erase(doc_type)
+		Log.info("quetes", "Plus une feuille de « %s » : une nouvelle pile revient" % doc_type)
+		_act(a)
+		var line: Dictionary = a["reassort"]
+		if str(line.get("replique", "")) != "":
+			_act({"type": "dire", "pnj": line.get("pnj", ""), "replique": line.get("replique", "")})
 
 
 ## Ce que donne un habitant qui soutient le projet quand on le croise, pendant une étape « budget » qui prévoit des

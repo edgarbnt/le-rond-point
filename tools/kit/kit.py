@@ -43,6 +43,8 @@ _role = "corps"
 
 
 def reset():
+    global _solids
+    _solids = 0
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
@@ -89,6 +91,23 @@ def box(size, loc, color, bevel=0.02, rot=(0, 0, 0), segments=2):
     o.scale = size
     bpy.ops.object.transform_apply(scale=True)
     return _finish(o, color, min(bevel, min(size) * 0.45) if bevel > 0 else 0, segments)
+
+
+_solids = 0
+
+
+def solid(size, loc):
+    """Un obstacle (pavé droit, sans rotation) : ce qui dépasse du corps d'un modèle et qu'on ne traverse pas (un banc,
+    un appentis, des pots). Exporté en boîte invisible « solide_N » ; le jeu en fait une collision (`Models`) que voient
+    les joueurs, les objets et la grille des chemins. (Bernard attendait debout dans le banc de sa maison, #318.)"""
+    global _solids
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
+    o = bpy.context.object
+    o.scale = size
+    bpy.ops.object.transform_apply(scale=True)
+    o["role"] = "solide_%d" % _solids
+    _solids += 1
+    return o
 
 
 def cyl(r, depth, loc, color, verts=16, rot=(0, 0, 0), bevel=0.01, r2=None):
@@ -164,7 +183,7 @@ def export(name):
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     os.makedirs(OUT, exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB", export_apply=True,
-                              export_yup=True)
+                              export_yup=True, export_vertex_color="ACTIVE")  # (l'ombre du houppier, « ao » : nature.py)
     n = sum(len(o.data.polygons) for o in bpy.context.scene.objects if o.type == "MESH")
     print("  %-28s %6d faces" % (name, n))
 

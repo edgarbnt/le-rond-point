@@ -138,16 +138,16 @@
       "aime": ["deviations_bien_signalees", "promesses_tenues"],
       "deteste": ["travaux_devant_chez_lui"],
       "apparence": {"corps": "5b6b7a", "cheveux": "c9c2b8", "coiffure": "short"},
-      "lieu": {"position": [11.8, 11.4], "angle": 3.0},
+      "lieu": {"position": [11.8, 12.1], "angle": 3.0},
       "nuit": {"part": 19.5, "revient": 7.0, "maison": [12.5, 11.65], "par": []},
       "relations": {"sylvie": "voisins"},
       "emploi_du_temps": [
         {"de": 12.0, "lieu": [3.6, -1.6], "angle": 3.14, "par": [[9.4, 5.2]]},
-        {"de": 13.5, "lieu": [11.8, 11.4], "angle": 3.0, "par": [[9.4, 5.2]]}
+        {"de": 13.5, "lieu": [11.8, 12.1], "angle": 3.0, "par": [[9.4, 5.2]]}
       ],
       "week_end": [
         {"de": 10.0, "lieu": [2.6, 4.4], "angle": 3.0},
-        {"de": 12.5, "lieu": [11.8, 11.4], "angle": 3.0}
+        {"de": 12.5, "lieu": [11.8, 12.1], "angle": 3.0}
       ]
     },
     {

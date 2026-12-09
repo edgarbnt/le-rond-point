@@ -5,8 +5,10 @@ extends Node3D
 ## les obstacles ont leur collision.
 
 const WALL_H := 2.4
-const HOUSE_H := 2.3  ## murs des maisons (ticket #116 : à l'échelle des personnages de 1,4 m)
+const HOUSE_H := 4.0  ## murs des maisons : un étage, comme les maisons de ville du Nord (ticket #318)
 const LAMP_H := 2.4
+const CHURCH_STEP := 0.7  ## le parvis de l'église, devant sa porte (tools/kit/batiments.py : eglise_murs)
+const SHOP_STEP := 0.4  ## la marche devant la boulangerie et le café (idem)
 const ROAD_W := 3.6  ## largeur des routes (1,8 avant le ticket #116, 2,8 avant le #233 : une voiture par voie)
 const ROAD_Z := 3.0  ## axe de la RD 12
 const ROAD_X := 7.0  ## axe de la VC 3
@@ -292,6 +294,12 @@ func _walker_body(p: PersonModel) -> void:
 func _build_ground() -> void:
 	cylinder(GROUND_RADIUS, GROUND_RADIUS + 0.3, 0.6, 56, Vector3(0, -0.3, 0), Palette.GROUND).add_to_group(Ambiance.GROUP_GROUND)
 	cylinder(GROUND_RADIUS + 0.6, GROUND_RADIUS + 0.6, 0.25, 56, Vector3(0.1, -0.62, -0.1), Palette.GROUND_EDGE)
+	var country := Countryside.new()  # les champs jusqu'à l'horizon (ticket #318)
+	country.village_radius = GROUND_RADIUS
+	country.road_z = ROAD_Z
+	country.road_x = ROAD_X
+	country.road_w = ROAD_W
+	add_child(country)
 	_solid(Vector3(64, 1, 64), Vector3(0, -0.5, 0))
 	for i in 56:  # bord du monde invisible
 		var a := TAU * i / 56.0
@@ -300,8 +308,9 @@ func _build_ground() -> void:
 
 func _build_roads() -> void:
 	var road_len := 2.0 * GROUND_RADIUS
-	box(Vector3(road_len, 0.05, ROAD_W), Vector3(0, 0.025, ROAD_Z), Palette.ROAD)
-	box(Vector3(ROAD_W, 0.05, road_len), Vector3(ROAD_X, 0.026, 0), Palette.ROAD)
+	for r: MeshInstance3D in [box(Vector3(road_len, 0.05, ROAD_W), Vector3(0, 0.025, ROAD_Z), Palette.ROAD),
+			box(Vector3(ROAD_W, 0.05, road_len), Vector3(ROAD_X, 0.026, 0), Palette.ROAD)]:
+		r.material_override = Matters.material("enrobe", Countryside.ASPHALT, true)  # l'enrobé, comme dans les champs (#318)
 	prop_floor(Vector3(road_len, 0.05, ROAD_W), Vector3(0, 0.025, ROAD_Z))
 	prop_floor(Vector3(ROAD_W, 0.05, road_len), Vector3(ROAD_X, 0.025, 0))
 	var t := -GROUND_RADIUS + 1.0
@@ -754,7 +763,7 @@ func _build_new_places() -> void:
 	_solid(Vector3(1.6, Proportions.COUNTER_TOP, 0.8), Vector3(-11.0, Proportions.COUNTER_TOP / 2.0, -20.5))
 	_church_tower(Vector3(-15.75, 0, -14.6))  # le clocher, à côté de la façade, hors de l'avancée du toit
 	var church_face := -17.5 + 3.75 + Building.WALL_T / 2.0
-	_path(Vector3(-11.0, 0, church_face), -9.0, 1.2)  # (entre les deux battants ouverts) le chemin jusqu'au village
+	_path(Vector3(-11.0, 0, church_face), -9.0, 1.2, CHURCH_STEP)  # (entre les deux battants ouverts) le chemin jusqu'au village
 	# la boulangerie, porte vers la RD 12
 	var bakery := _building("Boulangerie", Vector3(-17.0, 0, 7.0), PI, Vector2(5.0, 4.0), 2.6, Color("f3e2c4"), Palette.ROOF, "BOULANGERIE")
 	var counter := Proportions.COUNTER_TOP - 0.05  # le comptoir, sous son plateau
@@ -771,7 +780,7 @@ func _build_new_places() -> void:
 		stick.rotation.z = 0.25
 		DecorCheck.embed(stick, "Etagere", 0.12)
 	_solid_local(bakery, Vector3(3.0, Proportions.COUNTER_TOP, 0.6), Vector3(0, Proportions.COUNTER_TOP / 2.0, 0.2))
-	_path(Vector3(-17.0, 0, 7.0 - 2.0 - Building.WALL_T / 2.0), 3.9)
+	_path(Vector3(-17.0, 0, 7.0 - 2.0 - Building.WALL_T / 2.0), 3.9, Proportions.DOOR_WIDTH - 0.04, SHOP_STEP)
 	# le café-tabac, porte vers la RD 12, et sa terrasse
 	var cafe := _building("Cafe", Vector3(17.0, 0, 7.2), PI, Vector2(5.5, 4.2), 2.6, Color("dfe8d0"), Palette.ROOF, "CAFÉ · TABAC")
 	var bar := Proportions.COUNTER_TOP - 0.05  # le zinc, sous son plateau
@@ -790,7 +799,7 @@ func _build_new_places() -> void:
 	DecorCheck.embed(carrot, "_murs", 0.07)  # plaquée contre la façade (ses fenêtres en relief)
 	for t: Vector2 in [Vector2(15.4, 4.35), Vector2(18.6, 4.35)]:  # la terrasse, au bord de la route
 		_cafe_table(Vector3(t.x, 0, t.y), self)
-	_path(Vector3(17.0, 0, cafe_face), 4.4)
+	_path(Vector3(17.0, 0, cafe_face), 4.4, Proportions.DOOR_WIDTH - 0.04, SHOP_STEP)
 	for tr: Array in [[-20.5, -10.0], [-17.0, -19.0], [-2.5, -21.0], [20.0, -6.0], [12.0, -19.0], [-21.0, 15.0], [20.5, 14.0],
 			[2.0, 21.5], [-9.0, 21.0], [14.0, 19.5]]:  # quelques arbres de plus autour
 		_extra_tree(Vector3(tr[0], 0, tr[1]))
@@ -815,10 +824,11 @@ func _solid_local(b: Building, size: Vector3, local: Vector3) -> void:
 	_solid(size, b.transform * local, b.rotation.y)
 
 
-## Un chemin de pierre posé sur le sol, de la porte (`door` : le pied de la façade) jusqu'à z = `to_z`.
-func _path(door: Vector3, to_z: float, width := Proportions.DOOR_WIDTH - 0.04) -> void:  # (entre les piédroits)
+## Un chemin de pierre posé sur le sol, de la porte (`door` : le pied de la façade) jusqu'à z = `to_z`. `step` : la
+## profondeur de la marche de pierre bleue devant la porte (kit, #318) : le chemin part de son bord, pas dessous.
+func _path(door: Vector3, to_z: float, width := Proportions.DOOR_WIDTH - 0.04, step := 0.0) -> void:  # (entre les piédroits)
 	var gap := HouseStyle.GAP
-	var from_z := door.z + gap * signf(to_z - door.z)
+	var from_z := door.z + (gap + step) * signf(to_z - door.z)
 	var p := box(Vector3(width, 0.04, absf(to_z - from_z)), Vector3(door.x, 0.02, (from_z + to_z) / 2.0), Palette.STONE)
 	p.name = "Chemin"
 

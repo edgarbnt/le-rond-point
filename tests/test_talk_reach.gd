@@ -142,3 +142,25 @@ func _reachable(nav: NavGrid, start: Vector2i) -> Dictionary:
 				seen[n] = true
 				todo.append(n)
 	return seen
+
+
+## Test d'expérience : aucun habitant n'est posté dans un obstacle du kit (banc, appentis, pots : `kit.solid`). Bernard
+## attendait debout dans le banc de sa maison, son haut blanc passé à travers le dossier (retour de l'auteur, #318).
+func test_aucun_habitant_dans_un_meuble_du_kit() -> String:
+	var v: Node3D = VillageScript.new()
+	tree.root.add_child(v)
+	var solids: Array[Node] = v.find_children("Solide*", "StaticBody3D", true, false)
+	var inside: Array[String] = []
+	for i: int in v.all_npcs.size():
+		var at: Vector3 = v.all_npcs[i].global_position
+		for b: Node in solids:
+			var cs := (b as Node3D).get_child(0) as CollisionShape3D
+			var local: Vector3 = (b as Node3D).global_transform.affine_inverse() * at
+			var half: Vector3 = (cs.shape as BoxShape3D).size / 2.0 + Vector3.ONE * Proportions.BODY_RADIUS
+			if absf(local.x) < half.x and absf(local.z) < half.z:
+				inside.append("%s (%.1f ; %.1f) dans %s" % [v.role_of(i), at.x, at.z, b.get_parent().get_parent().name])
+	var n := solids.size()
+	v.free()
+	if n < 3:
+		return "les meubles du kit devant les maisons devraient être des obstacles : %d trouvé(s)" % n
+	return "" if inside.is_empty() else "habitants dans un meuble : " + ", ".join(inside)

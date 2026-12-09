@@ -53,6 +53,8 @@ func _wanted() -> bool:
 
 ## Appelée par l'interface : le texte voulu (ou "").
 func set_target(t: String) -> void:
+	if t != "" and _target == "" and DialogueFocus.current() != null:
+		DialogueFocus.current().leave_politely()  # le temps saute : la conversation s'achève, rien ne se chevauche
 	_target = t
 	show_text(t)
 

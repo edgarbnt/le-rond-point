@@ -320,3 +320,43 @@ func test_poser_un_objet_compte_pour_celui_qui_l_a_pose() -> String:
 		msg = "Monique ne se souvient pas de l'aide (%d, avant %d)" % [rel.best_sympathy("monique"), before]
 	await _free(s)
 	return msg
+
+
+func test_une_pile_videe_par_les_joueurs_revient() -> String:
+	var s := _scene()
+	var quests: Node = s["quests"]
+	var props: Node3D = s["props"]
+	var q := {"id": "t", "titre": "T", "etapes": [{"id": "e", "au_debut": [
+		{"type": "poser_documents", "document": "projet_rond_point", "nombre": 2, "position": [0, 0.3, 3],
+			"reassort": {"pnj": "secretaire", "replique": "secretaire_reassort"}},
+		{"type": "poser_documents", "document": "convocation", "nombre": 1, "position": [2, 0.3, 3]}],
+		"objectifs": [{"id": "ev", "texte": "a", "condition": {"type": "evenement", "nom": "jamais"}}]}]}
+	var problems: Array = QuestScript.validate(q)
+	if not problems.is_empty():
+		await _free(s)
+		return "la quête de test est mal écrite : %s" % problems[0]
+	quests.start_data("t", q)
+	var count := func(doc: String) -> int:
+		var n := 0
+		for p: Prop in props.all():
+			if p.doc_type == doc:
+				n += 1
+		return n
+	var msg := ""
+	if count.call("projet_rond_point") != 2:
+		msg = "l'étape pose deux feuilles du projet (%d)" % count.call("projet_rond_point")
+	for p: Prop in props.all():
+		if p.doc_type in ["projet_rond_point", "convocation"]:
+			props.remove_prop(p.prop_id)  # tout glissé dans les boîtes, tout donné
+	for i in 3:
+		quests._physics_process(1.0)
+	if msg == "" and count.call("projet_rond_point") != 0:
+		msg = "la pile ne revient pas tout de suite (on laisse le temps de voir qu'il n'y en a plus)"
+	for i in 5:
+		quests._physics_process(1.0)
+	if msg == "" and count.call("projet_rond_point") != 2:
+		msg = "plus une feuille et l'objectif reste à faire : la pile du projet doit revenir (%d)" % count.call("projet_rond_point")
+	if msg == "" and count.call("convocation") != 0:
+		msg = "une pile sans « reassort » (la convocation envoyée) ne revient pas"
+	await _free(s)
+	return msg

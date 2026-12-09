@@ -157,6 +157,83 @@ par le jeu.
   s'envolent en volée quand on approche et redescendent tous sur les pavés, hors des obstacles ; chaque affiche a son
   titre et son texte.
 
+### Les maisons, les tilleuls et le reste du village (ticket #318)
+
+Consigne de l'auteur (08/12) : « voir très grand », un rendu de très grande qualité. Ce qui manque aujourd'hui : des
+murs d'une seule couleur (église, boulangerie, café, préau), des arbres en boules lisses, des maisons basses à
+fenêtres en arche qui ne disent pas « Nord », un sol et des routes en aplat, et un monde qui s'arrête au bord d'un
+disque. L'auteur (08/12) compare la maquette `place_grosses_tetes.png` à une capture du jeu : **la maquette est la
+cible**, pour sa lumière et ses couleurs (neutres, ciel gris-bleu, verts sourds, seule la brique est chaude ; le jeu
+est noyé sous un voile jaune, son herbe trop saturée, ses contrastes mous), pour ses fronts bâtis continus de deux ou
+trois niveaux (brique et enduit crème mêlés, fenêtres à petits bois) et pour ses matières fines partout. Six
+chantiers, dans cet ordre :
+
+0. **L'étalonnage** (une première passe avant #319, pour juger les matières sous la bonne lumière) : lumière du
+   soleil et du ciel plus neutres, saturation et teinte de l'herbe et des feuillages ramenées vers la maquette,
+   contraste et tonemapping (ACES) de la maquette ; l'heure dorée reste une teinte, pas un filtre.
+
+1. **Le vécu, dans la matière** (un système, pas des pièces collées) : les matières du bâti (brique, pierre, enduit,
+   bois peint, ardoise, tuile) passent par un seul shader, `assets/shaders/bati.gdshader`, en triplanaire dans le
+   monde. Il ajoute partout, sans rien modeler : l'humidité et la **mousse au pied des murs** (bande irrégulière de
+   0 à 0,5 m, verdâtre tout en bas), des **coulures de pluie** légères (traînées verticales, plus marquées sous les
+   corniches et les appuis : on les lit dans la hauteur de la pièce), et **une variation par bâtiment** (teinte et
+   usure, selon un hasard tiré de sa position : pas d'effet copier-coller). En qualité « bas » : la matière simple,
+   sans relief ni vécu. Nouvelles matières : `pierre` (blocs clairs, grain), `enduit` (crépi fin), `bois` (planches
+   peintes, un peu passées), `verre` (vitre sombre, reflet du ciel, rideau derrière), `zinc` (gouttières), `enrobe`
+   (routes : granulats, raccords, usure au milieu des voies), `terre` (labours).
+2. **Les maisons de ville du Nord** (`tools/kit/maisons.py`, refait) : un rez-de-chaussée et un étage (murs de
+   3,7 m ; la porte reste celle de la table des cotes), brique à joints clairs ou enduit crème (comme la maquette)
+   sur un soubassement de pierre ;
+   **fenêtres à petits bois** (châssis blanc, appui et linteau de pierre à clé) au lieu des arches ; frise de briques
+   en dents de scie sous la corniche ; **porte peinte** (vert, bleu, rouge, jamais la même que la voisine) avec son
+   imposte vitrée, son numéro, sa sonnette et une marche usée ; **gouttière et descente en zinc** (un coude un peu de
+   travers) ; soupirail grillagé ; toit de tuile ou d'ardoise, cheminée de brique et ses mitrons, lucarne sur
+   certaines. Chaque maison raconte son habitant (charte 3.12) : linge, vélo, chaise, chat sur un rebord, pots. Le
+   détail de chaque maison est en données en tête du script (`HOUSES`), une ligne par maison. Le chat de Mme Clocher
+   monte avec le faîtage (`data/quetes/chat_monique.json`).
+3. **Les tilleuls taillés** (`tools/kit/nature.py`, refait) : un générateur d'arbre (graine fixe) : tronc à
+   l'écorce noueuse qui se divise en **branches visibles**, chacune portant une **touffe bosselée** (un volume déformé
+   par un bruit, jamais une sphère lisse) ; le feuillage (`feuillage.gdshader`) gagne un relief de feuilles, une
+   ombre au cœur du houppier (couleur des sommets) et la lumière qui passe à travers en contre-jour. Le buisson, les
+   haies et l'arbre fruitier suivent la même méthode.
+4. **Le reste du village au même niveau** (`tools/kit/batiments.py`, même langue que les maisons : il en reprend la
+   fenêtre à guillotine et les ancres) : **l'église** en brique, chaînes, encadrements et portail de pierre blanche
+   (archivolte, tympan, colonnettes), contreforts à larmiers, fenêtres hautes à vitrail au plomb, rosace à rayons,
+   soubassement et parvis de pierre bleue, battants de chêne à pentures, ardoise ; **le clocher** en brique, l'abat-son
+   et l'horloge sur ses quatre faces, la flèche d'ardoise octogonale et ses lucarnes, le coq doré ; **la boulangerie**
+   (brique, devanture bordeaux) et **l'estaminet** (enduit crème à chaînes de brique, devanture vert bouteille) :
+   pilastres, soubassements à panneaux, vitrines à imposte et petits bois, pains en vitrine ou brise-bise sur leur
+   tringle de laiton, stores rayés à lambrequin festonné, enseigne à filet de laiton, gouttières et descentes de zinc,
+   souches de cheminée ; dedans, l'enduit clair (vue en coupe) ; **la salle des fêtes** (murets de brique, couvertine
+   de pierre bleue, poteaux de chêne sur dés, sol pavé, fronton peint, lampions de tissu sur leur fil) ; **la
+   cabane** (bardage de planches, bandeau bleu, tuile). Les routes du village sont en enrobé, comme celles des champs
+   (`Countryside.ASPHALT`) ; les pointillés restent.
+5. **Les champs, jusqu'à l'horizon** (`Countryside`, `scripts/world/countryside.gd`) : le village n'est plus un
+   disque posé dans le vide. Autour, la campagne du Nord en damier : labours, blé, betteraves en rangs, prairies,
+   séparés par des haies et des rangées de peupliers ; une ferme en brique, un clocher lointain, un terril à
+   l'horizon. Hors de portée du joueur (le bord du monde ne bouge pas), peu coûteux (instances multiples, pas de
+   collision, densité réglée par la qualité).
+
+Tests d'expérience : aucun mur visible d'une seule couleur (chaque surface du bâti porte une matière) ; aucune
+« boule lisse » (chaque touffe de feuillage est déformée) ; deux maisons voisines n'ont pas la même porte ; au moins
+quatre détails par façade de maison (charte 3.4) ; le sol ne s'arrête pas avant l'horizon dans la vue de jeu.
+Captures : deux rues, la place, les champs depuis le bord du village (`--vue`), regardées à côté de la maquette.
+
+**La passe finale, à côté de la maquette (08/12).**
+- **Briques plus fines** : environ 13 rangs par mètre (`Matters.SCALE["brique"]` = 1,65), comme la maquette.
+  Sur un modèle mis à l'échelle, la matière suit l'échelle de l'objet (`obj_scale` dans `bati.gdshader`).
+- **Vitres claires** qui reflètent le ciel (`verre` : bleu-gris, très lisse, à demi métallique), au lieu de trous
+  sombres.
+- **Brume de beau temps allégée** (`Ambiance` : densité 0,002, peu sur le ciel) : les champs ne sont plus délavés.
+- **Enseignes en lettres dorées** ombrées, posées sur le bandeau de bois du kit, au lieu d'une affiche de papier.
+- **Une vitrine de boulangerie qui se lit** : panier d'osier, baguettes grignées, miches, croissants.
+- **Une vigne grimpante** au coin de deux maisons : feuilles à trois lobes en trois verts, plus dense en bas, jamais
+  sur une fenêtre.
+- **Des houppiers en chou-fleur** : chaque bouquet est assez subdivisé pour que sa silhouette reste ronde de près.
+  Son relief ne descend pas sous la maille, sinon des facettes apparaissent. Chaque sommet garde son ombre de
+  houppier, calculée dans le kit (couleur de sommet `ao`, lue par `feuillage.gdshader`) : sombre au cœur et
+  dessous, claire au bord.
+
 ## Les étapes (un ticket chacune)
 
 1. Les proportions : la table, les cotes du mobilier et des portes, le test.
