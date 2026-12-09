@@ -1,0 +1,176 @@
+# Système · Le jeu qui comprend : l'action voulue, convaincre, une demande à la fois
+
+> Chantier **Q5d** (retour de l'auteur sur le build 0.3.0, 09/12/2026). Il prolonge `17-clarte.md` : la clarté est
+> là (carte d'étape, ligne d'objectif, carte), mais « il y a toujours trop d'interactions », « je ne sais pas comment
+> les convaincre », « ils enchaînent à me demander des choses », « les PNJ disent tous la même chose », « des
+> voitures passent à travers moi », « des textures scintillent », « la carte ne s'ouvre pas avec M ».
+
+## Les retours, et le système qui manquait
+
+| Retour (0.3.0) | Ce qui manquait | Section |
+|---|---|---|
+| « Dès qu'on bouge, de nouvelles actions apparaissent partout » | Le jeu montre **la cible la plus proche**, pas **ce que le joueur veut faire** | 1 |
+| « La carte ne s'ouvre pas avec M » | Les touches sont des positions (ZQSD) ; une touche choisie **pour sa lettre** doit suivre la lettre | 2 |
+| « Même quand je vais dans leur sens, il ne change pas d'avis » ; « le compte monte, descend » | Convaincre n'a pas de règle lisible ; le soutien suit la sympathie au point près, sans le dire | 3 |
+| « Ils enchaînent à me demander des choses » | Aucune limite aux demandes ouvertes ; chaque conversation peut en ouvrir une | 4 |
+| « Les PNJ disent toujours la même chose, entre différents PNJ » | Un fonds commun de répliques partagé par tous ; pas de mémoire de ce qui vient d'être dit | 5 |
+| « Des voitures passent à travers moi et les habitants » | Les voitures suivent l'horloge sans regarder la route | 6 |
+| « Des textures sont au même niveau et scintillent » | Aucun contrôle des surfaces confondues | 7 |
+
+## 1. L'action voulue
+
+Décision de l'auteur (09/12/2026) : « un système intelligent qui comprend l'action que la personne veut faire ou
+devrait faire, et la propose au-dessus de la chose désirée ou de la tête du maire ; les autres petites actions en bas à
+droite, tout le temps affichées ». Remplace « une action à la fois » (`17-clarte.md` §2).
+
+### Ce que voit le joueur
+
+- **Au plus une pastille dans le monde** : *l'action voulue*, grande, au-dessus de sa cible (une personne, un objet,
+  une boîte aux lettres, un véhicule) ou **au-dessus de la tête du maire** quand elle porte sur soi (lire la feuille
+  qu'on vient de prendre). Elle ne saute pas d'une cible à l'autre quand on fait un pas : elle change quand
+  l'intention change.
+- **Les petites actions, en bas à droite**, toujours au même endroit : tout ce qu'on peut faire d'autre ici (voir le
+  projet, poser, lancer, parler à quelqu'un d'autre, s'asseoir…), une ligne par action avec sa touche, quatre lignes
+  au plus, dans un ordre stable (celui des touches). Une ligne arrive en glissant, part en fondu. Rien à faire : la
+  liste se replie.
+- **Rien n'est en double** : l'action voulue n'est pas répétée dans la liste.
+
+### Comment le jeu devine l'intention
+
+Chaque action possible reçoit une **note d'intention**, la plus haute gagne la pastille, si elle dépasse un seuil :
+
+1. **Ce que demande la mission** (le plus fort) : l'action fait avancer l'objectif en cours (donner le projet à un
+   habitant qui ne l'a pas, parler à celui qui a une demande, glisser dans une boîte non servie, rendre l'objet d'une
+   quête…). Ces actions viennent des cibles de mission (`QuestTargets`), déjà connues de la carte.
+2. **Ce qu'on regarde de près** : une cible à moins de 1,2 m, droit devant (le joueur s'est arrêté devant : il veut
+   agir dessus).
+3. **Ce qu'on vient de faire** : la suite logique (on vient de prendre une feuille : la lire ; on tient un tampon
+   devant un dossier : tamponner).
+
+Une cible seulement « à portée » (à 2 m sur le côté) ne prend pas la pastille : ses actions vont dans la liste.
+**Hystérésis** : la pastille ne change que pour une intention nettement plus forte (+30 %) ou si sa cible sort de
+portée ; le chevron du marqueur suit la cible de la pastille, ou celle de la première ligne de la liste quand il n'y a
+pas de pastille.
+
+### Comment c'est construit
+
+- `Interactions.intent(actions, ctx) -> {voulue, autres}` (pur) : note chaque action (`mission`, `regard`, `suite`,
+  priorité), applique le seuil et l'hystérésis. `ctx` : position et regard du joueur, cibles de mission, dernière
+  action faite.
+- `KeyPills` n'affiche plus que la voulue ; un nouveau `ActionList` (bas à droite, thème papeterie) affiche les autres
+  (UiAudit : jamais sous la ligne d'objectif, les notifications ni la carte d'un geste).
+- `KeyPills.uses` (les gestes appris) ne cache plus rien : la liste est l'aide permanente.
+
+## 2. Les touches par leur lettre
+
+Les déplacements sont des **positions** (ZQSD en AZERTY = WASD en QWERTY : touches physiques). Mais une touche
+choisie **pour sa lettre** (M pour la carte) doit suivre la lettre, où qu'elle soit sur le clavier : sur un AZERTY, la
+touche physique « M » du QWERTY est la virgule, et la carte attendait la virgule.
+
+- `Controls.LETTERS` : les actions mnémoniques, déclarées par leur étiquette (`InputEventKey.key_label`) ; `KEYS`
+  garde les positions. `KeyPills.key_name` sait nommer les deux.
+- Test : un appui sur la lettre M d'un AZERTY (physique « ; », étiquette M) ouvre la carte ; la virgule non.
+
+## 3. Convaincre, pour de vrai
+
+### Ce que voit le joueur
+
+- **Chaque habitant qui hésite dit ce qui le ferait changer d'avis** : une fois qu'on lui a parlé du projet, sa fiche
+  (carte, carnet) et la conversation le disent en une ligne : « Gérard : il veut être sûr que les enfants traverseront
+  sans danger » ; « Monique : elle a perdu son chat, elle n'a pas la tête au rond-point ».
+- **Deux façons de convaincre**, toutes deux annoncées :
+  - **le bon argument** en conversation (le sujet « Le projet » propose trois arguments ; celui qui répond à son
+    souci le convainc ; un mauvais ne fâche pas : « Mouais… » et on pourra réessayer le lendemain) ;
+  - **lui rendre service** (sa demande, section 4).
+- **Une nouvelle personne convaincue s'annonce clairement** : son visage s'illumine, une petite fanfare, et une
+  notification « Gérard est pour le projet ! (3 sur 5) » ; le compteur de la ligne d'objectif rebondit.
+- **Un soutien acquis reste acquis** pendant l'étape : le compteur ne redescend jamais en silence. Bousculer ou
+  tamponner un partisan fâche (sympathie, rumeur, réplique drôle), mais ne lui fait pas retirer son soutien ; seul
+  « l'envoyer bouler » en conversation le fait, et c'est annoncé (« Bernard retire son soutien… (2 sur 5) »).
+
+### Comment c'est construit
+
+- `data/habitants.json` : chaque habitant a un `souci` (le texte de sa fiche) et l'`argument` qui y répond (l'id
+  d'une réponse du sujet projet), ou `service` (sa quête).
+- `Relations` garde les **partisans acquis** (`acquired`, synchronisé, enregistré) : on y entre par l'événement
+  `convaincu` (bon argument) ou `aide` (service rendu) ; on n'en sort que par `envoye_bouler`. La condition de quête
+  `soutien` compte `acquired`, plus ceux qui sont pour de caractère (M. Calculo).
+- Un signal `supporter_changed(id, gained)` : la notification, le son et l'expression du visage.
+
+## 4. Une demande à la fois
+
+### Ce que voit le joueur
+
+- **Une demande ouverte à la fois** par joueur (en solo : une ; à quatre : quatre au plus, une chacun ou partagées).
+- Un habitant qui a un problème **en parle**, mais ne le confie pas tant qu'on a déjà une demande en cours : « J'aurais
+  bien un service à vous demander… mais vous avez déjà fort à faire avec Monique. Revenez me voir ! » Sa fiche le
+  note (« a quelque chose à vous demander »), un petit point discret sur la carte.
+- **Une seule demande par conversation**, jamais deux de suite.
+- Quand une demande est rendue : notification, l'habitant convaincu (section 3), et le prochain habitant qui attendait
+  peut confier la sienne. Les demandes s'enchaînent ainsi **au fur et à mesure qu'on en réussit**.
+
+### Comment c'est construit
+
+- `SideQuests` : une demande découverte n'est **ouverte** que s'il reste une place (`open_slots`) ; sinon elle est
+  **en attente** (`waiting`, synchronisé) et sa conversation dit la réplique d'attente. Les quêtes de moments et les
+  événements du chapitre ne comptent pas.
+- Les données de conversation gardent leur `quete` ; le moteur choisit la réplique d'attente commune
+  (`attente_demande`, une par caractère).
+
+## 5. Chacun sa voix
+
+### Ce que voit le joueur
+
+- Chaque habitant parle **avec sa voix** : ses salutations, ses avis sur le projet, sa météo, ses ragots sont à lui
+  (Monique parle de son chat et de son piano, Bernard du conseil, Sylvie de ses poules). Deux habitants ne disent
+  jamais la même phrase.
+- On n'entend jamais deux fois la même réplique de suite, même chez deux habitants différents.
+
+### Comment c'est construit
+
+- `data/conversations/commun.json` ne garde que la **structure** (les sujets communs : bonjour, le projet, la météo,
+  au revoir) ; les textes sont dans le fichier de chaque habitant (au moins trois variantes par sujet commun), et
+  `passants.json` a ses propres variantes par figurant.
+- `Conversations` garde les répliques dites récemment dans tout le village (les 40 dernières) et choisit une variante
+  qui n'y est pas.
+- Test : aucune phrase n'est partagée par deux habitants ; chaque habitant a ses variantes pour chaque sujet commun.
+
+## 6. Les voitures font attention
+
+### Ce que voit le joueur
+
+- **Une voiture ne passe jamais à travers quelqu'un.** Quand le joueur ou un habitant est devant elle (à moins de
+  4 m, dans sa voie), elle **freine**, s'arrête, klaxonne une fois, et repart quand la voie est libre.
+- Une voiture arrêtée est un obstacle (déjà : elle pousse le joueur hors de son emprise ; désormais aussi les
+  habitants, qui la contournent par la grille des chemins).
+- Bousculer reste drôle : un joueur qui **court** dans une voiture qui roule au pas tombe (comme avant), mais aucune
+  voiture ne fonce à travers un personnage.
+
+### Comment c'est construit
+
+- `CrossroadsTraffic` : les voitures suivent une **horloge du trafic** (et non plus l'heure de la partie directement),
+  qui ne s'écoule que quand la voie est libre ; l'hôte la fait avancer et la synchronise (une valeur), chaque
+  ordinateur en déduit les mêmes poses. Chaque voie a la sienne (la file, la déviation, l'anneau).
+- `TrafficCount` (le tracteur) : pareil.
+- Test : un personnage posé sur la voie arrête la voiture qui arrive à au moins 1 m de lui ; elle repart quand il
+  s'en va.
+
+## 7. Rien ne scintille
+
+- Deux surfaces visibles **dans le même plan** (à moins de 2 mm), qui se recouvrent et regardent du même côté,
+  scintillent. Un contrôle du décor (`DecorCheck.coplanar`) les cherche dans tout le village (mailles du kit comprises)
+  et le test échoue en les nommant ; on corrige en surélevant la plus fine (au moins 4 mm) ou en la retirant.
+- Les marquages au sol (pointillés, passage piéton, pavés de la place, plancher) ont chacun leur hauteur, déclarée
+  dans `Proportions` (une échelle : route 0,05, marquage +6 mm, pavés…).
+
+## Tests d'expérience
+
+- Devant un habitant qui n'a pas le projet, feuille en main : une seule pastille « Donner le projet », la liste en bas
+  à droite contient « Lire », « Poser », « Lancer » ; en marchant le long de la place sans s'arrêter, la pastille ne
+  change pas plus d'une fois par seconde.
+- Un appui sur la lettre M (AZERTY) ouvre la carte.
+- Le bon argument convainc (notification, compteur +1) ; bousculer un partisan ne fait pas baisser le compteur.
+- Deux demandes découvertes en solo : une ouverte, une en attente ; la seconde s'ouvre quand la première est rendue.
+- Aucune phrase de conversation partagée par deux habitants.
+- Personne n'est jamais à l'intérieur de l'emprise d'une voiture qui roule (essai du chapitre, à chaque contrôle).
+- Aucune paire de surfaces confondues dans le village.

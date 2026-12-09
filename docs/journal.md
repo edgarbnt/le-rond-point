@@ -3,6 +3,21 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 09/12/2026 · Build 0.3.0, retour de l'auteur, chantier Q5d ; la carte sur la lettre M (ticket #381)
+
+- **Build de fin de Q5c** (0.3.0, Windows, Mac, Linux) envoyé ; vérifié en lançant le binaire Linux exporté. Avant
+  lui, l'essai distrait de #373 a montré la file de 8 h comme un mur invisible pour la grille des chemins (corrigé :
+  les voitures entrent dans `NavGrid`).
+- **Retour de l'auteur** : toujours trop d'interactions (« dès qu'on bouge, de nouvelles actions partout ») ; la carte
+  ne s'ouvre pas avec M ; on ne sait pas comment convaincre, le compteur monte et descend ; les habitants enchaînent
+  les demandes ; dialogues pauvres et partagés ; des voitures traversent les personnages ; des surfaces scintillent.
+- **Décisions** (GDD §17) : sa proposition d'une action voulue, au-dessus de la cible ou de la tête du maire, et des
+  petites actions toujours en bas à droite ; un soutien annoncé ; une régulation des demandes. Chantier **Q5d · Le
+  jeu qui comprend** (`systemes/18-le-jeu-qui-comprend.md`), tickets #381 à #387.
+- **#381, la carte sur M** : les touches étaient toutes des positions physiques ; sur un AZERTY, la position « M » du
+  QWERTY est la virgule. `Controls.LETTERS` déclare par leur étiquette (`key_label`) les touches choisies pour leur
+  lettre (la carte) ; `KeyPills.key_name` les nomme. Test : la lettre M d'un AZERTY ouvre la carte, la virgule non.
+
 ## 09/12/2026 · Les petits défauts du build 0.2.0 (ticket #369)
 
 - **Le vélo** : chaque véhicule déclare sa `selle` dans `Vehicles.DEFS` ; la pastille « Monter » se pose au-dessus

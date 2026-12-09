@@ -81,6 +81,9 @@ qu'elle est là, elle sort et revient à la bonne place (#365, essai « distrait
 
 ## 2. Une action à la fois
 
+> Remplacé par « L'action voulue » (`18-le-jeu-qui-comprend.md` §1, décision de l'auteur après le build 0.3.0) :
+> une pastille pour l'action voulue, les autres actions toujours en bas à droite.
+
 ### Ce que voit le joueur
 
 - **Une seule pastille**, sur **une seule cible** : la chose ou la personne qu'on vise, avec l'action principale

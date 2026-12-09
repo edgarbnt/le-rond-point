@@ -102,14 +102,32 @@ func test_ouvrir_et_fermer_la_carte() -> String:
 	return err
 
 
-## La carte a sa touche (M, la touche physique) et le carnet n'a plus d'onglet Carte : un seul endroit pour la carte.
+## La carte a sa touche, la LETTRE M où qu'elle soit (ticket #381 : sur un AZERTY, la position « M » du QWERTY est la
+## virgule, et la carte ne s'ouvrait pas), et le carnet n'a plus d'onglet Carte : un seul endroit pour la carte.
 func test_la_carte_a_sa_touche_et_quitte_le_carnet() -> String:
-	var found := false
-	for e: InputEvent in InputMap.action_get_events("carte"):
-		if e is InputEventKey and (e as InputEventKey).physical_keycode == KEY_M:
-			found = true
-	if not found:
-		return "la touche M ouvre la carte"
+	var azerty_m := InputEventKey.new()  # la lettre M d'un AZERTY : à la place du « ; » QWERTY
+	azerty_m.physical_keycode = KEY_SEMICOLON
+	azerty_m.keycode = KEY_M
+	azerty_m.key_label = KEY_M
+	azerty_m.pressed = true
+	var azerty_comma := InputEventKey.new()  # la virgule d'un AZERTY : à la place du « M » QWERTY
+	azerty_comma.physical_keycode = KEY_M
+	azerty_comma.keycode = KEY_COMMA
+	azerty_comma.key_label = KEY_COMMA
+	azerty_comma.pressed = true
+	var qwerty_m := InputEventKey.new()
+	qwerty_m.physical_keycode = KEY_M
+	qwerty_m.keycode = KEY_M
+	qwerty_m.key_label = KEY_M
+	qwerty_m.pressed = true
+	if not azerty_m.is_action_pressed("carte"):
+		return "la lettre M d'un clavier AZERTY doit ouvrir la carte"
+	if azerty_comma.is_action_pressed("carte"):
+		return "la virgule d'un clavier AZERTY ne doit pas ouvrir la carte"
+	if not qwerty_m.is_action_pressed("carte"):
+		return "la lettre M d'un clavier QWERTY doit ouvrir la carte"
+	if KeyPills.key_name("carte", false) != "M":
+		return "la touche de la carte se nomme « %s », pas « M »" % KeyPills.key_name("carte", false)
 	return "" if not NotebookScript.TABS.has("Carte") else "le carnet n'a plus d'onglet Carte (%s)" % [NotebookScript.TABS]
 
 

@@ -22,6 +22,7 @@
 | [`15-camera.md`](15-camera.md) | La caméra vivante : haute par défaut, des cadrages qui glissent selon l'action (conversation, petite scène, arrivée, allure) | Q5a |
 | [`16-la-carte.md`](16-la-carte.md) | La carte du village : plan illustré en 3D sur M, points hiérarchisés, fiches, destination et itinéraire | Q5c |
 | [`17-clarte.md`](17-clarte.md) | Savoir quoi faire : carte d'étape et ligne d'objectif, une action à la fois, la parole en ordre | Q5c |
+| [`18-le-jeu-qui-comprend.md`](18-le-jeu-qui-comprend.md) | L'action voulue et les petites actions, les touches par leur lettre, convaincre, une demande à la fois, chacun sa voix, voitures attentives, rien ne scintille | Q5d |
 
 Les systèmes qui existent déjà et restent valables : quêtes (`../quetes.md`), relations et conversations en données
 (`../conversations.md`), décor (`../kit.md`), qualité et journaux (`../qualite.md`).
@@ -42,6 +43,7 @@ suivant s'en sert), puis ce dont l'auteur s'est plaint en premier.
 | **Q5a · La nouvelle image** | Grosses têtes dans un rendu réaliste et doux (`../direction-artistique.md`) ; proportions du monde à leur taille ; matières, brique et ardoise ; mairie à beffroi et Grand-Place ; lumière dorée et nuages (décision de l'auteur du 03/12/2026, après les maquettes). | Les captures du jeu tiennent la comparaison avec `docs/da/maquettes/` ; les performances visées sont tenues. |
 | **Q5b · Personnages vivants** (ajouté le 03/12/2026) | Mouvement procédural avec élan ; visages qui réagissent ; occupations des habitants ; bêtises en chaîne ; pigeons et chat. | Aucun habitant figé sans raison ; chaque bêtise a une suite drôle ; les captures avant/après montrent des corps qui ont du poids. |
 | **Q5c · Clarté et carte** (ajouté le 09/12/2026, après le build de Q5b) | Carte d'étape à fermer soi-même et ligne d'objectif ; une action à la fois ; la parole en ordre ; la carte du village, point central du jeu (plan illustré, points, fiches, itinéraire). | Un joueur qui ne connaît pas le jeu sait à tout moment ce qu'il doit faire et où ; aucun habitant ne lui parle sans qu'il l'ait voulu ; jamais plus de deux pastilles à l'écran. |
+| **Q5d · Le jeu qui comprend** (ajouté le 09/12/2026, après le build de Q5c) | Une pastille pour l'action voulue, les petites actions en bas à droite ; la carte sur la lettre M ; convaincre avec un souci et un argument, soutien annoncé et acquis ; une demande à la fois ; une voix par habitant ; des voitures qui freinent ; plus de scintillement (`18-le-jeu-qui-comprend.md`). | En se promenant, une seule pastille qui ne saute pas ; chaque habitant convaincu s'annonce ; jamais plus d'une demande ouverte par joueur ; aucune voiture ne traverse personne. |
 | **Q6 · Le village** | Village un peu plus grand et dense ; repères visibles de loin ; vie (habitants, animaux, véhicules). | Chaque rue a quelque chose à voir ou à faire. |
 | **Q7 · Menus et builds** | Menus complets, options, manette, reprise ; builds Windows, Mac et Linux ; robustesse du réseau. | Les trois builds se lancent et se rejoignent en réseau local ; toutes les options sont retenues. |
 

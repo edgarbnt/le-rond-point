@@ -44,7 +44,7 @@ C'est le cœur de cette version. Ce tableau devient une liste de contrôle pour 
 | Toute l'interface affichée tout le temps, dès la première seconde | **Écran propre** : rien à l'écran qui ne serve à l'instant. L'interface apparaît **quand on en a besoin** et **quand le tuto l'introduit**. |
 | Les choses apparaissent et disparaissent d'un coup | **Tout s'anime** : fondus, glissements, petits rebonds (0,15 à 0,3 s). Aucune apparition sèche. |
 | Une seule « touche suggérée » qui change au hasard | **Les actions possibles**, stables, avec la touche de chaque action, posées près de ce qu'elles visent. |
-| Une forêt de boutons à l'écran | **Une action à la fois** : une seule pastille, celle de la chose qu'on vise ; ce qu'on a appris ne s'affiche plus (décision de l'auteur du 09/12/2026, `systemes/17-clarte.md`). |
+| Une forêt de boutons à l'écran | **L'action voulue** : une seule pastille dans le monde, celle que le jeu comprend que le joueur veut ou doit faire, au-dessus de sa cible ou de la tête du maire ; les autres petites actions dans une liste stable en bas à droite (décision de l'auteur du 09/12/2026 après le build 0.3.0, `systemes/18-le-jeu-qui-comprend.md`). |
 | Des personnages qui parlent quand on passe à côté | **Le joueur décide** : une conversation commence quand il appuie sur E, et ne se coupe jamais sans lui. **Personne ne s'adresse au joueur sans qu'il l'ait voulu**, pas même pour l'aider ; les habitants bavardent entre eux, sans jamais lui parler. Dans une conversation, **chacun parle à son tour** : on ne répond pas avant que l'autre ait fini sa phrase. |
 | Une action sans retour (on appuie, rien ne bouge) | **Chaque action répond** : un son, une animation du personnage, une petite secousse ou des particules. |
 | Silence, ou des « bips » | **Le son compte pour moitié** : ambiance du village, pas, objets, voix en charabia, musique qui suit le moment. |
@@ -218,3 +218,17 @@ toutes les interactions affichées et les bulles des gens ». Le chantier **Q5c 
 | La carte | **Point central du jeu**, inspirée de GTA VI : plan illustré en 3D du vrai village, écran à part sur M, points hiérarchisés selon l'importance de la quête, survol et clic animés qui ouvrent une fiche (habitants, choses, lieux), destination et itinéraire. |
 | Dans le monde | Pas de minicarte : un itinéraire discret au sol et une flèche au bord de l'écran. |
 
+## 17. Décisions de l'auteur après le build de Q5c (09/12/2026)
+
+Après avoir joué le build 0.3.0 : « il y a toujours trop d'interactions » ; la carte ne s'ouvre pas avec M ; « je ne
+sais pas comment les convaincre » ; « ils enchaînent à me demander des choses » ; « les PNJ disent toujours la même
+chose » ; des voitures passent à travers les personnages ; des textures scintillent. Le chantier **Q5d · Le jeu qui
+comprend** passe avant Q6 (`systemes/18-le-jeu-qui-comprend.md`).
+
+| Question | Décision |
+|---|---|
+| Les actions à l'écran | Proposition de l'auteur : un système qui comprend l'action que le joueur veut ou devrait faire, proposée au-dessus de la chose voulue ou de la tête du maire ; les autres petites actions **toujours affichées en bas à droite**. Remplace « ce qu'on a appris ne s'affiche plus ». |
+| Convaincre | Le jeu dit **clairement** quand une nouvelle personne est convaincue ; le compteur ne bouge pas sans raison dite. |
+| Les demandes des habitants | **Une régulation** : les demandes arrivent au fur et à mesure qu'on en réussit, pas toutes à la fois. |
+| Les dialogues | Plus riches ; chaque habitant a sa façon de parler, deux habitants ne disent pas la même chose. |
+| Les voitures | Elles évitent les personnages au lieu de les traverser. |

@@ -14,8 +14,8 @@
 |---|---|
 | **Dernière mise à jour** | 09/12/2026 |
 | **Palier en cours** | **Refonte qualité** (décision de l'auteur du 02/12/2026) : grands chantiers Q1 à Q7, voir [`systemes/README.md`](systemes/README.md). L'échéance du 06/12 est abandonnée. |
-| **Prochaine action** | Q1 à Q5, **Q5a · La nouvelle image** et **Q5b · Personnages vivants** faits ; build 0.2.0 envoyé à l'auteur le 09/12. Son retour : « pas clair ce qu'on doit faire, très brouillon (actions, bulles) » et « la carte doit être un point central du jeu ». **Q5c · Clarté et carte** en cours (`systemes/17-clarte.md`, `systemes/16-la-carte.md`, tickets #363 à #369) : dire l'étape (#363, carte d'étape à fermer soi-même et ligne d'objectif) fait ; une action à la fois (#364, une cible et deux pastilles au plus, chaque poste à sa place, gestes appris retenus) fait ; la parole en ordre (#365, chacun son tour, personne ne parle au joueur sans qu'il l'ait voulu, plus de réplique de rattrapage) fait ; la carte en plein écran (#366, touche M : le vrai village rendu vu d'en haut, feuille, noms, zoom) faite ; les points hiérarchisés et les fiches (#367 : regroupement sans recouvrement, survol, clic, fiche glissée avec le vrai portrait, curseur aimanté à la manette) faits ; la destination et l'itinéraire (#368 : chevrons lumineux au sol sur 15 m, pointillés le long des rues sur la carte, clic droit, arrivée) faits ; les petits défauts (#369 : la pastille du vélo sur la selle, des automobilistes de la fabrique, la bouche qui suit les syllabes en conversation et en cinématique) faits ; l'essai « distrait » mesure le rattrapage (#373) fait ; prochaine étape : le build de fin de Q5c. |
-| **Version du jeu** | 0.2.0 |
+| **Prochaine action** | Q1 à Q5, Q5a, Q5b et **Q5c · Clarté et carte** faits ; build 0.3.0 envoyé à l'auteur le 09/12. Son retour : trop d'interactions encore, la carte ne s'ouvre pas avec M (clavier AZERTY), convaincre n'est pas clair, trop de demandes à la fois, dialogues pauvres et partagés, voitures qui traversent les personnages, scintillement. **Q5d · Le jeu qui comprend** (`systemes/18-le-jeu-qui-comprend.md`, tickets #381 à #387) : la carte sur la lettre M (#381, en PR) ; puis l'action voulue (#382), convaincre (#383), une demande à la fois (#384), chacun sa voix (#385), les voitures attentives (#386), rien ne scintille (#387) ; puis le build de fin de Q5d. |
+| **Version du jeu** | 0.3.0 |
 | **État des tests** | 573 tests automatiques + test de coop + parties scriptées (chapitre 1 à 2) + audit d'interface + joueur virtuel sur tout le chapitre (fini en 15 min environ, au plus 47 s sans progrès, 0 défaut d'interface ; en CI) : tout passe |
 
 ## Vue d'ensemble
@@ -40,7 +40,8 @@
 | Q3 | Carnet du maire et carte : cibles de mission, popularité et budget hors de l'écran | ⏳ |
 | Q4 | Son : bruitages, ambiances, voix, musique | ⏳ |
 | Q5 | Le chapitre de bout en bout : 8 quêtes finies, rôles, conseil, chantier et inauguration mis en scène | ✅ |
-| Q5c | Clarté et carte : carte d'étape, ligne d'objectif, une action à la fois, la parole en ordre, la carte du village (décision du 09/12/2026) | 🔄 |
+| Q5c | Clarté et carte : carte d'étape, ligne d'objectif, une action à la fois, la parole en ordre, la carte du village (décision du 09/12/2026) | ✅ |
+| Q5d | Le jeu qui comprend : l'action voulue et les petites actions, la carte sur M, convaincre, une demande à la fois, une voix par habitant, voitures attentives, rien ne scintille (retour sur 0.3.0, 09/12/2026) | 🔄 |
 | Q6 | Le village : un peu plus grand, dense, vivant | ⏳ |
 | Q7 | Menus, options, manette, builds Windows, Mac et Linux, robustesse du réseau | ⏳ |
 | P8 | Acte « Le projet » (journées 2 – 3) : remplacé par C1 | ⏸ |

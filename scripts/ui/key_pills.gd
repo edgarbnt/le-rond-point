@@ -366,12 +366,15 @@ func shown() -> Array[Dictionary]:
 	return out
 
 
-## Le nom de la touche d'une action, pour l'appareil utilisé (touche physique traduite selon la disposition).
+## Le nom de la touche d'une action, pour l'appareil utilisé (touche physique traduite selon la disposition ; une
+## touche déclarée par sa lettre se nomme par elle).
 static func key_name(action: String, gamepad: bool) -> String:
 	for ev in InputMap.action_get_events(action) if InputMap.has_action(action) else []:
 		if gamepad and ev is InputEventJoypadButton:
 			return PAD_NAMES.get((ev as InputEventJoypadButton).button_index, str((ev as InputEventJoypadButton).button_index))
 		if not gamepad and ev is InputEventKey:
+			if (ev as InputEventKey).physical_keycode == KEY_NONE and (ev as InputEventKey).key_label != KEY_NONE:
+				return OS.get_keycode_string((ev as InputEventKey).key_label).to_upper()  # une lettre (Controls.LETTERS)
 			var phys := (ev as InputEventKey).physical_keycode
 			var t := ""
 			if DisplayServer.get_name() != "headless":  # sans écran, pas de disposition de clavier

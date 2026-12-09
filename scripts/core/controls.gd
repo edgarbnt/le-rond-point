@@ -14,7 +14,6 @@ const KEYS := {
 	"use": [KEY_T],  ## utiliser l'outil tenu : tamponner (ticket #31)
 	"mission": [KEY_Q],  ## maintenir : relire son ordre de mission (A en AZERTY, ticket #334)
 	"carnet": [KEY_TAB, KEY_J],  ## le carnet du maire : mission, mairie, habitants (tickets #127, #273)
-	"carte": [KEY_M],  ## la carte du village en plein écran (ticket #366) ; Select à la manette
 	"emote_applaudir": [KEY_1],  ## émotes (ticket #36)
 	"emote_raler": [KEY_2],
 	"emote_montrer": [KEY_3],
@@ -31,6 +30,14 @@ const KEYS := {
 	"fullscreen": [KEY_F11],  ## plein écran ou fenêtre (ticket #215), retenu dans user://reglages.cfg
 	"camera_left": [],
 	"camera_right": [],
+}
+
+
+## Les touches choisies POUR LEUR LETTRE (ticket #381) : déclarées par leur étiquette (`key_label`), elles suivent la
+## lettre où qu'elle soit sur le clavier. Sur un AZERTY, la touche physique « M » du QWERTY est la virgule : la carte
+## attendait la virgule (retour de l'auteur sur le build 0.3.0). Les déplacements, eux, restent des positions (KEYS).
+const LETTERS := {
+	"carte": [KEY_M],  ## la carte du village en plein écran (ticket #366) ; Select à la manette
 }
 
 
@@ -104,6 +111,13 @@ func _enter_tree() -> void:
 		for key: int in KEYS[action]:
 			var ev := InputEventKey.new()
 			ev.physical_keycode = key
+			InputMap.action_add_event(action, ev)
+	for action: String in LETTERS:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action, 0.2)
+		for key: int in LETTERS[action]:
+			var ev := InputEventKey.new()
+			ev.key_label = key
 			InputMap.action_add_event(action, ev)
 	_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
 	_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
