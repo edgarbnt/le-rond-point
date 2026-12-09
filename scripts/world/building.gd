@@ -60,7 +60,8 @@ func build() -> void:
 	walls.add_child(Models.instance(kit + "_murs"))
 	var roof_kit := Models.instance(kit + "_toit")
 	for m in roof_kit.find_children("*", "MeshInstance3D", true, false):
-		DecorCheck.embed(m, "_murs", 0.22)  # le toit repose sur les murs, un peu enfoncé (pignons, sablières)
+		DecorCheck.embed(m, "_murs", 0.25)  # le toit repose sur les murs, un peu enfoncé (pignons, sablières ; le toit à
+		# 48° de l'église : son pignon entre de 22,5 cm, #318)
 	roof.add_child(roof_kit)
 	var face := hd + WALL_T / 2.0  # la face extérieure de la façade
 	var jamb_h := height - 0.45

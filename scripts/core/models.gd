@@ -6,6 +6,8 @@ extends RefCounted
 ##   feuillage_0/1/2   recoloré selon la saison (groupe Ambiance.GROUP_LEAVES, nuance gardée : 0, +0,1, −0,08)
 ##   branches          les branches nues (novembre) : cachées par défaut (Ambiance.GROUP_BRANCHES)
 ##   accent            fleurs et fruits de saison : cachés par défaut (Ambiance.GROUP_ACCENT)
+##   detail            les accessoires fins (gouttières, descentes de zinc) : hors du contrôle du décor. Joints en une
+##                     pièce, leur enveloppe convexe irait du sol au faîtage et avalerait la boutique (#318)
 ## Un modèle est un seul objet pour le contrôle du décor (DecorCheck.weld).
 
 const DIR := "res://assets/modeles/"
@@ -60,6 +62,8 @@ static func paint(root: Node, world := true, tint := Color("8fa0b0")) -> void:
 		elif r.begins_with("accent"):
 			mi.add_to_group(Ambiance.GROUP_ACCENT)
 			mi.visible = false
+		elif r.begins_with("detail"):  # le zinc, fin et accroché au mur : pas un volume du contrôle du décor
+			mi.set_meta("decor_ignore", true)
 	for n in root.find_children("solide*", "MeshInstance3D", true, false):
 		_make_solid(n as MeshInstance3D)
 

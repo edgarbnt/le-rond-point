@@ -134,3 +134,32 @@ func test_les_phares_d_un_vehicule_du_kit_sont_devant() -> String:
 		if _types(e).has("phares"):
 			return "%s : monté à l'envers ? %s" % [name, e]
 	return ""
+
+
+## Une pièce très détaillée (un feuillage : des milliers de directions d'arêtes) est approchée par un k-DOP : deux
+## feuillages qui se traversent se voient, deux à distance non, et le contrôle reste rapide (les tilleuls du #318 :
+## des heures pour un seul assemblage, la CI bloquée).
+func test_une_piece_detaillee_reste_rapide() -> String:
+	var r := Node3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radial_segments = 96
+	sphere.rings = 48
+	var piece: Dictionary = DC.piece_from_mesh(sphere, Transform3D.IDENTITY)
+	if not piece.get("detaillee", false):
+		return "une sphère de 96 × 48 : pièce détaillée"
+	if DC.piece_from_mesh(BoxMesh.new(), Transform3D.IDENTITY).get("detaillee", false):
+		return "un bloc garde son enveloppe exacte"
+	var t0 := Time.get_ticks_msec()
+	for x: float in [0.0, 0.9, 3.0]:  # la deuxième traverse la première de 10 cm ; la troisième est à part
+		var m := MeshInstance3D.new()
+		m.mesh = sphere
+		m.position = Vector3(x, 0.5, 0)
+		m.name = "Boule%d" % int(x * 10)
+		r.add_child(m)
+	var e: Array = DC.check(r)
+	var ms := Time.get_ticks_msec() - t0
+	r.free()
+	var crossing := e.filter(func(x: Dictionary) -> bool: return x["type"] == "traverse")
+	if crossing.size() != 1 or absf(float(crossing[0]["profondeur"]) - 0.1) > 0.03:
+		return "une traversée d'environ 10 cm entre les deux premières : %s" % [e]
+	return "" if ms < 5000 else "trop lent : %d ms" % ms

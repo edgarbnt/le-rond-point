@@ -148,6 +148,7 @@ def brick_chains(W, D, H, color, z0=0.5):
 def gutters(W, D, H, pitch, over=0.3):
     """Les gouttières de zinc au bas des deux pans (toit de `roof_over`, faîtage selon x) et deux descentes (devant à
     droite, derrière à gauche), leurs colliers, leurs dauphins."""
+    before = set(bpy.context.scene.objects)
     t = math.tan(math.radians(pitch))
     zz = H + 0.12 - over * t - 0.05
     for s in (-1, 1):  # s = 1 : la façade (+z)
@@ -160,6 +161,8 @@ def gutters(W, D, H, pitch, over=0.3):
         for k in range(int(zz / 0.85)):
             gbox((0.1, 0.03, 0.05), (px, 0.6 + k * 0.85, wz - s * 0.03), IRON, 0.005)
         gbox((0.1, 0.05, 0.22), (px, 0.07, wz + s * 0.08), ZINC, 0.01)
+    for o in set(bpy.context.scene.objects) - before:  # une pièce à part, hors du contrôle du décor (Models : « detail »)
+        o["role"] = "detail"
 
 
 def lancet(gx, gy, gz, facing, w=0.5, h=1.4, frame=STONE_W):
@@ -257,7 +260,9 @@ def eglise_murs():
         for y in (0.4, dh - 0.4):
             gbox((0.1, 0.06, dw / 2 - 0.1), (s * (dw / 2 - 0.04), y, lz), IRON, 0.005)
     st = COTES["STEP"]  # le parvis : une marche de pierre bleue
+    role("parvis")  # (une pièce à part : avec la moitié droite de la façade, son enveloppe couvrait le chemin)
     gbox((dw + 1.0, st, 0.7), (0, st / 2, hd + 0.35), BLUESTONE, 0.03)
+    role("corps")
 
 
 def eglise_toit():

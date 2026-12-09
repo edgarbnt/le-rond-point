@@ -36,6 +36,14 @@
   remettre en main propre, et l'étape bloquée 600 s. Un joueur peut faire la même bêtise : une pile posée par l'étape
   peut maintenant revenir quand elle est vide (`reassort` dans la quête), avec un mot de la secrétaire. Test.
 - Leçon : jamais de `git stash` dans une copie qui a des modèles LFS (ils reviennent en pointeurs).
+- CI de la PR : les tests Godot ne finissaient plus (plus de 3 h, arrêtés à la main). Le contrôle du décor teste
+  chaque paire de pièces par les axes séparateurs ; un feuillage de tilleul (2 000 directions d'arêtes) en faisait des
+  milliards de calculs. Système : une pièce très détaillée est approchée par un k-DOP et ses directions dominantes
+  (test : rapide, et la traversée se voit encore). Le test, enfin au bout, a montré 32 vrais écarts des nouveaux
+  bâtiments : les gouttières et descentes jointes au toit (enveloppe du sol au faîtage : rôle `detail`, hors du
+  contrôle), les chemins sous les nouvelles marches de pierre bleue (ils partent du bord de la marche), le parvis de
+  l'église dans l'enveloppe de la façade (rôle `parvis`), le toit à 48° de l'église (encastrement admis : 25 cm).
+- Leçon : `git checkout` d'un modèle LFS donne aussi un pointeur ; ensuite `git lfs checkout <fichiers>`.
 
 ## 08/12/2026 · Personne ne cache personne à la table du conseil (ticket #353)
 
