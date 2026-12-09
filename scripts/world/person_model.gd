@@ -92,6 +92,11 @@ var _z: Label3D
 var _time := 0.0
 var _walk := 0.0  ## part de marche (0 à 1), pour doser les animations d'expression
 var _walk_bob := 0.0
+var motion := BodyMotion.new()  ## l'élan du corps (ticket #296) : tangage, roulis, tassement
+var gait: Dictionary = BodyMotion.gait("normale")  ## la démarche de son caractère (data/mouvement.json)
+var carry := 0  ## feuilles de la pile qu'il porte : plus elle est haute, plus il se cambre et titube
+var _shape := Vector3.ONE  ## l'échelle du buste avant le tassement (respiration, pas)
+var _shoulder_roll := 0.0  ## le roulis des épaules à chaque pas (démarche « roule »)
 
 
 ## Tenue par défaut d'un rôle (propositions de la planche ; seuls les attributs sont fixes).
@@ -181,6 +186,8 @@ func look_id() -> String:
 
 
 func _attach_look() -> void:
+	if has_meta("habitant"):
+		gait = BodyMotion.gait(str(Residents.by_id(str(get_meta("habitant"))).get("demarche", "normale")))
 	if rig == null and is_inside_tree():
 		rig = PersonRig.attach(self, look_id())
 		if rig != null:
@@ -321,13 +328,16 @@ func _part(size: Vector3, pos: Vector3, color: Color, parent: Node3D = null) -> 
 
 ## phase avance avec la distance parcourue ; amount de 0 (arrêt) à 1 (pleine marche).
 func animate_walk(phase: float, amount: float) -> void:
+	phase *= float(gait.get("cadence", 1.0))
 	var swing := sin(phase) * amount * 0.7
-	legs[0].rotation.x = swing
-	legs[1].rotation.x = -swing
-	arms[0].rotation.x = -swing
-	arms[1].rotation.x = swing
+	var stride := swing * float(gait.get("foulee", 1.0))
+	var arm := swing * float(gait.get("bras", 1.0))
+	legs[0].rotation.x = stride
+	legs[1].rotation.x = -stride
+	arms[0].rotation.x = -arm
+	arms[1].rotation.x = arm
 	_walk = amount
-	_walk_bob = absf(sin(phase)) * 0.05 * amount
+	_walk_bob = absf(sin(phase)) * 0.05 * amount * float(gait.get("rebond", 1.0))
 	_body.position.y = _walk_bob
 	_walk_details(phase, amount)
 	_apply_hold()
@@ -338,13 +348,14 @@ func animate_walk(phase: float, amount: float) -> void:
 func _walk_details(phase: float, amount: float) -> void:
 	for i in legs.size():
 		var p := phase + i * PI
-		knees[i].rotation.x = amount * (0.12 + 0.9 * maxf(0.0, -cos(p)))  # la jambe revient vers l'avant : le pied se lève
+		knees[i].rotation.x = amount * (0.12 + 0.9 * maxf(0.0, -cos(p))) * float(gait.get("genou", 1.0))  # la jambe revient vers l'avant : le pied se lève
 		legs[i].rotation.x += -amount * 0.12  # les cuisses montent un peu plus
 	for i in arms.size():
-		elbows[i].rotation.x = -amount * (0.35 + 0.35 * maxf(0.0, sin(phase + i * PI)))
-	_lean = 0.08 * amount
+		elbows[i].rotation.x = -amount * (0.35 + 0.35 * maxf(0.0, sin(phase + i * PI))) * float(gait.get("coudes", 1.0))
+	_lean = (0.08 + float(gait.get("penche", 0.0))) * amount
+	_shoulder_roll = sin(phase) * float(gait.get("epaules", 0.0)) * amount
 	_twist = sin(phase) * 0.1 * amount
-	_body.scale = Vector3(1.0 + 0.03 * amount * maxf(0.0, -cos(phase * 2.0)), 1.0 - 0.04 * amount * maxf(0.0, -cos(phase * 2.0)), 1.0)
+	_shape = Vector3(1.0 + 0.03 * amount * maxf(0.0, -cos(phase * 2.0)), 1.0 - 0.04 * amount * maxf(0.0, -cos(phase * 2.0)), 1.0)
 
 
 ## Les bras suivent ce qu'on porte : la pile tenue devant soi à deux bras (au bras gauche seul si la main droite
@@ -484,7 +495,6 @@ func _apply_gesture(delta: float) -> void:
 		if _paper != null:
 			_paper.visible = false
 		gesture = ""
-		_body.position = Vector3(0, _body.position.y, 0)
 		return
 	var w := gesture_weight(gesture_time, d)
 	var k := gesture_time / d
@@ -528,16 +538,13 @@ func _apply_gesture(delta: float) -> void:
 				elbows[0].rotation.x = lerpf(elbows[0].rotation.x, -1.25, w)
 			head.rotation.x += 0.32 * w
 			_paper_sheet().visible = w > 0.15 and hold < 2
-		"lancer":  # l'élan : le bras part en arrière, puis fouette vers l'avant
+		"lancer":  # on arme (le buste recule et tourne), on lance (le bras fouette), on suit le geste
 			var whip := smoothstep(0.25, 0.5, k)
-			bend = (-0.08 + 0.3 * whip) * w
+			bend = (-0.16 + 0.42 * whip) * w
+			_body.rotation.y += lerpf(0.4, -0.3, whip) * w
 			arms[0].rotation = arms[0].rotation.lerp(Vector3(lerpf(0.9, -1.7, whip), 0, -0.1), w)
 			elbows[0].rotation.x = lerpf(elbows[0].rotation.x, -0.2, w)
 	_body.rotation.x += bend
-	# on plie aux hanches, pas aux pieds : le buste tourne autour de la hauteur des hanches
-	var hip := Vector3(0, PersonDetails.HIP, 0)
-	var shift := hip - Basis(Vector3.RIGHT, bend) * hip
-	_body.position = Vector3(shift.x, _body.position.y + shift.y, shift.z)
 
 
 var _paper: MeshInstance3D  ## l'ordre de mission dans la main (créé au premier coup d'œil)
@@ -675,9 +682,51 @@ func _process(delta: float) -> void:
 	_apply_hold()
 	_apply_gesture(delta)
 	_apply_emote(delta)
+	_apply_motion(delta)
 	_apply_tumble(delta)
 	if rig != null:
 		rig.update(delta)
+
+
+## L'élan (ticket #296) : le buste penche et s'incline autour des hanches, le corps se tasse, les jambes plient
+## pour que les pieds restent posés. Appliqué après la marche, les gestes et les émotes, avant le squelette.
+func _apply_motion(delta: float) -> void:
+	var active := is_inside_tree() and not sitting and tumble_time < 0.0
+	if active:
+		motion.step(delta, global_transform, carry if hold >= 2 else 0, _walk)
+	var q := motion.squash if active else 0.0
+	if active:
+		_body.rotation.x += motion.pitch
+		_body.rotation.z += motion.total_roll()
+	_body.scale = _shape * Vector3(1.0 + q * 0.35, 1.0 - q * 0.5, 1.0 + q * 0.35)
+	# on plie aux hanches, pas aux pieds : le buste tourne autour de la hauteur des hanches
+	var hip := Vector3(0, PersonDetails.HIP, 0)
+	var shift := hip - Basis.from_euler(_body.rotation) * hip
+	var drop := q * PersonDetails.HIP
+	_body.position = Vector3(shift.x, _body.position.y + shift.y - drop, shift.z)
+	for i in legs.size():
+		legs[i].position.y = PersonDetails.HIP - drop
+		if drop > 0.0:
+			var bend := leg_fold(-knees[i].position.y, PersonDetails.HIP + knees[i].position.y, drop)
+			legs[i].rotation.x -= bend.x
+			knees[i].rotation.x += bend.y
+
+
+## Le repère du buste dans celui du personnage (avec le pas et le tassement : sa base n'est pas orthonormée) : ce que
+## tiennent les bras le suit quand on se penche, se cambre ou titube (la pile de documents, ticket #296).
+func body_frame() -> Transform3D:
+	if _root == null or _body == null:
+		return Transform3D.IDENTITY
+	return _root.transform * _body.transform * _root.transform.affine_inverse()
+
+
+## Les angles qui gardent le pied à sa place quand la hanche descend de `drop` (jambe de deux segments, cuisse
+## `thigh`, tibia jusqu'au sol `shin`) : [cuisse vers l'avant, genou vers l'arrière]. Pur calcul (testé).
+static func leg_fold(thigh: float, shin: float, drop: float) -> Vector2:
+	var reach := clampf(thigh + shin - drop, absf(thigh - shin) + 0.001, thigh + shin)
+	var a := acos(clampf((thigh * thigh + reach * reach - shin * shin) / (2.0 * thigh * reach), -1.0, 1.0))
+	var b := acos(clampf((shin * shin + reach * reach - thigh * thigh) / (2.0 * shin * reach), -1.0, 1.0))
+	return Vector2(a, a + b)
 
 
 ## Les sourcils suivent l'expression : froncés en colère, hauts quand on panique, bas quand on dort.
@@ -693,11 +742,11 @@ func _brow_pose() -> void:
 ## À l'arrêt : on respire, le poids passe d'une jambe à l'autre, le regard se promène. En marchant :
 ## le buste penché et les épaules qui tournent (calculés par _walk_details).
 func _idle_details(t: float, still: float) -> void:
-	_body.rotation = Vector3(_lean, _twist, sin(t * 0.7) * 0.03 * still)
+	_body.rotation = Vector3(_lean, _twist, sin(t * 0.7) * 0.03 * still + _shoulder_roll)
 	head.rotation.y += -_twist * 0.8 + sin(t * 0.37) * 0.25 * smoothstep(0.3, 1.0, absf(sin(t * 0.37))) * still
 	var breath := sin(t * 1.6) * 0.015 * still
 	if _walk < 0.05:
-		_body.scale = Vector3(1.0 + breath, 1.0 + breath * 0.5, 1.0 + breath)
+		_shape = Vector3(1.0 + breath, 1.0 + breath * 0.5, 1.0 + breath)
 	if not sitting and _walk < 0.05 and tumble_time < 0.0:
 		var shift := sin(t * 0.7)
 		knees[0].rotation.x = maxf(0.0, shift) * 0.18 * still  # le genou du côté qui se repose plie un peu
@@ -706,3 +755,4 @@ func _idle_details(t: float, still: float) -> void:
 			e.rotation.x = -0.12 * still
 	_lean = move_toward(_lean, 0.0, 0.02)
 	_twist = move_toward(_twist, 0.0, 0.02)
+	_shoulder_roll = move_toward(_shoulder_roll, 0.0, 0.01)

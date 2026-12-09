@@ -16,6 +16,7 @@
     {
       "id": "calculo",
       "nom": "Thibault Calculo",
+      "demarche": "raide",
       "pnj": "calculo",
       "metier": "bureau d'études « Calculo & Associés »",
       "traits": ["tout est « à affiner »", "estimations à trois décimales"],
@@ -29,6 +30,7 @@
     {
       "id": "gerard",
       "nom": "Gérard Pinçon",
+      "demarche": "traine",
       "pnj": "conseil_0",
       "metier": "retraité, doyen du conseil municipal",
       "traits": ["vote contre tout ce qui coûte plus cher que la salle des fêtes de 1987", "s'endort pendant les séances"],
@@ -42,6 +44,7 @@
     {
       "id": "monique",
       "nom": "Monique Clocher",
+      "demarche": "trottine",
       "pnj": "conseil_1",
       "metier": "présidente du comité des fêtes",
       "traits": ["veut une fontaine au centre du giratoire", "boude si on rit de sa fontaine"],
@@ -80,6 +83,7 @@
       "id": "jean_pierre",
       "avis_projet": {"base": "contre", "pour_si": 75},
       "nom": "Jean-Pierre Opposant",
+      "demarche": "bombe",
       "pnj": "opposant",
       "metier": "ancien maire, opposition municipale",
       "traits": ["« un rond-point, c'est une mode »", "toujours poli, toujours là", "ne dort jamais"],
@@ -114,6 +118,7 @@
     {
       "id": "kevin",
       "nom": "Kévin Dumoulin",
+      "demarche": "sautille",
       "pnj": "kevin",
       "metier": "24 ans",
       "traits": ["veut une piste de skate", "retient les promesses non tenues"],
@@ -165,6 +170,7 @@
     {
       "id": "dubeton",
       "nom": "M. Dubéton",
+      "demarche": "roule",
       "pnj": "entrepreneur",
       "metier": "entreprise de travaux publics « TP Dubéton & Fils »",
       "traits": ["toujours en gilet et en casque"],

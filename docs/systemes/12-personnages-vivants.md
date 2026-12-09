@@ -54,6 +54,28 @@ buste, tête, bras, avant-bras, jambes), sans animations importées, réglée da
 | Lancer | On arme (recul du buste), on lance (élan), on suit le geste |
 | Recevoir, tomber | Écrasement à la réception, chute avec rebond, relevé en deux temps |
 
+**Comment c'est fait** (ticket #296)
+
+- **Le corps mesure son propre mouvement.** Chaque `PersonModel` (joueur, autre joueur, habitant) lit à chaque image
+  sa position et son orientation dans le monde, et en tire sa vitesse, son accélération et sa vitesse de virage. Rien à
+  brancher chez l'appelant : un habitant qui suit sa journée et le personnage d'un autre joueur ont le même élan.
+- **Des ressorts amortis** (`BodyMotion`, pur calcul, testé) donnent le mouvement secondaire :
+  - *tangage* : le buste part en avant quand on accélère (anticipation), et dépasse un peu vers l'avant quand on
+    s'arrête avant de revenir (rebond) ;
+  - *roulis* : on s'incline vers l'intérieur des virages, d'autant plus qu'on va vite ;
+  - *tassement* : le corps s'écrase un instant à l'arrêt et à la réception, puis revient ;
+  - *titubement* : avec une pile, le buste se cambre en arrière selon sa hauteur, et oscille de plus en plus en marchant.
+- **Une démarche par caractère** : `data/mouvement.json` décrit les ressorts et les démarches (cadence, foulée, bras,
+  rebond, buste penché ou bombé, roulis des épaules, pieds traînés) ; `data/habitants.json` donne à chacun la sienne
+  (`"demarche"`). Le joueur a la démarche « normale ».
+- **Ce qu'on tient suit le buste** : la pile de documents est placée dans le repère du buste
+  (`PersonModel.body_frame()`), pas du personnage ; cambré ou titubant, on ne la lâche pas des mains.
+- **Le contrôle d'abord** : le ressort habille la pose, il ne déplace jamais le personnage ni ne retarde la touche.
+- **Tests d'expérience** (`tests/test_elan.gd`) : à l'arrêt, les deux pieds touchent le sol pour chaque démarche ;
+  les pieds et les mains ne passent jamais de l'autre côté du corps (pas de membres croisés) en marchant, en portant,
+  en lançant ; la pile reste dans les mains ; un démarrage penche en avant, un arrêt rebondit puis se pose ; un virage incline vers l'intérieur ;
+  les ressorts restent bornés quoi qu'on leur donne.
+
 ## Les visages (#297)
 
 Les visages en volume de la fabrique ont des expressions en données : **neutre, content, étonné, fâché, endormi,

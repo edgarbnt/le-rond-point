@@ -61,6 +61,7 @@ func _physics_process(delta: float) -> void:
 	var held := props.carried_by(player.peer_id)
 	var stack: Array[Prop] = held["pile"]
 	player.model.hold = (2 if not stack.is_empty() else 0) + (1 if held["outil"] != null else 0)
+	player.model.carry = stack.size()  # plus la pile est haute, plus on se cambre et titube (ticket #296)
 	if not player.is_local():
 		return
 	_update_stack(props, stack.size(), delta)

@@ -401,11 +401,13 @@ func carry_transform(kind: String, index: int) -> Transform3D:
 	var side := STACK_LEFT if model.hold == 3 else 0.0  # main droite prise par un outil : la pile repose sur le bras gauche
 	var local := Vector3(sin(index * 1.7) * 0.02 + side, STACK_BASE + index * (h + 0.003), STACK_AHEAD)
 	var askew := Basis(Vector3.UP, sin(index * 2.3) * 0.08)
-	var at := Transform3D(facing * askew, model.global_transform * local)
+	var body := model.global_transform * model.body_frame()  # la pile suit le buste : penché, cambré, titubant
+	facing = body.basis.orthonormalized()
+	var at := Transform3D(facing * askew, body * local)
 	if stack_tilt.length() < 0.001:
 		return at
 	# la pile penche autour de son pied (les mains) : le haut part vers `stack_tilt`, et les chemises du haut glissent
-	var foot := model.global_transform * Vector3(side, STACK_BASE - h / 2.0, STACK_AHEAD)
+	var foot := body * Vector3(side, STACK_BASE - h / 2.0, STACK_AHEAD)
 	var lean := Vector3(stack_tilt.x, 0, stack_tilt.y)
 	var bend := Basis(Vector3.UP.cross(lean.normalized()).normalized(), stack_tilt.length())
 	var slide := lean * index * 0.012  # chaque chemise glisse un peu plus que celle d'en dessous

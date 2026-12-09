@@ -3,6 +3,28 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 09/12/2026 · Le mouvement avec élan (ticket #296)
+
+- Q5a fusionnée (#354 le village, #355 la lumière, #356 le conseil) ; **build de fin de Q5a** produit et envoyé à
+  l'auteur. Piège trouvé : la copie principale avait des modèles en pointeurs LFS (132 octets) et le premier export
+  était sans bâtiments ni personnages. `find -size -1k` ne les voit pas (arrondi au kilo-octet) : chercher avec
+  `-size -200c`, puis `git lfs pull` et supprimer leurs imports ratés (`valid=false`) avant d'exporter.
+- **Le corps mesure son propre mouvement** (`BodyMotion`) : chaque `PersonModel` lit sa position et son orientation
+  dans le monde et en tire, par des ressorts amortis, le tangage (le buste part en avant au démarrage, l'élan le
+  pousse à l'arrêt puis il rebondit), le roulis (incliné vers l'intérieur des virages), le tassement (à l'arrêt et à
+  la réception : le bassin descend, les jambes plient, les pieds restent posés) et le titubement sous une haute pile.
+  Joueur, autres joueurs et habitants ont le même élan, sans rien brancher chez l'appelant.
+- La pile portée suit le buste (`PersonModel.body_frame()`) : la première capture montrait la secrétaire cambrée,
+  bras en arrière, et sa pile restée en l'air devant elle.
+- Le buste tourne désormais toujours autour des hanches (plus seulement pendant un geste). Le lancer s'arme : le
+  buste recule et tourne, puis suit le geste.
+- **Une démarche par caractère**, en données (`data/mouvement.json`, `"demarche"` dans `data/habitants.json`) :
+  Gérard traîne, Kévin sautille, Calculo marche raide, Monique trottine, Dubéton roule des épaules, Jean-Pierre bombe
+  le torse. Les amplitudes restent douces (au plus 6° de buste au démarrage et dans un virage serré).
+- `tests/test_elan.gd` : pieds au sol à l'arrêt pour chaque démarche, aucun membre croisé (marche, virage, pile de
+  14, lancer), l'élan du démarrage et de l'arrêt, le virage, la pile, des ressorts bornés quoi qu'on leur donne.
+  Deux captures de référence : `49b-elan`, `49c-demarches` (vues `--vitrine-perso=elan` et `demarches`).
+
 ## 08/12/2026 · La lumière de référence et le banc de mesure (ticket #319)
 
 - **La lumière de 16h45**, regardée à côté de la maquette : le soleil du Nord plus bas (55° à midi, 31° à 16h45),
