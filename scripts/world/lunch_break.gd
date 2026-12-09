@@ -133,7 +133,7 @@ func close_lunch() -> void:
 	open = false
 	var village := get_tree().get_first_node_in_group("village") as Village
 	if village != null and village.npcs.has("secretaire"):
-		Dialogue.say_line(village.npcs["secretaire"], "pause_finie")
+		Dialogue.say_line(village.npcs["secretaire"], "pause_finie", "", {}, Dialogue.SCENE)  # (la mairie rouvre : une scène)
 	Log.info("pause", "13h30 : fin de la pause")
 
 

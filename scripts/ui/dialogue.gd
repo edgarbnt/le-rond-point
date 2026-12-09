@@ -37,22 +37,50 @@ var _obstacles: Array[Rect2] = []  ## (ticket #253) l'interface au-dessus des bu
 var _obstacles_age := INF
 var _obstacles_screen := Vector2.ZERO
 
+## Les sortes de répliques (ticket #365, docs/systemes/17-clarte.md §3). Une seule porte pour parler : on ne s'adresse
+## au joueur qu'en conversation (il l'a voulue) ou en scène (cinématique, conseil, discours) ; les habitants bavardent
+## entre eux et réagissent à un geste du joueur (bousculé, tamponné, un document qu'on lui tend). Le reste est refusé.
+const CONVERSATION := "conversation"
+const SCENE := "scene"
+const CHATTER := "bavardage"
+const REACTION := "reaction"
+## L'indice de la secrétaire générale (le dernier palier de l'aide, à 120 s sans progrès, quand on est près de son
+## bureau) : la seule réplique qui vient sans qu'on la demande, parce que c'est l'aide prévue.
+const HINT := "indice"
+const KINDS: Array[String] = [CONVERSATION, SCENE, CHATTER, REACTION, HINT]
+const CHATTER_QUIET := 8.0  ## les bavardages se taisent à moins de 8 m d'une conversation en cours
+const CHATTER_MAX := 2  ## jamais plus de deux bulles de bavardage à l'écran
+var _floors: Dictionary = {}  ## clé de conversation -> SpeechFloor (le tour de parole)
+var _line_seq := 0
+var _floor_skip := false  ## le joueur a pressé E : la réplique suivante vient sans attendre
+
 
 ## Fait parler un personnage. À appeler sur l'hôte pour les PNJ (envoyé à tous) ; en solo, partout.
-static func say(speaker: Node3D, text: String, header := "") -> void:
+## `kind` : la sorte de réplique (KINDS) ; une autre est refusée et journalisée. `floor` : la conversation dont elle
+## fait partie (« conv:3 ») : elle attend que la réplique d'avant soit écrite et lue (SpeechFloor).
+static func say(speaker: Node3D, text: String, header := "", kind := REACTION, floor := "") -> void:
 	var d := current()
 	if d == null or speaker == null:
+		return
+	if not allowed(kind):
+		Log.info("parole", "Refusé (%s) : %s : « %s »" % [kind, header, text])
 		return
 	if d.multiplayer.has_multiplayer_peer() and not d.multiplayer.is_server():
 		Log.warn("dialogues", "Seul l'hôte fait parler les PNJ : réplique ignorée")
 		return
-	d._broadcast.rpc(d.get_path_to(speaker), header, text)
+	d._broadcast.rpc(d.get_path_to(speaker), header, text, kind, floor)
+
+
+## Cette sorte de réplique a-t-elle le droit de passer ? (Pur.)
+static func allowed(kind: String) -> bool:
+	return KINDS.has(kind)
 
 
 ## Fait dire une réplique de data/dialogues.json (toutes ses lignes, l'une après l'autre).
 ## `who` : le personnage qui parle (data/dialogues.json, « personnages »), si la réplique n'en fixe pas un
 ## (les répliques communes à tous les PNJ). `params` remplace les {clés} du texte.
-static func say_line(speaker: Node3D, line_id: String, who := "", params := {}) -> void:
+static func say_line(speaker: Node3D, line_id: String, who := "", params := {}, kind := REACTION,
+		floor := "") -> void:
 	var d := current()
 	if d == null:
 		return
@@ -62,7 +90,7 @@ static func say_line(speaker: Node3D, line_id: String, who := "", params := {}) 
 		return
 	var header := header_of(str(line.get("personnage", who)))
 	for text: String in to_say(line):
-		say(speaker, text.format(params), header)
+		say(speaker, text.format(params), header, kind, floor)
 	var quests := QuestEngine.current()  # rien ne se perd : la phrase utile s'inscrit sur l'ordre de mission (#336)
 	if line.has("retenir") and quests != null and quests.is_authority():
 		quests.remember(str(line["retenir"]).format(params))
@@ -89,7 +117,7 @@ static func say_line_local(speaker: Node3D, line_id: String) -> void:
 		return
 	var header := header_of(str(line.get("personnage", "")))
 	for text: String in to_say(line):
-		d._show(speaker, header, text)
+		d._show(speaker, header, text, SCENE)
 
 
 ## Les lignes d'une réplique (data/dialogues.json), [] si elle n'existe pas.
@@ -122,6 +150,8 @@ func _interrupt(speaker_path: NodePath) -> void:
 	if speaker == null:
 		return
 	_queues.erase(speaker)
+	for f: SpeechFloor in _floors.values():  # (ses répliques qui attendaient leur tour non plus)
+		f.lines = f.lines.filter(func(l: Dictionary) -> bool: return l["speaker"] != speaker)
 	if _bubbles.has(speaker):
 		_close(_bubbles[speaker])
 		_bubbles.erase(speaker)
@@ -134,6 +164,7 @@ static func clear() -> void:
 	if d == null:
 		return
 	d._queues.clear()
+	d._floors.clear()
 	for b: SpeechBubble in d._bubbles.values():
 		d._close(b)
 	d._bubbles.clear()
@@ -258,23 +289,102 @@ static func _overlap(r: Rect2, placed: Array[Rect2]) -> int:
 
 
 @rpc("authority", "call_local", "reliable")
-func _broadcast(speaker_path: NodePath, header: String, text: String) -> void:
+func _broadcast(speaker_path: NodePath, header: String, text: String, kind := REACTION, floor := "") -> void:
 	var speaker := get_node_or_null(speaker_path) as Node3D
 	if speaker == null:
 		return
 	received_count += 1
 	if muted or not can_hear(speaker):
 		return
-	_show(speaker, header, text)
+	if kind == CHATTER and not chatter_may_speak(speaker):
+		Log.info("parole", "Bavardage tu (conversation proche, ou déjà deux) : %s : « %s »" % [header, text])
+		return
+	_show(speaker, header, text, kind, floor)
 
 
-func _show(speaker: Node3D, header: String, text: String) -> void:
+func _show(speaker: Node3D, header: String, text: String, kind := REACTION, floor := "") -> void:
+	if floor != "":  # une conversation : elle attend son tour (SpeechFloor)
+		if not _floors.has(floor):
+			_floors[floor] = SpeechFloor.new()
+		(_floors[floor] as SpeechFloor).push(speaker, header, text, kind)
+		_run_floors(0.0)
+		return
+	_enqueue(speaker, header, text, kind)
+
+
+func _enqueue(speaker: Node3D, header: String, text: String, kind := REACTION) -> int:
 	Log.info("dialogues", "%s : « %s »" % [header, text])
 	if not _queues.has(speaker):
 		_queues[speaker] = []
-	(_queues[speaker] as Array).append({"header": header, "text": text})
+	_line_seq += 1
+	(_queues[speaker] as Array).append({"header": header, "text": text, "kind": kind, "id": _line_seq})
 	if not _bubbles.has(speaker):
 		_next(speaker)
+	return _line_seq
+
+
+## Un bavardage peut-il commencer ici ? Pas à moins de 8 m d'une conversation en cours, pas plus de deux à l'écran.
+func chatter_may_speak(speaker: Node3D) -> bool:
+	var shown := 0
+	for b: Variant in _bubbles.values():
+		if is_instance_valid(b) and str((b as SpeechBubble).get_meta("sorte", "")) == CHATTER:
+			shown += 1
+	if shown >= CHATTER_MAX:
+		return false
+	for at: Vector3 in conversation_spots():
+		if Vector2(at.x - speaker.global_position.x, at.z - speaker.global_position.z).length() < CHATTER_QUIET:
+			return false
+	return true
+
+
+## Où l'on converse en ce moment : ceux qui ont la parole ou l'attendent, et l'habitant de l'écran de dialogue.
+func conversation_spots() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var focus := DialogueFocus.current()
+	if focus != null and focus.is_open() and is_instance_valid(focus.speaker):
+		out.append(focus.speaker.global_position)
+	for f: SpeechFloor in _floors.values():
+		for l: Dictionary in f.lines:
+			if is_instance_valid(l["speaker"]):
+				out.append((l["speaker"] as Node3D).global_position)
+	for key: Variant in _bubbles.keys():
+		var b: Variant = _bubbles[key]
+		if is_instance_valid(key) and is_instance_valid(b) and str((b as SpeechBubble).get_meta("sorte", "")) == CONVERSATION:
+			out.append((key as Node3D).global_position)
+	return out
+
+
+## Donne la parole dans chaque conversation : la réplique suivante quand la précédente est écrite et lue.
+func _run_floors(delta: float) -> void:
+	var skip := _floor_skip
+	_floor_skip = false
+	for key: String in _floors.keys():
+		var f: SpeechFloor = _floors[key]
+		while true:
+			var line := f.next_due(delta, _line_state(f.current), skip)
+			if line.is_empty():
+				break
+			if not is_instance_valid(line["speaker"]):
+				continue
+			f.took(_enqueue(line["speaker"], str(line["header"]), str(line["text"]), str(line["kind"])))
+			delta = 0.0
+			skip = false
+		if f.idle():
+			_floors.erase(key)
+
+
+## Où en est la réplique n° `id` : "attend", "ecrit", "lue" ou "partie" (SpeechFloor.next_due).
+func _line_state(id: int) -> String:
+	if id < 0:
+		return "partie"
+	for b: Variant in _bubbles.values():
+		if is_instance_valid(b) and int((b as SpeechBubble).get_meta("ligne", -1)) == id:
+			return "ecrit" if (b as SpeechBubble).is_typing() else "lue"
+	for q: Array in _queues.values():
+		for l: Dictionary in q:
+			if int(l.get("id", -1)) == id:
+				return "attend"
+	return "partie"
 
 
 ## Le joueur de cet ordinateur est-il à portée de voix ? (Sans joueur, par exemple en capture : oui.)
@@ -286,9 +396,14 @@ func can_hear(speaker: Node3D) -> bool:
 	return me == null or me.global_position.distance_to(speaker.global_position) <= HEARING_DISTANCE
 
 
-## Les répliques qui attendent derrière la bulle de ce personnage.
+## Les répliques qui attendent derrière la bulle de ce personnage (ou leur tour de parole).
 func queued(speaker: Node3D) -> int:
-	return (_queues.get(speaker, []) as Array).size()
+	var n := (_queues.get(speaker, []) as Array).size()
+	for f: SpeechFloor in _floors.values():  # (et celles qui attendent leur tour dans la conversation, ticket #365)
+		for l: Dictionary in f.lines:
+			if l["speaker"] == speaker:
+				n += 1
+	return n
 
 
 ## Passe à la réplique suivante de ce personnage (ici seulement : l'écran de dialogue, ticket #206).
@@ -325,6 +440,8 @@ func _next(speaker: Node3D) -> void:
 	b.name = ("Bulle " + str(line["header"]).get_slice(" · ", 0)).validate_node_name()  # lisible dans les rapports
 	b.managed = true
 	b.setup(speaker, line["header"], line["text"], chars_per_second)
+	b.set_meta("ligne", int(line.get("id", -1)))
+	b.set_meta("sorte", str(line.get("kind", REACTION)))
 	b.letter_typed.connect(func(ch: String) -> void: letter_typed.emit(speaker, ch))
 	b.clicked.connect(func(_b: SpeechBubble) -> void: focus(speaker))
 	add_child(b)
@@ -357,6 +474,7 @@ func _process(delta: float) -> void:
 		_linger[speaker] = float(_linger[speaker]) - delta
 		if float(_linger[speaker]) <= 0.0:
 			_next(speaker)
+	_run_floors(delta)
 	_arrange(delta)
 
 
@@ -429,5 +547,6 @@ func advance() -> void:
 			typing = true
 	if typing:
 		return
+	_floor_skip = true  # (la réplique suivante de la conversation vient aussitôt)
 	for speaker: Node3D in _bubbles.keys():
 		_next(speaker)

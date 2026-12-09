@@ -15,13 +15,10 @@ signal hint_given(text: String)  ## (hôte) la secrétaire générale a donné u
 const DIR := "res://data/quetes"
 ## L'aide graduée (docs/systemes/03-interface.md, « Le jeu rattrape », ticket #336) : sans progrès, le jeu aide de plus
 ## en plus, doucement ; le compteur repart à chaque progrès et s'arrête en conversation, en cinématique, au tutoriel.
-const TALK_DELAY := 60.0  ## un habitant proche (ou un collègue) parle de l'objectif (sa réplique « rattrapage »)
-const BEACON_DELAY := 90.0  ## un repère dans le monde, sur la cible la plus proche (l'épingle et sa ligne au sol)
+## (la réplique de rattrapage d'un habitant proche, à 60 s, a disparu : personne ne parle au joueur sans qu'il l'ait
+## voulu, ticket #365 ; le repère vient à sa place)
+const BEACON_DELAY := 60.0  ## un repère dans le monde, sur la cible la plus proche (l'épingle et sa ligne au sol)
 const HINT_DELAY := 120.0  ## l'indice de la secrétaire générale (le plus vague d'abord)
-## (mètres) l'habitant qui parle est à portée de voix d'un joueur : en deçà de ce qu'on entend (Dialogue), avec de la
-## marge (le joueur marche). À 9 m, la réplique partait dans le vide (on n'entend qu'à 6 m) et comptait pour dite :
-## le joueur distrait attendait le repère de 90 s (essai de la PR #352).
-const TALK_REACH := Dialogue.HEARING_DISTANCE - 1.0
 const HINT_GIVER := "secretaire"
 const CONDITIONS := ["remettre", "envoyer", "dossier", "document_complet", "poser", "evenement", "delai", "soutien", "vote", "budget",
 	"chantier", "accompagner"]
@@ -52,7 +49,6 @@ var targets := {}  ## où se font les objectifs de l'étape (ticket #272) : {obj
 var beacon := Vector3.INF  ## (envoyé à tous) le repère de l'aide à 90 s, ou INF ; s'efface au premier progrès
 var memo: Array = []  ## (envoyé à tous) « ce qu'on m'a dit » : les phrases utiles des répliques (« retenir »), ticket #336
 var _help := 0  ## (hôte) le dernier palier d'aide donné depuis le dernier progrès (0 : aucun, 1 : réplique, 2 : repère)
-var _told := {}  ## (hôte) objectif -> sa réplique de rattrapage a déjà été dite (une fois, pas en boucle)
 var _targets_t := 0.0
 var _empty_since := {}  ## (hôte) document posé par l'étape -> temps depuis qu'il n'en reste plus une feuille
 var staged := true  ## les actions « cinematique » lancent leur scène ; (tests) sans
@@ -522,7 +518,8 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 	if doc.doc_type == "projet_rond_point" and player != null:  # un petit moment (ticket #277) : le joueur présente
 		var pitch := Dialogue.lines_of("donner_projet_joueur")
 		if not pitch.is_empty():
-			Dialogue.say(player, str(pitch[randi() % pitch.size()]), Conversations.player_header(peer))
+			Dialogue.say(player, str(pitch[randi() % pitch.size()]), Conversations.player_header(peer), Dialogue.REACTION,
+				Conversations.floor_of(npc_index))  # (puis sa réaction, quand notre phrase est écrite et lue, #365)
 	var objective := _objective_for(doc, role)
 	if objective.is_empty() and npc.has_meta("habitant") and not _objective_for(doc, "habitant").is_empty():
 		role = "habitant"  # un habitant nommé (Kévin, Nadia…) est aussi un habitant (ticket #178)
@@ -552,21 +549,22 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 		var place := int(Roster.current().member(peer).get("place", peer)) if Roster.current() != null else peer
 		angry = Relations.mood(Relations.current().get_relation(str(npc.get_meta("habitant")), place)["sympathie"]) == "fache"
 	if result == "" and angry:
-		Dialogue.say_line(npc, "remise_fache", speaker)
+		Dialogue.say_line(npc, "remise_fache", speaker, {}, Dialogue.REACTION, Conversations.floor_of(npc_index))
 	elif result == "deja":
-		Dialogue.say_line(npc, "remise_deja", speaker)
+		Dialogue.say_line(npc, "remise_deja", speaker, {}, Dialogue.REACTION, Conversations.floor_of(npc_index))
 	elif result == "" and str(objective.get("reponse", "")) == "habitant_projet":
 		# sa réaction dit ce qu'il pense du projet, avec du contexte (ticket #277)
 		var st := Relations.current().stance(str(npc.get_meta("habitant", ""))) if Relations.current() != null and npc.has_meta("habitant") else "hesite"
-		Dialogue.say_line(npc, "reaction_projet_" + st, speaker)
+		Dialogue.say_line(npc, "reaction_projet_" + st, speaker, {}, Dialogue.REACTION, Conversations.floor_of(npc_index))
 	elif result == "":
-		Dialogue.say_line(npc, str(objective.get("reponse", "remise_merci")), speaker)
+		Dialogue.say_line(npc, str(objective.get("reponse", "remise_merci")), speaker, {}, Dialogue.REACTION, Conversations.floor_of(npc_index))
 	elif result.begins_with("incomplet:"):
-		Dialogue.say_line(npc, "remise_incomplet", speaker, {"manque": result.trim_prefix("incomplet:")})
+		Dialogue.say_line(npc, "remise_incomplet", speaker, {"manque": result.trim_prefix("incomplet:")},
+			Dialogue.REACTION, Conversations.floor_of(npc_index))
 	elif doc.doc_type == "projet_rond_point":
-		Dialogue.say_line(npc, "remise_projet_en_plus", speaker)  # (déjà assez de monde, ou un figurant à rôle) : il le prend
+		Dialogue.say_line(npc, "remise_projet_en_plus", speaker, {}, Dialogue.REACTION, Conversations.floor_of(npc_index))  # (déjà assez de monde, ou un figurant à rôle) : il le prend
 	else:
-		Dialogue.say_line(npc, "remise_pas_pour_moi", speaker)
+		Dialogue.say_line(npc, "remise_pas_pour_moi", speaker, {}, Dialogue.REACTION, Conversations.floor_of(npc_index))
 	# ticket #252 : on tend la feuille ; l'habitant content fait des cœurs, perplexe un « ? » (fâché : rien)
 	_feel("donner" if result == "" and not angry else ("montrer" if result == "" or result == "deja" else "refuser"), peer, doc, npc,
 		village.all_npcs.find(npc))
@@ -655,7 +653,7 @@ func _act(a: Dictionary) -> void:
 		"dire":
 			var npc: PersonModel = village.npcs.get(a.get("pnj", ""), null) if village != null else null
 			if npc != null:
-				Dialogue.say_line(npc, str(a["replique"]), str(a.get("pnj", "")))
+				Dialogue.say_line(npc, str(a["replique"]), str(a.get("pnj", "")), {}, Dialogue.SCENE)  # (un moment de l'étape)
 		"relation":  # un habitant s'en souviendra (ticket #127) : {habitant, evenement} (data/relations.json)
 			if Relations.current() != null and _actor != 0:
 				Relations.current().record(_actor, str(a.get("habitant", "")), str(a.get("evenement", "aide")))
@@ -771,15 +769,10 @@ func _progressed() -> void:
 		beacon = Vector3.INF
 
 
-## (hôte) Les paliers, dans l'ordre : 60 s une réplique, 90 s un repère, 120 s l'indice de la secrétaire générale.
+## (hôte) Les paliers, dans l'ordre : 60 s un repère, 120 s l'indice de la secrétaire générale.
 ## Les délais des paliers suivent `hint_delay` (en proportion : les tests les raccourcissent tous ensemble).
 func _help_step() -> void:
 	var k := hint_delay / HINT_DELAY
-	if _help < 1 and _stuck >= TALK_DELAY * k:
-		_help = 1
-		if not help_talk():  # personne à portée de voix (ou déjà dit) : le repère tout de suite, sans attendre 30 s
-			_help = 2  # de plus (le joueur distrait, parti seul au bout du village : 157 s sans progrès, ticket #337)
-			help_beacon()
 	if _help < 2 and _stuck >= BEACON_DELAY * k:
 		_help = 2
 		help_beacon()
@@ -795,23 +788,7 @@ func next_objective() -> Dictionary:
 	return {}
 
 
-## (hôte) Palier 1 : l'habitant le plus proche d'un joueur (à portée de voix) dit la réplique de rattrapage de
-## l'objectif en cours (« rattrapage » dans les données), une fois par objectif. Vrai s'il l'a dite.
-func help_talk() -> bool:
-	var o := next_objective()
-	var line := str(o.get("rattrapage", ""))
-	if line == "" or _told.has(str(o["id"])):
-		return false
-	var near := _nearest_npc_to_player()
-	if near.is_empty():
-		return false
-	_told[str(o["id"])] = true
-	Dialogue.say(near[1], line, Dialogue.header_of(str(near[0])))
-	Log.info("quetes", "Rattrapage (60 s) : %s" % line)
-	return true
-
-
-## (hôte) Palier 2 : un repère sur la cible restante la plus proche d'un joueur (chaque ordinateur le montre).
+## (hôte) Palier 1 : un repère sur la cible restante la plus proche d'un joueur (chaque ordinateur le montre).
 func help_beacon() -> void:
 	var best := Vector3.INF
 	var best_d := INF
@@ -828,28 +805,6 @@ func help_beacon() -> void:
 	beacon = best
 	if best != Vector3.INF:
 		Log.info("quetes", "Rattrapage (90 s) : repère en (%.1f ; %.1f)" % [best.x, best.z])
-
-
-## L'habitant du village le plus proche d'un joueur, à portée de voix (ni la secrétaire générale : elle a son palier) :
-## [identifiant, nœud], ou [].
-func _nearest_npc_to_player() -> Array:
-	var village := get_tree().get_first_node_in_group("village") as Village if is_inside_tree() else null
-	if village == null:
-		return []
-	var best: Array = []
-	var best_d := TALK_REACH
-	for p: Node in get_tree().get_nodes_in_group("player"):
-		for id: String in village.npcs:
-			if id == HINT_GIVER:
-				continue
-			var npc := village.npcs[id] as Node3D
-			if npc == null or not npc.is_inside_tree():
-				continue
-			var d := npc.global_position.distance_to((p as Node3D).global_position)
-			if d < best_d:
-				best_d = d
-				best = [id, npc]
-	return best
 
 
 ## (hôte) Une phrase utile vient d'être dite (« retenir » d'une réplique) : elle s'inscrit sur l'ordre de mission et au
@@ -876,8 +831,8 @@ func give_hint() -> void:
 	var npc: PersonModel = village.npcs.get(HINT_GIVER, null) if village != null else null
 	if npc != null:
 		if not _reminded:
-			Dialogue.say_line(npc, "secretaire_rappel_titre")
-		Dialogue.say(npc, last_hint, Dialogue.header_of(HINT_GIVER))
+			Dialogue.say_line(npc, "secretaire_rappel_titre", "", {}, Dialogue.HINT, "indice")
+		Dialogue.say(npc, last_hint, Dialogue.header_of(HINT_GIVER), Dialogue.HINT, "indice")
 	_reminded = true
 	Log.info("quetes", "Indice %d/%d : %s" % [_hint_index, hints.size(), last_hint])
 	hint_given.emit(last_hint)

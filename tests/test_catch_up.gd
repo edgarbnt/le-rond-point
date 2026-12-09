@@ -4,7 +4,6 @@ extends RefCounted
 const QuestScript := preload("res://scripts/core/quest_engine.gd")
 const Essai := preload("res://tests/quetes_essai.gd")
 const MissionOrderScript := preload("res://scripts/ui/mission_order.gd")
-const DialogueScript := preload("res://scripts/ui/dialogue.gd")
 
 var tree: SceneTree
 
@@ -22,9 +21,9 @@ func _free(quests: Node) -> void:
 	await tree.process_frame
 
 
-## Les paliers au bon moment (délais raccourcis cent fois : 0,6 s, 0,9 s, 1,2 s) : rien avant 60 s ; à 60 s, personne
-## à portée de voix (ici, pas de village) : le repère tout de suite, sur une cible restante (ticket #337) ; l'indice de
-## la secrétaire générale à 120 s ; un progrès efface le repère et recommence au premier palier.
+## Les paliers au bon moment (délais raccourcis cent fois : 0,6 s, 1,2 s) : rien avant 60 s ; à 60 s, le repère sur
+## une cible restante (plus de réplique d'un habitant proche, ticket #365) ; l'indice de la secrétaire générale à
+## 120 s ; un progrès efface le repère et recommence au premier palier.
 func test_les_paliers_au_bon_moment() -> String:
 	var quests := _quests()
 	quests.hint_delay = 1.2
@@ -36,7 +35,7 @@ func test_les_paliers_au_bon_moment() -> String:
 		msg = "rien avant 60 s (palier %d)" % quests._help
 	await tree.create_timer(0.35).timeout  # 0,75 s : après 60 s
 	if msg == "" and (quests._help != 2 or quests.beacon != Vector3(3, 0, 4)):
-		msg = "à 60 s, personne pour le dire : le repère sur la cible (palier %d, %s)" % [quests._help, quests.beacon]
+		msg = "à 60 s, le repère sur la cible (palier %d, %s)" % [quests._help, quests.beacon]
 	await tree.create_timer(0.3).timeout  # 1,05 s : après 90 s
 	if msg == "" and (quests._help != 2 or quests.beacon != Vector3(3, 0, 4)):
 		msg = "à 90 s, toujours le repère (palier %d, %s)" % [quests._help, quests.beacon]
@@ -52,15 +51,6 @@ func test_les_paliers_au_bon_moment() -> String:
 			msg = "un progrès efface le repère et recommence au premier palier"
 	await _free(quests)
 	return msg
-
-
-## La réplique de 60 s est entendue : l'habitant qui la dit est choisi à portée de voix du joueur, pas au-delà (choisi
-## à 9 m, il parlait dans le vide, on n'entend qu'à 6 m ; la réplique comptait pour dite, PR #352).
-func test_la_replique_de_60_s_est_entendue() -> String:
-	if QuestScript.TALK_REACH >= DialogueScript.HEARING_DISTANCE - 0.5:
-		return "l'habitant du rappel (%.1f m) doit être bien à portée de voix (%.1f m)" % [QuestScript.TALK_REACH,
-			DialogueScript.HEARING_DISTANCE]
-	return ""
 
 
 ## Un avancement (une boîte aux lettres servie sur trois) est un progrès : le repère s'efface, l'aide repart de zéro
@@ -101,17 +91,6 @@ func test_rien_pendant_une_conversation() -> String:
 	talks.queue_free()
 	await _free(quests)
 	return msg
-
-
-## Chaque objectif de la mission (la quête principale, qu'on ne peut pas laisser de côté) a sa réplique de rattrapage.
-func test_chaque_objectif_de_la_mission_a_sa_replique() -> String:
-	var q: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quetes/rond_point.json"))
-	for st: Dictionary in q["etapes"]:
-		for o: Dictionary in st["objectifs"]:
-			var line := str(o.get("rattrapage", ""))
-			if line.length() < 20:
-				return "l'objectif « %s » (%s) n'a pas de réplique de rattrapage" % [o["id"], st["id"]]
-	return ""
 
 
 ## Chaque réplique qui donne une tâche (dite au début d'une étape) a sa phrase à retenir : si on passe le dialogue,

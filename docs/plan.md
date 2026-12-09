@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 09/12/2026 |
 | **Palier en cours** | **Refonte qualité** (décision de l'auteur du 02/12/2026) : grands chantiers Q1 à Q7, voir [`systemes/README.md`](systemes/README.md). L'échéance du 06/12 est abandonnée. |
-| **Prochaine action** | Q1 à Q5, **Q5a · La nouvelle image** et **Q5b · Personnages vivants** faits ; build 0.2.0 envoyé à l'auteur le 09/12. Son retour : « pas clair ce qu'on doit faire, très brouillon (actions, bulles) » et « la carte doit être un point central du jeu ». **Q5c · Clarté et carte** en cours (`systemes/17-clarte.md`, `systemes/16-la-carte.md`, tickets #363 à #369) : dire l'étape (#363, carte d'étape à fermer soi-même et ligne d'objectif) fait ; une action à la fois (#364, une cible et deux pastilles au plus, chaque poste à sa place, gestes appris retenus) fait ; ensuite la parole en ordre (#365), la carte (#366 à #368), les petits défauts (#369), puis le build de fin de Q5c. |
+| **Prochaine action** | Q1 à Q5, **Q5a · La nouvelle image** et **Q5b · Personnages vivants** faits ; build 0.2.0 envoyé à l'auteur le 09/12. Son retour : « pas clair ce qu'on doit faire, très brouillon (actions, bulles) » et « la carte doit être un point central du jeu ». **Q5c · Clarté et carte** en cours (`systemes/17-clarte.md`, `systemes/16-la-carte.md`, tickets #363 à #369) : dire l'étape (#363, carte d'étape à fermer soi-même et ligne d'objectif) fait ; une action à la fois (#364, une cible et deux pastilles au plus, chaque poste à sa place, gestes appris retenus) fait ; la parole en ordre (#365, chacun son tour, personne ne parle au joueur sans qu'il l'ait voulu, plus de réplique de rattrapage) fait ; ensuite la carte (#366 à #368), les petits défauts (#369), puis le build de fin de Q5c. |
 | **Version du jeu** | 0.2.0 |
-| **État des tests** | 552 tests automatiques + test de coop + parties scriptées (chapitre 1 à 2) + audit d'interface + joueur virtuel sur tout le chapitre (fini en 15 min environ, au plus 47 s sans progrès, 0 défaut d'interface ; en CI) : tout passe |
+| **État des tests** | 573 tests automatiques + test de coop + parties scriptées (chapitre 1 à 2) + audit d'interface + joueur virtuel sur tout le chapitre (fini en 15 min environ, au plus 47 s sans progrès, 0 défaut d'interface ; en CI) : tout passe |
 
 ## Vue d'ensemble
 

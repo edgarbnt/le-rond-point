@@ -11,9 +11,6 @@ extends Node
 
 const DATA_PATH := "res://data/relations.json"
 const EMOTE_REACH := 3.0  ## une émote compte pour les habitants à moins de 3 m
-const GREET_REACH := 2.0  ## un habitant salue le joueur qui arrive à moins de 2 m (ticket #125)
-const GREET_COOLDOWN := 45.0  ## secondes avant de resaluer le même joueur
-const GREET_ANY := 4.0  ## un joueur n'est salué que par un habitant à la fois (salle du conseil pleine)
 const FRIEND := 30  ## sympathie à partir de laquelle on est ami
 const ANGRY := -20  ## sympathie en dessous de laquelle on est fâché
 const WITNESS_REACH := 6.0  ## un habitant à moins de 6 m voit la scène (ticket #132)
@@ -30,10 +27,7 @@ var events := {}
 var start := {"sympathie": 0, "confiance": 30, "dette": 0}
 var memories_max := 3
 var _today := {}  ## (hôte) « habitant:place:événement » déjà comptés aujourd'hui
-var _near := {}  ## (hôte) « habitant:joueur » à portée de salut
-var _greeted := {}  ## (hôte) « habitant:joueur » -> moment du dernier salut
 var _cited := {}  ## (hôte) souvenirs déjà cités (« habitant:place:date:événement »)
-var _clock := 0.0
 var rumors: Array = []  ## (hôte) [{evenement, qui, place, date, temoins, repandue}] (ticket #132)
 var rumor_witness := 3  ## un témoin : un tiers de la variation
 var rumor_village := 5  ## le reste du village, le lendemain : un cinquième
@@ -347,9 +341,8 @@ static func short_date(d: String) -> String:
 	return "%d %s" % [int(p[2]), GameState.MONTHS[int(p[1]) - 1]] if p.size() == 3 else d
 
 
-## Hôte : les habitants saluent les joueurs qui arrivent près d'eux, selon leur relation (ticket #125).
+## Hôte : chaque jour nouveau, les rumeurs font le tour du village.
 func _process(delta: float) -> void:
-	_clock += delta
 	_check += delta
 	if _check < 0.5 or not is_multiplayer_authority():
 		return
@@ -358,31 +351,17 @@ func _process(delta: float) -> void:
 	if _last_date != "" and d != _last_date:  # une nouvelle journée : la rumeur a fait le tour du village
 		_spread_rumors()
 	_last_date = d
-	if Roster.current() != null and not Roster.current().started:
-		return  # dans le lobby, personne ne salue encore
-	var village := get_tree().get_first_node_in_group("village") as Village
-	if village == null:
-		return
-	for npc: PersonModel in village.all_npcs:
-		var id := str(npc.get_meta("habitant", ""))
-		if id == "":
-			continue
-		for p in get_tree().get_nodes_in_group("player"):
-			var player := p as Player
-			var k := "%s:%d" % [id, player.peer_id]
-			var near := player.global_position.distance_to(npc.global_position) <= GREET_REACH
-			if near and not _near.has(k) and _clock - float(_greeted.get(k, -INF)) >= GREET_COOLDOWN \
-					and _clock - float(_greeted.get(player.peer_id, -INF)) >= GREET_ANY:  # pas tout le monde à la fois
-				_greeted[k] = _clock
-				_greeted[player.peer_id] = _clock
-				_greet(npc, id, player.peer_id)
-			if near:
-				_near[k] = true
-			else:
-				_near.erase(k)
+	# (plus de salut quand on passe près d'un habitant : personne ne s'adresse au joueur sans qu'il l'ait voulu ;
+	# ses souvenirs et les rumeurs se disent quand on lui parle, `greeting_text`, ticket #365)
 
 
-func _greet(npc: PersonModel, id: String, peer: int) -> void:
+## Hôte : ce qu'un habitant nous dit d'abord quand on lui parle : un souvenir de notre relation ou une rumeur
+## (tickets #125, #132 ; avant le ticket #365, il le disait quand on passait près de lui). "" s'il n'a rien de tel.
+func greeting_text(id: String, peer: int) -> String:
+	return _greet(id, peer)
+
+
+func _greet(id: String, peer: int) -> String:
 	var place := _place_of(peer)
 	var g := greeting_for(get_relation(id, place), _cited, "%s:%d" % [id, place])
 	var about := ""
@@ -393,22 +372,16 @@ func _greet(npc: PersonModel, id: String, peer: int) -> void:
 			about = str(Residents.by_id(str(rumor["qui"])).get("nom", ""))
 	# (son avis sur le rond-point et ses dons ne se disent plus en passant : en conversation, sur E, ticket #259)
 	var lines := Dialogue.lines_of(str(g["replique"]))
-	if lines.is_empty():
-		return
+	if lines.is_empty() or g["souvenir"] == "":  # (un simple bonjour : la conversation a déjà le sien)
+		return ""
 	if g["souvenir"] != "":
 		_cited[g["souvenir"]] = true
 	if not table.has("%s:%d" % [id, place]):
 		record(peer, id, "rencontre")  # désormais dans le carnet du joueur (ticket #127)
-	var h := Residents.by_id(id)
 	var when := relative_date(str(g["date"]), _date())
 	var text := str(lines[randi() % lines.size()]).format({"date": short_date(str(g["date"])), "quand": when, "qui": about,
 		"montant": GameState.format_euros(int(donors.get(id, 0)))})
-	var att := Attention.current()
-	if att != null and not att.may_remark(id, peer, text):
-		return  # le régisseur de l'attention : pas maintenant (ticket #276)
-	if att != null:
-		att.remarked(id, peer, text)
-	Dialogue.say(npc, text, "%s · %s" % [h["nom"], h.get("metier", "")])
+	return text
 
 
 ## Hôte : ce qu'un habitant dit du rond-point quand on lui parle (ticket #259 ; avant : en passant, tickets #172, #174) :
