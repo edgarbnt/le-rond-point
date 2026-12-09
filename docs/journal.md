@@ -3,6 +3,27 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 09/12/2026 · Les points de la carte et leurs fiches (ticket #367)
+
+- **Quatre niveaux** (`MapPoints`, `scripts/ui/map/map_points.gd`) : la mission (grand rond doré qui respire), les
+  quêtes et moments (moyens), les gens (joueurs, habitants rencontrés, en zoomant), les lieux et les boîtes aux
+  lettres (petits pictogrammes, en zoomant). Un point plus important n'est jamais plus petit. `layout` (pur) : deux
+  points du même niveau trop proches se regroupent (« 2 » dans une pastille, un clic s'en approche) ; sinon le moins
+  important s'efface. Les noms des lieux et des rues s'écartent des points (dessus, dessous) ou se taisent.
+- **Pictogrammes** (`MapIcons`) en formes simples : drapeau de la mairie, croix, baguette, tasse, fanions, plot,
+  fontaine, rond-point, boîte aux lettres. Une cible de la mission sur un habitant : son visage, cerclé d'or.
+- **Survol et clic** : le point grossit, un liseré d'encre, son nom à côté, curseur main ; au clic, rebond et punaise,
+  la fiche glisse depuis la droite (entre la boussole et le cartouche), le plan se décale si le point allait dessous.
+  Double-clic ou Entrée : y aller (épingle, en attendant #368). Échap ferme d'abord la fiche.
+- **Les fiches** (`MapCard`) : habitant (vrai portrait rendu une fois par `PortraitCache`, métier, avis sur le projet,
+  sur vous, sa demande, « Balaie, à la mairie, jusqu'à 10 h 30 » ; la nuit « À la maison, jusqu'à 7 h 30 »), lieu
+  (phrase drôle, ce qu'on y fait, qui y est), chose, cible de la mission. Textes dans `data/lieux.json` (`picto`,
+  `description`, `faire`, `ou`, `choses`, `activites`).
+- **Manette** : un curseur au stick, aimanté aux points proches ; A la fiche, X y aller, Y recentrer ; l'aide en bas
+  change selon l'appareil.
+- `tests/test_carte.gd` : 5 tests de plus (rangs, aucun recouvrement sur 40 tirages, où est l'habitant, contenu des
+  fiches, un clic ouvre la fiche en 0,3 s) ; capture `53g-carte-fiche` (`--carte-fiche=habitant`).
+
 ## 09/12/2026 · La carte en plein écran (ticket #366)
 
 - **Touche M** (manette : Select) : la carte a son écran à elle. Le jeu se floute derrière, la feuille grandit depuis

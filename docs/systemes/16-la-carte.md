@@ -122,6 +122,16 @@ dézoome.
   ne passe dessous ni hors de la feuille (`MapScreen.is_free`). Les points sont encore ceux de l'ancien carnet
   (cibles en or épinglables) : leur importance et les fiches viennent avec #367, la destination avec #368.
   Pas encore : la teinte de nuit (le fond suit la lumière du monde).
+- **#367** (09/12/2026) : les points hiérarchisés. `MapPoints` (`scripts/ui/map/map_points.gd`) rassemble les points
+  (mission, quêtes et moments, joueurs, habitants rencontrés, boîtes aux lettres, lieux) et les place sans recouvrement
+  (`layout`, pur : même niveau, ils se regroupent en pastille chiffrée ; sinon le moins important s'efface à ce zoom ;
+  un nom de lieu ou de rue s'écarte d'un point, ou se tait). `MapIcons` dessine les pictogrammes en formes simples
+  (`picto` de `data/lieux.json`). Une cible de la mission sur un habitant montre son visage cerclé d'or.
+  `MapCard` (`map_card.gd`) : la fiche sur un pense-bête (`PaperSlip`), glissée depuis la droite, contenu pur
+  (`content`) relu chaque seconde ; `PortraitCache` (`portrait_cache.gd`) rend le vrai visage d'un habitant une fois,
+  dans un monde à part. Survol (×1,2, liseré d'encre, nom à côté, curseur main), clic (rebond, punaise), double-clic
+  ou Entrée : « y aller » (épingle, en attendant la destination de #368), Échap ferme d'abord la fiche. Manette :
+  curseur aimanté, A la fiche, X y aller, Y recentrer ; le bord pousse la carte. Pas encore : le clic droit (#368).
 
 ## Tests
 

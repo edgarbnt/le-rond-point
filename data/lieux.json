@@ -1,5 +1,5 @@
 {
-  "_description": "Ticket #347 : les lieux du village, pour la caméra vivante (docs/systemes/15-camera.md) : en arrivant dans l'un d'eux (entrer dans son rayon après en être sorti depuis plus d'une minute), la caméra s'élargit un instant pour le montrer. Centre (x, z) et rayon en mètres, repère du village. Ticket #366 : la carte (docs/systemes/16-la-carte.md) écrit ces noms sur le plan ; « niveau » : 1, les grands lieux (toujours écrits), 2 en zoomant. « rues » : les routes et chemins, de [x, z] à [x, z], écrits le long de leur tracé en zoomant.",
+  "_description": "Ticket #347 : les lieux du village, pour la caméra vivante (docs/systemes/15-camera.md) : en arrivant dans l'un d'eux (entrer dans son rayon après en être sorti depuis plus d'une minute), la caméra s'élargit un instant pour le montrer. Centre (x, z) et rayon en mètres, repère du village. Ticket #366 : la carte (docs/systemes/16-la-carte.md) écrit ces noms sur le plan ; « niveau » : 1, les grands lieux (toujours écrits), 2 en zoomant. « rues » : les routes et chemins, de [x, z] à [x, z], écrits le long de leur tracé en zoomant. Ticket #367 : chaque lieu a un « picto » (dessiné par la carte), une « description » (une phrase drôle pour sa fiche) et « faire » (ce qu'on peut y faire) ; « choses » : les fiches des objets du village montrés sur la carte (boîtes aux lettres). « ou » : le lieu dans une phrase (« au café-tabac ») ; « activites » : ce que fait un habitant, pour sa fiche (occupations de data/habitants.json).",
   "lieux": [
     {
       "id": "place",
@@ -9,7 +9,11 @@
         -2.2
       ],
       "rayon": 5.0,
-      "niveau": 1
+      "niveau": 1,
+      "picto": "place",
+      "description": "Le cœur du village. On y parle de tout, surtout de ce qu'on ne sait pas.",
+      "faire": "Discuter, croiser le monde, lire les affiches",
+      "ou": "sur la Grand-Place"
     },
     {
       "id": "carrefour",
@@ -19,7 +23,11 @@
         3.0
       ],
       "rayon": 3.4,
-      "niveau": 1
+      "niveau": 1,
+      "picto": "carrefour",
+      "description": "Quatre routes, trois stops, deux avis par habitant. Le futur rond-point, si tout va bien.",
+      "faire": "Regarder passer les voitures, compter les klaxons",
+      "ou": "au carrefour"
     },
     {
       "id": "eglise",
@@ -29,7 +37,11 @@
         -15.5
       ],
       "rayon": 5.0,
-      "niveau": 1
+      "niveau": 1,
+      "picto": "eglise",
+      "description": "La cloche sonne les heures, et parfois 13 h 12 sans prévenir personne.",
+      "faire": "Écouter la cloche",
+      "ou": "à l'église"
     },
     {
       "id": "boulangerie",
@@ -39,7 +51,11 @@
         5.5
       ],
       "rayon": 3.8,
-      "niveau": 2
+      "niveau": 2,
+      "picto": "pain",
+      "description": "Ouverte dès six heures. La baguette de 11 h est la plus disputée du canton.",
+      "faire": "Acheter du pain, apprendre les nouvelles",
+      "ou": "à la boulangerie"
     },
     {
       "id": "cafe",
@@ -49,7 +65,11 @@
         5.5
       ],
       "rayon": 4.0,
-      "niveau": 2
+      "niveau": 2,
+      "picto": "cafe",
+      "description": "On y refait le monde, puis on refait le café.",
+      "faire": "Commander un café en terrasse",
+      "ou": "au café-tabac"
     },
     {
       "id": "salle_des_fetes",
@@ -59,7 +79,11 @@
         6.6
       ],
       "rayon": 2.8,
-      "niveau": 2
+      "niveau": 2,
+      "picto": "fete",
+      "description": "Lotos, mariages, conseils houleux : la salle a tout vu, et elle ne dira rien.",
+      "faire": "Préparer la fête, voter au conseil",
+      "ou": "à la salle des fêtes"
     },
     {
       "id": "cabane",
@@ -69,7 +93,11 @@
         -1.0
       ],
       "rayon": 2.6,
-      "niveau": 2
+      "niveau": 2,
+      "picto": "outils",
+      "description": "Le quartier général de TP Dubéton. Le café y est fort et les devis approximatifs.",
+      "faire": "Parler travaux avec M. Calculo",
+      "ou": "à la cabane de TP Dubéton"
     },
     {
       "id": "mairie",
@@ -80,7 +108,11 @@
       ],
       "rayon": 3.5,
       "niveau": 1,
-      "camera": false
+      "camera": false,
+      "picto": "mairie",
+      "description": "Le service public, du lundi au vendredi, sauf le mercredi après-midi.",
+      "faire": "Tamponner, signer, ranger, recommencer",
+      "ou": "à la mairie"
     }
   ],
   "rues": [
@@ -144,5 +176,28 @@
       ],
       "niveau": 3
     }
-  ]
+  ],
+  "choses": {
+    "boite_aux_lettres": {
+      "nom": "Une boîte aux lettres",
+      "picto": "boite",
+      "description": "Une fente, un couvercle, un nom écrit à la main. On y glisse le courrier de la mairie (et parfois une publicité pour des pneus)."
+    }
+  },
+  "activites": {
+    "balayer": "Balaie",
+    "arroser": "Arrose ses fleurs",
+    "mesurer": "Mesure quelque chose",
+    "charger": "Charge des sacs",
+    "reparer_cable": "Répare un câble",
+    "lire_journal": "Lit le journal",
+    "noter": "Prend des notes",
+    "tamponner": "Tamponne",
+    "telephoner": "Est au téléphone",
+    "pianoter": "Pianote sur son ordinateur",
+    "marteler": "Tape au marteau",
+    "boire_cafe": "Boit un café",
+    "distribuer_tracts": "Distribue des tracts",
+    "": "Se promène"
+  }
 }
