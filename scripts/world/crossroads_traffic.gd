@@ -56,6 +56,7 @@ func _ready() -> void:
 		body.scale = Vector3.ONE * CAR_SCALE
 		c.add_child(body)
 		VehicleStyle.car(body, Color(COLORS[i % COLORS.size()]))
+		c.add_child(VehicleStyle.car_driver(i, CAR_SCALE))  # quelqu'un au volant (#369)
 		c.visible = false
 		add_child(c)
 		cars.append(c)

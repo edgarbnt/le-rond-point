@@ -145,3 +145,67 @@ func test_l_expression_change_le_visage() -> String:
 		msg = "« enerve » montre %s au lieu du visage fâché" % str(shown)
 	m.free()
 	return msg
+
+
+## La bouche suit les syllabes (#369) : ouverte sur une voyelle, fermée entre deux et sur la ponctuation.
+func test_le_rythme_des_syllabes() -> String:
+	var b := Lips.beats("Bonjour, monsieur !")
+	if b != [true, true, false, true, true]:
+		return "« Bonjour, monsieur ! » : deux syllabes, une pause, deux syllabes (%s)" % str(b)
+	var slot := 1.0 / Lips.SYLLABLES_PER_S
+	if not Lips.open_at("Bonjour", slot * 0.3) or Lips.open_at("Bonjour", slot * 0.9):
+		return "ouverte au début d'une syllabe, fermée à sa fin"
+	if Lips.open_at("Oui, oui", slot * 1.3):
+		return "fermée sur la virgule"
+	if Lips.open_at("Bonjour", Lips.duration("Bonjour") + 0.01):
+		return "fermée une fois la réplique dite"
+	return ""
+
+
+## Quand il parle, seule la peau change (la bouche ouverte) : un seul visage, les yeux de son expression ; puis il se
+## tait, bouche fermée.
+func test_la_bouche_parle() -> String:
+	var m := _model("maire")
+	await _settle()
+	if m.rig == null:
+		m.free()
+		return "le maire n'a pas son modèle"
+	m.set_expression("content")
+	m.rig.set_face("content", true)
+	var text := "Un rond-point, mes amis, un vrai !"
+	m.speak(text)
+	var opened := 0
+	var closed := 0
+	var msg := ""
+	var t := 0.0
+	while t < Lips.duration(text) + 0.3:
+		m._apply_lips(1.0 / 60.0)
+		t += 1.0 / 60.0
+		var shown := _shown_faces(m)
+		if shown.size() != 1:
+			msg = "une seule peau à la fois (%s)" % str(shown)
+			break
+		if m.rig.mouth_open:
+			opened += 1
+			if shown[0] != m.rig.speaking_face():
+				msg = "bouche ouverte : la peau « %s » (%s)" % [m.rig.speaking_face(), shown[0]]
+				break
+		else:
+			closed += 1
+		if not _eyes_of(m, "content"):
+			msg = "en parlant, les yeux et les sourcils restent ceux de l'expression"
+			break
+	if msg == "" and (opened < 10 or closed < 10):
+		msg = "la bouche s'ouvre et se ferme (%d / %d images)" % [opened, closed]
+	elif msg == "" and (m.rig.mouth_open or m.is_speaking() or _shown_faces(m) != ["content"]):
+		msg = "la réplique dite, la bouche se ferme"
+	m.free()
+	return msg
+
+
+func _eyes_of(m: PersonModel, face: String) -> bool:
+	for f: String in m.rig._faces:
+		for pm: Array in m.rig._faces[f]:
+			if str(pm[0]) == "sourcil" and (pm[1] as MeshInstance3D).visible and f != face:
+				return false
+	return true

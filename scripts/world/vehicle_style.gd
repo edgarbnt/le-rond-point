@@ -91,6 +91,22 @@ static func _lights(root: Node3D, face_z: float, dir: float, y: float, half_x: f
 ## Les places (repère de la voiture, avant mise à l'échelle) : `CAR_SEATS`, le dessus des sièges : `CAR_SEAT_TOP`.
 const CAR_SEATS := [Vector2(-0.29, -0.17), Vector2(0.29, -0.17), Vector2(-0.29, 0.59), Vector2(0.29, 0.59)]
 const CAR_SEAT_TOP := 0.34
+## Les automobilistes qui passent (ticket #369) : des figurants de la fabrique des personnages
+## (`tools/kit/personnages_jeu.py`, FIGURANTS), pas les anciens personnages.
+const DRIVERS := ["automobiliste_1", "automobiliste_2", "automobiliste_3", "automobiliste_4"]
+
+
+## Un automobiliste assis à la place du conducteur d'une voiture à cette échelle, face à la route (-z) ; son
+## apparence : la n-ième des DRIVERS.
+static func car_driver(n: int, scale: float) -> PersonModel:
+	var p := PersonModel.new()
+	p.name = "Conducteur"
+	p.look = DRIVERS[posmod(n, DRIVERS.size())]
+	p.sitting = true
+	var seat: Vector2 = CAR_SEATS[0] * scale
+	p.position = Vector3(seat.x, CAR_SEAT_TOP * scale - PersonDetails.HIP * PersonModel.SCALE, seat.y)
+	p.rotation.y = PI  # face à la route
+	return p
 
 static func car(root: Node3D, color: Color) -> void:
 	# le kit Blender (ticket #214) : la petite décapotable, l'avant vers -z, sièges à CAR_SEATS

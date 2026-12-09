@@ -61,6 +61,8 @@ func show_target(node: Node3D, person_name := "") -> void:
 
 ## Le haut d'une cible (repère du monde) : le haut de ses maillages, ou 1 m.
 static func top_of(node: Node3D) -> float:
+	if node is Marker3D:  # un point d'accroche déclaré (la selle d'un véhicule, #369) : c'est lui, le haut
+		return node.global_position.y
 	var top := -INF
 	for m in node.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D

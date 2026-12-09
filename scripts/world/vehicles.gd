@@ -10,15 +10,17 @@ extends Node3D
 const REACH := 1.6
 const DEFS := {
 	"velo": {"nom": "le vélo", "monter": "Monter sur le vélo", "vitesse": 6.2, "assise": 0.12,
-		"position": Vector3(-1.2, 0, 13.6), "angle": 1.57, "taille": 0.6},
+		"position": Vector3(-1.2, 0, 13.6), "angle": 1.57, "taille": 0.6, "selle": Vector3(0, 0.81, -0.19)},
 	"voiturette": {"nom": "la voiture sans permis", "monter": "Conduire la voiture sans permis", "vitesse": 7.0,
-		"assise": 0.02, "position": Vector3(21.2, 0, 4.9), "angle": -1.57, "taille": 1.0},
+		"assise": 0.02, "position": Vector3(21.2, 0, 4.9), "angle": -1.57, "taille": 1.0, "selle": Vector3(0, 0.78, -0.4)},
 	"tracteur": {"nom": "le tracteur", "monter": "Conduire le tracteur", "vitesse": 5.0, "assise": 0.4,
-		"role": "agent", "position": Vector3(9.2, 0, -3.6), "angle": 1.57, "taille": 1.2},
+		"role": "agent", "position": Vector3(9.2, 0, -3.6), "angle": 1.57, "taille": 1.2, "selle": Vector3(0, 1.0, 0)},
 	"pelleteuse": {"nom": "la pelleteuse", "monter": "Conduire la pelleteuse", "vitesse": 3.2, "assise": 0.45,
-		"role": "agent", "position": Vector3(11.4, 0, 1.0), "angle": PI, "taille": 1.3, "chantier": true},  ## arrive avec le chantier (#175)
+		"role": "agent", "position": Vector3(11.4, 0, 1.0), "angle": PI, "taille": 1.3, "chantier": true,
+		"selle": Vector3(0, 1.0, 0)},  ## arrive avec le chantier (#175)
 	"rouleau": {"nom": "le rouleau", "monter": "Conduire le rouleau", "vitesse": 2.6, "assise": 0.6,
-		"role": "agent", "position": Vector3(12.9, 0, 1.0), "angle": PI, "taille": 1.0, "chantier": true},  ## l'enrobé (#176)
+		"role": "agent", "position": Vector3(12.9, 0, 1.0), "angle": PI, "taille": 1.0, "chantier": true,
+		"selle": Vector3(0, 1.0, 0)},  ## l'enrobé (#176)
 }
 
 ## État synchronisé (écrit par l'hôte) : identifiant -> {conducteur (0 : garé), position, angle}.
@@ -53,6 +55,10 @@ func _ready() -> void:
 	for id: String in DEFS:
 		var m := build_model(id)
 		m.name = id.capitalize()
+		var seat := Marker3D.new()  # le point d'accroche : la pastille « Monter » se pose au-dessus (#369)
+		seat.name = "Selle"
+		seat.position = DEFS[id]["selle"]
+		m.add_child(seat)
 		add_child(m)
 		_models[id] = m
 
@@ -116,7 +122,7 @@ func prompt_for(player: Player) -> Dictionary:
 	var id := nearest_free(player.global_position)
 	if id == "":
 		return {}
-	return {"texte": str(DEFS[id]["monter"]), "action": "monter:" + id, "ancre": _models[id],
+	return {"texte": str(DEFS[id]["monter"]), "action": "monter:" + id, "ancre": (_models[id] as Node3D).get_node("Selle"),
 		"taille": float(DEFS[id]["taille"])}  # la pastille sur le véhicule (#364)
 
 
@@ -128,14 +134,19 @@ func available(id: String) -> bool:
 	return c != null and c.started()
 
 
-## Le véhicule garé le plus proche, à portée (pur sur l'état), ou "".
+## Le centre de la selle (le point d'accroche déclaré dans DEFS, #369) d'un véhicule garé là, tourné ainsi.
+static func seat_at(id: String, at: Vector3, angle: float) -> Vector3:
+	return at + Basis(Vector3.UP, angle) * (DEFS[id]["selle"] as Vector3)
+
+
+## Le véhicule garé le plus proche, à portée de sa selle (pur sur l'état), ou "".
 func nearest_free(at: Vector3) -> String:
 	var best := ""
 	var best_d := REACH
 	for id: String in state:
 		if int(state[id]["conducteur"]) != 0 or not available(id):
 			continue
-		var p: Vector3 = state[id]["position"]
+		var p := seat_at(id, state[id]["position"], float(state[id]["angle"]))
 		var d := Vector2(at.x - p.x, at.z - p.z).length()
 		if d <= best_d:
 			best = id

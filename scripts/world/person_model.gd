@@ -732,8 +732,36 @@ func _process(delta: float) -> void:
 	_apply_motion(delta)
 	_apply_tumble(delta)
 	if rig != null:
+		_apply_lips(delta)
 		rig.update(delta)
 	occupation.place(self)
+
+
+var _lips_text := ""  ## la réplique que dit la bouche (Lips, #369), "" : elle se tait
+var _lips_t := 0.0
+
+
+## Dit cette réplique : la bouche suit ses syllabes à partir de `since` secondes (la cinématique fixe son temps).
+func speak(text: String, since := 0.0) -> void:
+	_lips_text = text
+	_lips_t = since
+	if rig != null:
+		rig.set_mouth(Lips.open_at(text, since))
+
+
+func is_speaking() -> bool:
+	return _lips_text != ""
+
+
+func _apply_lips(delta: float) -> void:
+	if _lips_text == "":
+		return
+	_lips_t += delta
+	var open := Lips.open_at(_lips_text, _lips_t)
+	if _lips_t >= Lips.duration(_lips_text):
+		_lips_text = ""
+		open = false
+	rig.set_mouth(open)
 
 
 var scene_pose := {}  ## la pose d'une petite scène (ticket #332, LittleScene.pose_at) : {champ: [valeur, part]}

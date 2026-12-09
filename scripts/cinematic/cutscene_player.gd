@@ -259,7 +259,7 @@ func _fire(e: Dictionary, at: float, silent: bool) -> void:
 		if not silent:
 			var text := CutsceneData.event_text(e)
 			_line = {"speaker": speaker_name(str(e.get("acteur", "")), str(e["replique"])), "text": text,
-				"start": at, "end": at + CutsceneData.reading_time(text)}
+				"start": at, "end": at + CutsceneData.reading_time(text), "actor": str(e.get("acteur", ""))}
 			subtitles.show_line(str(_line["speaker"]), text)
 			Log.info("cinematique", "%s : %s" % [_line["speaker"], text])
 		return
@@ -698,12 +698,21 @@ func _update_overlay() -> void:
 	veil.color = Color(c.r, c.g, c.b, a)
 	if not _line.is_empty():
 		subtitles.set_time(t - float(_line["start"]), float(_line["end"]) - t)
+		_lips(_line, t)
 		if t >= float(_line["end"]):
 			_line = {}
 	if not _card.is_empty():
 		card.set_time(t - float(_card["start"]))
 		if t >= float(_card["start"]) + float(_card["length"]):
 			_card = {}
+
+
+## La bouche de qui parle suit les syllabes de sa réplique (#369), au temps de la cinématique (captures stables).
+func _lips(line: Dictionary, t: float) -> void:
+	var who := Lips.model_of(cast.actors.get(str(line.get("actor", "")), null) as Node)
+	if who == null:
+		return
+	who.speak(str(line["text"]) if t < float(line["end"]) else "", t - float(line["start"]))
 
 
 ## Échap (ou B) maintenu : l'anneau se remplit ; plein, on demande à passer.

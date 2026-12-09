@@ -166,6 +166,16 @@ les parties automatiques). L'ordre de mission porte « Ce que je sais faire » :
 - **Les lèvres dans la cinématique** : la bouche suit les syllabes des répliques de la cinématique, comme en
   conversation (`12-personnages-vivants.md`).
 
+**Fait (ticket #369).** Chaque véhicule déclare sa `selle` dans `Vehicles.DEFS` (repère du modèle) : un `Marker3D`
+« Selle » porte la pastille (`TargetMarker.top_of` prend un point d'accroche pour le haut), et la portée (1,6 m) se
+mesure depuis lui (`Vehicles.seat_at`). Les automobilistes (`VehicleStyle.DRIVERS`, `car_driver`) sont quatre
+figurants tirés par la fabrique (`tools/kit/personnages_jeu.py`, FIGURANTS `automobiliste_1` à `_4`) : au volant
+des voitures de la cinématique et du carrefour. La bouche (`Lips`) : une case par syllabe (groupe de voyelles) ou par
+pause (ponctuation), 5,5 syllabes par seconde, ouverte sur 60 % de chaque syllabe ; le modèle montre alors la peau
+« bouche ouverte » (celle du visage étonné, faute d'une peau « parle » propre), le reste du visage garde son
+expression. Pur sur le texte et le temps : la cinématique fixe le temps (captures stables), les bulles de
+conversation lancent la réplique.
+
 ## Tests
 
 - **Code** : `StepCard.content` donne pour chaque étape du chapitre un titre, un pourquoi et au moins un objectif
