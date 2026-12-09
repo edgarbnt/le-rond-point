@@ -205,3 +205,37 @@ func test_l_ellipse_clot_la_conversation_poliment() -> String:
 	npc.queue_free()
 	await tree.process_frame
 	return msg
+
+
+func test_une_conversation_engagee_pendant_l_ellipse_l_efface() -> String:
+	var npc: Node3D = PM.new()
+	tree.root.add_child(npc)
+	var dlg: CanvasLayer = DialogueScript.new()
+	tree.root.add_child(dlg)
+	var card := EllipseCard.new()
+	tree.root.add_child(card)
+	await tree.process_frame
+	card.set_target("Le lendemain…")  # « Rentrer dormir » : le matin arrive, le carton est à l'écran
+	for i in 30:
+		card._process(0.05)
+	var msg := ""
+	if not card.is_shown():
+		msg = "le carton du lendemain doit être là"
+	var f: DialogueFocus = DialogueFocus.current()
+	DialogueScript.say(npc, "Déjà au travail ?", "Bernard · artisan")
+	f.open_choices(npc, ["Oui", "Au revoir"], ["", ""], func(_k: int) -> void: pass)
+	card._process(0.05)
+	if msg == "" and f.choices_ready():
+		msg = "les réponses attendent que le carton soit parti (ce qui s'en va tient sa place)"
+	for i in 30:
+		card._process(0.05)
+	if msg == "" and card.is_shown():
+		msg = "le carton doit s'effacer : le joueur a repris la main"
+	if msg == "" and not f.choices_ready():
+		msg = "le carton parti, les réponses arrivent"
+	f.close()
+	card.queue_free()
+	dlg.queue_free()
+	npc.queue_free()
+	await tree.process_frame
+	return msg

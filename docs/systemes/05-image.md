@@ -29,17 +29,48 @@ seconde et le temps GPU.
 | Lumière rebondie (SSIL) | — | — | oui |
 | Halo doux (glow), couleurs | oui | oui | oui |
 | Herbe et détails animés | moitié | 3/4 | tout |
+| Modèles simplifiés au loin (seuil de LOD) | 4 px | 2 px | 1 px |
+| Distance des ombres du soleil | 24 m | 30 m | 35 m |
 
 Essayés et écartés (captures comparées, ticket #249) : la lumière globale SDFGI (ombres trop sombres et sales sur
 ce style), les tonalités ACES, Filmic et AgX (image délavée ou terne avec la palette chaude) : on garde la tonalité
 linéaire, un soleil plus fort et un léger gain de saturation et de contraste.
 
+## Le banc de mesure (ticket #319)
+
+`tools/godot.sh banc [bas,moyen,haut]`, ou le jeu lancé avec `--banc` (build : `LeRondPoint.exe -- --banc`) :
+`scripts/core/bench.gd`. Synchronisation verticale coupée, il passe sur quatre vues chargées (la place au cadrage de la
+maquette, la place vue d'en haut comme en jeu, le village depuis les champs, la rue de l'église), à 16h45, et mesure
+pour chaque niveau : temps d'image moyen et du 1 % le plus lent, temps GPU, appels de dessin, triangles, objets. Le
+verdict compare au but (60 i/s en « haut », 45 en « moyen », 30 en « bas ») ; le rapport va dans le journal (lignes
+« BANC ») et dans `user://banc.txt`. Il liste aussi les plus gros consommateurs de triangles et d'appels de dessin.
+
+Ici le rendu est logiciel : le temps d'image ne veut rien dire, mais les appels et les triangles si. Mesures du
+08/12 sur la place (avec les passes d'ombre) :
+
+| | Triangles | Appels de dessin |
+|---|---|---|
+| Haut, avant #319 | 5,0 M | 3 260 |
+| Haut, après | 2,6 M | 3 250 |
+| Bas, avant | 3,0 M | 1 850 |
+| Bas, après | 1,3 M | 1 820 |
+
+Ce qui a compté : la campagne ne projette plus d'ombre (loin, ses ombres ne se voyaient pas mais chaque haie était
+redessinée dans chaque découpe), haies et peupliers moins découpés, et en « bas » les modèles simplifiés plus tôt et
+des ombres moins loin. La mesure sur les vraies machines (RX 5600 XT, Zenbook) se fait sur le build de fin de Q5a.
+
 ## L'ambiance
 
 - **Tonalité** : AgX ou ACES, exposition fixe, **étalonnage par moment de la journée** (matin doré, midi neutre,
   soir orangé, nuit bleutée) dans `data/ambiances.json`.
-- **Ciel** (fait, ticket #251, `assets/shaders/ciel.gdshader`) : dégradé, soleil doux avec halo, nuages aux bords
-  nets qui dérivent (plus nombreux et gris par temps couvert, dorés le soir), étoiles la nuit.
+- **Ciel** (fait, ticket #251, `assets/shaders/ciel.gdshader`) : dégradé, soleil doux avec halo, nuages de traîne aux
+  bords doux qui dérivent (plus nombreux et gris par temps couvert, dorés le soir), étoiles la nuit. Le haut du ciel
+  garde son bleu (la teinte du moment n'y entre qu'au tiers) et reçoit plus de saturation, que la tonalité AgX délave
+  (ticket #319).
+- **Lumière de référence** (ticket #319) : la fin d'après-midi de la maquette. Le soleil du Nord monte à 55° à midi et
+  n'est plus qu'à 31° à 16h45, venu de la gauche de la place : ombres longues, mairie prise de biais. Soleil ×2,8,
+  ambiance ×0,45 (des ombres franches, bleutées par le ciel). L'occlusion au pied des murs est l'ombre de contact
+  (SSAO) des niveaux « moyen » et « haut ».
 - **Matière peinte** (`core/painted.gd`) : bruit de pinceau ; rebord éclairé (rim) sur ce qui bouge (personnages,
   objets) pour le détacher du décor (fait, #251). Pas de contour.
 - **Saturation par moment** (fait, #251) : `saturation` des moments de `data/ambiances.json` (soir doré plus vif,
@@ -60,3 +91,5 @@ avec un rendu le plus proche possible, et l'auteur juge le rendu complet sur les
 - Le réglage automatique choisit « bas » pour une carte intégrée (table de cartes connues, pur).
 - Captures de référence en « haut » ; comparaison pixel à pixel avec `main` à chaque changement visuel.
 - Mesure de performance dans le menu de débogage (F3) : images par seconde, temps GPU.
+- Le banc : niveaux lus, 1 % lent, verdict ; le niveau « bas » allège modèles et ombres ; la campagne ne projette
+  aucune ombre (`tests/test_bench.gd`).

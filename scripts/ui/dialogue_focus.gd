@@ -156,10 +156,12 @@ func has_choices() -> bool:
 	return _open and not choices.is_empty()
 
 
-## Les réponses s'affichent quand l'habitant a fini de parler (sa dernière réplique).
+## Les réponses s'affichent quand l'habitant a fini de parler (sa dernière réplique), et une fois parti le carton
+## d'ellipse (le matin, juste après « Rentrer dormir » : il s'efface quand on engage la conversation, ticket #319).
 func choices_ready() -> bool:
 	var d := Dialogue.current()
-	return not choices.is_empty() and (d == null or not is_instance_valid(speaker) or d.queued(speaker) == 0)
+	return not choices.is_empty() and (d == null or not is_instance_valid(speaker) or d.queued(speaker) == 0) \
+		and not EllipseCard.on_screen()
 
 
 ## Répondre (k = -1 : partir sans répondre).

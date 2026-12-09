@@ -183,6 +183,11 @@ et « Dans les bras » ne revient qu'une fois cette carte partie ;
 le bilan attend que l'interface de jeu soit rangée pour entrer, et elle attend qu'il soit parti pour revenir. (Deux
 chevauchements de ce genre en un jour, essais et audit du 04/12 : la règle vaut pour tout nouvel élément.)
 
+**Le carton d'ellipse et la conversation ne se partagent jamais l'écran** (essais des PR #354 et #355, 08/12) :
+le temps qui saute pendant une conversation la clôt poliment (« Au revoir », sans vexer) ; une conversation engagée
+pendant le carton (le matin, juste après « Rentrer dormir ») le fait s'effacer, et ses réponses attendent qu'il soit
+tout à fait parti (`EllipseCard.on_screen`, `DialogueFocus.choices_ready`).
+
 ## Le tuto : apprendre en jouant
 
 1. Cinématique, carton « Six semaines plus tard… » (voir `08-mise-en-scene.md`).

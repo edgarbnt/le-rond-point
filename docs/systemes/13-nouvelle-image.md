@@ -243,7 +243,8 @@ Captures : deux rues, la place, les champs depuis le bord du village (`--vue`), 
 5. Les matières : peau, tissu, cheveux, brique, ardoise, pavé.
 6. La mairie à beffroi et la Grand-Place (fanions, terrasse, pigeons posés).
 7. Les maisons, les tilleuls et le reste du village.
-8. La lumière de référence, les nuages, l'occlusion ; vérification des performances (60 i/s en « haut » sur la
+8. (Fait, #319 : `05-image.md`, la lumière de référence et le banc de mesure.) La lumière de référence, les nuages,
+   l'occlusion ; vérification des performances (60 i/s en « haut » sur la
    RX 5600 XT, 30 i/s en « bas » sur le Zenbook).
 
 ## Tests

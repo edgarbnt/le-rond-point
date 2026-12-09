@@ -61,3 +61,16 @@ func test_une_bordure_pres_d_une_marque_scellee_reste_a_poser() -> String:
 	if PlaytestScript.free_items(at, marks, [0], 0.6, false) != [1]:
 		return "cônes : celui de la marque faite y est posé"
 	return ""
+
+
+## Une feuille par-dessus la feuille voulue (dans un coin de la mairie, CI du 08/12 : 600 s devant le projet caché sous
+## la chemise bleue) : il la prend d'abord ; une feuille plus loin, ou lui encore en route, non.
+func test_il_prend_la_feuille_qui_couvre_celle_qu_il_cherche() -> String:
+	var wanted := Vector3(1.0, 0.0, -8.7)
+	if not PlaytestScript.covers(Vector3(0.9, 0.02, -8.55), wanted, Vector3(0.9, 0.0, -8.4)):
+		return "la chemise sur le projet, lui à côté : il la prend"
+	if PlaytestScript.covers(Vector3(0.2, 0.0, -8.0), wanted, Vector3(0.9, 0.0, -8.4)):
+		return "une feuille à un mètre ne couvre rien"
+	if PlaytestScript.covers(Vector3(0.9, 0.02, -8.55), wanted, Vector3(-3.0, 0.0, -7.2)):
+		return "encore en route : il ne prend rien"
+	return ""

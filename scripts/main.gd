@@ -366,8 +366,10 @@ func _ready() -> void:
 		_start_host()
 	elif _args.has("join"):
 		_start_join(str(_args["join"]))
-	elif not _args.has("menu") and (_args.has("solo") or _args.has("screenshot") or _args.has("autowalk")):
+	elif not _args.has("menu") and (_args.has("solo") or _args.has("screenshot") or _args.has("autowalk") or _args.has("banc")):
 		_start_solo()
+		if _args.has("banc"):  # le banc de mesure des performances (ticket #319)
+			add_child(Bench.new(Bench.parse_levels(str(_args["banc"]) if str(_args["banc"]) != "true" else "")))
 	else:
 		_show_menu()
 
@@ -588,19 +590,19 @@ func _play_cinematic(me: Player) -> void:
 ## de l'histoire, pour des résultats identiques d'un jour à l'autre.
 func _date_offset() -> int:
 	if not _resume.is_empty():
-		var automated_resume := ["scenario", "net-report", "quit-at", "screenshot"].any(func(k: String) -> bool: return _args.has(k))
+		var automated_resume := ["scenario", "net-report", "quit-at", "screenshot", "banc"].any(func(k: String) -> bool: return _args.has(k))
 		return GameState.resume_offset(int(_resume.get("decalage_date", 0)), str(_resume.get("enregistree_le", "")),
 			"" if automated_resume else GameState.today())  # les jours passés sans jouer passent aussi (ticket #136)
 	var first := str(days.days[0]["date"]) if not days.days.is_empty() else "2026-03-14"
 	if _args.has("date"):
 		return GameState.days_between(first, str(_args["date"]))
-	var automated := ["scenario", "net-report", "quit-at", "screenshot"].any(func(k: String) -> bool: return _args.has(k))
+	var automated := ["scenario", "net-report", "quit-at", "screenshot", "banc"].any(func(k: String) -> bool: return _args.has(k))
 	return 0 if automated else GameState.days_between(first, GameState.today())
 
 
 ## Hôte : 17h, fin de journée : la partie est enregistrée pour reprendre à la suivante (ticket #94).
 func _on_day_ended(index: int) -> void:
-	var automated := ["scenario", "net-report", "quit-at", "screenshot"].any(func(k: String) -> bool: return _args.has(k))
+	var automated := ["scenario", "net-report", "quit-at", "screenshot", "banc"].any(func(k: String) -> bool: return _args.has(k))
 	if multiplayer.is_server() and index + 1 < days.days.size() and (_args.has("sauvegarde") or not automated):
 		# (les tests et les captures n'écrasent jamais la vraie sauvegarde : seulement un fichier donné)
 		SaveGame.write(SaveGame.snapshot(index + 1, game_state, quests, objects, stats, challenges, roster))
@@ -864,9 +866,9 @@ func _physics_process(delta: float) -> void:
 			game_state.hour = Ambiance.parse_hour(str(_args["heure"]))
 		if _args.has("popularite"):  # après la journée 1, qui remet la popularité de campagne
 			game_state.popularity = float(_args["popularite"])
-		days.running = not _args.has("screenshot") and not _args.has("horloge-arretee")  # captures : l'heure ne bouge pas
+		days.running = not _args.has("screenshot") and not _args.has("horloge-arretee") and not _args.has("banc")  # captures : l'heure ne bouge pas
 		if int(days.current_day().get("numero", 0)) == 1 and not _args.has("sans-cinematique") \
-				and (not _args.has("screenshot") or _args.has("cinematique")):
+				and (not _args.has("screenshot") or _args.has("cinematique")) and not _args.has("banc"):
 			cutscenes.start("ouverture")  # la cinématique d'ouverture, chez tout le monde (tickets #77, #262) ; l'heure attend
 			_clock_after_cinematic = days.running
 			days.running = false

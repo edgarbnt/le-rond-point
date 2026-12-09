@@ -71,6 +71,14 @@ case "$cmd" in
     ensure_vulkan; xvfb-run -a -s "-screen 0 ${size}x24" "$BIN" "${RENDER[@]}" --resolution "$size" --fixed-fps 10 \
       --path "$PROJECT" -- --screenshot="$out" "$@" 2>&1 | grep -v -E "ALSA|audio|^\s*at: " || true
     [ -f "$out" ] && echo "Capture : $out" ;;
+  banc)
+    # le banc de mesure des performances (ticket #319) : tools/godot.sh banc [bas,moyen,haut] ; le rapport dans le journal
+    # (lignes « BANC ») et user://banc.txt. Ici, le rendu est logiciel : seuls les appels et les triangles comptent.
+    ensure; import
+    lv="${1:-bas,moyen,haut}"; shift || true
+    size="${SHOT_SIZE:-1920x1080}"
+    ensure_vulkan; xvfb-run -a -s "-screen 0 ${size}x24" "$BIN" "${RENDER[@]}" --resolution "$size" \
+      --path "$PROJECT" -- --banc="$lv" --jour=2 --heure=16:45 --sans-interface "$@" 2>&1 | grep -E "BANC|\[banc\]|ERROR" || true ;;
   decor)
     # le contrôle géométrique du décor (ticket #160) : traversées, pièces qui flottent, scintillement
     ensure; import

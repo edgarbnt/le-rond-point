@@ -8,6 +8,8 @@ const KRAFT := Color("e9d8b4")
 const INK := Color("2a2118")
 const FADE := 0.4  ## (le fond assombri) ; le carton, lui, entre et sort comme toute l'interface (UiMotion, #252)
 
+const GROUP := "carton_ellipse"
+
 var text := ""
 var _alpha := 0.0
 var _card := 0.0  ## avancée du carton : de 0 (absent) à 1 (en place)
@@ -20,6 +22,7 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
+	add_to_group(GROUP)
 	UiAudit.mark(self, UiAudit.VEIL)  # l'écran assombri, voulu ; la fiche par-dessus (ticket #253)
 	UiAudit.set_shapes(self, func() -> Array: return [UiAudit.bounds(UiAudit.quad(_card_transform(), card_rect()))] if text != "" else [])
 
@@ -36,6 +39,17 @@ func is_shown() -> bool:
 	return visible and _alpha > 0.0 and text != ""
 
 
+## Un carton d'ellipse occupe-t-il l'écran (même en train de sortir) ?
+static func on_screen() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return false
+	for n in tree.get_nodes_in_group(GROUP):
+		if (n as EllipseCard).is_shown():
+			return true
+	return false
+
+
 func _process(delta: float) -> void:
 	var want := 1.0 if _wanted() else 0.0
 	_alpha = move_toward(_alpha, want, delta / FADE)
@@ -47,8 +61,16 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## Le carton et une conversation ne se partagent jamais l'écran (ticket #319, CI du 08/12) : si le temps saute
+## pendant une conversation, elle s'achève poliment (`set_target`) ; si le joueur engage la conversation pendant le
+## carton (le matin, juste après « Rentrer dormir »), le carton s'efface : le joueur a repris la main, et les réponses
+## attendent qu'il soit tout à fait parti (`on_screen`, `DialogueFocus.choices_ready` : ce qui s'en va tient sa place).
 func _wanted() -> bool:
-	return _target != ""
+	return _target != "" and not _conversation_open()
+
+
+static func _conversation_open() -> bool:
+	return DialogueFocus.current() != null and DialogueFocus.current().is_open()
 
 
 ## Appelée par l'interface : le texte voulu (ou "").
