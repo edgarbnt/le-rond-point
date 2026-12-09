@@ -113,10 +113,33 @@ Monique arrose ses fleurs, Calculo mesure tout au mètre, Sylvie charge son trac
 occupation s'interrompt quand on lui parle (il pose l'objet, se tourne) et reprend après. **Aucun habitant ne reste
 figé plus de 30 s sans raison.**
 
+**Comment c'est fait** (ticket #298)
+
+- **Les activités** (`data/occupations.json`) : balayer, arroser, mesurer, charger, réparer un câble, lire le journal,
+  noter, tamponner, téléphoner, pianoter, marteler, boire un café, distribuer des tracts. Chacune a un objet du kit
+  (`tools/kit/outils.py` : balai, arrosoir, mètre ruban, sac de grain, journal, carnet, marteau, tasse…), la main qui
+  le tient (droite, gauche, les deux), une boucle de poses (bras, coudes, buste, tête, genoux) de quelques secondes
+  jouée en douceur, et ses sons (le balai qui frotte, le coup de tampon, la page qu'on tourne). Ce qui va avec
+  paraît devant l'habitant (le pot de géraniums de Monique sur la table du conseil, la bûche où Bernard tape).
+- **Qui fait quoi, et quand** : `occupations` de `data/habitants.json` (`occupations_week_end` le samedi et le
+  dimanche), selon l'heure de la partie : Gérard balaie la salle du conseil le matin et lit son journal l'après-midi,
+  Monique arrose ses fleurs puis prépare la fête, M. Jean-Pierre distribue ses tracts… Le soir au café, on boit un café.
+  Tout se calcule avec l'heure (synchronisée) : pareil sur tous les ordinateurs, sans rien envoyer.
+- **Le joueur** (`OccupationPlayer`, porté par chaque `PersonModel`) : la pose entre et sort en 0,35 s, l'objet
+  paraît et disparaît en grandissant et en rétrécissant ; en marchant, l'objet se range et les bras balancent ; une
+  chute, un geste ou une émote passent devant. Deux habitants ne font pas leur geste en mesure (boucle décalée).
+- **On lui parle** (`Schedules.held`) : il quitte sa pose, se penche et pose son objet à côté de lui (« poser ») ;
+  on s'en va, il le reprend (« prendre ») et s'y remet. Local au joueur qui parle, comme la conversation.
+- **Tests d'expérience** (`tests/test_occupations.gd`) : sur toute la journée (semaine et week-end), un habitant
+  qu'on voit et qui ne marche pas s'occupe, et chaque boucle bouge en moins de 30 s ; le balai est dans ses mains et
+  frotte le sol sans s'y enfoncer ; on lui parle, il pose son objet par terre, puis le reprend ; rien ne paraît
+  d'un coup ; en marchant, il range son objet ; Monique verse au-dessus de son pot. Capture de référence
+  `49e-occupations`.
+
 **On n'est jamais coincé par un habitant** (fait, essai du chapitre du 04/12) : qui pousse contre un habitant qui se
 déplace, sans courir, pendant 1,5 s se faufile à côté de lui (`Player._squeeze_past`) ; son corps compte de nouveau dès
 qu'on s'en est écarté. Jamais à côté d'un habitant qui reste à sa place (il n'enferme personne), ni de celui à qui
-l'on peut parler (on venait parler à Brigitte et on entrait dedans). Un habitant revenu à sa place autour de la table du conseil enfermait le joueur. Reste à faire avec #298 :
+l'on peut parler (on venait parler à Brigitte et on entrait dedans). Un habitant revenu à sa place autour de la table du conseil enfermait le joueur. Reste à faire (reporté de #298 à #299, les bêtises en chaîne) :
 qu'il s'écarte lui-même, en le disant (« Pardon ! »), plutôt qu'on passe à travers.
 
 ## Les bêtises en chaîne (#299)

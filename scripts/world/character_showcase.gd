@@ -10,6 +10,8 @@ extends Node3D
 ##   demarches  six habitants de profil, chacun avec sa démarche (#296) ;
 ##   reactions  cinq habitants qui réagissent (#297) : bousculé, le projet donné, un dossier jeté, on le fait attendre,
 ##              fâché avec le joueur.
+##   occupations  cinq habitants occupés (#298) : Gérard balaie, Monique arrose, Calculo mesure, Sylvie charge un sac,
+##              Bernard tape au marteau.
 ## Avec `--screenshot=chemin.png` : capture puis quitte.
 
 const ANIM_FRAMES := 24
@@ -49,6 +51,7 @@ func _ready() -> void:
 		"elan": _elan()
 		"demarches": _gaits()
 		"reactions": _reactions()
+		"occupations": _occupations()
 		_: _group()
 
 
@@ -169,6 +172,22 @@ func _reactions() -> void:
 	_look(Vector3(0.0, 1.35, 6.2), Vector3(0, 0.85, 0))
 
 
+func _occupations() -> void:
+	var cast := [["gerard", "balayer", 0.4], ["monique", "arroser", 1.6], ["calculo", "mesurer", 2.6],
+		["sylvie", "charger", 1.9], ["bernard", "marteler", 0.35]]
+	for i in cast.size():
+		var m := PersonModel.new()
+		m.set_meta("habitant", cast[i][0])
+		m.position = Vector3((i - 2.0) * 1.15, 0, (absf(i - 2.0)) * -0.25)
+		m.rotation.y = (i - 2.0) * -0.25
+		add_child(m)
+		m.set_process(false)
+		m.occupation.wanted = cast[i][1]
+		_actors.append([m, "occuper", m.position, cast[i][2]])
+	_camera.fov = 32.0
+	_look(Vector3(0.0, 1.6, 6.4), Vector3(0, 0.6, 0))
+
+
 ## Une image du mouvement de chacun (t : secondes depuis le début ; la capture se fait à ACT_FRAMES).
 func _act(a: Array, t: float, dt: float) -> void:
 	var m: PersonModel = a[0]
@@ -200,6 +219,15 @@ func _act(a: Array, t: float, dt: float) -> void:
 				m.play_gesture("lancer")
 		"marcher":  # sur place, de profil : la démarche se voit à la pose
 			pass
+		"occuper":  # l'occupation commence au début ; la capture tombe à son instant parlant (a[3] : temps dans la boucle)
+			if t == 0.0:
+				for k in int(1.0 / dt):
+					m.animate_walk(0.0, 0.0)
+					m._process(dt)
+				m.occupation.offset = float(a[3]) - m.occupation.time - ACT_FRAMES / 60.0
+			m.animate_walk(0.0, 0.0)
+			m._process(dt)
+			return
 		"reagir":  # l'événement arrive au début, le visage a eu le temps d'en arriver au moment parlant
 			if t == 0.0:
 				if str(a[3]) != "":
