@@ -40,6 +40,7 @@
 | Q3 | Carnet du maire et carte : cibles de mission, popularité et budget hors de l'écran | ⏳ |
 | Q4 | Son : bruitages, ambiances, voix, musique | ⏳ |
 | Q5 | Le chapitre de bout en bout : 8 quêtes finies, rôles, conseil, chantier et inauguration mis en scène | ✅ |
+| Q5c | Clarté et carte : carte d'étape, ligne d'objectif, une action à la fois, la parole en ordre, la carte du village (décision du 09/12/2026) | 🔄 |
 | Q6 | Le village : un peu plus grand, dense, vivant | ⏳ |
 | Q7 | Menus, options, manette, builds Windows, Mac et Linux, robustesse du réseau | ⏳ |
 | P8 | Acte « Le projet » (journées 2 – 3) : remplacé par C1 | ⏸ |

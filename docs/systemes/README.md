@@ -20,6 +20,8 @@
 | [`12-personnages-vivants.md`](12-personnages-vivants.md) | Mouvement avec élan, visages, occupations, bêtises en chaîne, animaux | Q5b |
 | [`13-nouvelle-image.md`](13-nouvelle-image.md) | Grosses têtes, rendu réaliste et doux, village du Nord (charte : `../direction-artistique.md`) | Q5a |
 | [`15-camera.md`](15-camera.md) | La caméra vivante : haute par défaut, des cadrages qui glissent selon l'action (conversation, petite scène, arrivée, allure) | Q5a |
+| [`16-la-carte.md`](16-la-carte.md) | La carte du village : plan illustré en 3D sur M, points hiérarchisés, fiches, destination et itinéraire | Q5c |
+| [`17-clarte.md`](17-clarte.md) | Savoir quoi faire : carte d'étape et ligne d'objectif, une action à la fois, la parole en ordre | Q5c |
 
 Les systèmes qui existent déjà et restent valables : quêtes (`../quetes.md`), relations et conversations en données
 (`../conversations.md`), décor (`../kit.md`), qualité et journaux (`../qualite.md`).
@@ -39,6 +41,7 @@ suivant s'en sert), puis ce dont l'auteur s'est plaint en premier.
 | **Q5 · Le chapitre de bout en bout** | 8 quêtes secondaires finies ; moments forts des rôles ; conseil, fête, chantier et inauguration mis en scène ; bilan. | La partie d'une heure se joue à 2 sans accroc ni temps mort ; la partie scriptée la vérifie en CI. |
 | **Q5a · La nouvelle image** | Grosses têtes dans un rendu réaliste et doux (`../direction-artistique.md`) ; proportions du monde à leur taille ; matières, brique et ardoise ; mairie à beffroi et Grand-Place ; lumière dorée et nuages (décision de l'auteur du 03/12/2026, après les maquettes). | Les captures du jeu tiennent la comparaison avec `docs/da/maquettes/` ; les performances visées sont tenues. |
 | **Q5b · Personnages vivants** (ajouté le 03/12/2026) | Mouvement procédural avec élan ; visages qui réagissent ; occupations des habitants ; bêtises en chaîne ; pigeons et chat. | Aucun habitant figé sans raison ; chaque bêtise a une suite drôle ; les captures avant/après montrent des corps qui ont du poids. |
+| **Q5c · Clarté et carte** (ajouté le 09/12/2026, après le build de Q5b) | Carte d'étape à fermer soi-même et ligne d'objectif ; une action à la fois ; la parole en ordre ; la carte du village, point central du jeu (plan illustré, points, fiches, itinéraire). | Un joueur qui ne connaît pas le jeu sait à tout moment ce qu'il doit faire et où ; aucun habitant ne lui parle sans qu'il l'ait voulu ; jamais plus de deux pastilles à l'écran. |
 | **Q6 · Le village** | Village un peu plus grand et dense ; repères visibles de loin ; vie (habitants, animaux, véhicules). | Chaque rue a quelque chose à voir ou à faire. |
 | **Q7 · Menus et builds** | Menus complets, options, manette, reprise ; builds Windows, Mac et Linux ; robustesse du réseau. | Les trois builds se lancent et se rejoignent en réseau local ; toutes les options sont retenues. |
 

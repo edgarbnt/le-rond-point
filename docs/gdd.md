@@ -43,15 +43,16 @@ C'est le cœur de cette version. Ce tableau devient une liste de contrôle pour 
 |---|---|
 | Toute l'interface affichée tout le temps, dès la première seconde | **Écran propre** : rien à l'écran qui ne serve à l'instant. L'interface apparaît **quand on en a besoin** et **quand le tuto l'introduit**. |
 | Les choses apparaissent et disparaissent d'un coup | **Tout s'anime** : fondus, glissements, petits rebonds (0,15 à 0,3 s). Aucune apparition sèche. |
-| Une seule « touche suggérée » qui change au hasard | **La liste des actions possibles**, en bas à droite (comme GTA), stable, triée, avec la touche de chaque action. |
-| Des personnages qui parlent quand on passe à côté | **Le joueur décide** : une conversation commence quand il appuie sur E, et ne se coupe jamais sans lui. Les habitants peuvent lancer une petite phrase en passant, mais jamais d'information importante. |
+| Une seule « touche suggérée » qui change au hasard | **Les actions possibles**, stables, avec la touche de chaque action, posées près de ce qu'elles visent. |
+| Une forêt de boutons à l'écran | **Une action à la fois** : une seule pastille, celle de la chose qu'on vise ; ce qu'on a appris ne s'affiche plus (décision de l'auteur du 09/12/2026, `systemes/17-clarte.md`). |
+| Des personnages qui parlent quand on passe à côté | **Le joueur décide** : une conversation commence quand il appuie sur E, et ne se coupe jamais sans lui. **Personne ne s'adresse au joueur sans qu'il l'ait voulu**, pas même pour l'aider ; les habitants bavardent entre eux, sans jamais lui parler. Dans une conversation, **chacun parle à son tour** : on ne répond pas avant que l'autre ait fini sa phrase. |
 | Une action sans retour (on appuie, rien ne bouge) | **Chaque action répond** : un son, une animation du personnage, une petite secousse ou des particules. |
 | Silence, ou des « bips » | **Le son compte pour moitié** : ambiance du village, pas, objets, voix en charabia, musique qui suit le moment. |
 | Des objets qui flottent, qui traversent les murs ou le joueur | **Tout est solide** : contrôle automatique du décor (déjà fait), collisions des véhicules et des personnages, vérifiées par des tests. |
 | Une caméra qui se cogne et des décors qui cachent le joueur | **Caméra soignée** : elle évite les murs, le décor qui gêne s'efface, cadrages pensés pour les moments forts. |
-| Des textes longs, des consignes floues | **Peu de mots, des mots clairs** : un objectif = une phrase avec un verbe d'action ; le reste se montre (marqueurs, carte, gestes des personnages). |
+| Des textes longs, des consignes floues | **Ce qu'on doit faire est toujours dit en clair** : chaque étape s'annonce par une **carte d'étape** (« Étape 1 sur 5 : convaincre les habitants ») que le joueur ferme lui-même, puis une **ligne d'objectif** avec son compteur reste en haut de l'écran tant que l'étape dure ; la **carte du village** (touche M) montre où aller (décision de l'auteur du 09/12/2026). Peu de mots, des verbes d'action. |
 | Des menus incomplets | **Menus complets** : options (son, image, touches, manette, langue), pause, reprise de partie, quitter proprement. |
-| Une partie qui se bloque | **Jamais de blocage** : chaque étape a une sortie, chaque erreur a une conséquence drôle, la secrétaire aide si on tourne en rond. Une partie scriptée de bout en bout vérifie tout ça en CI (existe déjà). |
+| Une partie qui se bloque | **Jamais de blocage** : chaque étape a une sortie, chaque erreur a une conséquence drôle, la ligne d'objectif et la carte disent toujours quoi faire et où. Une partie scriptée de bout en bout vérifie tout ça en CI (existe déjà). |
 
 ## 5. Une partie, minute par minute (environ 1 heure)
 
@@ -63,9 +64,9 @@ et la façon de les amener**.
 | 0:00 | **Cinématique** : le bouchon | On comprend le problème sans un mot, puis les quatre amis décident de prendre la mairie en main. | Aucune |
 | 2:00 | **Carton** : « Six semaines plus tard… vous êtes la nouvelle équipe municipale. » | Transition, musique, premier plan sur la mairie. | Aucune |
 | 2:30 | **Premiers pas** | On bouge, on regarde autour. Les contrôles s'affichent un par un, *quand on en a besoin*. | Liste des actions seulement |
-| 4:00 | **La secrétaire** nous accueille (conversation) | Elle explique la mission en trois phrases et donne le pense-bête. | + Pense-bête (l'objectif) |
+| 4:00 | **La secrétaire** nous accueille (conversation) | Elle explique la mission en trois phrases ; la première **carte d'étape** s'ouvre, on la ferme soi-même. | + Ligne d'objectif |
 | 5:00 | **Faire connaître le projet** (tuto en jouant) | Prendre les feuilles, les porter, les glisser dans les boîtes, les donner en main propre. | + Ce qu'on porte |
-| 12:00 | **Le carnet s'ouvre** pour la première fois | On découvre la carte, la popularité, le budget, les habitants. | + Carnet (sur une touche) |
+| 12:00 | **La carte s'ouvre** pour la première fois (M) | On découvre le village vu d'en haut, les habitants à convaincre, on pose sa première destination. Le carnet (popularité, budget, habitants) suit. | + Carte et carnet (sur une touche chacun) |
 | 12:00 | **Gagner le soutien** | Les quêtes des habitants : on se disperse ou on s'entraide. C'est le cœur libre de la partie. | Tout |
 | 30:00 | **Le conseil municipal** | Un moment collectif et mis en scène : le vote. | Tout |
 | 35:00 | **Réunir l'argent** | La fête du village, les dons. | Tout |
@@ -110,8 +111,8 @@ rangés : ce sont des **symptômes de systèmes qui manquaient**, pas des bugs i
 | **Interactions** | Tout objet ou personnage déclare ses actions possibles ; une liste en bas à droite les affiche avec leurs touches, triées, sans clignoter. | « Plusieurs actions possibles mais un seul emplacement pour la touche » ; « parfois le E n'apparaît pas » |
 | **Conversations** | Une conversation ne commence que sur E, ne se coupe jamais seule, a toujours une sortie claire ; dans le monde, face à face, nom en tête de bulle (décision de l'auteur du 08/12). Les petites phrases en passant sont un système à part, sans information importante. | « Les gens parlent en se rapprochant » ; « la discussion s'arrête sans qu'on puisse rien faire » |
 | **Interface et prise en main** | Un écran propre au départ ; chaque élément d'interface apparaît, animé, quand le tuto l'introduit ; ensuite, il ne s'affiche que quand il sert. | « Pas d'interface avant le tuto, chaque chose arrive progressivement avec les explications » |
-| **Carnet et carte** | Une touche ouvre le carnet du maire : la **carte** (ce qu'il faut faire pour la mission en cours : boîtes aux lettres, habitants…), la popularité, le budget, les habitants, les quêtes, les options. | « Une minimap… popularité et budget quand elle s'ouvre… les boîtes aux lettres sur la carte » |
-| **Guidage** | Pense-bête (une phrase), marqueurs discrets dans le monde pour la cible active, la secrétaire qui aide si on tourne en rond. | « On ne comprend pas s'il faut donner le tract ou s'approcher » |
+| **Carnet et carte** | La **carte** est un écran à part (touche M) et un point central du jeu : le village illustré vu d'en haut, les points des quêtes plus ou moins grands selon leur importance, une fiche pour chaque habitant, lieu ou chose qu'on clique, une destination et son itinéraire (`systemes/16-la-carte.md`). Le carnet du maire (Tab) garde la popularité, le budget, les habitants, les quêtes, les options. | « Une minimap… popularité et budget quand elle s'ouvre… les boîtes aux lettres sur la carte » |
+| **Guidage** | Carte d'étape à fermer soi-même, ligne d'objectif avec compteur, itinéraire au sol vers la destination choisie, flèche au bord de l'écran (`systemes/17-clarte.md`). | « On ne comprend pas s'il faut donner le tract ou s'approcher » |
 | **Mise en scène** | Cinématiques, cartons (« Six semaines plus tard… »), transitions, caméra des moments forts. | « Il manque une explication : six semaines plus tard on est maire » |
 | **Retours et sensations** | Sons, animations, particules, petites secousses : une bibliothèque commune que tous les autres systèmes utilisent. | (le « pas cheap » en général) |
 | **Son et musique** | Ambiance par lieu et par heure, bruitages de chaque action, voix en charabia, musique qui suit le moment. | (le « pas cheap » en général) |
@@ -203,3 +204,17 @@ chantier par chantier, avec un build à tester (Windows, Mac, Linux) à la fin d
 | Références | **GTA VI** (principale) et **Untitled Goose Game**. |
 
 « Adoptée par défaut » : l'auteur n'a pas répondu à cette question et laisse Claude libre ; il peut revenir dessus.
+
+## 16. Décisions de l'auteur après le build de Q5b (09/12/2026)
+
+Après avoir joué le build 0.2.0 : « ce n'est vraiment pas clair ce qu'on doit faire ; ça fait très brouillon avec
+toutes les interactions affichées et les bulles des gens ». Le chantier **Q5c · Clarté et carte** passe avant Q6.
+
+| Question | Décision |
+|---|---|
+| Les quêtes | **Dites très explicitement** : une carte d'étape qu'on ferme soi-même (on l'a donc lue), puis une ligne d'objectif avec compteur. Revient sur « le reste se montre » : désormais, on le dit **et** on le montre. |
+| Les actions à l'écran | Une seule à la fois ; ce qu'on sait faire ne s'affiche plus. |
+| La parole | Chacun son tour dans une conversation ; personne ne parle au joueur sans qu'il l'ait voulu (la « réplique de rattrapage » d'un habitant proche disparaît). |
+| La carte | **Point central du jeu**, inspirée de GTA VI : plan illustré en 3D du vrai village, écran à part sur M, points hiérarchisés selon l'importance de la quête, survol et clic animés qui ouvrent une fiche (habitants, choses, lieux), destination et itinéraire. |
+| Dans le monde | Pas de minicarte : un itinéraire discret au sol et une flèche au bord de l'écran. |
+

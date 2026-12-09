@@ -1,5 +1,8 @@
 # Système · Le carnet du maire et la carte
 
+> **Depuis le 09/12/2026, la carte a son propre écran (touche M) : voir [`16-la-carte.md`](16-la-carte.md)**, qui
+> l'emporte sur ce document pour tout ce qui touche à la carte et à l'épingle. Le carnet garde ses autres onglets.
+
 > Chantier Q3. Référence : la carte de GTA VI, à la façon d'un plan cadastral de mairie. Remplace `ui/notebook.gd`
 > et les jauges affichées en permanence (`ui/gauge_card.gd`, `ui/ephemeride.gd`).
 
