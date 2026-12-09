@@ -35,7 +35,7 @@
       "aime": ["economies", "sieste"],
       "deteste": ["bruit", "depenses"],
       "apparence": {"corps": "9b6fa8", "cheveux": "c9c2b8", "coiffure": "sides", "expression": "endormi"},
-      "lieu": {"position": [-3.05, -7.8], "angle": 1.5708},
+      "lieu": {"position": [-3.05, -7.45], "angle": 1.5708},
       "nuit": {"part": 19.0, "revient": 7.5, "maison": [-6.5, -9.15], "par": [[-2.4, -5.4], [0.0, -4.6], [0.0, -3.4], [-5.0, -3.4], [-5.0, -9.15]]},
       "relations": {"jean_pierre": "collegues"}
     },
@@ -48,7 +48,7 @@
       "aime": ["fetes", "fontaines"],
       "deteste": ["moqueries"],
       "apparence": {"corps": "6aa36f", "cheveux": "5a3f2c", "coiffure": "short"},
-      "lieu": {"position": [-3.05, -6.7], "angle": 1.5708},
+      "lieu": {"position": [-3.05, -6.6], "angle": 1.5708},
       "nuit": {"part": 19.5, "revient": 7.5, "maison": [-12.5, 9.35], "cafe": [18.0, 4.0], "cafe_angle": 3.1, "cafe_jusqu_a": 1.0, "par": [[-2.4, -5.4], [0.0, -4.6], [0.0, -3.4], [2.0, -2.5]]},
       "relations": {"kevin": "voisins"}
     },
@@ -61,7 +61,7 @@
       "aime": ["courriels", "demarches_en_ligne"],
       "deteste": ["papier", "fautes"],
       "apparence": {"corps": "d9a441", "cheveux": "2f2a26", "coiffure": "bob"},
-      "lieu": {"position": [-1.72, -7.8], "angle": -1.5708},
+      "lieu": {"position": [-1.72, -7.45], "angle": -1.5708},
       "nuit": {"part": 20.0, "revient": 7.5, "maison": [1.5, -10.15], "par": [[-2.4, -5.4], [0.0, -4.6], [0.0, -3.4], [4.2, -3.4], [4.2, -10.15]]}
     },
     {
@@ -73,7 +73,7 @@
       "aime": [],
       "deteste": [],
       "apparence": {"corps": "5b8a72", "cheveux": "8a6a4c", "coiffure": "short"},
-      "lieu": {"position": [-1.72, -6.7], "angle": -1.5708},
+      "lieu": {"position": [-1.72, -6.6], "angle": -1.5708},
       "nuit": {"part": 19.25, "revient": 7.5, "maison": [-12.5, 9.35], "par": [[-2.4, -5.4], [0.0, -4.6], [0.0, -3.4], [-7.0, -3.0], [-10.0, 9.35]]}
     },
     {

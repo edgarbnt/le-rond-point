@@ -339,29 +339,47 @@ func _npc_in_front() -> int:
 	var village := get_tree().get_first_node_in_group("village") as Village
 	if village == null:
 		return -1
-	var fwd := player.forward()
-	var best := -1
-	var best_s := INF
-	var prev_s := -1.0
-	for i in village.all_npcs.size():
-		var to := village.all_npcs[i].global_position - player.global_position
-		to.y = 0.0
-		var d := to.length()
-		if d >= TALK_REACH or d < 0.01:
-			continue
-		var dot := fwd.dot(to / d)
-		if dot <= 0.3 or not in_sight(player, village.all_npcs[i].global_position):
-			continue
-		var s := front_score(dot, d)
-		if i == _front:
-			prev_s = s  # celui qu'on regardait : gardé un peu plus largement (hystérésis, ticket #258)
-		if dot > 0.5 and s < best_s:  # un PNJ qui a un rôle, ou un habitant (ticket #78)
-			best = i
-			best_s = s
-	if best != _front and Interactions.keep_target(prev_s, best_s if best >= 0 else -1.0):
+	var at: Array[Vector3] = []
+	for n: Node3D in village.all_npcs:
+		at.append(n.global_position)
+	var me := player
+	var seen := func(p: Vector3) -> bool: return in_sight(me, p)
+	var best := pick_npc(player.global_position, player.forward(), at, seen)
+	var prev_s := -1.0  # celui qu'on regardait : gardé un peu plus largement (hystérésis, ticket #258)
+	if _front >= 0 and _front < at.size() and best != _front:
+		prev_s = _npc_score(player.global_position, player.forward(), at[_front], seen)
+	var best_s := _npc_score(player.global_position, player.forward(), at[best], seen) if best >= 0 else -1.0
+	if best != _front and Interactions.keep_target(prev_s, best_s):
 		return _front
 	_front = best
 	return best
+
+
+## L'habitant qu'on vise de là, en regardant vers `fwd` (-1 : personne) : le mieux placé dans le regard
+## (`front_score`), à portée de voix, sans mur entre les deux. Le test d'expérience s'en sert pour chercher, pour chaque
+## habitant posté, une place d'où c'est lui qu'on vise (ticket #353).
+static func pick_npc(from: Vector3, fwd: Vector3, at: Array[Vector3], seen: Callable) -> int:
+	var best := -1
+	var best_s := INF
+	for i in at.size():
+		var s := _npc_score(from, fwd, at[i], seen, 0.5)
+		if s >= 0.0 and s < best_s:
+			best = i
+			best_s = s
+	return best
+
+
+## Le score d'un habitant pour ce regard, ou -1 s'il est hors de portée, de côté (cosinus sous `min_dot`) ou caché.
+static func _npc_score(from: Vector3, fwd: Vector3, at: Vector3, seen: Callable, min_dot := 0.3) -> float:
+	var to := at - from
+	to.y = 0.0
+	var d := to.length()
+	if d >= TALK_REACH or d < 0.01:
+		return -1.0
+	var dot := fwd.dot(to / d)
+	if dot <= min_dot or not seen.call(at):
+		return -1.0
+	return front_score(dot, d)
 
 
 ## Le score d'un habitant devant soi (plus petit : mieux) : l'écart à l'axe du regard d'abord, la distance ensuite.
