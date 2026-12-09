@@ -3,6 +3,14 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 08/12/2026 · Personne ne cache personne à la table du conseil (ticket #353)
+
+- Gérard et Nadia, assis au fond de la table, derrière Monique et le conseiller : depuis le hall, « Parler » ne les
+  visait que d'un seul carreau de 25 cm. Le choix de l'interlocuteur devient une fonction pure (`Hands.pick_npc`),
+  que le test d'expérience utilise : chaque habitant posté a au moins quatre places d'où c'est lui qu'on vise.
+- Les conseillers sont assis vers l'entrée de la table (z −7,45 et −6,6 au lieu de −7,8 et −6,7) : à portée de voix
+  du hall, et plus dans l'axe l'un de l'autre.
+
 ## 08/12/2026 · La conversation dans le monde (ticket #349)
 
 - Demande de l'auteur : deux cas à comparer, (1) le portrait en grand réparé (#347), (2) la conversation dans le

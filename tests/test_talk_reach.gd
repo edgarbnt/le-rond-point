@@ -7,6 +7,8 @@ const HandsScript := preload("res://scripts/player/hands.gd")
 const NavScript := preload("res://scripts/core/nav_grid.gd")
 const VillageScript := preload("res://scripts/world/village.gd")
 
+const MIN_SPOTS := 4  ## (25 cm de côté chacune : un bon pas de large)
+
 var tree: SceneTree
 
 
@@ -74,7 +76,41 @@ func test_chaque_habitant_a_une_place_d_ou_lui_parler() -> String:
 	return "" if lost.is_empty() else "personne ne peut parler à : " + ", ".join(lost)
 
 
-func _has_spot(nav: NavGrid, reach: Dictionary, space: PhysicsDirectSpaceState3D, at: Vector3) -> bool:
+## Test d'expérience (ticket #353) : chaque habitant posté a une place libre, atteignable, d'où, en le regardant, c'est
+## **lui** qu'on vise, et pas un voisin assis devant (Gérard derrière Monique, Nadia derrière le conseiller, à la table
+## du conseil).
+func test_aucun_habitant_poste_n_est_cache_par_un_autre() -> String:
+	var v: Node3D = VillageScript.new()
+	tree.root.add_child(v)
+	for _i in 3:
+		await tree.physics_frame
+	var nav: NavGrid = NavScript.build(v)
+	var space := v.get_world_3d().direct_space_state
+	var reach := _reachable(nav, nav.nearest_free(Vector3(0, 0, 2)))
+	var at: Array[Vector3] = []
+	for n: Node3D in v.all_npcs:
+		at.append(n.global_position)
+	var hidden: Array[String] = []
+	var roles: Array[String] = []
+	for i: int in at.size():
+		roles.append(str(v.role_of(i)))
+		if absf(at[i].x) > NavScript.HALF - 1.0 or absf(at[i].z) > NavScript.HALF - 1.0:
+			continue  # (hors du village)
+		if not _has_spot(nav, reach, space, at[i], at, i):
+			hidden.append("%s (%.1f ; %.1f)" % [v.role_of(i), at[i].x, at[i].z])
+	v.free()
+	for who: String in ["conseil_0", "conseil_1", "conseil_2", "conseil_3"]:  # (Gérard, Monique, Nadia, le conseiller)
+		if not roles.has(who):
+			return "%s n'est pas assis à la table du conseil (habitants : %s)" % [who, ", ".join(roles)]
+	return "" if hidden.is_empty() else "toujours un autre devant : " + ", ".join(hidden)
+
+
+## Une place d'où parler à l'habitant en `at` ; avec `all` et `me`, des places (au moins `MIN_SPOTS` cases de la grille,
+## pas un seul carreau à trouver au centimètre près) d'où, en le regardant, c'est lui qu'on vise.
+func _has_spot(nav: NavGrid, reach: Dictionary, space: PhysicsDirectSpaceState3D, at: Vector3, all: Array[Vector3] = [],
+		me := -1) -> bool:
+	var seen := func(from: Vector3, to: Vector3) -> bool: return HandsScript.sight_clear(space, from, to)
+	var found := 0
 	var c := nav.cell_of(at)
 	var r := int(ceil(HandsScript.TALK_REACH / NavScript.CELL))
 	for dx in range(-r, r + 1):
@@ -83,9 +119,15 @@ func _has_spot(nav: NavGrid, reach: Dictionary, space: PhysicsDirectSpaceState3D
 			if not reach.has(cell):
 				continue
 			var p := nav.center_of(cell)
-			if Vector2(p.x - at.x, p.z - at.z).length() < HandsScript.TALK_REACH - 0.1 and HandsScript.sight_clear(space, p, at):
+			if Vector2(p.x - at.x, p.z - at.z).length() >= HandsScript.TALK_REACH - 0.1 or not seen.call(p, at):
+				continue
+			if me < 0:
 				return true
-	return false
+			var fwd := Vector3(at.x - p.x, 0, at.z - p.z).normalized()
+			var from_here := func(to: Vector3) -> bool: return HandsScript.sight_clear(space, p, to)
+			if HandsScript.pick_npc(p, fwd, all, from_here) == me:
+				found += 1
+	return found >= MIN_SPOTS
 
 
 ## Les cases libres reliées au départ (parcours en largeur, quatre voisines).

@@ -56,7 +56,11 @@ sur une réplique drôle de l'habitant (règle « le fun d'abord »), jamais en 
 - **À qui l'on parle** : à l'habitant qu'on regarde, à 2,2 m au plus (`Hands.TALK_REACH` ; on remet un document à
   1,8 m), le plus dans l'axe du regard l'emportant sur le plus proche, jamais à travers un mur (rayon à 1,2 m de haut :
   tables et comptoirs ne cachent personne). Chaque habitant posté a une place atteignable d'où lui parler
-  (`tests/test_talk_reach.gd` ; les conseillers du fond de la table étaient hors de portée, 04/12).
+  (`tests/test_talk_reach.gd` ; les conseillers du fond de la table étaient hors de portée, 04/12), et **personne n'en
+  cache un autre** : pour chaque habitant posté, au moins quatre cases libres (un bon pas de large) d'où, en le
+  regardant, c'est lui qu'on vise (`Hands.pick_npc`, la même règle que le jeu ; ticket #353 : Gérard et Nadia,
+  derrière Monique et le conseiller, ne se visaient que d'un seul carreau). Les conseillers sont assis vers l'entrée
+  de la table, à portée de voix du hall.
 - **La conversation** s'ouvre **à chaque fois** chez le joueur qui parle (`_show_choices`), avec toujours une
   dernière carte **« Au revoir »** (partir poliment, sans conséquence) ; Échap reste « partir sans répondre » (vexe).
 - **Les lignes attendent le joueur** : tant que la conversation est ouverte avec un habitant, ses bulles ne s'effacent pas
