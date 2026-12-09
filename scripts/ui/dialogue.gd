@@ -427,6 +427,9 @@ func _close(b: SpeechBubble) -> void:
 
 func _next(speaker: Node3D) -> void:
 	if _bubbles.has(speaker):
+		var talker := Lips.model_of(speaker)
+		if talker != null:
+			talker.speak("")  # (la réplique passée : la bouche se tait)
 		_close(_bubbles[speaker])
 		_bubbles.erase(speaker)
 		_linger.erase(speaker)
@@ -443,6 +446,9 @@ func _next(speaker: Node3D) -> void:
 	b.set_meta("ligne", int(line.get("id", -1)))
 	b.set_meta("sorte", str(line.get("kind", REACTION)))
 	b.letter_typed.connect(func(ch: String) -> void: letter_typed.emit(speaker, ch))
+	var talker := Lips.model_of(speaker)  # la bouche suit les syllabes de la réplique (#369)
+	if talker != null:
+		talker.speak(str(line["text"]))
 	b.clicked.connect(func(_b: SpeechBubble) -> void: focus(speaker))
 	add_child(b)
 	move_child(b, get_child_count() - 1)

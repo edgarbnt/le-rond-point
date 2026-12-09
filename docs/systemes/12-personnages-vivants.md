@@ -24,7 +24,8 @@ L'animation fait une grande part de la qualité du rendu. Le style retenu :
   à son occupation quand on s'éloigne ; son regard dit son humeur envers nous (sourire, sourcil froncé, regard
   détourné).
 - **La bouche suit les syllabes** du texte qui s'écrit (voyelles ouvertes, consonnes fermées), la moustache à un
-  tiers du mouvement ; un petit babillage sonore propre à chaque voix.
+  tiers du mouvement ; un petit babillage sonore propre à chaque voix. (Fait au ticket #369 : `Lips`, en conversation
+  et en cinématique ; la moustache ne bouge pas encore.)
 - **Jamais figé** : respiration (le buste se soulève) et clignements au hasard, jamais en même temps que les voisins.
 - **Les tics de caractère, très légers** : rares, à intervalles irréguliers (30 à 90 s), jamais le même deux fois de
   suite, plusieurs variantes par habitant et une ampleur qui change un peu à chaque fois. **On ne doit jamais voir la

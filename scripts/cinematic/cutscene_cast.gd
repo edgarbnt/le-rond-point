@@ -233,12 +233,8 @@ func _vehicle(id: String, type: String, color: Color, pos: Vector3, heading: Str
 			VehicleStyle.car(body, color)
 	actors[id] = v
 	if with_driver and type == "voiture":
-		var p := PersonModel.new()
-		p.name = "Conducteur"
-		p.sitting = true
+		var p := VehicleStyle.car_driver(absi(id.hash()), CAR_SCALE)  # un figurant de la fabrique (#369)
 		p.set_expression(driver if FaceArt.is_known(driver) else FaceArt.DEFAULT)
-		p.position = _seat(0)
-		p.rotation.y = PI  # face à la route
 		v.add_child(p)
 		actors[id + "_conducteur"] = p
 	_show_if_inside(v)

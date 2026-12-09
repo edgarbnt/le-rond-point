@@ -26,6 +26,8 @@ const BLINK_EVERY := Vector2(2.5, 6.0)  ## au hasard entre ces deux durées (jam
 var face := ""  ## le visage montré
 var _faces := {}  ## visage -> [[pièce, MeshInstance3D], …]
 var _pending := ""
+var mouth_open := false  ## la bouche ouverte sur une syllabe (Lips, #369) : la peau « bouche ouverte » est montrée
+var _lids_closed := false
 var _blink := -1.0  ## temps écoulé dans le clignement (-1 : yeux ouverts)
 var _next_blink := 0.0
 var model: PersonModel
@@ -207,12 +209,34 @@ func set_face(expression: String, now := false) -> void:
 
 ## Montre le visage `face` ; `closed` : les paupières du visage endormi, sans pupilles, par-dessus (le clignement).
 func _show(closed: bool) -> void:
+	_lids_closed = closed
+	var skin := speaking_face() if mouth_open else face  # (la peau porte la bouche : seule elle change en parlant)
 	for f: String in _faces:
 		for pm: Array in _faces[f]:
 			var part := str(pm[0])
 			var mi := pm[1] as MeshInstance3D
 			var lid := part == "paupiere" or part == "pupille"
-			mi.visible = (f == face and not (closed and lid)) or (closed and f == "endormi" and part == "paupiere")
+			if part == "tete_peau":
+				mi.visible = f == skin
+			else:
+				mi.visible = (f == face and not (closed and lid)) or (closed and f == "endormi" and part == "paupiere")
+
+
+## Le visage dont la peau a la bouche ouverte : « parle » si la fabrique l'a fait, sinon la bouche ronde de l'étonné.
+func speaking_face() -> String:
+	for f: String in ["parle", "etonne"]:
+		if _faces.has(f):
+			return f
+	return face
+
+
+## Ouvre ou ferme la bouche (une syllabe, Lips) ; endormi, elle reste fermée.
+func set_mouth(open: bool) -> void:
+	open = open and face != "endormi"
+	if open == mouth_open or _faces.is_empty():
+		return
+	mouth_open = open
+	_show(_lids_closed)
 
 
 func _blink_step(delta: float) -> void:

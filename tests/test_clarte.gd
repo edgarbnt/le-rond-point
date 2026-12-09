@@ -255,3 +255,51 @@ func test_la_ligne_d_objectif_attend_que_la_notification_s_ecarte() -> String:
 	if not S.may_enter(reserved, Rect2()):
 		return "sans notification, la ligne entre tout de suite"
 	return ""
+
+
+## La fiche cartonnée arrive à droite pendant qu'une large notification est à côté de la ligne d'objectif : elle n'y
+## tient plus, et passe sous la ligne dans la même image, sans rester ni sur la ligne ni sur la fiche (essai
+## « distrait » de la PR #379 : « Interface/LigneObjectif / Notifications/Notification (14.9 px) » pendant qu'elle
+## sortait pour revenir ailleurs).
+func test_la_notification_change_de_place_dans_la_meme_image() -> String:
+	var N := preload("res://scripts/ui/notifications.gd")
+	var S := preload("res://scripts/ui/objective_strip.gd")
+	var layer := CanvasLayer.new()
+	tree.root.add_child(layer)
+	var fixed := GDScript.new()  # (une ligne d'objectif posée là, sans quête derrière)
+	fixed.source_code = "extends \"res://scripts/ui/objective_strip.gd\"\n" \
+		+ "func _process(_d: float) -> void:\n\tpass\n" \
+		+ "func reserved_right() -> float:\n\treturn 452.0\n"
+	fixed.reload()
+	var strip: Control = fixed.new()
+	layer.add_child(strip)
+	strip.position = Vector2(22, 22)
+	strip.size = Vector2(430, 82)
+	strip.visible = true
+	strip.modulate.a = 1.0
+	var card := Control.new()
+	card.add_to_group(GaugeCard.GROUP)
+	card.visible = false
+	layer.add_child(card)
+	var notes: CanvasLayer = N.new()
+	tree.root.add_child(notes)
+	notes.queue.append({"text": "★ Moment vécu : le stand de gaufres, à la fête du village", "seconds": 5.0})
+	for i in 30:
+		await tree.process_frame
+	var msg := ""
+	var r: Rect2 = notes.screen_rect()
+	if r.size.x < 480.0 or r.position.x < 452.0 + N.SIDE_GAP - 0.5 or r.position.y > 40.0:
+		msg = "au départ, la large notification est à côté de la ligne (%s)" % r
+	card.position = Vector2(990.1, 19.1)
+	card.size = Vector2(259.7, 200.7)
+	card.visible = true
+	await tree.process_frame
+	r = notes.screen_rect()
+	var strip_r := Rect2(22, 22, 430, 82)
+	if msg == "" and (r.intersects(strip_r) or r.intersects(card.get_global_rect())):
+		msg = "à l'image où la fiche arrive, la notification (%s) passe sur la ligne ou la fiche" % r
+	elif msg == "" and r.position.y < strip_r.end.y:
+		msg = "elle n'a plus la place à côté : elle passe sous la ligne (%s)" % r
+	notes.free()
+	layer.free()
+	return msg
