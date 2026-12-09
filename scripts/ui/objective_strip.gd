@@ -37,6 +37,7 @@ const LEAVE := 0.2
 
 var wanted := false  ## Interface : elle a sa place maintenant
 var title := ""
+const GROUP := "ligne_objectif"  ## (les notifications se placent à côté, jamais dessus)
 var rows: Array = []  ## [{texte, compte, fait}]
 var _step_key := ""  ## l'étape affichée (« quête:étape »)
 var _bumps := {}  ## ligne -> secondes depuis le dernier rebond
@@ -48,6 +49,7 @@ var _paras := {}  ## texte -> TextParagraph (mis en cache)
 
 func _init() -> void:
 	name = "LigneObjectif"
+	add_to_group(GROUP)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	position = Vector2(LEFT, TOP)
 	visible = false

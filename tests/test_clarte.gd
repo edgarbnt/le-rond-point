@@ -181,3 +181,20 @@ func test_la_ligne_suit_l_etape() -> String:
 	if not StripScript._ahead("2/3", "1/3") or StripScript._ahead("1/3", "1/3"):
 		return "un compteur qui avance rebondit, pas un qui reste"
 	return ""
+
+
+## Une notification ne passe jamais sur la ligne d'objectif : centrée si elle a la place, sinon glissée à droite de la
+## ligne (essai du chapitre en CI : « Interface/LigneObjectif / Notifications/Notification (37 px) »).
+func test_une_notification_s_ecarte_de_la_ligne_d_objectif() -> String:
+	var N := preload("res://scripts/ui/notifications.gd")
+	if N.shift_for(1280.0, 300.0, 0.0) != 0.0:
+		return "sans ligne d'objectif : centrée"
+	if N.shift_for(1280.0, 300.0, 300.0) != 0.0:
+		return "assez de place : centrée"
+	var s: float = N.shift_for(1280.0, 560.0, 452.0)
+	var left := 640.0 - 280.0 + s
+	if left < 452.0 + N.SIDE_GAP - 0.01:
+		return "la notification (bord gauche %.0f) passe sur la ligne (bord droit 452)" % left
+	if left + 560.0 > 1280.0:
+		return "la notification sort de l'écran"
+	return ""

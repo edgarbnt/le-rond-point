@@ -29,6 +29,9 @@ var _left := 0.0
 var _tag: Control
 var _lines: Array[TextLine] = []
 const LINE_GAP := 3.0
+const SIDE_GAP := 16.0  ## écart avec la ligne d'objectif, en haut à gauche (ticket #363)
+const SHIFT_SPEED := 12.0  ## vitesse à laquelle la notification glisse de côté (pas de saut)
+var _shift := 0.0  ## décalage vers la droite (pixels) pour laisser la place à la ligne d'objectif
 var _tween: Tween
 
 
@@ -87,7 +90,30 @@ func showing() -> bool:
 	return _tag.visible and _tag.modulate.a > 0.0
 
 
+## Le décalage voulu vers la droite : la notification, centrée, ne passe jamais sur la ligne d'objectif (pur).
+static func shift_for(screen_width: float, width: float, strip_right: float) -> float:
+	if strip_right <= 0.0:
+		return 0.0
+	var left := screen_width / 2.0 - width / 2.0
+	var free := strip_right + SIDE_GAP
+	if left >= free:
+		return 0.0
+	return minf(free - left, maxf(screen_width - SIDE_GAP - (left + width), 0.0))  # (sans sortir de l'écran)
+
+
+func _avoid_strip(delta: float, snap := false) -> void:
+	var strip := get_tree().get_first_node_in_group(ObjectiveStrip.GROUP) as Control if is_inside_tree() else null
+	var right := 0.0
+	if strip != null and strip.is_visible_in_tree() and strip.modulate.a > 0.0:
+		right = strip.get_global_rect().end.x
+	var want := shift_for(get_viewport().get_visible_rect().size.x, _tag.size.x, right)
+	_shift = want if snap or not _tag.visible else lerpf(_shift, want, minf(delta * SHIFT_SPEED, 1.0))
+	_tag.offset_left = -_tag.size.x / 2.0 + _shift
+	_tag.offset_right = _tag.size.x / 2.0 + _shift
+
+
 func _process(delta: float) -> void:
+	_avoid_strip(delta)
 	if current == "":
 		if not queue.is_empty() and not blocked():
 			_next()
@@ -122,9 +148,8 @@ func _next() -> void:
 		h += line.get_size().y + (LINE_GAP if i > 0 else 0.0)
 		_lines.append(line)
 	var w := inner + PAD.x * 2.0 + BAND
-	_tag.offset_left = -w / 2.0
-	_tag.offset_right = w / 2.0
 	_tag.size = Vector2(w, h)
+	_avoid_strip(0.0, true)  # (à côté de la ligne d'objectif dès sa première image)
 	_tag.visible = true
 	_tag.queue_redraw()
 	_move(true)
