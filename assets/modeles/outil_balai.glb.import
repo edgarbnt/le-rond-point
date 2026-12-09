@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c7t6rly1lr1po"
-valid=false
+path="res://.godot/imported/outil_balai.glb-cb8b175b9f29b2b607a0df7af7c8d4a2.scn"
 
 [deps]
 
 source_file="res://assets/modeles/outil_balai.glb"
+dest_files=["res://.godot/imported/outil_balai.glb-cb8b175b9f29b2b607a0df7af7c8d4a2.scn"]
 
 [params]
 

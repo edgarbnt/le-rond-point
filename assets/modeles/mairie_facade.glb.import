@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://b8cfepy1hnblw"
-valid=false
+path="res://.godot/imported/mairie_facade.glb-dca76a88e2f2e9252dba9cff241b4530.scn"
 
 [deps]
 
 source_file="res://assets/modeles/mairie_facade.glb"
+dest_files=["res://.godot/imported/mairie_facade.glb-dca76a88e2f2e9252dba9cff241b4530.scn"]
 
 [params]
 

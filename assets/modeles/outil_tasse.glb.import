@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://x1iixvvvwjsr"
-valid=false
+path="res://.godot/imported/outil_tasse.glb-085b2465e34af25e13c68d3e8c05c495.scn"
 
 [deps]
 
 source_file="res://assets/modeles/outil_tasse.glb"
+dest_files=["res://.godot/imported/outil_tasse.glb-085b2465e34af25e13c68d3e8c05c495.scn"]
 
 [params]
 

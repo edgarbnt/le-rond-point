@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://s7vfnrcgoglr"
-valid=false
+path="res://.godot/imported/miaou_1.ogg-e25ce18627cc3877e939c52f6ba15e80.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/sons/miaou_1.ogg"
+dest_files=["res://.godot/imported/miaou_1.ogg-e25ce18627cc3877e939c52f6ba15e80.oggvorbisstr"]
 
 [params]
 

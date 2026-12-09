@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bw3nmlj882ou0"
-valid=false
+path="res://.godot/imported/buisson.glb-3209819221f65f66638af8dc2fa5f694.scn"
 
 [deps]
 
 source_file="res://assets/modeles/buisson.glb"
+dest_files=["res://.godot/imported/buisson.glb-3209819221f65f66638af8dc2fa5f694.scn"]
 
 [params]
 

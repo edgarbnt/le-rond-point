@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c7qy1lbkjfcio"
-valid=false
+path="res://.godot/imported/arbre_rond.glb-343e38733cfa17afd9741695e8ec714a.scn"
 
 [deps]
 
 source_file="res://assets/modeles/arbre_rond.glb"
+dest_files=["res://.godot/imported/arbre_rond.glb-343e38733cfa17afd9741695e8ec714a.scn"]
 
 [params]
 

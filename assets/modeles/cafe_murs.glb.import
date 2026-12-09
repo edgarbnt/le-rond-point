@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://ctfc882xuftam"
-valid=false
+path="res://.godot/imported/cafe_murs.glb-3ea069e5bbd0f59f69dd7e1d18a968ca.scn"
 
 [deps]
 
 source_file="res://assets/modeles/cafe_murs.glb"
+dest_files=["res://.godot/imported/cafe_murs.glb-3ea069e5bbd0f59f69dd7e1d18a968ca.scn"]
 
 [params]
 

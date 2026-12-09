@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bai6bp6dyclwt"
-valid=false
+path="res://.godot/imported/mairie_murs.glb-6f6d9d6fc766a9de9d88046e38f47ac8.scn"
 
 [deps]
 
 source_file="res://assets/modeles/mairie_murs.glb"
+dest_files=["res://.godot/imported/mairie_murs.glb-6f6d9d6fc766a9de9d88046e38f47ac8.scn"]
 
 [params]
 

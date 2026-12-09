@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://ctmiga0f7ydfj"
-valid=false
+path="res://.godot/imported/camion.glb-23f3c6ef7f4dbf6aad48a3e186cd8dc5.scn"
 
 [deps]
 
 source_file="res://assets/modeles/camion.glb"
+dest_files=["res://.godot/imported/camion.glb-23f3c6ef7f4dbf6aad48a3e186cd8dc5.scn"]
 
 [params]
 

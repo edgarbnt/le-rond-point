@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bom0fi8xjkanp"
-valid=false
+path="res://.godot/imported/arbre_elance.glb-c7363468b63063946ab54d5001e2c165.scn"
 
 [deps]
 
 source_file="res://assets/modeles/arbre_elance.glb"
+dest_files=["res://.godot/imported/arbre_elance.glb-c7363468b63063946ab54d5001e2c165.scn"]
 
 [params]
 

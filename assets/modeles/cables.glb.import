@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dwshl46vdtskr"
-valid=false
+path="res://.godot/imported/cables.glb-e1922ea4f1d3c436e4e9ac2f25997498.scn"
 
 [deps]
 
 source_file="res://assets/modeles/cables.glb"
+dest_files=["res://.godot/imported/cables.glb-e1922ea4f1d3c436e4e9ac2f25997498.scn"]
 
 [params]
 

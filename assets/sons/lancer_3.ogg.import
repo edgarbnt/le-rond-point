@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://svxvw6v855xx"
-valid=false
+path="res://.godot/imported/lancer_3.ogg-66fdbea1e7daf87fa8b8d3caffa79391.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/sons/lancer_3.ogg"
+dest_files=["res://.godot/imported/lancer_3.ogg-66fdbea1e7daf87fa8b8d3caffa79391.oggvorbisstr"]
 
 [params]
 

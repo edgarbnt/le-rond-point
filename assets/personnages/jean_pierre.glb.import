@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cya4jqfvo512h"
-valid=false
+path="res://.godot/imported/jean_pierre.glb-7b1d88f742addbcf9d50f12356c9967e.scn"
 
 [deps]
 
 source_file="res://assets/personnages/jean_pierre.glb"
+dest_files=["res://.godot/imported/jean_pierre.glb-7b1d88f742addbcf9d50f12356c9967e.scn"]
 
 [params]
 

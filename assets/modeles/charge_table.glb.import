@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dju6rj1h6qcg8"
-valid=false
+path="res://.godot/imported/charge_table.glb-323aba7fbd01b769be25815520d050f0.scn"
 
 [deps]
 
 source_file="res://assets/modeles/charge_table.glb"
+dest_files=["res://.godot/imported/charge_table.glb-323aba7fbd01b769be25815520d050f0.scn"]
 
 [params]
 

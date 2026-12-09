@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bgbsh0gks4wpy"
-valid=false
+path="res://.godot/imported/tracteur.glb-2983805fac501c4adaaa170abc003f2a.scn"
 
 [deps]
 
 source_file="res://assets/modeles/tracteur.glb"
+dest_files=["res://.godot/imported/tracteur.glb-2983805fac501c4adaaa170abc003f2a.scn"]
 
 [params]
 

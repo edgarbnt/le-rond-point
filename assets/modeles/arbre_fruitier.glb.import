@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cxvgcdkf06exb"
-valid=false
+path="res://.godot/imported/arbre_fruitier.glb-533072f62a80bb5374dfea00eb825dca.scn"
 
 [deps]
 
 source_file="res://assets/modeles/arbre_fruitier.glb"
+dest_files=["res://.godot/imported/arbre_fruitier.glb-533072f62a80bb5374dfea00eb825dca.scn"]
 
 [params]
 

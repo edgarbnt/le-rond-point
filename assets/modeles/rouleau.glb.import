@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://xg4nxtgl8ovm"
-valid=false
+path="res://.godot/imported/rouleau.glb-871f515ca7cc87b23fffb41b7da25ec8.scn"
 
 [deps]
 
 source_file="res://assets/modeles/rouleau.glb"
+dest_files=["res://.godot/imported/rouleau.glb-871f515ca7cc87b23fffb41b7da25ec8.scn"]
 
 [params]
 

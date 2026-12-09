@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cjygcs18nhdy4"
-valid=false
+path="res://.godot/imported/conseiller_b.glb-ad69514be004068cd75e2cbb6db05fb4.scn"
 
 [deps]
 
 source_file="res://assets/personnages/conseiller_b.glb"
+dest_files=["res://.godot/imported/conseiller_b.glb-ad69514be004068cd75e2cbb6db05fb4.scn"]
 
 [params]
 

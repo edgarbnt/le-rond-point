@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://ds52wuyoqg8hr"
-valid=false
+path="res://.godot/imported/table_cafe.glb-bad66e562b7f8a697f3e1091f3578392.scn"
 
 [deps]
 
 source_file="res://assets/modeles/table_cafe.glb"
+dest_files=["res://.godot/imported/table_cafe.glb-bad66e562b7f8a697f3e1091f3578392.scn"]
 
 [params]
 

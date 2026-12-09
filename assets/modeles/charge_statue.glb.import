@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c0b4apqu7lfqa"
-valid=false
+path="res://.godot/imported/charge_statue.glb-3aa4c7310f60fff6bddd386ffc1817b3.scn"
 
 [deps]
 
 source_file="res://assets/modeles/charge_statue.glb"
+dest_files=["res://.godot/imported/charge_statue.glb-3aa4c7310f60fff6bddd386ffc1817b3.scn"]
 
 [params]
 

@@ -3,11 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4qpcnh6xk4jj"
-valid=false
+path="res://.godot/imported/rapproche_elances.png-39895b086c073fe8630829c3743879fc.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://docs/da/maquettes/rapproche_elances.png"
+dest_files=["res://.godot/imported/rapproche_elances.png-39895b086c073fe8630829c3743879fc.ctex"]
 
 [params]
 

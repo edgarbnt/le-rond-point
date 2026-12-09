@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://20h2fmodqgw2"
-valid=false
+path="res://.godot/imported/atterrir_0.ogg-08d4a4364c25e1cfb5ac1bcfa5b7756d.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/sons/atterrir_0.ogg"
+dest_files=["res://.godot/imported/atterrir_0.ogg-08d4a4364c25e1cfb5ac1bcfa5b7756d.oggvorbisstr"]
 
 [params]
 

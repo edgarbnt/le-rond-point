@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://d1lhatj3h5h60"
-valid=false
+path="res://.godot/imported/ronron_1.ogg-991067fad2251c82d63b35471e123295.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/sons/ronron_1.ogg"
+dest_files=["res://.godot/imported/ronron_1.ogg-991067fad2251c82d63b35471e123295.oggvorbisstr"]
 
 [params]
 

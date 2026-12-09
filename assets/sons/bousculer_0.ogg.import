@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://d113ykky41882"
-valid=false
+path="res://.godot/imported/bousculer_0.ogg-9b044a27e6973758d4affdeea062870f.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/sons/bousculer_0.ogg"
+dest_files=["res://.godot/imported/bousculer_0.ogg-9b044a27e6973758d4affdeea062870f.oggvorbisstr"]
 
 [params]
 

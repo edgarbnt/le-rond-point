@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://dmjrpvid58c4r"
-valid=false
+path="res://.godot/imported/onglet_1.ogg-0124688b5f6024f89fa5c45b99d8cd4f.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/sons/onglet_1.ogg"
+dest_files=["res://.godot/imported/onglet_1.ogg-0124688b5f6024f89fa5c45b99d8cd4f.oggvorbisstr"]
 
 [params]
 

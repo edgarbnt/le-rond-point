@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bxh8sau5j5m3j"
-valid=false
+path="res://.godot/imported/boite_poste.glb-62842bfb56b8a236e89584344d1abbba.scn"
 
 [deps]
 
 source_file="res://assets/modeles/boite_poste.glb"
+dest_files=["res://.godot/imported/boite_poste.glb-62842bfb56b8a236e89584344d1abbba.scn"]
 
 [params]
 

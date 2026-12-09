@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://u0ftc1qbt8s3"
-valid=false
+path="res://.godot/imported/prendre_3.ogg-94470bdd5bebae76419fadc5041f3399.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/sons/prendre_3.ogg"
+dest_files=["res://.godot/imported/prendre_3.ogg-94470bdd5bebae76419fadc5041f3399.oggvorbisstr"]
 
 [params]
 

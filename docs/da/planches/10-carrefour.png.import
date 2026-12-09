@@ -3,11 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://03sufybtdjwa"
-valid=false
+path="res://.godot/imported/10-carrefour.png-837454ab9ee3aa54bc7a31395d8c6a16.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://docs/da/planches/10-carrefour.png"
+dest_files=["res://.godot/imported/10-carrefour.png-837454ab9ee3aa54bc7a31395d8c6a16.ctex"]
 
 [params]
 

@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://0o2syktkxmvk"
-valid=false
+path="res://.godot/imported/tamponner_2.ogg-bb42f3b50ca1d8c31c602c801c8dfeea.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/sons/tamponner_2.ogg"
+dest_files=["res://.godot/imported/tamponner_2.ogg-bb42f3b50ca1d8c31c602c801c8dfeea.oggvorbisstr"]
 
 [params]
 

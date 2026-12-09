@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bjsh5qoebf1fw"
-valid=false
+path="res://.godot/imported/banc.glb-45dfe804c5986f654f88b1f0949eb0d9.scn"
 
 [deps]
 
 source_file="res://assets/modeles/banc.glb"
+dest_files=["res://.godot/imported/banc.glb-45dfe804c5986f654f88b1f0949eb0d9.scn"]
 
 [params]
 

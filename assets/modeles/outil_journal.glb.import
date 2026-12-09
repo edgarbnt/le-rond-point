@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://ipqjdt7dctlo"
-valid=false
+path="res://.godot/imported/outil_journal.glb-5bf6f717b1bd47c1cc1db5c9cc462e28.scn"
 
 [deps]
 
 source_file="res://assets/modeles/outil_journal.glb"
+dest_files=["res://.godot/imported/outil_journal.glb-5bf6f717b1bd47c1cc1db5c9cc462e28.scn"]
 
 [params]
 

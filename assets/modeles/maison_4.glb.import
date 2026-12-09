@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dpklbpvjplh8t"
-valid=false
+path="res://.godot/imported/maison_4.glb-4252f62d2dd323ef760eb8269143f2b6.scn"
 
 [deps]
 
 source_file="res://assets/modeles/maison_4.glb"
+dest_files=["res://.godot/imported/maison_4.glb-4252f62d2dd323ef760eb8269143f2b6.scn"]
 
 [params]
 

@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bym7qgpmgad32"
-valid=false
+path="res://.godot/imported/objet_tuyau.glb-d966a69d312662af107c66a39cb93fee.scn"
 
 [deps]
 
 source_file="res://assets/modeles/objet_tuyau.glb"
+dest_files=["res://.godot/imported/objet_tuyau.glb-d966a69d312662af107c66a39cb93fee.scn"]
 
 [params]
 

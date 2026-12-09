@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://0bwk42c0sovo"
-valid=false
+path="res://.godot/imported/sylvie.glb-2a7c399102c912fcb75e5c665afed242.scn"
 
 [deps]
 
 source_file="res://assets/personnages/sylvie.glb"
+dest_files=["res://.godot/imported/sylvie.glb-2a7c399102c912fcb75e5c665afed242.scn"]
 
 [params]
 

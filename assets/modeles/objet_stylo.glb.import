@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bmgxxw3anglcu"
-valid=false
+path="res://.godot/imported/objet_stylo.glb-27e199290c6fbe86b51a6117403614a7.scn"
 
 [deps]
 
 source_file="res://assets/modeles/objet_stylo.glb"
+dest_files=["res://.godot/imported/objet_stylo.glb-27e199290c6fbe86b51a6117403614a7.scn"]
 
 [params]
 

@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://cjbd0hv1b8w3a"
-valid=false
+path="res://.godot/imported/musique_chantier_0.ogg-0d4e1a1a8de4a2a5c14b50cda4b889e2.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/sons/musique_chantier_0.ogg"
+dest_files=["res://.godot/imported/musique_chantier_0.ogg-0d4e1a1a8de4a2a5c14b50cda4b889e2.oggvorbisstr"]
 
 [params]
 

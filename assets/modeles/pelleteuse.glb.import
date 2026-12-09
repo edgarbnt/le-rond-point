@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bv5rab1ffy4cs"
-valid=false
+path="res://.godot/imported/pelleteuse.glb-5f6ed85c32b410c937ad4fc138458d0a.scn"
 
 [deps]
 
 source_file="res://assets/modeles/pelleteuse.glb"
+dest_files=["res://.godot/imported/pelleteuse.glb-5f6ed85c32b410c937ad4fc138458d0a.scn"]
 
 [params]
 

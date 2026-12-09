@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://x0uas03g8dc2"
-valid=false
+path="res://.godot/imported/comptoir_mairie.glb-81adf9afec3f47de0a96a8ea2cf6ca5f.scn"
 
 [deps]
 
 source_file="res://assets/modeles/comptoir_mairie.glb"
+dest_files=["res://.godot/imported/comptoir_mairie.glb-81adf9afec3f47de0a96a8ea2cf6ca5f.scn"]
 
 [params]
 

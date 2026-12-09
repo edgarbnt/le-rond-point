@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://lgcd52vb2cil"
-valid=false
+path="res://.godot/imported/souffle_2.ogg-2968ada27a88e5d9ed05c8c0bed0e824.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/sons/souffle_2.ogg"
+dest_files=["res://.godot/imported/souffle_2.ogg-2968ada27a88e5d9ed05c8c0bed0e824.oggvorbisstr"]
 
 [params]
 

@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://8vkrl8h7yw5j"
-valid=false
+path="res://.godot/imported/outil_arrosoir.glb-69191ff7c76e519c31b2feaf68341c1c.scn"
 
 [deps]
 
 source_file="res://assets/modeles/outil_arrosoir.glb"
+dest_files=["res://.godot/imported/outil_arrosoir.glb-69191ff7c76e519c31b2feaf68341c1c.scn"]
 
 [params]
 

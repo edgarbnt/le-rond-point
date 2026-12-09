@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bgkrrws8w4uu5"
-valid=false
+path="res://.godot/imported/rampe.glb-6b3b1697df570a9e2e3e834a384a83f5.scn"
 
 [deps]
 
 source_file="res://assets/modeles/rampe.glb"
+dest_files=["res://.godot/imported/rampe.glb-6b3b1697df570a9e2e3e834a384a83f5.scn"]
 
 [params]
 

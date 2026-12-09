@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bmdo6ekqar3tt"
-valid=false
+path="res://.godot/imported/agent.glb-25a61d2dfd4362004f4c66873ac1fa76.scn"
 
 [deps]
 
 source_file="res://assets/personnages/agent.glb"
+dest_files=["res://.godot/imported/agent.glb-25a61d2dfd4362004f4c66873ac1fa76.scn"]
 
 [params]
 

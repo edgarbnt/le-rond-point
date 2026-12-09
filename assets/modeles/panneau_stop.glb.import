@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cb88pcbg2tapp"
-valid=false
+path="res://.godot/imported/panneau_stop.glb-2c194b03e9159c6b706ac357e126afa0.scn"
 
 [deps]
 
 source_file="res://assets/modeles/panneau_stop.glb"
+dest_files=["res://.godot/imported/panneau_stop.glb-2c194b03e9159c6b706ac357e126afa0.scn"]
 
 [params]
 

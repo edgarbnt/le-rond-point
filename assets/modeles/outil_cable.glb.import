@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://2yb284dyepdf"
-valid=false
+path="res://.godot/imported/outil_cable.glb-8d83b1e77b758e51c9de115a83cf5e44.scn"
 
 [deps]
 
 source_file="res://assets/modeles/outil_cable.glb"
+dest_files=["res://.godot/imported/outil_cable.glb-8d83b1e77b758e51c9de115a83cf5e44.scn"]
 
 [params]
 

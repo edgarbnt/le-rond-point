@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://4fx3wxtsq1m4"
-valid=false
+path="res://.godot/imported/voiture_sans_permis.glb-c03aa8d538d95a8ccd8a940ca03a10a9.scn"
 
 [deps]
 
 source_file="res://assets/modeles/voiture_sans_permis.glb"
+dest_files=["res://.godot/imported/voiture_sans_permis.glb-c03aa8d538d95a8ccd8a940ca03a10a9.scn"]
 
 [params]
 

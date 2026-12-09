@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://r3ql2pyr1fhv"
-valid=false
+path="res://.godot/imported/jardiniere_mairie.glb-f7074de3a5bc4ce551d5ec47b1218d33.scn"
 
 [deps]
 
 source_file="res://assets/modeles/jardiniere_mairie.glb"
+dest_files=["res://.godot/imported/jardiniere_mairie.glb-f7074de3a5bc4ce551d5ec47b1218d33.scn"]
 
 [params]
 

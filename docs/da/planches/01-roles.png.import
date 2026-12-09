@@ -3,11 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://do4btuyltakrv"
-valid=false
+path="res://.godot/imported/01-roles.png-209190320638d18ddb307e9cbf90d109.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://docs/da/planches/01-roles.png"
+dest_files=["res://.godot/imported/01-roles.png-209190320638d18ddb307e9cbf90d109.ctex"]
 
 [params]
 

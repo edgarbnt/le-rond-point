@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://b507alij5qwjw"
-valid=false
+path="res://.godot/imported/donner_1.ogg-f3a4b0c7028ec1ad66123b6d78612a85.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/sons/donner_1.ogg"
+dest_files=["res://.godot/imported/donner_1.ogg-f3a4b0c7028ec1ad66123b6d78612a85.oggvorbisstr"]
 
 [params]
 

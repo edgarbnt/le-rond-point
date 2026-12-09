@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bspcnxlibhlmk"
-valid=false
+path="res://.godot/imported/outil_sac.glb-6a2fb63b6e85d6925092964db974db6c.scn"
 
 [deps]
 
 source_file="res://assets/modeles/outil_sac.glb"
+dest_files=["res://.godot/imported/outil_sac.glb-6a2fb63b6e85d6925092964db974db6c.scn"]
 
 [params]
 

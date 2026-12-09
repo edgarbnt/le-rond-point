@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dvjcvydsomld6"
-valid=false
+path="res://.godot/imported/cabane.glb-260165ed5a478d03a864eed9a2de4a88.scn"
 
 [deps]
 
 source_file="res://assets/modeles/cabane.glb"
+dest_files=["res://.godot/imported/cabane.glb-260165ed5a478d03a864eed9a2de4a88.scn"]
 
 [params]
 

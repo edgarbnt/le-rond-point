@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://ps40lon48acn"
-valid=false
+path="res://.godot/imported/outil_telephone.glb-1bf546d934f1dbc1f06c7e8ebc6e44ff.scn"
 
 [deps]
 
 source_file="res://assets/modeles/outil_telephone.glb"
+dest_files=["res://.godot/imported/outil_telephone.glb-1bf546d934f1dbc1f06c7e8ebc6e44ff.scn"]
 
 [params]
 

@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bm73fjckt7vxp"
-valid=false
+path="res://.godot/imported/ruban.glb-81fa9e08c90306dedf4c9e52faf54952.scn"
 
 [deps]
 
 source_file="res://assets/modeles/ruban.glb"
+dest_files=["res://.godot/imported/ruban.glb-81fa9e08c90306dedf4c9e52faf54952.scn"]
 
 [params]
 

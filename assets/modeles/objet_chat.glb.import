@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://b5qsu1scqv23b"
-valid=false
+path="res://.godot/imported/objet_chat.glb-f5904feb183a37c0768e003d55cadda5.scn"
 
 [deps]
 
 source_file="res://assets/modeles/objet_chat.glb"
+dest_files=["res://.godot/imported/objet_chat.glb-f5904feb183a37c0768e003d55cadda5.scn"]
 
 [params]
 

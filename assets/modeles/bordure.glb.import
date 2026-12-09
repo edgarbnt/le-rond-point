@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://iuelp25rkofg"
-valid=false
+path="res://.godot/imported/bordure.glb-ea9176b8d782a25e8acb85043f96ca04.scn"
 
 [deps]
 
 source_file="res://assets/modeles/bordure.glb"
+dest_files=["res://.godot/imported/bordure.glb-ea9176b8d782a25e8acb85043f96ca04.scn"]
 
 [params]
 

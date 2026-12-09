@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://csnb2oonirjla"
-valid=false
+path="res://.godot/imported/cone.glb-7722ffbc447e94b4c23ea7e2a263c2c3.scn"
 
 [deps]
 
 source_file="res://assets/modeles/cone.glb"
+dest_files=["res://.godot/imported/cone.glb-7722ffbc447e94b4c23ea7e2a263c2c3.scn"]
 
 [params]
 

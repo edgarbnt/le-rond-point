@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://b1ciprviqex2w"
-valid=false
+path="res://.godot/imported/voix_chevrotant_9.ogg-7dce584929d3106ab1b91ab727b946fd.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/sons/voix_chevrotant_9.ogg"
+dest_files=["res://.godot/imported/voix_chevrotant_9.ogg-7dce584929d3106ab1b91ab727b946fd.oggvorbisstr"]
 
 [params]
 

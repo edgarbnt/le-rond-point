@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://b5y224jyo1530"
-valid=false
+path="res://.godot/imported/statue_sale.glb-416007efaaa14e7b471eb9f9d7773287.scn"
 
 [deps]
 
 source_file="res://assets/modeles/statue_sale.glb"
+dest_files=["res://.godot/imported/statue_sale.glb-416007efaaa14e7b471eb9f9d7773287.scn"]
 
 [params]
 

@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://qkvu1g6a1xxa"
-valid=false
+path="res://.godot/imported/musique_nuit_0.ogg-ea226dfeefa64c3ac8d43b32cc10bb4b.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/sons/musique_nuit_0.ogg"
+dest_files=["res://.godot/imported/musique_nuit_0.ogg-ea226dfeefa64c3ac8d43b32cc10bb4b.oggvorbisstr"]
 
 [params]
 

@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://bobhe81k8b7l7"
-valid=false
+path="res://.godot/imported/ballon_0.ogg-4c3667dbde6f00b3f88f3be6876cab2e.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/sons/ballon_0.ogg"
+dest_files=["res://.godot/imported/ballon_0.ogg-4c3667dbde6f00b3f88f3be6876cab2e.oggvorbisstr"]
 
 [params]
 

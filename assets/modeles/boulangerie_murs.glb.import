@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://n8gamsxcfogy"
-valid=false
+path="res://.godot/imported/boulangerie_murs.glb-add72028ba47e031382053f5952ff585.scn"
 
 [deps]
 
 source_file="res://assets/modeles/boulangerie_murs.glb"
+dest_files=["res://.godot/imported/boulangerie_murs.glb-add72028ba47e031382053f5952ff585.scn"]
 
 [params]
 

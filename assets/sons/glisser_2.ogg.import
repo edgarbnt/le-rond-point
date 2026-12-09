@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://8acc2af4bqny"
-valid=false
+path="res://.godot/imported/glisser_2.ogg-843f96d41ab5358f66ef95efe22844ac.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/sons/glisser_2.ogg"
+dest_files=["res://.godot/imported/glisser_2.ogg-843f96d41ab5358f66ef95efe22844ac.oggvorbisstr"]
 
 [params]
 

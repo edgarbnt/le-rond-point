@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://xewmwrrn6w8c"
-valid=false
+path="res://.godot/imported/voix_aigu_15.ogg-2accd9b476ec3311699decd94d7243ef.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/sons/voix_aigu_15.ogg"
+dest_files=["res://.godot/imported/voix_aigu_15.ogg-2accd9b476ec3311699decd94d7243ef.oggvorbisstr"]
 
 [params]
 

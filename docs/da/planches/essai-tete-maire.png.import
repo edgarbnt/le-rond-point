@@ -3,11 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://1koo6y5sgmyo"
-valid=false
+path="res://.godot/imported/essai-tete-maire.png-7d01494701ffca0496cb783ac8f3dc62.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://docs/da/planches/essai-tete-maire.png"
+dest_files=["res://.godot/imported/essai-tete-maire.png-7d01494701ffca0496cb783ac8f3dc62.ctex"]
 
 [params]
 

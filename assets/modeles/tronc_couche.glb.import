@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cksyxgy4j3xmn"
-valid=false
+path="res://.godot/imported/tronc_couche.glb-aced67059544f6a5f80b67301bf5a497.scn"
 
 [deps]
 
 source_file="res://assets/modeles/tronc_couche.glb"
+dest_files=["res://.godot/imported/tronc_couche.glb-aced67059544f6a5f80b67301bf5a497.scn"]
 
 [params]
 
