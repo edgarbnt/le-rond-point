@@ -14,6 +14,10 @@
   par pause (ponctuation), 5,5 syllabes par seconde ; ouverte, le modèle montre la peau « bouche ouverte » (celle du
   visage étonné en attendant une peau « parle » de la fabrique), les yeux et sourcils gardent l'expression. En
   conversation (chaque bulle lance la réplique) et en cinématique (au temps de la cinématique : captures stables).
+- **La notification change de place dans la même image** : quand la fiche cartonnée arrive à droite et qu'une large
+  notification n'a plus la place à côté de la ligne d'objectif, elle passe tout de suite sous la ligne (elle sortait
+  puis revenait, et restait 15 px sur la ligne pendant sa sortie : essai « distrait » de cette PR). Elle se place
+  après l'interface (`process_priority`). Test d'intégration avec une vraie notification.
 - Capture `61b-velo-selle`. En passant : la capture 31 (téléobjectif) ne montre plus qu'un feuillage, avant comme
   après (ticket à part).
 
