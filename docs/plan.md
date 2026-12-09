@@ -14,7 +14,7 @@
 |---|---|
 | **Dernière mise à jour** | 09/12/2026 |
 | **Palier en cours** | **Refonte qualité** (décision de l'auteur du 02/12/2026) : grands chantiers Q1 à Q7, voir [`systemes/README.md`](systemes/README.md). L'échéance du 06/12 est abandonnée. |
-| **Prochaine action** | Q1 à Q5 et **Q5a · La nouvelle image** faits (proportions, charte « notre patte », fabrique des personnages et leurs neuf visages, matières, mairie à beffroi et Grand-Place, caméra vivante, conversation face à face, village au niveau de la maquette, lumière de référence et banc de mesure : #312 à #319, #331, #334 à #338, #347, #349, #353). **Build de fin de Q5a envoyé à l'auteur le 09/12** (à jouer, banc à lancer sur la RX 5600 XT et le Zenbook ; à reprendre : le bord du sol du village vu des champs). **Q5b · Personnages vivants** en cours (`systemes/12-personnages-vivants.md`) : le mouvement avec élan (#296), les visages qui réagissent (#297), les habitants occupés (#298), les bêtises en chaîne (#299, dont « Pardon ! ») les animaux (#300 : les pigeons fuient qui court, Pompon vit sa vie) et les petites scènes (#332 : donner, glisser dans la boîte, tamponner, jouées chez chacun, avec leur suite drôle) faits ; ensuite le build de fin de Q5b pour l'auteur. |
+| **Prochaine action** | Q1 à Q5, **Q5a · La nouvelle image** et **Q5b · Personnages vivants** faits ; build 0.2.0 envoyé à l'auteur le 09/12. Son retour : « pas clair ce qu'on doit faire, très brouillon (actions, bulles) » et « la carte doit être un point central du jeu ». **Q5c · Clarté et carte** en cours (`systemes/17-clarte.md`, `systemes/16-la-carte.md`, tickets #363 à #369) : dire l'étape (#363, carte d'étape à fermer soi-même et ligne d'objectif) fait ; ensuite une action à la fois (#364), la parole en ordre (#365), la carte (#366 à #368), les petits défauts (#369), puis le build de fin de Q5c. |
 | **Version du jeu** | 0.2.0 |
 | **État des tests** | 552 tests automatiques + test de coop + parties scriptées (chapitre 1 à 2) + audit d'interface + joueur virtuel sur tout le chapitre (fini en 15 min environ, au plus 47 s sans progrès, 0 défaut d'interface ; en CI) : tout passe |
 
@@ -40,6 +40,7 @@
 | Q3 | Carnet du maire et carte : cibles de mission, popularité et budget hors de l'écran | ⏳ |
 | Q4 | Son : bruitages, ambiances, voix, musique | ⏳ |
 | Q5 | Le chapitre de bout en bout : 8 quêtes finies, rôles, conseil, chantier et inauguration mis en scène | ✅ |
+| Q5c | Clarté et carte : carte d'étape, ligne d'objectif, une action à la fois, la parole en ordre, la carte du village (décision du 09/12/2026) | 🔄 |
 | Q6 | Le village : un peu plus grand, dense, vivant | ⏳ |
 | Q7 | Menus, options, manette, builds Windows, Mac et Linux, robustesse du réseau | ⏳ |
 | P8 | Acte « Le projet » (journées 2 – 3) : remplacé par C1 | ⏸ |

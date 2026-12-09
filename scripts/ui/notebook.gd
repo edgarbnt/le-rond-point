@@ -54,7 +54,7 @@ func _init() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var ui := get_tree().get_first_node_in_group("interface") as CanvasLayer
-	if event.is_action_pressed("carnet") and ui != null and ui.visible:
+	if event.is_action_pressed("carnet") and ui != null and ui.visible and not StepCard.blocks():  # (la carte d'étape d'abord)
 		toggle()
 		get_viewport().set_input_as_handled()
 		return

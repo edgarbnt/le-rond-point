@@ -6,6 +6,7 @@
     {
       "id": "idee",
       "titre": "Faire connaître le projet",
+      "pourquoi": "Avant de construire quoi que ce soit, le village doit savoir ce qu'on prépare. Faites circuler le projet.",
       "au_debut": [
         {
           "type": "poser_documents",
@@ -55,10 +56,11 @@
     {
       "id": "soutien",
       "titre": "Gagner le soutien des habitants",
+      "pourquoi": "Un rond-point sans habitants pour le défendre, c'est un rond-point qui ne verra jamais le jour. Parlez aux gens, rendez-leur service : convainquez-les.",
       "objectifs": [
         {
           "id": "soutien",
-          "texte": "Rallier des habitants au projet",
+          "texte": "Convaincre des habitants de soutenir le projet",
           "condition": {
             "type": "soutien",
             "nombre": 5
@@ -81,6 +83,7 @@
     {
       "id": "conseil",
       "titre": "Faire voter le conseil municipal",
+      "pourquoi": "Avec le village derrière vous, il reste à faire voter le projet par le conseil municipal.",
       "au_debut": [
         {
           "type": "poser_documents",
@@ -137,6 +140,7 @@
     {
       "id": "financer",
       "titre": "Financer le rond-point",
+      "pourquoi": "Le projet est voté. Maintenant, il faut le payer : fête, dons, économies, tout est bon.",
       "objectifs": [
         {
           "id": "budget",
@@ -164,6 +168,7 @@
     {
       "id": "baliser",
       "titre": "Le chantier : baliser",
+      "pourquoi": "Les travaux commencent ! D'abord, on montre où passera le rond-point.",
       "au_debut": [
         {
           "type": "chantier",
@@ -202,6 +207,7 @@
     {
       "id": "creuser",
       "titre": "Le chantier : creuser",
+      "pourquoi": "Le carrefour est balisé. Place à la pelleteuse.",
       "au_debut": [
         {
           "type": "chantier",
@@ -236,6 +242,7 @@
     {
       "id": "bordures",
       "titre": "Le chantier : les bordures",
+      "pourquoi": "Le trou est creusé. Il faut maintenant dessiner l'anneau avec les bordures.",
       "au_debut": [
         {
           "type": "chantier",
@@ -270,6 +277,7 @@
     {
       "id": "enrobe",
       "titre": "Le chantier : l'enrobé",
+      "pourquoi": "Les bordures sont posées. Un coup de rouleau, et la route sera lisse.",
       "au_debut": [
         {
           "type": "chantier",
@@ -304,6 +312,7 @@
     {
       "id": "centre",
       "titre": "Le chantier : décorer le centre",
+      "pourquoi": "La route est faite. Un rond-point sans fleurs, ce n'est pas un rond-point du Nord.",
       "au_debut": [
         {
           "type": "chantier",
@@ -344,6 +353,7 @@
     {
       "id": "inauguration",
       "titre": "L'inauguration",
+      "pourquoi": "Le rond-point est fini. Tout le village est là : il n'y a plus qu'à couper le ruban.",
       "au_debut": [
         {
           "type": "cinematique",

@@ -20,7 +20,7 @@ func test_les_etapes_du_tutoriel() -> String:
 			return "%s : il manque le titre ou le texte" % s.get("id", "?")
 		if not ends.has(str(s.get("fin", ""))):
 			return "%s : fin inconnue « %s »" % [s["id"], s.get("fin", "")]
-		if s.has("ui") and not ["mission", "fiche", "carnet"].has(str(s["ui"])):
+		if s.has("ui") and not ["mission", "fiche", "carnet", "objectif"].has(str(s["ui"])):
 			return "%s : élément d'interface inconnu" % s["id"]
 		if s.has("monde") and not ["banc", "boite", "habitant", "secretaire"].has(str(s["monde"])):
 			return "%s : repère inconnu" % s["id"]

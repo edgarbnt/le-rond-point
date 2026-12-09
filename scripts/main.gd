@@ -863,10 +863,8 @@ func _physics_process(delta: float) -> void:
 		game_state.date_offset = _date_offset()  # la journée 1 tombe aujourd'hui (ticket #117)
 		if not _resume.is_empty():  # une partie reprise : sa journée, son budget, sa quête… (ticket #94)
 			days.start_day(clampi(int(_resume["journee"]), 0, days.days.size() - 1))
-			SaveGame.restore(_resume, game_state, quests, objects, stats, challenges, roster)
-			get_tree().create_timer(1.5).timeout.connect(func() -> void:  # où en était-on ? (le rattrapage, #336)
-				if CatchUp.current() != null:
-					CatchUp.current().remind("reprise"))
+			SaveGame.restore(_resume, game_state, quests, objects, stats, challenges, roster)  # (où en était-on ? la
+			# carte de l'étape reprise s'ouvre, puis la ligne d'objectif le dit : ticket #363)
 		else:
 			days.start_day(maxi(days.index_of(int(_args.get("jour", days.default_day))), 0))
 		if _args.has("heure") and Ambiance.parse_hour(str(_args["heure"])) >= 0.0:

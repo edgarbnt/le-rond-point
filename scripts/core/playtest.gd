@@ -12,6 +12,7 @@ const DECIDE_EVERY := 0.25
 const PRESS_GAP := 0.7  ## jamais deux appuis plus rapprochés (on laisse le jeu répondre, comme un humain)
 const STUCK_TIME := 2.5  ## sans se rapprocher de sa cible pendant ce temps : il est bloqué, il contourne
 const AUDIT_EVERY := 2.0
+const READ_CARD := 1.5  ## (s) le temps de lire une carte d'étape avant de la fermer
 
 var player: Player
 var max_time := 300.0
@@ -47,6 +48,7 @@ var _unreachable_at := Vector3.INF  ## la dernière cible qu'aucun chemin n'atte
 
 func _init() -> void:
 	name = "JoueurVirtuel"
+	StepCard.enabled_override = 1  # il lit les cartes d'étape et les ferme, comme un joueur (ticket #363)
 
 
 func _ready() -> void:
@@ -112,6 +114,12 @@ func _think() -> void:
 		_step_id = id
 		_step_start = _t
 		_best_dist = INF
+	var card := StepCard.current()
+	if card != null and card.is_open():  # une carte d'étape : il la lit, puis la ferme (E), comme un joueur
+		_walk(Vector3.INF)
+		if card.open_time() >= READ_CARD:
+			_press("interact")
+		return
 	var focus := DialogueFocus.current()
 	if focus != null and focus.is_open():  # en conversation : lire, puis répondre la réponse choisie (la première)
 		_walk(Vector3.INF)

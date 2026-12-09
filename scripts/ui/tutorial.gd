@@ -82,6 +82,8 @@ func _go(i: int) -> void:
 		Interface.unlock(str(step()["ui"]))  # l'élément arrive à l'écran quand on l'explique (ticket #260)
 	if str(step().get("ui", "")) == "carnet":  # le carnet montre le budget et la popularité (ticket #261)
 		Interface.unlock("fiche")
+	if str(step().get("ui", "")) == "objectif":  # la mission : sa carte d'étape, sa ligne, l'ordre de mission (#363)
+		Interface.unlock("mission")
 	_card.queue_redraw()
 
 
@@ -111,7 +113,7 @@ var _skip_hold := 0.0
 ## « Suite » (E) : pris ici, avant le jeu, pour qu'E ne fasse pas en plus l'action devant soi (trouvé par le joueur
 ## virtuel, ticket #269 : il donnait son projet à la secrétaire en voulant continuer le tuto).
 func _input(event: InputEvent) -> void:
-	if active() and str(step().get("fin", "")) == "suite" and (event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")):
+	if active() and not StepCard.blocks() and str(step().get("fin", "")) == "suite" and (event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")):
 		_go(index + 1)
 		get_viewport().set_input_as_handled()
 
@@ -264,6 +266,10 @@ func _ui_rect(kind: String) -> Rect2:
 	match kind:
 		"mission":  # la feuille tenue en main (rien tant que la touche n'est pas maintenue)
 			return ui.mission_order.sheet_rect() if ui.mission_order.is_up() else Rect2()
+		"objectif":  # la ligne d'objectif ; la feuille quand on la relit (ticket #363)
+			if ui.mission_order.is_up():
+				return ui.mission_order.sheet_rect()
+			return ui.objective_strip.get_global_rect() if ui.objective_strip.visible else Rect2()
 		"fiche":
 			return ui.gauge_card.get_global_rect() if ui.gauge_card.visible else Rect2()
 	return Rect2()
@@ -284,8 +290,8 @@ func card_rect() -> Rect2:
 
 
 func _draw() -> void:
-	if not active():
-		return
+	if not active() or StepCard.blocks():
+		return  # (la carte d'étape se lit seule : le guide attend derrière)
 	var s := step()
 	var screen := _card.get_viewport_rect().size
 	var r := card_rect()
