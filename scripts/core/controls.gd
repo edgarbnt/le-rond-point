@@ -13,7 +13,8 @@ const KEYS := {
 	"examine": [KEY_V],  ## regarder de près le document du dessus de la pile (ticket #59)
 	"use": [KEY_T],  ## utiliser l'outil tenu : tamponner (ticket #31)
 	"mission": [KEY_Q],  ## maintenir : relire son ordre de mission (A en AZERTY, ticket #334)
-	"carnet": [KEY_TAB, KEY_J],  ## le carnet du maire : carte, mission, mairie, habitants (tickets #127, #273)  ## le carnet : quêtes et habitants (ticket #127)
+	"carnet": [KEY_TAB, KEY_J],  ## le carnet du maire : mission, mairie, habitants (tickets #127, #273)
+	"carte": [KEY_M],  ## la carte du village en plein écran (ticket #366) ; Select à la manette
 	"emote_applaudir": [KEY_1],  ## émotes (ticket #36)
 	"emote_raler": [KEY_2],
 	"emote_montrer": [KEY_3],
@@ -117,6 +118,7 @@ func _enter_tree() -> void:
 	b.button_index = JOY_BUTTON_B
 	InputMap.action_add_event("drop", b)
 	_pad_button("skip_cutscene", JOY_BUTTON_B)
+	_pad_button("carte", JOY_BUTTON_BACK)
 	var y := InputEventJoypadButton.new()
 	y.button_index = JOY_BUTTON_Y
 	InputMap.action_add_event("examine", y)

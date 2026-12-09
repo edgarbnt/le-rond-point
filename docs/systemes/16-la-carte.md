@@ -113,6 +113,16 @@ dézoome.
   marques au sol (`MultiMesh`, une petite flèche lumineuse tous les 1,2 m, sur 15 m) ; la flèche au bord de l'écran ;
   l'arrivée. Effet local (joueur local seulement).
 
+## Fait
+
+- **#366** (09/12/2026) : l'écran (M, entrée et sortie, pause en solo, geste en coop), `MapRender` (fond à
+  l'ouverture, image nette à l'arrêt ; une caméra neuve à chaque rendu), la feuille (frange, cartouche, boussole,
+  échelle, champs estompés), les noms selon le zoom (lieux par `niveau`, rues le long de leur tracé), le zoom au
+  curseur, l'inertie, C pour recentrer, l'étape en haut à gauche. Les cadres fixes sont réservés : aucun nom ni point
+  ne passe dessous ni hors de la feuille (`MapScreen.is_free`). Les points sont encore ceux de l'ancien carnet
+  (cibles en or épinglables) : leur importance et les fiches viennent avec #367, la destination avec #368.
+  Pas encore : la teinte de nuit (le fond suit la lumière du monde).
+
 ## Tests
 
 - **Code** : `world_to_map` et `map_to_world` sont inverses ; les niveaux des points (une cible de la mission est de

@@ -10,6 +10,7 @@ extends CanvasLayer
 
 var ephemeride: Ephemeride
 var notebook: Notebook  ## le carnet (J), ticket #127
+var map_screen: MapScreen  ## la carte du village (M), ticket #366
 var gauge_card: GaugeCard
 var post_it: PostIt
 var ellipse_card: EllipseCard
@@ -152,6 +153,8 @@ func _init() -> void:
 	add_child(top)
 	notebook = Notebook.new()
 	top.add_child(notebook)
+	map_screen = MapScreen.new()  # (sous la carte d'étape : elle passe devant)
+	top.add_child(map_screen)
 	step_card = StepCard.new()  # (devant tout : le jeu attend qu'on l'ait lue)
 	top.add_child(step_card)
 	visibility_changed.connect(_on_visibility_changed)
@@ -242,6 +245,8 @@ func wants(id: String) -> bool:
 	if hud_hidden or _report_hold > 0.0 or not is_unlocked(id) or (report_view != null and report_view.visible):
 		return false  # (le bilan de fin : on ne lit que lui ; l'interface revient quand il est tout à fait parti, pas
 		# pendant qu'il s'en va : le défi secret se recollait sous la feuille, audit d'interface du 04/12)
+	if map_screen != null and map_screen.visible:
+		return false  # la carte en plein écran : on ne lit qu'elle (elle a sa propre ligne d'étape, ticket #366)
 	if notebook != null and notebook.visible:
 		return false  # le carnet ouvert les contient tous (onglets Mission et Mairie, ticket #273)
 	match id:
@@ -286,7 +291,7 @@ func _update_hud(delta: float) -> void:
 			UiMotion.enter(c)
 		else:
 			UiMotion.leave(c)
-	key_pills.visible = not hud_hidden and not (notebook != null and notebook.visible) and not report_view.visible \
+	key_pills.visible = not hud_hidden and not (notebook != null and notebook.visible) and not MapScreen.is_open() and not report_view.visible \
 		and _report_hold <= 0.0 and not step_card.is_open()  # carnet ou carte d'étape ouverts : on lit ; le bilan aussi
 
 
@@ -391,4 +396,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_visibility_changed() -> void:
 	if not visible and notebook != null:
 		notebook.visible = false
+	if not visible and map_screen != null and map_screen.visible:
+		map_screen.close()
 

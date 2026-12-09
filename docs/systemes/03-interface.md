@@ -12,6 +12,10 @@ On vise un **écran presque vide** : l'information vient du monde. Le risque est
 dialogue et perd le fil. Trois règles l'en protègent : le joueur reçoit l'information dans le monde, il ne peut
 jamais la perdre, et il n'est jamais perdu longtemps.
 
+**Le papier de l'interface** (09/12/2026) : tout ce qui reste à l'écran sur du papier (ligne d'objectif,
+notifications, étape de la carte) est dessiné par `PaperSlip` : un bout de papier scotché, jamais un cadre à liseré
+de couleur. Les objectifs ont une case de formulaire qui se coche.
+
 ### 1. Le monde dit
 
 | Information | D'où elle vient |

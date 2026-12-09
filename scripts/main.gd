@@ -206,6 +206,7 @@ var _session_held := false
 var _chantier_set := false
 var _discovered := false
 var _notebook_open := false
+var _map_open := false
 var _drive_started := false
 var _rumor_set := false
 var _spots_done := false
@@ -956,6 +957,19 @@ func _physics_process(delta: float) -> void:
 			me.global_position = Vector3(npc.global_position.x, me.global_position.y, npc.global_position.z) + fwd * 1.0
 			me.model.rotation.y = atan2(-fwd.x, -fwd.z)
 			QuestEngine.current().request_give((held.back() as Prop).prop_id, best)
+	if me != null and _args.has("carte") and not _map_open and me_time >= float(_args["carte"]):
+		_map_open = true  # captures : la carte ouverte (ticket #366) ; --carte-zoom=K (fois le village entier),
+		# --carte-centre=x,z (le point du monde au centre)
+		var ms := interface.map_screen
+		ms.open()
+		if _args.has("carte-zoom"):
+			ms.set_zoom(ms.fit_zoom() * float(_args["carte-zoom"]))
+		if _args.has("carte-centre"):
+			var cc := str(_args["carte-centre"]).split(",")
+			ms.center = MapRender.world_to_map(Vector3(float(cc[0]), 0, float(cc[1])))
+		elif not _args.has("carte-zoom"):
+			ms.set_zoom(ms.fit_zoom())
+			ms.center = MapRender.world_to_map(Vector3.ZERO)
 	if me != null and _args.has("carnet") and not _notebook_open and me_time >= float(_args["carnet"]):
 		_notebook_open = true  # captures : le carnet ouvert
 		interface.notebook.toggle()

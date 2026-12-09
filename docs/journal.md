@@ -3,6 +3,29 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 09/12/2026 · La carte en plein écran (ticket #366)
+
+- **Touche M** (manette : Select) : la carte a son écran à elle. Le jeu se floute derrière, la feuille grandit depuis
+  le joueur avec le bruit du papier ; en solo le jeu attend, en coop le personnage consulte son plan. M ou Échap
+  referment. L'onglet Carte quitte le carnet (Mission, Mairie, Habitants).
+- **Le vrai village** (`MapRender`, `scripts/ui/map/map_render.gd`) : une `SubViewport` qui partage le monde, caméra
+  orthogonale inclinée de 20° (effet maquette), lumière de jour à elle. Le fond (tout le village) est rendu à
+  l'ouverture ; l'image nette de la partie visible quand on s'arrête de zoomer ou de glisser, fondue par-dessus.
+  Piège trouvé : une caméra réutilisée gardait son premier cadrage ; une caméra neuve à chaque rendu.
+- **La feuille** (`MapScreen`, `scripts/ui/map/map_screen.gd`) : bord frangé, ombre, cartouche « Plan du village »,
+  boussole, échelle ronde (1 à 50 m), champs qui s'estompent dans le papier, l'étape en cours en haut à gauche, l'aide
+  en bas. Noms des lieux selon le zoom (`niveau` dans `data/lieux.json`), noms des rues le long de leur tracé (liste
+  `rues`). Aucun nom ni point ne passe sous un cadre ni hors de la feuille (`is_free`).
+- **Le zoom** autour du curseur (lissé), le déplacement au glisser avec inertie (ou au stick), C recentre.
+- Les points de cette version : cibles de la mission (or, épinglables au clic en attendant #368), quêtes des
+  habitants, joueurs (flèche, « VOUS », gardée au bord si hors de la vue). Leur importance et les fiches : #367.
+- `tests/test_carte.gd` (7 tests) ; captures `53e-carte` et `53f-carte-grand-place`.
+- **Plus de liseré** (retour de l'auteur : « le liseré rouge vertical fait très IA », et la charte 3.10 l'interdit
+  déjà) : la ligne d'objectif, les notifications et l'étape de la carte avaient chacune le leur. Un seul papier
+  partagé, `PaperSlip` (`scripts/ui/paper_slip.gd`) : un pense-bête scotché au coin, ombre douce ; chaque objectif a
+  sa case de formulaire, cochée à l'encre verte quand il est fait.
+- Reste pour plus tard : la teinte de nuit sur la carte (`16-la-carte.md`) ; le fond suit l'éclairage du monde.
+
 ## 09/12/2026 · La parole en ordre (ticket #365)
 
 - **Chacun son tour** : `SpeechFloor` (`scripts/world/speech_floor.gd`), un tour de parole par conversation. Une

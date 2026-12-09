@@ -190,10 +190,7 @@ func _draw() -> void:
 	if rows.is_empty():
 		return
 	var r := Rect2(Vector2.ZERO, size)
-	draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Color(0, 0, 0, 0.18))  # l'ombre
-	draw_rect(r, PAPER)
-	draw_rect(r, PAPER_EDGE, false, 1.5)
-	draw_rect(Rect2(Vector2.ZERO, Vector2(5, size.y)), STAMP)  # le liseré de la mission, à gauche
+	PaperSlip.draw_slip(self, r)  # un pense-bête scotché, pas un cadre à liseré (charte 3.10)
 	var x := PAD.x
 	var y := PAD.y
 	draw_string(Fonts.mono_bold(), Vector2(x, y + TITLE_SIZE), title, HORIZONTAL_ALIGNMENT_LEFT, size.x - 2.0 * PAD.x,
@@ -205,13 +202,13 @@ func _draw() -> void:
 		var count := str(row["compte"])
 		var p := _para(str(row["texte"]), Fonts.typewriter(), LINE_SIZE, _text_width(size.x, count))
 		var ink := Color(INK, 0.5) if done else INK
-		draw_string(Fonts.text_bold(), Vector2(x, y + LINE_SIZE), "✓" if done else "▸", HORIZONTAL_ALIGNMENT_LEFT, -1,
-			LINE_SIZE, DONE if done else STAMP)
+		var tick := clampf(float(_strikes.get(i, STRIKE)) / STRIKE, 0.0, 1.0) if done else 0.0
+		PaperSlip.draw_box(self, Vector2(x, y + LINE_SIZE - PaperSlip.BOX + 1.0), done, tick)  # la case, cochée
 		p.draw(get_canvas_item(), Vector2(x + 22.0, y), ink)
 		if done:  # le trait qui raye, tiré de gauche à droite
 			var k := clampf(float(_strikes.get(i, STRIKE)) / STRIKE, 0.0, 1.0)
 			var mid := y + p.get_line_size(0).y * 0.55
-			draw_line(Vector2(x + 20.0, mid), Vector2(x + 22.0 + p.get_size().x * k, mid), Color(INK, 0.7), 2.0)
+			draw_line(Vector2(x + 21.0, mid), Vector2(x + 22.0 + p.get_size().x * k, mid), Color(INK, 0.7), 2.0)
 		if count != "":
 			var bump := float(_bumps.get(i, BUMP))
 			var s := 1.0 + 0.45 * sin(PI * UiMotion.ease_out(clampf(bump / BUMP, 0.0, 1.0)))
