@@ -20,6 +20,9 @@
   ne le fait donc plus entrer.
 - `tests/test_petites_scenes.gd` (6 tests) ; capture `49h-scenes`, regardée (boîte d'abord cachée par la secrétaire :
   tournée de profil) ; captures en jeu de la boîte aux lettres regardées.
+- Trouvé en CI (« partie à deux », reproduit sous charge) : un client tamponné avant d'avoir reçu la date de la
+  partie datait la marque du jour par défaut, et elle s'effaçait dès que la vraie date arrivait (#299). C'est
+  maintenant l'hôte qui date la marque et l'envoie avec elle ; un test le vérifie.
 - Ensuite (mêmes données) : signer, serrer la main, couper le ruban, montrer.
 
 ## 09/12/2026 · Les animaux : les pigeons qui fuient qui court, Pompon qui vit sa vie (ticket #300)
