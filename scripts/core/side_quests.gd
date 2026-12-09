@@ -19,6 +19,13 @@ extends Node
 ## rôle (« moment »: true), découvertes avec une étape du rond-point et rangées sans bruit quand elle passe
 ## (« pendant » : les étapes où elles restent ouvertes, sinon celle de la découverte). Chaque joueur lit son moment au
 ## début de l'étape ; le carnet ne lui montre que les siens.
+##
+## Une demande à la fois (ticket #384, docs/systemes/18-le-jeu-qui-comprend.md §4) : une « demande » est une quête
+## qu'un habitant nous confie (découverte en lui parlant, par une réponse en conversation, ou par l'amitié d'un
+## habitant ; « demande »: true/false dans la quête l'emporte). Chaque joueur en a une ouverte au plus : une demande
+## découverte quand toutes les places sont prises attend (`waiting`) ; son habitant en parle sans la confier (réplique
+## « attente_dit ») et la confie quand on revient lui parler avec une place libre. Une conversation confie une
+## demande au plus. Les quêtes de moments et les événements du chapitre ne sont pas des demandes.
 
 const CHECK_EVERY := 0.5
 const TALK_REACH := 2.2
@@ -29,18 +36,21 @@ var discovered: Array = []  ## identifiants des quêtes découvertes, dans l'ord
 var states := {}  ## identifiant -> {etape, faits, progression, finie}
 var used_spots: Array = []  ## postes « une fois » déjà utilisés (« quête:poste », QuestSpots, ticket #128)
 var retired: Array = []  ## quêtes de moments rangées : leur étape du rond-point est passée (ticket #295)
+var waiting: Array = []  ## demandes en attente, dans l'ordre : [{quete, habitant}] (ticket #384)
+var givers := {}  ## demande -> l'habitant qui l'a confiée (ticket #384)
 
 var defs := {}  ## identifiant -> quête (données), les quêtes secondaires seulement
 var _check := 0.0
 var _engines := {}  ## (hôte) identifiant -> QuestEngine
 var _moments_told := {}  ## « quête:étape » dont les moments ont été annoncés sur cet ordinateur
+var _talk_gave := {}  ## (hôte) habitant -> la demande qu'il a confiée pendant la conversation en cours (ticket #384)
 
 
 func _init() -> void:
 	name = "QuetesSecondaires"
 	_load()
 	var cfg := SceneReplicationConfig.new()
-	for prop in [":discovered", ":states", ":used_spots", ":targets", ":retired"]:
+	for prop in [":discovered", ":states", ":used_spots", ":targets", ":retired", ":waiting", ":givers"]:
 		var path := NodePath("." + prop)
 		cfg.add_property(path)
 		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
@@ -135,7 +145,7 @@ func _process(delta: float) -> void:
 	var ctx := _context("")
 	for id: String in defs:
 		if not discovered.has(id) and triggered(defs[id].get("decouverte", {}), ctx):
-			discover(id)
+			offer(id, "")
 	_retire_moments(str(ctx.get("etape_principale", "")))
 	_refresh_states()
 
@@ -237,15 +247,117 @@ static func _in_tutorial() -> bool:
 	return t != null and t.active()
 
 
-## Hôte : un joueur vient d'engager la conversation avec cet habitant (sur E) : ses quêtes « parler » se découvrent.
-func notify_talk(resident: String) -> void:
+## Hôte : un joueur vient d'engager la conversation avec cet habitant (sur E) : la demande qu'il gardait en attente
+## (s'il y a une place), puis ses quêtes « parler », se découvrent. Renvoie la demande en attente qu'il vient de confier
+## ("" : aucune) : il le dit (Conversations.talk).
+func notify_talk(resident: String) -> String:
 	if not is_multiplayer_authority() or resident == "" or _in_tutorial():
-		return
+		return ""
+	_talk_gave.erase(resident)  # une nouvelle conversation
+	var from_queue := ""
+	for w: Dictionary in waiting:
+		if str(w["habitant"]) == resident:
+			from_queue = str(w["quete"])
+			break
+	if from_queue != "" and not offer(from_queue, resident):
+		from_queue = ""
 	var ctx := _context("")
 	ctx["parle_a"] = resident
 	for id: String in defs:
 		if not discovered.has(id) and triggered(defs[id].get("decouverte", {}), ctx):
-			discover(id)
+			offer(id, resident)
+	return from_queue
+
+
+# ---------------------------------------------------------------- une demande à la fois (ticket #384)
+
+## Une demande d'habitant ? (pur) Ni les moments, ni les événements du chapitre (un lieu, une heure, une étape).
+static func is_request(q: Dictionary) -> bool:
+	if q.has("demande"):
+		return bool(q["demande"])
+	if is_moments(q):
+		return false
+	var trigger: Dictionary = q.get("decouverte", {})
+	return str(trigger.get("type", "")) == "conversation" or giver_of(trigger) != ""
+
+
+## L'habitant nommé dans une découverte (« parler », « relation », même dans un « et » ou un « ou ») ; "" sinon (pur).
+static func giver_of(trigger: Dictionary) -> String:
+	match str(trigger.get("type", "")):
+		"parler", "relation":
+			return str(trigger.get("habitant", ""))
+		"et", "ou":
+			for c: Dictionary in trigger.get("conditions", []):
+				var g := giver_of(c)
+				if g != "":
+					return g
+	return ""
+
+
+## Les demandes ouvertes : découvertes, ni finies ni rangées.
+func open_requests() -> Array:
+	return discovered.filter(func(id: String) -> bool:
+		return defs.has(id) and is_request(defs[id]) and not retired.has(id) \
+			and not bool((states.get(id, {}) as Dictionary).get("finie", false)))
+
+
+## Une demande ouverte par joueur au plus (en solo : une).
+func slots() -> int:
+	return maxi(1, get_tree().get_nodes_in_group("player").size()) if is_inside_tree() else 1
+
+
+func open_slots() -> int:
+	return slots() - open_requests().size()
+
+
+## Cet habitant peut-il nous confier une demande maintenant ? Une place libre, et rien confié dans cette conversation.
+func can_confide(resident: String) -> bool:
+	return open_slots() > 0 and (resident == "" or not _talk_gave.has(resident))
+
+
+## Hôte : une quête se découvre ; une demande n'est ouverte que s'il reste une place, sinon elle attend. Renvoie vrai
+## si la quête est (ou était déjà) ouverte.
+func offer(id: String, resident: String) -> bool:
+	if discovered.has(id):
+		return true
+	if not defs.has(id):
+		return false
+	if not is_request(defs[id]):
+		discover(id)
+		return true
+	var who := resident if resident != "" else giver_of(defs[id].get("decouverte", {}))
+	if not can_confide(resident):
+		if not waiting.any(func(w: Dictionary) -> bool: return w["quete"] == id):
+			waiting = waiting + [{"quete": id, "habitant": who}]
+			Log.info("quetes", "Demande en attente : %s (%s)" % [defs[id].get("titre", id), who])
+		return false
+	if resident != "":
+		_talk_gave[resident] = id
+	waiting = waiting.filter(func(w: Dictionary) -> bool: return w["quete"] != id)
+	if who != "":
+		var g := givers.duplicate()
+		g[id] = who
+		givers = g
+	discover(id)
+	return true
+
+
+## Cet habitant a-t-il une demande en attente ?
+func waiting_for(resident: String) -> String:
+	for w: Dictionary in waiting:
+		if str(w["habitant"]) == resident:
+			return str(w["quete"])
+	return ""
+
+
+## Avec qui est-on occupé ? Le nom de l'habitant de la première demande ouverte (« Monique »), ou son titre.
+func busy_with() -> String:
+	for id: String in open_requests():
+		var who := str(givers.get(id, giver_of(defs[id].get("decouverte", {}))))
+		if who != "":
+			return str(Residents.by_id(who).get("nom", who))
+		return str(defs[id].get("titre", ""))
+	return ""
 
 
 ## Hôte : un événement du jeu peut faire découvrir une quête.
@@ -254,7 +366,7 @@ func notify(event_name: String, _peer := 0) -> void:
 		return
 	for id: String in defs:
 		if not discovered.has(id) and triggered(defs[id].get("decouverte", {}), {"evenement": event_name}):
-			discover(id)
+			offer(id, "")
 
 
 ## Hôte : la quête est découverte ; elle commence (à l'étape `step` : partie reprise).
@@ -351,14 +463,17 @@ func snapshot() -> Dictionary:
 	var steps := {}
 	for id: String in states:
 		steps[id] = int(states[id].get("etape", 0))
-	return {"decouvertes": discovered, "etapes": steps, "postes_utilises": used_spots}
+	return {"decouvertes": discovered, "etapes": steps, "postes_utilises": used_spots, "en_attente": waiting,
+		"confiees_par": givers}
 
 
 func restore(data: Dictionary) -> void:
 	used_spots = data.get("postes_utilises", [])
+	waiting = data.get("en_attente", [])
+	givers = data.get("confiees_par", {})
 	for id: String in data.get("decouvertes", []):
 		discover(id, int((data.get("etapes", {}) as Dictionary).get(id, 0)))
 
 
 func bug_state() -> Dictionary:
-	return {"decouvertes": discovered, "etats": states}
+	return {"decouvertes": discovered, "etats": states, "en_attente": waiting}
