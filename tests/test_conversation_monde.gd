@@ -231,6 +231,8 @@ func test_une_conversation_engagee_pendant_l_ellipse_l_efface() -> String:
 		card._process(0.05)
 	if msg == "" and card.is_shown():
 		msg = "le carton doit s'effacer : le joueur a repris la main"
+	if f.talk_bubble() != null:
+		f.talk_bubble().finish()  # (les réponses attendent aussi la fin de la réplique)
 	if msg == "" and not f.choices_ready():
 		msg = "le carton parti, les réponses arrivent"
 	f.close()

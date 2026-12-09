@@ -156,12 +156,15 @@ func has_choices() -> bool:
 	return _open and not choices.is_empty()
 
 
-## Les réponses s'affichent quand l'habitant a fini de parler (sa dernière réplique), et une fois parti le carton
-## d'ellipse (le matin, juste après « Rentrer dormir » : il s'efface quand on engage la conversation, ticket #319).
+## Les réponses s'affichent quand l'habitant a fini de parler (sa dernière réplique, tapée jusqu'au bout : sa bulle
+## grandit pendant la frappe, et les réponses posées à côté la chevauchaient, essai du chapitre du 09/12), et une fois
+## parti le carton d'ellipse (le matin, juste après « Rentrer dormir » : il s'efface quand on engage la conversation,
+## ticket #319).
 func choices_ready() -> bool:
 	var d := Dialogue.current()
+	var tb := talk_bubble()
 	return not choices.is_empty() and (d == null or not is_instance_valid(speaker) or d.queued(speaker) == 0) \
-		and not EllipseCard.on_screen()
+		and not EllipseCard.on_screen() and not (tb != null and tb.is_typing())
 
 
 ## Répondre (k = -1 : partir sans répondre).

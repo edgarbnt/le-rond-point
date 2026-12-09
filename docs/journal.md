@@ -14,6 +14,9 @@
 - Bug trouvé par le test : une réaction partie d'un visage d'humeur prenait ce visage pour le repos (un habitant
   réconcilié restait méfiant).
 - `tests/test_visages.gd` (9 tests) ; capture `49d-reactions` (vue `--vitrine-perso=reactions`), regardée.
+- Essai du chapitre (distrait) en échec : les réponses d'une conversation, posées à côté de la bulle de l'habitant
+  pendant qu'il tapait encore, la chevauchaient de 7,5 px quand elle grandissait. Les réponses attendent désormais la
+  fin de la réplique (`DialogueFocus.choices_ready`).
 
 ## 09/12/2026 · Le mouvement avec élan (ticket #296)
 
