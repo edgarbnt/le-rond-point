@@ -198,3 +198,36 @@ func test_une_notification_s_ecarte_de_la_ligne_d_objectif() -> String:
 	if left + 560.0 > 1280.0:
 		return "la notification sort de l'écran"
 	return ""
+
+
+## La ligne d'objectif revient (après une conversation) pendant qu'une notification est centrée : la notification
+## glisse d'abord de côté, la ligne n'entre qu'ensuite ; à aucune image l'une ne passe sur l'autre.
+func test_la_ligne_d_objectif_attend_que_la_notification_s_ecarte() -> String:
+	var N := preload("res://scripts/ui/notifications.gd")
+	var S := preload("res://scripts/ui/objective_strip.gd")
+	var screen := 1280.0
+	var note_w := 497.9
+	var strip_w := 408.0
+	var reserved: float = S.LEFT + strip_w
+	var shift := 0.0
+	var show := 0.0
+	var dt := 1.0 / 60.0
+	for frame in 120:
+		var k := UiMotion.ease_out(show)
+		var drawn: float = S.LEFT - (1.0 - k) * 14.0 + strip_w if show > 0.0 else 0.0
+		shift = N.next_shift(shift, screen, note_w, reserved, drawn, minf(dt * N.SHIFT_SPEED, 1.0))
+		var note := Rect2(screen / 2.0 - note_w / 2.0 + shift, 22.0, note_w, 15.0)
+		if show > 0.0 or S.may_enter(reserved, note):
+			show = move_toward(show, 1.0, dt / S.ENTER)
+		k = UiMotion.ease_out(show)
+		if show > 0.0 and k > 0.02 and note.position.x < S.LEFT - (1.0 - k) * 14.0 + strip_w:
+			return "image %d : la notification (bord gauche %.1f) passe sur la ligne qui entre" % [frame, note.position.x]
+	if show < 1.0:
+		return "la ligne d'objectif n'est jamais entrée"
+	# La ligne s'élargit sous une notification déjà là : la notification se pousse, sans passer dessus.
+	var s2: float = N.next_shift(0.0, screen, 560.0, 0.0, 452.0, 0.1)
+	if screen / 2.0 - 280.0 + s2 < 452.0 + N.SIDE_GAP - 0.01:
+		return "la ligne élargie passe sous la notification"
+	if not S.may_enter(reserved, Rect2()):
+		return "sans notification, la ligne entre tout de suite"
+	return ""

@@ -14,7 +14,11 @@
   et écrits au dos de l'ordre de mission, « Ce que je sais faire ».
 - Les deux pastilles d'un habitant le nomment pareil (`Conversations.short_name` : « Donner … à Thibault », « Parler à Thibault » ; avant : « M. Calculo » et « Thibault »).
 - La cible : la plus proche du segment joueur → point devant lui (ce qu'on a sous les pieds, le véhicule où l'on est, compte aussi) ; une cible disparue est oubliée.
-- `tests/test_une_action.gd` (8 tests) ; capture `49k-une-action`, regardée.
+- Un engin se vise depuis son bord (`taille` du poste) : contre la pelleteuse, on la voit, pas le cône à ses pieds
+  (deuxième fois que « Prendre le cône » cachait un engin dans l'essai du chapitre : réglé dans le système).
+- La ligne d'objectif attend, pour entrer, que la notification se soit écartée de sa place ; la notification vise la
+  place finale de la ligne (deuxième chevauchement des deux dans l'essai « distrait »).
+- `tests/test_une_action.gd` (9 tests) ; capture `49k-une-action`, regardée.
 
 ## 09/12/2026 · Build 0.2.0, retour de l'auteur, chantier Q5c ; dire l'étape (ticket #363)
 

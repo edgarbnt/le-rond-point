@@ -44,6 +44,7 @@ var _bumps := {}  ## ligne -> secondes depuis le dernier rebond
 var _strikes := {}  ## ligne -> secondes depuis qu'elle est faite
 var _finish_t := -1.0  ## depuis le tampon « FAIT » (-1 : pas finie)
 var _show := 0.0  ## 0 : rangée, 1 : là (fondu et glissement)
+var _here := false  ## elle veut être là (même si elle attend encore que la place se libère)
 var _paras := {}  ## texte -> TextParagraph (mis en cache)
 
 
@@ -122,6 +123,9 @@ func _process(delta: float) -> void:
 	var here := (wanted or (_finish_t >= 0.0 and _finish_t < FINISH)) and not rows.is_empty()
 	if _finish_t >= FINISH * 0.75:
 		here = false  # le tampon tombé, elle s'en va
+	_here = here
+	if here and _show <= 0.0 and not may_enter(reserved_right(), _note_rect()):
+		here = false  # une notification occupe encore sa place : elle attend qu'elle ait glissé de côté
 	_show = move_toward(_show, 1.0 if here else 0.0, delta / (ENTER if here else LEAVE))
 	visible = _show > 0.0
 	var k := UiMotion.ease_out(_show)
@@ -129,6 +133,22 @@ func _process(delta: float) -> void:
 	position = Vector2(LEFT - (1.0 - k) * 14.0, TOP)
 	if visible:
 		queue_redraw()
+
+
+## Le bord droit de la place qu'elle prend ou va prendre, à sa position finale (0 : elle ne veut pas être là).
+## Les notifications s'écartent de ce bord-là, avant même qu'elle commence d'entrer.
+func reserved_right() -> float:
+	return LEFT + size.x if (_here or _show > 0.0) and not rows.is_empty() else 0.0
+
+
+## Peut-elle commencer d'entrer ? Pas tant qu'une notification passe sur sa place (pur ; rect vide : aucune).
+static func may_enter(right: float, note: Rect2) -> bool:
+	return note.size.x <= 0.0 or note.position.x >= right + Notifications.SIDE_GAP - 0.5
+
+
+func _note_rect() -> Rect2:
+	var n := get_tree().get_first_node_in_group("notifications") as Notifications if is_inside_tree() else null
+	return n.screen_rect() if n != null and n.showing() else Rect2()
 
 
 func _para(text: String, font: Font, font_size: int, width: float) -> TextParagraph:

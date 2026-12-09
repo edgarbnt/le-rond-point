@@ -129,6 +129,7 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 		var post := InteractionAction.make("poste:" + what, str(st["texte"]), "interact", prio, "pop",
 			func() -> void: node.call("request", what))
 		post.anchor = _station_anchor(node, st) if not what.begins_with("descendre") else null  # (on est dedans : à côté de soi)
+		post.radius = float(st.get("taille", 0.0)) if post.anchor != null else 0.0
 		c.append(post)
 	if give_to >= 0 and QuestEngine.current() != null:
 		var doc_id := top.prop_id

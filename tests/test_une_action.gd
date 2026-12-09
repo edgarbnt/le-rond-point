@@ -180,3 +180,28 @@ func test_ce_qu_on_a_sous_les_pieds_compte_aussi() -> String:
 	roller.free()
 	cone.free()
 	return "" if _ids(f["actions"]).has("poste:monter:rouleau") else "on ne voit que : %s" % str(_ids(f["actions"]))
+
+
+## Debout contre la pelleteuse, un cône à ses pieds et déjà visé : l'engin se vise depuis son bord, il l'emporte
+## (essai du chapitre, PR #371 : bloqué 600 s à « creuser », la liste ne montrait que « Prendre le cône »).
+func test_un_engin_se_vise_depuis_son_bord() -> String:
+	var digger := _at(11.4, 1.0)
+	var cone := _at(11.6, 1.4)
+	var drive := _a("poste:monter:pelleteuse", "interact", 80)
+	drive.anchor = digger
+	drive.radius = 1.3
+	var c: Array[InteractionAction] = [drive, _a("prendre", "interact", 65, cone)]
+	var from := Vector3(11.5, 0, 1.0)
+	var f: Dictionary = InteractionsScript.focus(c, from + Vector3(0.3, 0, 0.5), cone, from)
+	var ok := _ids(f["actions"]).has("poste:monter:pelleteuse")
+	# Loin de l'engin (3 m de son bord), le cône devant soi reste la cible.
+	var from2 := Vector3(11.6, 0, 5.8)
+	cone.position = Vector3(11.6, 0, 5.3)
+	var f3: Dictionary = InteractionsScript.focus(c, Vector3(11.6, 0, 5.2), null, from2)
+	digger.free()
+	cone.free()
+	if not ok:
+		return "contre l'engin, on ne voit que : %s" % str(_ids(f["actions"]))
+	if not _ids(f3["actions"]).has("prendre"):
+		return "le cône juste devant soi, loin de l'engin, n'est plus visé : %s" % str(_ids(f3["actions"]))
+	return ""

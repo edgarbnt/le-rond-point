@@ -72,7 +72,9 @@ Dans les parties automatiques (captures, tests, parties scriptées), les cartes 
 `--cartes-etape` et le joueur virtuel, qui les lit 1,5 s puis les ferme comme un joueur. Le tuto débloque l'objectif
 après la secrétaire (étape « Votre mission » : le voile laisse voir la ligne). `MissionNote` (la ligne du moment) est
 supprimée ; `CatchUp` ne garde que le repère de 90 s ; « Moment vécu » passe par les notifications. Captures
-`49i-carte-etape` et `49j-ligne-objectif`.
+`49i-carte-etape` et `49j-ligne-objectif`. La ligne et les notifications (en haut au centre) ne se chevauchent
+jamais : la ligne réserve sa place finale (`reserved_right`), la notification glisse de côté vers elle, et la ligne
+n'entre qu'une fois la place libre (`may_enter`) ; si la ligne s'élargit sous une notification, celle-ci se pousse.
 
 ## 2. Une action à la fois
 
@@ -96,7 +98,8 @@ supprimée ; `CatchUp` ne garde que le repère de 90 s ; « Moment vécu » pass
 **Fait (ticket #364).** `Interactions.focus` (pur) choisit la cible avant `resolve` : les actions sont groupées par
 cible (leur `anchor`, sinon leur `target`) ; la cible est la plus proche du segment qui va du joueur à un point
 à 0,6 m devant lui (ce qu'on a sous les pieds, comme le véhicule où l'on est debout, compte autant que ce qui est devant), avancée
-d'un mètre par 100 de priorité, et celle d'avant est gardée tant qu'une autre n'est pas plus près de 30 cm. On garde
+d'un mètre par 100 de priorité ; une grande cible (un engin : `taille` dans le poste, `InteractionAction.radius`) se
+mesure depuis son bord, si bien qu'on vise l'engin contre lequel on se tient plutôt que le cône posé à ses pieds, et celle d'avant est gardée tant qu'une autre n'est pas plus près de 30 cm. On garde
 ses deux meilleures actions, plus les actions **sur soi** (sans cible ni ancre : ce qu'on porte, la feuille ouverte,
 se lever, descendre, lâcher une charge), qui ne font jamais concurrence aux cibles. Le chevron du marqueur suit la
 cible choisie. Chaque poste dit où poser sa pastille (`prompt_for` rend `ancre`, un nœud, ou `position`, un point) :

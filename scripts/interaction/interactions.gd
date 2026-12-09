@@ -94,10 +94,12 @@ static func focus(candidates: Array[InteractionAction], ahead: Vector3, previous
 	for k: int in groups:
 		var g: Dictionary = groups[k]
 		var top := 0
+		var radius := 0.0
 		for a: InteractionAction in g["actions"]:
 			top = maxi(top, a.priority)
+			radius = maxf(radius, a.radius)
 		var at := (g["noeud"] as Node3D).global_position
-		var score := flat_distance(at, ahead, from) - top * PRIORITY_METERS
+		var score := flat_distance(at, ahead, from) - radius - top * PRIORITY_METERS
 		if score < best_score:
 			best_score = score
 			best = k
@@ -120,7 +122,9 @@ static func focus(candidates: Array[InteractionAction], ahead: Vector3, previous
 ## Distance à plat de `at` au segment `from` → `ahead` (du joueur au point devant lui) ; au seul point `ahead` sans
 ## `from`. Une chose sous ses pieds (le véhicule où l'on est debout, son siège à l'origine) compte autant qu'une chose
 ## devant lui : la priorité les départage (essai du chapitre, PR #371 : « Prendre le cône » cachait « Conduire le
-## rouleau ») (pur).
+## rouleau »). Une grande cible (un engin, `InteractionAction.radius`) se mesure depuis son bord : la note devient
+## négative quand on est dessus, et elle l'emporte alors sur la petite chose posée à ses pieds, même retenue avant
+## (essai du chapitre, PR #371 : « Prendre le cône » cachait encore « Conduire la pelleteuse ») (pur).
 static func flat_distance(at: Vector3, ahead: Vector3, from := Vector3.INF) -> float:
 	var p := Vector2(at.x, at.z)
 	var b := Vector2(ahead.x, ahead.z)
