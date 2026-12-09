@@ -27,7 +27,7 @@ const SCREEN := "ecran"  ## ancre des actions de la feuille ouverte (sous la feu
 const MARGIN := 16.0  ## une pastille reste à cette distance du bord de l'écran
 const GAP := 6.0  ## entre deux pastilles d'une même pile
 const ABOVE := 0.62  ## (mètres) au-dessus du haut de la cible : au-dessus du chevron du marqueur (TargetMarker)
-const BESIDE := 0.5  ## (mètres) à côté du personnage, à droite à l'écran
+const OVER_HEAD := 0.45  ## (mètres) au-dessus de la tête du maire : l'action voulue qui porte sur soi (ticket #382)
 const FOLLOW := 18.0  ## vitesse à laquelle une pile rejoint sa place (pas de tremblement)
 const SLIDE := Vector2(0, 8)
 const BOTTOM := 20.0  ## la rangée de la feuille ouverte : à cette distance du bas de l'écran
@@ -92,13 +92,11 @@ static func known(gamepad := false) -> Array:
 	return out
 
 
-## Faut-il encore montrer cette action ? (Les actions sur ce qu'on porte : les deux premières fois ; grisée : toujours.)
+## Cette action a-t-elle sa pastille dans le monde ? Seule l'action voulue (Interactions.intent, ticket #382) et celles
+## de la feuille ouverte ; les autres sont dans la liste en bas à droite (ActionList), toujours : la liste est l'aide
+## permanente (avant, les gestes appris disparaissaient : ticket #364). Une ligne sans « voulue » (captures) : oui.
 static func wanted(r: Dictionary) -> bool:
-	var id := str(r.get("id", ""))
-	if not CARRY_IDS.has(id) or not bool(r.get("actif", true)):
-		return true
-	_load_uses()
-	return int(uses.get(id, 0)) < TUTO_TIMES
+	return bool(r.get("voulue", true)) or DOCUMENT_IDS.has(str(r.get("id", "")))
 
 
 ## L'ancre d'une ligne : la cible, le personnage pour ce qu'on porte, l'écran pour la feuille ouverte.
@@ -197,9 +195,8 @@ func _screen_point(anchor: Variant, screen: Vector2) -> Variant:
 		_tops[id] = TargetMarker.top_of(node)
 	var p := node.global_position
 	var world: Vector3
-	if node == player:  # à côté du personnage, à hauteur de la taille, à droite à l'écran
-		var right := cam.global_transform.basis.x
-		world = Vector3(p.x, p.y + Proportions.CHARACTER_HEIGHT * 0.5, p.z) + right * BESIDE
+	if node == player:  # au-dessus de la tête du maire (ticket #382 : l'action voulue porte sur soi)
+		world = Vector3(p.x, p.y + Proportions.CHARACTER_HEIGHT + OVER_HEAD, p.z)
 	else:
 		world = Vector3(p.x, float(_tops[id]) + ABOVE, p.z)
 	if cam.is_position_behind(world):
@@ -265,8 +262,6 @@ func _layout(delta: float) -> void:
 		var point: Vector2 = at
 		if anchor is String:
 			box = Rect2(point.x - w / 2.0, point.y - h, w, h)
-		elif anchor == player:
-			box = Rect2(point.x, point.y - h / 2.0, w, h)
 		else:
 			box = Rect2(point.x - w / 2.0, point.y - h, w, h)
 		var area := Rect2(Vector2(MARGIN, MARGIN), screen - Vector2(MARGIN, MARGIN) * 2.0)

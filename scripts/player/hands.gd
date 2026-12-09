@@ -41,7 +41,13 @@ var _rows: Array[Dictionary] = []
 var _front := -1  ## l'habitant regardé (hystérésis)
 var focused: Node3D = null  ## la cible dont on montre les actions (une seule à la fois, ticket #364)
 var _station_anchors := {}  ## clé (poste et action, boîte aux lettres) -> point d'ancrage (Node3D) d'une pastille
-const FOCUS_AHEAD := 0.6  ## (mètres) la cible choisie est la plus proche de ce point, devant le joueur
+var _wanted_key := ""  ## l'action voulue de l'image d'avant (hystérésis, ticket #382)
+var _mission: Array[Vector3] = []
+var _mission_at := -100000
+var _last_done := ""  ## la dernière action faite, et quand (la suite logique)
+var _last_done_at := 0
+const SUITE_TIME := 8.0  ## (s) la suite logique d'une action reste voulue ce temps-là
+const SUITES := {"prendre": "lire"}  ## ce qu'on fait d'habitude juste après
 
 
 func _init() -> void:
@@ -197,24 +203,58 @@ func _game_actions() -> Array[InteractionAction]:
 	return c
 
 
-func _publish(candidates: Array[InteractionAction], marked: Node3D, _marked_name: String) -> void:
-	# une seule cible à la fois, deux actions au plus pour elle (ticket #364, docs/systemes/17-clarte.md)
-	var ahead := player.global_position + player.forward() * FOCUS_AHEAD if player != null else Vector3.ZERO
+func _publish(candidates: Array[InteractionAction], _marked: Node3D, _marked_name: String) -> void:
+	# l'action voulue dans le monde, les autres en bas à droite (ticket #382, docs/systemes/18-le-jeu-qui-comprend.md)
 	if focused != null and not is_instance_valid(focused):
 		focused = null  # (la cible a disparu : un document glissé, une feuille froissée, un habitant parti)
-	var f := Interactions.focus(candidates, ahead, focused, player.global_position if player != null else Vector3.INF)
+	var ctx := {"from": player.global_position if player != null else Vector3.ZERO,
+		"forward": player.forward() if player != null else Vector3.FORWARD, "mission": _mission_points(),
+		"suite": _suite()}
+	var f := Interactions.intent(candidates, ctx, _wanted_key)
+	var order: Array[InteractionAction] = []
+	order.assign(f["ordre"])
+	var wanted: InteractionAction = f["voulue"]
+	_wanted_key = str(f["cle"])
 	focused = f["cible"]
-	var kept: Array[InteractionAction] = []
-	kept.assign(f["actions"])
-	if focused != null:
-		marked = focused  # le chevron va là où sont les pastilles
-	actions = Interactions.resolve(kept)
-	var rows := Interactions.to_rows(actions)
+	# (le chevron : la cible de la pastille, sinon celle de la première ligne ; aucun sinon)
+	var shown := Interactions.arrange(order, wanted)
+	actions.assign(shown["actions"])
+	wanted = shown["voulue"]
+	var rows := Interactions.to_rows(actions, wanted)
 	if rows != _rows:
 		_rows = rows
 		Interface.set_actions(rows, player)
 	if marker != null:  # (le nom est sur la pastille : le marqueur ne garde que son chevron, ticket #335)
-		marker.show_target(marked if not actions.is_empty() else null, "")
+		marker.show_target(focused if not actions.is_empty() else null, "")
+
+
+## Les points de la mission et des quêtes en cours (QuestEngine.targets, SideQuests.targets) : ce qu'on y fait est
+## « voulu ». Relus deux fois par seconde.
+func _mission_points() -> Array[Vector3]:
+	var now := Time.get_ticks_msec()
+	if now - _mission_at < 500:
+		return _mission
+	_mission_at = now
+	_mission = []
+	var q := QuestEngine.current()
+	if q != null and not q.quest.is_empty() and not q.is_finished():
+		for o: Dictionary in q.current_step().get("objectifs", []):
+			var id := str(o.get("id", ""))
+			if not q.done.has(id) and q.targets.has(id):
+				for at: Vector3 in q.targets[id]:
+					_mission.append(at)
+	for spot: Dictionary in MapPoints.side_spots():
+		_mission.append(spot["monde"])
+	return _mission
+
+
+## L'action attendue après celle qu'on vient de faire (la suite logique) : une feuille qu'on vient de prendre, on la
+## lit ; un tampon en main, on tamponne.
+func _suite() -> String:
+	if _last_done != "" and Time.get_ticks_msec() - _last_done_at < SUITE_TIME * 1000.0 and SUITES.has(_last_done):
+		return str(SUITES[_last_done])
+	var props := Props.current()
+	return "tamponner" if props != null and player != null and _holds_stamp(props) else ""
 
 
 ## L'objet à prendre, avec hystérésis : on garde la cible tant qu'une autre n'est pas nettement plus proche.
@@ -271,7 +311,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	var a := Interactions.for_event(actions, event)
 	if a != null and a.run.is_valid():
 		Log.info("actions", "%s (joueur %d)" % [a.describe(), player.peer_id])
-		KeyPills.note_use(a.id)  # le tuto des pastilles : ce qu'on porte, les deux premières fois (ticket #335)
+		KeyPills.note_use(a.id)  # ce que le joueur sait faire (le dos de l'ordre de mission, ticket #364)
+		_last_done = a.id  # la suite logique (ticket #382)
+		_last_done_at = Time.get_ticks_msec()
 		a.run.call()
 		get_viewport().set_input_as_handled()
 
