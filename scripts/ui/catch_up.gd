@@ -39,14 +39,14 @@ func _process(_delta: float) -> void:
 ## Le repère de 90 s : l'épingle (sa flèche au bord de l'écran, sa ligne au sol) sur la cible la plus proche.
 func _watch_beacon() -> void:
 	var quests := QuestEngine.current()
-	var pin := WorldPin.current()
+	var pin := Destination.current()
 	if quests == null or pin == null:
 		return
 	var b: Vector3 = quests.beacon
 	if b == _beacon:
 		return
 	if b != Vector3.INF:
-		pin.pin(b, current_line(), true)
+		pin.pin(b, current_line(), Destination.MISSION)
 	elif _beacon != Vector3.INF and pin.target.distance_to(Vector3(_beacon.x, 0, _beacon.z)) < 0.3:
 		pin.clear()  # un progrès : le repère s'efface (s'il est encore le nôtre, pas une épingle de la carte)
 	_beacon = b
