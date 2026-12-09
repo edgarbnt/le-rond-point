@@ -60,7 +60,10 @@ def alleger(objs):
 
 ## Les figurants sans personnalité (décision de l'auteur du 07/12/2026) : tirés au hasard dans un type de la fabrique,
 ## graine fixe (la même tête d'une partie à l'autre). habitant -> (type, graine)
-FIGURANTS = {"conseiller_a": ("promeneur_chien", 3), "conseiller_b": ("retraitee_cabas", 2)}
+FIGURANTS = {"conseiller_a": ("promeneur_chien", 3), "conseiller_b": ("retraitee_cabas", 2),
+             # les automobilistes qui passent (ticket #369) : au volant des voitures de la cinématique et du carrefour
+             "automobiliste_1": ("promeneur_chien", 5), "automobiliste_2": ("retraitee_cabas", 5),
+             "automobiliste_3": ("promeneur_chien", 8), "automobiliste_4": ("retraitee_cabas", 7)}
 
 
 def apparences():

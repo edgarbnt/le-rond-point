@@ -41,6 +41,7 @@ var _tween: Tween
 func _init() -> void:
 	name = "Notifications"
 	layer = 12  # au-dessus de l'interface et du tuto ; sous le carnet et l'écran de dialogue
+	process_priority = 100  # après l'interface : elle voit la ligne d'objectif et la fiche de cette image-ci
 	_tag = Control.new()
 	_tag.name = "Notification"
 	_tag.anchor_left = 0.5
@@ -121,11 +122,13 @@ func _avoid_strip(delta: float, snap := false) -> void:
 	var below := not fits_beside(screen, _tag.size.x, maxf(reserved, drawn), limit)
 	var top := strip.get_global_rect().end.y + SIDE_GAP if below and strip != null else TOP
 	if not is_equal_approx(top, _top):
-		if snap or not _tag.visible:
-			_top = top
-		elif current != "" and not is_inf(_left):  # la place change sous elle : elle sort, et revient à la bonne place
-			queue.push_front({"text": current, "seconds": maxf(_left, RETURN_TIME)})
-			_leave()
+		# la place change sous elle (la fiche cartonnée arrive à droite, la ligne d'objectif s'élargit) : elle passe
+		# tout de suite à la bonne place, dans la même image. Elle sortait puis revenait, et pendant sa sortie elle
+		# restait sur la ligne d'objectif (essai du chapitre, PR #379 : 15 px sur la ligne, la fiche venant d'arriver).
+		_top = top
+		snap = true
+		if _tween == null or not _tween.is_running():
+			_set_top(_top, _tag.size.y)
 	if _top > TOP:  # sous la ligne : rien à éviter à gauche
 		reserved = 0.0
 		drawn = 0.0

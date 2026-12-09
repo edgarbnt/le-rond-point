@@ -232,3 +232,31 @@ func test_everyone_voted() -> String:
 	if DirectorScript.everyone_voted([], []):
 		return "personne : on ne passe pas"
 	return ""
+
+
+## Dans la cinématique, la bouche de qui parle suit les syllabes de sa réplique (#369) ; elle se tait ensuite.
+func test_la_bouche_suit_la_replique() -> String:
+	var s := _player(SMALL)
+	var p: Node3D = s["player"]
+	p.play(s["amb"])
+	await tree.process_frame  # (le modèle de la fabrique se pose à l'image suivante)
+	var maire := Lips.model_of(p.cast.actor("maire"))
+	var opened := 0
+	var closed_during := 0
+	var msg := ""
+	while p.t < 30.0 and not p.done:
+		p.advance(1.0 / 30.0)
+		if maire == null or maire.rig == null:
+			msg = "le maire de la cinématique a son modèle de la fabrique"
+			break
+		if p.subtitles.text != "":
+			if maire.rig.mouth_open:
+				opened += 1
+			else:
+				closed_during += 1
+	if msg == "" and (opened < 3 or closed_during < 3):
+		msg = "pendant la réplique, la bouche s'ouvre et se ferme (%d / %d)" % [opened, closed_during]
+	elif msg == "" and maire.rig.mouth_open:
+		msg = "après la réplique, la bouche est fermée"
+	await _free(s)
+	return msg

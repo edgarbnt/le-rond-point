@@ -3,6 +3,24 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 09/12/2026 · Les petits défauts du build 0.2.0 (ticket #369)
+
+- **Le vélo** : chaque véhicule déclare sa `selle` dans `Vehicles.DEFS` ; la pastille « Monter » se pose au-dessus
+  (un `Marker3D` « Selle », que `TargetMarker.top_of` prend pour le haut) et la portée se mesure depuis elle
+  (`Vehicles.seat_at`). Test : un rayon tombé sur l'accroche touche bien la selle du modèle.
+- **Les automobilistes** : quatre figurants tirés par la fabrique (`automobiliste_1` à `_4`, FIGURANTS de
+  `tools/kit/personnages_jeu.py`) conduisent les voitures de la cinématique et du carrefour (`VehicleStyle.car_driver`).
+- **La bouche qui parle** (`Lips`, nouveau) : elle n'existait nulle part. Une case par syllabe (groupe de voyelles) ou
+  par pause (ponctuation), 5,5 syllabes par seconde ; ouverte, le modèle montre la peau « bouche ouverte » (celle du
+  visage étonné en attendant une peau « parle » de la fabrique), les yeux et sourcils gardent l'expression. En
+  conversation (chaque bulle lance la réplique) et en cinématique (au temps de la cinématique : captures stables).
+- **La notification change de place dans la même image** : quand la fiche cartonnée arrive à droite et qu'une large
+  notification n'a plus la place à côté de la ligne d'objectif, elle passe tout de suite sous la ligne (elle sortait
+  puis revenait, et restait 15 px sur la ligne pendant sa sortie : essai « distrait » de cette PR). Elle se place
+  après l'interface (`process_priority`). Test d'intégration avec une vraie notification.
+- Capture `61b-velo-selle`. En passant : la capture 31 (téléobjectif) ne montre plus qu'un feuillage, avant comme
+  après (ticket à part).
+
 ## 09/12/2026 · L'essai « distrait » mesure le rattrapage (ticket #373)
 
 - Le joueur virtuel distrait échouait une fois sur deux à quelques secondes du seuil de 120 s sans progrès : le seuil
