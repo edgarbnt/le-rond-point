@@ -119,7 +119,8 @@ func refresh() -> void:
 	queue_redraw()
 
 
-## Les habitants que ce joueur a rencontrés (ils ont une relation avec lui) : [{nom, metier, humeur, projet}] ;
+## Les habitants que ce joueur a rencontrés (ils ont une relation avec lui) : [{nom, metier, humeur, projet, souci}] ;
+## « souci » : ce qui le ferait changer d'avis, tant qu'il n'est pas pour (ticket #383) ;
 ## « projet » : leur avis sur le rond-point pendant la quête (« pour », « hesite », « contre » ; "" sinon, ticket #172).
 static func known_residents(peer: int) -> Array:
 	var rel := Relations.current()
@@ -133,7 +134,7 @@ static func known_residents(peer: int) -> Array:
 			var r := rel.get_relation(str(h["id"]), place)
 			var stance := rel.stance(str(h["id"])) if Relations.project_in_progress() else ""
 			out.append({"nom": h["nom"], "metier": h.get("metier", ""), "humeur": Relations.mood(r["sympathie"]),
-				"projet": stance})
+				"projet": stance, "souci": str(h.get("souci", "")) if stance != "" and stance != "pour" else ""})
 	return out
 
 
@@ -245,6 +246,8 @@ func _draw_residents(at: Vector2) -> void:
 		if str(r.get("projet", "")) != "":
 			line += " · " + str(STANCES.get(r["projet"], ""))
 		y += _text(Fonts.hand(), Vector2(at.x + 10, y), line, PAGE.x - 54, 17, color)
+		if str(r.get("souci", "")) != "":  # ce qui le ferait changer d'avis (ticket #383)
+			y += _text(Fonts.hand(), Vector2(at.x + 10, y), "» " + str(r["souci"]), PAGE.x - 54, 16, INK)
 		y += 6.0
 
 

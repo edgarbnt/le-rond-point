@@ -96,6 +96,9 @@
       "sympathie": 2,
       "confiance": -1
     },
+    "argumente": {
+      "confiance": 2
+    },
     "franchise": {
       "sympathie": -1,
       "confiance": 5

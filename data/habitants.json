@@ -1,8 +1,12 @@
 {
-  "_description": "Les habitants de Bourg-les-Dossiers (ticket #123, fiche 12) : qui ils sont, à quoi ils ressemblent, où ils sont, et leurs relations entre eux. pnj : identifiant du PNJ dans le village (Village.npcs, data/conseillers.json, data/dialogues.json). metier et traits : d'après les fiches 01 et 02. aime / deteste : ce qui fera bouger leur relation avec les joueurs (moteur de relations, #124). apparence : corps, cheveux, pantalon (couleurs), coiffure (PersonModel.HAIR_STYLES), lunettes, expression, casque, gilet. nuit (ticket #199) : le soir, à « part », l'habitant rentre chez lui (« maison » [x, z], par les points « par ») et disparaît ; il revient à « revient » ; avec « cafe », il passe d'abord la soirée au café jusqu'à « cafe_jusqu_a » (heure après minuit). lieu : position [x, z] et angle (radians) au début de la journée. parle : réplique de leur zone de parole (data/dialogues.json) et rayon. relations : avec les autres habitants (réciproques) ; amis, famille, voisins, rivaux, collegues. emploi_du_temps (ticket #129) : [{de (heure), lieu [x, z], angle, par (points de passage)}] : où l'habitant va dans la journée ; week_end : le samedi et le dimanche (scripts/world/schedules.gd). occupations (ticket #298) : [{de (heure), faire (activité de data/occupations.json)}] : ce qu'il fait de ses mains quand il ne marche pas (après minuit : heure + 24) ; occupations_week_end : le samedi et le dimanche.",
+  "_description": "Les habitants de Bourg-les-Dossiers (ticket #123, fiche 12) : qui ils sont, à quoi ils ressemblent, où ils sont, et leurs relations entre eux. pnj : identifiant du PNJ dans le village (Village.npcs, data/conseillers.json, data/dialogues.json). metier et traits : d'après les fiches 01 et 02. aime / deteste : ce qui fera bouger leur relation avec les joueurs (moteur de relations, #124). apparence : corps, cheveux, pantalon (couleurs), coiffure (PersonModel.HAIR_STYLES), lunettes, expression, casque, gilet. nuit (ticket #199) : le soir, à « part », l'habitant rentre chez lui (« maison » [x, z], par les points « par ») et disparaît ; il revient à « revient » ; avec « cafe », il passe d'abord la soirée au café jusqu'à « cafe_jusqu_a » (heure après minuit). lieu : position [x, z] et angle (radians) au début de la journée. parle : réplique de leur zone de parole (data/dialogues.json) et rayon. relations : avec les autres habitants (réciproques) ; amis, famille, voisins, rivaux, collegues. emploi_du_temps (ticket #129) : [{de (heure), lieu [x, z], angle, par (points de passage)}] : où l'habitant va dans la journée ; week_end : le samedi et le dimanche (scripts/world/schedules.gd). occupations (ticket #298) : [{de (heure), faire (activité de data/occupations.json)}] : ce qu'il fait de ses mains quand il ne marche pas (après minuit : heure + 24) ; occupations_week_end : le samedi et le dimanche. souci (ticket #383) : ce qui le ferait changer d'avis sur le rond-point (sa fiche, le carnet) ; souci_dit : comment il le dit ; argument : l'argument (data/conversations/commun.json, sujet commun_convaincre) qui le convainc (\"\" : aucun, seul un service le fera) ; convaincu_dit : ce qu'il dit quand on l'a convaincu.",
   "habitants": [
     {
       "id": "brigitte",
+      "souci": "les plaintes pour accrochages au carrefour remplissent déjà trois classeurs",
+      "souci_dit": "Trois classeurs de plaintes, monsieur le maire. Trois. Pour un carrefour.",
+      "argument": "securite",
+      "convaincu_dit": "Moins d'accrochages, moins de plaintes, moins de classeurs… Vous savez parler à une secrétaire. Je suis pour.",
       "nom": "Brigitte Fourneau",
       "pnj": "secretaire",
       "metier": "secrétaire générale de mairie (quand personne ne joue le rôle)",
@@ -16,6 +20,10 @@
     },
     {
       "id": "calculo",
+      "souci": "il veut que les chiffres tombent juste",
+      "souci_dit": "Mon estimation tient, mais à affiner : le carrefour actuel coûte combien, au juste ?",
+      "argument": "economie",
+      "convaincu_dit": "Dix ans de tôle froissée… Je refais le calcul : à trois décimales près, c'est rentable. Je suis pour.",
       "nom": "Thibault Calculo",
       "demarche": "raide",
       "pnj": "calculo",
@@ -31,6 +39,10 @@
     },
     {
       "id": "gerard",
+      "souci": "il ne votera pas pour quelque chose qui coûte plus cher que la salle des fêtes de 1987",
+      "souci_dit": "Un rond-point ? Ça coûte combien, votre affaire ? Plus que la salle des fêtes de 1987 ?",
+      "argument": "economie",
+      "convaincu_dit": "Moins cher que les accidents… Bon. Présenté comme ça, même la salle des fêtes n'aurait pas tenu. Je suis pour.",
       "nom": "Gérard Pinçon",
       "demarche": "traine",
       "pnj": "conseil_0",
@@ -46,6 +58,10 @@
     },
     {
       "id": "monique",
+      "souci": "elle rêve d'une fontaine au centre du giratoire (et elle a perdu son chat)",
+      "souci_dit": "Un rond-point… Et au milieu, vous mettrez quoi ? Du gazon ? Ce serait d'un triste.",
+      "argument": "fete",
+      "convaincu_dit": "Une fontaine ! Au centre ! Je le savais, que vous étiez quelqu'un de bien. Je suis pour !",
       "nom": "Monique Clocher",
       "demarche": "trottine",
       "pnj": "conseil_1",
@@ -61,6 +77,10 @@
     },
     {
       "id": "nadia",
+      "souci": "elle perd vingt minutes chaque matin au STOP du carrefour",
+      "souci_dit": "Vingt minutes. Chaque matin. Au STOP. J'ai chronométré, j'ai un tableur.",
+      "argument": "temps",
+      "convaincu_dit": "Vingt minutes de gagnées… Je mets à jour le tableur. Ligne « rond-point » : pour.",
       "nom": "Nadia Fibre",
       "pnj": "conseil_2",
       "metier": "informaticienne",
@@ -74,6 +94,10 @@
     },
     {
       "id": "conseiller_a",
+      "souci": "il suit la majorité, mais il voudrait que personne ne se fasse renverser",
+      "souci_dit": "Moi, je suis ce que dit la majorité. Mais les enfants de l'école traversent là, quand même.",
+      "argument": "securite",
+      "convaincu_dit": "Les enfants en sécurité… Alors là, majorité ou pas, je suis pour.",
       "nom": "Un conseiller sans lubie",
       "pnj": "conseil_3",
       "metier": "conseiller municipal",
@@ -87,6 +111,9 @@
     },
     {
       "id": "jean_pierre",
+      "souci": "pour lui, c'était mieux avant ; aucun argument ne le fera changer d'avis, peut-être un service",
+      "souci_dit": "Un rond-point, c'est une mode. Comme les pattes d'eph'. Ça passera.",
+      "argument": "",
       "avis_projet": {"base": "contre", "pour_si": 75},
       "nom": "Jean-Pierre Opposant",
       "demarche": "bombe",
@@ -107,6 +134,10 @@
     },
     {
       "id": "sylvie",
+      "souci": "ses tracteurs doivent pouvoir tourner sans manœuvrer",
+      "souci_dit": "Et mes tracteurs, ils tournent comment, dans votre machin ? En trois fois ?",
+      "argument": "passage",
+      "convaincu_dit": "Un tracteur qui tourne sans manœuvrer… Ça, je veux le voir. Mais je suis pour.",
       "nom": "Sylvie Lavande",
       "pnj": "sylvie",
       "metier": "agricultrice",
@@ -125,6 +156,10 @@
     },
     {
       "id": "kevin",
+      "souci": "il veut qu'on tienne parole (et rêve d'une piste de skate)",
+      "souci_dit": "Encore un projet de vieux. Ça va changer quoi, pour nous ?",
+      "argument": "fete",
+      "convaincu_dit": "Au centre, on pourra faire un truc pour les jeunes ? Bon. Je suis pour. Mais je retiens.",
       "nom": "Kévin Dumoulin",
       "demarche": "sautille",
       "pnj": "kevin",
@@ -145,6 +180,10 @@
     },
     {
       "id": "bernard",
+      "souci": "il a peur pour son commerce pendant les travaux",
+      "souci_dit": "Pendant vos travaux, mes clients, ils passent par où ? Par le champ ?",
+      "argument": "commerce",
+      "convaincu_dit": "Une déviation bien signalée qui passe devant l'atelier… Vous avez réponse à tout. Je suis pour.",
       "nom": "Bernard Maillet",
       "pnj": "bernard",
       "metier": "artisan",
@@ -168,6 +207,10 @@
     },
     {
       "id": "conseiller_b",
+      "souci": "elle suit la majorité, mais elle en a assez des klaxons sous ses fenêtres",
+      "souci_dit": "Moi, je vote avec la majorité. Mais ces klaxons, toute la journée…",
+      "argument": "calme",
+      "convaincu_dit": "Plus de klaxons ? Alors la majorité, c'est moi qui la fais. Je suis pour.",
       "nom": "Une conseillère sans lubie",
       "pnj": "conseillere_b",
       "metier": "conseillère municipale",
@@ -181,6 +224,10 @@
     },
     {
       "id": "dubeton",
+      "souci": "il veut un beau chantier, bien fait, avec des engins",
+      "souci_dit": "Un rond-point, c'est du travail sérieux. Il faudra des engins qui passent, hein.",
+      "argument": "passage",
+      "convaincu_dit": "Un anneau où même un semi tourne : c'est un chantier comme je les aime. Je suis pour.",
       "nom": "M. Dubéton",
       "demarche": "roule",
       "pnj": "entrepreneur",

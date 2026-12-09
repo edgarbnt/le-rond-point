@@ -107,6 +107,16 @@ touche physique « M » du QWERTY est la virgule, et la carte attendait la virgu
   `soutien` compte `acquired`, plus ceux qui sont pour de caractère (M. Calculo).
 - Un signal `supporter_changed(id, gained)` : la notification, le son et l'expression du visage.
 
+**Fait (ticket #383).** Le souci et l'argument de chaque habitant sont dans `data/habitants.json` (`souci`, `souci_dit`,
+`argument`, `convaincu_dit` ; Jean-Pierre n'a pas d'argument : seul un service le convainc). Le sujet commun
+`commun_convaincre` (« Le projet ») dit le souci et propose trois arguments (`Conversations.argument_choices` : le bon
+et deux autres, toujours les mêmes pour un habitant), plus « Qu'est-ce qui vous ferait changer d'avis ? » ; un
+argument a le ton `argumente` (un peu de confiance, pas de sympathie perdue). `Relations.acquired` (synchronisé,
+enregistré : « partisans ») ; `stance()` le lit d'abord, donc la condition `soutien` le compte. L'annonce
+(`Relations.announcement`) passe sur chaque ordinateur par une notification et le son « moment ». Le carnet (« » son
+souci ») et la fiche de la carte (« Son souci ») le disent tant que l'habitant n'est pas pour. Tests :
+`tests/test_convaincre.gd`.
+
 ## 4. Une demande à la fois
 
 ### Ce que voit le joueur
