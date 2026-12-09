@@ -372,6 +372,21 @@ static func bubbles(viewport: Viewport) -> Array[Rect2]:
 	return out
 
 
+## Comme `others`, sans les bulles ni ce qui cède aux bulles (les pastilles) : ce dont s'écarte un élément fixe (la
+## liste des actions en bas à droite, ticket #382 ; les bulles et les pastilles s'écartent de lui, pas l'inverse).
+static func fixed_others(viewport: Viewport, own: Node) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var prefix := ""
+	var layer := own.get_parent() as CanvasLayer
+	if layer != null:
+		prefix = "%s/%s" % [layer.name, layer.get_path_to(own)]
+	for e: Dictionary in collect(viewport, -1.0):
+		if (prefix != "" and str(e["nom"]).begins_with(prefix)) or str(e["type"]) == BUBBLE or e.get("cede", false):
+			continue
+		out.append(bounds(e["coins"]))
+	return out
+
+
 ## Tout ce qui est visible à l'écran sauf `own` et ce qu'il contient : ce dont s'écarte un élément qui cède la place
 ## (les pastilles de touche, ticket #335). Rectangles droits, coordonnées d'interface.
 static func others(viewport: Viewport, own: Node) -> Array[Rect2]:

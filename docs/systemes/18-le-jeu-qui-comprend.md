@@ -61,6 +61,16 @@ pas de pastille.
   (UiAudit : jamais sous la ligne d'objectif, les notifications ni la carte d'un geste).
 - `KeyPills.uses` (les gestes appris) ne cache plus rien : la liste est l'aide permanente.
 
+**Fait (ticket #382).** `Interactions.intent_score` : mission +3 (chaque point de mission désigne la cible la plus
+proche de lui, à moins de 1,8 m : deux habitants côte à côte, seul celui du point compte), regard +2 (plein à 0,9 m du
+bord de la cible, nul à 1,4 m, à moins de 60° du regard : pas de bascule nette, donc pas de clignotement), suite
+logique +2 (prendre une feuille : la lire, pendant 8 s ; un tampon en main : tamponner ; assis, au volant, en visée :
+en sortir), proximité +0,5 au plus, priorité / 100 ; seuil 2. `Interactions.arrange` : les touches se donnent encore
+par priorité (descendre du rouleau garde E même quand le cône à ses pieds est voulu ; le cône passe sur T), puis la
+voulue et les quatre suivantes dans l'ordre d'intention, rangées par touche. `ActionList` (bas à droite) reprend la
+capsule d'encre des pastilles, en petit ; les bulles et les pastilles s'écartent d'elle, elle ne remonte qu'au-dessus
+des éléments fixes (la carte d'un geste). Tests : `tests/test_action_voulue.gd` ; captures 49k et 49l.
+
 ## 2. Les touches par leur lettre
 
 Les déplacements sont des **positions** (ZQSD en AZERTY = WASD en QWERTY : touches physiques). Mais une touche

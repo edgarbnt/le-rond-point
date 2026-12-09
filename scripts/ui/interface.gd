@@ -17,7 +17,8 @@ var ellipse_card: EllipseCard
 var report_view: ReportView  ## le bilan de fin de chapitre (ticket #292)
 var secret_post_it: SecretPostIt
 var destination: Destination
-var key_pills: KeyPills  ## les pastilles de touche, dans le monde (ticket #335 ; avant : la liste en bas à droite)
+var key_pills: KeyPills  ## l'action voulue, une pastille dans le monde (tickets #335, #382)
+var action_list: ActionList  ## les petites actions, en bas à droite (ticket #382)
 var document_view: DocumentView
 var mission_order: MissionOrder  ## l'ordre de mission, touche A maintenue (ticket #334)
 var step_card: StepCard  ## la carte d'étape, à fermer soi-même (ticket #363, docs/systemes/17-clarte.md)
@@ -45,14 +46,16 @@ var _shown := {}  ## id -> affiché (pour n'animer qu'au changement)
 var _seen_state := {}  ## dernières valeurs vues (journée, budget, popularité)
 
 
-## Les actions possibles (sur l'interface de cet ordinateur), en pastilles de touche : voir Interactions.to_rows.
-## `player` : le personnage du joueur local (les actions sur ce qu'on porte se posent à côté de lui).
+## Les actions possibles (sur l'interface de cet ordinateur) : l'action voulue en pastille dans le monde, les autres en
+## bas à droite (ticket #382) ; voir Interactions.to_rows.
+## `player` : le personnage du joueur local (l'action voulue qui porte sur soi se pose au-dessus de sa tête).
 static func set_actions(rows: Array, player: Node3D = null) -> void:
 	var ui := _current()
 	if ui != null:
 		if player != null:
 			ui.key_pills.player = player
-		ui.key_pills.set_rows(rows)
+		ui.key_pills.set_rows(rows)  # (elle ne garde que l'action voulue et celles de la feuille ouverte)
+		ui.action_list.set_rows(rows)  # (elle garde les autres)
 
 
 ## Une seule action affichée (captures : --action=…).
@@ -129,6 +132,8 @@ func _init() -> void:
 	add_child(post_it)
 	gauge_card = GaugeCard.new()
 	add_child(gauge_card)
+	action_list = ActionList.new()
+	add_child(action_list)
 	key_pills = KeyPills.new()
 	add_child(key_pills)
 	add_child(CatchUp.new())  # le repère de 90 s (ticket #336)

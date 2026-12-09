@@ -11,7 +11,8 @@ const TEXT := Color("fbf6ea")
 const OFF := 0.55  ## une action impossible : plus pâle
 const MAX_WIDTH := 0.4  ## une pastille ne dépasse pas ce morceau de la largeur de l'écran (le texte s'abrège : « … »)
 
-var pills: KeyPills
+var pills: Control  ## KeyPills, ou ActionList (la liste en bas à droite, ticket #382) : son appareil (manette ou clavier)
+var yields := true  ## elle s'écarte des bulles (une pastille dans le monde) ; non : les bulles s'écartent d'elle (la liste)
 var data := {}
 var stack_key: Variant = ""
 var main := true
@@ -22,11 +23,17 @@ var font_size := 20
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_meta(UiAudit.META_YIELDS, true)  # elle s'écarte des bulles (et non l'inverse)
+
+
+func _enter_tree() -> void:
+	if yields:
+		set_meta(UiAudit.META_YIELDS, true)  # elle s'écarte des bulles (et non l'inverse)
+	elif has_meta(UiAudit.META_YIELDS):
+		remove_meta(UiAudit.META_YIELDS)
 
 
 func refresh() -> void:
-	key_text = KeyPills.key_name(str(data.get("touche", "interact")), pills != null and pills.using_gamepad)
+	key_text = KeyPills.key_name(str(data.get("touche", "interact")), pills != null and bool(pills.get("using_gamepad")))
 	text = str(data.get("texte", ""))
 	if data.get("maintenir", false):
 		text += " (maintenir)"

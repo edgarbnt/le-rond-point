@@ -123,45 +123,41 @@ func test_plusieurs_actions_s_empilent() -> String:
 	return ""
 
 
-## Ce qu'on porte : la pastille « Poser » à côté du personnage, les deux premières fois seulement ; une cible proche et
-## le personnage ne mettent jamais deux piles l'une sur l'autre.
-func test_ce_qu_on_porte_les_deux_premieres_fois() -> String:
+## Ce qu'on porte (ticket #382) : l'action voulue sur une cible a sa pastille, « Poser » va dans la liste en bas à
+## droite et y reste, même apprise ; la pastille et la liste ne se chevauchent jamais.
+func test_ce_qu_on_porte_va_dans_la_liste() -> String:
 	var s := _scene()
 	var pills: KeyPills = s["pills"]
+	var list: ActionList = (s["ui"] as Interface).action_list
 	var npc: Node3D = s["npc"]
-	npc.position = Vector3(0.6, 0, -0.6)  # tout près : les deux piles se disputent la place
-	var rows := [{"id": "poser", "texte": "Poser", "touche": "drop", "prio": 20},
-		{"id": "donner", "texte": "Donner le projet à Gérard", "touche": "interact", "prio": 70, "ancre": npc}]
+	npc.position = Vector3(0.6, 0, -0.6)
+	var rows := [{"id": "poser", "texte": "Poser", "touche": "drop", "prio": 20, "voulue": false},
+		{"id": "donner", "texte": "Donner le projet à Gérard", "touche": "interact", "prio": 70, "ancre": npc,
+			"voulue": true}]
 	UI.set_actions(rows, s["player"])
+	KeyPills.note_use("poser")
+	KeyPills.note_use("poser")
 	await _settle()
-	var first := _rect_of(pills, "poser")
 	var give := _rect_of(pills, "donner")
-	KeyPills.note_use("poser")
-	await _settle()
-	var after_one := _rect_of(pills, "poser")
-	KeyPills.note_use("poser")
-	await _settle()
-	var after_two := _rect_of(pills, "poser")
-	var still := _rect_of(pills, "donner")
+	var in_pills := _rect_of(pills, "poser")
+	var listed := list.shown()
 	_free(s)
-	if first.size == Vector2.ZERO or give.size == Vector2.ZERO:
-		return "« Poser » et « Donner » d'abord affichées"
-	if first.grow(-1.0).intersects(give):
-		return "la pile du personnage %s chevauche celle de la cible %s" % [first, give]
-	if after_one.size == Vector2.ZERO:
-		return "après une fois, « Poser » est encore montrée"
-	if after_two.size != Vector2.ZERO:
-		return "après deux fois, « Poser » ne se montre plus"
-	return "" if still.size != Vector2.ZERO else "« Donner » (une cible) reste"
+	KeyPills.uses = {}
+	if give.size == Vector2.ZERO or in_pills.size != Vector2.ZERO:
+		return "une seule pastille dans le monde, « Donner » : %s / %s" % [give, in_pills]
+	if listed.size() != 1 or str(listed[0]["id"]) != "poser":
+		return "« Poser » est dans la liste, même appris : %s" % str(listed)
+	return "" if not (listed[0]["rect"] as Rect2).intersects(give) else "la liste chevauche la pastille"
 
 
-## Une action impossible reste toujours, même portée (elle dit pourquoi).
+## Une action impossible garde sa raison, dans la liste ; seules la voulue et la feuille ouverte ont une pastille.
 func test_une_action_impossible_reste() -> String:
 	KeyPills.uses = {"poser": 5}
-	var ok := KeyPills.wanted({"id": "poser", "actif": false, "raison": "pas ici"})
-	var hidden := not KeyPills.wanted({"id": "poser", "actif": true})
+	var off := {"id": "poser", "actif": false, "raison": "pas ici", "voulue": false}
+	var ok := ActionList.listed(off) and not KeyPills.wanted(off)
+	var doc := KeyPills.wanted({"id": "ranger", "voulue": false}) and not ActionList.listed({"id": "ranger", "voulue": false})
 	KeyPills.uses = {}
-	return "" if ok and hidden else "grisée : toujours ; possible et déjà vue deux fois : cachée"
+	return "" if ok and doc else "grisée : dans la liste ; la feuille ouverte : sous la feuille"
 
 
 ## Une cible derrière la caméra : pas de pastille au milieu de l'écran.
