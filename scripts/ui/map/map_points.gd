@@ -150,7 +150,7 @@ static func collect(tree: SceneTree, me: Player) -> Array:
 			if id == "" or not known.has(id) or on_mission.has(id) or npc.global_position.y < HIDDEN_Y:
 				continue
 			out.append({"cle": "habitant:" + id, "niveau": 3, "sorte": "habitant", "monde": npc.global_position,
-				"nom": str(Residents.by_id(id).get("nom", id)), "habitant": id})
+				"nom": str(Residents.by_id(id).get("nom", id)), "habitant": id, "noeud": npc})
 		var chose: Dictionary = (data().get("choses", {}) as Dictionary).get("boite_aux_lettres", {})
 		for i in village.house_mailboxes.size():
 			var mb: Vector3 = village.house_mailboxes[i]

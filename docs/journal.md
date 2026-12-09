@@ -13,6 +13,25 @@
   la même partie.
 - Essais locaux : graine 1 au vert (perdu 29 fois, rattrapé 29, au plus tard 60 s après un progrès ; plus long temps
   sans progrès 61 s).
+## 09/12/2026 · La destination et l'itinéraire (ticket #368)
+
+- **`Destination`** (`scripts/ui/map/destination.gd`) remplace l'épingle `WorldPin` : trois sortes (mission, tuto,
+  libre), l'itinéraire par `NavGrid` recalculé si l'on s'écarte de 3 m, la distance **à pied**.
+- **Au sol** : la ligne jaune continue disparaît ; à sa place, des chevrons dorés sur liseré sombre, un tous les
+  1,2 m sur les 15 m suivants, qui avancent doucement, naissent devant les pieds et s'effacent au bout. Trois réglages
+  regardés en capture : trop petits et pâles d'abord (on aurait dit des papiers), puis plus grands et d'un or franc.
+- **Sur la carte** : clic droit (X à la manette) pose une destination libre, ou enlève celle qu'on vise ; « y aller »
+  et le double-clic aussi. L'itinéraire en pointillés dorés se trace en 0,5 s puis avance ; l'épingle à la couleur du
+  joueur tombe et se plante, « 10 m à pied » à côté. Un habitant choisi comme destination est suivi s'il marche.
+- **Arrivée** : son, « Vous y êtes », tout s'efface (la cible suivante de la mission vient seule quand la tâche est
+  faite ; le tuto garde la sienne).
+- **Deux défauts de la carte trouvés en capture** et réglés à la racine : l'aide du bas touchait le cartouche (elle se
+  centre entre l'échelle et le cartouche) ; deux noms pouvaient s'écrire l'un sur l'autre (les lieux d'abord, puis
+  les rues là où il reste de la place ; le placement, `place_names`, est séparé du dessin). Tests : les cadres ne se
+  recouvrent jamais, les noms non plus.
+- `tests/test_destination.gd` (4 tests : marques devant le joueur et effacées en arrivant, itinéraire sans traverser
+  de bâtiment dans le vrai village, pose et retrait sur la carte, flèche du bord) ; captures `53h-destination-sol`
+  et `53i-carte-itineraire` (`--destination=x,z`).
 
 ## 09/12/2026 · Les points de la carte et leurs fiches (ticket #367)
 

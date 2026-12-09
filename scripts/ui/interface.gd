@@ -16,7 +16,7 @@ var post_it: PostIt
 var ellipse_card: EllipseCard
 var report_view: ReportView  ## le bilan de fin de chapitre (ticket #292)
 var secret_post_it: SecretPostIt
-var world_pin: WorldPin
+var destination: Destination
 var key_pills: KeyPills  ## les pastilles de touche, dans le monde (ticket #335 ; avant : la liste en bas à droite)
 var document_view: DocumentView
 var mission_order: MissionOrder  ## l'ordre de mission, touche A maintenue (ticket #334)
@@ -132,8 +132,8 @@ func _init() -> void:
 	key_pills = KeyPills.new()
 	add_child(key_pills)
 	add_child(CatchUp.new())  # le repère de 90 s (ticket #336)
-	world_pin = WorldPin.new()  # l'épingle de la carte et du tuto (ticket #274)
-	add_child(world_pin)
+	destination = Destination.new()  # la destination de la carte et du tuto (tickets #274, #368)
+	add_child(destination)
 	document_view = DocumentView.new()
 	add_child(document_view)
 	objective_strip = ObjectiveStrip.new()

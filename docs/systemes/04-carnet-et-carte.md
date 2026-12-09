@@ -54,7 +54,8 @@ Un objectif d'évènement sans cible donnée mène au poste de l'étape qui le d
   (traits légèrement tremblés, aplats de couleur papier), pas une caméra vue de dessus : net à toutes les tailles
   et dans le style papeterie.
 - `MapMarkers` : joueurs, cibles, quêtes, épingle ; mêmes pictogrammes que les marqueurs du monde.
-- `WorldPin` : le marqueur dans le monde et la flèche de bord d'écran.
+- `WorldPin` : le marqueur dans le monde et la flèche de bord d'écran. Devenu `Destination` (ticket #368,
+  `16-la-carte.md`) : l'itinéraire le long des rues, les marques au sol.
 
 ## Tests
 
