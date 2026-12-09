@@ -7,7 +7,9 @@ extends Node3D
 ##   marche     de profil : la marche décomposée (5 instants) et « porter une pile » ;
 ##   anim       l'équipe qui marche sur place : une image par pas de temps dans `--images=DOSSIER`.
 ##   elan       l'élan du corps (#296) : démarrer, s'arrêter, tourner vite, porter une haute pile, armer un lancer ;
-##   demarches  six habitants de profil, chacun avec sa démarche (#296).
+##   demarches  six habitants de profil, chacun avec sa démarche (#296) ;
+##   reactions  cinq habitants qui réagissent (#297) : bousculé, le projet donné, un dossier jeté, on le fait attendre,
+##              fâché avec le joueur.
 ## Avec `--screenshot=chemin.png` : capture puis quitte.
 
 const ANIM_FRAMES := 24
@@ -46,6 +48,7 @@ func _ready() -> void:
 		"anim": _anim()
 		"elan": _elan()
 		"demarches": _gaits()
+		"reactions": _reactions()
 		_: _group()
 
 
@@ -147,6 +150,25 @@ func _gaits() -> void:
 	_look(Vector3(0.0, 1.2, 9.0), Vector3(0, 0.7, 0))
 
 
+## Cinq habitants de face, chacun au moment le plus parlant de sa réaction (data/visages.json).
+func _reactions() -> void:
+	var cast := [["gerard", "bouscule", 1.4], ["sylvie", "projet_presente", 1.2], ["calculo", "dossier_jete", 1.0],
+		["monique", "attente", 0.8], ["kevin", "", 0.3]]
+	for i in cast.size():
+		var m := PersonModel.new()
+		m.set_meta("habitant", cast[i][0])
+		m.expression = "neutre"
+		m.position = Vector3((i - 2.0) * 0.95, 0, 0)
+		m.rotation.y = (i - 2.0) * -0.08
+		add_child(m)
+		m.set_process(false)
+		if cast[i][1] == "":
+			m.reactions.mood_face = FaceReactions.mood_for("fache", "neutre")  # fâché avec le joueur : méfiant au repos
+		_actors.append([m, "reagir", m.position, cast[i][1], cast[i][2]])
+	_camera.fov = 30.0
+	_look(Vector3(0.0, 1.35, 6.2), Vector3(0, 0.85, 0))
+
+
 ## Une image du mouvement de chacun (t : secondes depuis le début ; la capture se fait à ACT_FRAMES).
 func _act(a: Array, t: float, dt: float) -> void:
 	var m: PersonModel = a[0]
@@ -178,6 +200,14 @@ func _act(a: Array, t: float, dt: float) -> void:
 				m.play_gesture("lancer")
 		"marcher":  # sur place, de profil : la démarche se voit à la pose
 			pass
+		"reagir":  # l'événement arrive au début, le visage a eu le temps d'en arriver au moment parlant
+			if t == 0.0:
+				if str(a[3]) != "":
+					m.face_react(str(a[3]))
+				for k in int(float(a[4]) / dt):
+					m._process(dt)
+			m._process(dt)
+			return
 	m.position += m.basis.z * speed * dt
 	var phase: float = (t + at.x) * (3.4 * 2.0)
 	m.animate_walk(phase, 1.0 if a[1] == "marcher" else clampf(speed / 2.0, 0.0, 1.0))

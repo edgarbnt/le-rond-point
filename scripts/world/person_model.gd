@@ -92,6 +92,7 @@ var _z: Label3D
 var _time := 0.0
 var _walk := 0.0  ## part de marche (0 à 1), pour doser les animations d'expression
 var _walk_bob := 0.0
+var reactions := FaceReactions.new()  ## le visage qui réagit à ce qui arrive (ticket #297, data/visages.json)
 var motion := BodyMotion.new()  ## l'élan du corps (ticket #296) : tangage, roulis, tassement
 var gait: Dictionary = BodyMotion.gait("normale")  ## la démarche de son caractère (data/mouvement.json)
 var carry := 0  ## feuilles de la pile qu'il porte : plus elle est haute, plus il se cambre et titube
@@ -215,6 +216,14 @@ func _build_face() -> void:
 	_z.visible = false
 	head.add_child(_z)
 	_apply_face()
+
+
+## Quelque chose arrive à ce personnage (un événement de data/visages.json) : son visage réagit un instant, puis
+## revient à l'humeur du moment (ticket #297).
+func face_react(event_name: String) -> void:
+	var want := reactions.step(0.0, expression) if reactions.react(event_name, expression) else ""
+	if want != "" and want != expression:
+		set_expression(want)
 
 
 ## Change l'expression du visage (voir FaceArt.EXPRESSIONS). Nom inconnu : repli sur « content ».
@@ -671,6 +680,9 @@ func _process(delta: float) -> void:
 			head.rotation = Vector3(0, 0, sin(t * 0.9) * 0.05 * still)
 			bob = sin(t * 2.0) * 0.012 * still
 	_body.position.y = _walk_bob + bob
+	var want := reactions.step(delta, expression)  # le visage qui réagit (ticket #297)
+	if want != "" and want != expression:
+		set_expression(want)
 	_brow_pose()
 	_idle_details(t, still)
 	stamp_time = maxf(stamp_time - delta, 0.0)

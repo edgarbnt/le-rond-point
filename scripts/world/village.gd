@@ -155,18 +155,67 @@ func npc_bumped(index: int, direction: Vector3) -> void:
 	if multiplayer.is_server() and Relations.current() != null:  # il s'en souviendra (ticket #124)
 		var runner := multiplayer.get_remote_sender_id()
 		Relations.current().record_npc(runner if runner != 0 else multiplayer.get_unique_id(), index, "bouscule")
-	var before := npc.expression
 	npc.tumble(direction, Bump.DOWN_TIME, true)
 	Feel.burst("poussiere", npc.global_position + Vector3.UP * 0.1)  # le choc (ticket #252)
 	Audio.play("bousculer", npc.global_position)
 	Feel.burst("etincelles", npc.global_position + Vector3.UP * 0.9)
-	npc.set_expression("panique")
-	get_tree().create_timer(Bump.DOWN_TIME).timeout.connect(func() -> void:
-		if is_instance_valid(npc):
-			npc.set_expression("enerve")
-			get_tree().create_timer(1.5).timeout.connect(func() -> void:
-				if is_instance_valid(npc):
-					npc.set_expression(before)))
+	npc.face_react("bouscule")  # étonné, puis fâché, puis l'humeur du moment (data/visages.json, ticket #297)
+
+
+# ---------------------------------------------------------------- les visages qui réagissent (ticket #297)
+
+const MOOD_EVERY := 1.0  ## (s) l'humeur des habitants envers le joueur local est relue à ce rythme
+var _mood_clock := 0.0
+var _watching_throws := false
+
+
+## Le visage d'un habitant réagit, chez tout le monde (l'hôte l'envoie).
+@rpc("authority", "call_local", "reliable")
+func npc_face(index: int, event_name: String) -> void:
+	if index >= 0 and index < all_npcs.size():
+		all_npcs[index].face_react(event_name)
+
+
+## Hôte : quelque chose arrive à cet habitant (un événement des relations, data/visages.json).
+func face_event(resident: String, event_name: String) -> void:
+	if not multiplayer.is_server() or FaceReactions.sequence(event_name).is_empty():
+		return
+	for i in all_npcs.size():
+		if str(all_npcs[i].get_meta("habitant", "")) == resident:
+			npc_face.rpc(i, event_name)
+
+
+## Hôte : un dossier lancé fâche les habitants qui voient la scène.
+func _on_thrown(peer: int, id: String) -> void:
+	var props := Props.current()
+	var p := props.find(id) if props != null else null
+	var thrower := props._player(peer) if props != null else null
+	if p == null or not p.is_document() or thrower == null:
+		return
+	for i in all_npcs.size():
+		if all_npcs[i].global_position.distance_to(thrower.global_position) < Relations.WITNESS_REACH:
+			npc_face.rpc(i, "dossier_jete")
+
+
+## L'humeur de chaque habitant envers le joueur local se lit sur son visage au repos (un habitant fâché reste méfiant).
+func _update_moods(delta: float) -> void:
+	_mood_clock += delta
+	if _mood_clock < MOOD_EVERY:
+		return
+	_mood_clock = 0.0
+	if multiplayer.is_server() and not _watching_throws and Props.current() != null:
+		Props.current().thrown.connect(_on_thrown)
+		_watching_throws = true
+	var rel := Relations.current()
+	if rel == null:
+		return
+	var place := rel.place_of(multiplayer.get_unique_id())
+	for npc in all_npcs:
+		var id := str(npc.get_meta("habitant", ""))
+		if id == "":
+			continue
+		var mood := Relations.mood(int(rel.get_relation(id, place).get("s", rel.start["sympathie"])))
+		npc.reactions.mood_face = FaceReactions.mood_for(mood, npc.reactions.rest)
 
 
 var surfaces: Array[AABB] = []  ## les surfaces de pose (prop_floor), pour poser les objets de départ
@@ -418,6 +467,7 @@ func set_inside(inside: bool) -> void:
 ## Dans la mairie : le nom d'une pièce ne se lit que près d'elle (en fondu), pas tous à la fois (ticket #269 : le film
 ## du joueur virtuel montrait cinq étiquettes, les bulles et la liste des actions en même temps).
 func _process(delta: float) -> void:
+	_update_moods(delta)
 	if not _inside_local:
 		return
 	var me: Node3D = null

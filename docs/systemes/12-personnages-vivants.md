@@ -82,6 +82,30 @@ Les visages en volume de la fabrique ont des expressions en données : **neutre,
 gêné, méfiant** (#315), plus **ennuyé** et **ébloui**. Un événement choisit l'expression et sa durée ; on revient doucement à l'humeur du moment
 (`Relations` : un habitant fâché garde un sourcil froncé).
 
+**Comment c'est fait** (ticket #297)
+
+- **La table** `data/visages.json` : un événement → une courte suite d'expressions `[visage, secondes]` (au plus 4 s),
+  avec une priorité. Les événements sont ceux des relations (`data/relations.json` : bousculé, tamponné, le projet
+  présenté, aidé, envoyé bouler…), plus « dossier jeté » et « attente ».
+  - bousculé : la panique (le visage étonné, la tête qui tremble) pendant la chute, puis fâché ;
+  - le projet donné : étonné, puis content ;
+  - un dossier jeté sous ses yeux : fâché ;
+  - on le fait attendre devant les réponses : ennuyé (au bout de 6 s, puis toutes les 9 s).
+- **Le réacteur** (`FaceReactions`, pur calcul, porté par chaque `PersonModel`) joue la suite, puis rend le visage
+  de repos ou celui de l'humeur. Une petite réaction (l'ennui) ne coupe pas une plus grande (la colère). Le même
+  événement reçu deux fois en moins d'une seconde (localement, puis par le réseau) ne la rejoue pas. Ce que le jeu
+  impose ensuite (une cinématique, un joueur) garde la main.
+- **En douceur** : le visage du modèle change pendant un clignement, on ne le voit jamais sauter.
+- **L'humeur du moment** : chaque seconde, le village relit ce que pense chaque habitant du joueur local (`Relations`).
+  Fâché, il reste méfiant au repos ; ami, il sourit. Un visage de repos particulier (Gérard qui dort) reste tel quel.
+- **Le réseau** : l'hôte envoie les réactions (`Village.npc_face`) ; chaque événement des relations y passe
+  (`Relations.record_place`), même s'il n'est compté qu'une fois par jour. L'ennui en conversation reste local, comme
+  le face-à-face.
+- **Tests d'expérience** (`tests/test_visages.gd`) : chaque événement donne ses visages dans l'ordre puis le repos ;
+  le changement se fait pendant un clignement ; les priorités ; un doublon ne rejoue pas ; le retour à l'humeur (fâché :
+  méfiant ; réconcilié : le repos) ; le jeu garde la main ; on le fait attendre, il s'ennuie. Capture de référence
+  `49d-reactions`.
+
 ## Les occupations (#298)
 
 Dans `data/habitants.json`, chaque habitant a des occupations selon l'heure, avec un objet : Gérard balaie,

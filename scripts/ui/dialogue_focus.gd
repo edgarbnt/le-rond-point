@@ -156,12 +156,15 @@ func has_choices() -> bool:
 	return _open and not choices.is_empty()
 
 
-## Les réponses s'affichent quand l'habitant a fini de parler (sa dernière réplique), et une fois parti le carton
-## d'ellipse (le matin, juste après « Rentrer dormir » : il s'efface quand on engage la conversation, ticket #319).
+## Les réponses s'affichent quand l'habitant a fini de parler (sa dernière réplique, tapée jusqu'au bout : sa bulle
+## grandit pendant la frappe, et les réponses posées à côté la chevauchaient, essai du chapitre du 09/12), et une fois
+## parti le carton d'ellipse (le matin, juste après « Rentrer dormir » : il s'efface quand on engage la conversation,
+## ticket #319).
 func choices_ready() -> bool:
 	var d := Dialogue.current()
+	var tb := talk_bubble()
 	return not choices.is_empty() and (d == null or not is_instance_valid(speaker) or d.queued(speaker) == 0) \
-		and not EllipseCard.on_screen()
+		and not EllipseCard.on_screen() and not (tb != null and tb.is_typing())
 
 
 ## Répondre (k = -1 : partir sans répondre).
@@ -230,12 +233,24 @@ func _process(delta: float) -> void:
 		return
 	if choices_ready() and _cards_time == 0.0:
 		_reply_side = _pick_side()  # (à leur arrivée, la bulle de l'habitant est à sa place)
+	var waited := _cards_time
 	_cards_time = _cards_time + delta if choices_ready() else 0.0
+	_bored(waited, _cards_time)
 	for i in _hover.size():
 		_hover[i] = move_toward(_hover[i], 1.0 if i == selected else 0.0, delta * HOVER_SPEED)
 	if not choices.is_empty():
 		_cards.queue_redraw()  # la bulle de l'habitant grandit pendant la frappe, la tête bouge : les réponses suivent
 	_update_prompt()
+
+
+## On le fait attendre sans répondre : il s'ennuie (ticket #297), au bout de quelques secondes puis de temps en temps.
+func _bored(before: float, now: float) -> void:
+	var first := float(FaceReactions.data().get("attente_apres", 6.0))
+	var every := float(FaceReactions.data().get("attente_toutes", 9.0))
+	if now < first or not speaker is PersonModel:
+		return
+	if before < first or floorf((now - first) / every) > floorf((before - first) / every):
+		(speaker as PersonModel).face_react("attente")
 
 
 ## Le rappel de ce qu'on peut faire (« [E] ou clic : continuer », ticket #277) : dans la bulle de l'habitant, en bas

@@ -3,6 +3,21 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 09/12/2026 · Les visages qui réagissent (ticket #297)
+
+- Avant : seule la bousculade changeait un visage, avec deux minuteurs en dur. Désormais une table en données
+  (`data/visages.json`) et un réacteur par personnage (`FaceReactions`) : une suite courte d'expressions par
+  événement, puis le retour à l'humeur du moment (fâché avec le joueur : méfiant ; ami : content).
+- Branchés : tous les événements des relations (bousculé, tamponné, le projet présenté, aidé, envoyé bouler…), un
+  dossier jeté sous les yeux d'un habitant, l'attente devant les réponses d'une conversation. L'hôte les envoie à
+  tous (`Village.npc_face`).
+- Bug trouvé par le test : une réaction partie d'un visage d'humeur prenait ce visage pour le repos (un habitant
+  réconcilié restait méfiant).
+- `tests/test_visages.gd` (9 tests) ; capture `49d-reactions` (vue `--vitrine-perso=reactions`), regardée.
+- Essai du chapitre (distrait) en échec : les réponses d'une conversation, posées à côté de la bulle de l'habitant
+  pendant qu'il tapait encore, la chevauchaient de 7,5 px quand elle grandissait. Les réponses attendent désormais la
+  fin de la réplique (`DialogueFocus.choices_ready`).
+
 ## 09/12/2026 · Le mouvement avec élan (ticket #296)
 
 - Q5a fusionnée (#354 le village, #355 la lumière, #356 le conseil) ; **build de fin de Q5a** produit et envoyé à

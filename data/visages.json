@@ -1,0 +1,30 @@
+{
+  "_doc": "Les visages qui réagissent (ticket #297, docs/systemes/12-personnages-vivants.md). Un événement joue une suite d'expressions [visage, secondes], puis le visage revient à l'humeur du moment. Une réaction de priorité plus basse n'interrompt pas une plus haute en cours. Les noms d'événements sont ceux de data/relations.json, plus dossier_jete et attente.",
+  "reactions": {
+    "bouscule": {"suite": [["panique", 0.7], ["fache", 2.2]], "priorite": 3},
+    "tamponne": {"suite": [["etonne", 0.4], ["fache", 2.0]], "priorite": 3},
+    "dossier_jete": {"suite": [["etonne", 0.35], ["fache", 2.2]], "priorite": 2},
+    "envoye_bouler": {"suite": [["fache", 2.5]], "priorite": 2},
+    "promesse_non_tenue": {"suite": [["mefiant", 0.8], ["fache", 2.0]], "priorite": 2},
+    "plante_la": {"suite": [["etonne", 0.5], ["mefiant", 1.8]], "priorite": 2},
+    "projet_presente": {"suite": [["etonne", 0.5], ["content", 2.5]], "priorite": 2},
+    "convaincu": {"suite": [["content", 2.5]], "priorite": 2},
+    "paye": {"suite": [["content", 2.2]], "priorite": 2},
+    "aide": {"suite": [["etonne", 0.4], ["content", 2.2]], "priorite": 2},
+    "promesse_tenue": {"suite": [["content", 2.5]], "priorite": 2},
+    "applaudi": {"suite": [["content", 1.8]], "priorite": 1},
+    "flatte": {"suite": [["gene", 1.8]], "priorite": 1},
+    "blague": {"suite": [["content", 1.6]], "priorite": 1},
+    "klaxon": {"suite": [["etonne", 0.6], ["mefiant", 1.2]], "priorite": 1},
+    "rale": {"suite": [["mefiant", 1.8]], "priorite": 1},
+    "document_montre": {"suite": [["etonne", 1.2]], "priorite": 1},
+    "esquive": {"suite": [["mefiant", 1.5]], "priorite": 1},
+    "franchise": {"suite": [["gene", 1.4]], "priorite": 1},
+    "attente": {"suite": [["ennuye", 3.0]], "priorite": 0}
+  },
+  "humeur": {"fache": "mefiant", "ami": "content"},
+  "humeur_remplace": ["neutre", "content"],
+  "attente_apres": 6.0,
+  "attente_toutes": 9.0,
+  "doublon": 1.0
+}
