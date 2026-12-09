@@ -16,9 +16,13 @@ extends Control
 ##                        "ancre": gerard}, …])
 
 const CARRY_IDS: Array[String] = ["poser", "viser", "tamponner", "lire"]  ## les actions sur ce qu'on porte
+## Ce que disent les actions apprises au dos de l'ordre de mission, « Ce que je sais faire » (ticket #364) : id -> [verbe, touche]
+const CARRY_VERBS := {"lire": ["Lire la feuille", "examine"], "poser": ["Poser", "drop"],
+	"viser": ["Lancer (maintenir, molette : la force)", "throw"], "tamponner": ["Tamponner", "use"]}
 const DOCUMENT_IDS: Array[String] = ["remplir", "ranger", "signer", "abattre", "choisir"]  ## la feuille ouverte
 const TUTO_TIMES := 2  ## les pastilles de ce qu'on porte : les deux premières fois seulement
-const MAX_PER_TARGET := 3
+const MAX_PER_TARGET := 2  ## deux pastilles au plus par cible (ticket #364, docs/systemes/17-clarte.md)
+const LEARNED := "appris"  ## section des réglages où l'on retient ce que le joueur sait déjà faire
 const SCREEN := "ecran"  ## ancre des actions de la feuille ouverte (sous la feuille, en bas de l'écran)
 const MARGIN := 16.0  ## une pastille reste à cette distance du bord de l'écran
 const GAP := 6.0  ## entre deux pastilles d'une même pile
@@ -32,6 +36,7 @@ const PAD_NAMES := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY
 
 ## Combien de fois chaque action sur ce qu'on porte a servi depuis le lancement du jeu (le tuto des pastilles).
 static var uses := {}
+static var _loaded := false
 
 var using_gamepad := false
 var player: Node3D = null  ## le personnage du joueur local (ancre des actions sur ce qu'on porte)
@@ -51,8 +56,40 @@ func _init() -> void:
 
 ## Une action sur ce qu'on porte vient de servir (le tuto des pastilles compte).
 static func note_use(action_id: String) -> void:
-	if CARRY_IDS.has(action_id):
-		uses[action_id] = int(uses.get(action_id, 0)) + 1
+	if not CARRY_IDS.has(action_id):
+		return
+	_load_uses()
+	uses[action_id] = int(uses.get(action_id, 0)) + 1
+	if Controls._automated():
+		return  # tests et captures : rien n'est retenu d'une partie à l'autre
+	var cfg := ConfigFile.new()
+	cfg.load(Controls.SETTINGS)
+	cfg.set_value(LEARNED, action_id, int(uses[action_id]))
+	cfg.save(Controls.SETTINGS)
+
+
+## Ce que le joueur a appris lors des parties précédentes (ticket #364) : lu une fois, au premier besoin.
+static func _load_uses() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	if Controls._automated():
+		return
+	var cfg := ConfigFile.new()
+	if cfg.load(Controls.SETTINGS) != OK or not cfg.has_section(LEARNED):
+		return
+	for k: String in cfg.get_section_keys(LEARNED):
+		uses[k] = maxi(int(uses.get(k, 0)), int(cfg.get_value(LEARNED, k, 0)))
+
+
+## Ce que le joueur sait faire : les actions sur ce qu'on porte déjà apprises (plus de pastille), [{texte, touche}].
+static func known(gamepad := false) -> Array:
+	_load_uses()
+	var out := []
+	for id: String in CARRY_IDS:
+		if int(uses.get(id, 0)) >= TUTO_TIMES and CARRY_VERBS.has(id):
+			out.append({"texte": str(CARRY_VERBS[id][0]), "touche": key_name(str(CARRY_VERBS[id][1]), gamepad)})
+	return out
 
 
 ## Faut-il encore montrer cette action ? (Les actions sur ce qu'on porte : les deux premières fois ; grisée : toujours.)
@@ -60,6 +97,7 @@ static func wanted(r: Dictionary) -> bool:
 	var id := str(r.get("id", ""))
 	if not CARRY_IDS.has(id) or not bool(r.get("actif", true)):
 		return true
+	_load_uses()
 	return int(uses.get(id, 0)) < TUTO_TIMES
 
 

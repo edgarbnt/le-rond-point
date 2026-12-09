@@ -39,6 +39,9 @@ var actions: Array[InteractionAction] = []  ## ce que le joueur local peut faire
 var marker: TargetMarker  ## la cible de l'action principale, dans le monde (joueur local)
 var _rows: Array[Dictionary] = []
 var _front := -1  ## l'habitant regardé (hystérésis)
+var focused: Node3D = null  ## la cible dont on montre les actions (une seule à la fois, ticket #364)
+var _station_anchors := {}  ## clé (poste et action, boîte aux lettres) -> point d'ancrage (Node3D) d'une pastille
+const FOCUS_AHEAD := 0.6  ## (mètres) la cible choisie est la plus proche de ce point, devant le joueur
 
 
 func _init() -> void:
@@ -109,8 +112,12 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 	if seated:
 		c.append(InteractionAction.make("se_lever", "Se lever", "interact", 100, "pop", func() -> void: props.request_stand()))
 	if post_to >= 0:
-		c.append(InteractionAction.make("glisser", "Glisser %s dans la boîte aux lettres" % top.display_name(), "interact", 90, "papier",
-			func() -> void: props.request_post(post_to)))
+		var slide := InteractionAction.make("glisser", "Glisser %s dans la boîte aux lettres" % top.display_name(), "interact", 90,
+			"papier", func() -> void: props.request_post(post_to))
+		var village := get_tree().get_first_node_in_group("village") as Village
+		if village != null and post_to < village.house_mailboxes.size():
+			slide.anchor = _point_anchor("boite:%d" % post_to, village.house_mailboxes[post_to])  # sur la boîte (#364)
+		c.append(slide)
 	var stations := _stations()
 	for i in stations.size():
 		var st: Dictionary = stations[i]
@@ -121,7 +128,8 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 		var prio := 100 if what.begins_with("descendre") else 80 - i
 		var post := InteractionAction.make("poste:" + what, str(st["texte"]), "interact", prio, "pop",
 			func() -> void: node.call("request", what))
-		post.anchor = node as Node3D if not what.begins_with("descendre") else null  # (on est dedans : à côté de soi)
+		post.anchor = _station_anchor(node, st) if not what.begins_with("descendre") else null  # (on est dedans : à côté de soi)
+		post.radius = float(st.get("taille", 0.0)) if post.anchor != null else 0.0
 		c.append(post)
 	if give_to >= 0 and QuestEngine.current() != null:
 		var doc_id := top.prop_id
@@ -190,7 +198,17 @@ func _game_actions() -> Array[InteractionAction]:
 
 
 func _publish(candidates: Array[InteractionAction], marked: Node3D, _marked_name: String) -> void:
-	actions = Interactions.resolve(candidates)
+	# une seule cible à la fois, deux actions au plus pour elle (ticket #364, docs/systemes/17-clarte.md)
+	var ahead := player.global_position + player.forward() * FOCUS_AHEAD if player != null else Vector3.ZERO
+	if focused != null and not is_instance_valid(focused):
+		focused = null  # (la cible a disparu : un document glissé, une feuille froissée, un habitant parti)
+	var f := Interactions.focus(candidates, ahead, focused, player.global_position if player != null else Vector3.INF)
+	focused = f["cible"]
+	var kept: Array[InteractionAction] = []
+	kept.assign(f["actions"])
+	if focused != null:
+		marked = focused  # le chevron va là où sont les pastilles
+	actions = Interactions.resolve(kept)
 	var rows := Interactions.to_rows(actions)
 	if rows != _rows:
 		_rows = rows
@@ -298,6 +316,30 @@ func _stations() -> Array[Dictionary]:
 	return out
 
 
+## Où se pose la pastille d'un poste : sur la chose elle-même (« ancre »), à l'endroit qu'il donne (« position »), ou à
+## côté du joueur. Jamais au nœud gestionnaire, qui est à l'origine du monde (la pastille du vélo dans un coin, #364).
+func _station_anchor(node: Node, st: Dictionary) -> Node3D:
+	var a: Variant = st.get("ancre", null)
+	if a is Node3D and is_instance_valid(a):
+		return a
+	if not st.has("position"):
+		return null
+	return _point_anchor("%d:%s" % [node.get_instance_id(), str(st["action"])], st["position"])
+
+
+## Un point d'ancrage pour une pastille (un par clé, gardé : la pile de pastilles ne saute pas d'une image à l'autre).
+func _point_anchor(key: String, at: Vector3) -> Node3D:
+	var anchor: Node3D = _station_anchors.get(key, null)
+	if anchor == null or not is_instance_valid(anchor):
+		anchor = Node3D.new()
+		anchor.name = "AncrePoste"
+		anchor.top_level = true
+		add_child(anchor)
+		_station_anchors[key] = anchor
+	anchor.global_position = at
+	return anchor
+
+
 ## Le premier poste qui répond (compatibilité : captures et tests), ou {}.
 func _station() -> Dictionary:
 	var all := _stations()
@@ -327,6 +369,9 @@ func _mailbox_near(stack: Array[Prop]) -> int:
 
 ## Le nom (court) d'un PNJ : « Kévin Dumoulin », ou « cet habitant ».
 func _npc_name(i: int) -> String:
+	var short := Conversations.short_name(_village_npc(i))
+	if short != "":
+		return short
 	var village := get_tree().get_first_node_in_group("village") as Village
 	var role := village.role_of(i) if village != null else ""
 	var header := Dialogue.header_of(role) if role != "" else ""

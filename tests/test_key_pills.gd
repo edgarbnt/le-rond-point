@@ -97,7 +97,7 @@ func test_la_pastille_ne_sort_pas_de_l_ecran() -> String:
 	return "" if inside else "la pastille %s sort de l'écran %s" % [r, screen]
 
 
-## Plusieurs actions sur la même cible : la principale en premier et plus grande, les autres dessous ; trois au plus.
+## Plusieurs actions sur la même cible : la principale en premier et plus grande, la seconde dessous ; deux au plus (ticket #364).
 func test_plusieurs_actions_s_empilent() -> String:
 	var s := _scene()
 	var pills: KeyPills = s["pills"]
@@ -112,8 +112,8 @@ func test_plusieurs_actions_s_empilent() -> String:
 	var main := _rect_of(pills, "parler")
 	var second := _rect_of(pills, "tamponner_q")
 	_free(s)
-	if shown.size() != 3:
-		return "trois pastilles au plus sur une cible : %d" % shown.size()
+	if shown.size() != 2:
+		return "deux pastilles au plus sur une cible : %d" % shown.size()
 	if main.size.y <= second.size.y or main.position.y >= second.position.y:
 		return "la principale (Parler, %s) doit être au-dessus et plus grande que « Tamponner » (%s)" % [main, second]
 	for a: Dictionary in shown:

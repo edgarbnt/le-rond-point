@@ -32,7 +32,7 @@ func prompt_for(player: Player) -> Dictionary:
 	var stack: Array[Prop] = props.carried_by(player.peer_id)["pile"]
 	if stack.is_empty() or not stack.back().is_document():
 		return {}
-	return {"texte": "Photocopier (%d exemplaires)" % COPIES, "action": "photocopier"}
+	return {"texte": "Photocopier (%d exemplaires)" % COPIES, "action": "photocopier", "ancre": self}
 
 
 func request(action: String) -> void:

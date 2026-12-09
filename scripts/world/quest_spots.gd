@@ -200,7 +200,9 @@ func prompt_for(player: Player) -> Dictionary:
 	var spot := _near(player)
 	if spot.is_empty():
 		return {}
-	return {"texte": str(spot["poste"]["texte"]), "action": "%s:%s" % [spot["quete"], spot["poste"]["id"]]}
+	var at: Array = spot["poste"]["position"]
+	return {"texte": str(spot["poste"]["texte"]), "action": "%s:%s" % [spot["quete"], spot["poste"]["id"]],
+		"position": Vector3(float(at[0]), 0.0, float(at[1]))}  # la pastille sur le poste, pas à l'origine (#364)
 
 
 func _near(player: Player) -> Dictionary:

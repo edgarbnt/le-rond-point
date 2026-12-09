@@ -99,7 +99,7 @@ func prompt_for(player: Player) -> Dictionary:
 			if not holders.has(e) and Vector2(ee[e].x - player.global_position.x, ee[e].z - player.global_position.z).length() <= GRAB_REACH:
 				var n := holders.size()
 				return {"texte": ("Saisir l'autre bout " if n == 1 else "Saisir un bout ") + Vehicles.de_nom(str(o["charge"].get("texte", "la charge"))),
-					"action": "saisir:%d:%s" % [e, k]}
+					"action": "saisir:%d:%s" % [e, k], "position": ee[e]}
 	return {}
 
 

@@ -14,6 +14,7 @@ var reason := ""  ## pourquoi elle est grisée (« réservé au maire »)
 var feedback := ""  ## le retour que joue l'action (docs/systemes/06-sensations.md) : jamais vide
 var target: Node3D = null  ## ce sur quoi elle porte (marqueur dans le monde), ou null
 var anchor: Node3D = null  ## où poser sa pastille de touche, si ce n'est pas `target` (un poste, une chaise : ticket #335)
+var radius := 0.0  ## la taille de la cible au sol (mètres) : on la vise depuis son bord, pas son centre (un engin)
 var run := Callable()  ## ce qui se passe à l'appui
 
 

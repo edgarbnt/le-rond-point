@@ -203,7 +203,7 @@ static func in_bin(pos: Vector3) -> bool:
 ## Station : à la ramette, « Froisser une feuille ».
 func prompt_for(player: Player) -> Dictionary:
 	if player.global_position.distance_to(REAM) < REACH + 0.6:
-		return {"texte": "Froisser une feuille", "action": "froisser"}
+		return {"texte": "Froisser une feuille", "action": "froisser", "position": REAM}
 	return {}
 
 

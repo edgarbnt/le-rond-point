@@ -581,7 +581,8 @@ func _listen() -> void:
 			continue
 		_heard[b.get_instance_id()] = true
 		var asked := (focus != null and focus.is_open()) or _t - _last_press < 4.0 \
-			or (_addressed.has(sp) and _t - float(_addressed[sp]) < ADDRESSED_FOR)
+			or (_addressed.has(sp) and _t - float(_addressed[sp]) < ADDRESSED_FOR) \
+			or (Mischief.current() != null and Mischief.current().reacting(sp))  # « Pardon ! » : il l'a bousculé
 		var q := QuestEngine.current()
 		if q != null and q.last_hint != _hint_seen:
 			_hint_seen = q.last_hint
@@ -1138,6 +1139,10 @@ func _chantier_lay() -> bool:
 		_walk(Vector3.INF)
 		_press(take.key)
 	elif _flat(item.global_position) > 1.6:
+		_walk(item.global_position)
+	elif _flat(item.global_position) < 1.3 and (take == null or take.target != item):
+		# à portée, mais il vise autre chose (le poste de comptage à côté de la jardinière : « Prendre » n'était pas
+		# dans la liste, essai du 09/12, #364) : comme un joueur, il se tourne vers l'objet et s'en approche
 		_walk(item.global_position)
 	elif _approach(item.global_position, REACH_SHEET) and take != null:
 		_press(take.key)

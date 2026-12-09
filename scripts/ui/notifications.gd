@@ -102,14 +102,28 @@ static func shift_for(screen_width: float, width: float, strip_right: float) -> 
 
 
 func _avoid_strip(delta: float, snap := false) -> void:
-	var strip := get_tree().get_first_node_in_group(ObjectiveStrip.GROUP) as Control if is_inside_tree() else null
-	var right := 0.0
-	if strip != null and strip.is_visible_in_tree() and strip.modulate.a > 0.0:
-		right = strip.get_global_rect().end.x
-	var want := shift_for(get_viewport().get_visible_rect().size.x, _tag.size.x, right)
-	_shift = want if snap or not _tag.visible else lerpf(_shift, want, minf(delta * SHIFT_SPEED, 1.0))
+	var strip := get_tree().get_first_node_in_group(ObjectiveStrip.GROUP) as ObjectiveStrip if is_inside_tree() else null
+	var reserved := strip.reserved_right() if strip != null and strip.is_inside_tree() else 0.0
+	var drawn := strip.get_global_rect().end.x if strip != null and strip.is_visible_in_tree() \
+		and strip.modulate.a > 0.0 else 0.0
+	_shift = next_shift(_shift, get_viewport().get_visible_rect().size.x, _tag.size.x, reserved, drawn,
+		1.0 if snap or not _tag.visible else minf(delta * SHIFT_SPEED, 1.0))
 	_tag.offset_left = -_tag.size.x / 2.0 + _shift
 	_tag.offset_right = _tag.size.x / 2.0 + _shift
+
+
+## Le décalage de la prochaine image (pur) : la notification glisse vers la place que la ligne d'objectif réserve
+## (`reserved`, sa position finale) ; elle ne reste jamais sur ce que la ligne dessine déjà (`drawn`), même quand
+## la ligne s'élargit sous elle (alors elle se pousse d'un coup plutôt que de passer dessus).
+static func next_shift(shift: float, screen_width: float, width: float, reserved: float, drawn: float,
+		k: float) -> float:
+	var s := lerpf(shift, shift_for(screen_width, width, reserved), k)
+	return maxf(s, shift_for(screen_width, width, drawn))
+
+
+## Le rectangle de la notification à l'écran.
+func screen_rect() -> Rect2:
+	return _tag.get_global_rect()
 
 
 func _process(delta: float) -> void:

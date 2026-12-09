@@ -53,7 +53,7 @@ func _init() -> void:
 ## - `who` : {prenom, roles: [rôle…]} ; `when` : {jour, heure, guichet} ; `secret` : {texte, fait} ou {}
 ## - `heard` : ce qu'on m'a dit (les phrases utiles des répliques, QuestEngine.memo) ; les trois plus récentes
 static func content(objectives: Array, moments: Array, who: Dictionary, when: Dictionary, secret: Dictionary,
-		heard: Array = []) -> Dictionary:
+		heard: Array = [], known: Array = []) -> Dictionary:
 	var roles: Array = who.get("roles", [])
 	var names := []
 	for r: String in roles:
@@ -75,6 +75,7 @@ static func content(objectives: Array, moments: Array, who: Dictionary, when: Di
 		"mission": objectives.map(func(o: Dictionary) -> Dictionary: return {"texte": str(o["texte"]), "fait": bool(o["fait"])}),
 		"moments": moments.map(func(o: Dictionary) -> Dictionary: return {"texte": str(o["texte"]), "fait": bool(o["fait"])}),
 		"defi": secret.duplicate(),
+		"sait": known.duplicate(),
 		"entendu": heard.slice(maxi(heard.size() - HEARD_SHOWN, 0)).map(func(t: Variant) -> String: return str(t)),
 	}
 
@@ -181,6 +182,13 @@ func _layout(measure: bool, a: float) -> float:
 		y += 8.0
 		for t: String in heard:
 			y = _line({"texte": t, "fait": false}, x, y, "»", BLUE_INK, measure, a)
+	var known: Array = data.get("sait", [])
+	if not known.is_empty():  # les gestes appris n'ont plus de pastille : ils restent écrits ici (ticket #364)
+		y += 18.0
+		_text(Fonts.mono_bold(), "CE QUE JE SAIS FAIRE", Vector2(x, y), 13, Color(INK, 0.8 * a), measure)
+		y += 8.0
+		for k: Dictionary in known:
+			y = _line({"texte": "[%s] %s" % [k["touche"], k["texte"]], "fait": false}, x, y, "·", INK, measure, a)
 	var secret: Dictionary = data.get("defi", {})
 	if str(secret.get("texte", "")) != "":
 		y += 22.0

@@ -375,7 +375,7 @@ func mission_content() -> Dictionary:
 			"heure": Ambiance.format_hour(_state.hour), "guichet": ephemeride.counter_text}
 	var secret := {"texte": secret_post_it.text, "fait": secret_post_it.done} if secret_post_it._active else {}
 	var heard: Array = quests.memo if quests != null else []
-	return MissionOrder.content(objectives, moments, who, when, secret, heard)
+	return MissionOrder.content(objectives, moments, who, when, secret, heard, KeyPills.known(key_pills != null and key_pills.using_gamepad))
 
 
 func _unhandled_input(event: InputEvent) -> void:

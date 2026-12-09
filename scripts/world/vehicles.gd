@@ -10,15 +10,15 @@ extends Node3D
 const REACH := 1.6
 const DEFS := {
 	"velo": {"nom": "le vélo", "monter": "Monter sur le vélo", "vitesse": 6.2, "assise": 0.12,
-		"position": Vector3(-1.2, 0, 13.6), "angle": 1.57},
+		"position": Vector3(-1.2, 0, 13.6), "angle": 1.57, "taille": 0.6},
 	"voiturette": {"nom": "la voiture sans permis", "monter": "Conduire la voiture sans permis", "vitesse": 7.0,
-		"assise": 0.02, "position": Vector3(21.2, 0, 4.9), "angle": -1.57},
+		"assise": 0.02, "position": Vector3(21.2, 0, 4.9), "angle": -1.57, "taille": 1.0},
 	"tracteur": {"nom": "le tracteur", "monter": "Conduire le tracteur", "vitesse": 5.0, "assise": 0.4,
-		"role": "agent", "position": Vector3(9.2, 0, -3.6), "angle": 1.57},
+		"role": "agent", "position": Vector3(9.2, 0, -3.6), "angle": 1.57, "taille": 1.2},
 	"pelleteuse": {"nom": "la pelleteuse", "monter": "Conduire la pelleteuse", "vitesse": 3.2, "assise": 0.45,
-		"role": "agent", "position": Vector3(11.4, 0, 1.0), "angle": PI, "chantier": true},  ## arrive avec le chantier (#175)
+		"role": "agent", "position": Vector3(11.4, 0, 1.0), "angle": PI, "taille": 1.3, "chantier": true},  ## arrive avec le chantier (#175)
 	"rouleau": {"nom": "le rouleau", "monter": "Conduire le rouleau", "vitesse": 2.6, "assise": 0.6,
-		"role": "agent", "position": Vector3(12.9, 0, 1.0), "angle": PI, "chantier": true},  ## l'enrobé (#176)
+		"role": "agent", "position": Vector3(12.9, 0, 1.0), "angle": PI, "taille": 1.0, "chantier": true},  ## l'enrobé (#176)
 }
 
 ## État synchronisé (écrit par l'hôte) : identifiant -> {conducteur (0 : garé), position, angle}.
@@ -116,7 +116,8 @@ func prompt_for(player: Player) -> Dictionary:
 	var id := nearest_free(player.global_position)
 	if id == "":
 		return {}
-	return {"texte": str(DEFS[id]["monter"]), "action": "monter:" + id}
+	return {"texte": str(DEFS[id]["monter"]), "action": "monter:" + id, "ancre": _models[id],
+		"taille": float(DEFS[id]["taille"])}  # la pastille sur le véhicule (#364)
 
 
 ## Le véhicule est-il là ? (La pelleteuse arrive avec le chantier.)

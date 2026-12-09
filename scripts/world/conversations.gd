@@ -565,11 +565,20 @@ static func can_talk(npc: Node3D) -> bool:
 
 ## « Parler à Gérard » ; « Parler au passant ».
 static func talk_label(npc: Node3D) -> String:
+	var n := short_name(npc)
+	return "Parler au passant" if n == "" else "Parler à " + n
+
+
+## Comment les pastilles appellent un habitant : son prénom (« Thibault »), ou « M. … » ; "" pour un passant. Le même
+## nom sur toutes les pastilles d'une cible (« Donner … à » et « Parler à », ticket #364).
+static func short_name(npc: Node3D) -> String:
+	if npc == null:
+		return ""
 	var h := Residents.by_id(str(npc.get_meta("habitant", "")))
 	if h.is_empty():
-		return "Parler au passant"
+		return ""
 	var n := str(h["nom"])
-	return "Parler à " + (n if n.begins_with("M. ") or n.begins_with("Un") else n.split(" ")[0])
+	return n if n.begins_with("M. ") or n.begins_with("Un") else n.split(" ")[0]
 
 
 func _npc(i: int) -> PersonModel:
