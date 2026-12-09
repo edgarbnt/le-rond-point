@@ -249,3 +249,54 @@ func test_cliquer_un_point_ouvre_sa_fiche() -> String:
 			err = "une pastille groupée : on s'en approche"
 	ms.free()
 	return err
+
+
+## Les cadres fixes de la feuille (étape, boussole, échelle, cartouche, aide) ne se recouvrent jamais, à tous les zooms,
+## à la souris comme à la manette, et restent dans la feuille (l'aide touchait le cartouche, vu en préparant #368).
+func test_les_cadres_ne_se_recouvrent_pas() -> String:
+	var ms := _screen()
+	var err := ""
+	for pad: bool in [false, true]:
+		ms._pad = pad
+		var k: float = ms.fit_zoom()
+		while k <= ScreenScript.ZOOM_MAX and err == "":
+			ms.set_zoom(k)
+			var sheet: Rect2 = ms.sheet_rect()
+			var frames := {"boussole": ms._compass_rect(sheet), "échelle": ms._scale_rect(sheet),
+				"cartouche": ms._cartouche_rect(sheet), "aide": ms._help_rect(sheet), "étape": ms._step_rect(sheet)}
+			var names: Array = frames.keys()
+			for i in names.size():
+				var a: Rect2 = frames[names[i]]
+				if a.has_area() and not sheet.encloses(a):
+					err = "%s sort de la feuille" % names[i]
+				for j in range(i + 1, names.size()):
+					var b: Rect2 = frames[names[j]]
+					if a.has_area() and b.has_area() and a.intersects(b):
+						err = "%s et %s se recouvrent (zoom %.2f, manette %s)" % [names[i], names[j], k, pad]
+			k *= 1.3
+	ms.free()
+	return err
+
+
+## Les noms écrits sur le plan ne se recouvrent jamais entre eux, à tous les zooms et partout (le nom de la place
+## s'écartait de son point et tombait sur celui de la mairie, vu en préparant #368).
+func test_les_noms_ne_se_recouvrent_pas() -> String:
+	var ms := _screen()
+	ms.open()
+	var err := ""
+	var k: float = ms.fit_zoom()
+	while k <= ScreenScript.ZOOM_MAX and err == "":
+		ms.set_zoom(k)
+		for c: Vector3 in [Vector3.ZERO, Vector3(0, 0, -4), Vector3(-10, 0, 4), Vector3(10, 0, 4)]:
+			ms.center = RenderScript.world_to_map(c)
+			ms._update_points(0.016)
+			var names: Array = ms.place_names()
+			for i in names.size():
+				for j in range(i + 1, names.size()):
+					if (names[i]["boite"] as Rect2).intersects(names[j]["boite"]):
+						err = "deux noms se recouvrent (zoom %.2f, autour de %s)" % [k, c]
+		k *= 1.4
+	ms.close()
+	ms.free()
+	CardScript.pause_override = -1
+	return err
