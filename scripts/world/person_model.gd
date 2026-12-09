@@ -728,11 +728,48 @@ func _process(delta: float) -> void:
 	_apply_occupation(delta)
 	_apply_gesture(delta)
 	_apply_emote(delta)
+	_apply_scene()
 	_apply_motion(delta)
 	_apply_tumble(delta)
 	if rig != null:
 		rig.update(delta)
 	occupation.place(self)
+
+
+var scene_pose := {}  ## la pose d'une petite scène (ticket #332, LittleScene.pose_at) : {champ: [valeur, part]}
+var scene_weight := 0.0  ## son poids sur le corps (0 : aucune scène)
+var scene_time := 0.0  ## (pour « agite » : les mains qui s'agitent)
+
+
+## Une petite scène (ticket #332) : sa pose passe par-dessus tout le reste du haut du corps (le joueur peut marcher :
+## ses jambes restent à lui). Une chute l'emporte.
+func _apply_scene() -> void:
+	if scene_weight <= 0.0 or scene_pose.is_empty() or tumble_time >= 0.0:
+		return
+	var w := scene_weight
+	var shake := 0.0
+	if scene_pose.has("agite"):
+		shake = sin(scene_time * 22.0) * float(scene_pose["agite"][0]) * float(scene_pose["agite"][1])
+	for i in 2:
+		var f: String = ["bras_d", "bras_g"][i]
+		if scene_pose.has(f):
+			var v: Vector2 = scene_pose[f][0]
+			var target := Vector3(v.x + (shake if i == 0 else -shake), 0.0, (-1.0 if i == 0 else 1.0) * v.y)
+			arms[i].rotation = arms[i].rotation.lerp(target, w * float(scene_pose[f][1]))
+		var c: String = ["coude_d", "coude_g"][i]
+		if scene_pose.has(c):
+			elbows[i].rotation.x = lerpf(elbows[i].rotation.x, float(scene_pose[c][0]), w * float(scene_pose[c][1]))
+	for pair: Array in [["buste", _body, 0], ["tour", _body, 1], ["tete", head, 0], ["tete_y", head, 1]]:
+		if scene_pose.has(pair[0]):
+			var node: Node3D = pair[1]
+			var amount := float(scene_pose[pair[0]][0]) * float(scene_pose[pair[0]][1]) * w
+			if int(pair[2]) == 0:
+				node.rotation.x += amount
+			else:
+				node.rotation.y += amount
+	if scene_pose.has("genoux"):
+		for k in knees:
+			k.rotation.x += float(scene_pose["genoux"][0]) * float(scene_pose["genoux"][1]) * w
 
 
 ## L'occupation (ticket #298) : la pose de son activité, par-dessus le repos ; gestes, émotes et chute passent

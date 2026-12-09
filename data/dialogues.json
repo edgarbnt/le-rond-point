@@ -67,6 +67,14 @@
         "C'est une première estimation. À affiner."
       ]
     },
+    "scene_ramasse": {
+      "au_choix": true,
+      "lignes": [
+        "Ah bah bravo. Je ramasse, hein, surtout ne vous dérangez pas.",
+        "On ne lâche pas un document officiel comme une peau de banane !",
+        "Tss. Encore un qui croit que les papiers marchent tout seuls."
+      ]
+    },
     "remise_merci": {
       "lignes": [
         "Merci, je m'en occupe."

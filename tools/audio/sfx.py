@@ -66,6 +66,13 @@ def _tamponner(v):
     return place(0.35, [(0.0, wood), (0.0, thump * 0.9), (0.01, splat)])
 
 
+@sound("souffle", variants=3, db=-6.0, pitch=0.08)
+def _souffle(v):
+    """On souffle sur l'encre du tampon (petite scène, ticket #332) : un « pfff » doux, deux fois."""
+    puff = band(noise(0.28), 500 + v * 60, 3200) * env(0.28, 0.04, 0.2) * 0.8
+    return place(0.62, [(0.0, puff), (0.3, 0.6 * puff)])
+
+
 @sound("bousculer", variants=4)
 def _bousculer(v):
     t = t_axis(0.25)

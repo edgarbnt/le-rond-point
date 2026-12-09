@@ -14,6 +14,8 @@ extends Node3D
 ##              Bernard tape au marteau.
 ##   betises    les bêtises en chaîne (#299) : Calculo rend un dossier jeté en râlant, Gérard s'époussette après sa
 ##              chute, Kévin a un tampon « VU » sur le front, Monique soupire (une chaise lancée).
+##   scenes     les petites scènes (#332) : le maire tend le projet à Sylvie (la feuille passe de main en main), la
+##              secrétaire glisse un tract dans une boîte aux lettres, l'adjoint souffle sur son coup de tampon.
 ## Avec `--screenshot=chemin.png` : capture puis quitte.
 
 const ANIM_FRAMES := 24
@@ -57,6 +59,7 @@ func _ready() -> void:
 		"occupations": _occupations()
 		"betises": _mischief()
 		"animaux": _animals()
+		"scenes": _little_scenes()
 		_: _group()
 
 
@@ -244,6 +247,41 @@ func _animals() -> void:
 	_look(Vector3(0.0, 0.7, 2.3), Vector3(0, 0.4, -0.6))
 
 
+var _scenes: LittleScenes
+
+
+## Trois petites scènes, chacune saisie à son instant parlant (temps de scène, en secondes).
+func _little_scenes() -> void:
+	_scenes = LittleScenes.new()
+	add_child(_scenes)
+	_scenes.set_process(false)  # (mené image par image, comme les autres acteurs)
+	var mayor := _person("maire", Vector3(-2.2, 0, 0.0), PI / 2.0 - 0.35)  # face à face, de trois quarts
+	var sylvie := PersonModel.new()
+	sylvie.set_meta("habitant", "sylvie")
+	sylvie.position = Vector3(-1.3, 0, 0.0)
+	sylvie.rotation.y = -PI / 2.0 + 0.35
+	add_child(sylvie)
+	_actors.append([mayor, "petite_scene", mayor.position, "donner", {"donneur": mayor, "receveur": sylvie}, 0.78, {}, {}])
+	var box := Models.instance("boite_maison")  # de profil : on voit la main entrer dans la fente
+	add_child(box)
+	box.position = Vector3(0.35, 0, -0.2)
+	box.rotation.y = -PI / 2.0 + 0.3
+	var front := box.global_basis.z
+	var secretary := _person("secretaire", box.position + front * 0.55, Schedules.facing(box.position + front, box.position))
+	var slot := box.global_transform * Props.MAILBOX_SLOT
+	var places := {"fente": Transform3D(Basis.IDENTITY, slot + Vector3(0, 0, 0.04)),
+		"dedans": Transform3D(Basis.IDENTITY, slot + Vector3(0, -0.03, -0.14))}
+	_actors.append([secretary, "petite_scene", secretary.position, "glisser", {"posteur": secretary}, 0.62, places,
+		{"boite": box}])
+	var deputy := _person("adjoint", Vector3(1.75, 0, 0.0), -0.5)
+	deputy.hold = 1
+	var stamp := PropModels.build("tampon")
+	add_child(stamp)
+	_actors.append([deputy, "petite_scene", deputy.position, "tamponner", {"tamponneur": deputy}, 1.25, {}, {"outil": stamp}])
+	_camera.fov = 34.0
+	_look(Vector3(0.0, 1.5, 4.6), Vector3(0, 0.7, -0.1))
+
+
 ## Une image du mouvement de chacun (t : secondes depuis le début ; la capture se fait à ACT_FRAMES).
 func _act(a: Array, t: float, dt: float) -> void:
 	if a[1] == "pigeons":  # un passant arrive en courant à 24 images de la fin : la volée part
@@ -310,6 +348,18 @@ func _act(a: Array, t: float, dt: float) -> void:
 			if a[4] is Node3D:
 				(a[4] as Node3D).global_transform = Prop.npc_hand_transform(m)
 			return
+		"petite_scene":  # la scène part au début ; la capture tombe à son instant parlant (a[5])
+			var cast: Dictionary = a[4]
+			if t == 0.0:
+				var look := {} if a[3] == "tamponner" else {"kind": "chemise", "family": "jaune"}
+				if a[3] == "tamponner":
+					m.stamp_gesture()
+				a.append(_scenes.play(str(a[3]), cast, look, a[6], a[7]))
+				var ahead := maxf(float(a[5]) - end, 0.0)
+				for k in int(ahead / dt):
+					_scene_frame(a, dt)
+			_scene_frame(a, dt)
+			return
 		"reagir":  # l'événement arrive au début, le visage a eu le temps d'en arriver au moment parlant
 			if t == 0.0:
 				if str(a[3]) != "":
@@ -324,6 +374,19 @@ func _act(a: Array, t: float, dt: float) -> void:
 	m._process(dt)
 	if m.has_node("Pile"):
 		(m.get_node("Pile") as Node3D).transform = m.body_frame()
+
+
+func _scene_frame(a: Array, dt: float) -> void:
+	var run: Dictionary = a[8]
+	if _scenes.runs.has(run):
+		_scenes._step(run, dt)
+	for c: PersonModel in (a[4] as Dictionary).values():
+		c.set_process(false)
+		c.animate_walk(0.0, 0.0)
+		c._process(dt)
+	var tool: Node3D = (a[7] as Dictionary).get("outil", null)
+	if tool != null:
+		tool.global_transform = (a[0] as PersonModel).right_hand()
 
 
 ## Une pile de dossiers dans les bras (visuel seulement, à la hauteur de Player.STACK_BASE).

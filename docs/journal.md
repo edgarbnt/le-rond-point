@@ -3,6 +3,25 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 09/12/2026 · Les petites scènes (ticket #332)
+
+- Un geste qui compte n'est plus instantané : une **petite scène** de 1,5 à 3 s, décrite en données
+  (`data/scenes/*.json` : rôles, étapes, poses, objet, sons, visages, interruption), calculée par `LittleScene` (pur)
+  et jouée par le nouveau nœud « PetitesScenes » (`LittleScenes`) sur tous les ordinateurs.
+- Trois scènes en jeu : **donner** (le projet passe des deux mains du joueur à celle de l'habitant, qui lit, sourit,
+  le range sous le bras), **glisser** (on se penche, on pousse, le clapet claque, on se frotte les mains),
+  **tamponner** (le coup part tout de suite, puis on appuie, on regarde, on souffle sur l'encre ; nouveau son
+  `souffle`).
+- Rien n'est bloqué ni retardé : le jeu compte le geste tout de suite, la scène le montre. Partir pendant que la
+  feuille passe de main en main : elle tombe, l'habitant la ramasse en râlant ; devant une boîte aux lettres, la
+  boîte l'avale toute seule.
+- Même déroulé partout sans message de plus : la scène part d'un événement que l'hôte envoie déjà à tous.
+- Trouvé en capture : un document qui n'est pas du courrier reste posé sur la boîte (comportement existant) ; la scène
+  ne le fait donc plus entrer.
+- `tests/test_petites_scenes.gd` (6 tests) ; capture `49h-scenes`, regardée (boîte d'abord cachée par la secrétaire :
+  tournée de profil) ; captures en jeu de la boîte aux lettres regardées.
+- Ensuite (mêmes données) : signer, serrer la main, couper le ruban, montrer.
+
 ## 09/12/2026 · Les animaux : les pigeons qui fuient qui court, Pompon qui vit sa vie (ticket #300)
 
 - **Les pigeons** se laissent approcher à pas lents (1,4 m). En courant, ou quand Pompon chasse, ils partent de 3,2 m,

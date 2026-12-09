@@ -269,6 +269,7 @@ func _ready() -> void:
 	stamps = Stamps.new()  # « Tampons » : même chemin partout, l'hôte y envoie les coups de tampon
 	add_child(stamps)
 	stamps.players_root = players
+	add_child(LittleScenes.new())  # « PetitesScenes » : les gestes qui comptent, joués chez chacun (ticket #332)
 	var mischief := Mischief.new()  # « Betises » : les bêtises en chaîne, menées par l'hôte (ticket #299)
 	mischief.enabled = not _args.has("sans-betises")  # (le test de coop compare un monde immobile)
 	add_child(mischief)

@@ -162,6 +162,8 @@ func _rpc_mark(stamper: int, kind: String, id: String, pos: Vector3, normal: Vec
 	var who := _player(stamper)
 	if who != null:
 		who.model.stamp_gesture()
+		if LittleScenes.current() != null:  # puis on appuie, on regarde la marque, on souffle sur l'encre (#332)
+			LittleScenes.current().play("tamponner", {"tamponneur": who.model})
 	_feel(m, ink, who, _player(int(id)) if kind == "joueur" else null)
 	if kind == "joueur":
 		var victim := _player(int(id))

@@ -122,7 +122,7 @@ func read_context(p: Vector3, delta: float) -> Dictionary:
 	_idle = _idle + delta if vel.length() < 0.3 else 0.0
 	ctx["immobile"] = _idle
 	var model: PersonModel = target.get("model") if target is Player else null
-	if model != null and (model.gesture in SCENE_GESTURES or model.stamp_time > 0.0):
+	if model != null and (model.gesture in SCENE_GESTURES or model.stamp_time > 0.0 or model.scene_weight > 0.0):
 		ctx["scene"] = true
 	var hands := target.get_node_or_null("Mains") as Hands
 	if hands != null and not hands.game.is_empty():

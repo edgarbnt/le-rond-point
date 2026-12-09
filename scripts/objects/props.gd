@@ -15,6 +15,7 @@ signal knocked(peer: int)  ## (hôte) un joueur renversé par une chaise
 signal chair_crash(chair: Prop, hit: Node, speed: float)  ## (hôte) une chaise lancée heurte quelque chose (#299)
 
 const DATA_PATH := "res://data/objets.json"
+const MAILBOX_SLOT := Vector3(0, 0.575, 0.135)  ## la fente d'une boîte aux lettres de maison (tools/kit/mobilier.py)
 const PICK_REACH := 0.75  ## portée pour prendre : autour d'un point juste devant le joueur
 const PICK_AHEAD := 0.35
 const PICK_HEIGHT := Proportions.CHARACTER_HEIGHT + 0.05  ## on prend sur une table ou un comptoir, pas sur une armoire
@@ -726,20 +727,24 @@ func _surface_below(at: Vector3, p: Prop) -> Dictionary:
 ## Évènements : « prendre », « poser », « glisser » (`extra` : la boîte aux lettres), « lancer », « attraper »,
 ## « eparpiller » (une pile qui tombe), « donner », « refuser », « montrer » (un document tendu à un habitant :
 ## `extra` : l'habitant, Village.all_npcs). `at` : où ça se passe.
-func play_feel(event: String, peer: int, id: String, at: Vector3, extra := -1) -> void:
+## `look` : l'allure de l'objet (« sorte|famille ») quand il n'existe plus chez l'hôte (un document remis et gardé :
+## la petite scène le montre passer de main en main, ticket #332).
+func play_feel(event: String, peer: int, id: String, at: Vector3, extra := -1, look := "") -> void:
 	if not is_inside_tree():
 		return
-	_rpc_feel.rpc(event, peer, id, at, extra)
+	_rpc_feel.rpc(event, peer, id, at, extra, look)
 
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_feel(event: String, peer: int, id: String, at: Vector3, extra: int) -> void:
+func _rpc_feel(event: String, peer: int, id: String, at: Vector3, extra: int, look: String) -> void:
 	feel_events.append([event, peer, id])
 	if feel_events.size() > 50:
 		feel_events.pop_front()
 	var who := _player(peer)
 	var p := find(id)
 	var model: PersonModel = who.model if who != null else null
+	if _little_scene(event, model, p, extra, look):  # une petite scène joue le geste, ses sons et sa suite (#332)
+		return
 	Audio.play({"attraper": "prendre", "eparpiller": "chute", "refuser": "poser", "montrer": "prendre"}.get(event, event), at)  # (#281)
 	match event:
 		"prendre", "attraper":  # l'objet saute dans les mains
@@ -772,6 +777,36 @@ func _rpc_feel(event: String, peer: int, id: String, at: Vector3, extra: int) ->
 				Feel.burst("coeurs", beside, Color(0, 0, 0, 0), 0.25)
 			elif event == "refuser":
 				Feel.burst("questions", beside, Color(0, 0, 0, 0), 0.25)
+
+
+## Une petite scène (ticket #332) pour ce retour, si elle existe : remettre un document gardé à un habitant (`extra` :
+## son index, `look` : l'allure du document), glisser un document dans une boîte aux lettres (`extra` : la boîte).
+## Vrai si elle est partie (elle fait alors tout : geste, son, suite).
+func _little_scene(event: String, model: PersonModel, p: Prop, extra: int, look: String) -> bool:
+	var scenes := LittleScenes.current()
+	var village := get_tree().get_first_node_in_group("village") as Village if is_inside_tree() else null
+	if scenes == null or model == null or village == null:
+		return false
+	var kind := p.kind if p != null else look.get_slice("|", 0)
+	var family := p.family if p != null else (look.get_slice("|", 1) if look.contains("|") else PropModels.DEFAULT_FAMILY)
+	var hide: Node3D = p if p != null else null
+	match event:
+		"donner":
+			if look == "" or extra < 0 or extra >= village.all_npcs.size():
+				return false  # (le document reste au joueur : il n'y a rien à faire passer)
+			var npc := village.all_npcs[extra]
+			return not scenes.play("donner", {"donneur": model, "receveur": npc}, {"kind": kind, "family": family}, {},
+				{"cacher": hide}).is_empty()
+		"glisser":
+			if extra < 0 or extra >= village.mailbox_models.size() or p == null or not p.doc_type in Mail.DISTRIBUTED:
+				return false  # (un document qui n'est pas du courrier reste posé sur la boîte : pas de scène)
+			var box: Node3D = village.mailbox_models[extra]
+			var slot := box.global_transform * MAILBOX_SLOT
+			return not scenes.play("glisser", {"posteur": model}, {"kind": kind, "family": family},
+				{"fente": Transform3D(Basis.IDENTITY, slot + Vector3(0, 0, 0.04)),
+				"dedans": Transform3D(Basis.IDENTITY, slot + Vector3(0, -0.03, -0.14))},
+				{"cacher": hide, "boite": box}).is_empty()
+	return false
 
 
 ## La gauche de l'écran de cet ordinateur, à plat (la bulle d'un habitant part vers la droite de sa tête).
