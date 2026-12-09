@@ -478,6 +478,15 @@ func sigh(at: Vector3) -> bool:
 
 # ---------------------------------------------------------------- les courses (mouvement de l'habitant)
 
+## Ce personnage réagit-il à une bêtise d'un joueur (il s'écarte, se relève, râle) ? Sa réplique est alors la
+## conséquence d'un geste du joueur, pas une parole adressée sans raison (docs/systemes/17-clarte.md, partie 3).
+func reacting(npc: Node3D) -> bool:
+	for c: Dictionary in courses.values():
+		if c.get("npc") == npc:
+			return true
+	return false
+
+
 func _begin(index: int, kind: String) -> Dictionary:
 	var npc := _village().all_npcs[index]
 	var c := {"type": kind, "npc": npc, "etape": "", "t": 0.0, "total": 0.0, "chemin": [],

@@ -581,7 +581,8 @@ func _listen() -> void:
 			continue
 		_heard[b.get_instance_id()] = true
 		var asked := (focus != null and focus.is_open()) or _t - _last_press < 4.0 \
-			or (_addressed.has(sp) and _t - float(_addressed[sp]) < ADDRESSED_FOR)
+			or (_addressed.has(sp) and _t - float(_addressed[sp]) < ADDRESSED_FOR) \
+			or (Mischief.current() != null and Mischief.current().reacting(sp))  # « Pardon ! » : il l'a bousculé
 		var q := QuestEngine.current()
 		if q != null and q.last_hint != _hint_seen:
 			_hint_seen = q.last_hint
