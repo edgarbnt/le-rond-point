@@ -3,6 +3,19 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 09/12/2026 · L'action voulue (ticket #382)
+
+- **Une pastille, celle qu'on veut** : `Interactions.intent` note chaque action possible (ce que demande la mission,
+  ce qu'on regarde de près, la suite de ce qu'on vient de faire, sa priorité) ; la mieux notée, au-dessus d'un seuil,
+  a seule sa pastille dans le monde, au-dessus de sa cible ou de la tête du maire. Hystérésis de 30 % : en longeant la
+  place devant cinq habitants, la pastille ne fait pas de va-et-vient. Une cible seulement à portée, sur le côté, n'a
+  pas de pastille.
+- **Les petites actions en bas à droite** (`ActionList`, nouveau) : tout le reste, quatre lignes au plus, dans l'ordre
+  des touches, jamais en double avec la pastille ; elle se range pendant une conversation ou la lecture d'une feuille.
+  Les gestes appris ne disparaissent plus : la liste est l'aide permanente.
+- `Interactions.focus` (une cible à la fois, #364) est remplacé ; ses cas de l'essai du chapitre (le rouleau, la
+  pelleteuse, la cible disparue) sont repris en tests de l'action voulue. 602 tests, 0 échec.
+
 ## 09/12/2026 · Build 0.3.0, retour de l'auteur, chantier Q5d ; la carte sur la lettre M (ticket #381)
 
 - **Build de fin de Q5c** (0.3.0, Windows, Mac, Linux) envoyé ; vérifié en lançant le binaire Linux exporté. Avant
