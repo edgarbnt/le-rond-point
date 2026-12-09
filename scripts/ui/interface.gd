@@ -19,7 +19,8 @@ var world_pin: WorldPin
 var key_pills: KeyPills  ## les pastilles de touche, dans le monde (ticket #335 ; avant : la liste en bas à droite)
 var document_view: DocumentView
 var mission_order: MissionOrder  ## l'ordre de mission, touche A maintenue (ticket #334)
-var mission_note: MissionNote  ## la ligne du moment : ce qui vient de changer sur l'ordre de mission
+var step_card: StepCard  ## la carte d'étape, à fermer soi-même (ticket #363, docs/systemes/17-clarte.md)
+var objective_strip: ObjectiveStrip  ## la ligne d'objectif, en haut à gauche, tant que l'étape dure (ticket #363)
 var _lines_seen := {}  ## lignes de l'ordre de mission déjà vues : clé -> faite
 var _lines_known := false
 var _state: GameState
@@ -27,7 +28,7 @@ var _state: GameState
 ## que débloqué (par le tuto, quand il l'explique ; tout l'est une fois le tuto fait ou passé), puis seulement quand il
 ## sert : l'ordre de mission tant que A est maintenue ; la fiche (budget, popularité) quelques secondes quand elle
 ## change (argent dépensé, popularité qui bouge).
-const HUD_IDS: Array[String] = ["mission", "fiche"]
+const HUD_IDS: Array[String] = ["mission", "fiche", "objectif"]
 const FICHE_TOP := 22.0  ## la fiche cartonnée, en haut à droite (le pense-bête n'y est plus)
 const FLASH_TIME := 4.0  ## secondes d'affichage d'une jauge qui vient de changer
 static var unlocked := {}  ## id -> true (ce joueur, cet ordinateur)
@@ -104,13 +105,6 @@ static func show_report(json: String) -> void:
 		ui.report_view.show_report(json)
 
 
-## Une ligne en haut de l'écran : ce qui vient de changer sur l'ordre de mission (ou au carnet), voir MissionNote.
-static func mission_note_add(text: String, kind := MissionNote.MISSION) -> void:
-	var ui := _current()
-	if ui != null:
-		ui.mission_note.add(text, kind)
-
-
 ## Le défi secret du joueur de cet ordinateur (ticket #37) ; "" le cache.
 static func show_secret(text: String, done: bool) -> void:
 	var ui := _current()
@@ -136,13 +130,13 @@ func _init() -> void:
 	add_child(gauge_card)
 	key_pills = KeyPills.new()
 	add_child(key_pills)
-	add_child(CatchUp.new())  # le jeu rattrape : la ligne du moment, le repère de 90 s (ticket #336)
+	add_child(CatchUp.new())  # le repère de 90 s (ticket #336)
 	world_pin = WorldPin.new()  # l'épingle de la carte et du tuto (ticket #274)
 	add_child(world_pin)
 	document_view = DocumentView.new()
 	add_child(document_view)
-	mission_note = MissionNote.new()
-	add_child(mission_note)
+	objective_strip = ObjectiveStrip.new()
+	add_child(objective_strip)
 	mission_order = MissionOrder.new()
 	add_child(mission_order)
 	ellipse_card = EllipseCard.new()
@@ -158,6 +152,8 @@ func _init() -> void:
 	add_child(top)
 	notebook = Notebook.new()
 	top.add_child(notebook)
+	step_card = StepCard.new()  # (devant tout : le jeu attend qu'on l'ait lue)
+	top.add_child(step_card)
 	visibility_changed.connect(_on_visibility_changed)
 
 
@@ -253,6 +249,11 @@ func wants(id: String) -> bool:
 			return Input.is_action_pressed("mission") and not document_view.is_shown()
 		"fiche":
 			return float(_flash.get(id, 0.0)) > 0.0
+		"objectif":  # tant que l'étape dure, une fois sa carte lue ; rangée quand on lit autre chose
+			var focus := DialogueFocus.current()
+			var cs := Cutscenes.current()
+			return not (step_card.is_open() or step_card.main_pending() or document_view.is_shown()
+				or mission_order.is_up() or (focus != null and focus.is_open()) or (cs != null and cs.playing != ""))
 	return true
 
 
@@ -273,6 +274,9 @@ func _update_hud(delta: float) -> void:
 		if id == "mission":
 			mission_order.held = want  # (elle monte et descend toute seule)
 			continue
+		if id == "objectif":
+			objective_strip.wanted = want  # (elle entre et sort toute seule)
+			continue
 		var c := _node_of(id)
 		if c == null or bool(_shown.get(id, not want)) == want and c.visible == want:
 			_shown[id] = want
@@ -283,7 +287,7 @@ func _update_hud(delta: float) -> void:
 		else:
 			UiMotion.leave(c)
 	key_pills.visible = not hud_hidden and not (notebook != null and notebook.visible) and not report_view.visible \
-		and _report_hold <= 0.0  # carnet ouvert : on lit ; le bilan aussi
+		and _report_hold <= 0.0 and not step_card.is_open()  # carnet ou carte d'étape ouverts : on lit ; le bilan aussi
 
 
 ## La colonne de droite : la fiche cartonnée descend quand le pense-bête s'allonge (pas de chevauchement).
@@ -299,52 +303,33 @@ func _process(delta: float) -> void:
 	var content := mission_content()
 	mission_order.set_content(content)
 	_notice_changes(content)
-	mission_note.visible = mission_note.visible and not hud_hidden
 	var rest := UiMotion.rest_position(gauge_card)
 	if not is_equal_approx(FICHE_TOP, rest.y):
 		UiMotion.place(gauge_card, Vector2(rest.x, FICHE_TOP))
 
 
-## L'ordre de mission a changé : une nouvelle ligne s'annonce en haut de l'écran ; le personnage jette un œil à son
-## papier ; une ligne faite reçoit son coup de tampon (on l'entend). Pendant une cinématique, on attend la fin.
+## L'ordre de mission a changé : le personnage jette un œil à son papier ; une ligne faite reçoit son coup de tampon
+## (on l'entend). Les nouvelles lignes ne s'annoncent plus en bandeau : la carte d'étape et la ligne d'objectif les
+## disent (ticket #363). Pendant une cinématique, on attend la fin.
 func _notice_changes(content: Dictionary) -> void:
 	if hud_hidden or not is_unlocked("mission"):
 		return
 	var lines := {}
-	var kinds := {}
 	for key: String in ["mission", "moments"]:
 		for o: Dictionary in content.get(key, []):
-			var k := key + ":" + line_key(str(o["texte"]))
-			lines[k] = bool(o["fait"])
-			kinds[k] = [str(o["texte"]), MissionNote.MOMENT if key == "moments" else MissionNote.MISSION]
+			lines[key + ":" + line_key(str(o["texte"]))] = bool(o["fait"])
 	if _lines_known:
 		var glance := false
-		var fresh := {MissionNote.MISSION: [], MissionNote.MOMENT: []}  # les nouvelles lignes, par sorte
 		for k: String in lines:
 			if not _lines_seen.has(k) and not lines[k]:
-				(fresh[kinds[k][1]] as Array).append(kinds[k][0])
 				glance = true
 			elif _lines_seen.has(k) and lines[k] and not _lines_seen[k]:
 				Audio.play("tamponner")  # la ligne faite : le coup de tampon sur l'ordre de mission
 				glance = true
-		for kind: String in fresh:  # plusieurs lignes à la fois : une seule annonce (la première, et combien d'autres)
-			var new_lines: Array = fresh[kind]
-			if not new_lines.is_empty():
-				mission_note.add(note_text(new_lines, kind), kind)
 		if glance:
 			_glance()
 	_lines_seen = lines
 	_lines_known = true
-
-
-## L'annonce de nouvelles lignes (pur) : la première, puis combien d'autres (« …, et 3 autres moments »).
-static func note_text(new_lines: Array, kind: String) -> String:
-	var first := str(new_lines[0])
-	var more := new_lines.size() - 1
-	if more <= 0:
-		return first
-	var what := ("moment" if kind == MissionNote.MOMENT else "ligne") + ("s" if more > 1 else "")
-	return "%s, et %d autre%s %s" % [first, more, "s" if more > 1 else "", what]
 
 
 ## Une ligne sans son avancement (« Convoquer le conseil (3/9) » est la même ligne que « … (4/9) »).

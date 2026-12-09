@@ -63,6 +63,17 @@ Quatre parties, chacune un ticket : **dire l'étape**, **une action à la fois**
 - **`ObjectiveStrip`** (`scripts/ui/objective_strip.gd`) : la ligne d'objectif, lue sur `QuestEngine` (objectifs de
   l'étape et leurs compteurs) à chaque changement.
 
+**Fait (ticket #363).** `StepCard` est dans la couche du dessus de l'interface ; elle fait la file des cartes (l'étape
+de la mission passe avant les quêtes d'habitants ; une étape dépassée avant d'être lue laisse la place à la suivante),
+attend son tour (`can_show`), se met en pause en solo, avale les appuis sur E pendant `ARM`. Les quêtes déjà
+découvertes à la reprise d'une partie ne s'annoncent pas. La carte d'une quête d'habitant porte le tampon « QUÊTE »
+(le portrait viendra avec les fiches de la carte, #367) ; la touche M sur la carte d'étape viendra avec la carte (#366).
+Dans les parties automatiques (captures, tests, parties scriptées), les cartes ne s'ouvrent pas, sauf
+`--cartes-etape` et le joueur virtuel, qui les lit 1,5 s puis les ferme comme un joueur. Le tuto débloque l'objectif
+après la secrétaire (étape « Votre mission » : le voile laisse voir la ligne). `MissionNote` (la ligne du moment) est
+supprimée ; `CatchUp` ne garde que le repère de 90 s ; « Moment vécu » passe par les notifications. Captures
+`49i-carte-etape` et `49j-ligne-objectif`.
+
 ## 2. Une action à la fois
 
 ### Ce que voit le joueur

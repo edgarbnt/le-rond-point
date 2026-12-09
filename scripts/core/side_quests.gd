@@ -33,7 +33,6 @@ var retired: Array = []  ## quêtes de moments rangées : leur étape du rond-po
 var defs := {}  ## identifiant -> quête (données), les quêtes secondaires seulement
 var _check := 0.0
 var _engines := {}  ## (hôte) identifiant -> QuestEngine
-var _announced := {}
 var _moments_told := {}  ## « quête:étape » dont les moments ont été annoncés sur cet ordinateur
 
 
@@ -129,11 +128,7 @@ func _process(delta: float) -> void:
 	_check = 0.0
 	if _in_tutorial():
 		return  # pendant le tuto, rien d'autre ne s'annonce ni ne se découvre (le joueur apprend : ticket #269)
-	for id: String in discovered:  # sur tous les ordinateurs : on annonce chaque nouvelle quête
-		if not _announced.has(id):
-			_announced[id] = true
-			if defs.has(id) and not is_moments(defs[id]):  # (les moments : chacun lit les siens, ci-dessous)
-				Interface.mission_note_add("Nouvelle quête : %s" % defs[id].get("titre", id), MissionNote.CARNET)
+	# (une nouvelle quête s'annonce par sa carte, StepCard, sur chaque ordinateur : ticket #363)
 	_tell_moments()
 	if not is_multiplayer_authority():
 		return

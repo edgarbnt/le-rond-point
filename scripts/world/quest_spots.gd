@@ -393,7 +393,7 @@ func _rpc_moment_lived(text: String) -> void:
 ## Chez le joueur qui l'a vécu : une petite fanfare et une ligne qui le dit (« Moment vécu : la séance est ouverte »).
 func _moment_lived(text: String) -> void:
 	Audio.play("moment")
-	Interface.mission_note_add("Moment vécu : %s" % text, MissionNote.MOMENT)
+	Notifications.push("★ Moment vécu : %s" % text)
 
 
 static func _list(v: Variant) -> Array:

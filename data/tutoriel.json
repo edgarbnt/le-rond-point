@@ -16,9 +16,9 @@
     },
     {
       "id": "ordre_de_mission",
-      "titre": "L'ordre de mission",
-      "texte": "Ce que Brigitte vous a confié est écrit sur votre ordre de mission, dans votre poche. Maintenez [A] pour le relire (on peut marcher en même temps) : les lignes se tamponnent quand c'est fait.",
-      "ui": "mission",
+      "titre": "Votre mission",
+      "texte": "Votre mission est écrite en haut à gauche, avec ce qu'il reste à faire : elle y reste tant que l'étape dure. Tout l'ordre de mission est dans votre poche : maintenez [A] pour le relire (on peut marcher en même temps).",
+      "ui": "objectif",
       "fin": "mission"
     },
     {

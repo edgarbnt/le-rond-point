@@ -104,38 +104,6 @@ func test_la_feuille_tient_dans_l_ecran() -> String:
 	return "" if screen.grow(-8.0).encloses(sheet) else "la feuille %s sort de l'écran %s" % [sheet, screen.size]
 
 
-## Ce qui change sur l'ordre de mission s'annonce par la ligne du moment ; l'avancement (« 1/3 » → « 2/3 ») et une
-## ligne faite ne s'annoncent pas (on entend le tampon).
-func test_une_nouvelle_ligne_s_annonce() -> String:
-	var p := _make()
-	var ui: CanvasLayer = p[1]
-	var msg := ""
-	await tree.process_frame  # (ce qui est écrit dès l'arrivée, une partie reprise, ne s'annonce pas : on part d'une page blanche)
-	var first: Array[String] = ["Glisser le projet dans les boîtes aux lettres (1/3)"]
-	ui.post_it.set_objectives(first)
-	await tree.process_frame
-	await tree.process_frame
-	var told: String = ui.mission_note.text
-	if not told.begins_with("Glisser le projet"):
-		msg = "la première mission s'annonce (vu : « %s »)" % told
-	ui.mission_note.queue.clear()
-	ui.mission_note._next()
-	var progress: Array[String] = ["Glisser le projet dans les boîtes aux lettres (2/3)"]
-	ui.post_it.set_objectives(progress)
-	await tree.process_frame
-	await tree.process_frame
-	if msg == "" and ui.mission_note.text != "":
-		msg = "l'avancement ne s'annonce pas (vu : « %s »)" % ui.mission_note.text
-	var more: Array[String] = ["Glisser le projet dans les boîtes aux lettres (2/3)", "Donner le projet en main propre"]
-	ui.post_it.set_objectives(more)
-	await tree.process_frame
-	await tree.process_frame
-	if msg == "" and ui.mission_note.text != "Donner le projet en main propre":
-		msg = "une nouvelle ligne s'annonce (vu : « %s »)" % ui.mission_note.text
-	_free(p)
-	return msg
-
-
 ## La touche : A en AZERTY (touche physique Q), et l'épaule gauche à la manette.
 func test_la_touche_de_l_ordre_de_mission() -> String:
 	if not InputMap.has_action("mission"):
@@ -146,48 +114,3 @@ func test_la_touche_de_l_ordre_de_mission() -> String:
 		key = key or (e is InputEventKey and (e as InputEventKey).physical_keycode == KEY_Q)
 		pad = pad or (e is InputEventJoypadButton and (e as InputEventJoypadButton).button_index == JOY_BUTTON_LEFT_SHOULDER)
 	return "" if key and pad else "touche physique Q (A en AZERTY) et épaule gauche"
-
-
-## Plusieurs lignes arrivent ensemble (les quatre moments d'une étape) : une seule annonce, pas quatre à la suite.
-func test_plusieurs_lignes_une_seule_annonce() -> String:
-	var four := ["Ouvrir la séance", "Distribuer l'ordre du jour", "Préparer le procès-verbal", "Installer les chaises"]
-	var t := UI.note_text(four, MissionNote.MOMENT)
-	if t != "Ouvrir la séance, et 3 autres moments":
-		return "quatre moments : « %s »" % t
-	var two := UI.note_text(["Convoquer le conseil", "Poser le projet"], MissionNote.MISSION)
-	if two != "Convoquer le conseil, et 1 autre ligne":
-		return "deux lignes : « %s »" % two
-	return "" if UI.note_text(["Seule"], MissionNote.MISSION) == "Seule" else "une ligne : telle quelle"
-
-
-## La ligne du moment et les notifications partagent le haut de l'écran : jamais ensemble. La ligne passe d'abord, la
-## notification interrompue se range et revient après elle.
-func test_la_ligne_et_les_notifications_ne_se_montrent_jamais_ensemble() -> String:
-	var p := _make()
-	var ui: CanvasLayer = p[1]
-	var notes: Notifications = NotesScript.new()
-	tree.root.add_child(notes)
-	var msg := ""
-	notes.add("Qualité de l'image : moyen", 30.0)
-	for i in 10:
-		await tree.process_frame
-	ui.mission_note.add("Glisser le projet dans les boîtes aux lettres")
-	var saw_note := false
-	for i in 60:
-		await tree.process_frame
-		var strip: bool = ui.mission_note.visible and ui.mission_note.modulate.a > 0.0
-		saw_note = saw_note or strip
-		if strip and notes.showing():
-			msg = "les deux à l'écran ensemble (image %d)" % i
-			break
-	if msg == "" and not saw_note:
-		msg = "la ligne du moment passe d'abord"
-	ui.mission_note.queue.clear()
-	ui.mission_note._next()
-	for i in 40:
-		await tree.process_frame
-	if msg == "" and notes.current != "Qualité de l'image : moyen":
-		msg = "la notification revient après la ligne (vu : « %s »)" % notes.current
-	notes.free()
-	_free(p)
-	return msg

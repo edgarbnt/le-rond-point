@@ -3,6 +3,24 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 09/12/2026 · Build 0.2.0, retour de l'auteur, chantier Q5c ; dire l'étape (ticket #363)
+
+- **Build de fin de Q5b** (0.2.0, Windows, Mac, Linux) envoyé ; vérifié en lançant le binaire Linux exporté.
+- **Retour de l'auteur** : « pas clair du tout ce qu'on doit faire » ; trop de pastilles (cinq en portant le projet
+  devant un habitant) ; les habitants répondent avant que notre phrase ait fini de s'écrire ; certains parlent quand
+  on les approche ; la pastille du vélo est dans un coin ; les conducteurs ont les anciens personnages ; les lèvres
+  dans la cinématique. Et : « la carte doit être un point central du jeu, belle, interactive, inspirée de GTA VI ».
+- **Décisions de l'auteur** (GDD §16) : quêtes dites très explicitement, carte d'étape qu'on ferme soi-même ; carte
+  en plein écran sur M, plan illustré en 3D du vrai village, points hiérarchisés, survol et clic animés qui ouvrent
+  une fiche, destination et itinéraire au sol, pas de minicarte. Nouveau chantier **Q5c · Clarté et carte** avant
+  Q6 ; documents `systemes/16-la-carte.md` et `systemes/17-clarte.md` ; tickets #363 à #369.
+- **#363, dire l'étape** : `StepCard` (titre, place dans le chantier, pourquoi, objectifs avec leurs nombres ; on la
+  ferme soi-même, pas avant 0,8 s ; pause en solo) et `ObjectiveStrip` (en haut à gauche, compteurs qui rebondissent,
+  objectifs rayés, tampon « FAIT » en fin d'étape). Chaque étape du rond-point a son `pourquoi` ; « Rallier des
+  habitants » devient « Convaincre des habitants de soutenir le projet (0/5) ». La ligne du moment, ses rappels et le
+  bandeau « Votre moment » disparaissent. Le joueur virtuel lit et ferme les cartes.
+- `tests/test_clarte.gd` (8 tests) ; captures `49i-carte-etape` et `49j-ligne-objectif`, regardées.
+
 ## 09/12/2026 · Les petites scènes (ticket #332)
 
 - Un geste qui compte n'est plus instantané : une **petite scène** de 1,5 à 3 s, décrite en données

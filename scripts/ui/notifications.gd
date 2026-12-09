@@ -78,7 +78,7 @@ func blocked() -> bool:
 		if v is CanvasItem and (v as CanvasItem).is_visible_in_tree():
 			return true
 		if v.has_method("holds_top") and bool(v.call("holds_top")):
-			return true  # la ligne du moment (MissionNote) a la place, même avant d'entrer
+			return true  # une vue qui a la place même avant d'entrer
 	return false
 
 

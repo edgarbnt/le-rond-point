@@ -129,22 +129,24 @@ func test_liste_d_actions_a_cote_d_un_geste() -> String:
 	return msg
 
 
-## La ligne du moment (en haut, au milieu) et la fiche cartonnée (en haut à droite) ne se chevauchent jamais, même avec
-## la plus longue ligne et la fiche qui passe en même temps (ticket #334 ; le pense-bête qui la poussait n'est plus).
-func test_la_ligne_du_moment_et_la_fiche_ne_se_chevauchent_pas() -> String:
+## La ligne d'objectif (en haut à gauche) et la fiche cartonnée (en haut à droite) ne se chevauchent jamais, même avec
+## la plus longue ligne et la fiche qui passe en même temps (ticket #363 ; avant : la ligne du moment, #334).
+func test_la_ligne_d_objectif_et_la_fiche_ne_se_chevauchent_pas() -> String:
 	var p := _make()
 	var ui: CanvasLayer = p[1]
 	UI.unlock_all()
-	ui.mission_note.add("Poser les cônes sur les marques orange du carrefour, une par une, sans se faire renverser par le tracteur de Sylvie")
+	ui.objective_strip.title = "LE CHANTIER : BALISER"
+	ui.objective_strip.rows = [{"texte": "Poser les cônes sur les marques orange du carrefour, une par une, sans se faire renverser par le tracteur de Sylvie", "compte": "12/14", "fait": false}]
+	ui.objective_strip._resize()
 	ui.flash("fiche")
 	for i in 30:
 		await tree.process_frame
-	var note: Rect2 = ui.mission_note.get_global_transform() * Rect2(Vector2.ZERO, ui.mission_note.size)
+	var strip: Rect2 = ui.objective_strip.get_global_rect()
 	var card: Rect2 = ui.gauge_card.get_global_transform() * Rect2(Vector2.ZERO, ui.gauge_card.size)
-	var shown: bool = ui.mission_note.visible and ui.gauge_card.visible
+	var shown: bool = ui.objective_strip.visible and ui.gauge_card.visible
 	_free(p)
 	if not shown:
 		return "la ligne et la fiche s'affichent toutes les deux"
-	return "" if not note.grow(-2.0).intersects(card) else "la ligne %s chevauche la fiche %s" % [note, card]
+	return "" if not strip.grow(-2.0).intersects(card) else "la ligne %s chevauche la fiche %s" % [strip, card]
 
 
