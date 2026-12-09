@@ -6,6 +6,8 @@ extends Node3D
 ##   gros-plan  le maire et la secrétaire générale de près ;
 ##   marche     de profil : la marche décomposée (5 instants) et « porter une pile » ;
 ##   anim       l'équipe qui marche sur place : une image par pas de temps dans `--images=DOSSIER`.
+##   elan       l'élan du corps (#296) : démarrer, s'arrêter, tourner vite, porter une haute pile, armer un lancer ;
+##   demarches  six habitants de profil, chacun avec sa démarche (#296).
 ## Avec `--screenshot=chemin.png` : capture puis quitte.
 
 const ANIM_FRAMES := 24
@@ -16,6 +18,8 @@ var images := ""
 var _walkers: Array = []  ## [modèle, décalage de phase]
 var _frame := 0
 var _camera: Camera3D
+var _actors: Array = []  ## [modèle, ce qu'il fait, point de départ] : mené image par image à 60 i/s (vues elan, demarches)
+const ACT_FRAMES := 40  ## la capture des vues mises en mouvement : à cette image
 
 
 func _init(args: Dictionary) -> void:
@@ -40,6 +44,8 @@ func _ready() -> void:
 		"gros-plan": _close_up()
 		"marche": _walk_sheet()
 		"anim": _anim()
+		"elan": _elan()
+		"demarches": _gaits()
 		_: _group()
 
 
@@ -109,17 +115,91 @@ func _anim() -> void:
 	_look(cam, Vector3(0, 0.6, 0))
 
 
+## L'élan (#296) : chacun fait vraiment son mouvement, la capture le prend au plus fort.
+func _elan() -> void:
+	var acts := [["demarrer", "agent"], ["s_arreter", "maire"], ["virage", "adjoint"], ["pile", "secretaire"],
+		["lancer", "agent"]]
+	for i in acts.size():
+		var at := Vector3((i - 2.0) * 1.7, 0, 0)
+		var m := _person(acts[i][1], at, 0.0, "content")
+		m.set_process(false)
+		if acts[i][0] == "pile":
+			m.hold = 2
+			m.carry = 14
+			_stack(m, 14)
+		_actors.append([m, acts[i][0], at])
+	_camera.fov = 33.0
+	_look(Vector3(0.8, 1.6, 8.6), Vector3(0, 0.65, 0))
+
+
+## Six habitants de profil, chacun sa démarche (data/habitants.json, data/mouvement.json).
+func _gaits() -> void:
+	var ids := ["gerard", "kevin", "calculo", "monique", "dubeton", "jean_pierre"]
+	for i in ids.size():
+		var m := PersonModel.new()
+		m.set_meta("habitant", ids[i])
+		m.position = Vector3((i - 2.5) * 1.05, 0, 0)
+		m.rotation.y = PI / 2.0
+		add_child(m)
+		m.set_process(false)
+		_actors.append([m, "marcher", m.position])
+	_camera.fov = 30.0
+	_look(Vector3(0.0, 1.2, 9.0), Vector3(0, 0.7, 0))
+
+
+## Une image du mouvement de chacun (t : secondes depuis le début ; la capture se fait à ACT_FRAMES).
+func _act(a: Array, t: float, dt: float) -> void:
+	var m: PersonModel = a[0]
+	var at: Vector3 = a[2]
+	var end := ACT_FRAMES / 60.0
+	var speed := 0.0
+	match a[1]:
+		"demarrer":  # immobile, puis part d'un coup vers la droite de l'image, six images avant la capture
+			m.rotation.y = PI / 2.0
+			speed = 3.5 if t > end - 0.1 else 0.0
+		"s_arreter":  # arrive en courant vers la caméra et s'arrête net, huit images avant la capture
+			m.rotation.y = 0.0
+			speed = 3.5 if t < end - 0.13 else 0.0
+			if t == 0.0:
+				m.position = at - Vector3(0, 0, 3.5 * (end - 0.13))
+		"virage":  # court en rond, serré, autour de sa place
+			speed = 3.5
+			if t == 0.0:
+				m.position = at - Vector3(3.5 / 4.5, 0, 0)
+			m.rotation.y += 4.5 * dt
+		"pile":  # marche doucement, de profil, sous sa haute pile
+			m.rotation.y = PI / 2.0
+			speed = 1.0
+			if t == 0.0:
+				m.position = at - Vector3(1.0 * end * 0.5, 0, 0)
+		"lancer":  # arme son lancer : la capture tombe quand le bras est au plus loin derrière
+			m.rotation.y = PI / 2.0 - 0.3
+			if absf(t - (end - 0.1)) < dt / 2.0:
+				m.play_gesture("lancer")
+		"marcher":  # sur place, de profil : la démarche se voit à la pose
+			pass
+	m.position += m.basis.z * speed * dt
+	var phase: float = (t + at.x) * (3.4 * 2.0)
+	m.animate_walk(phase, 1.0 if a[1] == "marcher" else clampf(speed / 2.0, 0.0, 1.0))
+	m._process(dt)
+	if m.has_node("Pile"):
+		(m.get_node("Pile") as Node3D).transform = m.body_frame()
+
+
 ## Une pile de dossiers dans les bras (visuel seulement, à la hauteur de Player.STACK_BASE).
-func _stack(m: PersonModel) -> void:
-	for k in 3:
+func _stack(m: PersonModel, count := 3) -> void:
+	var held := Node3D.new()  # suit le buste (voir _process)
+	held.name = "Pile"
+	m.add_child(held)
+	for k in count:
 		var b := MeshInstance3D.new()
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(0.34, 0.05, 0.26)
 		b.mesh = mesh
-		b.material_override = Painted.material(Palette.FOLDERS[k])
+		b.material_override = Painted.material(Palette.FOLDERS[k % Palette.FOLDERS.size()])
 		b.position = Vector3(0, Player.STACK_BASE + 0.025 + k * 0.055, Player.STACK_AHEAD)
 		b.rotation.y = (k - 1) * 0.08
-		m.add_child(b)
+		held.add_child(b)
 
 
 func _look(from: Vector3, at: Vector3) -> void:
@@ -128,6 +208,15 @@ func _look(from: Vector3, at: Vector3) -> void:
 
 
 func _process(_delta: float) -> void:
+	if not _actors.is_empty():
+		if _frame < ACT_FRAMES:
+			for a: Array in _actors:
+				_act(a, _frame / 60.0, 1.0 / 60.0)
+		_frame += 1
+		if shot != "" and _frame == ACT_FRAMES + 2:
+			await UiAudit.capture(get_viewport(), shot)
+			get_tree().quit()
+		return
 	_frame += 1
 	for w: Array in _walkers:
 		var m: PersonModel = w[0]

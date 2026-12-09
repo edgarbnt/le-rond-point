@@ -1,0 +1,18 @@
+{
+  "_doc": "Le mouvement des personnages (ticket #296, docs/systemes/12-personnages-vivants.md). Les ressorts : raideur et amorti (sous l'amorti critique : un petit rebond). Les démarches multiplient la marche de base (1 = normale) ; penche est un angle ajouté au buste en marchant (rad, < 0 : torse bombé) ; epaules, le roulis des épaules à chaque pas (rad).",
+  "ressorts": {
+    "tangage": {"raideur": 110.0, "amorti": 8.0, "par_acceleration": 0.01, "par_freinage": 0.014, "max": 0.2},
+    "roulis": {"raideur": 80.0, "amorti": 9.0, "par_virage": 0.022, "max": 0.15},
+    "tassement": {"raideur": 240.0, "amorti": 13.0, "a_l_arret": 0.4, "freinage_des": 6.0, "a_la_reception": 0.25, "max": 0.09},
+    "pile": {"cambre_par_feuille": 0.012, "cambre_max": 0.16, "titube_des": 5, "titube_par_feuille": 0.012, "titube_max": 0.1}
+  },
+  "demarches": {
+    "normale": {"cadence": 1.0, "foulee": 1.0, "bras": 1.0, "genou": 1.0, "coudes": 1.0, "rebond": 1.0, "penche": 0.0, "epaules": 0.0},
+    "traine": {"cadence": 0.85, "foulee": 0.75, "genou": 0.35, "rebond": 0.5, "bras": 0.7, "penche": 0.07},
+    "sautille": {"cadence": 1.15, "rebond": 2.4, "genou": 1.3, "bras": 1.2},
+    "raide": {"cadence": 1.25, "foulee": 0.85, "bras": 0.45, "genou": 0.6, "coudes": 0.2, "penche": 0.09},
+    "trottine": {"cadence": 1.4, "foulee": 0.65, "rebond": 1.4, "bras": 0.8, "coudes": 1.5},
+    "roule": {"foulee": 1.1, "bras": 1.25, "epaules": 0.09, "cadence": 0.92},
+    "bombe": {"cadence": 0.95, "bras": 0.8, "penche": -0.08, "rebond": 0.8}
+  }
+}
