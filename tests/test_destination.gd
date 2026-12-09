@@ -135,3 +135,27 @@ func test_la_carte_pose_et_enleve_la_destination() -> String:
 	ms.free()
 	dest.free()
 	return msg
+
+
+## Même quand un grand élément couvre tout le bord (l'écran de la carte, audit de la capture 53i), la flèche reste dans
+## l'écran.
+func test_la_fleche_reste_dans_l_ecran() -> String:
+	var hud := CanvasLayer.new()
+	tree.root.add_child(hud)
+	var pin: Control = PinScript.new()
+	hud.add_child(pin)
+	var cover := ColorRect.new()  # (un élément qui prend tout l'écran)
+	cover.size = Vector2(1280, 720)
+	cover.draw.connect(func() -> void: pass)
+	hud.add_child(cover)
+	await tree.process_frame
+	var screen := Vector2(1280, 720)
+	var msg := ""
+	for start: Vector2 in [Vector2(46, 46), Vector2(640, 674), Vector2(1234, 300)]:
+		var at: Vector2 = pin._clear_of(start, screen)
+		if not Rect2(Vector2.ZERO, screen).grow(-PinScript.EDGE + 0.5).has_point(at):
+			msg = "la flèche sort de l'écran (%s, depuis %s)" % [str(at), str(start)]
+			break
+	hud.queue_free()
+	await tree.process_frame
+	return msg

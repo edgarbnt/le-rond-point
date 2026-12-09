@@ -389,7 +389,7 @@ func _show_marker(distance: float) -> void:
 func _update_arrow() -> void:
 	_arrow = {}
 	var cam := get_viewport().get_camera_3d()
-	if cam == null:
+	if cam == null or MapScreen.is_open():  # (la carte ouverte montre déjà l'itinéraire : pas de flèche par-dessus)
 		return
 	var at := target + Vector3(0, 1.0, 0)
 	var screen := get_viewport_rect().size
@@ -433,7 +433,8 @@ func _clear_of(at: Vector2, screen: Vector2) -> Vector2:
 				at.x = r.position.x if at.x > screen.x / 2.0 else r.end.x
 		if not moved:
 			break
-	return at
+	# toujours dans l'écran, même quand tout le bord est occupé (l'audit la voyait à 48 px dehors)
+	return at.clamp(Vector2(EDGE, EDGE), screen - Vector2(EDGE, EDGE))
 
 
 func _draw() -> void:
