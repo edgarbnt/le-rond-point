@@ -3,6 +3,27 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 09/12/2026 · Des habitants occupés (ticket #298)
+
+- Chaque habitant fait quelque chose de ses mains quand il ne marche pas, selon l'heure (`occupations` de
+  `data/habitants.json`) : Gérard balaie la salle du conseil (puis lit son journal), Monique arrose son géranium,
+  Calculo mesure au mètre, Sylvie charge des sacs de grain, Nadia répare un câble, Brigitte tamponne, Bernard tape au
+  marteau sur son billot, M. Jean-Pierre distribue ses tracts, Kévin pianote, Dubéton téléphone ; le soir au café, on
+  boit un café.
+- Treize activités en données (`data/occupations.json`) : un objet du kit (`tools/kit/outils.py`, douze modèles neufs
+  à l'échelle des grosses têtes), une boucle de poses jouée en douceur, des sons. `OccupationPlayer` les joue sur
+  chaque `PersonModel` : entrée et sortie en douceur, l'objet grandit et rétrécit, rangé pendant la marche. On lui
+  parle : il se penche, pose son objet à côté de lui, puis le reprend.
+- Réglé à la mesure (sonde des mains et des objets) plutôt qu'à l'œil : le balai frotte le sol sans s'y enfoncer,
+  l'arrosoir verse au-dessus du pot. La première capture montrait le ruban du mètre parti du mauvais côté et une
+  bûche du chantier énorme devant Bernard : retournés et remplacés par un billot.
+- Piège : après un rebase, les modèles neufs (en LFS, non poussés) étaient redevenus des pointeurs de 131 octets ;
+  refaits avec Blender, imports ratés supprimés.
+- `tests/test_occupations.gd` (9 tests, dont « aucun habitant figé plus de 30 s » sur toute la journée, semaine et
+  week-end) ; capture `49e-occupations`, regardée.
+- Reste à faire : qu'un habitant s'écarte lui-même en disant « Pardon ! » quand on le pousse (noté au document) ; à
+  reprendre avec les bêtises en chaîne (#299).
+
 ## 09/12/2026 · Les visages qui réagissent (ticket #297)
 
 - Avant : seule la bousculade changeait un visage, avec deux minuteurs en dur. Désormais une table en données

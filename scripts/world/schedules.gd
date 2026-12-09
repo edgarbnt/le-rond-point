@@ -252,6 +252,10 @@ func _process(delta: float) -> void:
 		if npc.has_meta("en_scene"):  # joué par un acteur d'une cinématique (ticket #288) : il reste caché
 			continue
 		var h := Residents.by_id(str(npc.get_meta("habitant", "")))
+		if not h.is_empty():  # ce qu'il fait de ses mains (ticket #298) ; accompagné, il range son objet
+			npc.occupation.wanted = "" if escorts.has(h["id"]) else Occupations.for_hour(h, weekday, state.hour)
+			npc.occupation.paused = held.has(npc)
+			npc.occupation.offset = float(hash(h["id"]) % 997) / 31.0
 		if not h.is_empty() and escorts.has(h["id"]) and not npc.is_tumbling():  # accompagné : il suit (ticket #205)
 			var e: Dictionary = escorts[h["id"]]
 			var ep: Vector2 = e["pos"]

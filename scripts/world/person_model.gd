@@ -98,6 +98,7 @@ var gait: Dictionary = BodyMotion.gait("normale")  ## la démarche de son caract
 var carry := 0  ## feuilles de la pile qu'il porte : plus elle est haute, plus il se cambre et titube
 var _shape := Vector3.ONE  ## l'échelle du buste avant le tassement (respiration, pas)
 var _shoulder_roll := 0.0  ## le roulis des épaules à chaque pas (démarche « roule »)
+var occupation := OccupationPlayer.new()  ## ce qu'il fait de ses mains (ticket #298) : balayer, arroser…
 
 
 ## Tenue par défaut d'un rôle (propositions de la planche ; seuls les attributs sont fixes).
@@ -646,6 +647,13 @@ func right_hand() -> Transform3D:
 	return elbows[0].global_transform * Transform3D(Basis.IDENTITY, Vector3(0, -0.15 * PersonDetails.ARMS - 0.05, 0.05))
 
 
+## Main gauche (ticket #298), dans le repère du monde.
+func left_hand() -> Transform3D:
+	if rig != null:
+		return rig.left_hand()
+	return elbows[1].global_transform * Transform3D(Basis.IDENTITY, Vector3(0, -0.15 * PersonDetails.ARMS - 0.05, 0.05))
+
+
 ## Petites animations liées à l'expression (planche : tête penchée et « Z » quand on dort,
 ## tremblement quand on panique, bras levé quand on est fier).
 func _process(delta: float) -> void:
@@ -692,12 +700,39 @@ func _process(delta: float) -> void:
 		for k in knees:  # assis pour de bon : les genoux plient
 			k.rotation.x = 1.35
 	_apply_hold()
+	_apply_occupation(delta)
 	_apply_gesture(delta)
 	_apply_emote(delta)
 	_apply_motion(delta)
 	_apply_tumble(delta)
 	if rig != null:
 		rig.update(delta)
+	occupation.place(self)
+
+
+## L'occupation (ticket #298) : la pose de son activité, par-dessus le repos ; gestes, émotes et chute passent
+## devant. Ses bras restent libres quand il marche, porte, est assis ou fait un geste.
+func _apply_occupation(delta: float) -> void:
+	var free := _walk < 0.05 and tumble_time < 0.0 and gesture == "" and emote_time <= 0.0 and not sitting and hold == 0
+	var p := occupation.step(self, delta, free, _walk >= 0.05)
+	var w := occupation.weight
+	if p.is_empty() or w <= 0.0:
+		return
+	for i in 2:
+		var f: String = ["bras_d", "bras_g"][i]
+		if p.has(f):
+			var v: Vector2 = p[f]
+			var target := Vector3(v.x, 0.0, (-1.0 if i == 0 else 1.0) * v.y)
+			arms[i].rotation = Vector3(arms[i].rotation.x, 0.0, 0.0).lerp(target, w)  # (rien d'autre ne remet l'écart à zéro)
+		var c: String = ["coude_d", "coude_g"][i]
+		if p.has(c):
+			elbows[i].rotation.x = lerpf(elbows[i].rotation.x, float(p[c]), w)
+	_body.rotation.x += float(p.get("buste", 0.0)) * w
+	_body.rotation.y += float(p.get("tour", 0.0)) * w
+	head.rotation.x += float(p.get("tete", 0.0)) * w
+	head.rotation.y += float(p.get("tete_y", 0.0)) * w
+	for k in knees:
+		k.rotation.x += float(p.get("genoux", 0.0)) * w
 
 
 ## L'élan (ticket #296) : le buste penche et s'incline autour des hanches, le corps se tasse, les jambes plient

@@ -260,3 +260,9 @@ func update(delta := 0.0) -> void:
 func right_hand() -> Transform3D:
 	var i := skeleton.find_bone("main_d")
 	return skeleton.global_transform * skeleton.get_bone_global_pose(i)
+
+
+## Le creux de la main gauche (ticket #298 : le carnet, le journal à deux mains).
+func left_hand() -> Transform3D:
+	var i := skeleton.find_bone("main_g")
+	return skeleton.global_transform * skeleton.get_bone_global_pose(i)
