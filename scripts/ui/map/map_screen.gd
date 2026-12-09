@@ -32,8 +32,8 @@ const BLUE_INK := Color("1d4fa0")
 const GOLD := Color("e0a92e")
 const SHADE := Color(0.05, 0.06, 0.09, 0.55)
 const PLAYER_COLORS: Array[Color] = [Color("2d55a5"), Color("c8372d"), Color("3f8a4f"), Color("d9a441")]
-const HELP := "Clic : la fiche · Molette : zoomer · Glisser : déplacer · C : me retrouver · M : fermer"
-const HELP_PAD := "A : la fiche · X : y aller · Gâchettes : zoomer · Y : me retrouver · Select : fermer"
+const HELP := "Clic : fiche · Clic droit : y aller · Molette : zoom · C : moi · M : fermer"
+const HELP_PAD := "A : fiche · X : y aller · Gâchettes : zoom · Y : moi · Select : fermer"
 const HOVER := 0.12  ## (s) le survol : le point grossit
 const BOUNCE := 0.35  ## (s) le rebond du clic
 const DOUBLE_CLICK := 0.35  ## (s)
@@ -72,6 +72,8 @@ var _bounce := {}  ## cle -> temps depuis le clic
 var _last_click := {"cle": "", "t": -10.0}
 var _pad := false  ## la manette sert en ce moment (curseur aimanté)
 var _cursor := Vector2.INF  ## (écran) le curseur de la manette
+var _names: Array[Rect2] = []  ## (écran) les noms déjà écrits sur cette image
+var _route_t := 10.0  ## depuis quand l'itinéraire est posé (il se trace en 0,5 s)
 var _fallback: ImageTexture  ## sans rendu (tests, serveur) : le plan des murs
 var _backdrop: ColorRect
 
@@ -141,6 +143,7 @@ func _read_places() -> void:
 		var c: Array = l.get("centre", [0, 0])
 		_places.append({"nom": str(l.get("nom", "")), "centre": Vector2(float(c[0]), float(c[1])),
 			"niveau": int(l.get("niveau", 1))})
+	_places.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["niveau"]) < int(y["niveau"]))
 	for r: Dictionary in (d as Dictionary).get("rues", []):
 		var a: Array = r.get("de", [0, 0])
 		var b: Array = r.get("a", [0, 0])
@@ -310,8 +313,10 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed \
 			and (event as InputEventJoypadButton).button_index == JOY_BUTTON_X:
 		var it := item_at(_cursor)
-		if not it.is_empty():
+		if not it.is_empty() and (it["points"] as Array).size() == 1:
 			go_to(points[it["points"][0]])
+		else:
+			go_to_ground(_cursor)
 	elif (event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).physical_keycode == KEY_C) or (event is InputEventJoypadButton \
 			and (event as InputEventJoypadButton).pressed and (event as InputEventJoypadButton).button_index == JOY_BUTTON_Y):
@@ -322,6 +327,12 @@ func _input(event: InputEvent) -> void:
 			zoom_at(mb.position, ZOOM_STEP)
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			zoom_at(mb.position, 1.0 / ZOOM_STEP)
+		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
+			var it := item_at(mb.position)
+			if not it.is_empty() and (it["points"] as Array).size() == 1:
+				go_to(points[it["points"][0]])
+			else:
+				go_to_ground(mb.position)
 		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 			_dragging = true
 			_drag_moved = 0.0
@@ -416,18 +427,42 @@ func _click(at: Vector2) -> void:
 	_keep_beside_card(it["at"])
 
 
-## Y aller : en attendant la destination et l'itinéraire (#368), on épingle le point (recliquer l'enlève).
+## Y aller : ce point devient la destination (ticket #368) ; l'itinéraire se trace le long des rues. Une cible de la
+## mission reste « de la mission » (elle s'efface quand elle est faite) ; un habitant, on le suit s'il marche.
+## Recliquer la destination l'enlève.
 func go_to(p: Dictionary) -> void:
-	var pin := WorldPin.current()
-	if p.is_empty() or pin == null:
+	var dest := Destination.current()
+	if p.is_empty() or dest == null:
 		return
 	var at: Vector3 = p["monde"]
-	if pin.has_pin() and Vector2(pin.target.x - at.x, pin.target.z - at.z).length() < 0.5:
-		pin.clear()
+	if dest.has_pin() and Vector2(dest.target.x - at.x, dest.target.z - at.z).length() < 0.5:
+		dest.clear()
+		Audio.play("ui_sortie")
 	else:
-		pin.pin(Vector3(at.x, 0, at.z), str(p.get("nom", "")))
-	Audio.play("coche")
+		var kind := Destination.MISSION if str(p.get("sorte", "")) == "mission" else Destination.FREE
+		var who := Residents.by_id(str(p.get("habitant", "")))
+		var text := str(who.get("nom", p.get("nom", ""))) if kind == Destination.FREE else str(p.get("nom", ""))
+		dest.pin(Vector3(at.x, 0, at.z), text, kind, p.get("noeud") as Node3D)
+		_route_t = 0.0
+		Audio.play("coche")
 	card.close()
+
+
+## Clic droit (ou X à la manette hors d'un point) : une destination libre, là où l'on clique sur le plan ; sur la
+## destination elle-même, on l'enlève.
+func go_to_ground(at: Vector2) -> void:
+	var dest := Destination.current()
+	if dest == null or not _inner.has_point(at):
+		return
+	if dest.has_pin() and map_to_screen(MapRender.world_to_map(dest.target)).distance_to(at) < 16.0:
+		dest.clear()
+		Audio.play("ui_sortie")
+		return
+	var world := MapRender.map_to_world(screen_to_map(at))
+	var place := MapCard.place_of(world)
+	dest.pin(world, str(place.get("nom", "Ici")) if not place.is_empty() else "Ici", Destination.FREE)
+	_route_t = 0.0
+	Audio.play("coche")
 
 
 ## Le plan glisse doucement pour que le point cliqué reste visible à côté de la fiche.
@@ -462,6 +497,7 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_t += delta
+	_route_t += delta
 	if _leave_t >= 0.0:
 		_leave_t += delta
 		if _leave_t >= LEAVE:
@@ -593,6 +629,7 @@ func _draw() -> void:
 	_draw_fields_fade(sheet, a)
 	draw_polyline(paper + PackedVector2Array([paper[0]]), Color(PAPER_DARK.darkened(0.15), a), 1.5)
 	_draw_names(a)
+	_draw_route(a)
 	_draw_points(k)
 	_draw_compass(_compass_rect(sheet).get_center() + Vector2(0, 10), a)
 	_draw_scale(_scale_rect(sheet).position + Vector2(8, 24), a)
@@ -617,9 +654,12 @@ func _help_text() -> String:
 	return HELP_PAD if _pad else HELP
 
 
+## L'aide, en bas : centrée entre l'échelle (à sa plus grande) et le cartouche, jamais sur eux.
 func _help_rect(sheet: Rect2) -> Rect2:
 	var w := Fonts.mono().get_string_size(_help_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-	return Rect2(Vector2(sheet.get_center().x - w / 2.0 - 12, sheet.end.y - 39), Vector2(w + 24, 26))
+	var left := sheet.position.x + 18.0 + 170.0 + 52.0 + 10.0
+	var right := _cartouche_rect(sheet).position.x - 10.0
+	return Rect2(Vector2((left + right) / 2.0 - w / 2.0 - 12, sheet.end.y - 39), Vector2(w + 24, 26))
 
 
 func _compass_rect(sheet: Rect2) -> Rect2:
@@ -776,48 +816,72 @@ static func _ray_to_rect(from: Vector2, dir: Vector2, r: Rect2) -> float:
 
 
 func _draw_names(a: float) -> void:
+	for n: Dictionary in place_names():
+		var text := str(n["texte"])
+		var fs := int(n["taille"])
+		if n["sorte"] == "lieu":
+			draw_string_outline(Fonts.title(), n["base"], text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 7, Color(PAPER, 0.9 * a))
+			draw_string(Fonts.title(), n["base"], text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(INK, a))
+		else:
+			draw_set_transform_matrix(enter_transform() * Transform2D(float(n["angle"]), n["base"]))
+			var w := float(n["largeur"])
+			draw_string_outline(Fonts.heading(), Vector2(-w / 2.0, 4), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(PAPER, 0.85 * a))
+			draw_string(Fonts.heading(), Vector2(-w / 2.0, 4), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(MUTED, a))
+			draw_set_transform_matrix(enter_transform())
+
+
+## Où s'écrivent les noms à ce zoom (sans dessiner ; les tests le lisent) : les lieux d'abord, en belles lettres (les
+## grands en premier), au-dessus de leur point, sinon dessous, sinon plus haut ; puis les rues, le long de leur tracé,
+## là où il reste de la place. Un nom coupé, caché ou sur un autre ne s'écrit pas : on le lit en déplaçant la carte.
+## [{sorte: "lieu" | "rue", texte, taille, base, angle, largeur, boite}]
+func place_names() -> Array:
+	var out: Array = []
+	_names = []
 	var view := view_rect()
 	var level := 1 if zoom < fit_zoom() * 1.5 else (2 if zoom < fit_zoom() * 2.6 else 3)
-	for s: Dictionary in _streets:  # les rues, le long de leur tracé
-		if int(s["niveau"]) > level:
+	for p: Dictionary in _places:
+		if int(p["niveau"]) > level:
 			continue
-		var p0 := MapRender.world_to_map(Vector3(s["de"].x, 0, s["de"].y))
-		var p1 := MapRender.world_to_map(Vector3(s["a"].x, 0, s["a"].y))
+		var at := map_to_screen(MapRender.world_to_map(Vector3(p["centre"].x, 0, p["centre"].y)))
+		var fs := 22 if int(p["niveau"]) == 1 else 17
+		var text := str(p["nom"])
+		var w := Fonts.title().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		for off: float in [-18.0, fs + 18.0, -18.0 - fs - 10.0]:
+			var b := at + Vector2(-w / 2.0, off)
+			var r := Rect2(b + Vector2(-4, -fs), Vector2(w + 8, fs + 8))
+			if is_free(r) and _clear_of_points(Rect2(b + Vector2(-2, -fs + 2), Vector2(w + 4, fs + 2))) and _clear_of_names(r):
+				_names.append(r)
+				out.append({"sorte": "lieu", "texte": text, "taille": fs, "base": b, "angle": 0.0, "largeur": w, "boite": r})
+				break
+	for st: Dictionary in _streets:
+		if int(st["niveau"]) > level:
+			continue
+		var p0 := MapRender.world_to_map(Vector3(st["de"].x, 0, st["de"].y))
+		var p1 := MapRender.world_to_map(Vector3(st["a"].x, 0, st["a"].y))
 		var mid := (p0 + p1) / 2.0
 		if not view.has_point(mid):
 			mid = Geometry2D.get_closest_point_to_segment(view.get_center(), p0, p1)
 		var ang := (p1 - p0).angle()
 		if ang > PI / 2.0 or ang < -PI / 2.0:
 			ang += PI
-		var text := str(s["nom"]).to_upper()
+		var text := str(st["nom"]).to_upper()
 		var fs := 13
 		var w := Fonts.heading().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var at := map_to_screen(mid)
 		var box := Transform2D(ang, at) * Rect2(-w / 2.0 - 4, -12, w + 8, 20)
-		if not is_free(box) or not _clear_of_points(box):
+		if not is_free(box) or not _clear_of_points(box) or not _clear_of_names(box):
 			continue
-		draw_set_transform_matrix(enter_transform() * Transform2D(ang, at))
-		draw_string_outline(Fonts.heading(), Vector2(-w / 2.0, 4), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(PAPER, 0.85 * a))
-		draw_string(Fonts.heading(), Vector2(-w / 2.0, 4), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(MUTED, a))
-	draw_set_transform_matrix(enter_transform())
-	for p: Dictionary in _places:  # les lieux, en belles lettres (les grands d'abord)
-		if int(p["niveau"]) > level:
-			continue
-		var at := map_to_screen(MapRender.world_to_map(Vector3(p["centre"].x, 0, p["centre"].y)))
-		var fs := 22 if int(p["niveau"]) == 1 else 17
-		var text := str(p["nom"])
-		var font := Fonts.title()
-		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var base := Vector2.INF
-		for off: float in [-18.0, fs + 18.0, -18.0 - fs - 10.0]:  # au-dessus de son point, sinon dessous, sinon plus haut
-			var b := at + Vector2(-w / 2.0, off)
-			if is_free(Rect2(b + Vector2(-4, -fs), Vector2(w + 8, fs + 8))) and _clear_of_points(Rect2(b + Vector2(-2, -fs + 2), Vector2(w + 4, fs + 2))):
-				base = b
-				break
-		if base == Vector2.INF:
-			continue  # (un nom coupé ou caché ne s'écrit pas : on le lit en déplaçant la carte)
-		draw_string_outline(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 7, Color(PAPER, 0.9 * a))
-		draw_string(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(INK, a))
+		_names.append(box)
+		out.append({"sorte": "rue", "texte": text, "taille": fs, "base": at, "angle": ang, "largeur": w, "boite": box})
+	return out
+
+
+## Deux noms ne s'écrivent jamais l'un sur l'autre (le premier écrit garde sa place : les grands lieux d'abord).
+func _clear_of_names(r: Rect2) -> bool:
+	for n: Rect2 in _names:
+		if n.intersects(r):
+			return false
+	return true
 
 
 ## Un nom ne passe jamais sous un point : les points comptent plus que les noms (ils s'écartent, ou se taisent).
@@ -862,6 +926,7 @@ func _draw_points(k: float) -> void:
 		if h > 0.0:
 			draw_arc(it["at"], r + 3.5, 0, TAU, 40, Color(INK, 0.85 * h * c), 2.0, true)
 			hovered = {"it": it, "p": p, "r": r, "h": h}
+	_draw_destination()
 	_draw_players(k)
 	if not hovered.is_empty():  # le nom du point survolé, à côté de lui (par-dessus tout, il suit le curseur)
 		_draw_hover_label(hovered["it"], hovered["p"], float(hovered["r"]), float(hovered["h"]))
@@ -968,6 +1033,70 @@ func _draw_players(_k: float) -> void:
 					break
 			draw_string_outline(Fonts.heading(), base, "VOUS", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, Color(PAPER, c))
 			draw_string(Fonts.heading(), base, "VOUS", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(INK, c))
+
+
+## L'itinéraire (ticket #368) : des pointillés dorés le long des rues, du joueur à la destination ; ils se tracent
+## depuis le joueur en 0,5 s quand on vient de la poser, puis avancent doucement vers elle.
+func _draw_route(a: float) -> void:
+	var dest := Destination.current()
+	if dest == null or not dest.has_pin() or dest.route.size() < 2:
+		return
+	var pts := PackedVector2Array()
+	for w: Vector3 in dest.route:
+		pts.append(map_to_screen(MapRender.world_to_map(w)))
+	var me := _me()
+	if me != null:  # (le joueur a pu bouger depuis le calcul : on part de lui)
+		pts[0] = map_to_screen(MapRender.world_to_map(me.global_position))
+	var total := 0.0
+	for i in pts.size() - 1:
+		total += pts[i].distance_to(pts[i + 1])
+	var drawn := total * UiMotion.ease_out(clampf(_route_t / 0.5, 0.0, 1.0))
+	var step := 11.0
+	var s := fposmod(_t * 14.0, step)
+	var acc := 0.0
+	for i in pts.size() - 1:
+		var p0 := pts[i]
+		var p1 := pts[i + 1]
+		var l := p0.distance_to(p1)
+		while s <= acc + l and s <= drawn:
+			var at := p0.lerp(p1, (s - acc) / maxf(l, 0.001))
+			if is_free(Rect2(at - Vector2(4, 4), Vector2(8, 8))):
+				draw_circle(at, 3.6, Color(INK, 0.55 * a))
+				draw_circle(at, 2.6, Color(GOLD.lightened(0.15), a))
+			s += step
+		acc += l
+
+
+## La destination sur le plan : une épingle à la couleur du joueur, et la distance à pied à côté.
+func _draw_destination() -> void:
+	var dest := Destination.current()
+	if dest == null or not dest.has_pin():
+		return
+	var at := map_to_screen(MapRender.world_to_map(dest.target))
+	if not _inner.has_point(at):
+		return
+	var me := _me()
+	var color: Color = PLAYER_COLORS[me.slot % PLAYER_COLORS.size()] if me != null else GOLD
+	var drop := UiMotion.ease_out_back(clampf(_route_t / 0.35, 0.0, 1.0))  # (elle tombe et se plante)
+	var head := at + Vector2(0, -26.0 * drop)
+	draw_circle(at + Vector2(0, 1), 5.0, Color(0, 0, 0, 0.25))
+	draw_colored_polygon(PackedVector2Array([at, head + Vector2(-7.5, 3), head + Vector2(7.5, 3)]), INK)
+	draw_circle(head, 10.5, INK)
+	draw_colored_polygon(PackedVector2Array([at + Vector2(0, -2), head + Vector2(-6, 3), head + Vector2(6, 3)]), color)
+	draw_circle(head, 9.0, color)
+	draw_circle(head, 3.6, Color.WHITE)
+	var text := "%d m à pied" % roundi(Destination.route_length(dest.route)) if dest.route.size() >= 2 else ""
+	if text == "":
+		return
+	var fs := 14
+	var w := Fonts.text_bold().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	for off: Vector2 in [Vector2(14, -38), Vector2(-w - 30, -38), Vector2(-w / 2.0 - 8, 8)]:
+		var box := Rect2(at + off, Vector2(w + 16, 22))
+		if is_free(box) and _clear_of_points(box):
+			draw_rect(Rect2(box.position + Vector2(1, 2), box.size), Color(0, 0, 0, 0.15))
+			draw_rect(box, Color(PaperSlip.PAPER, 0.97))
+			draw_string(Fonts.text_bold(), box.position + Vector2(8, 16), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, INK)
+			break
 
 
 func _cascade(i: int) -> float:

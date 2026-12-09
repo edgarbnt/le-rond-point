@@ -131,7 +131,18 @@ dézoome.
   (`content`) relu chaque seconde ; `PortraitCache` (`portrait_cache.gd`) rend le vrai visage d'un habitant une fois,
   dans un monde à part. Survol (×1,2, liseré d'encre, nom à côté, curseur main), clic (rebond, punaise), double-clic
   ou Entrée : « y aller » (épingle, en attendant la destination de #368), Échap ferme d'abord la fiche. Manette :
-  curseur aimanté, A la fiche, X y aller, Y recentrer ; le bord pousse la carte. Pas encore : le clic droit (#368).
+  curseur aimanté, A la fiche, X y aller, Y recentrer ; le bord pousse la carte.
+- **#368** (09/12/2026) : `Destination` (`scripts/ui/map/destination.gd`) remplace `WorldPin`. Trois sortes :
+  `MISSION` (une cible de la mission : s'efface quand elle est faite, la suivante vient seule), `TUTO` (posée et
+  enlevée par le tuto), `FREE` (choisie sur la carte ; un habitant, on le suit s'il marche). L'itinéraire (`route`)
+  vient de `NavGrid`, recalculé si l'on s'en écarte de plus de 3 m (et toutes les 2 s). Au sol : des chevrons
+  lumineux (`MultiMesh`, un tous les 1,2 m sur 15 m) qui avancent doucement, naissent devant les pieds et s'effacent
+  au bout et avant l'arrivée (`marks_along`, pur) ; la ligne jaune continue de #274 disparaît. Le repère flotte avec
+  la distance **à pied**. Arrivé : son, notification, tout s'efface (le tuto garde la sienne). Sur la carte : clic
+  droit (X à la manette) pose une destination libre ou enlève celle qu'on vise ; « y aller » et le double-clic
+  aussi ; l'itinéraire en pointillés dorés qui se trace en 0,5 s puis avance, l'épingle à la couleur du joueur qui
+  tombe et se plante, « 85 m à pied ». En passant : l'aide du bas touchait le cartouche ; elle se centre entre
+  l'échelle et le cartouche, et un test vérifie que les cadres ne se recouvrent jamais.
 
 ## Tests
 
