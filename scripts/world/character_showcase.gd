@@ -24,6 +24,7 @@ var images := ""
 var _walkers: Array = []  ## [modèle, décalage de phase]
 var _frame := 0
 var _camera: Camera3D
+var _pigeons: Pigeons  ## (vue animaux) la volée, menée image par image comme les acteurs
 var _actors: Array = []  ## [modèle, ce qu'il fait, point de départ] : mené image par image à 60 i/s (vues elan, demarches)
 const ACT_FRAMES := 40  ## la capture des vues mises en mouvement : à cette image
 
@@ -55,6 +56,7 @@ func _ready() -> void:
 		"reactions": _reactions()
 		"occupations": _occupations()
 		"betises": _mischief()
+		"animaux": _animals()
 		_: _group()
 
 
@@ -213,10 +215,42 @@ func _mischief() -> void:
 		_actors.append([m, "betise", m.position, cast[i][1], extra])
 	_camera.fov = 32.0
 	_look(Vector3(0.0, 1.45, 6.0), Vector3(0, 0.75, 0))
+## Les animaux (#300) : Pompon qui marche, assis, roulé en boule ; derrière, une volée de pigeons qui décolle devant
+## un passant qui court.
+func _animals() -> void:
+	var poses := ["marche", "assis", "dormir"]
+	for i in poses.size():
+		var c := Prop.new()
+		c.setup("chat_%d" % (i + 1), "chat", PropModels.DEFAULT_FAMILY,
+			Transform3D(Basis(Vector3.UP, [0.5, 2.4, -0.9][i]), Vector3((i - 1) * 0.55, PropModels.size("chat").y / 2.0, (i % 2) * 0.15)))
+		c.freeze = true
+		add_child(c)
+		c.set_physics_process(false)
+		c.set_meta("fige", true)  # (Pompon ne le promène pas : on regarde ses poses)
+		var p := Pompon.new()
+		p.cat = c
+		p.forced_pose = poses[i]
+		add_child(p)
+	_pigeons = Pigeons.new()
+	var runner: Array = []
+	_pigeons.scarers = func() -> Array: return runner
+	add_child(_pigeons)
+	_pigeons.set_process(false)
+	for b: Dictionary in _pigeons.birds:
+		(b["node"] as Node3D).position = Vector3(randf_range(-0.9, 0.9), Pigeons.GROUND_Y, randf_range(-2.0, -1.2))
+	_pigeons.set_meta("runner", runner)
+	_actors.append([null, "pigeons"])
+	_camera.fov = 34.0
+	_look(Vector3(0.0, 0.7, 2.3), Vector3(0, 0.4, -0.6))
 
 
 ## Une image du mouvement de chacun (t : secondes depuis le début ; la capture se fait à ACT_FRAMES).
 func _act(a: Array, t: float, dt: float) -> void:
+	if a[1] == "pigeons":  # un passant arrive en courant à 24 images de la fin : la volée part
+		if t > ACT_FRAMES / 60.0 - 0.4:
+			(_pigeons.get_meta("runner") as Array).assign([Vector4(1.6, 0, -1.6, 5.6)])
+		_pigeons.step(dt)
+		return
 	var m: PersonModel = a[0]
 	var at: Vector3 = a[2]
 	var end := ACT_FRAMES / 60.0

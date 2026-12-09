@@ -1,6 +1,7 @@
 """La banque de bruitages du Rond-Point (ticket #281), fabriquée par le code (synth.py) : chaque son a 3 à 5 variantes.
 
     python3 tools/audio/sfx.py assets/sons            (ou : tools/godot.sh son)
+    python3 tools/audio/sfx.py assets/sons --seulement=ailes,miaou   (ces sons-là seulement)
 
 Écrit assets/sons/<nom>_<n>.ogg et met à jour data/sons.json (nom -> bus, volume, variantes, hauteur).
 """
@@ -189,6 +190,41 @@ def _oiseau(v):
     return place(at + 0.1, parts)
 
 
+# ---------------------------------------------------------------- les animaux (ticket #300)
+
+@sound("ailes", db=-4.0, variants=4, pitch=0.08)
+def _ailes(v):
+    """Une volée de pigeons qui part : des battements secs et rapides (une douzaine par seconde), qui s'éloignent."""
+    dur = 0.9
+    t = t_axis(dur)
+    rate = 11.0 + v * 1.5
+    beats = np.clip(np.sin(2 * np.pi * rate * t), 0, None) ** 6  # un claquement par battement
+    flaps = band(noise(dur), 500, 4500) * beats * np.exp(-t * 2.6)
+    return flaps + 0.25 * whoosh(dur, 300, 1500)
+
+
+@sound("miaou", db=-6.0, variants=3, pitch=0.05)
+def _miaou(v):
+    """Pompon râle : « miaa-ou », une voix qui monte puis retombe, nasale (formants)."""
+    dur = 0.55 + 0.08 * v
+    t = t_axis(dur)
+    k = t / dur
+    f = 480 + 260 * np.sin(np.pi * np.clip(k * 1.3, 0, 1)) - 120 * k + 8 * np.sin(2 * np.pi * 6 * t)
+    voice = sum(np.sin(2 * np.pi * h * np.cumsum(f) / RATE) / h ** 1.2 for h in range(1, 9))
+    voice = resonate(voice, [900 + 300 * v, 1900, 3000], [250, 400, 600], [1.0, 0.6, 0.3])
+    return voice * env(dur, 0.04, hold=dur * 0.4, release=0.15)
+
+
+@sound("ronron", db=-14.0, variants=2, pitch=0.03)
+def _ronron(v):
+    """Pompon qu'on porte : un ronron grave, au rythme d'une respiration (inspire, expire)."""
+    dur = 1.6
+    t = t_axis(dur)
+    buzz = band(noise(dur), 40, 400) * (0.5 + 0.5 * np.sin(2 * np.pi * (24 + 2 * v) * t)) ** 3
+    breath = np.where(t < 0.75, np.sin(np.pi * t / 0.75), 0.6 * np.sin(np.pi * np.clip((t - 0.8) / 0.75, 0, 1)))
+    return buzz * breath
+
+
 def _ambience(dur, layers):
     out = np.zeros(int(dur * RATE))
     for sig in layers:
@@ -245,13 +281,16 @@ def RNG_UNIFORM(a, b):
 
 # ---------------------------------------------------------------- fabrication
 
-def build(out_dir, data_path):
+def build(out_dir, data_path, only=None):
+    """`only` : ne refabrique que ces sons (les autres fichiers ne bougent pas, leur entrée du manifeste est gardée)."""
     os.makedirs(out_dir, exist_ok=True)
     manifest = {"_description": "Les sons du jeu (ticket #281) : fabriqués par tools/audio/sfx.py (synthèse, aucun fichier "
                 "venu d'ailleurs). nom -> {bus, volume (dB), variantes, hauteur (variation au hasard, ± part), boucle}.",
                 "sons": {}}
     with tempfile.TemporaryDirectory() as tmp:
         for name, (fn, bus, db, variants, pitch, loop) in SOUNDS.items():
+            if only and name not in only:
+                continue
             for v in range(variants):
                 seed(hash(name) % 10000 + v)
                 x = normalize(fn(v))
@@ -268,7 +307,7 @@ def build(out_dir, data_path):
         old = json.load(open(data_path))
         for k, v in old.get("sons", {}).items():
             if k not in manifest["sons"]:
-                manifest["sons"][k] = v  # (sons venus d'ailleurs : musique, voix)
+                manifest["sons"][k] = v  # (sons venus d'ailleurs : musique, voix ; ou pas refabriqués : `only`)
     json.dump(manifest, open(data_path, "w"), ensure_ascii=False, indent=1)
     open(data_path, "a").write("\n")
     print("Sons :", len(SOUNDS), "noms,", sum(s[3] for s in SOUNDS.values()), "fichiers dans", out_dir)
@@ -276,4 +315,7 @@ def build(out_dir, data_path):
 
 if __name__ == "__main__":
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    build(sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, "assets", "sons"), os.path.join(root, "data", "sons.json"))
+    args = [a for a in sys.argv[1:] if not a.startswith("--seulement=")]
+    only = [a.split("=", 1)[1].split(",") for a in sys.argv[1:] if a.startswith("--seulement=")]
+    build(args[0] if args else os.path.join(root, "assets", "sons"), os.path.join(root, "data", "sons.json"),
+          only[0] if only else None)

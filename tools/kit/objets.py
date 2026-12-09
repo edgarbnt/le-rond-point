@@ -64,9 +64,12 @@ def echelle():
 
 
 def chat():
-    """Pompon, le chat de Mme Clocher (tête vers +x) : rond, tigré, la queue en l'air."""
+    """Pompon, le chat de Mme Clocher (tête vers +x) : rond, tigré, la queue en l'air. Les pièces « tete », « queue »
+    et « patte_<av|ar>_<g|d> » bougent à part (marcher, s'asseoir, dormir : scripts/world/pompon.gd) ; leurs pivots : le
+    cou en (0,09 ; 0,17), la base de la queue en (-0,15 ; 0,14), le haut des pattes à z = 0,08."""
     blob(0.1, (-0.03, 0, 0.12), CHAT, scale=(1.35, 0.85, 0.8))
     blob(0.08, (-0.05, 0, 0.14), CHAT_D, scale=(1.2, 0.8, 0.75))  # le dos tigré, plus foncé
+    role("tete")
     blob(0.075, (0.13, 0, 0.19), CHAT, scale=(0.95, 1, 0.9))
     blob(0.035, (0.19, 0, 0.165), WHITE, scale=(0.8, 1.2, 0.8), sub=1)
     blob(0.008, (0.215, 0, 0.175), "f4b8c8", sub=1)
@@ -74,11 +77,15 @@ def chat():
         mesh("oreille", [(0, -0.025, 0), (0, 0.025, 0), (0.01, 0, 0.05)], [(0, 1, 2)], CHAT_D, loc=(0.12, s * 0.04, 0.24))
         mesh("oreille_d", [(0, 0.025, 0), (0, -0.025, 0), (0.01, 0, 0.05)], [(0, 1, 2)], CHAT_D, loc=(0.118, s * 0.04, 0.24))
         box((0.006, 0.018, 0.022), (0.193, s * 0.03, 0.205), "3f6b3a", 0.003)
-        for x in (-0.12, 0.06):
+    for s, side in ((1, "g"), (-1, "d")):
+        for x, end in ((0.06, "av"), (-0.12, "ar")):
+            role("patte_%s_%s" % (end, side))
             cyl(0.022, 0.08, (x, s * 0.05, 0.04), CHAT, 8, bevel=0.006)
             blob(0.024, (x + 0.01, s * 0.05, 0.012), WHITE, scale=(1.2, 1, 0.6), sub=1)
+    role("queue")
     cyl(0.02, 0.2, (-0.2, 0, 0.2), CHAT_D, 8, rot=(0, -0.45, 0))  # la queue, dressée
     blob(0.024, (-0.245, 0, 0.29), CHAT, sub=1)
+    role("corps")
 
 
 def poule():

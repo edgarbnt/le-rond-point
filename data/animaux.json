@@ -1,0 +1,18 @@
+{
+  "_doc": "Les animaux (ticket #300, docs/systemes/12-personnages-vivants.md). Pompon, le chat de Mme Clocher : un objet (data/objets.json, « chat_1 ») que l'hôte promène selon l'heure, et qu'on peut porter. habitudes : à partir de l'heure « de », il « faire » : dormir (roulé en boule), assis (il fait sa toilette, regarde passer), flaner (il va d'un point à l'autre, s'assoit un moment, repart). ou : [x, z] ; points : les endroits où il flâne. chasse : sur la place, il fait s'envoler les pigeons. vitesse (m/s), pause (s) : assis après qu'on l'a posé, avant de repartir ; flane : [min, max] secondes assis entre deux points.",
+  "pompon": {
+    "objet": "chat_1",
+    "vitesse": 0.7,
+    "pause": 6.0,
+    "flane": [5.0, 11.0],
+    "ronron": 2.4,
+    "habitudes": [
+      {"de": 0.0, "faire": "dormir", "ou": [-12.0, 8.7], "_": "devant chez Monique, roulé en boule"},
+      {"de": 7.5, "faire": "assis", "ou": [2.3, -3.0], "_": "sur le parvis : il a accompagné Monique à la mairie"},
+      {"de": 10.0, "faire": "flaner", "chasse": true, "points": [[-2.8, -0.6], [0.0, -1.6], [2.4, -0.2], [-0.6, 0.4], [1.2, -2.6], [-2.4, -2.9]], "_": "la place : il chasse les pigeons"},
+      {"de": 13.0, "faire": "dormir", "ou": [2.6, -2.6], "_": "la sieste au soleil, au pied de la jardinière"},
+      {"de": 15.5, "faire": "flaner", "chasse": true, "points": [[-2.8, -0.6], [2.4, -0.2], [-5.6, 2.0], [-8.5, 5.5], [-11.0, 8.0]], "_": "il redescend vers sa rue, en traînant"},
+      {"de": 19.5, "faire": "dormir", "ou": [-12.0, 8.7], "_": "rentré : il attend Monique sur le seuil"}
+    ]
+  }
+}

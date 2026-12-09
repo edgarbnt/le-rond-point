@@ -3,13 +3,16 @@ extends Node3D
 ## Les pigeons de la Grand-Place (ticket #317, docs/systemes/13-nouvelle-image.md, « vie du décor »).
 ##
 ## Posés sur les pavés, ils marchent en hochant la tête et picorent. Qu'un joueur ou un habitant approche à moins de
-## `SCARE` mètres : celui-là s'envole, et ses voisins avec lui, un peu après (une volée, pas un oiseau à la fois). Ils
+## `SCARE` mètres (`SCARE_RUN` s'il court, ou si c'est Pompon qui chasse, ticket #300) : celui-là s'envole dans un bruit
+## d'ailes, et ses voisins avec lui, un peu après (une volée, pas un oiseau à la fois). Ils
 ## vont se percher (le faîtage de la mairie, le toit des panneaux, le monument), attendent, puis redescendent en vol
 ## plané sur un coin de la place où personne ne se tient. Décor seulement : chaque ordinateur a les siens (rien sur le
 ## réseau), sans collision ; le hasard a sa graine (les mêmes pigeons partout, les captures stables).
 
 const COUNT := 7
 const SCARE := 1.4  ## (mètres) un passant plus près : il s'envole
+const SCARE_RUN := 3.2  ## (mètres) un passant qui court (ou le chat qui chasse) : de bien plus loin (ticket #300)
+const RUNNING := 4.0  ## (m/s) au-delà, le passant court (marche : 3,2 ; course : 5,6)
 const FLOCK := 1.6  ## (mètres) les voisins d'un pigeon qui s'envole s'envolent aussi
 const CALM := 2.6  ## (mètres) on ne se pose pas si près d'un passant
 const WALK := 0.22  ## (m/s)
@@ -23,7 +26,8 @@ const OBSTACLES := [[-3.6, -2.2, 0.75, 0.75], [3.4, -1.2, 0.8, 0.45], [-1.7, 0.6
 var area := Rect2(-4.3, -3.2, 8.6, 4.0)  ## (x, z) la place, là où ils se posent
 var perches: Array[Vector3] = []
 var birds: Array[Dictionary] = []
-var scarers: Callable  ## () -> Array[Vector3] : les passants (par défaut : joueurs et habitants)
+var scarers: Callable  ## () -> Array : les passants, Vector3 ou Vector4 (w : vitesse) (par défaut : joueurs, habitants, Pompon)
+var wing_sounds := 0  ## combien de volées sont parties dans un bruit d'ailes (tests)
 var _rng := RandomNumberGenerator.new()
 
 
@@ -80,7 +84,8 @@ func _ground_spot(avoid: Array) -> Vector3:
 		if _blocked(p):
 			continue
 		var ok := true
-		for a: Vector3 in avoid:
+		for raw: Variant in avoid:
+			var a := _pos(raw)
 			if Vector2(a.x - p.x, a.z - p.z).length() < CALM:
 				ok = false
 		best = p
@@ -101,12 +106,19 @@ func _passers() -> Array:
 		return scarers.call()
 	var out: Array = []
 	for p in get_tree().get_nodes_in_group("player"):
-		out.append((p as Node3D).global_position)
+		var body := p as CharacterBody3D
+		var at := (p as Node3D).global_position
+		var speed := Vector2(body.velocity.x, body.velocity.z).length() if body != null else 0.0
+		out.append(Vector4(at.x, at.y, at.z, speed))
 	var v := get_parent() as Village
 	if v != null:
 		for n: PersonModel in v.all_npcs:
 			if is_instance_valid(n) and n.is_visible_in_tree():
 				out.append(n.global_position)
+	var cat := Pompon.current()
+	if cat != null and cat.is_hunting():  # Pompon qui se promène sur la place : les pigeons ne l'attendent pas
+		var c := cat.cat_position()
+		out.append(Vector4(c.x, c.y, c.z, RUNNING + 1.0))
 	return out
 
 
@@ -121,8 +133,9 @@ func step(delta: float) -> void:
 		var node := b["node"] as Node3D
 		match str(b["state"]):
 			"sol":
-				if _near(node.position, passers, SCARE):
+				if _scared(node.position, passers):
 					_take_off(b, 0.0)
+					_wings(node.global_position)
 					for o: Dictionary in birds:  # la volée : les voisins suivent, chacun un peu après
 						if o != b and o["state"] == "sol" and (o["node"] as Node3D).position.distance_to(node.position) < FLOCK:
 							_take_off(o, _rng.randf_range(0.08, 0.35))
@@ -147,11 +160,35 @@ func step(delta: float) -> void:
 						b["timer"] = 2.0
 
 
+## Un passant (Vector3, ou Vector4 avec sa vitesse en w) à moins de `r` mètres.
 func _near(p: Vector3, passers: Array, r: float) -> bool:
-	for a: Vector3 in passers:
-		if Vector2(a.x - p.x, a.z - p.z).length() < r and absf(a.y - p.y) < 2.0:
+	for a: Variant in passers:
+		var at := _pos(a)
+		if Vector2(at.x - p.x, at.z - p.z).length() < r and absf(at.y - p.y) < 2.0:
 			return true
 	return false
+
+
+## Un passant assez près pour faire peur : `SCARE` mètres s'il marche, `SCARE_RUN` s'il court.
+func _scared(p: Vector3, passers: Array) -> bool:
+	for a: Variant in passers:
+		var at := _pos(a)
+		var r := SCARE_RUN if a is Vector4 and (a as Vector4).w > RUNNING else SCARE
+		if Vector2(at.x - p.x, at.z - p.z).length() < r and absf(at.y - p.y) < 2.0:
+			return true
+	return false
+
+
+static func _pos(a: Variant) -> Vector3:
+	if a is Vector4:
+		return Vector3((a as Vector4).x, (a as Vector4).y, (a as Vector4).z)
+	return a as Vector3
+
+
+## Le bruit d'ailes de la volée : un seul par volée (le premier qui part), pas un par oiseau.
+func _wings(at: Vector3) -> void:
+	wing_sounds += 1
+	Audio.play("ailes", at + Vector3.UP * 0.3)
 
 
 ## Au sol : quelques pas en hochant la tête, puis on picore.
@@ -221,7 +258,7 @@ func _fly(b: Dictionary, delta: float, passers: Array) -> void:
 		else:
 			b["state"] = "sol"
 			b["timer"] = _rng.randf_range(0.5, 1.5)
-			if _near(node.position, passers, SCARE):
+			if _scared(node.position, passers):
 				_take_off(b, 0.2)
 
 
