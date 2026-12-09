@@ -179,6 +179,18 @@ règles :
   120 s, au premier défaut d'interface, si le chapitre n'est pas fini, ou si le village parle sans qu'on demande plus
   d'une fois toutes les 3 minutes (le régulateur d'attention, `10-attention.md` : une rumeur de temps en temps est
   voulue ; ce qui répond à un progrès ou à un indice ne compte pas).
+- **Deux profils** : « appliqué » (il suit la mission) et « distrait » (`PROFIL=distrait`, ticket #337 : il ne lit
+  rien, n'ouvre pas le carnet, et après un progrès part parfois se promener en oubliant ce qu'il faisait). Pour le
+  distrait, le seuil mesure ce dont le jeu est responsable (ticket #373) : **le rattrapage** (du dernier progrès au
+  moment où le jeu le remet sur la voie, par le repère de la cible) doit venir en **moins de 75 s** (le repère vient à
+  60 s) ; puis les **120 s** sans progrès comptent **depuis ce rattrapage**. Sa promenade, tirée au hasard, n'entre
+  donc plus dans le seuil (elle le faisait échouer une fois sur deux à quelques secondes près).
+- **Reproductible** : la graine (`GRAINE=7`, 1 par défaut) est écrite dans le rapport ;
+  `PROFIL=distrait GRAINE=7 tools/godot.sh essai-chapitre` rejoue la même partie (le hasard du jeu et celui du
+  joueur virtuel en viennent tous les deux).
+- **Ce qui bouche sans être un corps** compte dans sa grille des chemins : les voitures arrêtées du carrefour poussent
+  le joueur hors de leur emprise ; elles sont dans le groupe `obstacle_mobile` (`nav_footprints`), comme les
+  habitants immobiles (et, comme eux, absentes du plan de la carte).
 - Chaque scène se joue jusqu'au bout (adoptée et rejetée pour le conseil).
 - Moments par rôle : à 1, 2, 3 et 4 joueurs, chaque joueur a au moins un moment par étape (d'après ses rôles), chaque
   moment est faisable par lui seul ; une étape qui passe range sa quête de moments sans bloquer.

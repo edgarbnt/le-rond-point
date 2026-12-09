@@ -322,7 +322,9 @@ func _note_stuck() -> void:
 		return
 	_wedged_count = 0
 	var want := Vector3(_route[0].x - here.x, 0, _route[0].z - here.z).normalized() if not _route.is_empty() else Vector3.FORWARD
-	var dir := escape_direction(func(d: Vector3) -> bool: return not player.test_move(player.global_transform, d * 0.6), want)
+	# (libre pour la physique, et pour la grille : les voitures arrêtées ne sont pas des corps, CI du 09/12)
+	var dir := escape_direction(func(d: Vector3) -> bool: return not player.test_move(player.global_transform, d * 0.6) \
+			and (_nav == null or _nav.is_free(here + d * 0.6)), want)
 	if dir == Vector3.ZERO:
 		return
 	_escape_dir = dir
@@ -622,9 +624,10 @@ func _finish(why: String) -> void:
 		# les remarques en passant sont permises, rares (régisseur Attention : pas avant 4 min, pas plus d'une toutes les
 		# 50 s) ; le seuil : une toutes les 3 minutes en moyenne
 		var allowed := int(_t / 180.0)
-		var ok := _longest_idle <= IDLE_LIMIT and _unasked <= allowed and _ui_defects == 0 and q != null and q.is_finished()
-		Log.info("essai", ("RAPPORT_CHAPITRE %s · profil " + ("distrait (perdu %d fois, rattrapé %d)" % [_lost_count,
-			_found_count] if distracted else "appliqué") + " · étape atteinte : %s · étapes du rond-point : %s · plus long temps sans progrès : %.0f s (%s) · bulles non demandées : %d (au plus %d ; plus %d en réponse à un progrès ou indices) · défauts d'interface : %d") %
+		var ok := _longest_idle <= IDLE_LIMIT and _longest_rescue <= RESCUE_LIMIT and _unasked <= allowed \
+			and _ui_defects == 0 and q != null and q.is_finished()
+		Log.info("essai", ("RAPPORT_CHAPITRE %s · graine " + str(seed_value) + " · profil " + ("distrait (perdu %d fois, rattrapé %d, au plus tard %.0f s après un progrès, au plus %.0f)" % [
+			_lost_count, _found_count, _longest_rescue, RESCUE_LIMIT] if distracted else "appliqué") + " · étape atteinte : %s · étapes du rond-point : %s · plus long temps sans progrès : %.0f s (%s) · bulles non demandées : %d (au plus %d ; plus %d en réponse à un progrès ou indices) · défauts d'interface : %d") %
 			["OK" if ok else "ÉCHEC", reached, ", ".join(_chapter_steps), _longest_idle, _longest_idle_at, _unasked, allowed,
 			_answers, _ui_defects])
 	Log.info("essai", "RAPPORT_ESSAI fin (%s) à %.0f s · étapes : %s · bloqué %d fois · défauts d'interface : %d · bulles non demandées : %d · phrases répétées : %d" %
@@ -642,6 +645,9 @@ const NEAR_GOAL := 2.2
 const TRY_TIME := 8.0  ## près d'une cible sans rien pouvoir y faire : il essaie ailleurs
 const RETRY_AFTER := 90.0  ## une cible essayée en vain : il y revient après ce temps
 const IDLE_LIMIT := 120.0  ## seuil du document 11-le-chapitre.md : jamais plus de 2 min sans progrès
+## (joueur distrait, ticket #373) le jeu doit le rattraper vite : le repère vient à 60 s sans progrès, il le voit
+## dans les secondes qui suivent ; au-delà, le filet a manqué
+const RESCUE_LIMIT := 75.0
 const GIVE_UP_IDLE := 600.0  ## dix minutes sans rien : l'essai s'arrête (échec), inutile d'attendre la fin du temps
 const NOT_THE_TASK: Array[String] = ["lancer", "viser", "lire", "poser", "se_lever", "s_asseoir", "prendre", "poste:photocopier",
 	"poste:froisser"]  # (à la ramette, à côté de la table du conseil : il froissait en boucle, CI du 04/12, ticket #311)
@@ -667,6 +673,8 @@ var _progress_t := 0.0
 var _answers := 0  ## bulles venues d'elles-mêmes mais en réponse à un progrès, ou un indice
 var _longest_idle := 0.0
 var _longest_idle_at := ""
+var _rescued_t := -1.0  ## (distrait) quand le jeu l'a remis sur la voie pour la dernière fois
+var _longest_rescue := 0.0  ## (distrait) le plus long temps entre un progrès et le rattrapage
 var _chapter_steps: Array[String] = []
 var _quest_step := -1
 var _quest_step_t := 0.0
@@ -1595,8 +1603,14 @@ func _progress_signature(q: QuestEngine) -> String:
 	return key
 
 
+## Le temps sans progrès qui compte pour le seuil : depuis le dernier progrès, ou, pour le joueur distrait, depuis que
+## le jeu l'a rattrapé (sa promenade voulue avant, c'est le rattrapage qui la mesure : RESCUE_LIMIT ; ticket #373).
+func _idle_since() -> float:
+	return maxf(_progress_t, _rescued_t)
+
+
 func _note_idle() -> void:
-	var idle := _t - _progress_t
+	var idle := _t - _idle_since()
 	if idle > _longest_idle:
 		_longest_idle = idle
 		var q := QuestEngine.current()
@@ -1680,10 +1694,13 @@ func _wander(q: QuestEngine) -> bool:
 
 
 func _found(why: String) -> void:
-	_lost = false
+	_lost = false  # (le temps perdu avant compte pour le rattrapage, pas pour le seuil sans progrès)
 	_found_count += 1
 	_goal = Vector3.INF
-	Log.info("essai", "Rattrapé à %.0f s (%.0f s sans progrès) : %s" % [_t, _t - _progress_t, why])
+	var lost_for := _t - _idle_since()
+	_longest_rescue = maxf(_longest_rescue, lost_for)
+	_rescued_t = _t
+	Log.info("essai", "Rattrapé à %.0f s (%.0f s sans progrès) : %s" % [_t, lost_for, why])
 
 
 ## Un point libre et atteignable, à 14–22 m d'ici, dans une direction au hasard.

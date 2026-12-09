@@ -20,6 +20,24 @@
   après l'interface (`process_priority`). Test d'intégration avec une vraie notification.
 - Capture `61b-velo-selle`. En passant : la capture 31 (téléobjectif) ne montre plus qu'un feuillage, avant comme
   après (ticket à part).
+
+## 09/12/2026 · L'essai « distrait » mesure le rattrapage (ticket #373)
+
+- Le joueur virtuel distrait échouait une fois sur deux à quelques secondes du seuil de 120 s sans progrès : le seuil
+  comptait surtout sa promenade tirée au hasard. Désormais (`Playtest`, `docs/systemes/11-le-chapitre.md`) : **le
+  rattrapage** (du dernier progrès au moment où le jeu le remet sur la voie) doit venir en moins de 75 s (le repère
+  vient à 60 s), puis les 120 s sans progrès comptent **depuis ce rattrapage**.
+- **Reproductible** : la graine est dans le rapport ; `PROFIL=distrait GRAINE=7 tools/godot.sh essai-chapitre` rejoue
+  la même partie.
+- Essais locaux : graines 1 à 5 au vert (au plus tard 60 s après un progrès ; plus long temps sans progrès de 33 à
+  61 s).
+- **Les voitures arrêtées dans la grille des chemins** : en CI, au réveil (file de 8 h), il a poussé 160 s contre une
+  voiture de la file au STOP. Les voitures ne sont pas des corps (elles repoussent le joueur hors de leur emprise) :
+  `NavGrid` ne les voyait pas, et la file était un mur invisible de z = 0,3 au bout du village. Désormais les nœuds du
+  groupe `obstacle_mobile` donnent leurs emprises (`CrossroadsTraffic.nav_footprints`, marge de la poussée comprise),
+  comptées comme les habitants (pas sur le plan de la carte) ; pour se dégager, il ne choisit plus une case bouchée.
+- Version 0.3.0 : le build de fin de Q5c.
+
 ## 09/12/2026 · La destination et l'itinéraire (ticket #368)
 
 - **`Destination`** (`scripts/ui/map/destination.gd`) remplace l'épingle `WorldPin` : trois sortes (mission, tuto,
