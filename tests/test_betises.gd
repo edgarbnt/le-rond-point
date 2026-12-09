@@ -329,6 +329,38 @@ func test_un_copain_tamponne_le_reste_jusqu_au_soir() -> String:
 	return msg
 
 
+## En coop, un client qui vient d'arriver n'a pas encore la date de la partie quand un copain le tamponne : la marque
+## est datée par l'hôte et ne s'efface pas quand la vraie date arrive (vu en CI, ticket #332).
+func test_la_marque_d_un_client_tient_quand_la_date_arrive() -> String:
+	var world := Node3D.new()
+	tree.root.add_child(world)
+	var state := GameState.new()
+	world.add_child(state)
+	state.date = "2026-03-14"  # (la date par défaut : celle de la partie n'est pas encore arrivée)
+	state.hour = 8.5
+	var players := Node3D.new()
+	world.add_child(players)
+	var stamps: Stamps = StampsScript.new()
+	world.add_child(stamps)
+	stamps.players_root = players
+	var p := Player.new()
+	p.name = "2"
+	p.peer_id = 2
+	players.add_child(p)
+	await tree.process_frame
+	var host_day := Mischief.day_number("2026-09-14")
+	stamps._rpc_mark(1, "joueur", "2", PersonModel.FOREHEAD, Vector3.BACK, "VU", Color.RED, 0.0, host_day, 8.5)
+	state.date = "2026-09-14"  # la date de la partie arrive
+	state.hour = 8.6
+	stamps._process(0.6)
+	for i in 30:
+		await tree.process_frame
+	var msg := "" if stamps.marks_on(p.model) == 1 else "la marque s'efface dès que la date de la partie arrive"
+	world.queue_free()
+	await tree.process_frame
+	return msg
+
+
 ## « Pardon ! » : on pousse contre un habitant qui reste à sa place ; il s'écarte en le disant, on passe, il revient.
 func test_il_s_ecarte_en_disant_pardon() -> String:
 	var s := _scene()

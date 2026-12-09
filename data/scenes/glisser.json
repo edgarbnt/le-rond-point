@@ -1,0 +1,21 @@
+{
+  "_doc": "Glisser un document dans une boîte aux lettres (ticket #332). Rôle : qui glisse (un joueur) ; lieu : la fente de la boîte. Même vocabulaire de poses que donner.json.",
+  "roles": {"posteur": "joueur"},
+  "objet_range": 0.35,
+  "etapes": [
+    {"nom": "approche", "duree": 0.35, "fragile": true, "objet": {"role": "posteur", "main": "droite"},
+     "poses": {"posteur": "viser"}},
+    {"nom": "pousser", "duree": 0.4, "fragile": true, "son": "glisser",
+     "objet": [{"role": "posteur", "main": "droite"}, {"role": "fente"}], "poses": {"posteur": "enfoncer"}},
+    {"nom": "clapet", "duree": 0.4, "objet": [{"role": "fente"}, {"role": "dedans"}], "boite": "saute",
+     "poses": {"posteur": "regarder_boite"}},
+    {"nom": "content", "duree": 0.55, "objet": {"role": "dedans"}, "poses": {"posteur": "frotter_mains"}}
+  ],
+  "poses": {
+    "viser": {"bras_d": [-0.95, -0.05], "coude_d": -0.95, "buste": 0.22, "tete": 0.2, "genoux": 0.1},
+    "enfoncer": {"bras_d": [-1.4, -0.05], "coude_d": -0.05, "buste": 0.3, "tete": 0.22, "genoux": 0.12},
+    "regarder_boite": {"bras_d": [-0.9, 0.0], "coude_d": -0.4, "buste": 0.16, "tete": 0.28},
+    "frotter_mains": {"bras_d": [-0.75, -0.35], "bras_g": [-0.75, -0.35], "coude_d": -1.15, "coude_g": -1.15, "agite": 0.12, "tete": -0.06}
+  },
+  "interruption": {"sortie": "avale", "distance": 1.3}
+}

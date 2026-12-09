@@ -568,15 +568,20 @@ func give_to(peer: int, id: String, npc_index: int) -> String:
 	else:
 		Dialogue.say_line(npc, "remise_pas_pour_moi", speaker)
 	# ticket #252 : on tend la feuille ; l'habitant content fait des cœurs, perplexe un « ? » (fâché : rien)
-	_feel("donner" if result == "" and not angry else ("montrer" if result == "" or result == "deja" else "refuser"), peer, doc, npc)
+	_feel("donner" if result == "" and not angry else ("montrer" if result == "" or result == "deja" else "refuser"), peer, doc, npc,
+		village.all_npcs.find(npc))
 	return result
 
 
 ## Hôte : le retour d'une remise, chez tout le monde (Props.play_feel), au-dessus de la tête de l'habitant.
-func _feel(event: String, peer: int, doc: Prop, npc: Node3D) -> void:
+## `npc_index` : l'habitant (village.all_npcs) ; un document qu'il garde (il n'est plus dans le monde) passe de main en
+## main dans une petite scène (ticket #332).
+func _feel(event: String, peer: int, doc: Prop, npc: Node3D, npc_index := -1) -> void:
 	var props := Props.current()
 	if props != null:
-		props.play_feel(event, peer, doc.prop_id, npc.global_position + Vector3.UP * (PersonModel.HEIGHT + 0.25))
+		var kept := not doc.is_inside_tree()
+		props.play_feel(event, peer, doc.prop_id, npc.global_position + Vector3.UP * (PersonModel.HEIGHT + 0.25), npc_index,
+			(doc.kind + "|" + doc.family) if kept else "")
 
 
 func _objective_for(doc: Prop, role: String) -> Dictionary:

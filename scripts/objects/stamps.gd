@@ -131,7 +131,11 @@ func stamp(peer: int, target: Dictionary) -> String:
 	var text := StampMark.text_for(tool.stamp_kind, date)
 	var ink: Color = INKS.get(tool.stamp_kind, Palette.STAMP_INK)
 	var roll := randf_range(-0.25, 0.25)
-	_rpc_mark.rpc(peer, target["kind"], target["id"], target["pos"], target["normal"], text, ink, roll)
+	# l'hôte date la marque (elle s'efface le soir venu) : un client qui vient d'arriver n'a peut-être pas encore reçu la
+	# date de la partie, et sa marque, datée du jour par défaut, s'effacerait dès que la vraie date arrive
+	var born_hour := state.hour if state != null else 0.0
+	_rpc_mark.rpc(peer, target["kind"], target["id"], target["pos"], target["normal"], text, ink, roll,
+		Mischief.day_number(date), born_hour)
 	if target["kind"] == "objet" and props != null:  # un document : le tampon remplit sa case, si c'est le bon (ticket #58)
 		var doc := props.find(target["id"])
 		if doc != null and doc.is_document():
@@ -144,7 +148,7 @@ func stamp(peer: int, target: Dictionary) -> String:
 ## Sur tous les ordinateurs : la marque apparaît, le tamponneur fait le geste, le collègue tamponné s'énerve.
 @rpc("authority", "call_local", "reliable")
 func _rpc_mark(stamper: int, kind: String, id: String, pos: Vector3, normal: Vector3, text: String, ink: Color,
-		roll: float) -> void:
+		roll: float, born_day := -1, born_hour := 0.0) -> void:
 	var anchor := _anchor(kind, id)
 	if anchor == null:
 		return
@@ -162,6 +166,8 @@ func _rpc_mark(stamper: int, kind: String, id: String, pos: Vector3, normal: Vec
 	var who := _player(stamper)
 	if who != null:
 		who.model.stamp_gesture()
+		if LittleScenes.current() != null:  # puis on appuie, on regarde la marque, on souffle sur l'encre (#332)
+			LittleScenes.current().play("tamponner", {"tamponneur": who.model})
 	_feel(m, ink, who, _player(int(id)) if kind == "joueur" else null)
 	if kind == "joueur":
 		var victim := _player(int(id))
@@ -169,7 +175,10 @@ func _rpc_mark(stamper: int, kind: String, id: String, pos: Vector3, normal: Vec
 			victim.stamped_by(stamper)
 	if kind == "joueur" or kind == "pnj":  # elle reste jusqu'au soir (data/betises.json, « tampon_copain »)
 		var state := _state()
-		_until[m] = [Mischief.day_number(state.date), state.hour] if state != null else [0, 0.0]
+		if born_day < 0:  # (appel direct, sans date de l'hôte : celle d'ici)
+			born_day = Mischief.day_number(state.date) if state != null else 0
+			born_hour = state.hour if state != null else 0.0
+		_until[m] = [born_day, born_hour]  # (datée par l'hôte)
 	Log.info("objets", "Joueur %d tamponne « %s » (%s %s)" % [stamper, text.replace("\n", " "), kind, id])
 	stamped.emit(stamper, kind, id)
 

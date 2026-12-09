@@ -218,6 +218,39 @@ changement de caméra**, où les personnages jouent tous les deux. C'est ce qui 
 - Tests d'expérience : durée entre 1,5 et 3 s ; l'objet est dans une main à chaque image ; même déroulé chez deux
   joueurs ; une scène interrompue a sa sortie drôle.
 
+### Comment c'est fait (ticket #332)
+
+- **Les données** : une scène par fichier, `data/scenes/<id>.json` : ses **rôles** (« joueur » ou « habitant »), ses
+  **étapes** (nom, durée, pose de chaque rôle, où est l'objet, son, visages, effet, « fragile »), ses **poses** (même
+  vocabulaire que les occupations de #298 : bras `[avant, écart]`, coudes, buste, tête, genoux, plus « agite » pour
+  des mains qui s'agitent) et son **interruption** (la sortie drôle et la distance qui la déclenche). L'objet est
+  dans une main (`droite`, `gauche`, `deux`), passe d'une main à l'autre (`[d'où, vers où]`, en douceur), ou va dans
+  un lieu de la scène (la fente de la boîte) ; `objet_range` : il se range en douceur à la fin (sous le bras, dans la
+  boîte), rien ne disparaît d'un coup.
+- **Le calcul** (`LittleScene`, pur) : à l'instant t, l'étape, la pose fondue champ par champ avec celle d'avant
+  (0,18 s), le poids sur le corps (pris en 0,2 s, rendu en 0,35 s), où est l'objet. Tout ne dépend que de t.
+- **Le moteur** (`LittleScenes`, « PetitesScenes », sur tous les ordinateurs) : une scène part d'un événement que
+  l'hôte envoie déjà à tous (`Props._rpc_feel` pour remettre un document gardé et glisser dans une boîte,
+  `Stamps._rpc_mark` pour le tampon) ; chacun la joue chez lui à partir de cet instant : **même déroulé partout**, sans
+  message de plus. Le jeu a déjà compté le geste (le document est remis, la boîte l'a reçu, la marque est posée) : la
+  scène le montre, elle ne retarde rien. Une copie de l'objet (`PropModels.build`) suit les mains à chaque image ; le
+  vrai objet, s'il est encore là chez un client, est caché le temps de la scène.
+- **Les corps** : `PersonModel.scene_pose` / `scene_weight`, appliqués après les gestes et les émotes, avant l'élan ;
+  le haut du corps seulement, les jambes restent au joueur (il peut marcher pendant). Un habitant s'arrête et se
+  tourne vers le joueur (`Schedules.hold`, son occupation attend), puis reprend sa journée. La caméra se rapproche
+  comme pour un geste (`CameraRig` : `scene_weight > 0`).
+- **Les trois premières scènes** :
+
+| Scène | Déroulé | Interrompue (le joueur part ou tombe pendant une étape fragile) |
+|---|---|---|
+| `donner` (2,2 s) | il tend le projet à deux mains, elle avance la main (offre) ; la feuille passe de main en main, bruit de papier (passage) ; elle lit, sourcils levés (lecture) ; des cœurs, elle la range sous le bras | la feuille tombe à plat, l'habitant se penche, la ramasse, râle (« On ne lâche pas un document officiel comme une peau de banane ! ») et la range |
+| `glisser` (1,7 s) | on se penche, la feuille vise la fente ; on pousse ; le clapet claque, la boîte saute ; on se frotte les mains | la boîte aspire la feuille toute seule et en saute de contentement |
+| `tamponner` (1,55 s) | le coup part tout de suite (le jeu reste immédiat) ; on appuie bien ; on regarde la marque ; on souffle sur l'encre (petit nuage) | (le haut du corps seul : marcher ne l'interrompt pas ; une chute l'emporte) |
+
+- Capture de référence `49h-scenes` (vitrine des personnages) ; tests d'expérience `tests/test_petites_scenes.gd`.
+- **Ensuite** (mêmes données, même moteur) : signer, serrer la main, couper le ruban, et « montrer » (l'habitant lit
+  puis rend la feuille).
+
 ## Les animaux (#300)
 
 Des pigeons sur la place, qui s'envolent en groupe quand on court près d'eux (son d'ailes) et reviennent ; le chat de

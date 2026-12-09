@@ -1,0 +1,24 @@
+{
+  "_doc": "Donner un document à un habitant (ticket #332, docs/systemes/12-personnages-vivants.md). Rôles : qui donne (un joueur), qui reçoit (un habitant). Poses : bras [avant (négatif : devant soi), écart (négatif : vers l'intérieur)], coudes (négatif : plié), buste et tête (positif : penché en avant), agite (les mains s'agitent). « objet » : où il est pendant l'étape, ou [d'où, vers où] quand il passe. « fragile » : partir ou tomber pendant l'étape l'interrompt.",
+  "roles": {"donneur": "joueur", "receveur": "habitant"},
+  "objet_range": 0.3,
+  "etapes": [
+    {"nom": "offre", "duree": 0.5, "fragile": true, "objet": {"role": "donneur", "main": "deux"},
+     "poses": {"donneur": "tendre_deux_mains", "receveur": "avancer_main"}, "visages": {"receveur": "document_montre"}},
+    {"nom": "passage", "duree": 0.35, "fragile": true, "son": "donner",
+     "objet": [{"role": "donneur", "main": "deux"}, {"role": "receveur", "main": "droite"}],
+     "poses": {"donneur": "tendre_deux_mains", "receveur": "prendre"}},
+    {"nom": "lecture", "duree": 0.75, "objet": {"role": "receveur", "main": "droite"},
+     "poses": {"receveur": "lire"}, "son_a": "receveur", "son": "papier"},
+    {"nom": "ranger", "duree": 0.6, "objet": [{"role": "receveur", "main": "droite"}, {"role": "receveur", "main": "gauche"}],
+     "poses": {"receveur": "sous_le_bras"}, "effet": {"role": "receveur", "burst": "coeurs"}}
+  ],
+  "poses": {
+    "tendre_deux_mains": {"bras_d": [-1.2, -0.28], "bras_g": [-1.2, -0.28], "coude_d": -0.2, "coude_g": -0.2, "buste": 0.12, "tete": 0.12},
+    "avancer_main": {"bras_d": [-0.85, -0.1], "coude_d": -0.55, "tete": 0.14},
+    "prendre": {"bras_d": [-1.2, -0.12], "coude_d": -0.2, "buste": 0.08, "tete": 0.16},
+    "lire": {"bras_d": [-1.0, -0.3], "coude_d": -1.25, "bras_g": [-0.6, -0.25], "coude_g": -1.1, "tete": 0.34, "buste": 0.04},
+    "sous_le_bras": {"bras_d": [-0.3, 0.0], "coude_d": -0.3, "bras_g": [-0.15, 0.1], "coude_g": -1.45, "tete": 0.05}
+  },
+  "interruption": {"sortie": "tombe", "distance": 2.2, "replique": "scene_ramasse", "visage": "rale"}
+}
