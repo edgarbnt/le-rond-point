@@ -75,6 +75,9 @@ supprimée ; `CatchUp` ne garde que le repère de 90 s ; « Moment vécu » pass
 `49i-carte-etape` et `49j-ligne-objectif`. La ligne et les notifications (en haut au centre) ne se chevauchent
 jamais : la ligne réserve sa place finale (`reserved_right`), la notification glisse de côté vers elle, et la ligne
 n'entre qu'une fois la place libre (`may_enter`) ; si la ligne s'élargit sous une notification, celle-ci se pousse.
+La notification s'écarte de même de la fiche cartonnée en haut à droite (`GaugeCard.GROUP`, `Notifications._right_limit`) ;
+si elle ne tient pas entre la ligne et la fiche (`fits_beside`), elle passe sous la ligne ; si la place change pendant
+qu'elle est là, elle sort et revient à la bonne place (#365, essai « distrait »).
 
 ## 2. Une action à la fois
 

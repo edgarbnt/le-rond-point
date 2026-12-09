@@ -16,6 +16,15 @@
   repère vient à 60 s au lieu de 90 s.
 - `tests/test_parole.gd` (7 tests) ; l'essai du chapitre compte un défaut si deux répliques s'écrivent ensemble.
 - Docs : `17-clarte.md` §3 (fait), `03-interface.md` (paliers d'aide), `02-conversations.md`.
+- **Le recoin du bureau du maire** (ticket #372, troisième essai « appliqué » rouge à « financer ») : entre le bureau
+  du maire et le mur, 54 cm, juste la largeur d'un personnage. Le joueur virtuel s'y faufilait en suivant Sylvie, puis
+  la grille des chemins ne voyait derrière le bureau qu'une île sans sortie : 316 s enfermé. Le bureau, le maire et ce
+  qui est posé dessus glissent de 35 cm vers le meuble du courrier : 90 cm pour passer derrière, comme le voulait #178.
+  Test : aucune case libre de la mairie n'est coupée de l'entrée (il échoue sur l'ancien décor).
+- **La notification et la fiche cartonnée** (troisième chevauchement de la notification en haut de l'écran, essai
+  « distrait ») : elle s'écarte maintenant de la colonne de droite comme de la ligne d'objectif ; si elle ne tient pas
+  entre les deux, elle passe sous la ligne. Si la place change pendant qu'elle est là, elle sort et revient à la bonne
+  place (jamais de saut).
 
 ## 09/12/2026 · Une action à la fois (ticket #364)
 

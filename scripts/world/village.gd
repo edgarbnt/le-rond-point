@@ -537,11 +537,14 @@ func _build_interior() -> void:
 	_solid(Vector3(0.4, 0.9, 0.4), Vector3(-3.05, 0.45, -8.6))
 	_furniture("marianne", Vector3(-3.05, 0, -8.6)).name = "Marianne"  # Marianne sur sa colonne
 	# bureau du maire
-	_desk("bureau_maire", Vector3(2.4, 0, -7.45), Vector2(0.95, 0.6), Proportions.TABLE_TOP)  # on passe derrière (#178)
-	npc("maire", Vector3(2.4, 0, -8.15), 0.0, Color("2f3a5c"), Color("c9c2b8"), {"sash": true, "pants": Color("2f3a5c"), "hair_style": "sides"})
+	# on passe derrière (#178), par la droite : 90 cm entre le bureau et le mur (à 2,4, il n'en restait que 54 : le
+	# joueur virtuel s'y faufilait puis restait enfermé derrière, la grille des chemins n'y voyant aucune sortie, 316 s
+	# à « financer », ticket #372) ; à gauche, contre le meuble du courrier, pas de passage
+	_desk("bureau_maire", Vector3(2.05, 0, -7.45), Vector2(0.95, 0.6), Proportions.TABLE_TOP)
+	npc("maire", Vector3(2.05, 0, -8.15), 0.0, Color("2f3a5c"), Color("c9c2b8"), {"sash": true, "pants": Color("2f3a5c"), "hair_style": "sides"})
 	_furniture("drapeau_bureau", Vector3(2.85, 0, -8.6)).name = "Drapeau du maire"  # sur sa hampe, loin du mur
 	for info: Array in [["SECRÉTARIAT", Vector3(0, 1.9, -7.4)], ["SALLE DU CONSEIL", Vector3(-2.4, 1.9, -8.2)],
-			["BUREAU DU MAIRE", Vector3(2.4, 1.9, -8.4)], ["ORDINATEUR", Vector3(-1.0, 1.5, -4.7)], ["COURRIER", Vector3(1.35, 1.35, -6.9)]]:
+			["BUREAU DU MAIRE", Vector3(2.05, 1.9, -8.4)], ["ORDINATEUR", Vector3(-1.0, 1.5, -4.7)], ["COURRIER", Vector3(1.35, 1.35, -6.9)]]:
 		var l := label(info[0], info[1], 30, Color.WHITE)
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		l.no_depth_test = true
