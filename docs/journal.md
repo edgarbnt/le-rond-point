@@ -13,7 +13,7 @@
   affiches du panneau d'affichage décalées, vitres un peu plus petites que leur bois, rosace de l'église.
 - **Une échelle des hauteurs au sol** dans `Proportions` (au moins 4 mm entre deux couches) ; un plancher se déclare
   `DecorCheck.floor_of` (les meubles posés au niveau de l'herbe s'y enfoncent de 6 mm sans erreur).
-- Reste : le build de fin de Q5d (0.4.0) pour l'auteur.
+- Version 0.4.0 : le build de fin de Q5d.
 
 ## 10/12/2026 · Les voitures font attention (ticket #386)
 
