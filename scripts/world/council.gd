@@ -218,22 +218,69 @@ static func vote_expected(q: QuestEngine) -> bool:
 	return waiting
 
 
-## Hôte : un projet posé sur la table du conseil, quand la quête l'attend, est mis au vote. Rejeté, le projet
-## s'envole de la table (on le reprend, on convainc, on revient : jamais bloquant).
-func _check_table() -> void:
-	if adopted or _since_vote < vote_again or not vote_expected(QuestEngine.current()):
-		return
-	var props := Props.current()
+## Le projet est-il sur la table du conseil ?
+static func project_on_table(props: Props) -> Prop:
 	if props == null:
-		return
+		return null
 	for p in props.all():
 		if p.doc_type == VOTE_DOC and not p.is_carried() \
 				and Vector2(p.global_position.x, p.global_position.z).distance_to(TABLE) <= TABLE_REACH:
-			var r := hold_vote()
-			if not r["adopte"]:
-				p.sleeping = false
-				p.apply_central_impulse(Vector3(randf_range(-0.6, 0.6), 1.6, 1.4) * p.mass)
-			return
+			return p
+	return null
+
+
+## L'étape attend-elle le vote, sa convocation pas encore faite ? (Le projet posé trop tôt : on le dit, ticket #397.)
+static func waiting_for_convocation(q: QuestEngine) -> bool:
+	if q == null or q.quest.is_empty() or q.is_finished():
+		return false
+	var has_vote := false
+	var missing := false
+	for o: Dictionary in q.current_step().get("objectifs", []):
+		if o["condition"]["type"] == "vote":
+			has_vote = has_vote or not q.done.has(o["id"])
+		elif not q.done.has(o["id"]):
+			missing = true
+	return has_vote and missing
+
+
+const NOT_CONVENED_AGAIN := 25.0  ## (s) entre deux rappels « nous n'avons pas été convoqués »
+var _not_convened := INF  ## (hôte) secondes depuis le dernier rappel
+
+
+## Hôte : un projet posé sur la table du conseil, quand la quête l'attend, est mis au vote. Rejeté, le projet
+## s'envole de la table (on le reprend, on convainc, on revient : jamais bloquant). Posé avant la convocation, il
+## reste sur la table et le doyen dit ce qui manque ; la convocation partie, le vote a lieu tout seul (ticket #397).
+func _check_table() -> void:
+	if adopted or _since_vote < vote_again:
+		return
+	var quests := QuestEngine.current()
+	if not vote_expected(quests):
+		if waiting_for_convocation(quests) and _not_convened >= NOT_CONVENED_AGAIN \
+				and project_on_table(Props.current()) != null:
+			_not_convened = 0.0
+			_say_not_convened()
+		return
+	var p := project_on_table(Props.current())
+	if p != null:
+		var r := hold_vote()
+		if not r["adopte"]:
+			p.sleeping = false
+			p.apply_central_impulse(Vector3(randf_range(-0.6, 0.6), 1.6, 1.4) * p.mass)
+
+
+## Le doyen (ou, absent, la secrétaire) rappelle qu'il manque la convocation.
+func _say_not_convened() -> void:
+	var village := get_tree().get_first_node_in_group("village") as Village if is_inside_tree() else null
+	if village == null:
+		return
+	var who := "conseil_0"
+	var speaker: PersonModel = village.npcs.get(who, null)
+	if speaker == null or not speaker.visible:
+		who = "secretaire"
+		speaker = village.npcs.get(who, null)
+	Log.info("conseil", "Projet sur la table, conseil pas convoqué : %s le rappelle" % who)
+	if speaker != null:
+		Dialogue.say_line(speaker, "conseil_pas_convoque", who, {}, Dialogue.SCENE, "vote")
 
 
 ## L'en-tête de bulle d'un conseiller : « Gérard Pinçon · doyen ».
@@ -245,6 +292,7 @@ func header_for(role: String) -> String:
 ## Chez tout le monde : l'étiquette « Pour / Hésite / Contre » au-dessus des conseillers proches du joueur local.
 func _process(delta: float) -> void:
 	_since_vote += delta
+	_not_convened += delta
 	_check += delta
 	if _check >= 0.25 and is_multiplayer_authority():
 		_check = 0.0

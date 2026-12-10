@@ -3,6 +3,17 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 10/12/2026 · Retour sur 0.4.0 ; le conseil qu'on n'a pas convoqué (ticket #397)
+
+- **Retour de l'auteur** : moins d'interactions mais « toujours pas ça » (il propose d'y aller crescendo) ; bloqué au
+  conseil ; pas de curseur sur la carte ; ça scintille encore (panneau STOP) ; des voitures traversent le réverbère
+  et le vélo. Tickets #397 (bloquant), #398, #399, #400. Il valide la proposition « trois touches, rien à l'écran par
+  défaut, un crescendo qui montre sans interdire » : prochain chantier.
+- **#397** : le vote n'a lieu qu'une fois la convocation partie ; l'auteur avait posé le projet avant, et le jeu
+  attendait sans rien dire (l'indice « ça vote ce qu'on pose sur sa table » l'y poussait). Désormais le doyen dit
+  « nous n'avons reçu aucune convocation… » (toutes les 25 s tant que le projet attend), l'indice dit l'ordre, et la
+  convocation partie, le projet resté sur la table est voté tout seul. Test d'expérience dans `test_council`.
+
 ## 10/12/2026 · Build 0.4.0 ; le tracteur arrêté ne renverse plus (ticket #395)
 
 - **Build de fin de Q5d** (0.4.0, Windows, Mac, Linux) envoyé à l'auteur ; vérifié en lançant le binaire Linux exporté.

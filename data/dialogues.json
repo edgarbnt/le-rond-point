@@ -450,6 +450,12 @@
         "Cinq habitants pour ! Prochaine étape : le conseil municipal. Il va falloir le convaincre aussi."
       ]
     },
+    "conseil_pas_convoque": {
+      "lignes": [
+        "Nous n'avons reçu aucune convocation. Sans convocation, ce conseil n'existe pas : nous sommes juste des gens assis.",
+        "La convocation est sur le comptoir. Une boîte aux lettres ou l'ordinateur, et nous votons ce projet."
+      ]
+    },
     "conseil_vote_adopte": {
       "lignes": [
         "Pour : {pour}. Contre : {contre}. Abstentions : {abstention}.",
