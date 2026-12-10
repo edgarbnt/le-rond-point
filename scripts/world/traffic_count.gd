@@ -17,6 +17,7 @@ const X_TO := 18.0
 const FOLDING_CHAIR := Vector3(9.4, 0, 1.6)  ## la chaise pliante, au bord du carrefour
 const RESULT := "1 tracteur toutes les 4 minutes"
 const REACH := 1.3
+const TRACTOR_LANE := Vector2(0.95, 1.5)  ## la même, pour TrafficClock (x : largeur, y : longueur)
 const TRACTOR_HALF := Vector2(1.5, 0.95)  ## demi-emprise du tracteur au sol (x : longueur, y : largeur), à l'échelle
 
 var tractor: Node3D
@@ -25,8 +26,14 @@ var _clicking := {}  ## (hôte) joueur -> le tracteur suivant qu'il attend (num�
 var _last_pass := -1
 
 
+var lane: TrafficClock  ## l'horloge du tracteur : il freine devant quelqu'un (ticket #386)
+
+
 func _init() -> void:
 	name = "Comptage"
+	lane = TrafficClock.new()
+	add_child(lane)
+	lane.blocked.connect(func(_v: int) -> void: _honk())
 
 
 func _ready() -> void:
@@ -56,6 +63,12 @@ static func game_seconds(hour: float, seconds_per_hour: float) -> float:
 	return hour * seconds_per_hour
 
 
+## Le tracteur sous la forme des poses de voie (pur) : [{voiture (numéro du passage), pos}] quand il est en vue.
+static func tractor_poses(t: float) -> Array:
+	var at := tractor_at(t)
+	return [{"voiture": int(at["passage"]), "pos": Vector3(float(at["x"]), 0, ROAD_Z)}] if at["visible"] else []
+
+
 ## Où est le tracteur (pur) : {x, passage (numéro du tracteur), visible}.
 static func tractor_at(t: float) -> Dictionary:
 	var n := floori(t / PERIOD)
@@ -67,8 +80,8 @@ func _process(_delta: float) -> void:
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
 	if state == null:
 		return
-	var t := game_seconds(state.hour, Days.current_hour_seconds())
-	var at := tractor_at(t)
+	lane.advance(game_seconds(state.hour, Days.current_hour_seconds()), tractor_poses, TRACTOR_LANE)
+	var at := tractor_at(lane.clock)
 	tractor.visible = at["visible"]
 	tractor.position = Vector3(at["x"], 0, ROAD_Z)
 	if at["visible"]:
@@ -81,7 +94,7 @@ func _process(_delta: float) -> void:
 		_finish_counts(_last_pass)
 
 
-## Le tracteur ne s'arrête pas (sa position suit l'heure) : un joueur sur son passage est renversé sur le bas-côté,
+## Le tracteur freine devant quelqu'un (TrafficClock, ticket #386) ; un joueur qui se jette contre lui est renversé sur le bas-côté,
 ## avec un coup de klaxon, au lieu d'être traversé (ticket #235). Chacun fait autorité sur son personnage.
 func _push_local_player(x: float) -> void:
 	for n in get_tree().get_nodes_in_group("player"):

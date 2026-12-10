@@ -196,6 +196,13 @@ conversation. `commun.json` garde ses textes comme secours (un habitant sans voi
 - Test : un personnage posé sur la voie arrête la voiture qui arrive à au moins 1 m de lui ; elle repart quand il
   s'en va.
 
+**Fait (ticket #386).** `TrafficClock` (nouveau, un nœud par voie, synchronisé toutes les 0,25 s) : l'hôte avance
+l'horloge par petits pas et, avant chaque pas, regarde où chaque véhicule en mouvement sera dans les 4 m à venir
+(sa trajectoire future, échantillonnée) ; si un joueur ou un habitant est dans cette bande (largeur de la voiture
++ 0,45 m), l'horloge s'arrête, la voiture attend, klaxonne une fois et le conducteur lance « Attention ! » ou « On traverse ? », puis repart quand
+la voie est libre. `CrossroadsTraffic` (la file, la déviation, l'anneau) et `TrafficCount` (le tracteur) suivent
+chacun sa propre horloge. Tests : `tests/test_voitures_attentives.gd`.
+
 ## 7. Rien ne scintille
 
 - Deux surfaces visibles **dans le même plan** (à moins de 2 mm), qui se recouvrent et regardent du même côté,
