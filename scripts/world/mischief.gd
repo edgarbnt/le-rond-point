@@ -447,8 +447,10 @@ func knock_over(at: Vector3, dir: Vector3, except: Prop = null) -> int:
 		if _flat(p.global_position, at) > float(r.get("rayon", 1.3)) or p.global_position.y < at.y + 0.15:
 			continue  # (trop loin, ou par terre : plus bas que l'assise de la chaise)
 		p.sleeping = false
-		p.linear_velocity = dir * float(r.get("pousse", 2.2)) + Vector3.UP * float(r.get("elan", 1.8)) \
-			+ Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4))
+		# (le hasard ne joue que de côté : dans le sens de la chaise, la poussée est entière, pour que l'objet quitte
+		# toujours son bureau au lieu de retomber dessus)
+		var side := Vector3(-dir.z, 0, dir.x) * randf_range(-0.4, 0.4)
+		p.linear_velocity = dir * float(r.get("pousse", 2.8)) + Vector3.UP * float(r.get("elan", 1.8)) + side
 		p.angular_velocity = Vector3(randf_range(-4, 4), randf_range(-3, 3), randf_range(-4, 4))
 		n += 1
 	if n > 0:

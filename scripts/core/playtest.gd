@@ -125,6 +125,7 @@ func _think() -> void:
 		_walk(Vector3.INF)
 		if distracted and _skip_talk(focus):
 			return
+		_pick_argument(focus)
 		_press("interact")  # (sans chiffres, ticket #349 : E continue, ou répond la bulle choisie)
 		return
 	if _skipping_tuto and (tuto == null or not tuto.active()):  # le tuto passé : il lâche Échap
@@ -1653,6 +1654,25 @@ var _skipped_talk := {}  ## à qui il a déjà fermé la conversation au nez (la
 
 
 ## En conversation : la première fois avec quelqu'un, il part sans lire (Échap). Vrai s'il a fait quelque chose.
+## Un habitant qui hésite dit son souci et propose trois arguments (ticket #383) : il choisit celui qui y répond, comme
+## un joueur qui a écouté (sinon, la première réponse).
+func _pick_argument(focus: DialogueFocus) -> void:
+	var conv := Conversations.current()
+	var who := focus.speaker
+	if conv == null or who == null or not focus.choices_ready() or not conv.topics.has("commun_convaincre"):
+		return
+	var right := str(Residents.by_id(str(who.get_meta("habitant", ""))).get("argument", ""))
+	if right == "":
+		return
+	for c: Dictionary in conv.topics["commun_convaincre"].get("choix", []):
+		if str(c.get("argument", "")) == right:
+			var k := focus.choices.find(str(c["texte"]))
+			if k >= 0 and focus.selected != k:
+				focus.selected = k
+				Log.info("essai", "Il avance l'argument qui répond au souci de %s" % str(who.get_meta("habitant", "")))
+			return
+
+
 func _skip_talk(focus: DialogueFocus) -> bool:
 	var who := focus.speaker
 	if who == null or _skipped_talk.has(who) or focus.choices_ready():

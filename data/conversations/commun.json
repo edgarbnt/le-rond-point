@@ -1,8 +1,8 @@
 {
- "_description": "Sujets communs à tous les habitants nommés (ticket #206), en dernier recours : avis sur le projet, dons, réconciliation, matin et soir.",
+ "_description": "Sujets communs à tous les habitants nommés (ticket #206), en dernier recours : avis sur le projet, dons, réconciliation, matin et soir. commun_convaincre (ticket #383) : l'habitant dit son souci ; « arguments » : on propose trois arguments (dont le bon, celui de data/habitants.json) ; le bon le convainc (événement convaincu), un mauvais ne fâche pas (« Mouais… ») et on peut réessayer le lendemain.",
  "sujets": [
   {
-   "id": "commun_avis_contre",
+   "id": "commun_convaincre",
    "habitants": [
     "tous"
    ],
@@ -14,38 +14,62 @@
     "etape_min": "idee",
     "etape_max": "conseil"
    },
-   "priorite": -1,
+   "priorite": 1,
    "repetable": true,
-   "pause_jours": 2,
+   "pause_jours": 1,
+   "arguments": true,
    "dit": [
-    "Votre rond-point, honnêtement… je ne suis pas convaincu.",
-    "Ça va coûter cher, ça va faire du bruit, et à la fin on tournera en rond."
+    "{souci_dit}"
    ],
    "choix": [
     {
-     "texte": "Et si on en parlait ? Qu'est-ce qui vous inquiète le plus ?",
+     "texte": "Plus d'accrochages : les enfants traverseront sans danger.",
+     "ton": "argumente",
+     "argument": "securite",
+     "reponse": "Mouais… Ce n'est pas vraiment ça qui m'inquiète."
+    },
+    {
+     "texte": "Il coûtera moins cher que dix ans de tôle froissée.",
+     "ton": "argumente",
+     "argument": "economie",
+     "reponse": "L'argent, l'argent… Ce n'est pas ça, mon souci."
+    },
+    {
+     "texte": "Fini les klaxons : plus personne n'attend au STOP.",
+     "ton": "argumente",
+     "argument": "calme",
+     "reponse": "Le bruit ? Bof. Ce n'est pas ce qui m'empêche de dormir."
+    },
+    {
+     "texte": "Vingt minutes de gagnées chaque matin.",
+     "ton": "argumente",
+     "argument": "temps",
+     "reponse": "Vingt minutes… Je ne suis pas si pressé. Mouais."
+    },
+    {
+     "texte": "Au centre, on pourra fleurir… voire mettre une fontaine.",
+     "ton": "argumente",
+     "argument": "fete",
+     "reponse": "Des fleurs ? Mouais. Ce n'est pas ce qui me fera changer d'avis."
+    },
+    {
+     "texte": "Même un tracteur y tournera sans manœuvrer.",
+     "ton": "argumente",
+     "argument": "passage",
+     "reponse": "Les tracteurs, ce n'est pas mon affaire. Mouais."
+    },
+    {
+     "texte": "Une déviation bien signalée, et les clients passeront devant chez vous.",
+     "ton": "argumente",
+     "argument": "commerce",
+     "reponse": "Je n'ai rien à vendre, moi. Mouais."
+    },
+    {
+     "texte": "Qu'est-ce qui vous ferait changer d'avis ?",
      "ton": "ecoute",
-     "reponse": "Qu'on ne m'écoute pas. … Bon, là, vous m'écoutez. C'est un début.",
+     "reponse": "Je vous l'ai dit. Réfléchissez-y, et revenez me voir.",
      "effets": {
-      "sympathie": 5,
-      "confiance": 4
-     }
-    },
-    {
-     "texte": "Vingt minutes de gagnées chaque matin. Faites le calcul.",
-     "ton": "franchise",
-     "reponse": "Vingt minutes… C'est vrai que c'est long, vingt minutes.",
-     "effets": {
-      "sympathie": 2,
-      "confiance": 5
-     }
-    },
-    {
-     "texte": "Vous changerez d'avis quand ce sera fait.",
-     "ton": "esquive",
-     "reponse": "Peut-être. Ou peut-être pas.",
-     "effets": {
-      "confiance": -2
+      "sympathie": 2
      }
     }
    ]
@@ -79,7 +103,7 @@
     },
     {
      "texte": "Parlez-en autour de vous, ça suffit.",
-     "ton": "franchise",
+     "ton": "argumente",
      "reponse": "Ça, je sais faire. Je parle beaucoup.",
      "effets": {
       "sympathie": 2,
@@ -116,7 +140,7 @@
    "choix": [
     {
      "texte": "C'est vrai. Je repars de zéro, si vous voulez bien.",
-     "ton": "franchise",
+     "ton": "argumente",
      "reponse": "De zéro… D'accord. Mais zéro, c'est déjà mieux que là où on était.",
      "effets": {
       "sympathie": 8,
@@ -151,7 +175,7 @@
    "choix": [
     {
      "texte": "Le carrefour n'attend pas.",
-     "ton": "franchise",
+     "ton": "argumente",
      "reponse": "Ah ça, lui, il fait attendre tout le monde.",
      "effets": {
       "sympathie": 2

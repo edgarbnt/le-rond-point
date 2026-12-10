@@ -21,7 +21,8 @@ extends Node
 const DATA_DIR := "res://data/conversations/"
 const REACH := 2.4  ## distance pour parler
 const TONS := {"ecoute": "ecoute", "aide": "aide", "promet": "promet", "esquive": "esquive", "bouler": "envoye_bouler",
-	"paye": "paye", "blague": "blague", "flatte": "flatte", "franchise": "franchise"}  ## ton -> événement de relations
+	"paye": "paye", "blague": "blague", "flatte": "flatte", "franchise": "franchise",
+	"argumente": "argumente"}  ## ton -> événement de relations
 const PROMISE_KEPT := "promesse_tenue"
 const PROMISE_BROKEN := "promesse_non_tenue"
 const LEAVE := "plante_la"  ## partir sans répondre
@@ -211,6 +212,32 @@ static func pick(all: Dictionary, resident: String, ctx: Dictionary, roll: float
 		return {}
 	best.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["id"]) < str(b["id"]))  # même tirage partout
 	return best[mini(int(roll * best.size()), best.size() - 1)]
+
+
+## Les arguments proposés à cet habitant (pur, ticket #383) : le bon (`right`) et deux autres, toujours les mêmes
+## pour lui (on peut revenir réessayer), puis les réponses qui ne sont pas des arguments. Rangs dans `choices`.
+static func argument_choices(choices: Array, right: String, resident: String) -> Array[int]:
+	var args: Array[int] = []
+	var others: Array[int] = []
+	for i in choices.size():
+		if (choices[i] as Dictionary).has("argument"):
+			args.append(i)
+		else:
+			others.append(i)
+	var out: Array[int] = []
+	var wrong: Array[int] = []
+	for i in args:
+		if str(choices[i]["argument"]) == right:
+			out.append(i)
+		else:
+			wrong.append(i)
+	var roll := absi(hash(resident))
+	while out.size() < 3 and not wrong.is_empty():
+		out.append(wrong.pop_at(roll % wrong.size()))
+		roll = roll / 7 + 3
+	out.sort()
+	out.append_array(others)
+	return out
 
 
 ## Une ligne de bavardage (pur) : les lignes qui conviennent, pas encore dites (sinon on recommence le tour).
@@ -411,14 +438,21 @@ func _open(peer: int, npc_index: int, t: Dictionary) -> void:
 	for l: String in lines:
 		Dialogue.say(npc, _fill(l, resident), header_of(npc), Dialogue.CONVERSATION, floor_of(npc_index))
 	var choices: Array = t.get("choix", [])
+	var shown: Array[int] = []  # les réponses proposées (leurs rangs dans « choix »)
+	if t.get("arguments", false):  # trois arguments, dont le bon (ticket #383)
+		shown = argument_choices(choices, str(Residents.by_id(resident).get("argument", "")), resident)
+	else:
+		for i in choices.size():
+			shown.append(i)
 	if choices.is_empty():
 		pending.erase(peer)
 		_send_choices(peer, npc_index, "", PackedStringArray(), PackedStringArray())  # il a tout dit : « Au revoir »
 		return
-	pending[peer] = {"pnj": npc_index, "sujet": t["id"]}
+	pending[peer] = {"pnj": npc_index, "sujet": t["id"], "choix": shown}
 	var labels := PackedStringArray()
 	var costs := PackedStringArray()
-	for c: Dictionary in choices:
+	for i in shown:
+		var c: Dictionary = choices[i]
 		labels.append(_fill(str(c["texte"]), resident))
 		var b := int((c.get("effets", {}) as Dictionary).get("budget", 0))
 		costs.append(GameState.format_euros(b) if b != 0 else "")
@@ -469,6 +503,11 @@ func choose(peer: int, topic_id: String, choice: int) -> bool:
 	var rel := Relations.current()
 	var place := rel.place_of(peer) if rel != null else peer
 	var choices: Array = topics[topic_id].get("choix", [])
+	var shown: Array = p.get("choix", [])
+	if choice >= 0 and choice < shown.size():
+		choice = int(shown[choice])  # (le rang à l'écran : celui dans « choix »)
+	elif choice >= 0 and not shown.is_empty():
+		choice = choices.size()  # (hors de ce qui était proposé : comme partir sans répondre)
 	if choice == POLITE_LEAVE:  # « Au revoir » : on part poliment, sans vexer (ticket #259)
 		Log.info("conversations", "Le joueur %d prend congé de %s" % [peer, header_of(npc)])
 		return true
@@ -485,6 +524,14 @@ func choose(peer: int, topic_id: String, choice: int) -> bool:
 			floor_of(int(p["pnj"])))
 	apply(c, resident, place)
 	var reply: Variant = c.get("reponse", "")
+	if c.has("argument") and resident != "":  # un argument : le bon convainc, un mauvais ne fâche pas (ticket #383)
+		var h := Residents.by_id(resident)
+		if str(h.get("argument", "")) != "" and str(h["argument"]) == str(c["argument"]):
+			if rel != null:
+				rel.record_place(place, resident, "convaincu")
+			reply = str(h.get("convaincu_dit", "Vu comme ça… D'accord. Je suis pour."))
+		Log.info("conversations", "%s : argument « %s » %s" % [resident, c["argument"],
+			"(le bon)" if str(h.get("argument", "")) == str(c["argument"]) else "(pas le bon)"])
 	for l: String in (reply if reply is Array else [reply]):
 		if l != "":
 			Dialogue.say(npc, _fill(l, resident), header_of(npc), Dialogue.CONVERSATION, floor_of(int(p["pnj"])))
@@ -624,7 +671,7 @@ static func player_header(peer: int) -> String:
 func _fill(line: String, resident: String) -> String:
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState
 	var h := Residents.by_id(resident)
-	return line.format({"prenom": str(h.get("nom", "")).split(" ")[0], "budget": GameState.format_euros(state.budget) if state != null else "",
+	return line.format({"prenom": str(h.get("nom", "")).split(" ")[0], "souci_dit": str(h.get("souci_dit", "")), "budget": GameState.format_euros(state.budget) if state != null else "",
 		"popularite": "%d %%" % roundi(state.popularity) if state != null else ""})
 
 

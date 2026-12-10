@@ -3,6 +3,16 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 09/12/2026 · Convaincre, pour de vrai (ticket #383)
+
+- **Chaque habitant qui hésite dit son souci** (fiche de la carte, carnet, conversation « Le projet ») et un argument y
+  répond ; la conversation propose trois arguments dont le bon. Le bon convainc (« Vu comme ça… D'accord. ») ; un
+  mauvais ne fâche pas (« Mouais… »), on peut réessayer le lendemain. Rendre service convainc aussi.
+- **Un partisan acquis le reste** (`Relations.acquired`, synchronisé et enregistré) : bousculer ou tamponner fâche,
+  mais le compteur ne redescend plus en silence ; seul « l'envoyer bouler » retire le soutien, et c'est annoncé.
+- **L'annonce** : « Gérard est pour le projet ! (3 sur 5) », notification et son, sur chaque ordinateur.
+- Le joueur virtuel choisit le bon argument. 605 tests (1 échec de données corrigé : le ton des arguments).
+
 ## 09/12/2026 · L'action voulue (ticket #382)
 
 - **Une pastille, celle qu'on veut** : `Interactions.intent` note chaque action possible (ce que demande la mission,

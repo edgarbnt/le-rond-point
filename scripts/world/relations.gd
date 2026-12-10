@@ -8,6 +8,11 @@ extends Node
 ## sympathie (-100 à 100), confiance (0 à 100), dette, et les derniers souvenirs. Ce que font les joueurs (bousculer,
 ## tamponner, applaudir, aider, convaincre…) les fait bouger ; les goûts de l'habitant comptent.
 ## L'hôte fait autorité : la table est synchronisée (aussi pour ceux qui arrivent en cours de partie) et enregistrée.
+##
+## Les partisans acquis (ticket #383, docs/systemes/18-le-jeu-qui-comprend.md, partie 3) : un habitant convaincu (le
+## bon argument, un service rendu, ou sa sympathie qui atteint le seuil) le reste ; on ne le perd qu'en l'envoyant
+## bouler, et c'est annoncé. Bousculer un partisan le fâche, mais ne lui fait pas retirer son soutien : le compteur ne
+## redescend jamais en silence. Chaque nouveau partisan s'annonce chez tout le monde (notification, son).
 
 const DATA_PATH := "res://data/relations.json"
 const EMOTE_REACH := 3.0  ## une émote compte pour les habitants à moins de 3 m
@@ -22,6 +27,13 @@ const PROJECT_QUEST := "rond_point"  ## la quête principale du chapitre 1 : les
 
 ## État synchronisé (écrit par l'hôte) : « habitant:place » -> {s, c, d, m: [souvenirs]}.
 var table := {}
+## État synchronisé (écrit par l'hôte) et enregistré : les partisans acquis, habitant -> true (ticket #383).
+var acquired := {}
+const WIN_EVENTS: Array[String] = ["convaincu", "aide"]  ## ce qui fait d'un habitant un partisan, d'un coup
+const LOSE_EVENT := "envoye_bouler"  ## la seule chose qui lui fait retirer son soutien
+signal supporter_changed(resident: String, gained: bool)  ## chez tout le monde, quand `acquired` change
+var _announced := {}  ## les partisans déjà annoncés sur cet ordinateur
+var _announce_ready := false  ## (la première lecture, à l'arrivée en cours de partie ou au chargement : pas d'annonce)
 
 var events := {}
 var start := {"sympathie": 0, "confiance": 30, "dette": 0}
@@ -48,11 +60,11 @@ func _init() -> void:
 	else:
 		Log.error("relations", "Fichier illisible : " + DATA_PATH)
 	var cfg := SceneReplicationConfig.new()
-	var path := NodePath(".:table")
-	cfg.add_property(path)
-	# envoyée quand elle change, de façon fiable : la table dépasse vite la taille d'un paquet (ticket #178)
-	cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
-	cfg.property_set_spawn(path, true)
+	for path: NodePath in [NodePath(".:table"), NodePath(".:acquired")]:
+		cfg.add_property(path)
+		# envoyée quand elle change, de façon fiable : la table dépasse vite la taille d'un paquet (ticket #178)
+		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
+		cfg.property_set_spawn(path, true)
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = "Sync"
 	sync.replication_config = cfg
@@ -113,6 +125,13 @@ static func project_stance(sympathy: int, threshold := SUPPORT) -> String:
 ## (ticket #277, « avis_projet » de data/habitants.json) : {"base": "contre", "pour_si": 75} : Jean-Pierre, l'opposant,
 ## reste contre tant qu'on ne l'a pas vraiment conquis ; {"base": "pour"} : M. Calculo, qui a chiffré le projet.
 func stance(resident: String, threshold := SUPPORT) -> String:
+	if acquired.has(resident):
+		return "pour"  # convaincu, il le reste (ticket #383)
+	return _mood_stance(resident, threshold)
+
+
+## Son avis d'après la seule sympathie et son caractère (sans les partisans acquis).
+func _mood_stance(resident: String, threshold := SUPPORT) -> String:
 	var s := best_sympathy(resident)
 	var persona: Dictionary = Residents.by_id(resident).get("avis_projet", {})
 	if persona.is_empty():
@@ -184,6 +203,10 @@ func record_place(place: int, resident: String, event_name: String) -> void:
 		r["m"] = m
 	_set_entry(key, r)
 	Log.info("relations", "%s : %s (place %d) → sympathie %d, confiance %d" % [h["nom"], event_name, place, r["s"], r["c"]])
+	if event_name == LOSE_EVENT:
+		set_supporter(resident, false)
+	elif WIN_EVENTS.has(event_name):
+		set_supporter(resident, true)
 	if e.get("rumeur", false):
 		_witness_place(place, resident, event_name)
 
@@ -344,7 +367,11 @@ static func short_date(d: String) -> String:
 ## Hôte : chaque jour nouveau, les rumeurs font le tour du village.
 func _process(delta: float) -> void:
 	_check += delta
-	if _check < 0.5 or not is_multiplayer_authority():
+	if _check < 0.5:
+		return
+	_announce()  # (chez tout le monde : les nouveaux partisans s'annoncent)
+	if not is_multiplayer_authority():
+		_check = 0.0
 		return
 	_check = 0.0
 	var d := _date()
@@ -436,6 +463,67 @@ func _set_entry(key: String, r: Dictionary) -> void:
 	var state := get_tree().get_first_node_in_group("etat_partie") as GameState if is_inside_tree() else null
 	if state != null:
 		state.popularity += popularity_points(mean_sympathy()) - popularity_points(before)
+	var resident := key.get_slice(":", 0)
+	if not acquired.has(resident) and _mood_stance(resident) == "pour":
+		set_supporter(resident, true)  # sa sympathie a atteint le seuil : il est pour, et le reste
+
+
+## Hôte : un habitant devient partisan du projet (ou retire son soutien). (Hors de la quête du rond-point, rien ne
+## s'annonce : `_announce`.)
+func set_supporter(resident: String, gained: bool) -> void:
+	if not is_multiplayer_authority() or Residents.by_id(resident).is_empty() or acquired.has(resident) == gained:
+		return
+	var copy := acquired.duplicate()  # un nouveau dictionnaire : le synchroniseur voit le changement
+	if gained:
+		copy[resident] = true
+	else:
+		copy.erase(resident)
+	acquired = copy
+	Log.info("relations", "%s %s" % [Residents.by_id(resident).get("nom", resident),
+		"est pour le projet" if gained else "retire son soutien"])
+
+
+## Chez tout le monde : les partisans qui viennent d'arriver ou de partir s'annoncent (notification, son, signal).
+func _announce() -> void:
+	if not _announce_ready or not project_in_progress():  # (au chargement, ou sans projet : rien à annoncer)
+		_announced = acquired.duplicate()
+		_announce_ready = true
+		return
+	var changes: Array = []
+	for id: String in acquired:
+		if not _announced.has(id):
+			changes.append([id, true])
+	for id: String in _announced:
+		if not acquired.has(id):
+			changes.append([id, false])
+	if changes.is_empty():
+		return
+	_announced = acquired.duplicate()
+	for ch: Array in changes:
+		var id := str(ch[0])
+		var gained: bool = ch[1]
+		supporter_changed.emit(id, gained)
+		Notifications.push(announcement(str(Residents.by_id(id).get("nom", id)), gained, supporters().size(),
+			support_goal()), 4.0)
+		Audio.play("moment" if gained else "notification")
+
+
+## Ce que dit la notification (pur) : « Gérard Pinçon est pour le projet ! (3 sur 5) ».
+static func announcement(name: String, gained: bool, count: int, goal: int) -> String:
+	var tally := " (%d sur %d)" % [count, goal] if goal > 0 else ""
+	return ("%s est pour le projet !%s" % [name, tally]) if gained else ("%s retire son soutien…%s" % [name, tally])
+
+
+## Combien de partisans demande l'étape en cours (0 : elle n'en demande pas).
+static func support_goal() -> int:
+	var q := QuestEngine.current()
+	if q == null or q.quest.is_empty() or q.is_finished():
+		return 0
+	for o: Dictionary in q.current_step().get("objectifs", []):
+		var c: Dictionary = o.get("condition", {})
+		if str(c.get("type", "")) == "soutien":
+			return int(c.get("nombre", 0))
+	return 0
 
 
 ## Ce que pensent les habitants de l'équipe, en moyenne (−100 à 100) : chaque habitant compte pour un.

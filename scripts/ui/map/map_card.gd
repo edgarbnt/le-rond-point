@@ -248,6 +248,9 @@ static func resident_content(who: String, me: Player = null) -> Dictionary:
 	if rel != null and Relations.project_in_progress():
 		var st: Array = STANCES.get(rel.stance(who), STANCES["hesite"])
 		lines.append({"etiquette": "Le projet", "texte": str(st[0]), "couleur": st[1]})
+		var met := rel.table.has("%s:%d" % [who, rel.place_of(me.peer_id) if me != null else 1])
+		if rel.stance(who) != "pour" and met and str(h.get("souci", "")) != "":  # ce qui le ferait changer d'avis (#383)
+			lines.append({"etiquette": "Son souci", "texte": _upper_first(str(h["souci"])), "couleur": INK})
 	if rel != null:
 		var place := rel.place_of(me.peer_id) if me != null else 1
 		if rel.table.has("%s:%d" % [who, place]):

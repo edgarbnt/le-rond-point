@@ -24,7 +24,7 @@
       "_doc": "Une chaise à roulettes qui heurte quelque chose assez vite (Prop.CHAIR_CRASH) : un habitant tombe ; contre un bureau, ce qui est posé dessus à moins de rayon se renverse (elan vers le haut, pousse dans le sens de la chaise). La secrétaire, si elle est à moins de portee_temoin, soupire (une fois toutes les pause secondes au plus).",
       "rayon": 1.3,
       "elan": 1.8,
-      "pousse": 2.2,
+      "pousse": 2.8,
       "temoin": "secretaire",
       "portee_temoin": 16.0,
       "apres": 0.7,

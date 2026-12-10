@@ -45,6 +45,7 @@ static func snapshot(next_day: int, state: GameState, quests: QuestEngine, props
 		"documents": docs,
 		"statistiques": stats.table if stats != null else {},
 		"relations": Relations.current().table if Relations.current() != null else {},
+		"partisans": Relations.current().acquired if Relations.current() != null else {},  ## convaincus (#383)
 		"quetes_secondaires": SideQuests.current().snapshot() if SideQuests.current() != null else {},
 		"chantier": Chantier.current().snapshot() if Chantier.current() != null else {},  ## le rond-point reste (#176)
 		"defis_tires": challenges._used if challenges != null else {},
@@ -105,6 +106,8 @@ static func restore(data: Dictionary, state: GameState, quests: QuestEngine, pro
 		stats.table = data.get("statistiques", {})
 	if Relations.current() != null:
 		Relations.current().table = data.get("relations", {})
+		Relations.current().acquired = data.get("partisans", {})
+		Relations.current()._announce_ready = false  # (les partisans enregistrés ne s'annoncent pas à la reprise)
 	if roster != null:
 		roster.mode = str(data.get("mode", "libre"))
 	if SideQuests.current() != null:
