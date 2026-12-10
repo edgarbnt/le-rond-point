@@ -1,0 +1,126 @@
+{
+ "_description": "La voix de cet habitant (ticket #385, docs/systemes/18-le-jeu-qui-comprend.md §5) : ses répliques à lui à la place des répliques communes de data/dialogues.json (repliques : même identifiant), ses variantes des sujets communs de data/conversations/commun.json (sujets : « dit » au choix, « reponses » dans l'ordre des choix) et ses bavardages.",
+ "repliques": {
+  "salut_ami": [
+   "Bonjour ! Je vous compte parmi mes amis. Vous êtes le numéro trois.",
+   "Monsieur le maire ! On parle de vous en bien. Je comptais.",
+   "Ah, bonjour ! Vous avez la majorité de mes sympathies."
+  ],
+  "salut_neutre": [
+   "Bonjour. Je compte les voix. Pas les vôtres, celles des klaxons.",
+   "Bonjour. Vous tombez entre deux votes.",
+   "Ah, bonjour. Une voix de plus."
+  ],
+  "salut_fache": [
+   "Je vous ai retiré mon vote. Enfin, celui de mon cœur.",
+   "Minorité de un. Contre vous.",
+   "Bonjour. Le compte n'est pas bon, entre nous."
+  ],
+  "avis_projet_pour": [
+   "Pour ! J'ai compté : la majorité est pour. Donc moi aussi.",
+   "Pour. Et ces klaxons s'arrêteront, enfin.",
+   "Je vote pour. J'ai déjà levé la main, chez moi, pour m'entraîner."
+  ],
+  "avis_projet_hesite": [
+   "Moi, je vote avec la majorité. Mais ces klaxons, toute la journée…",
+   "J'hésite. La majorité aussi. On hésite ensemble.",
+   "Ça dépend du décompte. Je recompte et je vous dis."
+  ],
+  "avis_projet_contre": [
+   "Contre, pour l'instant. Le décompte n'est pas en votre faveur.",
+   "La majorité dit non. Je compte avec elle.",
+   "Non. Mais je recompterai demain."
+  ],
+  "reaction_projet_pour": [
+   "Je le lis, et je compte les pages : neuf. Bon chiffre.",
+   "Très bien. Je le fais circuler pour le décompte."
+  ],
+  "reaction_projet_hesite": [
+   "Je vais demander combien l'ont lu avant moi.",
+   "Je le garde. J'y repenserai entre deux klaxons."
+  ],
+  "reaction_projet_contre": [
+   "Je le prends. Mais je vote comme les autres.",
+   "Merci. Un papier de plus. J'en ai compté trente cette semaine."
+  ],
+  "don_projet": [
+   "Tenez, {montant}. J'ai compté deux fois.",
+   "{montant}. La moyenne de ce que donnent les autres, à l'euro près."
+  ],
+  "betise_bouscule": [
+   "Oh ! Vous m'avez fait perdre le compte !",
+   "Hé ! J'en étais à quarante-sept !",
+   "Bousculer une élue ? Je compte ça comme un vote contre vous."
+  ],
+  "betise_dossier_rendu": [
+   "Un dossier perdu. Je l'ajoute au décompte. Tenez.",
+   "C'est à vous ? Ça fait trois que je vous rends cette semaine."
+  ]
+ },
+ "sujets": {
+  "commun_matin": {
+   "dit": [
+    "Déjà là ? J'ai compté douze klaxons avant huit heures.",
+    "Bonjour ! Le matin, je compte les voitures au STOP. C'est apaisant.",
+    "Le matin, je fais le décompte de la veille. Vous étiez dans le positif."
+   ],
+   "reponses": [
+    "Lui, il klaxonne en continu. Enfin, ses voitures.",
+    "Moi non plus. Je compte les gorgées, je n'en suis qu'à zéro."
+   ]
+  },
+  "commun_soir": {
+   "dit": [
+    "Fin de journée. Trois cent douze klaxons. Record de la semaine.",
+    "Ce soir, je fais le décompte des humeurs du village. Plutôt bon.",
+    "La journée est finie. Les klaxons, eux, continuent."
+   ],
+   "reponses": [
+    "À demain ! Je recompte ce soir.",
+    "Une élue non plus. J'ai encore deux cents bulletins à recompter."
+   ]
+  },
+  "commun_don": {
+   "dit": [
+    "La majorité soutient votre projet. Je peux ajouter ma part.",
+    "Je suis pour, et je peux le chiffrer. Enfin, le compter.",
+    "On donne tous, il paraît. J'ai fait le compte de ce que je peux."
+   ],
+   "reponses": [
+    "1 000 €. Compté, recompté, et bien rond.",
+    "J'en parlerai. Je compterai ceux qui m'écoutent.",
+    "Merci. Je vous compte parmi les gens gentils."
+   ]
+  },
+  "commun_reconciliation": {
+   "dit": [
+    "On recompte, vous et moi ? Je crois qu'il y a eu une erreur.",
+    "Je vous ai mis dans la colonne « contre ». On peut corriger.",
+    "Faisons la paix. La majorité serait d'accord."
+   ],
+   "reponses": [
+    "Très bien. Je vous remets dans la colonne « pour ».",
+    "Bon. Le décompte reste en votre défaveur."
+   ]
+  },
+  "commun_fini": {
+   "dit": [
+    "Votre rond-point : zéro klaxon depuis ce matin. Zéro !",
+    "J'ai compté les voitures : elles tournent. Toutes. Dans le bon sens.",
+    "Le silence, au carrefour. Je n'ai plus rien à compter. C'est merveilleux."
+   ],
+   "reponses": [
+    "Le plus beau compliment, c'est zéro klaxon. Et je l'ai compté.",
+    "Demain, je recompte. Mais je vous crois."
+   ]
+  }
+ },
+ "bavardage": [
+  "Trois cents klaxons par jour au carrefour. Je les compte, je ne sais pas pourquoi.",
+  "La majorité a toujours raison. Sauf quand elle se trompe.",
+  "J'ai levé la main au dernier vote. Puis je l'ai baissée. Puis relevée.",
+  "Ces klaxons… J'en rêve la nuit. Je les compte aussi.",
+  "Je vote avec la majorité. C'est reposant.",
+  "Un, deux, trois… Pardon, je comptais les pigeons."
+ ]
+}

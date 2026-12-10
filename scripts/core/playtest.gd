@@ -84,11 +84,11 @@ func _physics_process(delta: float) -> void:
 	var gesture := Gestures.current()
 	if gesture != null and gesture.active():  # un geste (fouiller, réparer…) : il le joue, comme un joueur, au clavier
 		_play_gesture(gesture, delta)
-		_progress_t += delta
+		_pause_idle(delta)
 		return
 	if player.frozen:  # cinématique : on regarde (ce temps-là n'est pas un temps mort)
 		player.forced_input = Vector2.ZERO
-		_progress_t += delta
+		_pause_idle(delta)
 		return
 	if _close_notebook_at > 0.0 and _t >= _close_notebook_at:
 		_close_notebook_at = 0.0
@@ -1609,6 +1609,14 @@ func _progress_signature(q: QuestEngine) -> String:
 ## le jeu l'a rattrapé (sa promenade voulue avant, c'est le rattrapage qui la mesure : RESCUE_LIMIT ; ticket #373).
 func _idle_since() -> float:
 	return maxf(_progress_t, _rescued_t)
+
+
+## Un temps qui ne compte pas comme temps mort (une cinématique, un geste) : le dernier progrès et le dernier rattrapage
+## avancent d'autant (sinon le rattrapage, plus récent, l'emportait : CI du 10/12, le vote et ses 72 s de cinématiques
+## comptés comme 135 s sans progrès).
+func _pause_idle(delta: float) -> void:
+	_progress_t += delta
+	_rescued_t += delta
 
 
 func _note_idle() -> void:

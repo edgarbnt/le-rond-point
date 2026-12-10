@@ -1,0 +1,126 @@
+{
+ "_description": "La voix de cet habitant (ticket #385, docs/systemes/18-le-jeu-qui-comprend.md §5) : ses répliques à lui à la place des répliques communes de data/dialogues.json (repliques : même identifiant), ses variantes des sujets communs de data/conversations/commun.json (sujets : « dit » au choix, « reponses » dans l'ordre des choix) et ses bavardages.",
+ "repliques": {
+  "salut_ami": [
+   "Monsieur le maire ! Je vous ai gardé le bon tampon.",
+   "Ah, vous tombez bien. J'ai trié votre courrier par ordre d'urgence. Et de couleur.",
+   "Bonjour ! Le café est chaud, les formulaires aussi."
+  ],
+  "salut_neutre": [
+   "Bonjour. Vous avez rendez-vous ?",
+   "Bonjour. Remplissez d'abord le registre des visites.",
+   "Oui ? C'est pour quel service ?"
+  ],
+  "salut_fache": [
+   "Ah. Vous. Votre dossier est en bas de la pile. Tout en bas.",
+   "Je n'ai pas le temps. J'ai une procédure à suivre. Sans vous.",
+   "Bonjour. Enfin, « bon »… c'est une façon de parler."
+  ],
+  "avis_projet_pour": [
+   "Le rond-point ? Dossier complet, tamponné, je suis pour. C'est rare.",
+   "J'ai relu le projet trois fois. Rien à redire. Ça m'inquiète un peu, mais je suis pour.",
+   "Pour. Et je l'ai écrit en majuscules dans le registre."
+  ],
+  "avis_projet_hesite": [
+   "Votre projet… Il manque une annexe. Je ne sais pas laquelle, mais il en manque une.",
+   "Je réserve mon avis jusqu'à réception du formulaire complet.",
+   "Un rond-point, pourquoi pas. Mais qui va classer les plaintes, après ?"
+  ],
+  "avis_projet_contre": [
+   "Contre. Trois classeurs de plaintes, et vous voulez en ouvrir un quatrième ?",
+   "Un rond-point, c'est des travaux. Des travaux, c'est des formulaires. Non.",
+   "Je suis contre, et j'ai le tampon qui le dit."
+  ],
+  "reaction_projet_pour": [
+   "Enfin un dossier propre. Je le classe dans « bonnes nouvelles ». Il était vide.",
+   "Je signe. En bas à droite, comme il se doit."
+  ],
+  "reaction_projet_hesite": [
+   "Je le lis. Mais je lis d'abord les annexes, c'est la procédure.",
+   "Hum. La marge est trop étroite. Mais le fond se défend."
+  ],
+  "reaction_projet_contre": [
+   "Je le range. Dans le classeur « plus tard ». Il est très épais, ce classeur.",
+   "Vous m'apportez du papier ? À moi ? J'en ai assez, merci."
+  ],
+  "don_projet": [
+   "{montant}, en liquide, avec reçu. Je le tamponne moi-même.",
+   "Tenez : {montant}. Et notez-le au budget, ligne 6, colonne B."
+  ],
+  "betise_bouscule": [
+   "Mes dossiers ! Ils étaient classés !",
+   "On ne bouscule pas la secrétaire générale. C'est dans le règlement.",
+   "Vous me devez un formulaire d'excuse. En trois exemplaires."
+  ],
+  "betise_dossier_rendu": [
+   "Un dossier par terre ? Pas dans ma mairie. Tenez.",
+   "Je vous le rends. Et je note l'incident."
+  ]
+ },
+ "sujets": {
+  "commun_matin": {
+   "dit": [
+    "Huit heures moins le quart. Vous êtes en avance. Je note.",
+    "Déjà là ? Le guichet n'ouvre qu'à neuf heures, mais pour vous je fais une exception.",
+    "Le matin, c'est l'heure du courrier. Vous en avez douze, dont onze réclamations."
+   ],
+   "reponses": [
+    "Lui, il ne fait jamais grève, hélas.",
+    "Le café est dans l'armoire. La clé, c'est moi qui l'ai."
+   ]
+  },
+  "commun_soir": {
+   "dit": [
+    "Dix-huit heures : je ferme les classeurs. Tous. Dans l'ordre.",
+    "La journée est finie. Il me reste quatre tampons à ranger, et je rentre.",
+    "Le guichet est fermé. Pour vous, il est fermé aussi, mais avec le sourire."
+   ],
+   "reponses": [
+    "À demain. Neuf heures précises.",
+    "Pour une secrétaire générale non plus. Mais je fais semblant."
+   ]
+  },
+  "commun_don": {
+   "dit": [
+    "J'ai fait mes comptes : je peux participer. Modestement, mais officiellement.",
+    "Votre projet, je le soutiens. J'ai même une enveloppe prévue, à mon nom.",
+    "Si la mairie a besoin d'un coup de pouce, la secrétaire générale est là."
+   ],
+   "reponses": [
+    "1 000 €, avec reçu. Et mon nom sur la plaque, en petit, mais bien aligné.",
+    "J'en parlerai au guichet. Tout le monde passe au guichet.",
+    "C'est noté. Dans le registre des gentillesses. Il est presque vide."
+   ]
+  },
+  "commun_reconciliation": {
+   "dit": [
+    "Je crois qu'on a mal rempli notre relation, vous et moi. On recommence ?",
+    "J'ai rouvert votre dossier. Il mérite une deuxième chance. Comme vous.",
+    "Notre différend est classé. Enfin, presque. Il reste à signer."
+   ],
+   "reponses": [
+    "Très bien. Je vous fais un dossier neuf. Couverture bleue.",
+    "Je classe ça dans « irrécupérable ». Couverture rouge."
+   ]
+  },
+  "commun_fini": {
+   "dit": [
+    "Le rond-point est fini. Je n'ai plus rien à classer. C'est vertigineux.",
+    "Je suis passée dessus ce matin. Trois fois. Pour vérifier la conformité.",
+    "Votre rond-point est conforme. C'est le plus beau mot que je connaisse."
+   ],
+   "reponses": [
+    "Ne le répétez pas, mais je l'ai pris en photo.",
+    "Mieux que conforme ? Ça n'existe pas, dans le règlement."
+   ]
+  }
+ },
+ "bavardage": [
+  "Quelqu'un a encore emprunté ma règle. Je finirai par la tamponner.",
+  "La clé de l'armoire ? C'est moi qui l'ai. C'est toujours moi qui l'ai.",
+  "J'ai classé les classeurs. Il fallait bien que quelqu'un le fasse.",
+  "Le photocopieur fait un bruit bizarre. Je crois qu'il est vexé.",
+  "Les réclamations arrivent le lundi. Comme la pluie.",
+  "Un formulaire bien rempli, c'est une journée réussie."
+ ]
+}

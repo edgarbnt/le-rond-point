@@ -406,7 +406,7 @@ func _greet(id: String, peer: int) -> String:
 	if not table.has("%s:%d" % [id, place]):
 		record(peer, id, "rencontre")  # désormais dans le carnet du joueur (ticket #127)
 	var when := relative_date(str(g["date"]), _date())
-	var text := str(lines[randi() % lines.size()]).format({"date": short_date(str(g["date"])), "quand": when, "qui": about,
+	var text := Voices.say(id, str(g["replique"]), lines).format({"date": short_date(str(g["date"])), "quand": when, "qui": about,
 		"montant": GameState.format_euros(int(donors.get(id, 0)))})
 	return text
 
@@ -420,7 +420,7 @@ func project_remark(id: String) -> String:
 	var lines := Dialogue.lines_of(line_id)
 	if lines.is_empty():
 		return ""
-	return str(lines[randi() % lines.size()]).format({"montant": GameState.format_euros(int(donors.get(id, 0)))})
+	return Voices.say(id, line_id, lines).format({"montant": GameState.format_euros(int(donors.get(id, 0)))})
 
 
 ## Hôte : il donnerait s'il en avait l'occasion (pour le projet, l'étape prévoit des dons, pas encore donné).

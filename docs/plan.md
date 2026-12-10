@@ -14,9 +14,9 @@
 |---|---|
 | **Dernière mise à jour** | 09/12/2026 |
 | **Palier en cours** | **Refonte qualité** (décision de l'auteur du 02/12/2026) : grands chantiers Q1 à Q7, voir [`systemes/README.md`](systemes/README.md). L'échéance du 06/12 est abandonnée. |
-| **Prochaine action** | Q1 à Q5, Q5a, Q5b et **Q5c · Clarté et carte** faits ; build 0.3.0 envoyé à l'auteur le 09/12. Son retour : trop d'interactions encore, la carte ne s'ouvre pas avec M (clavier AZERTY), convaincre n'est pas clair, trop de demandes à la fois, dialogues pauvres et partagés, voitures qui traversent les personnages, scintillement. **Q5d · Le jeu qui comprend** (`systemes/18-le-jeu-qui-comprend.md`, tickets #381 à #387) : la carte sur la lettre M (#381) l'action voulue (#382), convaincre (#383) et une demande à la fois (#384) faites ; puis chacun sa voix (#385), les voitures attentives (#386), rien ne scintille (#387) ; puis le build de fin de Q5d. |
+| **Prochaine action** | Q1 à Q5, Q5a, Q5b et **Q5c · Clarté et carte** faits ; build 0.3.0 envoyé à l'auteur le 09/12. Son retour : trop d'interactions encore, la carte ne s'ouvre pas avec M (clavier AZERTY), convaincre n'est pas clair, trop de demandes à la fois, dialogues pauvres et partagés, voitures qui traversent les personnages, scintillement. **Q5d · Le jeu qui comprend** (`systemes/18-le-jeu-qui-comprend.md`, tickets #381 à #387) : la carte sur la lettre M (#381), l'action voulue (#382), convaincre (#383), une demande à la fois (#384) et chacun sa voix (#385) faites ; puis les voitures attentives (#386), rien ne scintille (#387) ; puis le build de fin de Q5d. |
 | **Version du jeu** | 0.3.0 |
-| **État des tests** | 613 tests automatiques + test de coop + parties scriptées (chapitre 1 à 2) + audit d'interface + joueur virtuel sur tout le chapitre (fini en 15 min environ, au plus 47 s sans progrès, 0 défaut d'interface ; en CI) : tout passe |
+| **État des tests** | 617 tests automatiques + test de coop + parties scriptées (chapitre 1 à 2) + audit d'interface + joueur virtuel sur tout le chapitre (fini en 15 min environ, au plus 47 s sans progrès, 0 défaut d'interface ; en CI) : tout passe |
 
 ## Vue d'ensemble
 

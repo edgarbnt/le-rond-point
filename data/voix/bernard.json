@@ -1,0 +1,126 @@
+{
+ "_description": "La voix de cet habitant (ticket #385, docs/systemes/18-le-jeu-qui-comprend.md §5) : ses répliques à lui à la place des répliques communes de data/dialogues.json (repliques : même identifiant), ses variantes des sujets communs de data/conversations/commun.json (sujets : « dit » au choix, « reponses » dans l'ordre des choix) et ses bavardages.",
+ "repliques": {
+  "salut_ami": [
+   "Ah, mon client préféré ! Je vous fais un prix, aujourd'hui. Non, je plaisante.",
+   "Bonjour ! Vous avez besoin d'un meuble ? D'un conseil ? D'un café ?",
+   "Monsieur le maire ! Entrez, l'atelier sent le chêne frais."
+  ],
+  "salut_neutre": [
+   "Bonjour. Vous venez pour une commande ?",
+   "Bonjour. Attention aux copeaux.",
+   "'Jour. J'ai les mains dans la colle, je ne vous serre pas la main."
+  ],
+  "salut_fache": [
+   "Vous, je ne vous vends rien. Même pas une cheville.",
+   "Bonjour. On verra si vous tenez votre prochaine promesse.",
+   "Passez. L'atelier est fermé. Pour vous."
+  ],
+  "avis_projet_pour": [
+   "Pour ! Si mes clients peuvent passer pendant les travaux.",
+   "Je suis pour. Et je vous fais un banc pour le milieu, en chêne.",
+   "Pour. Un rond-point, c'est du travail bien fait. Comme un tenon dans sa mortaise."
+  ],
+  "avis_projet_hesite": [
+   "Pendant vos travaux, mes clients, ils passent par où ? Par le champ ?",
+   "J'hésite. Un chantier devant l'atelier, ça fait fuir les gens.",
+   "Je veux bien, mais il me faut une promesse. Une vraie."
+  ],
+  "avis_projet_contre": [
+   "Contre. Trois mois de travaux, c'est trois mois sans clients.",
+   "Non. Le dernier chantier devant chez moi a duré deux ans. Deux !",
+   "Je suis contre, et je ne change pas d'avis comme on change de rabot."
+  ],
+  "reaction_projet_pour": [
+   "Du beau travail. Bien ajusté. Je signe.",
+   "Je l'affiche dans l'atelier. À côté de mon diplôme."
+  ],
+  "reaction_projet_hesite": [
+   "Je le lis. Mais je cherche où est le passage pour mes clients.",
+   "Hm. Il manque un plan de circulation pendant les travaux."
+  ],
+  "reaction_projet_contre": [
+   "Je le prends. Ça allumera le poêle.",
+   "Encore un papier. Moi, je préfère le bois."
+  ],
+  "don_projet": [
+   "Tenez, {montant}. Et je vous fais la plaque en chêne, gratuite.",
+   "{montant}. Un artisan, ça soutient ce qui est bien fait."
+  ],
+  "betise_bouscule": [
+   "Hé ! J'avais un ciseau à bois dans la main !",
+   "Doucement ! Ça, c'est comme ça qu'on se fait une écharde.",
+   "Vous me bousculez, je vous facture le dérangement."
+  ],
+  "betise_dossier_rendu": [
+   "Votre dossier. Il était tombé dans les copeaux.",
+   "Tenez. Un dossier par terre, c'est comme un outil mal rangé."
+  ]
+ },
+ "sujets": {
+  "commun_matin": {
+   "dit": [
+    "Déjà debout ? L'atelier ouvre à sept heures, et moi avec.",
+    "Bonjour ! Le matin, le bois est plus docile. Comme les clients.",
+    "Le matin, j'aiguise mes outils. Et mes arguments."
+   ],
+   "reponses": [
+    "Lui, il fait attendre mes clients. Ça me coûte.",
+    "Venez à l'atelier. Le café sent la sciure, mais il réveille."
+   ]
+  },
+  "commun_soir": {
+   "dit": [
+    "La journée est finie. J'ai fait une chaise. Elle est droite. Presque.",
+    "Le soir, je balaie l'atelier. C'est le moment où je réfléchis.",
+    "Fin de journée. Les mains sont fatiguées, mais le travail est propre."
+   ],
+   "reponses": [
+    "À demain ! Et ne me promettez rien que vous ne tiendrez pas.",
+    "Un artisan non plus. Il y a toujours une finition."
+   ]
+  },
+  "commun_don": {
+   "dit": [
+    "Votre projet, je le soutiens. Avec ce que j'ai gagné sur les volets de la mairie.",
+    "Un artisan soutient le travail bien fait. Je participe.",
+    "J'ai fait une bonne saison. Le rond-point peut en profiter."
+   ],
+   "reponses": [
+    "1 000 €. Et je veux voir mon nom gravé. À la gouge.",
+    "J'en parlerai aux clients. Ils écoutent l'artisan.",
+    "Merci. Venant d'un élu, c'est rare. Je le note."
+   ]
+  },
+  "commun_reconciliation": {
+   "dit": [
+    "On s'est mal ajustés, vous et moi. Comme une porte qui frotte.",
+    "Allez, un coup de rabot, et on repart.",
+    "Je retiens les promesses. Mais je retiens aussi les efforts."
+   ],
+   "reponses": [
+    "Bien. On ponce, et on repart sur du propre.",
+    "Comme d'habitude. Je retourne à mon établi."
+   ]
+  },
+  "commun_fini": {
+   "dit": [
+    "Votre rond-point est solide. J'ai tapé sur les bordures. Ça sonne juste.",
+    "Mes clients sont passés pendant les travaux. Vous avez tenu parole.",
+    "Il est bien fini. Les joints sont propres. Je m'y connais."
+   ],
+   "reponses": [
+    "Le plus beau, c'est « bien fait ». Je vous le dis.",
+    "Demain ? Le bois, ça travaille. Le bitume aussi, peut-être."
+   ]
+  }
+ },
+ "bavardage": [
+  "Un bon meuble dure cent ans. Une bonne promesse aussi.",
+  "Le chêne, ça ne se presse pas. Les clients non plus.",
+  "J'ai une commande de vis qui n'arrive pas. Depuis trois semaines.",
+  "Mon père était menuisier. Son père aussi. Moi, je fais pareil, en mieux.",
+  "Le conseil municipal ? Je le regarde comme une chaise bancale.",
+  "Une écharde par jour, c'est la santé de l'artisan."
+ ]
+}

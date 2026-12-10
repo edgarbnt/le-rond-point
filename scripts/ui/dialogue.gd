@@ -89,7 +89,9 @@ static func say_line(speaker: Node3D, line_id: String, who := "", params := {}, 
 		Log.warn("dialogues", "Réplique inconnue : " + line_id)
 		return
 	var header := header_of(str(line.get("personnage", who)))
-	for text: String in to_say(line):
+	var resident := str(speaker.get_meta("habitant", "")) if speaker != null else ""
+	var own := Voices.lines_for(resident, line_id)  # sa voix à lui (ticket #385)
+	for text: String in ([Voices.pick(own)] if not own.is_empty() else to_say(line)):
 		say(speaker, text.format(params), header, kind, floor)
 	var quests := QuestEngine.current()  # rien ne se perd : la phrase utile s'inscrit sur l'ordre de mission (#336)
 	if line.has("retenir") and quests != null and quests.is_authority():
@@ -102,7 +104,7 @@ static func say_line(speaker: Node3D, line_id: String, who := "", params := {}, 
 static func to_say(line: Dictionary) -> Array:
 	var all: Array = line.get("lignes", [])
 	if bool(line.get("au_choix", false)) and not all.is_empty():
-		return [all[randi() % all.size()]]
+		return [Voices.pick(all)]  # (pas une réplique dite récemment dans le village : ticket #385)
 	return all
 
 

@@ -1,0 +1,126 @@
+{
+ "_description": "La voix de cet habitant (ticket #385, docs/systemes/18-le-jeu-qui-comprend.md §5) : ses répliques à lui à la place des répliques communes de data/dialogues.json (repliques : même identifiant), ses variantes des sujets communs de data/conversations/commun.json (sujets : « dit » au choix, « reponses » dans l'ordre des choix) et ses bavardages.",
+ "repliques": {
+  "salut_ami": [
+   "Ah, mon client préféré ! Enfin, à 87,4 % mon préféré.",
+   "Bonjour ! J'ai refait vos chiffres cette nuit. Ils sont toujours bons. À affiner.",
+   "Monsieur le maire ! Votre sourire est estimé à huit sur dix aujourd'hui."
+  ],
+  "salut_neutre": [
+   "Bonjour. Je calcule, je suis à vous dans 3,2 secondes.",
+   "Bonjour. Vous tombez entre deux estimations.",
+   "Tiens, la mairie. Bonjour, à affiner."
+  ],
+  "salut_fache": [
+   "Notre relation est à la baisse. De 14 %. J'ai fait le graphique.",
+   "Je n'ai pas de temps à facturer pour vous aujourd'hui.",
+   "Bonjour. Je compte les jours sans vous parler. Le compteur repart à zéro."
+  ],
+  "avis_projet_pour": [
+   "Le rond-point ? Rentable à 98,7 %. Le reste, c'est de l'arrondi.",
+   "J'ai fait les calculs : je suis pour. À trois décimales près.",
+   "Pour ! Le carrefour actuel coûte plus cher en tôle qu'un rond-point en bordures."
+  ],
+  "avis_projet_hesite": [
+   "Mon estimation hésite entre pour et contre. Il faut affiner.",
+   "Je suis pour à 51 %. Ce n'est pas une majorité confortable.",
+   "Il me manque une donnée. Peut-être deux. Je ne sais pas lesquelles."
+  ],
+  "avis_projet_contre": [
+   "Contre, en l'état. Les chiffres ne tournent pas rond.",
+   "Mon estimation dit non. Mon estimation ne se trompe jamais. À affiner.",
+   "Trop de variables. Je suis contre jusqu'à nouvel ordre de grandeur."
+  ],
+  "reaction_projet_pour": [
+   "Excellent document. Je l'aurais fait moi-même, en plus cher.",
+   "Je valide. Avec une marge d'erreur de presque rien."
+  ],
+  "reaction_projet_hesite": [
+   "Intéressant. Je vais l'annoter. Au crayon, c'est plus prudent.",
+   "Il faudrait un tableau. Tout est plus clair avec un tableau."
+  ],
+  "reaction_projet_contre": [
+   "Je le prends, mais je recompte tout. Tout.",
+   "Je ne vois pas de chiffres. Un projet sans chiffres, c'est un poème."
+  ],
+  "don_projet": [
+   "Tenez, {montant}. C'est un investissement, pas un don. À affiner.",
+   "{montant}. J'ai calculé : c'est exactement ce que je peux donner sans pleurer."
+  ],
+  "betise_bouscule": [
+   "Vous venez de fausser trois calculs, là.",
+   "Ma calculatrice ! Elle a perdu la mémoire !",
+   "Choc estimé à quinze newtons. Je vous facture."
+  ],
+  "betise_dossier_rendu": [
+   "Votre dossier. Je l'ai pesé : 412 grammes. Tenez.",
+   "Tenez, ça vous appartient. À 95 %."
+  ]
+ },
+ "sujets": {
+  "commun_matin": {
+   "dit": [
+    "Six heures quarante-deux. Vous êtes debout plus tôt que mes estimations.",
+    "Le matin, mes calculs sont plus justes. Et vous ?",
+    "Déjà là ? J'avais estimé votre arrivée à neuf heures. À affiner."
+   ],
+   "reponses": [
+    "Lui, il coûte vingt minutes par voiture. J'ai le chiffre exact, si vous voulez.",
+    "Le café augmente la précision de 12 %. Prenez-en deux."
+   ]
+  },
+  "commun_soir": {
+   "dit": [
+    "Dix-huit heures. J'arrête de calculer. Enfin, presque.",
+    "La journée est finie : bilan positif, à 3 % près.",
+    "Ce soir, je relis mes estimations. C'est ma détente."
+   ],
+   "reponses": [
+    "À demain ! Je vous prépare une projection.",
+    "Pour un bureau d'études non plus. On calcule en dormant."
+   ]
+  },
+  "commun_don": {
+   "dit": [
+    "Votre projet mérite un apport. J'ai chiffré ma participation.",
+    "Un investissement dans le rond-point ? Le retour est excellent. À affiner.",
+    "Je peux contribuer. J'ai un budget « bonnes causes ». Il est petit mais précis."
+   ],
+   "reponses": [
+    "1 000 €. Exactement. J'ai vérifié deux fois.",
+    "J'en parlerai. Avec des graphiques. Les gens adorent les graphiques.",
+    "Le soutien moral, je l'estime à 300 €. Vous faites une affaire."
+   ]
+  },
+  "commun_reconciliation": {
+   "dit": [
+    "J'ai recalculé notre relation. Il y a eu une erreur de signe.",
+    "On repart de zéro ? Zéro, c'est un bon chiffre. Neutre.",
+    "Notre différend me coûte du temps. Et le temps, c'est de l'estimation."
+   ],
+   "reponses": [
+    "Zéro. Avec deux décimales : zéro virgule zéro zéro. Parfait.",
+    "Erreur de calcul de votre part. Je ne la corrigerai pas."
+   ]
+  },
+  "commun_fini": {
+   "dit": [
+    "Le rond-point est fini, et dans les temps. Enfin, dans mes temps.",
+    "J'ai mesuré : 47 secondes de gagnées par voiture. Je pleure presque.",
+    "Le coût final est conforme à l'estimation. Je l'encadre."
+   ],
+   "reponses": [
+    "Le plus beau compliment, c'est « sous le budget ». Mais j'accepte.",
+    "Mieux ? Statistiquement improbable. Mais je note."
+   ]
+  }
+ },
+ "bavardage": [
+  "J'ai estimé la hauteur du clocher : 23,4 mètres. Le cadastre dit 23. Le cadastre a tort.",
+  "Tout est à affiner. Même moi.",
+  "Un client m'a demandé un chiffre rond. Je ne fais pas les chiffres ronds. Sauf les ronds-points.",
+  "J'ai compté les pavés de la place. Il en manque un. Ça m'obsède.",
+  "Mes estimations sont toujours justes. C'est la réalité qui varie.",
+  "Calculo & Associés : les associés, c'est ma calculatrice et moi."
+ ]
+}

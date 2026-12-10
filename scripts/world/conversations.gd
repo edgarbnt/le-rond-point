@@ -37,6 +37,7 @@ var promises: Array = []
 var kept := {}  ## (hôte) « id:place » -> true : promesses tenues (ou échues)
 var pending := {}  ## (hôte) joueur -> {pnj (indice), sujet}
 var talks := 0  ## (hôte) conversations entamées (tests)
+var _greeted := {}  ## (hôte) « habitant:place » -> le jour où il nous a dit bonjour (ticket #385)
 var _said := {}  ## (hôte) « habitant:place » -> lignes de bavardage déjà dites
 var _check := 0.0
 
@@ -243,7 +244,7 @@ static func argument_choices(choices: Array, right: String, resident: String) ->
 ## Une ligne de bavardage (pur) : les lignes qui conviennent, pas encore dites (sinon on recommence le tour).
 ## Renvoie {ligne, dites (la liste mise à jour)}.
 static func chatter_line(pool: Array, resident: String, ctx: Dictionary, said: Array, roll: float) -> Dictionary:
-	var lines: Array = []
+	var lines: Array = Voices.chatter(resident).duplicate()  # ses bavardages à lui (ticket #385)
 	var common: Array = []
 	for b: Dictionary in pool:
 		if concerns(b, resident) and matches(b.get("si", {}), ctx):
@@ -257,12 +258,15 @@ static func chatter_line(pool: Array, resident: String, ctx: Dictionary, said: A
 		lines = common
 	if lines.is_empty():
 		return {"ligne": "", "dites": said}
-	var fresh := lines.filter(func(l: String) -> bool: return not said.has(l))
+	var fresh := lines.filter(func(l: String) -> bool: return not said.has(l) and not Voices.recent.has(l))
+	if fresh.is_empty():  # (le village vient de tout dire : seulement ce qu'il ne nous a pas dit, à nous)
+		fresh = lines.filter(func(l: String) -> bool: return not said.has(l))
 	var next := said.duplicate()
 	if fresh.is_empty():
 		fresh = lines
 		next = []
 	var line: String = fresh[mini(int(roll * fresh.size()), fresh.size() - 1)]
+	Voices.remember(line)
 	next.append(line)
 	return {"ligne": line, "dites": next}
 
@@ -396,6 +400,14 @@ func talk(peer: int, npc_index: int) -> String:
 		opened = true
 	var key0 := "%s:%d" % [resident, place]
 	var knows_us := not (seen.get(key0, {}) as Dictionary).is_empty()  # il s'est déjà présenté (ticket #277)
+	var today := Days.current().calendar if Days.current() != null else 0
+	if not opened and knows_us and int(_greeted.get(key0, -1)) != today and not Voices.lines_for(resident, "salut_neutre").is_empty():
+		# son bonjour à lui, une fois par jour (ticket #385) : chaleureux, neutre ou froid selon notre relation
+		var mood := Relations.mood(int(rel.get_relation(resident, place)["sympathie"])) if rel != null else "neutre"
+		Dialogue.say(npc, Voices.say(resident, "salut_" + mood, Dialogue.lines_of("salut_" + mood)), header_of(npc),
+			Dialogue.CONVERSATION, floor_of(npc_index))
+		_greeted[key0] = today
+		opened = true
 	var own := Residents.by_id(resident).get("parle", {}) as Dictionary if resident != "" else {}
 	if knows_us and not own.is_empty() and Dialogue.has_line(str(own.get("replique", ""))) and not _told.has(key0 + ":parle"):
 		Dialogue.say_line(npc, str(own["replique"]), "", {}, Dialogue.CONVERSATION, floor_of(npc_index))  # sa phrase à lui, une fois
@@ -442,6 +454,9 @@ func _open(peer: int, npc_index: int, t: Dictionary) -> void:
 	vus[t["id"]] = days.calendar if days != null else 0
 	seen[key] = vus
 	var lines: Array = t.get("dit", [])
+	var own := Voices.topic_lines(resident, str(t["id"]))  # un sujet commun, dit avec sa voix (ticket #385)
+	if not own.is_empty():
+		lines = [Voices.pick(own)]
 	if not pending.has(peer):  # une nouvelle conversation : il arrête de saluer pour vous parler
 		Dialogue.interrupt(npc)
 	for l: String in lines:
@@ -537,6 +552,9 @@ func choose(peer: int, topic_id: String, choice: int) -> bool:
 		and not side.can_confide(resident)
 	apply(c, resident, place)
 	var reply: Variant = c.get("reponse", "")
+	var own_reply := Voices.topic_reply(resident, topic_id, choice)  # sa réponse à lui (ticket #385)
+	if own_reply != "":
+		reply = own_reply
 	if deferred:
 		reply = waiting_line(resident, side.busy_with())
 	if c.has("argument") and resident != "":  # un argument : le bon convainc, un mauvais ne fâche pas (ticket #383)
