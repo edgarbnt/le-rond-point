@@ -841,7 +841,14 @@ func _approach(at: Vector3, radii: Array[float], person := false) -> bool:
 			_approach_at = _reach_spot(at, radii)
 		_approach_back = false
 		Log.info("essai", "Il s'approche de (%.1f ; %.1f) par (%.1f ; %.1f)" % [at.x, at.z, _approach_at.x, _approach_at.z])
-	var back := _approach_at + (_approach_at - Vector3(at.x, _approach_at.y, at.z)).normalized() * 0.7
+	# (sans place libre, la place est le point lui-même : « s'en écarter » n'avait plus de sens, il restait planté à
+	# 20 cm de la dernière jardinière, mal tourné, 600 s, essai appliqué, CI du 10/12) : il recule d'où il vient
+	var away := _approach_at - Vector3(at.x, _approach_at.y, at.z)
+	if away.length() < 0.1:
+		away = Vector3(player.global_position.x - at.x, 0.0, player.global_position.z - at.z)
+	if away.length() < 0.05:
+		away = Vector3(0.0, 0.0, 1.0)
+	var back := _approach_at + away.normalized() * 0.7
 	if _approach_back:
 		if _flat(back) > 0.3:
 			_walk(back)
