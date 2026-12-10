@@ -7,11 +7,10 @@ const KEYS := {
 	"move_back": [KEY_S, KEY_DOWN],
 	"move_left": [KEY_A, KEY_LEFT],
 	"move_right": [KEY_D, KEY_RIGHT],
-	"interact": [KEY_E, KEY_SPACE, KEY_ENTER],
-	"drop": [KEY_F],  ## poser l'objet du dessus de la pile (ou l'outil)
-	"throw": [KEY_R],  ## maintenir pour viser, relâcher pour lancer
-	"examine": [KEY_V],  ## regarder de près le document du dessus de la pile (ticket #59)
-	"use": [KEY_T],  ## utiliser l'outil tenu : tamponner (ticket #31)
+	## les trois touches d'action (docs/systemes/19-trois-touches.md, ticket #402) : Faire, Poser, Lancer
+	"interact": [KEY_E, KEY_SPACE, KEY_ENTER],  ## Faire : la chose sensée avec ce qui est devant, selon ce qu'on tient
+	"drop": [KEY_F],  ## Poser : l'objet du dessus de la pile (ou l'outil)
+	"throw": [KEY_R],  ## Lancer : maintenir pour viser, relâcher pour lancer
 	"mission": [KEY_Q],  ## maintenir : relire son ordre de mission (A en AZERTY, ticket #334)
 	"carnet": [KEY_TAB, KEY_J],  ## le carnet du maire : mission, mairie, habitants (tickets #127, #273)
 	"emote_applaudir": [KEY_1],  ## émotes (ticket #36)
@@ -45,6 +44,9 @@ const SETTINGS := "user://reglages.cfg"
 
 
 func _ready() -> void:
+	# toujours, même jeu en pause : la carte et la carte d'étape mettent le jeu en pause en solo, et le curseur doit
+	# revenir pour cliquer dessus (ticket #398 : on ne voyait pas la souris sur la carte)
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	Quality.apply_viewport(get_tree().root)  # ticket #250 : échelle de rendu, anticrénelage, ombres
 	if _automated():
 		return  # tests et captures : la fenêtre garde la taille demandée
@@ -133,12 +135,6 @@ func _enter_tree() -> void:
 	InputMap.action_add_event("drop", b)
 	_pad_button("skip_cutscene", JOY_BUTTON_B)
 	_pad_button("carte", JOY_BUTTON_BACK)
-	var y := InputEventJoypadButton.new()
-	y.button_index = JOY_BUTTON_Y
-	InputMap.action_add_event("examine", y)
-	var x := InputEventJoypadButton.new()
-	x.button_index = JOY_BUTTON_X
-	InputMap.action_add_event("use", x)
 	for pair: Array in [["emote_applaudir", JOY_BUTTON_DPAD_UP], ["emote_raler", JOY_BUTTON_DPAD_DOWN],
 			["emote_montrer", JOY_BUTTON_DPAD_RIGHT], ["emote_klaxon", JOY_BUTTON_DPAD_LEFT]]:
 		var e := InputEventJoypadButton.new()

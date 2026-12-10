@@ -12,11 +12,11 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 09/12/2026 |
+| **Dernière mise à jour** | 10/12/2026 |
 | **Palier en cours** | **Refonte qualité** (décision de l'auteur du 02/12/2026) : grands chantiers Q1 à Q7, voir [`systemes/README.md`](systemes/README.md). L'échéance du 06/12 est abandonnée. |
-| **Prochaine action** | Q1 à Q5, Q5a, Q5b et **Q5c · Clarté et carte** faits ; build 0.3.0 envoyé à l'auteur le 09/12. Son retour : trop d'interactions encore, la carte ne s'ouvre pas avec M (clavier AZERTY), convaincre n'est pas clair, trop de demandes à la fois, dialogues pauvres et partagés, voitures qui traversent les personnages, scintillement. **Q5d · Le jeu qui comprend** (`systemes/18-le-jeu-qui-comprend.md`, tickets #381 à #387) : la carte sur la lettre M (#381), l'action voulue (#382), convaincre (#383), une demande à la fois (#384) chacun sa voix (#385), les voitures attentives (#386) et rien ne scintille (#387) faites ; build 0.4.0 envoyé à l'auteur le 10/12. Son retour : bloqué au conseil (#397, corrigé), curseur de la carte (#398), scintillements (#399), voitures contre le décor (#400), et surtout les interactions : chantier suivant « trois touches » (à documenter). |
+| **Prochaine action** | Q1 à Q5, Q5a, Q5b et **Q5c · Clarté et carte** faits ; build 0.3.0 envoyé à l'auteur le 09/12. Son retour : trop d'interactions encore, la carte ne s'ouvre pas avec M (clavier AZERTY), convaincre n'est pas clair, trop de demandes à la fois, dialogues pauvres et partagés, voitures qui traversent les personnages, scintillement. **Q5d · Le jeu qui comprend** (`systemes/18-le-jeu-qui-comprend.md`, tickets #381 à #387) : la carte sur la lettre M (#381), l'action voulue (#382), convaincre (#383), une demande à la fois (#384) chacun sa voix (#385), les voitures attentives (#386) et rien ne scintille (#387) faites ; build 0.4.0 envoyé à l'auteur le 10/12. Son retour : « c'est toujours pas ça », aller crescendo ; conseil bloqué (#397, corrigé), curseur de la carte, scintillement, voitures dans le réverbère. **Q5e · Trois touches** (`systemes/19-trois-touches.md`, tickets #402 à #404) : trois touches, lire tout seul (#402) et une étiquette à l'arrêt (#403) faits avec les bugs #398 à #400 ; reste le crescendo (#404), puis un build. |
 | **Version du jeu** | 0.3.0 |
-| **État des tests** | 628 tests automatiques + test de coop + parties scriptées (chapitre 1 à 2) + audit d'interface + joueur virtuel sur tout le chapitre (fini en 15 min environ, au plus 47 s sans progrès, 0 défaut d'interface ; en CI) : tout passe |
+| **État des tests** | 636 tests automatiques + test de coop + parties scriptées (chapitre 1 à 2) + audit d'interface + joueur virtuel sur tout le chapitre (fini en 15 min environ, au plus 47 s sans progrès, 0 défaut d'interface ; en CI) : tout passe |
 
 ## Vue d'ensemble
 
@@ -41,7 +41,8 @@
 | Q4 | Son : bruitages, ambiances, voix, musique | ⏳ |
 | Q5 | Le chapitre de bout en bout : 8 quêtes finies, rôles, conseil, chantier et inauguration mis en scène | ✅ |
 | Q5c | Clarté et carte : carte d'étape, ligne d'objectif, une action à la fois, la parole en ordre, la carte du village (décision du 09/12/2026) | ✅ |
-| Q5d | Le jeu qui comprend : l'action voulue et les petites actions, la carte sur M, convaincre, une demande à la fois, une voix par habitant, voitures attentives, rien ne scintille (retour sur 0.3.0, 09/12/2026) | 🔄 |
+| Q5d | Le jeu qui comprend : l'action voulue et les petites actions, la carte sur M, convaincre, une demande à la fois, une voix par habitant, voitures attentives, rien ne scintille (retour sur 0.3.0, 09/12/2026) | ✅ |
+| Q5e | Trois touches : Faire, Poser, Lancer ; lire tout seul ; une étiquette à l'arrêt ; le crescendo (retour sur 0.4.0, 10/12/2026) | 🔄 |
 | Q6 | Le village : un peu plus grand, dense, vivant | ⏳ |
 | Q7 | Menus, options, manette, builds Windows, Mac et Linux, robustesse du réseau | ⏳ |
 | P8 | Acte « Le projet » (journées 2 – 3) : remplacé par C1 | ⏸ |

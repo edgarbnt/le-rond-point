@@ -5,8 +5,7 @@ extends RefCounted
 
 var id := ""  ## identifiant stable (« prendre », « donner », « station:dormir »…)
 var label := ""  ## le verbe et son objet : « Donner le projet à Gérard »
-var input := "interact"  ## l'action de touche voulue (core/controls.gd)
-var fallback_input := ""  ## la touche de repli si `input` est déjà prise (sinon l'action n'est pas proposée)
+var input := "interact"  ## sa touche : "interact" (Faire), "drop" (Poser) ou "throw" (Lancer) (core/controls.gd, #402)
 var priority := 0  ## qui garde la touche en cas de conflit (la plus haute)
 var hold := false  ## à maintenir (lancer : on vise en maintenant, on lance en relâchant)
 var enabled := true  ## false : affichée grisée, avec la raison
@@ -29,7 +28,7 @@ static func make(action_id: String, text: String, key: String, prio: int, what: 
 	return a
 
 
-## La touche finalement attribuée (après `Interactions.resolve`).
+## La touche finalement attribuée (après `Interactions.per_key`).
 var key := ""
 
 

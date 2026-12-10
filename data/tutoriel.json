@@ -31,7 +31,7 @@
     {
       "id": "lire",
       "titre": "Lire un document",
-      "texte": "Vous la tenez. Pour la lire : [V]. (Et [V] encore pour la ranger.)",
+      "texte": "La voilà sous vos yeux : la première feuille de chaque sorte se lit toute seule. Marcher la range ; pour la relire, [E] sans rien devant vous.",
       "fin": "lire"
     },
     {

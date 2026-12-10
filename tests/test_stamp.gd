@@ -123,13 +123,9 @@ func test_viser_ce_qui_est_devant_soi() -> String:
 	return msg
 
 
-func test_la_touche_utiliser_existe() -> String:
-	var key := false
-	var pad := false
-	for ev in InputMap.action_get_events("use"):
-		key = key or ev is InputEventKey
-		pad = pad or ev is InputEventJoypadButton
-	return "" if key and pad else "« utiliser » doit avoir une touche du clavier et un bouton de manette"
+## Tamponner est « Faire » avec le tampon en main (ticket #402) : T n'existe plus.
+func test_tamponner_c_est_faire() -> String:
+	return "la touche « utiliser » (T) ne doit plus exister" if InputMap.has_action("use") else ""
 
 
 func test_la_marque_suit_le_collegue_qui_tombe() -> String:

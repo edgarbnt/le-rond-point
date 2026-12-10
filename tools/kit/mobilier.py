@@ -91,7 +91,9 @@ def stop_sign():
     o.rotation_euler = (math.pi / 2, math.pi / 8, 0)
     from kit import _finish
     _finish(o, WHITE, 0.005)
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.245, depth=0.034, vertices=8, location=(0, -0.042, 1.8))
+    # (sa face avant 4 mm devant la blanche ; son dos DANS la plaque blanche : les deux dos étaient dans le même plan et
+    # scintillaient vus de derrière, ticket #399)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.245, depth=0.026, vertices=8, location=(0, -0.046, 1.8))
     o = bpy.context.object
     o.rotation_euler = (math.pi / 2, math.pi / 8, 0)
     _finish(o, "c8372d", 0.004)

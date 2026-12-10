@@ -1,6 +1,6 @@
 extends RefCounted
-## La liste des actions possibles (ticket #258, docs/systemes/01-interactions.md) : une touche par action, repli,
-## ordre stable, hystérésis de la cible, et chaque action déclare son retour.
+## Les actions possibles (ticket #258 ; trois touches : ticket #402, docs/systemes/19-trois-touches.md) : une action
+## par touche, hystérésis de la cible, et chaque action déclare son retour.
 
 const InteractionsScript := preload("res://scripts/interaction/interactions.gd")
 const ActionScript := preload("res://scripts/interaction/interaction_action.gd")
@@ -9,42 +9,21 @@ const PropsScript := preload("res://scripts/objects/props.gd")
 var tree: SceneTree
 
 
-func _a(id: String, key: String, prio: int, fallback := "") -> InteractionAction:
-	var a: InteractionAction = ActionScript.make(id, id, key, prio, "pop", Callable())
-	a.fallback_input = fallback
-	return a
+func _a(id: String, key: String, prio: int) -> InteractionAction:
+	return ActionScript.make(id, id, key, prio, "pop", Callable())
 
 
-func test_une_touche_par_action_et_repli() -> String:
-	var list: Array[InteractionAction] = InteractionsScript.resolve([
-		_a("prendre", "interact", 65), _a("parler", "interact", 60, "use"), _a("s_asseoir", "interact", 50),
-		_a("poser", "drop", 20), _a("lire", "examine", 40)])
+## Trois touches (ticket #402) : une action par touche, rangées Faire, Poser, Lancer ; T et V n'existent plus.
+func test_une_action_par_touche() -> String:
+	var order: Array[InteractionAction] = [_a("prendre", "interact", 65), _a("viser", "throw", 20), _a("parler", "interact", 60),
+		_a("poser", "drop", 20), _a("lire", "interact", 10)]
+	var list: Array = InteractionsScript.per_key(order, null, {})["actions"]
 	var got := list.map(func(a: InteractionAction) -> String: return "%s:%s" % [a.id, a.key])
-	var want := ["prendre:interact", "parler:use", "poser:drop", "lire:examine"]
+	var want := ["prendre:interact", "poser:drop", "viser:throw"]
 	if got != want:
 		return "attendu %s, obtenu %s" % [want, got]
-	return ""
-
-
-func test_ordre_stable_par_touche_et_quatre_lignes() -> String:
-	var a: Array[InteractionAction] = InteractionsScript.resolve([_a("lire", "examine", 99), _a("poser", "drop", 1),
-		_a("prendre", "interact", 5), _a("viser", "throw", 3), _a("tamponner", "use", 2)])
-	if a.size() != InteractionsScript.MAX_LINES:
-		return "4 lignes au plus, obtenu %d" % a.size()
-	for i in range(1, a.size()):  # (les 4 plus importantes, puis rangées par touche)
-		if InteractionsScript.KEY_ORDER.find(a[i - 1].key) > InteractionsScript.KEY_ORDER.find(a[i].key):
-			return "l'ordre suit les touches (E, T, F, R, V), pas l'importance"
-	if a.map(func(x: InteractionAction) -> String: return x.id).has("poser"):
-		return "la moins importante (poser) part quand il y en a cinq"
-	return ""
-
-
-func test_au_dela_de_quatre_on_garde_les_plus_importantes() -> String:
-	var a: Array[InteractionAction] = InteractionsScript.resolve([_a("donner", "interact", 70), _a("parler", "interact", 60, "use"),
-		_a("poser", "drop", 20), _a("viser", "throw", 20), _a("lire", "examine", 40)])
-	var ids := a.map(func(x: InteractionAction) -> String: return x.id)
-	if not ids.has("lire") or ids.has("viser"):
-		return "« Lire » (40) passe avant « Lancer » (20) : %s" % [ids]
+	if InputMap.has_action("use") or InputMap.has_action("examine"):
+		return "les touches T (utiliser) et V (lire) ne doivent plus exister"
 	return ""
 
 
@@ -138,7 +117,7 @@ func test_au_volant_descendre_garde_toujours_sa_touche() -> String:
 
 
 ## L'essai du chapitre (04/12) : une convocation tombée derrière le comptoir, près de la corbeille ; « Froisser une
-## feuille » prenait E et « Prendre » n'était plus proposé : la feuille était perdue. Elle se prend sur T.
+## feuille » prenait E et « Prendre » n'était plus proposé : la feuille était perdue. Devant elle, Faire la prend.
 func test_une_feuille_pres_d_un_poste_se_prend_quand_meme() -> String:
 	var ui := Interface.new()
 	tree.root.add_child(ui)

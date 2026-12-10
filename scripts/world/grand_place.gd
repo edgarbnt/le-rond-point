@@ -18,14 +18,14 @@ const MIN_HEIGHT := 1.9  ## (mètres) le bas d'un fanion, au plus bas de la guir
 const COLORS := [Color("2d55a5"), Color("f7f5ef"), Color("d8453a"), Color("f2c230"), Color("4f8a5f"), Color("f08a24")]
 ## [de, à, creux (m)] : les guirlandes (de la façade de la mairie aux lampadaires et à l'arbre de l'ouest)
 const GARLANDS := [
-	[Vector3(-2.25, 2.3, -3.86), Vector3(-3.0, 2.3, 1.8), 0.14],
-	[Vector3(2.25, 2.3, -3.86), Vector3(3.0, 2.3, 1.8), 0.14],
+	[Vector3(-2.25, 2.3, -3.86), Vector3(-3.0, 2.3, Village.LAMP_NEAR_Z), 0.14],
+	[Vector3(2.25, 2.3, -3.86), Vector3(3.0, 2.3, Village.LAMP_NEAR_Z), 0.14],
 	[Vector3(-3.55, 2.3, -3.86), Vector3(-6.3, 2.2, -3.0), 0.1],
-	[Vector3(3.55, 2.3, -3.86), Vector3(5.62, 2.25, -4.0), 0.12],
+	[Vector3(3.55, 2.3, -3.86), Vector3(Village.ROAD_X - Village.ROAD_W / 2.0 - 0.53, 2.25, -4.0), 0.12],
 ]
-const NEW_LAMP := Vector3(3.0, 0, 1.8)  ## le lampadaire qui fait pendant à celui de l'ouest (une guirlande y tient)
-const BIKE_AT := Vector3(6.05, 0, -3.2)
-const CHEVALET_AT := Vector3(14.2, 0, 4.55)  ## devant la terrasse du café (l'estaminet), face à la route
+const NEW_LAMP := Vector3(3.0, 0, Village.LAMP_NEAR_Z)  ## le lampadaire qui fait pendant à celui de l'ouest (une guirlande y tient)
+const BIKE_AT := Vector3(Village.ROAD_X - Village.ROAD_W / 2.0 - 0.6, 0, -2.3)  ## contre le lampadaire, sur le trottoir (#400)
+const CHEVALET_AT := Vector3(15.0, 0, 5.3)  ## au coin du café (l'estaminet), face à la route, hors de la chaussée (#400)
 const SHEETS := [Vector2(-0.3, 1.45), Vector2(0.15, 1.38), Vector2(0.32, 1.12), Vector2(-0.2, 1.1)]  ## (x, y) les feuilles du modèle
 
 var garlands: Array[Node3D] = []

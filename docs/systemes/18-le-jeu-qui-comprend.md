@@ -19,6 +19,9 @@
 
 ## 1. L'action voulue
 
+> **Remplacé en partie par [`19-trois-touches.md`](19-trois-touches.md)** (Q5e, 10/12/2026) : trois touches
+> (Faire, Poser, Lancer), plus de liste en bas à droite, une étiquette seulement à l'arrêt.
+
 Décision de l'auteur (09/12/2026) : « un système intelligent qui comprend l'action que la personne veut faire ou
 devrait faire, et la propose au-dessus de la chose désirée ou de la tête du maire ; les autres petites actions en bas à
 droite, tout le temps affichées ». Remplace « une action à la fois » (`17-clarte.md` §2).

@@ -27,3 +27,12 @@ func test_un_ecran_ouvert_prend_la_souris() -> String:
 	if not open_now:
 		return "un écran du groupe, visible, prend la souris"
 	return "" if not closed_now else "caché, il la rend"
+
+
+## Ticket #398 : en solo, la carte met le jeu en pause ; ce qui rend le curseur (Controls) doit tourner quand même,
+## sinon la souris reste capturée et invisible sur la carte.
+func test_le_curseur_revient_meme_en_pause() -> String:
+	var controls: Node = tree.root.get_node_or_null("Controls")
+	if controls == null:
+		return "le nœud Controls (chargé au démarrage) est introuvable"
+	return "" if controls.process_mode == Node.PROCESS_MODE_ALWAYS else "Controls doit tourner même jeu en pause"

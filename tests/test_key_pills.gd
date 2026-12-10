@@ -103,9 +103,9 @@ func test_plusieurs_actions_s_empilent() -> String:
 	var pills: KeyPills = s["pills"]
 	var npc: Node3D = s["npc"]
 	UI.set_actions([
-		{"id": "tamponner_q", "texte": "Tamponner", "touche": "use", "prio": 30, "ancre": npc},
+		{"id": "tamponner_q", "texte": "Tamponner", "touche": "interact", "prio": 30, "ancre": npc},
 		{"id": "parler", "texte": "Parler", "touche": "interact", "prio": 60, "ancre": npc},
-		{"id": "examiner", "texte": "Regarder", "touche": "examine", "prio": 20, "ancre": npc},
+		{"id": "examiner", "texte": "Regarder", "touche": "interact", "prio": 20, "ancre": npc},
 		{"id": "pousser", "texte": "Pousser", "touche": "drop", "prio": 10, "ancre": npc}], s["player"])
 	await _settle()
 	var shown := pills.shown()
@@ -123,41 +123,64 @@ func test_plusieurs_actions_s_empilent() -> String:
 	return ""
 
 
-## Ce qu'on porte (ticket #382) : l'action voulue sur une cible a sa pastille, « Poser » va dans la liste en bas à
-## droite et y reste, même apprise ; la pastille et la liste ne se chevauchent jamais.
-func test_ce_qu_on_porte_va_dans_la_liste() -> String:
+## Ce qu'on porte (ticket #403) : l'étiquette sur la cible ; « Poser » à côté de soi tant qu'on apprend, puis plus
+## rien (il n'y a plus de liste en bas à droite) ; les deux ne se chevauchent jamais.
+func test_ce_qu_on_porte_pendant_l_apprentissage() -> String:
 	var s := _scene()
 	var pills: KeyPills = s["pills"]
-	var list: ActionList = (s["ui"] as Interface).action_list
 	var npc: Node3D = s["npc"]
 	npc.position = Vector3(0.6, 0, -0.6)
-	var rows := [{"id": "poser", "texte": "Poser", "touche": "drop", "prio": 20, "voulue": false},
+	var rows := [{"id": "poser", "texte": "Poser", "touche": "drop", "prio": 20, "voulue": true},
 		{"id": "donner", "texte": "Donner le projet à Gérard", "touche": "interact", "prio": 70, "ancre": npc,
 			"voulue": true}]
 	UI.set_actions(rows, s["player"])
-	KeyPills.note_use("poser")
-	KeyPills.note_use("poser")
 	await _settle()
 	var give := _rect_of(pills, "donner")
-	var in_pills := _rect_of(pills, "poser")
-	var listed := list.shown()
+	var put := _rect_of(pills, "poser")
+	rows[0]["voulue"] = false  # (appris : les mains ne la marquent plus)
+	UI.set_actions(rows, s["player"])
+	await _settle()
+	var after := _rect_of(pills, "poser")
 	_free(s)
-	KeyPills.uses = {}
-	if give.size == Vector2.ZERO or in_pills.size != Vector2.ZERO:
-		return "une seule pastille dans le monde, « Donner » : %s / %s" % [give, in_pills]
-	if listed.size() != 1 or str(listed[0]["id"]) != "poser":
-		return "« Poser » est dans la liste, même appris : %s" % str(listed)
-	return "" if not (listed[0]["rect"] as Rect2).intersects(give) else "la liste chevauche la pastille"
+	if give.size == Vector2.ZERO or put.size == Vector2.ZERO:
+		return "deux pastilles pendant l'apprentissage : %s / %s" % [give, put]
+	if put.intersects(give):
+		return "« Poser » chevauche l'étiquette"
+	return "" if after.size == Vector2.ZERO else "« Poser » appris reste à l'écran"
 
 
-## Une action impossible garde sa raison, dans la liste ; seules la voulue et la feuille ouverte ont une pastille.
+## Une action non marquée n'a pas de pastille ; la feuille ouverte garde toujours les siennes.
 func test_une_action_impossible_reste() -> String:
-	KeyPills.uses = {"poser": 5}
 	var off := {"id": "poser", "actif": false, "raison": "pas ici", "voulue": false}
-	var ok := ActionList.listed(off) and not KeyPills.wanted(off)
-	var doc := KeyPills.wanted({"id": "ranger", "voulue": false}) and not ActionList.listed({"id": "ranger", "voulue": false})
+	var doc := KeyPills.wanted({"id": "ranger", "voulue": false})
+	return "" if doc and not KeyPills.wanted(off) else "non voulue : rien ; la feuille ouverte : sous la feuille"
+
+
+## Un verbe appris (trois fois) : l'étiquette n'a plus de touche, le verbe seul (ticket #403).
+func test_la_touche_trois_fois() -> String:
 	KeyPills.uses = {}
-	return "" if ok and doc else "grisée : dans la liste ; la feuille ouverte : sous la feuille"
+	var out := ""
+	for i in 3:
+		if KeyPills.learned("parler"):
+			out = "appris après %d fois" % i
+		KeyPills.note_use("parler")
+	if out == "" and not KeyPills.learned("parler"):
+		out = "pas appris après trois fois"
+	KeyPills.note_use("poste:monter:velo")
+	if out == "" and int(KeyPills.uses.get("poste:monter", 0)) != 1:
+		out = "le verbe d'un poste : %s" % str(KeyPills.uses)
+	var pill := KeyPill.new()
+	pill.data = {"id": "parler", "texte": "Parler à Gérard", "touche": "interact", "sans_touche": true}
+	pill.refresh()
+	var with_key := KeyPill.new()
+	with_key.data = {"id": "parler", "texte": "Parler à Gérard", "touche": "interact"}
+	with_key.refresh()
+	if out == "" and (pill.key_text != "" or pill.size.x >= with_key.size.x):
+		out = "sans touche : %s, %s / %s" % [pill.key_text, pill.size, with_key.size]
+	pill.free()
+	with_key.free()
+	KeyPills.uses = {}
+	return out
 
 
 ## Une cible derrière la caméra : pas de pastille au milieu de l'écran.
@@ -183,7 +206,7 @@ func test_la_pastille_cede_a_la_bulle() -> String:
 	tree.root.add_child(d)
 	d._show(npc, "Dominique", "Le conseil est à neuf heures, n'oubliez pas les chaises !")
 	UI.set_actions([{"id": "parler", "texte": "Parler à Dominique", "touche": "interact", "prio": 60, "ancre": npc},
-		{"id": "donner", "texte": "Donner le projet", "touche": "use", "prio": 70, "ancre": npc}], s["player"])
+		{"id": "donner", "texte": "Donner le projet", "touche": "interact", "prio": 70, "ancre": npc}], s["player"])
 	await _settle(90)
 	var r := UiAudit.audit(tree.root.get_viewport())
 	var bubbles := UiAudit.bubbles(tree.root.get_viewport())

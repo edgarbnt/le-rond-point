@@ -22,7 +22,7 @@ signal delivered(kind: String, doc_type: String)  ## « reponse », « retour »
 
 const LETTERS_PATH := "res://data/lettres.json"
 const TRAYS := {"depart": Vector3(1.35, Proportions.CABINET_TOP + 0.01, -6.67), "arrivee": Vector3(1.35, Proportions.CABINET_TOP + 0.01, -7.13)}
-const MAILBOX := Vector3(-5.6, Proportions.CABINET_TOP, 1.5)  ## dessus de la boîte aux lettres de la place
+const MAILBOX := Vector3(-5.6, Proportions.CABINET_TOP, 0.8)  ## dessus de la boîte aux lettres de la place (au bord de la RD 12, #400)
 const PLATFORM := Vector3(-0.85, Proportions.TABLE_TOP, -4.7)  ## bureau de l'ordinateur de la mairie (dépôt en ligne)
 const PLATFORM_HEADER := "Plateforme en ligne · Service des Carrefours"
 const DROP_RADIUS := 0.22  ## distance (à plat) au centre de la bannette pour qu'un document parte

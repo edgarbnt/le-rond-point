@@ -62,10 +62,11 @@ def table_conseil():
     box((0.5, 1.4, 0.006), (0, 0, T + 0.003), "3f6b3a", 0.002)  # le tapis vert
     for y in (-0.5, 0, 0.5):
         box((0.22 * COTES["PAPER"], 0.3 * COTES["PAPER"], 0.004), (0.15, y, T + 0.008), PAPER, 0.001)
-    cyl(0.04, 0.2, (-0.15, 0.2, T + 0.1), "cfe1ea", 10, r2=0.025, bevel=0)
-    cyl(0.03, 0.08, (-0.15, -0.3, T + 0.04), "cfe1ea", 8, bevel=0)
-    cyl(0.04, 0.02, (-0.2, -0.6, T + 0.01), METAL, 10)  # le micro
-    cyl(0.006, 0.18, (-0.2, -0.6, T + 0.1), METAL, 6, rot=(0.3, 0, 0))
+    g = T + 0.006  # (posés sur le tapis, pas enfoncés dedans : leurs dessous scintillaient, #399)
+    cyl(0.04, 0.2, (-0.15, 0.2, g + 0.1), "cfe1ea", 10, r2=0.025, bevel=0)
+    cyl(0.03, 0.08, (-0.15, -0.3, g + 0.04), "cfe1ea", 8, bevel=0)
+    cyl(0.04, 0.02, (-0.2, -0.6, g + 0.01), METAL, 10)  # le micro
+    cyl(0.006, 0.18, (-0.2, -0.6, g + 0.1), METAL, 6, rot=(0.3, 0, 0))
 
 
 def bureau_maire():

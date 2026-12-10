@@ -8,7 +8,6 @@ const ActionScript := preload("res://scripts/interaction/interaction_action.gd")
 const PropsScript := preload("res://scripts/objects/props.gd")
 const PillsScript := preload("res://scripts/ui/key_pills.gd")
 const OrderScript := preload("res://scripts/ui/mission_order.gd")
-const ListScript := preload("res://scripts/ui/action_list.gd")
 
 var tree: SceneTree
 
@@ -38,8 +37,8 @@ func test_deux_pastilles_au_plus_par_cible() -> String:
 	var who := _at(0, 1)
 	var pills: KeyPills = PillsScript.new()
 	pills.rows.assign([{"id": "donner", "texte": "Donner", "touche": "interact", "prio": 70, "ancre": who},
-		{"id": "parler", "texte": "Parler", "touche": "use", "prio": 60, "ancre": who},
-		{"id": "examiner", "texte": "Examiner", "touche": "examine", "prio": 10, "ancre": who}])
+		{"id": "parler", "texte": "Parler", "touche": "interact", "prio": 60, "ancre": who},
+		{"id": "examiner", "texte": "Examiner", "touche": "interact", "prio": 10, "ancre": who}])
 	var s := pills.stacks()
 	var n := 0
 	for k: Variant in s:
@@ -49,17 +48,15 @@ func test_deux_pastilles_au_plus_par_cible() -> String:
 	return "" if n == 2 else "%d pastilles sur une cible" % n
 
 
-## Les gestes sur ce qu'on porte, une fois appris (deux fois), sont écrits au dos de l'ordre de mission, « Ce que je
-## sais faire », avec leur touche ; ils restent aussi dans la liste en bas à droite (ticket #382 : la liste est l'aide
-## permanente, plus rien ne disparaît).
+## Les gestes sur ce qu'on porte, une fois appris (trois fois, ticket #403), sont écrits au dos de l'ordre de
+## mission, « Ce que je sais faire », avec leur touche.
 func test_les_gestes_appris_passent_au_dos_de_l_ordre_de_mission() -> String:
 	PillsScript.uses = {}
-	var row := {"id": "poser", "texte": "Poser", "touche": "drop", "prio": 20, "voulue": false}
 	var out := ""
-	PillsScript.note_use("poser")
-	PillsScript.note_use("poser")
-	if not ListScript.listed(row):
-		out = "après deux fois, « Poser » reste dans la liste en bas à droite"
+	for i in 3:
+		PillsScript.note_use("poser")
+	if not PillsScript.learned("poser"):
+		out = "après trois fois, « Poser » n'est pas appris"
 	var known: Array = PillsScript.known()
 	if out == "" and (known.size() != 1 or str(known[0]["texte"]) != "Poser" or str(known[0]["touche"]) == "?"):
 		out = "le dos de l'ordre de mission : %s" % str(known)

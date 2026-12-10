@@ -123,9 +123,9 @@ func _event(run: Dictionary, s: Dictionary) -> void:
 
 
 func _box_jump(run: Dictionary, amount: float) -> void:
-	var box: Node3D = run["extra"].get("boite", null)
-	if box != null and is_instance_valid(box):
-		Feel.pop(box, amount)
+	var box: Variant = run["extra"].get("boite", null)
+	if is_instance_valid(box):
+		Feel.pop(box as Node3D, amount)
 	var at: Variant = run["places"].get("fente", null)
 	if at != null:
 		Feel.burst("papier", (at as Transform3D).origin + Vector3.UP * 0.05, Color(0, 0, 0, 0), 0.2)
@@ -298,12 +298,12 @@ func _finish(run: Dictionary) -> void:
 	for m: PersonModel in run["held"]:
 		if is_instance_valid(m):
 			Schedules.release(m)
-	var obj: Node3D = run["object"]
-	if obj != null and is_instance_valid(obj):
-		obj.queue_free()
-	var hidden: Node3D = run["extra"].get("cacher", null)
-	if hidden != null and is_instance_valid(hidden):
-		hidden.visible = true  # (d'habitude parti avant : la boîte l'a déjà avalé pour de bon)
+	var obj: Variant = run["object"]  # (Variant : un objet déjà libéré ne s'assigne pas à une variable typée)
+	if is_instance_valid(obj):
+		(obj as Node3D).queue_free()
+	var hidden: Variant = run["extra"].get("cacher", null)
+	if is_instance_valid(hidden):
+		(hidden as Node3D).visible = true  # (d'habitude parti avant : la boîte l'a déjà avalé pour de bon)
 
 
 ## Une scène en cours pour ce corps ? (La caméra se rapproche, F3.)

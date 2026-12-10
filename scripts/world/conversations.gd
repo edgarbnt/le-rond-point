@@ -43,6 +43,7 @@ var _check := 0.0
 
 
 var _told := {}  ## (hôte) « habitant:place » -> l'avis sur le projet qu'il nous a déjà donné ; « …:parle » : sa phrase dite
+const SHOW := "Lui montrer : %s"  ## avec une feuille en main, toujours proposé avant « Au revoir » (ticket #402)
 const GOODBYE := "Au revoir"  ## la sortie polie, toujours proposée (ticket #259)
 const POLITE_LEAVE := -2  ## réponse « Au revoir » (-1 : partir sans répondre, Échap)
 
@@ -502,16 +503,33 @@ func _show_choices(npc_index: int, topic_id: String, labels: PackedStringArray, 
 		return
 	var all := Array(labels)
 	var all_costs := Array(costs)
+	var sheet := _held_sheet()  # une feuille en main : on peut la lui montrer (« Faire » lui parle, ticket #402)
+	var show_at := -1
+	if sheet != null:
+		show_at = all.size()
+		all.append(SHOW % sheet.display_name().to_lower())
+		all_costs.append("")
 	var bye := all.size()
 	all.append(GOODBYE)
 	all_costs.append("")
 	focus.open_choices(npc, all, all_costs, func(k: int) -> void:
-		if k == bye:
+		if k == bye or k == show_at:
 			if topic_id != "":
 				request_choose(topic_id, POLITE_LEAVE)
 			focus.close()
+			if k == show_at and is_instance_valid(sheet) and QuestEngine.current() != null:
+				QuestEngine.current().request_give(sheet.prop_id, npc_index)
 		elif topic_id != "":
 			request_choose(topic_id, k))
+
+
+## La feuille du dessus de la pile du joueur de cet ordinateur, ou null.
+func _held_sheet() -> Prop:
+	var props := Props.current()
+	if props == null:
+		return null
+	var pile: Array = props.carried_by(multiplayer.get_unique_id())["pile"]
+	return pile.back() if not pile.is_empty() and (pile.back() as Prop).is_document() else null
 
 
 ## Hôte : le joueur `peer` répond `choice` (-1 : il part sans répondre). Renvoie vrai si la réponse est jouée.

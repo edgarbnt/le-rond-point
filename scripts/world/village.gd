@@ -12,6 +12,8 @@ const SHOP_STEP := 0.4  ## la marche devant la boulangerie et le café (idem)
 const ROAD_W := 3.6  ## largeur des routes (1,8 avant le ticket #116, 2,8 avant le #233 : une voiture par voie)
 const ROAD_Z := 3.0  ## axe de la RD 12
 const ROAD_X := 7.0  ## axe de la VC 3
+const LAMP_NEAR_Z := ROAD_Z - ROAD_W / 2.0 - 0.45  ## les lampadaires de la RD 12, côté place…
+const LAMP_FAR_Z := ROAD_Z + ROAD_W / 2.0 + 0.45  ## … et côté maisons
 const TREE_SCALE := 1.35
 const TREE_MODEL := 0.78  ## les arbres du kit (2,9 m) à la taille des anciens
 const HOUSE_SCALE := 1.35  ## emprise des maisons (largeur, profondeur)
@@ -597,7 +599,7 @@ func _build_salle_des_fetes() -> void:
 
 ## Les panneaux d'affichage devant la mairie : on y colle des affiches (le projet, la fête…).
 func _build_notice_boards() -> void:
-	for x: float in [3.7, 4.9]:
+	for x: float in [2.9, 4.1]:  # (au bord de la VC 3, pas dessus : #400)
 		var at := Vector3(x, 0, -3.5)
 		var board := Models.instance("panneau_affichage")  # (kit Blender, ticket #214)
 		board.position = at
@@ -644,12 +646,15 @@ func _build_place() -> void:
 	_build_notice_boards()
 	_build_salle_des_fetes()
 	var post := Models.instance("boite_poste")  # la boîte aux lettres de la place (kit Blender) : on pose dessus
-	post.position = Vector3(-5.6, 0, 1.5)
+	post.position = Vector3(Mail.MAILBOX.x, 0, Mail.MAILBOX.z)
 	add_child(post)
-	_solid(Vector3(0.4, Proportions.CABINET_TOP, 0.32), Vector3(-5.6, Proportions.CABINET_TOP / 2.0, 1.5))
-	prop_floor(Vector3(0.4, 0.02, 0.32), Vector3(-5.6, Proportions.CABINET_TOP - 0.01, 1.5))  # une chemise posée dessus part au courrier
+	_solid(Vector3(0.4, Proportions.CABINET_TOP, 0.32), Vector3(Mail.MAILBOX.x, Proportions.CABINET_TOP / 2.0, Mail.MAILBOX.z))
+	prop_floor(Vector3(0.4, 0.02, 0.32), Vector3(Mail.MAILBOX.x, Proportions.CABINET_TOP - 0.01, Mail.MAILBOX.z))  # une chemise posée dessus part au courrier
 	_mark_furniture(post, Proportions.CABINET_TOP)
-	for lx: Array in [[-13.0, 1.8], [-8.0, 4.2], [-3.0, 1.8], [2.0, 4.2], [12.0, 1.8], [5.7, -4.0], [8.3, 9.0]]:
+	# au bord des routes, sur le trottoir (ticket #400 : la RD 12 élargie à 3,6 m, #233, les avait mis sur la chaussée,
+	# et les voitures passaient à travers) ; tests/test_routes_libres.gd le vérifie
+	for lx: Array in [[-13.0, LAMP_NEAR_Z], [-8.0, LAMP_FAR_Z], [-3.0, LAMP_NEAR_Z], [2.0, LAMP_FAR_Z], [12.0, LAMP_NEAR_Z],
+			[ROAD_X - ROAD_W / 2.0 - 0.45, -4.0], [ROAD_X + ROAD_W / 2.0 + 0.45, 9.0]]:
 		_lamp(Vector3(lx[0], 0, lx[1]))
 	_lamp(GrandPlace.NEW_LAMP)
 	grand_place = GrandPlace.new()  # fanions, pigeons, vélo, affiches (ticket #317)
@@ -730,7 +735,7 @@ func _lamp(pos: Vector3) -> void:
 
 
 func _build_nature() -> void:
-	for t: Array in [[-6.5, -3], [-8, -1], [-7.2, 5.5], [-11, 0], [-4.5, 7.5], [4.8, -6.5], [5.2, -9.5], [12.5, -5],
+	for t: Array in [[-6.5, -3], [-8, -1], [-7.2, 5.5], [-11, 0], [-4.5, 7.5], [4.4, -6.5], [4.4, -9.5], [12.5, -5],
 			[13.5, 6.5], [-13, -6], [0.8, 12.3], [4, 13], [11, 12], [-10.5, 12], [14.5, 0]]:
 		var pos := Vector3(t[0], 0, t[1])
 		var s := (0.8 + _rng.randf() * 0.5) * TREE_SCALE

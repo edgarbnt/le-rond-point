@@ -1,37 +1,10 @@
 class_name Interactions
 extends RefCounted
-## Le cœur de la liste des actions (docs/systemes/01-interactions.md, ticket #258), en fonctions pures :
-## résoudre les conflits de touches, ordonner la liste, retrouver l'action d'un appui.
-##
-## Règles : une touche = une action à la fois ; la plus prioritaire garde sa touche, l'autre passe sur sa touche de
-## repli si elle est libre, sinon elle n'est pas proposée ; la liste est ordonnée par touche (ordre fixe), jamais par
-## importance : elle ne saute pas d'une image à l'autre ; 4 lignes au plus.
+## Le cœur des actions (docs/systemes/19-trois-touches.md, ticket #402 ; avant : 01-interactions.md, 18-…md), en
+## fonctions pures : deviner l'intention (`intent`), garder une action par touche (`per_key` : Faire, Poser, Lancer),
+## retrouver l'action d'un appui (`for_event`).
 
-const KEY_ORDER: Array[String] = ["interact", "use", "drop", "throw", "examine"]
-const MAX_LINES := 4
-
-
-## Les actions retenues, chacune avec sa touche (`key`), dans l'ordre d'affichage.
-## `max_lines` : combien en garder.
-static func resolve(candidates: Array[InteractionAction], max_lines := MAX_LINES) -> Array[InteractionAction]:
-	var by_priority := candidates.duplicate()
-	by_priority.sort_custom(func(a: InteractionAction, b: InteractionAction) -> bool:
-		return a.priority > b.priority if a.priority != b.priority else a.id < b.id)
-	var taken := {}
-	var kept: Array[InteractionAction] = []
-	for a: InteractionAction in by_priority:
-		a.key = ""
-		if not taken.has(a.input):
-			a.key = a.input
-		elif a.fallback_input != "" and not taken.has(a.fallback_input):
-			a.key = a.fallback_input
-		if a.key != "":
-			taken[a.key] = true
-			kept.append(a)
-	kept = kept.slice(0, max_lines)  # les plus importantes d'abord (trouvé par le joueur virtuel, ticket #269 : « Lire »
-	# disparaissait devant un habitant, derrière « Lancer » et « Poser »), puis rangées par touche
-	kept.sort_custom(func(a: InteractionAction, b: InteractionAction) -> bool: return _rank(a.key) < _rank(b.key))
-	return kept
+const KEY_ORDER: Array[String] = ["interact", "drop", "throw"]  ## les trois touches (ticket #402) : Faire, Poser, Lancer
 
 
 static func _rank(key: String) -> int:
@@ -90,7 +63,6 @@ const MISSION_NEAR := 1.8  ## (mètres) une cible de mission : la chose est à c
 const MISSION_VERB := 50  ## une action « de mission » est un vrai verbe (donner, parler, glisser, un poste…), pas poser
 const MODAL_PRIORITY := 80  ## une action sur soi aussi prioritaire est la sortie d'un état (se lever, descendre, lâcher)
 const NEAR_REACH := 2.5
-const LIST_LINES := 4  ## la liste en bas à droite : quatre lignes au plus
 
 
 ## La note d'intention d'une action (pure). `ctx` : {from (Vector3, le joueur), forward (Vector3, son regard),
@@ -194,21 +166,111 @@ static func intent(candidates: Array[InteractionAction], ctx: Dictionary, previo
 	return {"voulue": wanted, "ordre": order, "cible": node, "cle": want_key(wanted)}
 
 
-## Ce qui s'affiche (pur) : les touches se donnent par priorité (`resolve` : descendre du rouleau garde E, même quand
-## le cône à ses pieds est l'action voulue, qui passe alors sur sa touche de repli ; PR #371) ; puis l'action voulue
-## (si elle a gardé une touche) et les LIST_LINES suivantes dans l'ordre d'intention, rangées par touche.
-## `order` : l'ordre d'intention (`intent`). Rend {actions, voulue}.
-static func arrange(order: Array[InteractionAction], wanted: InteractionAction) -> Dictionary:
-	var keyed := resolve(order, order.size())
-	if wanted != null and not keyed.has(wanted):
-		wanted = null  # (sa touche et sa touche de repli sont prises : pas de pastille plutôt qu'une fausse)
-	var out: Array[InteractionAction] = []
-	if wanted != null:
-		out.append(wanted)
-	var n := 0
+const SHEET_IDS: Array[String] = ["remplir", "ranger"]  ## la feuille ouverte : elle est devant les yeux
+const FRONT_REACH := 2.2  ## (mètres, depuis le bord) « devant moi » pour Faire : la portée de voix (Hands.TALK_REACH)
+
+
+## Une action par touche (docs/systemes/19-trois-touches.md, ticket #402 : pur). `order` : l'ordre d'intention
+## (`intent`), `wanted` : l'action voulue, `ctx` : comme pour `intent`. Faire prend, dans cet ordre : une sortie d'état
+## (se lever, descendre, lâcher), ce qu'on fait de la feuille ouverte, l'engin sur lequel on est debout (PR #371 : un
+## cône voulu à ses pieds ne doit jamais cacher « Conduire »), l'action voulue, ce qui est devant (dans le
+## regard, à portée de voix), ce qu'on fait de ce qu'on tient (lire, tamponner), sinon la première. Les autres
+## touches : la première de l'ordre. Rend {actions (rangées par touche), voulue (null si elle n'a pas gardé sa touche)}.
+static func per_key(order: Array[InteractionAction], wanted: InteractionAction, ctx: Dictionary) -> Dictionary:
+	var by_key := {}
+	var e: InteractionAction = null
+	var tiers: Array[Callable] = [
+		func(a: InteractionAction) -> bool: return is_exit(a),
+		func(a: InteractionAction) -> bool: return SHEET_IDS.has(a.id),
+		func(a: InteractionAction) -> bool: return standing_on(a, ctx),
+		func(a: InteractionAction) -> bool: return a == wanted,
+		func(a: InteractionAction) -> bool: return not is_on_self(a) and in_front(a, ctx),
+		func(a: InteractionAction) -> bool: return is_on_self(a),
+		func(_a: InteractionAction) -> bool: return true]
+	for tier in tiers:
+		for a in order:
+			if a.input == "interact" and tier.call(a):
+				e = a
+				break
+		if e != null:
+			break
 	for a in order:
-		if a != wanted and keyed.has(a) and n < LIST_LINES:
-			out.append(a)
-			n += 1
+		a.key = ""
+		if a.input == "interact":
+			continue
+		if not by_key.has(a.input):
+			by_key[a.input] = a
+	if e != null:
+		by_key["interact"] = e
+	var out: Array[InteractionAction] = []
+	for k: String in by_key:
+		var a: InteractionAction = by_key[k]
+		a.key = k
+		out.append(a)
 	out.sort_custom(func(a: InteractionAction, b: InteractionAction) -> bool: return _rank(a.key) < _rank(b.key))
-	return {"actions": out, "voulue": wanted}
+	return {"actions": out, "voulue": wanted if wanted != null and out.has(wanted) else null}
+
+
+const LABEL_STILL := 0.15  ## (secondes) l'étiquette s'ouvre quand on s'arrête depuis ce temps (ticket #403)
+const LABEL_REACH := 1.4  ## (mètres, depuis le bord) la chose devant : son étiquette s'ouvre d'ici…
+const LABEL_MISSION_REACH := 2.0  ## … et une cible de mission d'un peu plus loin
+
+
+## L'étiquette (docs/systemes/19-trois-touches.md, « Au plus une étiquette », ticket #403 : pur). `e` : l'action de
+## Faire (`per_key`) ; `ctx` : comme pour `intent`, plus still (secondes depuis qu'on s'est arrêté) et appris (les
+## verbes appris). En marchant, rien ; arrêté, l'action de Faire si sa chose est tout près (une cible de mission : un
+## peu plus loin), ou si elle porte sur soi (se lever, lire ce qu'on tient) tant que son verbe n'est pas appris
+## (une sortie d'état : toujours). Rend l'action à étiqueter, ou null.
+static func label_for(e: InteractionAction, ctx: Dictionary) -> InteractionAction:
+	if e == null or float(ctx.get("still", 0.0)) < LABEL_STILL:
+		return null
+	if is_exit(e):
+		return e
+	if is_on_self(e):
+		return null if (ctx.get("appris", []) as Array).has(verb_of(e.id)) else e
+	var who := e.anchor if e.anchor != null else e.target
+	if not who.is_inside_tree():
+		return null
+	var from: Vector3 = ctx.get("from", Vector3.ZERO)
+	var d := maxf(Vector2(who.global_position.x - from.x, who.global_position.z - from.z).length() - e.radius, 0.0)
+	var cand: Array[InteractionAction] = [e]
+	var reach := LABEL_MISSION_REACH if mission_nodes(cand, ctx).has(who.get_instance_id()) else LABEL_REACH
+	return e if d <= reach else null
+
+
+## Le verbe d'une action, celui qu'on apprend (pur) : « poste:monter:velo » -> « poste:monter ».
+static func verb_of(id: String) -> String:
+	var parts := id.split(":")
+	return ":".join(parts.slice(0, 2)) if parts.size() > 1 else id
+
+
+## Une sortie d'état (pur) : se lever, descendre d'un véhicule, lâcher une charge portée à deux. Elle passe avant tout :
+## on n'est jamais coincé assis, au volant ni sous un banc.
+static func is_exit(a: InteractionAction) -> bool:
+	return a.id == "se_lever" or a.id.begins_with("poste:descendre") or a.id.begins_with("poste:lacher")
+
+
+## Le joueur est-il debout sur la grande cible de `a` (un engin : `radius`) ? (pur)
+static func standing_on(a: InteractionAction, ctx: Dictionary) -> bool:
+	var who := a.anchor if a.anchor != null else a.target
+	if a.radius <= 0.0 or who == null or not who.is_inside_tree():
+		return false
+	var from: Vector3 = ctx.get("from", Vector3.ZERO)
+	return Vector2(who.global_position.x - from.x, who.global_position.z - from.z).length() <= a.radius
+
+
+## La cible de `a` est-elle devant le joueur (dans le regard, à portée de voix depuis son bord) ? (pur)
+static func in_front(a: InteractionAction, ctx: Dictionary) -> bool:
+	var who := a.anchor if a.anchor != null else a.target
+	if who == null or not who.is_inside_tree():
+		return false
+	var from: Vector3 = ctx.get("from", Vector3.ZERO)
+	var flat := Vector2(who.global_position.x - from.x, who.global_position.z - from.z)
+	var d := maxf(flat.length() - a.radius, 0.0)
+	if d > FRONT_REACH:
+		return false
+	if d <= 0.0 or flat.length() < 0.05:
+		return true
+	var fwd: Vector3 = ctx.get("forward", Vector3.FORWARD)
+	return Vector2(fwd.x, fwd.z).normalized().dot(flat.normalized()) >= REGARD_COS
+

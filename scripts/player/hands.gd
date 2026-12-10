@@ -9,7 +9,7 @@ extends Node
 ## si elle tombe, il demande à l'hôte de la faire tomber (Props.topple).
 
 const PANIC_TIME := 1.2  ## secondes de panique quand la pile tombe
-const GIVE_REACH := 1.8  ## distance pour remettre un document à un PNJ (par-dessus un comptoir)
+const GIVE_REACH := 2.2  ## distance pour remettre un document à un PNJ : celle de la voix (un seul verbe par habitant, #402)
 ## distance pour parler à un habitant : par-dessus la table du conseil, Gérard et Nadia (au fond) sont à 1,9 m de la
 ## place libre la plus proche ; à 1,8 m, personne ne pouvait leur parler (essai du chapitre, 04/12)
 const TALK_REACH := 2.2
@@ -46,8 +46,15 @@ var _mission: Array[Vector3] = []
 var _mission_at := -100000
 var _last_done := ""  ## la dernière action faite, et quand (la suite logique)
 var _last_done_at := 0
+var read_types := {}  ## les genres de feuilles déjà lus dans la partie (lire tout seul, ticket #402)
+var _to_read: Prop = null  ## la feuille qui va se lever d'elle-même dès qu'on s'arrête
+var _to_read_t := 0.0
+const STILL_SPEED := 0.9  ## (m/s) sous un pas lent, on « s'arrête » : l'étiquette peut s'ouvrir (ticket #403)
+var _still := 0.0  ## depuis combien de temps on est (presque) arrêté
+const AUTO_READ_WAIT := 3.0  ## (s) on ne s'arrête pas dans ce délai : elle reste dans les bras
+var _given := {}  ## « feuille@habitant » déjà remises par ce joueur : devant lui, Faire redevient Parler
 const SUITE_TIME := 8.0  ## (s) la suite logique d'une action reste voulue ce temps-là
-const SUITES := {"prendre": "lire"}  ## ce qu'on fait d'habitude juste après
+const SUITES := {}  ## ce qu'on fait d'habitude juste après (lire une feuille prise : elle s'ouvre d'elle-même, #402)
 
 
 func _init() -> void:
@@ -75,6 +82,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_update_stack(props, stack.size(), delta)
 	_update_document_view(stack)
+	_auto_read(stack, delta)
+	var v := player.move_velocity()
+	_still = _still + delta if v.length() < STILL_SPEED else 0.0  # l'étiquette attend qu'on s'arrête (ticket #403)
 	_update_game(props, delta)
 	if player.is_down():  # au sol : on ne prend, ne pose et ne lance rien (ticket #30)
 		aiming = false
@@ -91,13 +101,50 @@ func _physics_process(delta: float) -> void:
 
 # ---------------------------------------------------------------- la liste des actions (ticket #258)
 
-## Ce que le joueur peut faire ici, maintenant : toutes les actions candidates, puis Interactions.resolve (une touche
-## par action, ordre stable). L'interface les affiche en bas à droite ; un appui exécute celle de sa touche.
-## Priorités (en cas de même touche) : se lever, descendre d'un véhicule 100 · glisser 90 · postes 80 · donner 70 · prendre 65 · parler 60
-## (parler passe alors sur T) · s'asseoir 50.
+## Le verbe de « Faire » (docs/systemes/19-trois-touches.md, ticket #402) : la chose devant décide du verbe, ce qu'on
+## tient le précise (pur). `front` : "habitant", "feuille" (une feuille posée), "objet", "chaise", "boite", "poste" ou ""
+## (rien devant) ; `held` : "feuille" (une feuille sur le dessus de la pile), "objet", "tampon", "stylo" ou "" ;
+## `wants` : l'habitant attend la feuille qu'on tient (QuestEngine.wants). Rend "" s'il n'y a rien à faire.
+static func verb_for(front: String, held: String, wants := false) -> String:
+	match front:
+		"habitant":
+			return "donner" if held == "feuille" and wants else "parler"
+		"feuille":
+			return "tamponner" if held == "tampon" else "prendre"
+		"objet":
+			return "prendre"
+		"chaise":
+			return "s_asseoir"
+		"boite":
+			return "glisser" if held == "feuille" else ""
+		"poste":
+			return "poste"
+		"":
+			match held:
+				"feuille":
+					return "lire"
+				"tampon":
+					return "tamponner"
+	return ""
+
+
+## Ce qu'on tient, pour `verb_for` : la feuille du dessus de la pile, sinon un objet, sinon l'outil.
+static func held_kind(stack: Array[Prop], tool: Prop) -> String:
+	if not stack.is_empty():
+		return "feuille" if stack.back().is_document() else "objet"
+	if tool == null:
+		return ""
+	return tool.kind if tool.kind in ["tampon", "stylo"] else "objet"
+
+
+## Ce que le joueur peut faire ici, maintenant : toutes les actions candidates, une par cible sur Faire (`verb_for`),
+## Poser et Lancer sur ce qu'on porte ; puis `Interactions.per_key` garde une action par touche.
+## Priorités (départage à note d'intention égale) : se lever, descendre d'un véhicule 100 · glisser 90 · postes 80 ·
+## donner 70 · prendre 65 · parler 60 · s'asseoir 50 · sur ce qu'on tient : remplir 45, ranger 40, tamponner 15, lire 10.
 func _refresh_actions(props: Props, held: Dictionary) -> void:
 	var stack: Array[Prop] = held["pile"]
 	var top: Prop = stack.back() if not stack.is_empty() else held["outil"]
+	var holding := held_kind(stack, held["outil"])
 	var seated := props.chair_of(player.peer_id) != null
 	var c: Array[InteractionAction] = []
 	if aiming or forced_power >= 0.0:
@@ -111,10 +158,9 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 	post_to = _mailbox_near(stack) if not seated else -1
 	var near_enough: bool = front >= 0 and Vector2(_village_npc(front).global_position.x - player.global_position.x,
 		_village_npc(front).global_position.z - player.global_position.z).length() < GIVE_REACH  # (on parle de plus loin)
-	give_to = front if near_enough and not stack.is_empty() and stack.back().is_document() else -1
-	talk_to = front if Conversations.current() != null and Conversations.can_talk(_village_npc(front)) else -1
-	var marked: Node3D = null
-	var marked_name := ""
+	var wants := front >= 0 and holding == "feuille" and _wants(stack.back(), front)
+	give_to = front if near_enough and verb_for("habitant", holding, wants) == "donner" else -1
+	talk_to = front if give_to < 0 and Conversations.current() != null and Conversations.can_talk(_village_npc(front)) else -1
 	if seated:
 		c.append(InteractionAction.make("se_lever", "Se lever", "interact", 100, "pop", func() -> void: props.request_stand()))
 	if post_to >= 0:
@@ -141,52 +187,77 @@ func _refresh_actions(props: Props, held: Dictionary) -> void:
 		var doc_id := top.prop_id
 		var to := give_to
 		var give := InteractionAction.make("donner", "Donner %s à %s" % [top.display_name(), _npc_name(give_to)], "interact", 70, "coeurs",
-			func() -> void: QuestEngine.current().request_give(doc_id, to))
+			func() -> void:
+				_given[_given_key(doc_id, to)] = true
+				QuestEngine.current().request_give(doc_id, to))
 		give.target = _village_npc(give_to)
 		c.append(give)
 	if talk_to >= 0:
 		var who := talk_to
 		var talk := InteractionAction.make("parler", Conversations.talk_label(_village_npc(talk_to)), "interact", 60, "bulle",
 			func() -> void: Conversations.current().request_talk(who))
-		talk.fallback_input = "use"  # (avec un document en main, E sert à le donner : on parle avec T)
 		talk.target = _village_npc(talk_to)
 		c.append(talk)
-	if front >= 0:
-		marked = _village_npc(front)
-		marked_name = _npc_name(front) if _npc_name(front) != "cet habitant" else ""
 	if target != null and not seated:
 		var id := target.prop_id
-		if target.kind == "chaise":
+		var verb := verb_for("chaise" if target.kind == "chaise" else ("feuille" if target.is_document() else "objet"), holding)
+		if verb == "s_asseoir":
 			var sit := InteractionAction.make("s_asseoir", "S'asseoir", "interact", 50, "pop", func() -> void: props.request_sit(id))
 			sit.anchor = target  # (la pastille sur la chaise ; la cible de l'action reste celle d'avant)
 			c.append(sit)
+		elif verb == "tamponner":  # un tampon en main devant une feuille posée : on la tamponne (« il tamponne tout »)
+			var sheet := target
+			var stamp := InteractionAction.make("tamponner", "Tamponner " + target.display_name(), "interact", 65, "encre",
+				func() -> void: _stamp_prop(sheet))
+			stamp.target = target
+			c.append(stamp)
 		else:
 			var take := InteractionAction.make("prendre", "Prendre " + target.display_name(), "interact", 65, "pop",
 				func() -> void: props.request_pick(id))
 			take.target = target
-			take.fallback_input = "use"  # (un poste à côté prend E, la corbeille : la feuille reste à prendre, sur T ; essai du 04/12)
 			c.append(take)
-		if marked == null:
-			marked = target
-	if Interface.shown_document() != null:
+	if Interface.shown_document() != null:  # la feuille ouverte : Faire la remplit avec l'outil tenu, la range sinon
 		var fill := _game_label(props)
 		if fill != "":
-			c.append(InteractionAction.make("remplir", fill, "use", 45, "encre", func() -> void: start_game(props)))
-		c.append(InteractionAction.make("ranger", "Ranger la feuille", "examine", 40, "papier", func() -> void: toggle_document(props)))
-	elif not stack.is_empty() and stack.back().is_document():
-		c.append(InteractionAction.make("lire", "Lire la feuille", "examine", 40, "papier",
-			func() -> void: toggle_document(props)))
-	if _holds_stamp(props) and Interface.shown_document() == null:
-		c.append(InteractionAction.make("tamponner", "Tamponner", "use", 30, "encre", func() -> void: stamp_now()))
+			c.append(InteractionAction.make("remplir", fill, "interact", 45, "encre", func() -> void: start_game(props)))
+		else:
+			c.append(InteractionAction.make("ranger", "Ranger la feuille", "interact", 40, "papier", func() -> void: toggle_document(props)))
+	else:
+		match verb_for("", holding):  # rien devant : se servir de ce qu'on tient
+			"lire":
+				c.append(InteractionAction.make("lire", "Lire la feuille", "interact", 10, "papier",
+					func() -> void: toggle_document(props)))
+			"tamponner":
+				c.append(InteractionAction.make("tamponner", "Tamponner", "interact", 15, "encre", func() -> void: stamp_now()))
 	if top != null and not seated:
-		# ce qu'on porte est dans « Dans les bras » : des verbes courts (ticket #258)
 		c.append(InteractionAction.make("poser", "Poser", "drop", 20, "poussiere", func() -> void: props.request_drop()))
 		var throw := InteractionAction.make("viser", "Lancer", "throw", 20, "souffle", func() -> void:
 			aiming = true
 			throw_power = 0.5)  # on part d'une force moyenne, la molette dose (ticket #275)
 		throw.hold = true
 		c.append(throw)
-	_publish(c, marked, marked_name)
+	_publish(c, null, "")
+
+
+## L'habitant `npc` attend-il la feuille `doc` ? (La mission ou une quête la lui destine, ou c'est un conseiller qu'elle
+## peut convaincre ; pas s'il l'a déjà reçue de nous : on lui parle alors.)
+func _wants(doc: Prop, npc: int) -> bool:
+	if _given.has(_given_key(doc.prop_id, npc)) or _given.has(_given_key(doc.doc_type, npc)):
+		return false
+	var q := QuestEngine.current()
+	return q != null and q.wants(doc, npc)
+
+
+static func _given_key(what: String, npc: int) -> String:
+	return "%s@%d" % [what, npc]
+
+
+## Tamponne une feuille posée devant soi (Stamps.request_stamp, comme le tampon dans le vide).
+func _stamp_prop(sheet: Prop) -> void:
+	var stamps := Stamps.current()
+	if stamps == null or not is_instance_valid(sheet):
+		return
+	stamps.request_stamp(stamps.describe_hit(sheet, sheet.global_position + Vector3.UP * 0.01, Vector3.UP))
 
 
 ## Les actions d'un mini-jeu de document en cours (ticket #60) : ce qu'il faut faire, et comment ranger la feuille.
@@ -194,17 +265,17 @@ func _game_actions() -> Array[InteractionAction]:
 	var c: Array[InteractionAction] = []
 	match str(game.get("kind", "")):
 		"signature":
-			c.append(InteractionAction.make("signer", "Signer (relâcher)", "use", 50, "encre", Callable()))
+			c.append(InteractionAction.make("signer", "Signer (relâcher)", "interact", 50, "encre", Callable()))
 		"tampon":
-			c.append(InteractionAction.make("abattre", "Tamponner", "use", 50, "encre", Callable()))
+			c.append(InteractionAction.make("abattre", "Tamponner", "interact", 50, "encre", Callable()))
 		"champ":
-			c.append(InteractionAction.make("choisir", "Écrire", "use", 50, "papier", Callable()))
-	c.append(InteractionAction.make("ranger", "Ranger la feuille", "examine", 40, "papier", Callable()))
+			c.append(InteractionAction.make("choisir", "Écrire", "interact", 50, "papier", Callable()))
+	c.append(InteractionAction.make("ranger", "Ranger la feuille", "skip_cutscene", 40, "papier", Callable()))
 	return c
 
 
 func _publish(candidates: Array[InteractionAction], _marked: Node3D, _marked_name: String) -> void:
-	# l'action voulue dans le monde, les autres en bas à droite (ticket #382, docs/systemes/18-le-jeu-qui-comprend.md)
+	# une action par touche (ticket #402, docs/systemes/19-trois-touches.md) ; la voulue a sa pastille dans le monde
 	if focused != null and not is_instance_valid(focused):
 		focused = null  # (la cible a disparu : un document glissé, une feuille froissée, un habitant parti)
 	var ctx := {"from": player.global_position if player != null else Vector3.ZERO,
@@ -217,10 +288,23 @@ func _publish(candidates: Array[InteractionAction], _marked: Node3D, _marked_nam
 	_wanted_key = str(f["cle"])
 	focused = f["cible"]
 	# (le chevron : la cible de la pastille, sinon celle de la première ligne ; aucun sinon)
-	var shown := Interactions.arrange(order, wanted)
+	var shown := Interactions.per_key(order, wanted, ctx)
 	actions.assign(shown["actions"])
 	wanted = shown["voulue"]
-	var rows := Interactions.to_rows(actions, wanted)
+	# une étiquette au plus, et seulement à l'arrêt (ticket #403) ; Poser et Lancer à côté de soi tant qu'on apprend
+	ctx["still"] = _still
+	ctx["appris"] = KeyPills.learned_verbs()
+	var e: InteractionAction = null
+	for a in actions:
+		if a.key == "interact":
+			e = a
+	var label := Interactions.label_for(e, ctx)
+	var rows := Interactions.to_rows(actions, label)
+	for r in rows:
+		var verb := Interactions.verb_of(str(r["id"]))
+		r["sans_touche"] = KeyPills.learned(verb)  # la touche, les trois premières fois seulement
+		if str(r["touche"]) != "interact" and _still >= Interactions.LABEL_STILL and not KeyPills.learned(verb):
+			r["voulue"] = true
 	if rows != _rows:
 		_rows = rows
 		Interface.set_actions(rows, player)
@@ -248,13 +332,12 @@ func _mission_points() -> Array[Vector3]:
 	return _mission
 
 
-## L'action attendue après celle qu'on vient de faire (la suite logique) : une feuille qu'on vient de prendre, on la
-## lit ; un tampon en main, on tamponne.
+## L'action attendue après celle qu'on vient de faire (la suite logique). Ce qu'on fait avec ce qu'on tient (lire,
+## tamponner) n'est plus « voulu » : c'est Faire sans rien devant (ticket #402).
 func _suite() -> String:
 	if _last_done != "" and Time.get_ticks_msec() - _last_done_at < SUITE_TIME * 1000.0 and SUITES.has(_last_done):
 		return str(SUITES[_last_done])
-	var props := Props.current()
-	return "tamponner" if props != null and player != null and _holds_stamp(props) else ""
+	return ""
 
 
 ## L'objet à prendre, avec hystérésis : on garde la cible tant qu'une autre n'est pas nettement plus proche.
@@ -632,6 +715,29 @@ func _update_document_view(stack: Array[Prop]) -> void:
 		Interface.show_document(null)
 
 
+## Lire tout seul (docs/systemes/19-trois-touches.md, ticket #402) : la première feuille d'un genre nouveau qu'on
+## prend se lève d'elle-même devant les yeux, dès qu'on est arrêté (pas en conversation) ; marcher la range. Ensuite,
+## la relire est « Faire » sans rien devant.
+func _auto_read(stack: Array[Prop], delta: float) -> void:
+	var top: Prop = stack.back() if not stack.is_empty() else null
+	if top != null and top.is_document() and not read_types.has(top.doc_type):
+		read_types[top.doc_type] = true
+		_to_read = top
+		_to_read_t = 0.0
+	if _to_read == null:
+		return
+	_to_read_t += delta
+	if not is_instance_valid(_to_read) or not stack.has(_to_read) or _to_read_t > AUTO_READ_WAIT:
+		_to_read = null
+		return
+	var focus := DialogueFocus.current()
+	var still := Vector2(player.velocity.x, player.velocity.z).length() < 0.6
+	if still and Interface.shown_document() == null and not in_game() and (focus == null or not focus.is_open()):
+		Log.info("documents", "Première %s : elle se lève d'elle-même" % _to_read.display_name())
+		Interface.show_document(_to_read)
+		_to_read = null
+
+
 # ---------------------------------------------------------------- mini-jeux des documents (ticket #60)
 
 const SIGNERS := ["J. Bouchon", "C. Dupli", "S. Ganté", "R. Pelle"]  ## signature selon la place (en attendant le lobby, P7)
@@ -693,10 +799,10 @@ func _stamp_text(tool: Prop) -> String:
 func _game_input(event: InputEvent, props: Props) -> void:
 	match game["kind"]:
 		"signature":
-			if event.is_action_released("use"):
+			if event.is_action_released("interact"):
 				_finish(props, DocGames.signature_result(float(game["hold"])), _signer())
 		"tampon":
-			if event.is_action_pressed("use"):
+			if event.is_action_pressed("interact"):
 				_resolve_stamp(props)
 		"champ":
 			var options: Array = (game["case"] as Dictionary)["propositions"]
@@ -706,10 +812,11 @@ func _game_input(event: InputEvent, props: Props) -> void:
 			elif event.is_action_pressed("move_right") or event.is_action_pressed("ui_right"):
 				game["choice"] = (int(game["choice"]) + 1) % options.size()
 				_share_game()
-			elif event.is_action_pressed("use"):
+			elif event.is_action_pressed("interact"):
 				var choice: String = options[int(game["choice"])]
 				_finish(props, DocGames.field_result(game["case"], choice), choice)
-	if event.is_action_pressed("examine"):  # on range la feuille : le mini-jeu s'arrête, la case reste vide
+	if event.is_action_pressed("skip_cutscene") or event.is_action_pressed("drop"):  # on range la feuille : le mini-jeu
+		# s'arrête, la case reste vide
 		game = {}
 		_share_game()
 		Interface.show_document(null)

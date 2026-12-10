@@ -3,6 +3,32 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 10/12/2026 · Q5e « Trois touches » : Faire, Poser, Lancer ; lire tout seul ; une étiquette à l'arrêt (#402, #403)
+
+- **Retour sur 0.4.0** : « pour le nombre d'interactions c'est un peu mieux, mais c'est toujours pas ça » ; aller
+  crescendo. Proposition (ce que font *Untitled Goose Game*, *Overcooked*, *Breath of the Wild*, *Red Dead
+  Redemption 2*) validée par l'auteur : **Q5e · Trois touches** (`systemes/19-trois-touches.md`, GDD §18, tickets
+  #402 à #404). Trois itérations avaient changé l'affichage ; le vrai problème était le nombre de verbes.
+- **#402** : trois touches d'action. T et V disparaissent (clavier et manette). « Faire » (E) choisit le verbe selon
+  la chose devant et ce qu'on tient (`Hands.verb_for`, le tableau du document, testé case par case) : un seul verbe
+  par cible, plus de touche de repli. Devant un habitant, une feuille en main : Donner s'il l'attend
+  (`QuestEngine.wants`), sinon Parler, et la conversation propose « Lui montrer : … ». Tamponner, lire, remplir,
+  ranger et le mini-jeu de document passent sur E. `Interactions.per_key` garde une action par touche (sortie d'état,
+  feuille ouverte, engin sous les pieds, action voulue, ce qui est devant, ce qu'on tient).
+- **Lire tout seul** : la première feuille d'un genre nouveau se lève d'elle-même dès qu'on s'arrête ; marcher la
+  range ; Faire sans rien devant la rouvre.
+- **#403** : une étiquette au plus, et seulement à l'arrêt (`Interactions.label_for`, `Hands._still`). En marchant,
+  rien ; arrêté depuis 0,15 s, l'action de Faire si sa chose est à 1,4 m (une cible de mission : 2 m). Poser et
+  Lancer s'affichent à côté du maire tant qu'on les apprend. La touche n'est dessinée que les trois premières fois
+  qu'un verbe sert (`KeyPills.learned`, pastille « sans touche ») ; la liste en bas à droite (`ActionList`) est
+  supprimée.
+- **Bugs du retour sur 0.4.0** : le curseur revient sur la carte même jeu en pause (#398, `Controls` tourne
+  toujours) ; le panneau stop ne scintille plus (#399 : le dos de la plaque rouge rentre dans la blanche, et
+  `DecorCheck.coplanar` juge « vers l'intérieur » surface par surface, ce qui l'a trouvé) ; les réverbères et le vélo
+  ne sont plus sur la chaussée élargie en #233 (#400, nouveau test `test_routes_libres` : aucune voiture ni tracteur
+  ne traverse un décor du village). Les petites scènes ne plantent plus sur un objet déjà libéré.
+- Suite : #404 (le crescendo : les moments qui présentent chaque verbe, le ballon de Kévin).
+
 ## 10/12/2026 · Retour sur 0.4.0 ; le conseil qu'on n'a pas convoqué (ticket #397)
 
 - **Retour de l'auteur** : moins d'interactions mais « toujours pas ça » (il propose d'y aller crescendo) ; bloqué au
