@@ -1533,7 +1533,8 @@ func _fetch_step_document(q: QuestEngine) -> bool:
 	if not _fetching or best != _fetch_target:
 		Log.info("essai", "Il va chercher « %s » pour « %s », en %s" % [best.display_name(), _goal_label, _v3(best.global_position)])
 		_fetch_target = best
-		_fetch_since = _t
+		if not _fetching:  # (passer d'une feuille à sa jumelle, à peine plus proche, ne relance pas le délai : deux chemises
+			_fetch_since = _t  # vertes derrière le comptoir, il allait de l'une à l'autre 150 s, CI du 10/12)
 	_fetching = true
 	if _t - _fetch_since > FETCH_LIMIT:  # hors d'atteinte (dans une boîte, derrière un mur) : il cherche ailleurs
 		Log.warn("essai", "« %s » hors d'atteinte après %.0f s, en %s (lui en %s) : il abandonne cette feuille ; la liste : %s" % [best.display_name(), FETCH_LIMIT, _v3(best.global_position), _v3(player.global_position), ", ".join(_list_labels())])
@@ -1699,6 +1700,7 @@ func _wander(q: QuestEngine) -> bool:
 			_lost_count += 1
 			_lost_since = _t
 			_lost_to = _stray_point()
+			_fetching = false  # (il oublie aussi la feuille qu'il allait chercher : le délai repart à son retour)
 			Log.info("essai", "Distrait à %.0f s : il part vers (%.1f ; %.1f) et oublie ce qu'il faisait" % [_t, _lost_to.x,
 				_lost_to.z])
 	if not _lost:
