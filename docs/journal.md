@@ -3,6 +3,12 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 10/12/2026 · Build 0.5.0 (fin de Q5e)
+
+- **Build de fin de Q5e** (0.5.0, Windows, Mac, Linux) envoyé à l'auteur ; vérifié en lançant le binaire Linux exporté.
+- Le test coop compte désormais 27 objets : le ballon que Kévin envoie à l'hôte qui sort (crescendo) arrive aussi chez
+  le client.
+
 ## 10/12/2026 · Q5e : le crescendo (ticket #404)
 
 - **Chaque verbe arrive avec son moment** (`data/presentations.json`, `Presentations`, une fois par partie, joué chez
