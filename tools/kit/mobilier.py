@@ -77,9 +77,10 @@ def notice_board():
     box((1.18, 0.05, 0.94), (0, 0, 1.3), WOOD_D, 0.02)  # le cadre
     box((1.06, 0.02, 0.82), (0, -0.03, 1.3), "c9a57a", 0.005)  # le liège
     box((1.34, 0.3, 0.06), (0, 0.02, 1.95), ROOF, 0.02, rot=(0.2, 0, 0))  # le petit toit
-    for (x, z, c) in [(-0.3, 1.45, WHITE), (0.15, 1.38, "f0d36a"), (0.32, 1.12, WHITE), (-0.2, 1.1, "e9a0a9")]:
-        box((0.26, 0.01, 0.32), (x, -0.045, z), c, 0.002)  # des feuilles punaisées
-        box((0.03, 0.012, 0.03), (x, -0.052, z + 0.13), RED, 0.003)
+    for k, (x, z, c) in enumerate([(-0.3, 1.45, WHITE), (0.15, 1.38, "f0d36a"), (0.32, 1.12, WHITE), (-0.2, 1.1, "e9a0a9")]):
+        d = k * 0.004  # (chaque feuille 4 mm devant la précédente : deux feuilles qui se chevauchent scintillaient, #387)
+        box((0.26, 0.01, 0.32), (x, -0.045 - d, z), c, 0.002)  # des feuilles punaisées
+        box((0.03, 0.012, 0.03), (x, -0.052 - d, z + 0.13), RED, 0.003)
 
 
 def stop_sign():
@@ -103,7 +104,7 @@ def project_sign():
         box((0.07, 0.07, 2.15), (x, 0.02, 1.07), "a07e58", 0.015)
     box((1.26, 0.04, 0.76), (0, 0.02, 1.75), WOOD, 0.015)  # le cadre (sa face avant à z = 0 : les textes devant)
     box((1.18, 0.012, 0.66), (0, -0.006, 1.73), PAPER, 0.003)
-    box((1.18, 0.013, 0.12), (0, -0.007, 2.04), BLUE, 0.003)
+    box((1.18, 0.013, 0.12), (0, -0.011, 2.04), BLUE, 0.003)  # (5 mm devant le panneau blanc : #387)
 
 
 def monument():

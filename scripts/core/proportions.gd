@@ -29,6 +29,16 @@ const STEP := 0.12  ## une marche (on ne la voit pas comme un mur)
 # Ce qu'on tient
 const PAPER := 1.2  ## feuilles et dossiers agrandis : la pile reste lisible dans les bras
 
+# Les hauteurs au sol (ticket #387, docs/systemes/18-le-jeu-qui-comprend.md §7) : deux surfaces visibles du même côté,
+# à moins de LAYER_GAP l'une de l'autre, scintillent. Chaque couche a sa hauteur, du sol aux marquages.
+const LAYER_GAP := 0.004  ## (m) l'écart minimal entre deux couches qui se recouvrent
+const GROUND_TOP := 0.0  ## l'herbe du village
+const FLOOR_TOP := 0.006  ## le plancher d'une maison, de la mairie (il affleure : on n'y voit pas une marche)
+const PAVING_TOP := 0.04  ## la Grand-Place pavée, les chemins de pierre
+const ROAD_CROSS_TOP := 0.046  ## la route du carrefour (nord-sud) : sous la RD 12 où elles se croisent
+const ROAD_TOP := 0.05  ## l'enrobé de la RD 12
+const MARKING_TOP := 0.0575  ## les pointillés, le passage piéton
+
 const TOLERANCE := 0.02  ## l'écart permis entre une cote construite et la table
 
 

@@ -18,6 +18,7 @@ const TOL := 0.002  ## en dessous de 2 mm, deux pièces se touchent (pas d'erreu
 const CONTACT := 0.006  ## à moins de 6 mm, elles sont en contact (graphe : rien ne flotte)
 const COPLANAR := 0.0006  ## deux faces à moins de 0,6 mm du même plan : elles scintillent
 const META_EMBED := "encastre"
+const META_FLOOR := "sol"
 const META_ANCHOR := "ancre"
 const META_WELDED := "soude"  ## sur un nœud : ses pièces forment un seul objet (une roue : pneu, jante, moyeu)
 ## Au-delà de ce nombre de directions d'arêtes, une pièce est « détaillée » (un feuillage, une sculpture) : son
@@ -35,6 +36,14 @@ const KDOP: Array[Vector3] = [Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 
 ## Déclare qu'une pièce est encastrée (volontairement) dans une autre, jusqu'à `depth` mètres.
 static func embed(node: Node, into := "", depth := 0.03) -> Node:
 	node.set_meta(META_EMBED, {"dans": into, "max": depth})
+	return node
+
+
+## Déclare un sol (un plancher) : ce qui est posé au niveau de l'herbe s'y enfonce, jusqu'à `depth` mètres (son dessus
+## est un peu plus haut que l'herbe pour ne pas scintiller avec elle, ticket #387 ; un pied de meuble 6 mm dans le
+## plancher ne se voit pas).
+static func floor_of(node: Node, depth := Proportions.FLOOR_TOP) -> Node:
+	node.set_meta(META_FLOOR, depth)
 	return node
 
 
@@ -138,6 +147,7 @@ static func piece_from_mesh(mesh: Mesh, t: Transform3D) -> Dictionary:
 	if arrays.is_empty() or arrays[Mesh.ARRAY_VERTEX] == null:
 		return {}
 	var raw: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
 	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 	if mesh is ArrayMesh and idx.size() > 0:  # un modèle du kit (ticket #214) : une surface par couleur, toutes comptent
 		raw = raw.duplicate()
@@ -403,6 +413,9 @@ static func check(root: Node3D) -> Array:
 static func _embed_error(a: Dictionary, b: Dictionary, o: float) -> Dictionary:
 	for pair: Array in [[a, b], [b, a]]:
 		var n: Node = pair[0]["noeud"]
+		var host: Node = pair[1]["noeud"]
+		if host.has_meta(META_FLOOR) and o <= float(host.get_meta(META_FLOOR)) + TOL:
+			return {}  # (posé sur l'herbe, un peu dans le plancher)
 		if not n.has_meta(META_EMBED):
 			continue
 		var decl: Dictionary = n.get_meta(META_EMBED)
@@ -480,3 +493,145 @@ static func report(name: String, errors: Array) -> String:
 				lines.append("  - %s : %s %s %s de %.1f cm" % [str(e["type"]).to_upper(), e["a"], labels[e["type"]], e["b"],
 					float(e["profondeur"]) * 100.0])
 	return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- rien ne scintille (ticket #387)
+
+const FLICKER_TOL := 0.002  ## deux surfaces à moins de 2 mm du même plan, du même côté, scintillent
+const FLICKER_MIN_FACE := 0.004  ## (m²) les facettes plus petites ne comptent pas (un clou, une vis)
+const FLICKER_MIN_SHARED := 0.0004  ## (m²) recouvrement en dessous duquel on ne voit rien (2 cm × 2 cm)
+
+
+## Toutes les paires de surfaces visibles de `root` qui scintillent (mailles du kit comprises) : [{a, b, aire, hauteur}].
+## Une surface : les triangles d'une même surface de maillage dans un même plan ; deux surfaces du même maillage sont
+## comparées aussi (un modèle du kit peut avoir deux couleurs l'une sur l'autre).
+static func coplanar(root: Node3D) -> Array:
+	var buckets := {}  ## direction de normale (arrondie) -> [{n, d, nom, tris (3D), boite}]
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var m := node as MeshInstance3D
+		if m.mesh == null or not _visible_in(m, root) or m.has_meta("decor_ignore") or _in_person(m, root):
+			continue
+		var t := _relative(m, root)
+		var middle := t * m.mesh.get_aabb().get_center()
+		for s in m.mesh.get_surface_count():
+			for f: Dictionary in _flat_faces(m.mesh, s, t):
+				if (f["n"] as Vector3).dot((f["boite"] as AABB).get_center() - middle) < -0.001:
+					continue  # (une face tournée vers l'intérieur de sa pièce : le dessous d'un banc, caché sur le sol)
+				if (f["n"] as Vector3).y < -0.5 and (f["boite"] as AABB).end.y < 0.08:
+					continue  # (un dessous posé au sol : ni la caméra ni personne ne le voit)
+				f["nom"] = "%s#%d" % [name_of(m, root), s] if m.mesh.get_surface_count() > 1 else name_of(m, root)
+				f["matiere"] = _look(m.get_active_material(s))
+				var n: Vector3 = f["n"]
+				var key := Vector3i(roundi(n.x * 200), roundi(n.y * 200), roundi(n.z * 200))
+				if not buckets.has(key):
+					buckets[key] = []
+				buckets[key].append(f)
+	var out := []
+	var seen := {}
+	for key: Vector3i in buckets:
+		var faces: Array = buckets[key]
+		faces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["d"]) < float(b["d"]))
+		for i in faces.size():
+			var a: Dictionary = faces[i]
+			for j in range(i + 1, faces.size()):
+				var b: Dictionary = faces[j]
+				if float(b["d"]) - float(a["d"]) > FLICKER_TOL:
+					break
+				if a["nom"] == b["nom"] or a["matiere"] == b["matiere"] or (a["n"] as Vector3).dot(b["n"]) < 0.9995:
+					continue  # (la même matière dans le même plan : rien ne se voit, deux pans du même mur à un angle)
+				if not (a["boite"] as AABB).grow(FLICKER_TOL).intersects(b["boite"]):
+					continue
+				var pair := "%s|%s" % [a["nom"], b["nom"]] if str(a["nom"]) < str(b["nom"]) else "%s|%s" % [b["nom"], a["nom"]]
+				var shared := _shared_area(a, b)
+				if shared > FLICKER_MIN_SHARED and (not seen.has(pair) or shared > float(out[seen[pair]]["aire"])):
+					if seen.has(pair):  # (deux pièces : leur plus grand recouvrement, une ligne par paire)
+						out.remove_at(seen[pair])
+						for k: String in seen:
+							if int(seen[k]) > int(seen[pair]):
+								seen[k] = int(seen[k]) - 1
+					seen[pair] = out.size()
+					out.append({"a": a["nom"], "b": b["nom"], "aire": shared, "hauteur": float(a["d"]) if absf((a["n"] as Vector3).y) > 0.99 else (a["boite"] as AABB).get_center().y, "n": a["n"]})
+	return out
+
+
+## Les faces planes d'une surface de maillage, transformées : [{n, d, tris (PackedVector3Array, par trois), boite}].
+static func _flat_faces(mesh: Mesh, surface: int, t: Transform3D) -> Array:
+	var arrays: Array = (mesh as PrimitiveMesh).get_mesh_arrays() if mesh is PrimitiveMesh else mesh.surface_get_arrays(surface)
+	if mesh is PrimitiveMesh and surface > 0:
+		return []
+	if arrays.is_empty() or arrays[Mesh.ARRAY_VERTEX] == null:
+		return []
+	var raw: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	var count := idx.size() if not idx.is_empty() else raw.size()
+	var planes := {}
+	for i in range(0, count - 2, 3):
+		var a := t * raw[idx[i] if not idx.is_empty() else i]
+		var b := t * raw[idx[i + 1] if not idx.is_empty() else i + 1]
+		var c := t * raw[idx[i + 2] if not idx.is_empty() else i + 2]
+		var cr := (b - a).cross(c - a)
+		if not normals.is_empty():  # le côté éclairé (les normales des sommets), quel que soit le sens des triangles
+			var vn := Vector3.ZERO
+			for k in 3:
+				vn += normals[idx[i + k] if not idx.is_empty() else i + k]
+			if cr.dot(t.basis * vn) < 0.0:
+				cr = -cr
+		var area := cr.length() / 2.0
+		if area < 1e-7:
+			continue
+		var n := cr.normalized()
+		var d := n.dot(a)
+		var key := "%d|%d|%d|%d" % [roundi(n.x * 2000), roundi(n.y * 2000), roundi(n.z * 2000), roundi(d / 0.0002)]
+		if not planes.has(key):
+			planes[key] = {"n": n, "d": d, "tris": PackedVector3Array(), "aire": 0.0, "boite": AABB(a, Vector3.ZERO)}
+		var f: Dictionary = planes[key]
+		var tris: PackedVector3Array = f["tris"]
+		tris.append_array(PackedVector3Array([a, b, c]))
+		f["tris"] = tris
+		f["aire"] = float(f["aire"]) + area
+		f["boite"] = (f["boite"] as AABB).expand(a).expand(b).expand(c)
+	return planes.values().filter(func(f: Dictionary) -> bool: return float(f["aire"]) >= FLICKER_MIN_FACE)
+
+
+## L'aire commune de deux faces du même plan (somme des recouvrements de leurs triangles, projetés dans le plan).
+static func _shared_area(a: Dictionary, b: Dictionary) -> float:
+	var n: Vector3 = a["n"]
+	var u := n.cross(Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT).normalized()
+	var v := n.cross(u)
+	var ta: PackedVector3Array = a["tris"]
+	var tb: PackedVector3Array = b["tris"]
+	var bb := (b["boite"] as AABB).grow(FLICKER_TOL)
+	var ba := (a["boite"] as AABB).grow(FLICKER_TOL)
+	var total := 0.0
+	for i in range(0, ta.size(), 3):
+		var box_a := AABB(ta[i], Vector3.ZERO).expand(ta[i + 1]).expand(ta[i + 2])
+		if not box_a.intersects(bb):
+			continue
+		var pa := PackedVector2Array([Vector2(ta[i].dot(u), ta[i].dot(v)), Vector2(ta[i + 1].dot(u), ta[i + 1].dot(v)),
+			Vector2(ta[i + 2].dot(u), ta[i + 2].dot(v))])
+		for j in range(0, tb.size(), 3):
+			var box_b := AABB(tb[j], Vector3.ZERO).expand(tb[j + 1]).expand(tb[j + 2])
+			if not box_b.grow(FLICKER_TOL).intersects(box_a) or not box_b.intersects(ba):
+				continue
+			var pb := PackedVector2Array([Vector2(tb[j].dot(u), tb[j].dot(v)), Vector2(tb[j + 1].dot(u), tb[j + 1].dot(v)),
+				Vector2(tb[j + 2].dot(u), tb[j + 2].dot(v))])
+			for poly: PackedVector2Array in Geometry2D.intersect_polygons(pa, pb):
+				total += _area(poly)
+			if total > FLICKER_MIN_SHARED:
+				return total
+	return total
+
+
+## Ce qu'on voit d'une matière (sa couleur et sa texture) : deux surfaces qui se ressemblent ne scintillent pas à l'œil.
+static func _look(mat: Material) -> String:
+	if mat is BaseMaterial3D:
+		var b := mat as BaseMaterial3D
+		return "%s|%s" % [b.albedo_color.to_html(), b.albedo_texture.resource_path if b.albedo_texture != null else ""]
+	if mat is ShaderMaterial:
+		var sm := mat as ShaderMaterial
+		var col: Variant = sm.get_shader_parameter("albedo")
+		var tex: Variant = sm.get_shader_parameter("texture_albedo")
+		return "%s|%s|%s" % [sm.shader.resource_path if sm.shader != null else "", str(col),
+			(tex as Texture2D).resource_path if tex is Texture2D else ""]
+	return str(mat.get_instance_id()) if mat != null else ""

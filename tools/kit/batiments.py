@@ -179,11 +179,11 @@ def lancet(gx, gy, gz, facing, w=0.5, h=1.4, frame=STONE_W):
     o.location = P(0, -h / 2 + straight / 2, 0.03)
     o.rotation_euler = (0, 0, rz)
     half_disc(w / 2 + 0.12, 0.08, P(0, -h / 2 + straight, 0.03), frame).rotation_euler = (0, 0, rz)
-    gbox((w, straight, 0.04), (0, 0, 0), GLASS, 0.0)
+    gbox((w - 0.012, straight, 0.04), (0, 0, 0), GLASS, 0.0)  # (ses bords dans l'arc et la pierre, pas contre : #387)
     o = bpy.context.object
-    o.location = P(0, -h / 2 + straight / 2, 0.06)
+    o.location = P(0, -h / 2 + straight / 2 + 0.006, 0.06)
     o.rotation_euler = (0, 0, rz)
-    half_disc(w / 2, 0.04, P(0, -h / 2 + straight, 0.06), GLASS).rotation_euler = (0, 0, rz)
+    half_disc(w / 2, 0.04, P(0, -h / 2 + straight - 0.004, 0.06), GLASS).rotation_euler = (0, 0, rz)
     for k in range(int(h / 0.22)):  # les plombs : un losange de traverses
         y = -h / 2 + 0.15 + k * 0.22
         if y > h / 2 - w / 2:
@@ -209,7 +209,7 @@ def shopfront(W, H, hd, wood, glass_xs, glass_w, glass_y0, glass_y1, door_w):
             gbox((glass_w * 0.38, glass_y0 * 0.6, 0.02), (gx + k * glass_w * 0.23, glass_y0 / 2, face + 0.065), wood, 0.012)
         gbox((glass_w + 0.14, 0.08, 0.16), (gx, glass_y0 + 0.02, face + 0.08), BLUESTONE, 0.015)  # l'appui
         hh = glass_y1 - glass_y0
-        gbox((glass_w, hh, 0.03), (gx, glass_y0 + hh / 2, face + 0.01), GLASS, 0.0)
+        gbox((glass_w - 0.012, hh - 0.012, 0.03), (gx, glass_y0 + hh / 2, face + 0.01), GLASS, 0.0)  # (#387)
         for k in (-1, 1):
             gbox((0.06, hh, 0.07), (gx + k * glass_w / 2, glass_y0 + hh / 2, face + 0.035), wood, 0.008)
         gbox((glass_w, 0.06, 0.07), (gx, glass_y1, face + 0.035), wood, 0.008)
@@ -271,7 +271,7 @@ def eglise_toit():
     hd = D / 2 + T / 2
     gbox((COTES["DOUBLE_DOOR_WIDTH"] + 0.32, 0.3, 0.14), (0, H - 0.3, hd + 0.07), STONE_W, 0.03)  # le linteau
     cyl(0.6, 0.1, G(0, H + 1.05, hd + 0.02), STONE_W, 32, rot=(math.pi / 2, 0, 0))  # la rosace, dans le pignon
-    cyl(0.5, 0.12, G(0, H + 1.05, hd + 0.03), GLASS, 32, rot=(math.pi / 2, 0, 0))
+    cyl(0.5, 0.1, G(0, H + 1.05, hd + 0.04), GLASS, 32, rot=(math.pi / 2, 0, 0))  # (son dos dans le mur : #387)
     for k in range(6):  # les rayons de la rosace
         box((0.04, 0.05, 0.98), G(0, H + 1.05, hd + 0.1), STONE_W, 0.005, rot=(0, k * math.pi / 6, 0))
     cyl(0.12, 0.08, G(0, H + 1.05, hd + 0.11), STONE_W, 16, rot=(math.pi / 2, 0, 0))
@@ -507,11 +507,11 @@ def mairie_murs():
     role("cloison_droite")
     wall(1.3, MZ0, 1.3, -7.45, WALL_IN)
     role("corps")
-    for sx, x in ((-1, MX0), (1, MX1)):
+    for sx, x in ((-1, MX0), (1, MX1)):  # (leur face intérieure 1 cm dans le mur, pas au ras de lui : #387)
         for z in (MZ0, MZ1):
             for k in range(6):
                 a = k % 2 == 0
-                gbox((0.38 if a else 0.22, 0.25, 0.22 if a else 0.38), (x - sx * ((0.11 if a else 0.03)), 0.45 + k * 0.36, z + (0.03 if z == MZ1 else -0.03)), PIERRE, 0.03)
+                gbox((0.38 if a else 0.22, 0.25, 0.22 if a else 0.38), (x - sx * ((0.11 if a else 0.03)), 0.45 + k * 0.36, z + (0.04 if z == MZ1 else -0.04)), PIERRE, 0.03)
     for s in (-1, 1):  # le soubassement de pierre, sur les côtés et au fond
         gbox((0.05, 0.34, MZ1 - MZ0 + T), (s * (MX1 + T / 2 + 0.02), 0.17, (MZ0 + MZ1) / 2), STONE, 0.015)
     gbox((MX1 - MX0 + T + 0.08, 0.34, 0.05), (0, 0.17, MZ0 - T / 2 - 0.02), STONE, 0.015)
@@ -680,7 +680,7 @@ def mairie_toit():
 def jardiniere_mairie():
     """Une jardinière fleurie de l'entrée (repère local)."""
     gbox((0.8, 0.35, 0.35), (0, 0.175, 0), WOOD, 0.05)
-    gbox((0.72, 0.04, 0.27), (0, 0.33, 0), "6b4a33", 0.01)
+    gbox((0.72, 0.04, 0.27), (0, 0.337, 0), "6b4a33", 0.01)  # la terre, 7 mm au-dessus du bord (#387 : sinon elle scintille)
     for i in range(5):
         blob(0.09, G(-0.3 + i * 0.15, 0.38, (i % 2) * 0.06 - 0.03), [RED, YELLOW, "f4b8c8"][i % 3], sub=1)
     for i in range(4):
