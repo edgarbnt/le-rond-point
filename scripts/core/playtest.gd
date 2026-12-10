@@ -724,9 +724,15 @@ func _chapter(q: QuestEngine) -> void:
 		return
 	if _goal_kind == "vote" and _convince_council():  # (avant le vote : les conseillers qu'on peut convaincre)
 		return
-	if _goal_kind in ["vote", "poser"] and _holds_step_document(q) and _top_is_step_document():
-		_lay_on_goal()  # (le projet sur la table du conseil : il se coinçait derrière les conseillers, essai du 03/12)
-		return
+	if _goal_kind in ["vote", "poser"] and _holds_step_document(q):
+		if _top_is_step_document():
+			_lay_on_goal()  # (le projet sur la table du conseil : il se coinçait derrière les conseillers, essai du 03/12)
+			return
+		# le projet est dessous (la convocation montrée à Kévin restait sur la pile) : il pose ce qui le couvre, comme
+		# un joueur ; sinon « Faire » parlait à Jean-Pierre assis à côté, 216 s sans progrès, joueur distrait, CI du 10/12
+		if _do("poser"):
+			Log.info("essai", "Il pose ce qui couvre le document de l'étape")
+			return
 	# le document de l'étape d'abord, s'il en faut un (il marchait vers le centre de la table du conseil sans le projet,
 	# et sa patience l'y faisait insister deux fois 40 s : 158 s, joueur distrait, CI du 07/12)
 	if not _side_titles.has(_goal_label) and not _arrived() and _needs_document(q) and not _holds_step_document(q) \
@@ -835,7 +841,14 @@ func _approach(at: Vector3, radii: Array[float], person := false) -> bool:
 			_approach_at = _reach_spot(at, radii)
 		_approach_back = false
 		Log.info("essai", "Il s'approche de (%.1f ; %.1f) par (%.1f ; %.1f)" % [at.x, at.z, _approach_at.x, _approach_at.z])
-	var back := _approach_at + (_approach_at - Vector3(at.x, _approach_at.y, at.z)).normalized() * 0.7
+	# (sans place libre, la place est le point lui-même : « s'en écarter » n'avait plus de sens, il restait planté à
+	# 20 cm de la dernière jardinière, mal tourné, 600 s, essai appliqué, CI du 10/12) : il recule d'où il vient
+	var away := _approach_at - Vector3(at.x, _approach_at.y, at.z)
+	if away.length() < 0.1:
+		away = Vector3(player.global_position.x - at.x, 0.0, player.global_position.z - at.z)
+	if away.length() < 0.05:
+		away = Vector3(0.0, 0.0, 1.0)
+	var back := _approach_at + away.normalized() * 0.7
 	if _approach_back:
 		if _flat(back) > 0.3:
 			_walk(back)

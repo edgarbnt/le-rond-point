@@ -8,6 +8,12 @@
 - **Build de fin de Q5e** (0.5.0, Windows, Mac, Linux) envoyé à l'auteur ; vérifié en lançant le binaire Linux exporté.
 - Le test coop compte désormais 27 objets : le ballon que Kévin envoie à l'hôte qui sort (crescendo) arrive aussi chez
   le client.
+- L'essai du chapitre (joueur distrait) s'est coincé 216 s au conseil sur la PR du build : le projet était sous la
+  convocation montrée à Kévin, et « Faire » parlait à Jean-Pierre assis à côté. Le joueur virtuel pose maintenant ce
+  qui couvre le document de l'étape avant de le poser sur la table.
+- Puis l'essai appliqué, 600 s planté à 20 cm de la dernière jardinière : sans place libre autour de la marque, la place
+  visée était la marque elle-même, et le pas en arrière pour se tourner n'avait plus de direction. Il recule désormais
+  d'où il vient.
 
 ## 10/12/2026 · Q5e : le crescendo (ticket #404)
 
