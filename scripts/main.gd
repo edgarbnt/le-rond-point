@@ -307,6 +307,7 @@ func _ready() -> void:
 	add_child(Sleep.new())
 	add_child(Gestures.new())
 	add_child(HeavyLoads.new())  # « Charges » : piano, armoire, tronc… à porter à deux (ticket #207)  # « Gestes » : maintenir, marteler, alterner, suite de touches ; à deux (ticket #207)  # « Sommeil » : la nuit, rentrer dormir devant une maison ; tous couchés : le lendemain 7h  # « Conversations » : reparler aux habitants, répondre, promettre (ticket #206)
+	add_child(Presentations.new())  # le crescendo : chaque verbe présenté par un personnage (ticket #404)
 	add_child(SideQuests.new())  # « QuetesSecondaires » : les quêtes à découvrir (ticket #127)
 	add_child(QuestSpots.new())  # « PostesDeQuete » : ce qu'on fait pour elles (ticket #128)
 	add_child(Schedules.new())  # « EmploisDuTemps » : les habitants vont et viennent selon l'heure (ticket #129)

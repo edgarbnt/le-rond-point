@@ -3,10 +3,10 @@ extends RefCounted
 ## Apparence des objets qu'on manipule : le kit Blender (ticket #214), sauf la chemise et les boules.
 ## Tailles à l'échelle des personnages à grosse tête : une chemise doit se lire à la distance de la caméra.
 
-const KINDS := ["chemise", "tampon", "stylo", "chaise", "boule", "cochonnet", "boulette", "tuyau", "echelle", "chat", "cone", "bordure", "fleurs", "poule"]
+const KINDS := ["chemise", "tampon", "stylo", "chaise", "boule", "cochonnet", "boulette", "tuyau", "echelle", "chat", "cone", "bordure", "fleurs", "poule", "ballon"]
 const VEHICLES := ["chaise"]  ## on ne les porte pas : on s'assoit dessus (ticket #35)
-const TOOLS := ["tampon", "stylo", "boule", "cochonnet", "boulette", "tuyau", "echelle"]  ## dans une main ; le reste : la pile dans les bras
-const BALLS := ["boule", "cochonnet", "boulette"]
+const TOOLS := ["tampon", "stylo", "boule", "cochonnet", "boulette", "tuyau", "echelle", "ballon"]  ## dans une main ; le reste : la pile dans les bras
+const BALLS := ["boule", "cochonnet", "boulette", "ballon"]  ## (ballon : celui de Kévin, ticket #404)
 const NO_THROW := ["chat", "poule"]  ## on ne lance pas Pompon : il saute des bras et retombe sur ses pattes (ticket #128)  ## objets ronds : ils roulent (pause déjeuner, ticket #38)
 const DEFAULT_FAMILY := "kraft"
 
@@ -19,6 +19,7 @@ const SIZES := {
 	"boule": Vector3(0.16, 0.16, 0.16),  ## diamètre (une sphère)
 	"cochonnet": Vector3(0.07, 0.07, 0.07),
 	"boulette": Vector3(0.11, 0.11, 0.11),
+	"ballon": Vector3(0.22, 0.22, 0.22),
 	"tuyau": Vector3(0.06, 0.05, 1.7),  ## le tuyau compteur de trafic, roulé… déroulé (ticket #106)
 	"echelle": Vector3(0.42, 0.07, 2.0),  ## l'échelle de l'agent (quête du chat, ticket #128)
 	"chat": Vector3(0.36, 0.24, 0.18),  ## Pompon, le chat de Mme Clocher
@@ -28,7 +29,7 @@ const SIZES := {
 	"poule": Vector3(0.3, 0.26, 0.18),  ## une poule de Sylvie, échappée (ticket #205)
 }
 const MASSES := {"chemise": 0.4, "tampon": 0.35, "stylo": 0.05, "chaise": 8.0, "boule": 0.7, "cochonnet": 0.05,
-	"boulette": 0.02, "tuyau": 0.6, "echelle": 4.0, "chat": 3.5, "cone": 1.2, "bordure": 5.0, "fleurs": 3.0, "poule": 2.0}
+	"boulette": 0.02, "tuyau": 0.6, "echelle": 4.0, "chat": 3.5, "cone": 1.2, "bordure": 5.0, "fleurs": 3.0, "poule": 2.0, "ballon": 0.43}
 const SEAT_HEIGHT := Proportions.SEAT  ## dessus de l'assise, depuis le sol
 
 
@@ -71,6 +72,8 @@ static func display_name(kind: String, family := DEFAULT_FAMILY) -> String:
 			return "le cochonnet"
 		"boulette":
 			return "la boulette"
+		"ballon":
+			return "le ballon"
 		"tuyau":
 			return "le tuyau compteur"
 		"echelle":
@@ -119,12 +122,13 @@ static func build(kind: String, family := DEFAULT_FAMILY) -> Node3D:
 ## Boule de pétanque (métal), cochonnet (bois), boulette de papier : des cubes un peu arrondis (piste H).
 static func _build_ball(root: Node3D, kind: String) -> void:
 	var d := size(kind).x
-	var color: Color = {"boule": Palette.METAL.lightened(0.35), "cochonnet": Palette.ORANGE, "boulette": Palette.PAPER}[kind]
+	var color: Color = {"boule": Palette.METAL.lightened(0.35), "cochonnet": Palette.ORANGE, "boulette": Palette.PAPER,
+		"ballon": Palette.RED}[kind]
 	var mesh := SphereMesh.new()
 	mesh.radius = d / 2.0
 	mesh.height = d
-	mesh.radial_segments = 8 if kind != "boulette" else 6  # une boulette, c'est froissé
-	mesh.rings = 4
+	mesh.radial_segments = {"boulette": 6, "ballon": 16}.get(kind, 8)  # une boulette, c'est froissé ; un ballon, rond
+	mesh.rings = 8 if kind == "ballon" else 4
 	var m := MeshInstance3D.new()
 	m.name = "Corps"
 	m.mesh = mesh

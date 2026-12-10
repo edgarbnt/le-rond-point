@@ -3,6 +3,19 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 10/12/2026 · Q5e : le crescendo (ticket #404)
+
+- **Chaque verbe arrive avec son moment** (`data/presentations.json`, `Presentations`, une fois par partie, joué chez
+  l'hôte) : la secrétaire pour Poser (le premier objet en main), Glisser (la convocation) et Tamponner (le tampon) ;
+  la première feuille se lève d'elle-même (Lire) ; Kévin, sur la Grand-Place, envoie son ballon au maire qui sort,
+  « Renvoyez ! » (Lancer) ; M. Dubéton près d'un engin (Conduire).
+- **Rien n'est verrouillé** : avant son moment, un geste marche, il n'a juste pas de pastille (Poser et Lancer ne
+  s'affichent à côté du maire qu'une fois présentés, et tant qu'on apprend). Le ballon est un objet ordinaire
+  (`ballon`, il rebondit) qui reste sur la place.
+- « Ce que je sais faire » (dos de l'ordre de mission) compte aussi Glisser et Conduire. Tests : `test_crescendo`
+  (quel moment, le ballon aux pieds, Lancer montré au bon moment puis appris), capture `113-ballon-de-kevin`.
+- Q5e est fini : prochain build pour l'auteur.
+
 ## 10/12/2026 · Q5e « Trois touches » : Faire, Poser, Lancer ; lire tout seul ; une étiquette à l'arrêt (#402, #403)
 
 - **Retour sur 0.4.0** : « pour le nombre d'interactions c'est un peu mieux, mais c'est toujours pas ça » ; aller

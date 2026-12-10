@@ -49,6 +49,7 @@ var _last_done_at := 0
 var read_types := {}  ## les genres de feuilles déjà lus dans la partie (lire tout seul, ticket #402)
 var _to_read: Prop = null  ## la feuille qui va se lever d'elle-même dès qu'on s'arrête
 var _to_read_t := 0.0
+const TAUGHT := {"viser": "lancer"}  ## le verbe d'une action, tel que le crescendo le présente (data/presentations.json)
 const STILL_SPEED := 0.9  ## (m/s) sous un pas lent, on « s'arrête » : l'étiquette peut s'ouvrir (ticket #403)
 var _still := 0.0  ## depuis combien de temps on est (presque) arrêté
 const AUTO_READ_WAIT := 3.0  ## (s) on ne s'arrête pas dans ce délai : elle reste dans les bras
@@ -303,8 +304,9 @@ func _publish(candidates: Array[InteractionAction], _marked: Node3D, _marked_nam
 	for r in rows:
 		var verb := Interactions.verb_of(str(r["id"]))
 		r["sans_touche"] = KeyPills.learned(verb)  # la touche, les trois premières fois seulement
-		if str(r["touche"]) != "interact" and _still >= Interactions.LABEL_STILL and not KeyPills.learned(verb):
-			r["voulue"] = true
+		if str(r["touche"]) != "interact" and _still >= Interactions.LABEL_STILL and not KeyPills.learned(verb) \
+				and Presentations.shown(TAUGHT.get(verb, verb)):
+			r["voulue"] = true  # (Poser, Lancer : seulement une fois présentés par un personnage, ticket #404)
 	if rows != _rows:
 		_rows = rows
 		Interface.set_actions(rows, player)

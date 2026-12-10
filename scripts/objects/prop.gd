@@ -115,7 +115,7 @@ func _ready() -> void:
 		ball.radius = PropModels.size(kind).x / 2.0
 		col.shape = ball
 		mat.friction = 0.5
-		mat.bounce = 0.05 if kind != "boulette" else 0.3
+		mat.bounce = {"boulette": 0.3, "ballon": 0.6}.get(kind, 0.05)  # (le ballon de Kévin rebondit, ticket #404)
 		angular_damp = 1.5  # sur le gravier, une boule s'arrête vite
 		linear_damp = 0.3
 	else:
