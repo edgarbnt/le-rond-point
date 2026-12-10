@@ -39,6 +39,7 @@ func _init() -> void:
 func _ready() -> void:
 	add_to_group("station")
 	add_to_group("comptage")
+	add_to_group(NavGrid.GROUP_MOBILE)  # le tracteur, quand il est là : la grille des chemins le contourne
 	tractor = Node3D.new()
 	tractor.name = "Tracteur"
 	tractor.scale = Vector3.ONE * CutsceneCast.VEHICLE_SCALE
@@ -94,8 +95,18 @@ func _process(_delta: float) -> void:
 		_finish_counts(_last_pass)
 
 
-## Le tracteur freine devant quelqu'un (TrafficClock, ticket #386) ; un joueur qui se jette contre lui est renversé sur le bas-côté,
-## avec un coup de klaxon, au lieu d'être traversé (ticket #235). Chacun fait autorité sur son personnage.
+## L'emprise du tracteur pour la grille des chemins (NavGrid.GROUP_MOBILE), comme les voitures du carrefour.
+func nav_footprints() -> Array:
+	if tractor == null or not tractor.visible:
+		return []
+	return [[Transform3D(Basis.IDENTITY, Vector3(tractor.position.x, 0.6, ROAD_Z)),
+		Vector3((TRACTOR_HALF.x + 0.25) * 2.0, 1.2, (TRACTOR_HALF.y + 0.25) * 2.0)]]
+
+
+## Le tracteur freine devant quelqu'un (TrafficClock, ticket #386). Arrêté, c'est un obstacle : le joueur qui marche
+## dedans est écarté, sans tomber (comme contre une voiture arrêtée) ; en marche, un joueur qui se jette contre lui est
+## renversé sur le bas-côté, avec un coup de klaxon, au lieu d'être traversé (ticket #235). Chacun fait autorité sur son
+## personnage.
 func _push_local_player(x: float) -> void:
 	for n in get_tree().get_nodes_in_group("player"):
 		var p := n as Player
@@ -105,6 +116,8 @@ func _push_local_player(x: float) -> void:
 		if absf(rel.x) < TRACTOR_HALF.x and absf(rel.z) < TRACTOR_HALF.y and p.global_position.y < 1.0:
 			var side := 1.0 if rel.z >= 0.0 else -1.0
 			p.global_position.z = ROAD_Z + side * (TRACTOR_HALF.y + 0.1)  # hors de son chemin
+			if lane.stopped >= 0:
+				continue  # (il attend : on bute contre lui, on ne tombe pas)
 			p.knock_down(Vector3(0.3, 0, side))
 			_honk()
 			Log.info("comptage", "Le tracteur renverse le joueur %d (il passait par là)" % p.peer_id)

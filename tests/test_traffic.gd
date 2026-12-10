@@ -95,3 +95,39 @@ func test_le_tracteur_renverse_au_lieu_de_traverser() -> String:
 	world.queue_free()
 	await tree.process_frame
 	return msg
+
+
+## Ticket #395 : arrêté devant quelqu'un, le tracteur est un obstacle : on bute contre lui sans tomber ; il donne son
+## emprise à la grille des chemins (on le contourne).
+func test_le_tracteur_arrete_ecarte_sans_renverser() -> String:
+	var world := Node3D.new()
+	tree.root.add_child(world)
+	var p := Player.new()
+	p.name = "1"
+	p.peer_id = 1
+	world.add_child(p)
+	var traffic: Node3D = TrafficScript.new()
+	world.add_child(traffic)
+	await tree.process_frame
+	traffic.lane.stopped = 0  # (il attend devant quelqu'un)
+	p.global_position = Vector3(2.0, 0, TrafficScript.ROAD_Z + 0.2)
+	traffic._push_local_player(2.0)
+	var msg := ""
+	if p.is_down():
+		msg = "contre un tracteur arrêté, on ne tombe pas"
+	elif absf(p.global_position.z - TrafficScript.ROAD_Z) < TrafficScript.TRACTOR_HALF.y:
+		msg = "il est écarté du tracteur"
+	elif not traffic.is_in_group(NavGrid.GROUP_MOBILE):
+		msg = "le tracteur est un obstacle mobile de la grille des chemins"
+	else:
+		traffic.tractor.visible = true
+		traffic.tractor.position.x = 2.0
+		var fp: Array = traffic.nav_footprints()
+		if fp.size() != 1 or absf((fp[0][0] as Transform3D).origin.x - 2.0) > 0.01:
+			msg = "son emprise suit le tracteur : %s" % [fp]
+		traffic.tractor.visible = false
+		if msg == "" and not traffic.nav_footprints().is_empty():
+			msg = "sans tracteur sur la route, pas d'emprise"
+	world.queue_free()
+	await tree.process_frame
+	return msg

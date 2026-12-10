@@ -3,6 +3,13 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 10/12/2026 · Build 0.4.0 ; le tracteur arrêté ne renverse plus (ticket #395)
+
+- **Build de fin de Q5d** (0.4.0, Windows, Mac, Linux) envoyé à l'auteur ; vérifié en lançant le binaire Linux exporté.
+- **#395** : depuis #386 le tracteur s'arrête devant le joueur, mais celui qui marchait dedans tombait quand même, se
+  relevait et recommençait (36 chutes dans un essai du chapitre). Arrêté, il écarte sans renverser (comme une voiture
+  arrêtée) ; il donne son emprise à la grille des chemins (`nav_footprints`, `NavGrid.GROUP_MOBILE`).
+
 ## 10/12/2026 · Rien ne scintille (ticket #387)
 
 - **Un contrôle des surfaces confondues** : `DecorCheck.coplanar` trouve deux surfaces visibles dans le même plan
