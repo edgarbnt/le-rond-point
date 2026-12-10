@@ -3,6 +3,15 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 10/12/2026 · Les voitures font attention (ticket #386)
+
+- **Une voiture ne passe plus à travers quelqu'un** : chaque voie (la file, la déviation, l'anneau, le tracteur du
+  comptage) suit sa propre horloge (`TrafficClock`, synchronisée), qui s'arrête quand un joueur ou un habitant est sur
+  la trajectoire d'un véhicule, à moins de 4 m devant lui, virages compris. Le véhicule attend, klaxonne une fois, le
+  conducteur lance « Attention ! » ou « On traverse ? », et repart quand la voie est libre.
+- Tests : la file s'arrête devant un joueur sur la RD 12 à plus d'un mètre de lui et repart, l'anneau freine dans le
+  virage, le tracteur aussi. Suite complète sans échec ; essai du chapitre OK (appliqué et distrait).
+
 ## 10/12/2026 · Chacun sa voix (ticket #385)
 
 - **Douze habitants, douze voix** : `data/voix/<habitant>.json`, 756 répliques, aucune partagée. Salutations selon

@@ -34,6 +34,7 @@ const SHOUTS := ["POUÊÊT !", "Ça avance ?", "Rhooo…", "Allez !", "Toujours 
 const DETOUR_SHOUTS := ["Hein ?!", "Barrée ?", "Encore !", "Pfff…", "Par où, alors ?"]
 const RING_SHOUTS := ["Encore un tour !", "Youpi !", "Ça tourne !"]
 const SHOUT_TIME := 1.9
+const BRAKE_SHOUTS := ["Tût !", "Attention !", "On traverse ?", "Hé, la route !", "Pouêt ?"]  ## (ticket #386)
 
 var center := Vector3(7.0, 0, 3.0)  ## le carrefour (Village.ROAD_X, Village.ROAD_Z)
 var cars: Array[Node3D] = []
@@ -41,10 +42,15 @@ var _barrier: Node3D
 var _shouts: Array[Label3D] = []
 var _last_event := -1  ## le dernier « moment » sonore joué (numéro de cycle)
 var _mode := ""
+var lane: TrafficClock  ## l'horloge de la voie : elle s'arrête quand quelqu'un est devant une voiture (ticket #386)
+var _hour := 0.0
 
 
 func _init() -> void:
 	name = "Carrefour"
+	lane = TrafficClock.new()
+	add_child(lane)
+	lane.blocked.connect(_on_blocked)
 
 
 func _ready() -> void:
@@ -245,7 +251,9 @@ func _process(_delta: float) -> void:
 		_barrier.visible = mode == "deviation"
 		_last_event = -1
 		Log.info("carrefour", "Le carrefour passe en « %s »" % mode)
-	var t := TrafficCount.game_seconds(state.hour, Days.current_hour_seconds())
+	_hour = state.hour
+	lane.advance(TrafficCount.game_seconds(state.hour, Days.current_hour_seconds()), _poses_now, CAR_HALF)
+	var t := lane.clock
 	var used := {}
 	for p: Dictionary in poses(t, state.hour, mode):
 		var car := cars[int(p["voiture"]) % POOL]
@@ -263,6 +271,17 @@ func _process(_delta: float) -> void:
 		var car := cars[int(ev["voiture"]) % POOL]
 		if car.visible:
 			_shout(car, str(ev["texte"]), str(ev["son"]))
+
+
+func _poses_now(t: float) -> Array:
+	return poses(t, _hour, _mode)
+
+
+## Une voiture s'arrête devant quelqu'un : un coup de klaxon (une fois par arrêt), sur chaque ordinateur.
+func _on_blocked(vehicle: int) -> void:
+	var car := cars[vehicle % POOL]
+	if car.visible:
+		_shout(car, BRAKE_SHOUTS[_hash(vehicle + int(lane.clock)) % BRAKE_SHOUTS.size()], "klaxon_voiture")
 
 
 ## Les emprises des voitures en vue, pour la grille des chemins (`NavGrid`) : la zone d'où le joueur est poussé
