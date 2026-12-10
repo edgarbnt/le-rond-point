@@ -1,0 +1,16 @@
+{
+  "_doc": "Le crescendo (docs/systemes/19-trois-touches.md, ticket #404) : chaque verbe arrive avec un petit moment du monde, porté par un personnage, une fois par partie (joué chez l'hôte). Rien n'est verrouillé : avant son moment, un verbe marche, il n'a juste pas sa pastille. quand : premier_objet (le premier objet en main), premiere_feuille, convocation (une convocation en main), premier_tampon, dehors (sur la Grand-Place, Kévin pas loin), engin (près d'un engin qu'on peut conduire). qui : l'habitant (data/habitants.json) qui le dit ; vide : un moment sans parole (la feuille se lève d'elle-même). action : ballon (Kévin envoie son ballon au maire).",
+  "moments": [
+    {"verbe": "poser", "quand": "premier_objet", "qui": "brigitte",
+      "replique": "Posez ça où vous voulez, Monsieur le Maire. Pas sur mon bureau."},
+    {"verbe": "lire", "quand": "premiere_feuille", "qui": ""},
+    {"verbe": "glisser", "quand": "convocation", "qui": "brigitte",
+      "replique": "Une boîte aux lettres par conseiller. Ça se glisse, ça ne se jette pas."},
+    {"verbe": "tamponner", "quand": "premier_tampon", "qui": "brigitte",
+      "replique": "Il tamponne tout ce qui est devant lui. Tout. Je vous le prête."},
+    {"verbe": "lancer", "quand": "dehors", "qui": "kevin", "action": "ballon",
+      "replique": "Monsieur le Maire ! Renvoyez !"},
+    {"verbe": "conduire", "quand": "engin", "qui": "dubeton",
+      "replique": "Montez, c'est comme un vélo. En plus lourd."}
+  ]
+}

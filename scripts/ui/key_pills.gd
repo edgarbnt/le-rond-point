@@ -15,10 +15,11 @@ extends Control
 ##   key_pills.set_rows([{"id": "parler", "texte": "Parler à Gérard", "touche": "interact", "prio": 70,
 ##                        "ancre": gerard}, …])
 
-const CARRY_IDS: Array[String] = ["poser", "viser", "tamponner", "lire"]  ## les actions sur ce qu'on porte
+const CARRY_IDS: Array[String] = ["poser", "viser", "tamponner", "lire", "glisser", "poste:monter"]  ## les gestes rappelés au dos de l'ordre de mission
 ## Ce que disent les actions apprises au dos de l'ordre de mission, « Ce que je sais faire » (ticket #364) : id -> [verbe, touche]
 const CARRY_VERBS := {"lire": ["Lire la feuille (rien devant)", "interact"], "poser": ["Poser", "drop"],
-	"viser": ["Lancer (maintenir, molette : la force)", "throw"], "tamponner": ["Tamponner", "interact"]}
+	"viser": ["Lancer (maintenir, molette : la force)", "throw"], "tamponner": ["Tamponner", "interact"],
+	"glisser": ["Glisser dans une boîte aux lettres", "interact"], "poste:monter": ["Conduire un engin", "interact"]}
 const DOCUMENT_IDS: Array[String] = ["remplir", "ranger", "signer", "abattre", "choisir"]  ## la feuille ouverte
 const TUTO_TIMES := 3  ## la touche d'un verbe : les trois premières fois seulement (ticket #403)
 const MAX_PER_TARGET := 2  ## deux pastilles au plus par cible (ticket #364, docs/systemes/17-clarte.md)
