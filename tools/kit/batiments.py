@@ -507,11 +507,11 @@ def mairie_murs():
     role("cloison_droite")
     wall(1.3, MZ0, 1.3, -7.45, WALL_IN)
     role("corps")
-    for sx, x in ((-1, MX0), (1, MX1)):  # (leur face intérieure 1 cm dans le mur, pas au ras de lui : #387)
+    for sx, x in ((-1, MX0), (1, MX1)):  # (1 cm en saillie du mur, pas au ras de lui : #387, #399)
         for z in (MZ0, MZ1):
             for k in range(6):
                 a = k % 2 == 0
-                gbox((0.38 if a else 0.22, 0.25, 0.22 if a else 0.38), (x - sx * ((0.11 if a else 0.03)), 0.45 + k * 0.36, z + (0.04 if z == MZ1 else -0.04)), PIERRE, 0.03)
+                gbox((0.38 if a else 0.22, 0.25, 0.22 if a else 0.38), (x - sx * ((0.10 if a else 0.02)), 0.45 + k * 0.36, z + (0.04 if z == MZ1 else -0.04)), PIERRE, 0.03)
     for s in (-1, 1):  # le soubassement de pierre, sur les côtés et au fond
         gbox((0.05, 0.34, MZ1 - MZ0 + T), (s * (MX1 + T / 2 + 0.02), 0.17, (MZ0 + MZ1) / 2), STONE, 0.015)
     gbox((MX1 - MX0 + T + 0.08, 0.34, 0.05), (0, 0.17, MZ0 - T / 2 - 0.02), STONE, 0.015)
@@ -667,11 +667,11 @@ def mairie_toit():
     for o in set(bpy.context.scene.objects) - objs_before:
         o.location.y += 6.5  # (Blender y = −z du jeu : la mairie est centrée en z = −6,5)
     # le fronton triangulaire de pierre sur la façade, son œil-de-bœuf
-    v = [(-1.15, -0.18, 0), (1.15, -0.18, 0), (0, -0.18, 0.8), (-1.15, 0.18, 0), (1.15, 0.18, 0), (0, 0.18, 0.8)]
+    v = [(-1.15, -0.18, 0), (1.15, -0.18, 0), (0, -0.18, 0.8), (-1.15, 0.17, 0), (1.15, 0.17, 0), (0, 0.17, 0.8)]  # (dos : pas au ras du pignon, #399)
     f = [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]
     mesh("fronton", v, f, PIERRE, G(0, base + 0.01, -3.9), bevel=0.02)
     cyl(0.2, 0.04, G(0, base + 0.3, -3.9 + 0.2), STONE, 20, rot=(math.pi / 2, 0, 0))
-    cyl(0.15, 0.05, G(0, base + 0.3, -3.9 + 0.205), WINDOW, 20, rot=(math.pi / 2, 0, 0))
+    cyl(0.15, 0.05, G(0, base + 0.3, -3.9 + 0.21), WINDOW, 20, rot=(math.pi / 2, 0, 0))  # (son dos dans la pierre, pas au ras : #399)
     role("beffroi")  # (une pièce à part, plantée dans le toit : le jeu la déclare encastrée)
     beffroi()
     role("corps")

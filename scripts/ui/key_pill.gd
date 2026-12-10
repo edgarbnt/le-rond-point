@@ -11,8 +11,8 @@ const TEXT := Color("fbf6ea")
 const OFF := 0.55  ## une action impossible : plus pâle
 const MAX_WIDTH := 0.4  ## une pastille ne dépasse pas ce morceau de la largeur de l'écran (le texte s'abrège : « … »)
 
-var pills: Control  ## KeyPills, ou ActionList (la liste en bas à droite, ticket #382) : son appareil (manette ou clavier)
-var yields := true  ## elle s'écarte des bulles (une pastille dans le monde) ; non : les bulles s'écartent d'elle (la liste)
+var pills: Control  ## KeyPills : son appareil (manette ou clavier)
+var yields := true  ## elle s'écarte des bulles (et non l'inverse)
 var data := {}
 var stack_key: Variant = ""
 var main := true
@@ -33,7 +33,7 @@ func _enter_tree() -> void:
 
 
 func refresh() -> void:
-	key_text = KeyPills.key_name(str(data.get("touche", "interact")), pills != null and bool(pills.get("using_gamepad")))
+	key_text = "" if bare() else KeyPills.key_name(str(data.get("touche", "interact")), pills != null and bool(pills.get("using_gamepad")))
 	text = str(data.get("texte", ""))
 	if data.get("maintenir", false):
 		text += " (maintenir)"
@@ -53,11 +53,18 @@ func refresh() -> void:
 	queue_redraw()
 
 
+## Le verbe est appris : plus de touche dessinée, le verbe seul (ticket #403).
+func bare() -> bool:
+	return bool(data.get("sans_touche", false))
+
+
 func _pad() -> Vector2:
 	return Vector2(8, 5) if main else Vector2(6, 4)
 
 
 func _cap_size() -> Vector2:
+	if bare():
+		return Vector2(0, font_size + 8.0)
 	var font := Fonts.heading()
 	var w := font.get_string_size(key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var h := font_size + 8.0
@@ -73,9 +80,12 @@ func _draw() -> void:
 	var cap := _cap_size()
 	var pad := _pad()
 	var c := Rect2(Vector2(pad.x, pad.y), cap)
+	var base := c.position.y + (cap.y + font_size * 0.72) / 2.0
+	if bare():  # (le verbe seul, centré : la capsule garde ses marges)
+		draw_string(font, Vector2(pad.x * 1.5, base), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, TEXT)
+		return
 	_round(Rect2(c.position + Vector2(0, 2), c.size), 6.0, CAP_EDGE)  # le flanc de la touche
 	_round(c, 6.0, CAP)
-	var base := c.position.y + (cap.y + font_size * 0.72) / 2.0
 	var kw := font.get_string_size(key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	draw_string(font, Vector2(c.position.x + (cap.x - kw) / 2.0, base), key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
 	draw_string(font, Vector2(c.end.x + pad.x, base), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, TEXT)

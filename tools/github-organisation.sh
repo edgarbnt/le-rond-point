@@ -44,6 +44,7 @@ milestone "Q5a · La nouvelle image" "Grosses têtes en pâte à modeler peinte,
 milestone "Q5b · Personnages vivants" "Animation avec élan, visages qui réagissent, occupations, bêtises en chaîne, animaux"
 milestone "Q5c · Clarté et carte" "Carte d'étape et ligne d'objectif, une action à la fois, la parole en ordre, la carte du village"
 milestone "Q5d · Le jeu qui comprend" "L'action voulue et les petites actions, convaincre, une demande à la fois, chacun sa voix, voitures attentives, rien ne scintille"
+milestone "Q5e · Trois touches" "Faire, Poser, Lancer ; lire tout seul ; une étiquette à l'arrêt ; le crescendo qui montre sans interdire"
 milestone "Q6 · Le village" "Plus grand, dense, vivant"
 milestone "Q7 · Menus et builds" "Menus, options, manette, builds Windows/Mac/Linux, réseau"
 milestone "P14 · Systèmes transverses" "Demandes courantes, imprévus, lettres de retour"

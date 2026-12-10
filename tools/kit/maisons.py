@@ -84,7 +84,7 @@ def sash(x, y, z, face, w=0.6, h=1.05, lintel=SILL, lace=True, shutter=None, pla
         box((fw, 0.06, h), P(s * (w / 2 - fw / 2), 0, 0.02), FRAME, 0.008, rz)
     box((w - 2 * fw, 0.06, fw), P(0, h / 2 - fw / 2, 0.02), FRAME, 0.008, rz)
     box((w - 2 * fw, 0.06, fw), P(0, -h / 2 + fw / 2, 0.02), FRAME, 0.008, rz)
-    box((w - 2 * fw, 0.075, 0.055), P(0, 0.02, 0.032), FRAME, 0.008, rz)  # la traverse où les châssis se croisent
+    box((w - 2 * fw, 0.075, 0.055), P(0, 0.02, 0.036), FRAME, 0.008, rz)  # la traverse (son dos à 6 mm de la vitre : #399)
     for half in (-1, 1):  # les petits bois : un montant dans chaque châssis
         box((0.022, 0.045, h / 2 - fw), P(0, half * (h / 4) + 0.01, 0.02), FRAME, 0.004, rz)
     if lace:  # les brise-bise : la dentelle sur le bas, festonnée

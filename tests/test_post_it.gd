@@ -91,7 +91,7 @@ func test_pastilles_de_touche() -> String:
 	var ui: CanvasLayer = UI.new()
 	tree.root.add_child(ui)
 	UI.set_actions([{"id": "prendre", "texte": "Prendre le projet", "touche": "interact", "prio": 65},
-		{"id": "glisser", "texte": "Glisser le projet dans la boîte", "touche": "use", "prio": 90}])
+		{"id": "glisser", "texte": "Glisser le projet dans la boîte", "touche": "interact", "prio": 90}])
 	var pills: KeyPills = ui.key_pills
 	var shown := pills.shown()
 	var main: Array = shown.filter(func(d: Dictionary) -> bool: return d["principale"])

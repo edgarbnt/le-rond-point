@@ -36,6 +36,33 @@ func test_deux_dessus_au_meme_niveau_scintillent() -> String:
 	return "" if names.contains("Herbe") and names.contains("Plancher") else "la paire : %s" % names
 
 
+## Ticket #399 (retour sur 0.4.0 : « le panneau STOP scintille ») : deux plaques d'un même modèle, leurs dos dans le
+## même plan, côté poteau. Le contrôle croyait ces dos tournés vers l'intérieur (vers le milieu du modèle entier).
+func test_les_dos_de_deux_plaques_d_un_meme_modele() -> String:
+	var r := Node3D.new()
+	var mesh := ArrayMesh.new()
+	for piece: Array in [[Vector3(0.5, 0.5, 0.03), Vector3(0, 0, 0), Color.WHITE],  # la plaque blanche
+			[Vector3(0.45, 0.45, 0.034), Vector3(0, 0, -0.002), Color.RED],  # la rouge : 2 mm devant, même dos
+			[Vector3(0.07, 2.0, 0.07), Vector3(0, -0.8, 0.06), Color.GRAY]]:  # le poteau, derrière
+		var box := BoxMesh.new()
+		box.size = piece[0]
+		var st := SurfaceTool.new()
+		st.append_from(box, 0, Transform3D(Basis.IDENTITY, piece[1]))
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = piece[2]
+		st.set_material(mat)
+		st.commit(mesh)
+	var m := MeshInstance3D.new()
+	m.name = "Stop"
+	m.mesh = mesh
+	for i in 3:
+		m.set_surface_override_material(i, mesh.surface_get_material(i))
+	r.add_child(m)
+	var found: Array = DC.coplanar(r)
+	r.free()
+	return "" if found.size() == 1 else "attendu une paire (les deux dos) : %s" % [found]
+
+
 func test_un_ecart_de_couche_suffit() -> String:
 	var r := Node3D.new()
 	_slab(r, "Herbe", P.GROUND_TOP, Color.GREEN)

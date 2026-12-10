@@ -123,7 +123,7 @@ func _draw() -> void:
 		SIZE.x - PAD * 2, 17, 3, INK)
 	if t.has("tract"):  # un tract à lire (ticket #204) : le texte, un croquis, ce qu'on en fait
 		_draw_tract(t["tract"])
-		draw_string(mono, Vector2(PAD, SIZE.y - 14), "[V] ranger la feuille", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(INK, 0.5))
+		draw_string(mono, Vector2(PAD, SIZE.y - 14), "[E] ou marcher : ranger la feuille", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(INK, 0.5))
 		return
 	var y := 150.0
 	var bottom: Array = []
@@ -205,15 +205,15 @@ func _hint() -> String:
 	match game.get("kind", ""):
 		"signature":
 			if not Props.may(multiplayer.get_unique_id(), "maire"):
-				return "Maintenir [T] : une imitation (seul le maire signe)…"
-			return "Maintenir [T] : la plume trace… relâcher au bon moment"
+				return "Maintenir [E] : une imitation (seul le maire signe)…"
+			return "Maintenir [E] : la plume trace… relâcher au bon moment"
 		"tampon":
-			return "[T] : tamponner quand le curseur est sur la case"
+			return "[E] : tamponner quand le curseur est sur la case"
 		"champ":
-			return "◀ ▶ choisir · [T] écrire"
+			return "◀ ▶ choisir · [E] écrire"
 	if Documents.get_type(document.doc_type).get("cases", []).is_empty():
-		return "[V] ranger la feuille"  # rien à remplir (ticket #204)
-	return "[T] avec le stylo ou le tampon : remplir · [V] ranger la feuille"
+		return "[E] ou marcher : ranger la feuille"  # rien à remplir (ticket #204)
+	return "[E] avec le stylo ou le tampon : remplir · marcher : ranger la feuille"
 
 
 ## Le mini-jeu en cours, par-dessus la feuille (ticket #60).
@@ -339,7 +339,7 @@ func _draw_letter(l: Dictionary) -> void:
 			SIZE.x - PAD * 2, 12, -1, INK)
 	draw_string(typer, Vector2(SIZE.x - 200, SIZE.y - 70), "Le service instructeur", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK)
 	_stamp(Rect2(SIZE.x - 190, SIZE.y - 190, 150, 74), str(l.get("tampon", "RETOUR")), 0.22, 24)
-	draw_string(mono, Vector2(PAD, SIZE.y - 14), "[V] ranger la lettre", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(INK, 0.5))
+	draw_string(mono, Vector2(PAD, SIZE.y - 14), "[E] ou marcher : ranger la lettre", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(INK, 0.5))
 
 
 ## Un coup de tampon : ovale à l'encre, le texte du tampon, éventuellement de travers.

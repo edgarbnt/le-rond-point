@@ -1,5 +1,8 @@
 # Système · Les interactions
 
+> **Remplacé en partie par [`19-trois-touches.md`](19-trois-touches.md)** (Q5e, 10/12/2026) : trois touches
+> (Faire, Poser, Lancer), plus de liste en bas à droite, une étiquette seulement à l'arrêt.
+
 > Chantier Q2. Référence : GTA VI. Remplace l'étiquette d'action unique (`ui/action_label.gd`) et la logique de
 > priorités dispersée dans `player/hands.gd`.
 

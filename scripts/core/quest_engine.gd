@@ -89,6 +89,29 @@ static func current() -> QuestEngine:
 	return tree.get_first_node_in_group("quetes") as QuestEngine if tree != null else null
 
 
+## L'habitant `npc_index` attend-il la feuille `doc` ? (Chez tous : « Faire » la lui donne au lieu de lui parler,
+## docs/systemes/19-trois-touches.md, ticket #402.) Oui si l'étape en cours ou une quête secondaire la lui destine, ou
+## si c'est un conseiller qu'elle peut convaincre (le projet, ou le document de sa lubie).
+func wants(doc: Prop, npc_index: int) -> bool:
+	var village := get_tree().get_first_node_in_group("village") as Village
+	if doc == null or not doc.is_document() or village == null or npc_index < 0 or npc_index >= village.all_npcs.size():
+		return false
+	var role := village.role_of(npc_index)
+	var roles: Array[String] = [role if role != "" else "habitant"]
+	if village.all_npcs[npc_index].has_meta("habitant"):
+		roles.append("habitant")
+	for r in roles:
+		if not _objective_for(doc, r).is_empty():
+			return true
+		for q: Node in get_tree().get_nodes_in_group("quetes_secondaires"):
+			if not (q as QuestEngine)._objective_for(doc, r).is_empty():
+				return true
+	var council := Council.current()
+	var m := council.member_for(role) if council != null and role != "" else {}
+	return not m.is_empty() and (doc.doc_type == "projet_rond_point" \
+		or str((m.get("convaincre", {}) as Dictionary).get("document", "")) == doc.doc_type)
+
+
 ## (hôte) Ce PNJ a-t-il déjà reçu le document de cet objectif ?
 func was_given(objective_id: String, npc_index: int) -> bool:
 	return _convinced.has("%s:%d" % [objective_id, npc_index])

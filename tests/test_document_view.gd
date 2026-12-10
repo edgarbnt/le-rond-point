@@ -67,7 +67,7 @@ func test_la_feuille_se_range_quand_on_bouge() -> String:
 	hands.toggle_document(props)
 	var msg := ""
 	if Interface.shown_document() == null:
-		msg = "la touche « examiner » doit ouvrir le document du dessus de la pile"
+		msg = "« Faire » sans rien devant doit ouvrir le document du dessus de la pile"
 	else:
 		me.forced_input = Vector2(0, 1)  # on se met à marcher
 		for i in 20:
@@ -81,10 +81,13 @@ func test_la_feuille_se_range_quand_on_bouge() -> String:
 	return msg
 
 
-func test_la_touche_examiner_existe() -> String:
+## Lire est « Faire » sans rien devant (ticket #402) : V n'existe plus, Faire a une touche et un bouton de manette.
+func test_lire_c_est_faire() -> String:
 	var key := false
 	var pad := false
-	for ev in InputMap.action_get_events("examine"):
+	for ev in InputMap.action_get_events("interact"):
 		key = key or ev is InputEventKey
 		pad = pad or ev is InputEventJoypadButton
-	return "" if key and pad else "« examiner » doit avoir une touche du clavier et un bouton de manette"
+	if InputMap.has_action("examine"):
+		return "la touche « examiner » (V) ne doit plus exister"
+	return "" if key and pad else "« Faire » doit avoir une touche du clavier et un bouton de manette"

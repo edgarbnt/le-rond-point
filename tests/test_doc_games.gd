@@ -80,9 +80,9 @@ func test_remplir_un_champ_avec_les_vraies_touches() -> String:
 	props.pick(1, "stylo", false)
 	var hands: Hands = me.get_node("Mains")
 	hands.toggle_document(props)
-	_press("use")
+	_press("interact")
 	await tree.process_frame
-	_press("use", false)
+	_press("interact", false)
 	var msg := ""
 	if not hands.in_game() or hands.game.get("kind", "") != "champ":
 		msg = "avec le stylo sur le plan de financement, le premier champ à remplir commence"
@@ -90,9 +90,9 @@ func test_remplir_un_champ_avec_les_vraies_touches() -> String:
 		_press("move_right")  # deuxième proposition
 		await tree.process_frame
 		_press("move_right", false)
-		_press("use")
+		_press("interact")
 		await tree.process_frame
-		_press("use", false)
+		_press("interact", false)
 		var box: Dictionary = (props.find("plan") as Prop).boxes["part_etat"]
 		if hands.in_game() or box.get("etat", "") != "ok" or box.get("valeur", "") != "50 %":
 			msg = "le champ doit être rempli avec la proposition choisie (%s)" % box

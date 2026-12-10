@@ -17,10 +17,10 @@ extends Control
 
 const CARRY_IDS: Array[String] = ["poser", "viser", "tamponner", "lire"]  ## les actions sur ce qu'on porte
 ## Ce que disent les actions apprises au dos de l'ordre de mission, « Ce que je sais faire » (ticket #364) : id -> [verbe, touche]
-const CARRY_VERBS := {"lire": ["Lire la feuille", "examine"], "poser": ["Poser", "drop"],
-	"viser": ["Lancer (maintenir, molette : la force)", "throw"], "tamponner": ["Tamponner", "use"]}
+const CARRY_VERBS := {"lire": ["Lire la feuille (rien devant)", "interact"], "poser": ["Poser", "drop"],
+	"viser": ["Lancer (maintenir, molette : la force)", "throw"], "tamponner": ["Tamponner", "interact"]}
 const DOCUMENT_IDS: Array[String] = ["remplir", "ranger", "signer", "abattre", "choisir"]  ## la feuille ouverte
-const TUTO_TIMES := 2  ## les pastilles de ce qu'on porte : les deux premières fois seulement
+const TUTO_TIMES := 3  ## la touche d'un verbe : les trois premières fois seulement (ticket #403)
 const MAX_PER_TARGET := 2  ## deux pastilles au plus par cible (ticket #364, docs/systemes/17-clarte.md)
 const LEARNED := "appris"  ## section des réglages où l'on retient ce que le joueur sait déjà faire
 const SCREEN := "ecran"  ## ancre des actions de la feuille ouverte (sous la feuille, en bas de l'écran)
@@ -56,16 +56,31 @@ func _init() -> void:
 
 ## Une action sur ce qu'on porte vient de servir (le tuto des pastilles compte).
 static func note_use(action_id: String) -> void:
-	if not CARRY_IDS.has(action_id):
-		return
+	var verb := Interactions.verb_of(action_id)
 	_load_uses()
-	uses[action_id] = int(uses.get(action_id, 0)) + 1
+	uses[verb] = int(uses.get(verb, 0)) + 1
 	if Controls._automated():
 		return  # tests et captures : rien n'est retenu d'une partie à l'autre
 	var cfg := ConfigFile.new()
 	cfg.load(Controls.SETTINGS)
-	cfg.set_value(LEARNED, action_id, int(uses[action_id]))
+	cfg.set_value(LEARNED, verb, int(uses[verb]))
 	cfg.save(Controls.SETTINGS)
+
+
+## Ce verbe a-t-il servi assez de fois pour qu'on n'en montre plus la touche (ticket #403) ?
+static func learned(verb: String) -> bool:
+	_load_uses()
+	return int(uses.get(verb, 0)) >= TUTO_TIMES
+
+
+## Les verbes appris.
+static func learned_verbs() -> Array:
+	_load_uses()
+	var out := []
+	for k: String in uses:
+		if int(uses[k]) >= TUTO_TIMES:
+			out.append(k)
+	return out
 
 
 ## Ce que le joueur a appris lors des parties précédentes (ticket #364) : lu une fois, au premier besoin.
@@ -92,9 +107,9 @@ static func known(gamepad := false) -> Array:
 	return out
 
 
-## Cette action a-t-elle sa pastille dans le monde ? Seule l'action voulue (Interactions.intent, ticket #382) et celles
-## de la feuille ouverte ; les autres sont dans la liste en bas à droite (ActionList), toujours : la liste est l'aide
-## permanente (avant, les gestes appris disparaissaient : ticket #364). Une ligne sans « voulue » (captures) : oui.
+## Cette action a-t-elle sa pastille dans le monde ? Seule celle que les mains marquent « voulue » (l'étiquette à
+## l'arrêt, Poser et Lancer pendant l'apprentissage : ticket #403) et celles de la feuille ouverte. Il n'y a plus de
+## liste en bas à droite. Une ligne sans « voulue » (captures) : oui.
 static func wanted(r: Dictionary) -> bool:
 	return bool(r.get("voulue", true)) or DOCUMENT_IDS.has(str(r.get("id", "")))
 
@@ -169,15 +184,15 @@ func _sync() -> void:
 
 
 static func _key_of(r: Dictionary, stack: Variant, main: bool) -> String:
-	return "%s|%s|%s|%s|%s|%s|%s" % [str(stack), r.get("id", ""), r.get("touche", ""), r.get("texte", ""),
-		r.get("actif", true), r.get("raison", ""), main]
+	return "%s|%s|%s|%s|%s|%s|%s|%s" % [str(stack), r.get("id", ""), r.get("touche", ""), r.get("texte", ""),
+		r.get("actif", true), r.get("raison", ""), main, r.get("sans_touche", false)]
 
 
 func _process(delta: float) -> void:
 	if not _pills.is_empty():
 		for p: KeyPill in _pills.values():
 			if not wanted(p.data):
-				_sync()  # une action portée vient de servir sa deuxième fois : sa pastille part
+				_sync()  # (une ligne qui n'est plus voulue : sa pastille part)
 				break
 		_layout(delta)
 

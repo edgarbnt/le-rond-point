@@ -512,9 +512,12 @@ static func coplanar(root: Node3D) -> Array:
 		if m.mesh == null or not _visible_in(m, root) or m.has_meta("decor_ignore") or _in_person(m, root):
 			continue
 		var t := _relative(m, root)
-		var middle := t * m.mesh.get_aabb().get_center()
 		for s in m.mesh.get_surface_count():
-			for f: Dictionary in _flat_faces(m.mesh, s, t):
+			var faces := _flat_faces(m.mesh, s, t)
+			# « vers l'intérieur » : par rapport au milieu de sa propre pièce (sa surface, une matière), pas du modèle
+			# entier ; le dos de la plaque d'un STOP regarde le poteau et passait pour caché (ticket #399)
+			var middle := _middle_of(faces) if not faces.is_empty() else t * m.mesh.get_aabb().get_center()
+			for f: Dictionary in faces:
 				if (f["n"] as Vector3).dot((f["boite"] as AABB).get_center() - middle) < -0.001:
 					continue  # (une face tournée vers l'intérieur de sa pièce : le dessous d'un banc, caché sur le sol)
 				if (f["n"] as Vector3).y < -0.5 and (f["boite"] as AABB).end.y < 0.08:
@@ -552,6 +555,14 @@ static func coplanar(root: Node3D) -> Array:
 					seen[pair] = out.size()
 					out.append({"a": a["nom"], "b": b["nom"], "aire": shared, "hauteur": float(a["d"]) if absf((a["n"] as Vector3).y) > 0.99 else (a["boite"] as AABB).get_center().y, "n": a["n"]})
 	return out
+
+
+## Le milieu de la boîte qui englobe ces faces.
+static func _middle_of(faces: Array) -> Vector3:
+	var box: AABB = faces[0]["boite"]
+	for f: Dictionary in faces:
+		box = box.merge(f["boite"])
+	return box.get_center()
 
 
 ## Les faces planes d'une surface de maillage, transformées : [{n, d, tris (PackedVector3Array, par trois), boite}].

@@ -232,3 +232,17 @@ comprend** passe avant Q6 (`systemes/18-le-jeu-qui-comprend.md`).
 | Les demandes des habitants | **Une régulation** : les demandes arrivent au fur et à mesure qu'on en réussit, pas toutes à la fois. |
 | Les dialogues | Plus riches ; chaque habitant a sa façon de parler, deux habitants ne disent pas la même chose. |
 | Les voitures | Elles évitent les personnages au lieu de les traverser. |
+
+## 18. Décisions de l'auteur après le build de Q5d (10/12/2026)
+
+Après avoir joué le build 0.4.0 : « pour le nombre d'interactions c'est un peu mieux, mais c'est toujours pas ça ; il
+faudrait pas que toutes les interactions soient possibles au début, peut-être pour y aller crescendo ». Sur
+proposition (ce que font *Untitled Goose Game*, *Overcooked*, *Breath of the Wild*, *Red Dead Redemption 2*),
+l'auteur valide (« ok on tente ça ») le chantier **Q5e · Trois touches** (`systemes/19-trois-touches.md`), avant Q6.
+
+| Question | Décision |
+|---|---|
+| Les touches d'action | **Trois** : Faire (E : la chose sensée avec ce qui est devant, selon ce qu'on tient), Poser, Lancer (maintenir). Lire devient automatique. |
+| Les actions à l'écran | Rien en marchant ; **une étiquette au plus**, au-dessus de ce qui est juste devant, quand on s'arrête. La liste en bas à droite disparaît. Remplace la décision du 09/12 (« petites actions toujours affichées »). |
+| Le crescendo | Chaque verbe arrive avec un petit moment porté par un personnage ; sa touche s'affiche ses trois premières fois. **Rien n'est verrouillé** : le jeu montre sans interdire (on peut lancer dès la première seconde). |
+
