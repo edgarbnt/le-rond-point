@@ -45,9 +45,9 @@ func build() -> void:
 	var gap := HouseStyle.GAP
 	# construit par accroche (ticket #167) : le plancher affleure le sol, les murs forment un objet soudé, chaque
 	# pièce est posée contre la face extérieure des murs ou sur le dessus de son support (contrôle : DecorCheck)
-	var floor_m := village.box(Vector3(size.x, 0.06, size.y), Vector3(0, -0.028, 0), Palette.FLOOR_WOOD, false, inside)
+	var floor_m := village.box(Vector3(size.x, 0.06, size.y), Vector3(0, Proportions.FLOOR_TOP - 0.03, 0), Palette.FLOOR_WOOD, false, inside)
 	floor_m.name = "Plancher"
-	DecorCheck.embed(floor_m, "Maconnerie", 0.07)
+	DecorCheck.floor_of(DecorCheck.embed(floor_m, "Maconnerie", 0.07))
 	var masonry := Node3D.new()
 	masonry.name = "Maconnerie"
 	walls.add_child(masonry)

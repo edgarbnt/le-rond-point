@@ -78,13 +78,13 @@ def sash(x, y, z, face, w=0.6, h=1.05, lintel=SILL, lace=True, shutter=None, pla
         box((0.08, 0.1, h + 0.04), P(s * (w / 2 + 0.04), 0.02, 0.04), lintel, 0.015, rz)
     box((w + 0.26, 0.12, 0.12), P(0, h / 2 + 0.08, 0.05), lintel, 0.02, rz)
     box((w + 0.22, 0.17, 0.07), P(0, -h / 2 - 0.035, 0.075), SILL, 0.02, rz)
-    box((w, 0.03, h), P(0, 0, 0.005), GLASS, 0.0, rz)
+    box((w - 0.012, 0.03, h - 0.012), P(0, 0, 0.0075), GLASS, 0.0, rz)  # (bords cachés dans le bois, pas contre lui : #387)
     fw = 0.05
     for s in (-1, 1):
         box((fw, 0.06, h), P(s * (w / 2 - fw / 2), 0, 0.02), FRAME, 0.008, rz)
     box((w - 2 * fw, 0.06, fw), P(0, h / 2 - fw / 2, 0.02), FRAME, 0.008, rz)
     box((w - 2 * fw, 0.06, fw), P(0, -h / 2 + fw / 2, 0.02), FRAME, 0.008, rz)
-    box((w - 2 * fw, 0.075, 0.055), P(0, 0.02, 0.028), FRAME, 0.008, rz)  # la traverse où les châssis se croisent
+    box((w - 2 * fw, 0.075, 0.055), P(0, 0.02, 0.032), FRAME, 0.008, rz)  # la traverse où les châssis se croisent
     for half in (-1, 1):  # les petits bois : un montant dans chaque châssis
         box((0.022, 0.045, h / 2 - fw), P(0, half * (h / 4) + 0.01, 0.02), FRAME, 0.004, rz)
     if lace:  # les brise-bise : la dentelle sur le bas, festonnée
@@ -159,7 +159,7 @@ def gutter(W, front):
     cyl(0.04, abs(yy - wall_y) + 0.12, (px, (yy + wall_y) / 2, zz - 0.15), ZINC, 12, rot=(math.pi / 2 - s * 0.55, 0, 0), bevel=0)
     cyl(0.04, zz - 0.32, (px, wall_y, (zz - 0.32) / 2 + 0.06), ZINC, 12, bevel=0)
     for k in range(4):  # les colliers
-        box((0.1, 0.05, 0.03), (px, wall_y - s * 0.02, 0.7 + k * 0.85), IRON, 0.005)
+        box((0.1, 0.05, 0.03), (px, wall_y - s * 0.023, 0.7 + k * 0.85), IRON, 0.005)
     box((0.1, 0.22, 0.05), (px, wall_y + s * 0.08, 0.07), ZINC, 0.01, rot=(-s * 0.3, 0, 0))  # le dauphin
 
 

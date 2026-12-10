@@ -368,7 +368,8 @@ func _build_ground() -> void:
 func _build_roads() -> void:
 	var road_len := 2.0 * GROUND_RADIUS
 	for r: MeshInstance3D in [box(Vector3(road_len, 0.05, ROAD_W), Vector3(0, 0.025, ROAD_Z), Palette.ROAD),
-			box(Vector3(ROAD_W, 0.05, road_len), Vector3(ROAD_X, 0.026, 0), Palette.ROAD)]:
+			box(Vector3(ROAD_W, 0.05, road_len), Vector3(ROAD_X, Proportions.ROAD_CROSS_TOP - 0.025, 0), Palette.ROAD)]:
+		# (au croisement, la route nord-sud passe 4 mm sous la RD 12 : deux enrobés au même niveau scintillaient, #387)
 		r.material_override = Matters.material("enrobe", Countryside.ASPHALT, true)  # l'enrobé, comme dans les champs (#318)
 	prop_floor(Vector3(road_len, 0.05, ROAD_W), Vector3(0, 0.025, ROAD_Z))
 	prop_floor(Vector3(ROAD_W, 0.05, road_len), Vector3(ROAD_X, 0.025, 0))
@@ -399,11 +400,12 @@ func _build_mairie() -> void:
 	var x1 := MAIRIE_MAX.x
 	var z0 := MAIRIE_MIN.z
 	var z1 := MAIRIE_MAX.z
-	# le plancher affleure le sol (son dessus à 2 mm) : les meubles et les personnages sont posés dessus (ticket #167)
-	var floor_m := box(Vector3(7, 0.06, 5), Vector3(0, -0.028, -6.5), Palette.FLOOR_WOOD)
+	# le plancher affleure le sol (son dessus à Proportions.FLOOR_TOP : 6 mm, assez pour ne pas scintiller avec l'herbe,
+	# ticket #387) : les meubles et les personnages sont posés dessus (ticket #167)
+	var floor_m := box(Vector3(7, 0.06, 5), Vector3(0, Proportions.FLOOR_TOP - 0.03, -6.5), Palette.FLOOR_WOOD)
 	floor_m.name = "Plancher"
-	DecorCheck.embed(floor_m, "Murs", 0.07)
-	prop_floor(Vector3(7, 0.06, 5), Vector3(0, -0.028, -6.5))
+	DecorCheck.floor_of(DecorCheck.embed(floor_m, "Murs", 0.07))
+	prop_floor(Vector3(7, 0.06, 5), Vector3(0, Proportions.FLOOR_TOP - 0.03, -6.5))
 	DecorCheck.weld(cutaway)  # les murs de la mairie : un seul objet (ils se rejoignent aux angles)
 	_wall(x0, z1, -Proportions.DOUBLE_DOOR_WIDTH / 2.0, z1)  # la porte à deux battants
 	_wall(Proportions.DOUBLE_DOOR_WIDTH / 2.0, z1, x1, z1)

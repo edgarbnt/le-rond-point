@@ -211,6 +211,15 @@ chacun sa propre horloge. Tests : `tests/test_voitures_attentives.gd`.
 - Les marquages au sol (pointillés, passage piéton, pavés de la place, plancher) ont chacun leur hauteur, déclarée
   dans `Proportions` (une échelle : route 0,05, marquage +6 mm, pavés…).
 
+> **Fait (ticket #387).** `DecorCheck.coplanar` compare les faces planes de toutes les mailles visibles (le kit
+> compris) : même plan à 2 mm près, même côté (la normale des sommets), matières différentes, recouvrement d'au moins
+> 4 cm². Il ignore les faces tournées vers l'intérieur de leur objet et les dessous posés au sol. Au départ : 85 paires
+> (l'herbe sous les planchers, le croisement des deux routes, la terre de la jardinière, les chaînages de la mairie,
+> les bandes du panneau du projet, les affiches superposées, les bords des vitres contre leur bois…) ; aujourd'hui
+> aucune. L'échelle des hauteurs au sol est dans `Proportions` (herbe 0, plancher 6 mm, pavés 4 cm, route du
+> carrefour 4,6 cm, RD 12 5 cm, marquages 5,75 cm, au moins 4 mm entre deux couches). Un plancher est déclaré
+> `DecorCheck.floor_of` : un meuble posé au niveau de l'herbe peut s'y enfoncer de ces 6 mm.
+
 ## Tests d'expérience
 
 - Devant un habitant qui n'a pas le projet, feuille en main : une seule pastille « Donner le projet », la liste en bas

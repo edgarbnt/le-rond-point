@@ -3,6 +3,18 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 10/12/2026 · Rien ne scintille (ticket #387)
+
+- **Un contrôle des surfaces confondues** : `DecorCheck.coplanar` trouve deux surfaces visibles dans le même plan
+  (à 2 mm), du même côté, de matières différentes, qui se recouvrent. Le test `test_rien_ne_scintille` le vérifie sur
+  des cas faits à la main, puis sur le village entier, mailles du kit comprises.
+- **85 paires → 0** : planchers à 6 mm au-dessus de l'herbe (`Proportions.FLOOR_TOP`), route nord-sud 4 mm sous la
+  RD 12 au croisement ; dans le kit, terre de la jardinière, chaînages de la mairie, bande du panneau du projet,
+  affiches du panneau d'affichage décalées, vitres un peu plus petites que leur bois, rosace de l'église.
+- **Une échelle des hauteurs au sol** dans `Proportions` (au moins 4 mm entre deux couches) ; un plancher se déclare
+  `DecorCheck.floor_of` (les meubles posés au niveau de l'herbe s'y enfoncent de 6 mm sans erreur).
+- Version 0.4.0 : le build de fin de Q5d.
+
 ## 10/12/2026 · Les voitures font attention (ticket #386)
 
 - **Une voiture ne passe plus à travers quelqu'un** : chaque voie (la file, la déviation, l'anneau, le tracteur du
