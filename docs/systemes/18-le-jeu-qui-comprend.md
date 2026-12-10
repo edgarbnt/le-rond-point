@@ -137,6 +137,17 @@ souci ») et la fiche de la carte (« Son souci ») le disent tant que l'habitan
 - Les données de conversation gardent leur `quete` ; le moteur choisit la réplique d'attente commune
   (`attente_demande`, une par caractère).
 
+**Fait (ticket #384).** `SideQuests.offer(quête, habitant)` remplace `discover` pour tout ce qui se découvre en jeu
+(en parlant, en conversation, par l'amitié ou un événement). Une demande est une quête découverte par un habitant
+(« parler », « relation ») ou en conversation ; `"demande": false` dans la quête l'exclut (la fête, la cloche), et les
+moments n'en sont jamais. Places : une par joueur (`slots`). `waiting` et `givers` sont synchronisés et enregistrés
+(« en_attente », « confiees_par »). La réplique d'attente est propre à chaque habitant (`attente_dit` dans
+`data/habitants.json`, « {occupe} » : le nom de qui nous a confié la demande en cours), plutôt qu'une par caractère :
+c'est sa voix (section 5). Quand on revient le voir avec une place libre, il la confie (« Vous avez un moment,
+maintenant ? ») et la carte de la quête s'annonce. Le carnet et la fiche de la carte : « a quelque chose à vous
+demander ». Pas encore de point sur la carte : la fiche suffit, à revoir au retour de l'auteur. Tests :
+`tests/test_une_demande.gd`.
+
 ## 5. Chacun sa voix
 
 ### Ce que voit le joueur

@@ -3,6 +3,7 @@
   "id": "fete_du_village",
   "titre": "La fête du village",
   "secondaire": true,
+  "demande": false,
   "decouverte": {
     "type": "ou",
     "conditions": [

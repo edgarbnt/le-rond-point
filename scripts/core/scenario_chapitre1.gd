@@ -287,10 +287,22 @@ func _rpc_give_project() -> void:
 		if npc == null or stack.is_empty():
 			Log.warn("scenario", "Le client n'a plus de projet à remettre (%s)" % role)
 			return
-		me.global_position = npc.global_position + npc.global_basis.z * 1.0
-		await get_tree().create_timer(0.5).timeout  # l'hôte voit le joueur arriver
-		quests.request_give(stack.back().prop_id, village.all_npcs.find(npc))
-		await get_tree().create_timer(0.5).timeout
+		var before := stack.size()
+		for attempt in 4:  # (l'hôte refuse si, chez lui, le joueur n'est pas encore près de l'habitant, ou s'il a bougé :
+			# on revient près de lui et on recommence, comme un joueur ; CI du 10/12, la remise à Monique perdue)
+			me.global_position = npc.global_position + npc.global_basis.z * 1.0
+			await get_tree().create_timer(0.5).timeout  # l'hôte voit le joueur arriver
+			var pile: Array[Prop] = objects.carried_by(me.peer_id)["pile"]
+			if pile.size() < before:
+				break
+			quests.request_give(pile.back().prop_id, village.all_npcs.find(npc))
+			for w in 20:  # la remise revient par le réseau : la pile diminue
+				await get_tree().create_timer(0.1).timeout
+				if (objects.carried_by(me.peer_id)["pile"] as Array).size() < before:
+					break
+			if (objects.carried_by(me.peer_id)["pile"] as Array).size() < before:
+				break
+			Log.info("scenario", "Remise à %s pas encore vue par l'hôte : le client recommence" % role)
 	Log.info("scenario", "Le client a remis le projet à Nadia et à Monique")
 
 

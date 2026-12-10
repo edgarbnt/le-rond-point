@@ -3,6 +3,18 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 10/12/2026 · Une demande à la fois (ticket #384)
+
+- **Une demande ouverte par joueur** : quand toutes les places sont prises, l'habitant qui voudrait nous confier
+  quelque chose le dit sans le confier (« Mais un dossier à la fois : finissez d'abord avec Gérard. C'est la procédure. »,
+  une réplique propre à chacun) ; sa demande attend dans une file (synchronisée et enregistrée). Une demande rendue libère la place :
+  la prochaine fois qu'on lui parle, il la confie (« Vous avez un moment, maintenant ? »).
+- Le carnet et la fiche de la carte notent qui « a quelque chose à vous demander ». La fête du village et les moments
+  ne sont pas des demandes (`"demande": false`).
+- Correction groupée : la pile renversée par une chaise lancée quittait parfois son bureau, parfois non (hasard dans
+  le sens du lancer) ; le hasard ne joue plus que de côté (test instable de `test_betises` en CI).
+- 613 tests, 0 échec ; essai du chapitre OK.
+
 ## 09/12/2026 · Convaincre, pour de vrai (ticket #383)
 
 - **Chaque habitant qui hésite dit son souci** (fiche de la carte, carnet, conversation « Le projet ») et un argument y

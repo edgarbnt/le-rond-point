@@ -121,7 +121,11 @@ func refresh() -> void:
 
 ## Les habitants que ce joueur a rencontrés (ils ont une relation avec lui) : [{nom, metier, humeur, projet, souci}] ;
 ## « souci » : ce qui le ferait changer d'avis, tant qu'il n'est pas pour (ticket #383) ;
+## « demande » : il a un service à nous demander, qu'il garde pour quand on aura fini le nôtre (ticket #384) ;
 ## « projet » : leur avis sur le rond-point pendant la quête (« pour », « hesite », « contre » ; "" sinon, ticket #172).
+const WAITING_NOTE := "» a quelque chose à vous demander"
+
+
 static func known_residents(peer: int) -> Array:
 	var rel := Relations.current()
 	if rel == null:
@@ -129,12 +133,14 @@ static func known_residents(peer: int) -> Array:
 	var roster := Roster.current()
 	var place := int(roster.member(peer).get("place", peer)) if roster != null else peer
 	var out := []
+	var side := SideQuests.current()  # « a quelque chose à vous demander » (ticket #384)
 	for h: Dictionary in Residents.all():
 		if rel.table.has("%s:%d" % [h["id"], place]):
 			var r := rel.get_relation(str(h["id"]), place)
 			var stance := rel.stance(str(h["id"])) if Relations.project_in_progress() else ""
 			out.append({"nom": h["nom"], "metier": h.get("metier", ""), "humeur": Relations.mood(r["sympathie"]),
-				"projet": stance, "souci": str(h.get("souci", "")) if stance != "" and stance != "pour" else ""})
+				"projet": stance, "souci": str(h.get("souci", "")) if stance != "" and stance != "pour" else "",
+				"demande": side != null and side.waiting_for(str(h["id"])) != ""})
 	return out
 
 
@@ -248,6 +254,8 @@ func _draw_residents(at: Vector2) -> void:
 		y += _text(Fonts.hand(), Vector2(at.x + 10, y), line, PAGE.x - 54, 17, color)
 		if str(r.get("souci", "")) != "":  # ce qui le ferait changer d'avis (ticket #383)
 			y += _text(Fonts.hand(), Vector2(at.x + 10, y), "» " + str(r["souci"]), PAGE.x - 54, 16, INK)
+		if r.get("demande", false):  # un service qui attend qu'on ait fini le nôtre (ticket #384)
+			y += _text(Fonts.hand(), Vector2(at.x + 10, y), WAITING_NOTE, PAGE.x - 54, 16, MUTED)
 		y += 6.0
 
 

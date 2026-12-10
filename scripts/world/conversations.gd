@@ -377,9 +377,18 @@ func talk(peer: int, npc_index: int) -> String:
 	Dialogue.interrupt(npc)  # il arrête de saluer pour vous parler
 	if Attention.current() != null and resident != "":
 		Attention.current().talked(resident, peer)  # il nous laissera tranquilles un moment après (ticket #276)
-	if SideQuests.current() != null:  # ses ennuis (quêtes « parler ») se découvrent quand on lui parle (ticket #269)
-		SideQuests.current().notify_talk(resident)
 	var opened := false
+	var side := SideQuests.current()
+	if side != null:  # ses ennuis (quêtes « parler ») se découvrent quand on lui parle (ticket #269)
+		var confided := side.notify_talk(resident)
+		if confided != "":  # la demande qu'il gardait pour plus tard : il la confie maintenant (ticket #384)
+			Dialogue.say(npc, CONFIDE_LINE, header_of(npc),
+				Dialogue.CONVERSATION, floor_of(npc_index))
+			opened = true
+		elif resident != "" and side.waiting_for(resident) != "":  # il en parle, mais ne la confie pas encore
+			Dialogue.say(npc, waiting_line(resident, side.busy_with()), header_of(npc), Dialogue.CONVERSATION,
+				floor_of(npc_index))
+			opened = true
 	# un souvenir de notre relation, ou une rumeur : il nous le dit d'abord (avant le ticket #365, en passant près de lui)
 	var memory := rel.greeting_text(resident, peer) if rel != null and resident != "" else ""
 	if memory != "":
@@ -522,8 +531,14 @@ func choose(peer: int, topic_id: String, choice: int) -> bool:
 	if player != null:  # notre réplique, puis la sienne quand la nôtre est écrite et lue (SpeechFloor, ticket #365)
 		Dialogue.say(player, _fill(str(c["texte"]), resident), player_header(peer), Dialogue.CONVERSATION,
 			floor_of(int(p["pnj"])))
+	var side := SideQuests.current()  # une demande quand on en a déjà une : il la garde pour plus tard (ticket #384)
+	var deferred := c.has("quete") and side != null and not side.discovered.has(str(c["quete"])) \
+		and side.defs.has(str(c["quete"])) and SideQuests.is_request(side.defs[str(c["quete"])]) \
+		and not side.can_confide(resident)
 	apply(c, resident, place)
 	var reply: Variant = c.get("reponse", "")
+	if deferred:
+		reply = waiting_line(resident, side.busy_with())
 	if c.has("argument") and resident != "":  # un argument : le bon convainc, un mauvais ne fâche pas (ticket #383)
 		var h := Residents.by_id(resident)
 		if str(h.get("argument", "")) != "" and str(h["argument"]) == str(c["argument"]):
@@ -568,8 +583,8 @@ func apply(c: Dictionary, resident: String, place: int) -> void:
 	if c.has("tient"):  # une promesse (ou plusieurs) tenue par cette réponse
 		for id: Variant in (c["tient"] if c["tient"] is Array else [c["tient"]]):
 			_settle(str(id), place, true)
-	if c.has("quete") and SideQuests.current() != null:
-		SideQuests.current().discover(str(c["quete"]))
+	if c.has("quete") and SideQuests.current() != null:  # (une place libre, sinon elle attend : ticket #384)
+		SideQuests.current().offer(str(c["quete"]), resident)
 	if c.has("evenement") and QuestEngine.current() != null:  # une réponse qui fait avancer une quête (ticket #205)
 		QuestEngine.current().notify(str(c["evenement"]))
 
@@ -606,6 +621,20 @@ func _process(delta: float) -> void:
 
 
 # ---------------------------------------------------------------- outils
+
+## Ce que dit un habitant qui a un service à demander quand on en a déjà un en cours (ticket #384) : sa réplique
+## (« attente_dit » dans data/habitants.json), « {occupe} » : avec qui l'on est occupé.
+static func waiting_line(resident: String, busy: String) -> String:
+	var line := str(Residents.by_id(resident).get("attente_dit", WAITING_DEFAULT))
+	return line.replace("{occupe}", busy if busy != "" else "vos affaires")
+
+
+const WAITING_DEFAULT := "J'aurais bien un service à vous demander… mais vous avez déjà fort à faire avec {occupe}. Revenez me voir !"
+
+
+## Ce qu'il dit quand il confie enfin la demande qu'il gardait (ticket #384) ; la carte de la quête en dit le titre.
+const CONFIDE_LINE := "Vous avez un moment, maintenant ? Alors j'ai un service à vous demander, justement."
+
 
 ## Peut-on parler à ce PNJ ? Les habitants nommés et les passants ; pas les figurants à rôle (le maire sortant…).
 static func can_talk(npc: Node3D) -> bool:
