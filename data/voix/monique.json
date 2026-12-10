@@ -1,0 +1,126 @@
+{
+ "_description": "La voix de cet habitant (ticket #385, docs/systemes/18-le-jeu-qui-comprend.md §5) : ses répliques à lui à la place des répliques communes de data/dialogues.json (repliques : même identifiant), ses variantes des sujets communs de data/conversations/commun.json (sujets : « dit » au choix, « reponses » dans l'ordre des choix) et ses bavardages.",
+ "repliques": {
+  "salut_ami": [
+   "Oh, c'est vous ! Venez, je vous montre mes plans de fontaine.",
+   "Bonjour, mon chou ! Pompon vous salue aussi. Il est sur le toit.",
+   "Ah, ma personne préférée de la mairie ! Après moi."
+  ],
+  "salut_neutre": [
+   "Bonjour. Vous venez pour le comité des fêtes ?",
+   "Bonjour… Vous avez une tête à aimer les fontaines, vous.",
+   "Oui ? Faites vite, j'ai des guirlandes sur le feu."
+  ],
+  "salut_fache": [
+   "Hmpf. Je boude. Ça se voit, non ?",
+   "Vous avez ri de ma fontaine. Je ne l'oublie pas.",
+   "Je ne parle pas aux gens qui n'aiment pas les fêtes."
+  ],
+  "avis_projet_pour": [
+   "Je suis pour ! Avec une fontaine au milieu, ce sera divin.",
+   "Pour, pour, pour ! On fera la fête de l'inauguration. J'ai déjà les lampions.",
+   "Un rond-point ! Enfin quelque chose de rond dans ce village carré."
+  ],
+  "avis_projet_hesite": [
+   "Un rond-point… et au milieu ? Du gazon ? Je réserve mon avis.",
+   "Ça dépend. Vous mettez une fontaine ? Non ? Alors ça dépend.",
+   "J'hésite. Pompon aussi. Il hésite toujours, Pompon."
+  ],
+  "avis_projet_contre": [
+   "Sans fontaine, c'est non. C'est ma position, et c'est une belle position.",
+   "Contre. Un rond-point tout nu, c'est d'une tristesse…",
+   "Non. Vous allez m'abîmer la place des fêtes avec vos bordures."
+  ],
+  "reaction_projet_pour": [
+   "Magnifique ! Il manque juste… une fontaine. Je la dessine dans la marge.",
+   "Oh, je l'accroche dans la salle des fêtes. Entre les guirlandes."
+  ],
+  "reaction_projet_hesite": [
+   "C'est joli. C'est vide au milieu, mais c'est joli.",
+   "Je le lirai ce soir, avec Pompon. Il a l'œil."
+  ],
+  "reaction_projet_contre": [
+   "Pas de fontaine ? Même pas en note de bas de page ?",
+   "Je le prends. Pour envelopper les décorations de Noël."
+  ],
+  "don_projet": [
+   "Tenez, {montant} ! La caisse du comité des fêtes. Ne dites rien au trésorier. C'est moi.",
+   "{montant}, et en échange, vous pensez à la fontaine. Juste vous y pensez."
+  ],
+  "betise_bouscule": [
+   "Ma permanente ! Elle était parfaite !",
+   "Oh ! Vous avez fait peur à Pompon. Il n'est pas là, mais il a eu peur.",
+   "Doucement ! Je porte des lampions fragiles. Enfin, dans ma tête."
+  ],
+  "betise_dossier_rendu": [
+   "Vous avez perdu ça, mon chou. Je l'ai décoré un peu, pardon.",
+   "Tenez ! Je l'aurais bien gardé pour faire des guirlandes."
+  ]
+ },
+ "sujets": {
+  "commun_matin": {
+   "dit": [
+    "Déjà debout ? Moi, j'accroche les guirlandes avant que le soleil ne les voie.",
+    "Bonjour ! Le matin, je cherche Pompon. Il découche, ce chat.",
+    "Le matin, j'ai toujours une idée de fête. Aujourd'hui : la fête du mardi."
+   ],
+   "reponses": [
+    "Le carrefour, c'est le seul qui ne vient jamais à mes fêtes.",
+    "Venez au comité ! On a toujours du café. Et des gaufres froides."
+   ]
+  },
+  "commun_soir": {
+   "dit": [
+    "Le soir, c'est l'heure des lampions ! Enfin, s'il y avait une fête.",
+    "La journée est finie ? Moi, je répète mon morceau de piano. Les voisins adorent.",
+    "Ce soir, je fais des plans de fontaine. Ça m'apaise."
+   ],
+   "reponses": [
+    "À demain ! Et venez à la prochaine fête. Il y en a une tous les jours, dans mon cœur.",
+    "Une fête n'est jamais finie non plus. Elle fait une pause."
+   ]
+  },
+  "commun_don": {
+   "dit": [
+    "Le comité des fêtes a une petite cagnotte. Elle pourrait servir à votre rond-point.",
+    "Je soutiens votre projet ! Et je soutiens avec mon porte-monnaie.",
+    "Un rond-point, c'est une fête qui tourne. Je participe !"
+   ],
+   "reponses": [
+    "1 000 € de la caisse des fêtes ! En échange, j'inaugure en premier.",
+    "J'en parlerai à toutes mes amies. J'en ai quarante. Au moins.",
+    "Oh, vous allez me faire rougir. Plus que mon rouge à lèvres."
+   ]
+  },
+  "commun_reconciliation": {
+   "dit": [
+    "Je boudais, mais bouder me fatigue. On fait la paix ?",
+    "Vous savez, je ne boude jamais plus d'une saison. Et la saison est finie.",
+    "On repart de zéro ? Comme une salle des fêtes le lendemain d'une fête."
+   ],
+   "reponses": [
+    "D'accord ! On scelle ça avec une gaufre.",
+    "Oh ! Je reboude. Et je boude mieux qu'avant."
+   ]
+  },
+  "commun_fini": {
+   "dit": [
+    "Votre rond-point est beau. Il lui manque une fontaine, mais il est beau.",
+    "J'ai fait le tour en chantant. Trois fois. Un monsieur a klaxonné, mais en rythme.",
+    "Il est fini ! Il faut faire une fête. Il faut toujours faire une fête."
+   ],
+   "reponses": [
+    "Le plus beau compliment, c'est une fontaine. Mais j'accepte celui-là.",
+    "Avec une fontaine, oui. Je dis ça, je ne dis rien."
+   ]
+  }
+ },
+ "bavardage": [
+  "Pompon a encore dormi sur la voiture du facteur. Il l'adore, ce facteur.",
+  "Une fontaine, c'est de l'eau qui fait la fête. Pensez-y.",
+  "Le comité des fêtes cherche des bénévoles. Il en cherche depuis 1998.",
+  "J'ai acheté des lampions. Pour quelle fête ? Je ne sais pas encore.",
+  "Mon piano est désaccordé. Comme le conseil municipal.",
+  "On n'a pas fait de fête depuis jeudi. Je m'inquiète."
+ ]
+}

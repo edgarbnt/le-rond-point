@@ -1,0 +1,126 @@
+{
+ "_description": "La voix de cet habitant (ticket #385, docs/systemes/18-le-jeu-qui-comprend.md §5) : ses répliques à lui à la place des répliques communes de data/dialogues.json (repliques : même identifiant), ses variantes des sujets communs de data/conversations/commun.json (sujets : « dit » au choix, « reponses » dans l'ordre des choix) et ses bavardages.",
+ "repliques": {
+  "salut_ami": [
+   "Hello ! J'ai mis votre agenda en ligne. Vous êtes très occupé, apparemment.",
+   "Salut ! Votre mot de passe est trop faible, mais vous, vous êtes top.",
+   "Bonjour ! J'ai numérisé vos sourires. Ils sont dans le cloud."
+  ],
+  "salut_neutre": [
+   "Bonjour. Vous avez reçu mon mail ? Et le rappel du mail ?",
+   "Bonjour. Je suis en réunion. Avec mon tableur.",
+   "Oui ? Ça peut pas se faire par formulaire en ligne ?"
+  ],
+  "salut_fache": [
+   "Je vous ai mis en indésirable. Dans ma tête.",
+   "Erreur 403 : accès refusé.",
+   "Je n'ai rien à vous dire. Je peux vous l'envoyer par mail, si vous voulez."
+  ],
+  "avis_projet_pour": [
+   "Pour ! Vingt minutes gagnées par jour, ça fait 73 heures par an. J'ai le tableur.",
+   "Je suis pour, et je l'ai mis en statut sur tous mes réseaux.",
+   "Un rond-point, c'est un algorithme de priorité. J'adore."
+  ],
+  "avis_projet_hesite": [
+   "Ça me plaît, mais votre projet n'existe qu'en papier. C'est un peu… 1987.",
+   "J'attends la version numérique pour me prononcer.",
+   "Peut-être. Il faudrait un sondage en ligne. Je peux le coder ce soir."
+  ],
+  "avis_projet_contre": [
+   "Contre. Trois mois de travaux, c'est trois mois de wifi coupé sur la place.",
+   "Je suis contre les projets sans site internet.",
+   "Non. Votre carrefour, j'ai un script qui m'en fait éviter. Ça marche très bien."
+  ],
+  "reaction_projet_pour": [
+   "Je le scanne tout de suite. En 600 points par pouce.",
+   "Super ! Il y a une faute page deux, mais super."
+  ],
+  "reaction_projet_hesite": [
+   "Du papier. D'accord. Je le prends en photo et je le recycle.",
+   "« Projet » prend un seul t à la fin ? Ah, oui. Pardon. Bon, je le lis."
+  ],
+  "reaction_projet_contre": [
+   "Je le lirai quand il sera en PDF.",
+   "Encore du papier. Un arbre est mort pour ce rond-point."
+  ],
+  "don_projet": [
+   "Virement de {montant} effectué. Enfin, je vous les donne en liquide, la mairie n'a pas de RIB en ligne.",
+   "{montant}, pour le projet. Mettez un QR code sur la plaque."
+  ],
+  "betise_bouscule": [
+   "Mon téléphone ! J'étais à 99 % de batterie !",
+   "Hé ! Vous avez fait planter ma mise à jour !",
+   "Bug humain détecté. Je le signale."
+  ],
+  "betise_dossier_rendu": [
+   "Votre dossier. Il serait plus en sécurité sur un serveur.",
+   "Tenez. Et numérisez-le, la prochaine fois."
+  ]
+ },
+ "sujets": {
+  "commun_matin": {
+   "dit": [
+    "Déjà en ligne ? Moi aussi. Depuis cinq heures.",
+    "Bonjour ! J'ai chronométré le STOP ce matin : vingt-deux minutes. Record battu.",
+    "Le matin, je mets à jour le village. Enfin, mon tableur du village."
+   ],
+   "reponses": [
+    "Vingt minutes chaque matin. Je vous envoie le graphique.",
+    "Café-ordinateur-café. Mon algorithme du matin."
+   ]
+  },
+  "commun_soir": {
+   "dit": [
+    "Dix-huit heures : je me déconnecte. Pour me reconnecter chez moi.",
+    "La journée est finie ? Les serveurs, eux, ne dorment jamais.",
+    "Ce soir, je corrige les fautes des délibérations. C'est mon plaisir coupable."
+   ],
+   "reponses": [
+    "À demain ! Je vous envoie un récapitulatif.",
+    "Pour une informaticienne non plus. Il y a toujours une mise à jour."
+   ]
+  },
+  "commun_don": {
+   "dit": [
+    "Je peux soutenir votre projet. Avec des vrais euros, pas des cryptos.",
+    "Votre rond-point mérite un financement participatif. Je participe.",
+    "J'ai un budget « projets utiles ». Il était vide, je le remplis."
+   ],
+   "reponses": [
+    "1 000 €. Je vous fais un reçu numérique. Signé électroniquement.",
+    "Je partage sur tous les réseaux. Même ceux de ma tante.",
+    "Merci. Je l'ajoute à mes favoris."
+   ]
+  },
+  "commun_reconciliation": {
+   "dit": [
+    "On redémarre ? Parfois, il suffit d'éteindre et de rallumer.",
+    "Notre relation a planté. Je propose une restauration du système.",
+    "J'ai vidé le cache. On peut repartir à zéro."
+   ],
+   "reponses": [
+    "Redémarrage réussi. Bienvenue dans la version 2.0.",
+    "Erreur fatale. Je vous bloque."
+   ]
+  },
+  "commun_fini": {
+   "dit": [
+    "Votre rond-point, je l'ai mis sur la carte en ligne. Il fait déjà 4,8 étoiles.",
+    "Plus que deux minutes au carrefour. Mon tableur est en larmes.",
+    "Je l'ai survolé avec un drone. Il est vraiment rond. Bravo."
+   ],
+   "reponses": [
+    "Le plus beau ? Il manque juste le wifi au centre.",
+    "Mieux ? Avec une mise à jour, peut-être."
+   ]
+  }
+ },
+ "bavardage": [
+  "Il y a une faute dans la dernière délibération. « Rond-poing ». J'ai souri.",
+  "Le village n'a pas de site internet. J'en ai codé un. Personne ne le visite.",
+  "Mon frigo est connecté. Il me dit que je n'ai plus de lait. Merci, frigo.",
+  "Le cadastre est encore sur papier. Sur PAPIER.",
+  "J'ai compté : trois cents klaxons par jour au STOP. Le tableur chauffe.",
+  "Dématérialisez tout. Sauf le café. Le café, c'est sacré."
+ ]
+}

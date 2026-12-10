@@ -1,0 +1,126 @@
+{
+ "_description": "La voix de cet habitant (ticket #385, docs/systemes/18-le-jeu-qui-comprend.md §5) : ses répliques à lui à la place des répliques communes de data/dialogues.json (repliques : même identifiant), ses variantes des sujets communs de data/conversations/commun.json (sujets : « dit » au choix, « reponses » dans l'ordre des choix) et ses bavardages.",
+ "repliques": {
+  "salut_ami": [
+   "Ah, vous ! Venez, mes poules vous ont pondu un œuf. Enfin, elles ont pondu, je vous le donne.",
+   "Bonjour ! Vous sentez bon le bureau. Moi, je sens le foin.",
+   "Tiens, le maire qui n'a pas peur de la boue ! Bonjour !"
+  ],
+  "salut_neutre": [
+   "Bonjour. Je suis pressée, j'ai un tracteur qui m'attend.",
+   "Bonjour. Vous êtes de la ville, vous.",
+   "'Jour. Il va pleuvoir, je le sens dans le genou."
+  ],
+  "salut_fache": [
+   "Vous, vous avez de la chance que je n'aie pas ma fourche.",
+   "Passez, passez. Mes poules ne vous aiment pas non plus.",
+   "Je vous parlerai quand mon tracteur passera au carrefour."
+  ],
+  "avis_projet_pour": [
+   "Pour ! Si mon tracteur passe, je vous fais un panier de légumes.",
+   "Un rond-point assez large pour un Massey ? Alors je suis pour.",
+   "Pour. Les tracteurs tourneront en rond, comme les poules. Ça leur plaira."
+  ],
+  "avis_projet_hesite": [
+   "Et mes tracteurs, ils tournent comment, dans votre machin ? En trois fois ?",
+   "Je veux bien, mais je veux voir les mesures. En mètres, pas en promesses.",
+   "J'hésite. Comme une poule devant une flaque."
+  ],
+  "avis_projet_contre": [
+   "Contre. Mon tracteur fait quatre mètres de large. Votre rond-point, combien ?",
+   "Non. Les gens des villes dessinent des ronds-points pour des voitures de ville.",
+   "Un rond-point ? Je préfère encore le STOP. Au moins, il est droit."
+  ],
+  "reaction_projet_pour": [
+   "C'est large, là ? Ça a l'air large. Je signe.",
+   "Je l'accroche dans l'étable. Les vaches aiment lire."
+  ],
+  "reaction_projet_hesite": [
+   "Je regarde les dimensions. Ah, il n'y a pas de dimensions.",
+   "Je le lis au champ. Entre deux sillons."
+  ],
+  "reaction_projet_contre": [
+   "Du papier ? Ça fera de la litière pour les poules.",
+   "Je le prends, mais je ne vois pas où passe mon tracteur."
+  ],
+  "don_projet": [
+   "{montant}. C'est la recette des œufs du mois. Faites-en bon usage.",
+   "Tenez, {montant}. Et une douzaine d'œufs, gratuits."
+  ],
+  "betise_bouscule": [
+   "Hé ! Je ne suis pas une botte de foin !",
+   "Je pousse des tracteurs, moi. Vous croyez me faire tomber ?",
+   "Doucement, vous allez me faire renverser mes œufs."
+  ],
+  "betise_dossier_rendu": [
+   "Votre papier traînait dans la boue. Je l'ai essuyé. Un peu.",
+   "Tenez. Les poules allaient le picorer."
+  ]
+ },
+ "sujets": {
+  "commun_matin": {
+   "dit": [
+    "Déjà debout ? Moi, ça fait trois heures. Les vaches n'attendent pas.",
+    "Bonjour ! J'ai déjà fait deux champs. Vous, vous avez fait quoi ?",
+    "Le matin, au carrefour, il y a moi, mon tracteur, et vingt voitures qui klaxonnent."
+   ],
+   "reponses": [
+    "Lui, il me fait attendre avec mon tracteur. Vingt voitures derrière moi, tous les matins.",
+    "Venez à la ferme. Le café est fort, et le lait sort de la vache."
+   ]
+  },
+  "commun_soir": {
+   "dit": [
+    "La journée est finie ? Pas pour les poules. Elles veulent rentrer.",
+    "Le soir, je rentre les bêtes. Après, je rentre la fermière.",
+    "Fin de journée. J'ai mal partout, mais le champ est labouré."
+   ],
+   "reponses": [
+    "À demain ! Tôt, hein. Pas à l'heure de la ville.",
+    "Comme un paysan, alors. On se comprend."
+   ]
+  },
+  "commun_don": {
+   "dit": [
+    "Votre rond-point, si mon tracteur passe, je participe. Et il passera.",
+    "J'ai vendu mes betteraves. Il reste un peu pour le village.",
+    "Je soutiens. Avec mes sous et mes bras."
+   ],
+   "reponses": [
+    "1 000 €. Et si vous manquez de bras pour le chantier, j'ai un tracteur.",
+    "J'en parlerai au marché. Tout le monde passe au marché.",
+    "Gentil. Pour un gars de la ville."
+   ]
+  },
+  "commun_reconciliation": {
+   "dit": [
+    "On s'est accrochés. Comme deux tracteurs dans un chemin creux.",
+    "Allez, je ne suis pas rancunière. Enfin, moins que mes poules.",
+    "On fait la paix ? À la campagne, on ne se fâche pas longtemps, on a trop de travail."
+   ],
+   "reponses": [
+    "Tope là. Une main de fermière, ça serre fort.",
+    "Bon. Je retourne à mes poules. Elles, au moins, sont polies."
+   ]
+  },
+  "commun_fini": {
+   "dit": [
+    "Mon tracteur passe dans votre rond-point ! Du premier coup !",
+    "J'ai fait le tour avec la remorque. Pas une bordure touchée.",
+    "Il est large, votre rond-point. Je vous dois des excuses. Et des œufs."
+   ],
+   "reponses": [
+    "Le plus beau compliment, à la campagne, c'est « ça tient ». Et ça tient.",
+    "Il pousse ? Si c'est le cas, je l'arrose."
+   ]
+  }
+ },
+ "bavardage": [
+  "Mes poules se sont encore échappées. Elles visitent le village.",
+  "Le temps va tourner. Le genou ne ment jamais.",
+  "Mon Massey a quarante ans. Il démarre quand il veut. Surtout quand il ne veut pas.",
+  "Un tracteur en ville, ça fait peur aux gens. Moi, ça me fait rire.",
+  "La boue, c'est la terre qui vous dit bonjour.",
+  "J'ai eu une poule qui pondait des œufs doubles. Elle est partie à la retraite."
+ ]
+}

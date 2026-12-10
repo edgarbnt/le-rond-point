@@ -1,0 +1,126 @@
+{
+ "_description": "La voix de cet habitant (ticket #385, docs/systemes/18-le-jeu-qui-comprend.md §5) : ses répliques à lui à la place des répliques communes de data/dialogues.json (repliques : même identifiant), ses variantes des sujets communs de data/conversations/commun.json (sujets : « dit » au choix, « reponses » dans l'ordre des choix) et ses bavardages.",
+ "repliques": {
+  "salut_ami": [
+   "Bonjour, monsieur le maire ! Je pense comme vous. Enfin, je crois.",
+   "Ah, bonjour ! On dit du bien de vous. Alors moi aussi.",
+   "Bonjour ! Tout le monde vous aime bien, en ce moment. Moi le premier. Enfin, le deuxième."
+  ],
+  "salut_neutre": [
+   "Bonjour. Vous allez bien ? Les autres disent que oui.",
+   "Bonjour, bonjour. Comme tout le monde.",
+   "Ah, bonjour. Il fait beau, non ? C'est ce qu'on dit."
+  ],
+  "salut_fache": [
+   "Je suis fâché. Enfin, les autres le sont, alors je le suis.",
+   "On m'a dit de ne pas vous parler. Alors je ne vous parle pas.",
+   "Hm. La majorité vous boude, et moi avec."
+  ],
+  "avis_projet_pour": [
+   "Je suis pour ! Puisque tout le monde est pour.",
+   "La majorité a parlé, je suis d'accord avec elle. Pour !",
+   "Pour. J'ai regardé autour de moi, c'était clair."
+  ],
+  "avis_projet_hesite": [
+   "Je ne sais pas. Qu'est-ce que pensent les autres ?",
+   "Ça dépend de la majorité. Elle ne s'est pas encore décidée.",
+   "J'attends de savoir ce que je pense. Les autres me le diront."
+  ],
+  "avis_projet_contre": [
+   "Contre. Enfin, pour l'instant tout le monde est contre.",
+   "La majorité dit non. Je dis comme elle.",
+   "Non. Mais ça peut changer, si les autres changent."
+  ],
+  "reaction_projet_pour": [
+   "Super. Je vais le montrer aux autres, pour savoir si c'est super.",
+   "Je le lis, et je suis d'accord. D'avance."
+  ],
+  "reaction_projet_hesite": [
+   "Je vais voir ce qu'en pense ma voisine.",
+   "Bien. Enfin, je crois. On en reparle au conseil."
+  ],
+  "reaction_projet_contre": [
+   "Je le prends, mais personne ne l'aime, vous savez.",
+   "Je le lirai si quelqu'un d'autre le lit."
+  ],
+  "don_projet": [
+   "Tout le monde donne, alors je donne : {montant}.",
+   "{montant}. C'est ce que donnent les autres, à peu près."
+  ],
+  "betise_bouscule": [
+   "Oh ! Tout le monde a vu ça ?",
+   "On ne bouscule pas un élu. Enfin, je crois. Je demanderai.",
+   "Aïe. C'est permis, ça ?"
+  ],
+  "betise_dossier_rendu": [
+   "C'est à vous ? Tout le monde a dit que c'était à vous.",
+   "Tenez. Quelqu'un m'a dit de vous le rendre."
+  ]
+ },
+ "sujets": {
+  "commun_matin": {
+   "dit": [
+    "Déjà là ? Tout le monde dit que vous travaillez trop.",
+    "Bonjour ! Le matin, je lis le journal pour savoir ce que je pense.",
+    "On dit que les élus se lèvent tôt. Alors je me lève tôt."
+   ],
+   "reponses": [
+    "C'est vrai. Tout le monde le dit.",
+    "Moi non plus. Personne ne l'a pris, alors je ne l'ai pas pris."
+   ]
+  },
+  "commun_soir": {
+   "dit": [
+    "La journée est finie ? Les autres rentrent, alors je rentre.",
+    "Ce soir, apéritif chez la voisine. Tout le monde y va.",
+    "Fin de journée. J'ai été d'accord avec beaucoup de monde, aujourd'hui."
+   ],
+   "reponses": [
+    "À demain ! Si la majorité est d'accord.",
+    "C'est vrai ? Alors je reste. Comme vous."
+   ]
+  },
+  "commun_don": {
+   "dit": [
+    "Les autres soutiennent votre projet. Alors je peux donner quelque chose.",
+    "On donne tous un peu, il paraît. Je suis le mouvement.",
+    "Je soutiens. La majorité soutient, donc je soutiens."
+   ],
+   "reponses": [
+    "1 000 €. C'est la somme qui circule, alors voilà.",
+    "J'en parlerai. À ceux qui en parlent déjà.",
+    "Merci. Les autres le pensent aussi, je crois."
+   ]
+  },
+  "commun_reconciliation": {
+   "dit": [
+    "Tout le monde se réconcilie avec vous. Je ne veux pas être le dernier.",
+    "On fait la paix ? La majorité est pour.",
+    "Je vous en voulais, mais personne d'autre ne vous en veut. C'est gênant."
+   ],
+   "reponses": [
+    "Bien. Je vais le dire aux autres.",
+    "Ah. Bon. Je vais demander aux autres si je dois être fâché."
+   ]
+  },
+  "commun_fini": {
+   "dit": [
+    "Votre rond-point fait l'unanimité. Moi y compris, du coup.",
+    "Tout le monde le trouve beau. Je suis d'accord avec tout le monde.",
+    "J'ai fait un tour. Il y avait du monde. J'ai suivi."
+   ],
+   "reponses": [
+    "Le plus beau ? C'est ce qu'on dit, oui.",
+    "Mieux demain ? Si les autres le pensent, sûrement."
+   ]
+  }
+ },
+ "bavardage": [
+  "J'ai voté comme la majorité. Elle avait l'air sûre d'elle.",
+  "On dit qu'il va pleuvoir. Alors j'ai pris un parapluie. Comme tout le monde.",
+  "Je n'ai pas d'avis sur la cloche. J'attends.",
+  "Les gens disent que le café est meilleur le mardi. Je le crois.",
+  "J'ai une opinion. Je la donnerai quand les autres auront donné la leur.",
+  "Ma femme dit que je suis influençable. Elle a sûrement raison."
+ ]
+}

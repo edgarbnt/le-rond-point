@@ -166,6 +166,16 @@ demander ». Pas encore de point sur la carte : la fiche suffit, à revoir au re
   qui n'y est pas.
 - Test : aucune phrase n'est partagée par deux habitants ; chaque habitant a ses variantes pour chaque sujet commun.
 
+**Fait (ticket #385).** Les voix sont dans `data/voix/<habitant>.json` (douze habitants, 756 répliques, aucune en
+double) : `repliques` (salut ami, neutre, fâché ; avis sur le projet pour, hésitant, contre ; réaction au projet ;
+don ; bousculé ; dossier rendu), `sujets` (pour chaque sujet commun, trois façons de l'ouvrir et une réponse à chaque
+choix) et `bavardage`. `Voices` (statique) les lit et choisit une variante qui n'est pas parmi les 40 dernières
+répliques du village (à défaut, la plus ancienne). Branchés : `Dialogue.say_line` (la voix de l'habitant passe avant
+le texte commun), les salutations et remarques de `Relations`, l'ouverture et les réponses des sujets communs de
+`Conversations`, le bavardage ; un habitant qui nous connaît nous salue à sa façon, une fois par jour, en début de
+conversation. `commun.json` garde ses textes comme secours (un habitant sans voix). Tests :
+`tests/test_chacun_sa_voix.gd`.
+
 ## 6. Les voitures font attention
 
 ### Ce que voit le joueur

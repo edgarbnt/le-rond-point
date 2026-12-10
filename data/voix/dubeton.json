@@ -1,0 +1,126 @@
+{
+ "_description": "La voix de cet habitant (ticket #385, docs/systemes/18-le-jeu-qui-comprend.md §5) : ses répliques à lui à la place des répliques communes de data/dialogues.json (repliques : même identifiant), ses variantes des sujets communs de data/conversations/commun.json (sujets : « dit » au choix, « reponses » dans l'ordre des choix) et ses bavardages.",
+ "repliques": {
+  "salut_ami": [
+   "Patron ! On commence quand ? J'ai les engins qui piaffent.",
+   "Bonjour ! Casque, gilet, sourire : je suis prêt.",
+   "Ah, mon client ! Un rond-point, ça vous dirait ? Ah, c'est déjà fait. Un deuxième ?"
+  ],
+  "salut_neutre": [
+   "Bonjour. Vous avez un chantier pour moi ?",
+   "'Jour. Attention, zone de travaux. Enfin, partout où je suis.",
+   "Bonjour. Mettez un casque, on ne sait jamais."
+  ],
+  "salut_fache": [
+   "Vous, je ne vous fais plus de devis. Même pas un petit.",
+   "Zone interdite. Pour vous.",
+   "Bonjour. Mon devis vient d'augmenter de vingt pour cent."
+  ],
+  "avis_projet_pour": [
+   "Pour ! Un rond-point, c'est du bitume, des bordures, et du sérieux.",
+   "Je suis pour. J'ai déjà le devis. Enfin, trois devis.",
+   "Pour ! Les engins sont prêts. Moi aussi. Le casque aussi."
+  ],
+  "avis_projet_hesite": [
+   "Un rond-point, c'est du travail sérieux. Il faudra des engins qui passent, hein.",
+   "J'hésite. Qui fait le chantier ? Parce que moi, je suis disponible.",
+   "Je veux bien, mais il me faut un ordre de service. En bonne et due forme."
+  ],
+  "avis_projet_contre": [
+   "Contre, si ce n'est pas moi qui le fais.",
+   "Un rond-point mal fait, c'est pire qu'un STOP. Je suis contre les choses mal faites.",
+   "Non. Vous avez vu le prix du bitume ?"
+  ],
+  "reaction_projet_pour": [
+   "Beau projet. Je vois déjà les engins dessus.",
+   "Je signe. Et je vous prépare un devis, au cas où."
+  ],
+  "reaction_projet_hesite": [
+   "Il manque les quantités. Combien de tonnes de bitume ?",
+   "Je le lis. Avec le casque, ça protège des mauvaises idées."
+  ],
+  "reaction_projet_contre": [
+   "Je le garde. Pour caler le godet de la pelleteuse.",
+   "Pas de devis joint ? Ce n'est pas sérieux."
+  ],
+  "don_projet": [
+   "Tenez, {montant}. Considérez ça comme une avance sur le chantier.",
+   "{montant}. TP Dubéton & Fils soutient. Les fils aussi."
+  ],
+  "betise_bouscule": [
+   "Hé ! On ne bouscule pas un homme en gilet jaune !",
+   "Accident de chantier ! Je remplis le formulaire.",
+   "Doucement ! Sans casque, vous, en plus."
+  ],
+  "betise_dossier_rendu": [
+   "Votre dossier. Il était dans l'emprise du chantier.",
+   "Tenez. J'ai failli le compacter."
+  ]
+ },
+ "sujets": {
+  "commun_matin": {
+   "dit": [
+    "Déjà debout ? Sur un chantier, sept heures, c'est déjà midi.",
+    "Bonjour ! Le matin, je fais le tour des engins. Ils vont bien.",
+    "Le matin, j'écoute le bruit de la ville. Pas assez de marteaux-piqueurs."
+   ],
+   "reponses": [
+    "Lui, je le referais en trois semaines. Trois semaines, et pas une de plus.",
+    "Sur un chantier, le café, c'est un outil. Le plus important."
+   ]
+  },
+  "commun_soir": {
+   "dit": [
+    "Fin de chantier ! Enfin, fin de journée. Le chantier, lui, continue.",
+    "Le soir, je range les engins. Je leur dis bonne nuit. C'est normal.",
+    "La journée est finie. J'ai encore de la poussière dans le casque."
+   ],
+   "reponses": [
+    "À demain ! Mettez votre casque.",
+    "Un chef de chantier non plus. Les engins ne dorment jamais vraiment."
+   ]
+  },
+  "commun_don": {
+   "dit": [
+    "Un rond-point, c'est mon métier. Je peux investir.",
+    "TP Dubéton & Fils soutient les bons projets. Et les bons clients.",
+    "J'ai un peu de trésorerie. Elle aime le bitume."
+   ],
+   "reponses": [
+    "1 000 €. Et une remise sur le devis. Enfin, on en reparle.",
+    "J'en parlerai sur tous mes chantiers. Il y en a deux.",
+    "Merci, patron. C'est rare, un client poli."
+   ]
+  },
+  "commun_reconciliation": {
+   "dit": [
+    "On s'est accrochés. Comme deux engins sur un chantier mal balisé.",
+    "Allez, on refait le marquage au sol et on repart.",
+    "Je ne garde pas de rancune. Ça prend de la place dans le camion."
+   ],
+   "reponses": [
+    "Parfait. Je vous refais un devis. Au bon prix.",
+    "Très bien. Mon devis augmente encore."
+   ]
+  },
+  "commun_fini": {
+   "dit": [
+    "Votre rond-point… c'est du travail sérieux. Je suis fier. Même si c'était mes engins.",
+    "Les bordures sont droites. Enfin, rondes. Bien rondes.",
+    "J'ai inspecté le bitume. Pas une fissure. C'est de l'art."
+   ],
+   "reponses": [
+    "Le plus beau compliment, c'est « réception sans réserve ».",
+    "Demain ? Je repasse avec le compacteur, pour être sûr."
+   ]
+  }
+ },
+ "bavardage": [
+  "Un bon chantier, c'est un chantier balisé.",
+  "Le casque, je l'enlève pour dormir. Parfois.",
+  "Mes fils travaillent avec moi. Ils ont le même casque. En plus petit.",
+  "Le bitume, ça sent bon. On ne me croit jamais.",
+  "Une pelleteuse, c'est comme un chien : il faut la sortir tous les jours.",
+  "J'ai un devis pour tout. Même pour un café."
+ ]
+}

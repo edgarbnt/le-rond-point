@@ -3,6 +3,16 @@
 > Une entrée par session, la plus récente en haut. Court : ce qui a été fait, les décisions, ce qui reste en suspens.
 > Le plan d'ensemble est dans [`plan.md`](plan.md).
 
+## 10/12/2026 · Chacun sa voix (ticket #385)
+
+- **Douze habitants, douze voix** : `data/voix/<habitant>.json`, 756 répliques, aucune partagée. Salutations selon
+  l'humeur, avis sur le projet, réactions, dons, bousculades, dossiers rendus ; l'ouverture et les réponses des sujets
+  communs (matin, soir, don, réconciliation, chantier fini) ; le bavardage. Monique parle de son chat, Sylvie de ses
+  poules.
+- **Jamais deux fois de suite** : `Voices` retient les 40 dernières répliques du village et en choisit une autre.
+- Un habitant qui nous connaît nous salue à sa façon, une fois par jour.
+- 617 tests, 0 échec ; essai du chapitre OK.
+
 ## 10/12/2026 · Une demande à la fois (ticket #384)
 
 - **Une demande ouverte par joueur** : quand toutes les places sont prises, l'habitant qui voudrait nous confier

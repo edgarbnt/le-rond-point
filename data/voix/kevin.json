@@ -1,0 +1,126 @@
+{
+ "_description": "La voix de cet habitant (ticket #385, docs/systemes/18-le-jeu-qui-comprend.md §5) : ses répliques à lui à la place des répliques communes de data/dialogues.json (repliques : même identifiant), ses variantes des sujets communs de data/conversations/commun.json (sujets : « dit » au choix, « reponses » dans l'ordre des choix) et ses bavardages.",
+ "repliques": {
+  "salut_ami": [
+   "Wesh, monsieur le maire ! Enfin… bonjour. Vous êtes cool, vous.",
+   "Salut ! Vous êtes le seul élu qui me parle sans me demander d'enlever ma casquette.",
+   "Ah, le maire stylé ! Ça va ?"
+  ],
+  "salut_neutre": [
+   "Salut.",
+   "Ouais, bonjour.",
+   "Ah. Un élu. Salut."
+  ],
+  "salut_fache": [
+   "Je retiens. Je retiens tout.",
+   "Vous m'aviez promis. Ou pas. Mais je retiens quand même.",
+   "Laissez tomber, je parle pas aux vieux. Même aux jeunes vieux."
+  ],
+  "avis_projet_pour": [
+   "Le rond-point ? Pour ! Le centre, il sera parfait pour faire du skate. Je dis ça.",
+   "Ouais, pour. C'est le premier projet de vieux qui me plaît.",
+   "Pour ! Et je fais le premier tour en skate. C'est promis ? C'est promis."
+  ],
+  "avis_projet_hesite": [
+   "Encore un projet de vieux. Ça va changer quoi, pour nous ?",
+   "Bof. Si y a une piste de skate au milieu, je dis oui.",
+   "Je sais pas. Ça me fait penser à un bowl, mais en moins bien."
+  ],
+  "avis_projet_contre": [
+   "Contre. On demande un skatepark depuis cinq ans, et vous faites un rond-point.",
+   "Non. Vos promesses, je les ai notées. Elles tiennent sur une page. Vide.",
+   "Nan. Un rond-point, c'est encore un truc où on n'a pas le droit de rouler."
+  ],
+  "reaction_projet_pour": [
+   "Stylé. Je le prends en photo pour les potes.",
+   "Ok, c'est propre. Je vais le mettre sur mon mur."
+  ],
+  "reaction_projet_hesite": [
+   "Je le lis, mais je cherche le mot « skate » dedans.",
+   "Mouais. Y a pas de dessin de skate, c'est dommage."
+  ],
+  "reaction_projet_contre": [
+   "Je vais en faire un avion en papier.",
+   "Merci. Ça calera la table de ping-pong."
+  ],
+  "don_projet": [
+   "Tiens, {montant}. C'était pour mon skate, mais bon. Le rond-point d'abord.",
+   "{montant}. Et je veux mon nom sur une bordure. En graffiti."
+  ],
+  "betise_bouscule": [
+   "Wow, tranquille !",
+   "Hé, je l'ai filmé, ça !",
+   "Vous m'avez bousculé. Je le note. Dans ma tête, mais je le note."
+  ],
+  "betise_dossier_rendu": [
+   "Vous avez fait tomber un truc. Je vous le rends, je suis sympa.",
+   "Tenez. J'ai failli le prendre pour un flyer."
+  ]
+ },
+ "sujets": {
+  "commun_matin": {
+   "dit": [
+    "Vous êtes réveillé ? Moi, je suis pas encore couché.",
+    "Salut ! Le matin, c'est l'heure où le carrefour est le plus nul.",
+    "Déjà au taf ? Vous êtes motivé, vous."
+   ],
+   "reponses": [
+    "Ouais, c'est le boss du bouchon, lui.",
+    "Moi non plus. Je carbure à la boisson énergisante."
+   ]
+  },
+  "commun_soir": {
+   "dit": [
+    "Le soir, c'est l'heure du skate. Enfin, sur le parking, vu qu'on n'a pas de piste.",
+    "C'est fini, votre journée ? La mienne commence, là.",
+    "Le soir, on se pose sur le banc avec les potes. C'est notre bureau."
+   ],
+   "reponses": [
+    "Ciao ! Et pensez à la piste de skate.",
+    "Pour un ado non plus. On a la soirée."
+   ]
+  },
+  "commun_don": {
+   "dit": [
+    "Votre projet, je le soutiens. J'ai un peu de thune de mon job d'été.",
+    "Pour une fois qu'un projet de vieux me plaît, je participe.",
+    "J'ai économisé pour un skate neuf. Mais bon, votre rond-point passe avant."
+   ],
+   "reponses": [
+    "1 000 €. C'est tout mon été. Vous avez intérêt à le faire bien rond.",
+    "Je le partage sur mon compte. J'ai 300 abonnés. Dont ma mère.",
+    "Trop gentil. Vous êtes pas comme les autres élus, vous."
+   ]
+  },
+  "commun_reconciliation": {
+   "dit": [
+    "Bon. On s'est embrouillés. On efface ?",
+    "Je retiens tout, mais je peux pardonner. Une fois.",
+    "Allez, check. On repart sur de bonnes bases."
+   ],
+   "reponses": [
+    "Ok, cool. Mais je retiens quand même.",
+    "Ah, d'accord. Je le savais. Je retiens."
+   ]
+  },
+  "commun_fini": {
+   "dit": [
+    "Votre rond-point… j'ai fait un tour en skate. La nuit. Chut.",
+    "Il est fini ! Il manque juste une rampe au milieu. Je dis ça.",
+    "Franchement, il est stylé. J'ai fait une vidéo."
+   ],
+   "reponses": [
+    "Le plus beau compliment, c'est « stylé ». Je l'ai dit.",
+    "Mieux ? Avec une rampe, oui."
+   ]
+  }
+ },
+ "bavardage": [
+  "On demande un skatepark depuis cinq ans. Cinq ans !",
+  "Le banc de la place, c'est notre QG. Personne ne nous l'enlèvera.",
+  "Ma mère dit que je devrais faire de la politique. Moi, je veux faire du skate.",
+  "Les vieux pensent qu'on fait rien. On fait plein de trucs. Juste pas les leurs.",
+  "J'ai une idée : un rond-point avec une rampe. Breveté.",
+  "Je retiens les promesses. J'ai une liste. Elle est longue."
+ ]
+}

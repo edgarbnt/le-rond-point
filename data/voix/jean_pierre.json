@@ -1,0 +1,126 @@
+{
+ "_description": "La voix de cet habitant (ticket #385, docs/systemes/18-le-jeu-qui-comprend.md §5) : ses répliques à lui à la place des répliques communes de data/dialogues.json (repliques : même identifiant), ses variantes des sujets communs de data/conversations/commun.json (sujets : « dit » au choix, « reponses » dans l'ordre des choix) et ses bavardages.",
+ "repliques": {
+  "salut_ami": [
+   "Monsieur le maire. Toujours un plaisir de vous contredire.",
+   "Bonjour, cher successeur. Vous tenez le coup ? Moi, j'ai tenu vingt ans.",
+   "Ah, mon adversaire préféré. Bonjour, avec respect."
+  ],
+  "salut_neutre": [
+   "Bonjour. Je passais. Je passe toujours.",
+   "Monsieur le maire. Bonjour. Poliment.",
+   "Bonjour. J'étais là avant vous, je serai là après."
+  ],
+  "salut_fache": [
+   "Bonjour. Je reste poli. C'est tout ce qui me reste.",
+   "Vous avez déçu l'opposition. C'est un exploit : elle n'attendait rien.",
+   "Je vous salue. C'est la tradition. Pas l'envie."
+  ],
+  "avis_projet_pour": [
+   "Bon. Je suis pour. Mais je dirai partout que c'était mon idée.",
+   "Pour. Ne le répétez pas, ça ruinerait vingt ans d'opposition.",
+   "Je l'admets : votre rond-point est une mode qui me plaît."
+  ],
+  "avis_projet_hesite": [
+   "Un rond-point, c'est une mode. Mais les modes reviennent, parfois.",
+   "J'hésite. C'est nouveau pour moi, je suis contre d'habitude.",
+   "Je ne dis pas non. Je dis « pas encore ». C'est très différent."
+  ],
+  "avis_projet_contre": [
+   "Un rond-point, c'est une mode. Comme les pattes d'eph'. Ça passera.",
+   "Contre. Poliment, fermement, définitivement. Enfin, définitivement…",
+   "J'ai dit non pendant vingt ans. Je ne vais pas changer pour un cercle."
+  ],
+  "reaction_projet_pour": [
+   "Je le lis. Il est bien écrit. Ça m'agace.",
+   "Pas mal. Je l'aurais fait en plus long, mais pas mal."
+  ],
+  "reaction_projet_hesite": [
+   "Je l'annoterai. Dans la marge, en rouge, c'est la tradition.",
+   "Je le lirai cette nuit. Je ne dors jamais, de toute façon."
+  ],
+  "reaction_projet_contre": [
+   "Je le garde. Pour le citer quand il aura échoué.",
+   "Merci. Je l'ajoute à ma collection de projets qui passeront."
+  ],
+  "don_projet": [
+   "Tenez, {montant}. L'opposition finance. Retenez bien ça.",
+   "{montant}. Pour qu'on ne dise pas que l'opposition est pingre."
+  ],
+  "betise_bouscule": [
+   "Doucement. L'opposition a droit au respect. Et à l'équilibre.",
+   "Vous m'avez bousculé. Ce sera au procès-verbal.",
+   "Un ancien maire, on le contourne. Comme un rond-point, tenez."
+  ],
+  "betise_dossier_rendu": [
+   "Votre dossier, monsieur le maire. De mon temps, on ne les semait pas.",
+   "Tenez. Je l'ai lu au passage. Il y a une faute."
+  ]
+ },
+ "sujets": {
+  "commun_matin": {
+   "dit": [
+    "Déjà debout ? Moi, je ne me suis pas couché. L'opposition veille.",
+    "Bonjour. Je fais ma tournée du matin. Je cherche des choses à critiquer.",
+    "Le matin, je relis vos décisions de la veille. Ça me réveille."
+   ],
+   "reponses": [
+    "Le carrefour, c'est ma plus belle réussite. Vingt ans sans y toucher.",
+    "Le café ? J'en suis à mon sixième. L'opposition carbure au café."
+   ]
+  },
+  "commun_soir": {
+   "dit": [
+    "La journée est finie pour vous. L'opposition, elle, ne s'arrête jamais.",
+    "Le soir, je prépare mes questions pour le prochain conseil. J'en ai quarante.",
+    "Bonsoir. Encore une journée sans que vous ayez fait de faute grave. Je surveille."
+   ],
+   "reponses": [
+    "À demain. Je serai là. Je suis toujours là.",
+    "C'est ce que je disais. Et je ne dormais jamais. Je ne dors toujours pas."
+   ]
+  },
+  "commun_don": {
+   "dit": [
+    "Je vais vous surprendre : l'opposition est prête à contribuer.",
+    "Je suis pour, je l'ai dit. Il faut maintenant que je le prouve. Ça me coûte.",
+    "Un ancien maire sait ce que coûte un projet. Je peux aider."
+   ],
+   "reponses": [
+    "1 000 €. Et je veux un reçu, pour le montrer à mes électeurs.",
+    "Je dirai que c'est un bon projet. Ça leur fera un choc.",
+    "Merci. Venant de vous, ça me touche. Un peu."
+   ]
+  },
+  "commun_reconciliation": {
+   "dit": [
+    "Nous nous sommes mal compris. Entre maires, ça arrive.",
+    "Je vous propose une trêve. L'opposition a besoin d'adversaires en bonne santé.",
+    "Faisons la paix. Je serai plus efficace contre vous si on se parle."
+   ],
+   "reponses": [
+    "Repartons. Je vous contredirai avec plus de plaisir.",
+    "Très bien. La guerre reprend. Poliment."
+   ]
+  },
+  "commun_fini": {
+   "dit": [
+    "Votre rond-point… j'ai tourné autour. Ce n'est pas une mode, finalement.",
+    "Je l'admets devant vous seul : c'est réussi.",
+    "J'ai cherché un défaut à votre rond-point toute la matinée. Je cherche encore."
+   ],
+   "reponses": [
+    "Ne le répétez pas. J'ai une réputation d'opposant.",
+    "Mieux demain ? C'est ce qu'on dit les veilles d'élection."
+   ]
+  }
+ },
+ "bavardage": [
+  "Vingt ans maire, et jamais un rond-point. C'était un choix. Je crois.",
+  "Je ne dors jamais. Je veille sur la démocratie locale.",
+  "Un bon opposant dit non avec le sourire. J'ai beaucoup souri.",
+  "Les modes passent. Les mairies restent. Moi aussi.",
+  "J'ai posé une question au dernier conseil. Elle dure encore.",
+  "Toujours poli, toujours là. C'est ma devise. Je l'ai fait broder."
+ ]
+}

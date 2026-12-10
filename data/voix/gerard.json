@@ -1,0 +1,126 @@
+{
+ "_description": "La voix de cet habitant (ticket #385, docs/systemes/18-le-jeu-qui-comprend.md §5) : ses répliques à lui à la place des répliques communes de data/dialogues.json (repliques : même identifiant), ses variantes des sujets communs de data/conversations/commun.json (sujets : « dit » au choix, « reponses » dans l'ordre des choix) et ses bavardages.",
+ "repliques": {
+  "salut_ami": [
+   "Ah, le jeune maire ! Asseyez-vous, que je vous raconte 1987.",
+   "Bonjour, mon petit. Vous avez bonne mine. Moi aussi, pour mon âge.",
+   "Tiens, de la visite ! Ça me change des pigeons."
+  ],
+  "salut_neutre": [
+   "Bonjour. Je ne dormais pas. Je réfléchissais les yeux fermés.",
+   "Hm ? Ah, bonjour.",
+   "Bonjour. Parlez fort, j'ai le conseil municipal dans les oreilles."
+  ],
+  "salut_fache": [
+   "Vous ! Même en 1987, on ne m'avait pas fait ça.",
+   "Je ne vous parle pas. Enfin, je vous le dis, mais je ne vous parle pas.",
+   "Allez, ouste. J'ai une sieste qui m'attend."
+  ],
+  "avis_projet_pour": [
+   "Je suis pour. Ne le dites à personne, j'ai une réputation.",
+   "Votre rond-point, j'ai voté pour. Dans ma tête. Au conseil, on verra.",
+   "Pour ! Ça coûte moins cher que la salle des fêtes. De peu, mais quand même."
+  ],
+  "avis_projet_hesite": [
+   "Ça coûte combien ? … Ah. Je vais faire une sieste dessus.",
+   "Je ne dis pas non. Je ne dis pas oui. Je dis « on verra », comme en 1987.",
+   "Un rond-point… À mon âge, on se méfie de ce qui tourne."
+  ],
+  "avis_projet_contre": [
+   "Contre. Plus cher que la salle des fêtes de 1987, c'est non.",
+   "J'ai toujours voté contre ce qui tourne. Les manèges, les girouettes, et maintenant ça.",
+   "Non. Et ne me réveillez pas pour me redemander."
+  ],
+  "reaction_projet_pour": [
+   "Je le lirai. Enfin, je le ferai lire par mes lunettes.",
+   "Pas mal. On dirait les plans de la salle des fêtes. En rond."
+  ],
+  "reaction_projet_hesite": [
+   "C'est écrit petit. Ça cache quelque chose, quand c'est écrit petit.",
+   "Je le mets sous mon oreiller. Ça m'aidera à réfléchir."
+  ],
+  "reaction_projet_contre": [
+   "Encore un papier. En 1987, on se serrait la main, et c'était voté.",
+   "Je vais le lire. Pendant la séance. Ça m'endormira."
+  ],
+  "don_projet": [
+   "Tenez, {montant}. C'était pour mes obsèques, mais rien ne presse.",
+   "{montant}. Comptez bien, ce sont des billets de l'ancien temps. Non, je plaisante."
+  ],
+  "betise_bouscule": [
+   "Ma hanche ! Elle a soixante-dix-huit ans, ma hanche !",
+   "Doucement, jeune homme ! Je suis classé monument historique.",
+   "On ne bouscule pas le doyen. C'est la tradition."
+  ],
+  "betise_dossier_rendu": [
+   "Vous avez fait tomber ça. Moi, je ne me baisse plus, alors faites attention.",
+   "Tenez. À mon époque, on attachait les dossiers avec de la ficelle."
+  ]
+ },
+ "sujets": {
+  "commun_matin": {
+   "dit": [
+    "Déjà debout ? Moi, je ne me suis pas vraiment couché. Le conseil, ça travaille.",
+    "Le matin, j'aime regarder le carrefour bouchonner. C'est mon feuilleton.",
+    "Bonjour ! À mon âge, chaque matin est une petite victoire."
+   ],
+   "reponses": [
+    "Ni moi, mais je ne fais pas attendre les gens, moi.",
+    "Le café ? Je l'ai pris à cinq heures. Le deuxième à six. Je suis à jour."
+   ]
+  },
+  "commun_soir": {
+   "dit": [
+    "Le soir tombe. Comme moi pendant les séances.",
+    "Fin de journée ! Je vais faire ma sieste du soir. C'est la plus importante.",
+    "Il est tard pour un doyen. Tôt pour un jeune maire, sans doute."
+   ],
+   "reponses": [
+    "À demain, si Dieu et ma hanche le veulent.",
+    "L'ancien maire disait ça. Il s'est endormi en 1994 et personne n'a vu la différence."
+   ]
+  },
+  "commun_don": {
+   "dit": [
+    "J'ai mis un peu de côté depuis 1987. Votre rond-point peut en profiter.",
+    "Je suis pour, et un doyen pour, ça se prouve. Avec du sonnant.",
+    "J'ai une enveloppe sous mon matelas. Elle s'ennuie."
+   ],
+   "reponses": [
+    "1 000 €. Et une petite plaque : « Avec le soutien du doyen ». En gros.",
+    "J'en parlerai à la boulangerie. Tout le monde écoute le doyen, à la boulangerie.",
+    "Gentil, ça. Vous êtes bien élevé, pour un élu."
+   ]
+  },
+  "commun_reconciliation": {
+   "dit": [
+    "Allez, j'ai la rancune courte. Enfin, elle a soixante ans, mais elle est courte.",
+    "On s'est fâchés. À mon âge, je n'ai plus le temps de bouder longtemps.",
+    "Je vous pardonne. J'ai pardonné à l'ancien maire, alors vous…"
+   ],
+   "reponses": [
+    "Repartons. Doucement, j'ai une hanche.",
+    "Ah ! Ça, c'est une réponse de 1987. Je m'en vais."
+   ]
+  },
+  "commun_fini": {
+   "dit": [
+    "Votre rond-point… j'en ai fait trois fois le tour. Je cherchais la sortie.",
+    "Je dois l'admettre : il est réussi. Presque autant que la salle des fêtes.",
+    "J'ai vu un rond-point fini avant de mourir. Je peux partir tranquille. Mais pas tout de suite."
+   ],
+   "reponses": [
+    "Le plus beau ? Non. La salle des fêtes reste devant. De peu.",
+    "Demain ? À mon âge, demain, c'est un pari."
+   ]
+  }
+ },
+ "bavardage": [
+  "En 1987, on a inauguré la salle des fêtes. Il y avait un buffet. Quel buffet.",
+  "Je ne dors pas pendant les séances. Je médite. Profondément.",
+  "Le tilleul de la place, je l'ai vu planter. Enfin, je crois. C'était il y a longtemps.",
+  "Les jeunes, ils courent tout le temps. Pour aller où ?",
+  "Mon médecin dit que je dois marcher. Alors je marche jusqu'au café.",
+  "Plus cher que la salle des fêtes ? C'est non. C'est mon principe depuis 1987."
+ ]
+}
